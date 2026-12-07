@@ -2,6 +2,7 @@
 
 #include "Source/Game/Main.h"
 #include "Source/D2Client/D2IniConfigStrc.h"
+#include "Source/D2gfx/Src/RendererRegistry.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Hell/D2Hell.h"
 #include "Source/D2Lang/D2Lang.h"
@@ -1162,7 +1163,7 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
 #if !defined(_WIN32) && D2_MAC_CARBON
       MAC_ApplyDisplayModuleSettings();
 #endif
-      if (pD2IniData->bPERSPECTIVE && eD2ApplicationModeAndRenderer >= RENDERER_Glide) {
+      if (pD2IniData->bPERSPECTIVE && D2gfx::Registry::HasCap(eD2ApplicationModeAndRenderer, D2gfx::Registry::CAP_ACCELERATED)) {
         D2gfx::D2GFX::D2GFX_SetPerspective(1);
       }
 

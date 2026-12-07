@@ -7,6 +7,7 @@
 #include "Source/D2Client/Sound/SoundHdr.h"
 #include "Source/D2Direct3D/Renderer/Direct3D.h"
 #include "Source/D2gfx/D2gfx.public.h"
+#include "Source/D2gfx/Src/RendererRegistry.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
@@ -179,31 +180,7 @@ void __stdcall DRAW_UI_FPSStats() {
     D2gfx::D2GFX::D2GFX_DrawString(0xa0, 0x10, "Page:%d/%dm", (memStatus.dwTotalPageFile - memStatus.dwAvailPageFile >> 0x14) + 1, (memStatus.dwTotalPageFile >> 0x14) + 1);
 #endif
     eRendererMode_lcl = D2gfx::D2GFX::D2GFX_GetRendererMode();
-    switch (eRendererMode_lcl) {
-      case RENDERER_Windowed:
-        sprintf(szVideoMode, "Software");
-      break;
-      case RENDERED_DirectDraw:
-        sprintf(szVideoMode, "DirectDraw");
-      break;
-      case RENDERER_Glide:
-        sprintf(szVideoMode, "Glide");
-      break;
-      case RENDERED_Unused5:
-        sprintf(szVideoMode, "OpenGL");
-      break;
-      case RENDERER_Direct3D:
-        sprintf(szVideoMode, "Direct3D");
-      break;
-      case RENDERER_Unused2:
-        sprintf(szVideoMode, "Software");
-      break;
-      case RENDERER_COUNT:
-        sprintf(szVideoMode, "RAVE");
-      break;
-      default:
-        sprintf(szVideoMode, "Unknown");
-    }
+    sprintf(szVideoMode, "%s", D2gfx::Registry::DisplayName(eRendererMode_lcl));
 
     D2gfx::D2GFX::D2GFX_DrawString(500, 2, "Video: %s", szVideoMode);
     if (gbHideExtendedFPSStats) {

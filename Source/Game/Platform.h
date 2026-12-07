@@ -31,9 +31,6 @@ bool PreferOpenGL();
 // Loads the data and media archives. On failure tells the user, unloads and returns false.
 bool LoadArchives(D2IniConfigStrc * pIni);
 
-// The renderer the platform forces, or -1 to let Config::ResolveRenderer choose. Carbon always
-// OpenGL (the Mac 1.14d only has that row).
-int32_t FixedRenderer();
 
 // Around window creation: before it (display settings), after a failed start (Carbon forgets the
 // video settings and quits), and once the window exists (menus).

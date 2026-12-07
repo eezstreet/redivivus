@@ -1,6 +1,6 @@
 // Redivivus' own code, not recovered from any Blizzard binary.
 //
-// The server library's APPMODE_server row: it brings the QServer up as a dedicated
+// The server library's eD2ApplicationMode::Server row: it brings the QServer up as a dedicated
 // Battle.net-style game server with the host's realm (ServerRealm.cpp) as its callback
 // table, and passes over the network and the games until the host stops it. Between
 // passes it runs the host's work (rd_server_post, the character deliveries) and the host's
@@ -58,13 +58,13 @@ void DestroyGameTable() {
     gbServerGameTableBuilt = false;
 }
 
-// The APPMODE_server row's run function. Like the client's, it loads the data first and
-// returns the next app mode: APPMODE_mode0, which ends ApplicationMain's loop.
+// The eD2ApplicationMode::Server row's run function. Like the client's, it loads the data first and
+// returns the next app mode: eD2ApplicationMode::Exit, which ends ApplicationMain's loop.
 int32_t __fastcall RunServerHost(D2IniConfigStrc * pIni) {
     if (!ServerData_Load(pIni)) {
         // Nothing of the server is up yet; rd_server_run reports it to the host.
         SetRunResult(RD_ERR_DATA);
-        return APPMODE_mode0;
+        return static_cast<int32_t>(eD2ApplicationMode::Exit);
     }
 
     D2Game::GAME::Server::SetupAsBnetServer(BuildRealmTable());
@@ -136,7 +136,7 @@ int32_t __fastcall RunServerHost(D2IniConfigStrc * pIni) {
     D2Game::GAME::Server::SetupAsBnetServer(nullptr);
     ServerData_Free();
     SetRunResult(RD_OK);
-    return APPMODE_mode0;
+    return static_cast<int32_t>(eD2ApplicationMode::Exit);
 }
 
 fnAppModeRun gpfnServerHostRun = &RunServerHost;

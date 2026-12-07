@@ -24,9 +24,6 @@ bool LoadArchives(D2IniConfigStrc * pIni) {
     return true;
 }
 
-int32_t FixedRenderer() {
-    return -1;
-}
 
 void BeforeWindow() {
 }

@@ -607,17 +607,17 @@ namespace {
 
 char gszRendererName[32] = "";
 bool gbFullscreen = false;
-int32_t gnResolvedRenderer = -1;
+eD2RendererMode gnResolvedRenderer = eD2RendererMode::None;
 
 struct ModeWord {
     const char* szName;
     eD2ApplicationMode eMode;
 };
 const ModeWord kModeWords[] = {
-    {"server", APPMODE_server},
-    {"multiplayer", APPMODE_multiplayer},
-    {"launcher", APPMODE_launcher},
-    {"expand", APPMODE_expand},
+    {"server", eD2ApplicationMode::Server},
+    {"multiplayer", eD2ApplicationMode::Multiplayer},
+    {"launcher", eD2ApplicationMode::Launcher},
+    {"expand", eD2ApplicationMode::Expand},
 };
 
 struct Ctx {
@@ -719,8 +719,8 @@ void OnProblem(const char* szArg, const char* szReason, void*) {
 }
 
 #if D2_TARGET_CLIENT
-bool Available(int32_t nId) {
-    return D2gfx::Registry::IsAvailable(nId);
+bool Available(eD2RendererMode eId) {
+    return D2gfx::Registry::IsAvailable(eId);
 }
 #endif
 
@@ -769,14 +769,14 @@ void ApplyArgs(D2IniConfigStrc* pIni, int argc, char** argv, int nFirst, eD2Appl
     D2Config::ParseArgs(argc, argv, nFirst, handler);
 }
 
-int32_t GetResolvedRenderer() {
+eD2RendererMode GetResolvedRenderer() {
     return gnResolvedRenderer;
 }
 
 #if D2_TARGET_CLIENT
-int32_t ResolveRenderer(D2IniConfigStrc* pIni) {
+eD2RendererMode ResolveRenderer(D2IniConfigStrc* pIni) {
     using namespace D2gfx::Registry;
-    int32_t nWant = -1;
+    eD2RendererMode eWant = eD2RendererMode::None;
 
     // 1. -renderer= / [VIDEO] RENDERER=
     if (gszRendererName[0] && strcmp(gszRendererName, "auto")) {
@@ -786,60 +786,60 @@ int32_t ResolveRenderer(D2IniConfigStrc* pIni) {
         } else if (!pDesc->fns) {
             Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer '%s' is not in this build; choosing another", gszRendererName);
         } else {
-            nWant = pDesc->id;
+            eWant = pDesc->id;
         }
     }
 
     // 2. the legacy flags, in the order the old selector tested them
-    if (nWant < 0) {
-        if (pIni->bOPENGL && Available(5)) {
-            nWant = 5;
-        } else if (pIni->b3DFX && Available(4)) {
-            nWant = 4;
-        } else if (pIni->bWINDOW && Available(1)) {
-            nWant = 1;
-        } else if (pIni->bD3D && Available(6)) {
-            nWant = 6;
+    if (eWant == eD2RendererMode::None) {
+        if (pIni->bOPENGL && Available(eD2RendererMode::OpenGL)) {
+            eWant = eD2RendererMode::OpenGL;
+        } else if (pIni->b3DFX && Available(eD2RendererMode::Glide)) {
+            eWant = eD2RendererMode::Glide;
+        } else if (pIni->bWINDOW && Available(eD2RendererMode::Gdi)) {
+            eWant = eD2RendererMode::Gdi;
+        } else if (pIni->bD3D && Available(eD2RendererMode::Direct3D)) {
+            eWant = eD2RendererMode::Direct3D;
         }
     }
 
     // 3. the platform's own preference (Linux: OpenGL when a usable context opens)
-    if (nWant < 0 && Available(5) && Game::Platform::PreferOpenGL()) {
-        nWant = 5;
+    if (eWant == eD2RendererMode::None && Available(eD2RendererMode::OpenGL) && Game::Platform::PreferOpenGL()) {
+        eWant = eD2RendererMode::OpenGL;
     }
 
     // 4. the default: a window if one was asked for, else the best full-screen driver
-    if (nWant < 0) {
-        static const int32_t kWindowed[] = {1, 2, 5};
-        static const int32_t kFullscreen[] = {6, 3, 2, 5};
-        const int32_t* pList = pIni->bWINDOW ? kWindowed : kFullscreen;
+    if (eWant == eD2RendererMode::None) {
+        static const eD2RendererMode kWindowed[] = {eD2RendererMode::Gdi, eD2RendererMode::Software, eD2RendererMode::OpenGL};
+        static const eD2RendererMode kFullscreen[] = {eD2RendererMode::Direct3D, eD2RendererMode::DirectDraw, eD2RendererMode::Software, eD2RendererMode::OpenGL};
+        const eD2RendererMode* pList = pIni->bWINDOW ? kWindowed : kFullscreen;
         const int nCount = pIni->bWINDOW ? (int)_countof(kWindowed) : (int)_countof(kFullscreen);
-        for (int i = 0; i < nCount && nWant < 0; i++) {
+        for (int i = 0; i < nCount && eWant == eD2RendererMode::None; i++) {
             if (Available(pList[i])) {
-                nWant = pList[i];
+                eWant = pList[i];
             }
         }
     }
 
     // Windowed or full screen: what was asked, unless the driver cannot do it.
     bool bWindowed = pIni->bWINDOW && !gbFullscreen;
-    if (nWant >= 0 && bWindowed && !HasCap(nWant, CAP_WINDOWED)) {
-        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer '%s' cannot run in a window; using full screen", Find(nWant)->name);
+    if (eWant != eD2RendererMode::None && bWindowed && !HasCap(eWant, CAP_WINDOWED)) {
+        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer '%s' cannot run in a window; using full screen", Find(eWant)->name);
         bWindowed = false;
     }
 
     pIni->bWINDOW = bWindowed;
-    gnResolvedRenderer = nWant;
-    if (nWant >= 0) {
-        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer: %s (%s)", Find(nWant)->name, bWindowed ? "windowed" : "full screen");
+    gnResolvedRenderer = eWant;
+    if (eWant != eD2RendererMode::None) {
+        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer: %s (%s)", Find(eWant)->name, bWindowed ? "windowed" : "full screen");
     }
-    return nWant;
+    return eWant;
 }
 #else
-int32_t ResolveRenderer(D2IniConfigStrc*) {
+eD2RendererMode ResolveRenderer(D2IniConfigStrc*) {
     // The server renders nothing.
-    gnResolvedRenderer = -1;
-    return -1;
+    gnResolvedRenderer = eD2RendererMode::None;
+    return eD2RendererMode::None;
 }
 #endif
 

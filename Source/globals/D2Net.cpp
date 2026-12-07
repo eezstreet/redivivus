@@ -637,7 +637,7 @@ namespace D2Net::Game::Server {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-eD2GSConnectionType nD2GSConnectionType = 0; D2_GLOBAL_GUARD(nD2GSConnectionType, "D2Net::Game::Server::nD2GSConnectionType");
+eD2GSConnectionType nD2GSConnectionType = static_cast<eD2GSConnectionType>(0); D2_GLOBAL_GUARD(nD2GSConnectionType, "D2Net::Game::Server::nD2GSConnectionType");
 
 } // namespace D2Net::Game::Server
 

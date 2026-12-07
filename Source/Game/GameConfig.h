@@ -47,10 +47,10 @@ void SetRendererName(const char* szName);
 // then the default for the build, skipping any renderer
 // this build does not link. The legacy flags (b3DFX, bOPENGL, bD3D) are inputs only;
 // nothing reads them afterwards (ask D2gfx). bWINDOW is rewritten to whether the run is windowed.
-// Returns the eD2RendererMode, or -1 when nothing is available (the server).
-int32_t ResolveRenderer(D2IniConfigStrc* pIni);
+// Returns the eD2RendererMode, or eD2RendererMode::None when nothing is available (the server).
+eD2RendererMode ResolveRenderer(D2IniConfigStrc* pIni);
 
-// What ResolveRenderer chose; -1 before it has run.
-int32_t GetResolvedRenderer();
+// What ResolveRenderer chose; None before it has run.
+eD2RendererMode GetResolvedRenderer();
 
 }  // namespace Game::Config

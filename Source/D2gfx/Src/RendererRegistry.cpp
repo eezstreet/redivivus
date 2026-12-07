@@ -64,13 +64,13 @@ D2RendererFunctionsStrc* const pD3D = nullptr;
 // Indexed by id. The ids are the binaries' DISPLAYTYPE_* values (SOFTWARE 2, GLIDE 4 and OPENGL 5
 // are attested); 1.14d left 1, 2 and 5 empty and 5 is where OpenGL lives here.
 const Descriptor kDescriptors[COUNT] = {
-    {0, "none", "Unknown", nullptr, 0, 0, nullptr},
-    {1, "gdi", "Software", "windowed mode", 21, CAP_WINDOWED, pGdi},
-    {2, "software", "Software", "software video", 0, CAP_WINDOWED, pUni},
-    {3, "ddraw", "DirectDraw", "DirectDraw", 22, 0, pDDraw},
-    {4, "glide", "Glide", "Glide", 23, CAP_ACCELERATED, pGlide},
-    {5, "opengl", "OpenGL", "OpenGL", 24, CAP_ACCELERATED | CAP_WINDOWED, pOpenGL},
-    {6, "d3d", "Direct3D", "Direct3D", 25, CAP_ACCELERATED, pD3D},
+    {eD2RendererMode::None, "none", "Unknown", nullptr, 0, 0, nullptr},
+    {eD2RendererMode::Gdi, "gdi", "Software", "windowed mode", 21, CAP_WINDOWED, pGdi},
+    {eD2RendererMode::Software, "software", "Software", "software video", 0, CAP_WINDOWED, pUni},
+    {eD2RendererMode::DirectDraw, "ddraw", "DirectDraw", "DirectDraw", 22, 0, pDDraw},
+    {eD2RendererMode::Glide, "glide", "Glide", "Glide", 23, CAP_ACCELERATED, pGlide},
+    {eD2RendererMode::OpenGL, "opengl", "OpenGL", "OpenGL", 24, CAP_ACCELERATED | CAP_WINDOWED, pOpenGL},
+    {eD2RendererMode::Direct3D, "d3d", "Direct3D", "Direct3D", 25, CAP_ACCELERATED, pD3D},
 };
 
 bool EqualsNoCase(const char* a, const char* b) {
@@ -86,7 +86,8 @@ bool EqualsNoCase(const char* a, const char* b) {
 
 }  // namespace
 
-const Descriptor* Find(int32_t nId) {
+const Descriptor* Find(eD2RendererMode eId) {
+    const int32_t nId = static_cast<int32_t>(eId);
     return (nId >= 0 && nId < COUNT) ? &kDescriptors[nId] : nullptr;
 }
 
@@ -102,18 +103,18 @@ const Descriptor* FindByName(const char* szName) {
     return nullptr;
 }
 
-bool IsAvailable(int32_t nId) {
-    const Descriptor* pDesc = Find(nId);
+bool IsAvailable(eD2RendererMode eId) {
+    const Descriptor* pDesc = Find(eId);
     return pDesc && pDesc->fns;
 }
 
-bool HasCap(int32_t nId, unsigned uCaps) {
-    const Descriptor* pDesc = Find(nId);
+bool HasCap(eD2RendererMode eId, unsigned uCaps) {
+    const Descriptor* pDesc = Find(eId);
     return pDesc && (pDesc->caps & uCaps) == uCaps;
 }
 
-const char* DisplayName(int32_t nId) {
-    const Descriptor* pDesc = Find(nId);
+const char* DisplayName(eD2RendererMode eId) {
+    const Descriptor* pDesc = Find(eId);
     return pDesc ? pDesc->displayName : "Unknown";
 }
 

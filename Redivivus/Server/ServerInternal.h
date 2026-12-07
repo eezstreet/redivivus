@@ -1,7 +1,7 @@
 // Redivivus' own code, not recovered from any Blizzard binary.
 //
 // What the server library's three parts share: the public API (ServerApi.cpp), the realm
-// callback table the engine calls (ServerRealm.cpp) and the APPMODE_server row that runs the
+// callback table the engine calls (ServerRealm.cpp) and the eD2ApplicationMode::Server row that runs the
 // server loop (ServerHost.cpp). Nothing here is exported; the library's only exported names
 // are the rd_* functions of include/redivivus/server.h.
 #pragma once

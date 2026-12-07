@@ -5,7 +5,7 @@
 //
 // rd_server_run starts the engine the way d2host always has: the game's own entry
 // (Game::Platform::RunFromLine: WinMain on Windows, PreInitApplication elsewhere) with "-server" last on its command
-// line, which reaches the APPMODE_server row; that row (ServerHost.cpp) loads the data and
+// line, which reaches the eD2ApplicationMode::Server row; that row (ServerHost.cpp) loads the data and
 // runs the loop, and calls back here once per pass.
 #if defined(_WIN32)
 #include <windows.h>

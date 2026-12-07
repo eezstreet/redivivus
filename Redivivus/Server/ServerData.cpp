@@ -6,7 +6,7 @@
 //
 // The data MPQs are opened with Fog's archive functions (Source/Fog/Src/ArchiveFile.cpp) directly, as Blizzard's 1.00
 // D2Server did (LoadMPQArchives in the original). ApplicationMain
-// skips D2Win's MPQ_LoadAllDataMpqFiles for APPMODE_server, and D2Win is not linked here.
+// skips D2Win's MPQ_LoadAllDataMpqFiles for eD2ApplicationMode::Server, and D2Win is not linked here.
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -103,7 +103,7 @@ bool ServerData_Load(D2IniConfigStrc * pIni) {
         CloseDataArchives();
         return false;
     }
-    // What ApplicationMain records after its archive load, outside APPMODE_server.
+    // What ApplicationMain records after its archive load, outside eD2ApplicationMode::Server.
     *(BOOL *)pIni->bD2ExpMpqExistsOrLanugageCode = Fog::D2CheckExpansionGame();
 
     // fAPPMODE_client_ReturnAppMode's data load, without the client's UI and language DLL.

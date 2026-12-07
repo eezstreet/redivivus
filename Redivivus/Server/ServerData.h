@@ -1,7 +1,7 @@
 // Redivivus' own code, not recovered from any Blizzard binary.
 //
 // The game data a server host loads before it brings the QServer up. ApplicationMain
-// (Game/Main.cpp, 00405c30) opens the client's archives only outside APPMODE_server, and the
+// (Game/Main.cpp, 00405c30) opens the client's archives only outside eD2ApplicationMode::Server, and the
 // client's own app mode loads its tables in its run function; the server row does both in
 // its run function, through these two calls.
 #pragma once

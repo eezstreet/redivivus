@@ -41,7 +41,6 @@ void __stdcall MISC_GetValueFromD2Ini(struct D2IniConfigStrc * pD2IniData);
 void __fastcall Unreferenced_00405550(char * szString);
 int32_t __stdcall INI_FindConfigValueIndex(uint8_t * pbArgName);
 uint32_t __fastcall INI_IsDelimiterChar(char cChar);
-int __fastcall INI_ParseCommandLineArg(uint8_t * pbArgName, char * szCmdLine, char * pOutValue);
 void __stdcall CloseDiablo();
 void __thiscall MISC_ParseCommandLineAndPutIntoD2IniData(char * szText, struct D2IniConfigStrc * pD2IniData);
 void __fastcall MISC_InitD2IniAndIgnorelist(struct D2IniConfigStrc * D2IniData, char * szCommandLine);
@@ -51,8 +50,9 @@ void __stdcall SystemSurvey_WriteProductLanugageToLocaleFile();
 // Main app init. Client path loads MPQ data/media, sets renderer/window, optional keyhook, sound/gamma/vsync, then loops ApplicationRunCurrentMode until exit. On exit unloads MPQs and cleans up.
 int __fastcall ApplicationMain(HINSTANCE hInstance, struct D2IniConfigStrc * pD2IniData, eD2RendererMode eD2ApplicationModeAndRenderer);
 BOOL __stdcall ReturnTrue();
-void __fastcall D2INIT_CheckCommandLineOrLoadItFromRegistry(char * * ppszText);
-void __stdcall CreateRegedit();
+bool D2INIT_CheckCommandLineOrLoadItFromRegistry(char * szLine, size_t cbLine);
+void __stdcall ServiceSetWorkingDirectory();
+void MISC_InitD2IniBase(struct D2IniConfigStrc * pD2IniData);
 BOOL __stdcall LIB_LoadAdvapi32();
 // lpHandlerProc parameter of RegisterServiceCtrlHandlerA
 void __stdcall ERRORMANAGER_ServiceControlHandler(int32_t nServiceControl);

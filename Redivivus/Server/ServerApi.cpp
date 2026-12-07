@@ -28,6 +28,7 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Redivivus/Server/ServerInternal.h"
+#include "Redivivus/Config/d2_cmdline.h"
 
 #if defined(_WIN32)
 extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32_t nShowCmd);
@@ -463,12 +464,10 @@ RD_SERVER_API rd_result RD_CALL rd_server_run(rd_server * pServer) {
     WinMain(GetModuleHandleA(nullptr), nullptr, szCmdLine, SW_SHOWDEFAULT);
     free(szCmdLine);
 #else
-    // The engine may write into the line it parses: it gets a copy.
-    char * szCmdLine = CopyString(s.szCommandLine);
-    char szProgram[] = "d2server";
-    char * aszArgv[2] = {szProgram, szCmdLine};
-    Game::Main::PreInitApplication(2, aszArgv);
-    free(szCmdLine);
+    // The engine takes real arguments: the line is split the way WinMain's is.
+    D2Config::ArgList tArgs;
+    D2Config::SplitCommandLine(s.szCommandLine, "d2server", &tArgs);
+    Game::Main::PreInitApplication(tArgs.argc, tArgs.argv);
 #endif
     SetStage(kStageStopped);
     ForgetAllGames();

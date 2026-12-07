@@ -124,6 +124,8 @@ foreach(list D2_SOURCES D2_HEADERS)
     # Mac link dependencies (zlib, blast, MoreFiles, the link stubs): built by cmake/mac.cmake only,
     # and the modern build's (modernstubs) by cmake/mac-modern.cmake only.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|MoreFiles|macstubs|modernstubs)/")
+    # The command-line core's unit test has a main(); it is a target of its own (cmdline_test).
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/tests/")
     # The Lua host's own test program has a main(); it is a target of its own below.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Lua/test/")
     # The override tables: each one #includes its Source unit and takes that unit's place in a
@@ -461,6 +463,17 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/module-gates.tsv" "${CMAKE_BINARY
     COMMENT "Module gate report"
     VERBATIM)
 add_custom_target(module_gates ALL DEPENDS "${CMAKE_BINARY_DIR}/module-gates.tsv")
+
+# The command-line core on its own: no game, no libraries. `cmake --build . --target cmdline_test`
+# then run it; exit status 0 means every check passed.
+add_executable(cmdline_test EXCLUDE_FROM_ALL
+    "${D2_SUPPORT}/Config/tests/cmdline_test.cpp"
+    "${D2_SUPPORT}/Config/d2_cmdline.cpp")
+target_compile_features(cmdline_test PRIVATE cxx_std_17)
+target_include_directories(cmdline_test PRIVATE "${D2_ROOT}")
+if(NOT MSVC)
+    target_link_options(cmdline_test PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
 
 # ---------------------------------------------------------------------------
 # Crash reports (Redivivus/d2_crash.cpp) symbolise the stack from this build's own

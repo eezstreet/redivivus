@@ -73,6 +73,7 @@ list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/3rdparty/crashy/crashyRoot.cp
 # The game's C++ static initialisers in the binary's table order (the log queue and its locks,
 # Storm's lists ...), run from a constructor before main, as in the Windows build.
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
+list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_cmdline.cpp")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
 # As in the 1.14d Mac build: the Windows LNG resource loader and the Warden client are not
 # Mac code (cmake/mac.cmake); WardenMac.cpp carries the Mac's stubs.

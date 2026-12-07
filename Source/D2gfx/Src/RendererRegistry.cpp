@@ -103,7 +103,7 @@ const Descriptor kDescriptors[COUNT] = {
     {3, "ddraw", "DirectDraw", "DirectDraw", 22, 0, pDDraw},
     {4, "glide", "Glide", "Glide", 23, CAP_ACCELERATED, pGlide},
     {5, "opengl", "OpenGL", "OpenGL", 24, CAP_ACCELERATED | CAP_WINDOWED, pOpenGL},
-    {6, "d3d", "Direct3D", "Direct3D", 25, CAP_ACCELERATED | CAP_WINDOWED, pD3D},
+    {6, "d3d", "Direct3D", "Direct3D", 25, CAP_ACCELERATED, pD3D},
     {7, "rave", "RAVE", "RAVE", 0, CAP_ACCELERATED, pRave},
 };
 

@@ -3,6 +3,8 @@
 #include "Source/Game/Main.h"
 #include "Source/D2Client/D2IniConfigStrc.h"
 #include "Source/D2gfx/Src/RendererRegistry.h"
+#include "Source/Game/GameConfig.h"
+#include "Redivivus/Config/d2_cmdline.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Hell/D2Hell.h"
 #include "Source/D2Lang/D2Lang.h"
@@ -715,13 +717,18 @@ void __stdcall MISC_GetValueFromD2Ini(D2IniConfigStrc * pD2IniData) {
           }
         case '\x02':
           {
-            /* LPCSTR lpFileName for GetPrivateProfileStringA */ /* DWORD nSize for GetPrivateProfileStringA */ /* LPSTR lpReturnedString for GetPrivateProfileStringA */ /* LPCSTR lpDefault for GetPrivateProfileStringA */ /* LPCSTR lpKeyName for GetPrivateProfileStringA */ /* LPCSTR lpAppName for GetPrivateProfileStringA */ GetPrivateProfileStringA(D2IniConfigValues[nEntryOffset].szAppName, D2IniConfigValues[nEntryOffset].szKeyName, "", pDestField, 0x1b, szIniPath);
+            /* LPCSTR lpFileName for GetPrivateProfileStringA */ /* DWORD nSize for GetPrivateProfileStringA */ /* LPSTR lpReturnedString for GetPrivateProfileStringA */ /* LPCSTR lpDefault for GetPrivateProfileStringA */ /* LPCSTR lpKeyName for GetPrivateProfileStringA */ /* LPCSTR lpAppName for GetPrivateProfileStringA */ GetPrivateProfileStringA(D2IniConfigValues[nEntryOffset].szAppName, D2IniConfigValues[nEntryOffset].szKeyName, "", pDestField, 24, szIniPath);
             break;
           }
       }
 
       nEntryOffset++;
     } while (nEntryOffset < 58);
+
+    // [VIDEO] RENDERER=<name>, the ini spelling of -renderer.
+    char szRenderer[32];
+    GetPrivateProfileStringA("VIDEO", "RENDERER", "", szRenderer, sizeof(szRenderer), szIniPath);
+    Game::Config::SetRendererName(szRenderer);
 }
 #endif
 
@@ -760,149 +767,31 @@ uint32_t __fastcall INI_IsDelimiterChar(char cChar) {
     return 0;
 }
 
-static void INI_StripDelimiters(char * szText) {
-    int nWriteIdx;
-    int nDelimIdx;
-    char szDelims[4];
-    char szCopy[256];
-    strcpy(szCopy, szText);
-    int nLen = (int)strlen(szText);
-    int nReadIdx = 0;
-    if (nLen > 0) {
-      szDelims[0] = ' ';
-      szDelims[1] = '\t';
-      szDelims[2] = '\n';
-      szDelims[3] = ':';
-      do {
-        nWriteIdx = 0;
-        do {
-          if (szDelims[nWriteIdx] == szText[nReadIdx]) {
-            goto skip_delimiter;
-          }
-
-          nWriteIdx++;
-        } while (nWriteIdx < 4);
-        goto copy_token;
-
-        skip_delimiter:
-        nReadIdx++;
-      } while (nReadIdx < nLen);
-    }
-
-    copy_token:
-    nWriteIdx = 0;
-    if (nReadIdx < nLen) {
-      szDelims[0] = ' ';
-      szDelims[1] = '\t';
-      szDelims[2] = '\n';
-      szDelims[3] = ':';
-      do {
-        nDelimIdx = 0;
-        do {
-          if (szDelims[nDelimIdx] == szCopy[nReadIdx]) {
-            szText[nWriteIdx] = '\0';
-            return;
-          }
-
-          nDelimIdx++;
-        } while (nDelimIdx < 4);
-
-        szText[nWriteIdx] = szCopy[nReadIdx];
-        nReadIdx++;
-        nWriteIdx++;
-      } while (nReadIdx < nLen);
-    }
-
-    szText[nWriteIdx] = '\0';
-}
-
-int __fastcall INI_ParseCommandLineArg(uint8_t * pbArgName, char * szCmdLine, char * pOutValue) {
-    char szArgName[256];
-    const int nCmdLen = strlen(szCmdLine);
-    int nConfigIdx = -1;
-    int i = 0;
-    if (nCmdLen >= 0x100) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x103);
-      exit(-1);
-    }
-    while (i < nCmdLen && szCmdLine[i] != '-' && szCmdLine[i] != '\0') {
-      szArgName[i] = szCmdLine[i];
-      i++;
-    }
-    szArgName[i] = '\0';
-    szArgName[i + 1] = '\0';
-    strcpy((char*)pbArgName, szArgName);
-    int nNameLen = strlen((char*)pbArgName);
-    BOOL bSearching = TRUE;
-    INI_ToLowerInline((char*)pbArgName);
-    for (; nNameLen != 0 && bSearching; nNameLen--) {
-      pbArgName[nNameLen] = '\0';
-      nConfigIdx = INI_FindConfigValueIndex(pbArgName);
-      if (nConfigIdx != -1) {
-        bSearching = FALSE;
-      }
-    }
-    const int nValueOffset = strlen((char*)pbArgName);
-    int nValueIdx = 0;
-    for (; szArgName[nValueIdx]; nValueIdx++) {
-      pOutValue[nValueIdx] = szArgName[nValueOffset + nValueIdx];
-    }
-    pOutValue[nValueIdx] = '\0';
-    INI_StripDelimiters(pOutValue);
-    return nConfigIdx;
-}
-
 void __stdcall CloseDiablo() {
     exit(-1);
 }
 
+// The ini file and the ignore list: what a run starts from before the command line is applied.
+void MISC_InitD2IniBase(D2IniConfigStrc * pD2IniData) {
+    memset(pD2IniData, 0, sizeof(*pD2IniData));
+#if !D2_MAC_CARBON
+    MISC_GetValueFromD2Ini(pD2IniData);
+#endif
+    D2Common::Chat::Ignorelist::MISC_InitIgnorelist();
+}
+
+// Applies a command line given as one string (the Mac Carbon shell has only that). Everything
+// else passes real arguments to Game::Config::ApplyArgs.
 void __thiscall MISC_ParseCommandLineAndPutIntoD2IniData(char * szText, D2IniConfigStrc * pD2IniData) {
-    long int nConfigIdx;
-    int nDstOffset;
-    int nPos;
-    uint8_t szArgName[256];
-    char szArgValue[256];
-    uint8_t nArgType;
-    char* pCmdEnd;
-    int nCmdLineLen = (int)strlen(szText);
-    for (nPos = 0; nPos < nCmdLineLen; nPos++) {
-      if (szText[nPos] == '-') {
-        nPos++;
-        if (nPos < nCmdLineLen) {
-          nDstOffset = INI_ParseCommandLineArg(szArgName, szText + nPos, szArgValue);
-          if (nDstOffset != -1) {
-            nArgType = D2IniConfigValues[nDstOffset].nType;
-            pCmdEnd = pD2IniData->bD2ExpMpqExistsOrLanugageCode + D2IniConfigValues[nDstOffset].nOffset;
-            switch (nArgType) {
-              case 0:
-                {
-                  *pCmdEnd = '\x01';
-                  break;
-                }
-              case 1:
-                {
-                  nConfigIdx = atoi(szArgValue);
-                  *(int32_t*)pCmdEnd = nConfigIdx;
-                  break;
-                }
-              case 2:
-                {
-                  strcpy(pCmdEnd, szArgValue);
-                  break;
-                }
-            }
-          }
-        }
-      }
+    D2Config::ArgList args;
+    if (!D2Config::SplitCommandLine(szText, "d2", &args)) {
+      Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Command line too long; the rest is ignored");
     }
+    Game::Config::ApplyArgs(pD2IniData, args.argc, args.argv, 1, nullptr);
 }
 
 void __fastcall MISC_InitD2IniAndIgnorelist(D2IniConfigStrc * D2IniData, char * szCommandLine) {
-    memset(D2IniData, 0, sizeof(*D2IniData));
-#if !D2_MAC_CARBON
-    MISC_GetValueFromD2Ini(D2IniData);
-#endif
-    D2Common::Chat::Ignorelist::MISC_InitIgnorelist();
+    MISC_InitD2IniBase(D2IniData);
     MISC_ParseCommandLineAndPutIntoD2IniData(szCommandLine, D2IniData);
 }
 
@@ -1112,19 +1001,11 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
 
     D2Lang::StrTable::strtable::MISC_GetLanguageCode();
 #if D2_OS_WIN
-#if D2_RENDERER_OPENGL
-    if (pD2IniData->bOPENGL) {
-      eD2ApplicationModeAndRenderer = RENDERED_Unused5;
-    } else
-#endif
-    if (pD2IniData->b3DFX) {
-      eD2ApplicationModeAndRenderer = RENDERER_Glide;
-    } else {
-      if (pD2IniData->bWINDOW) {
-        eD2ApplicationModeAndRenderer = RENDERER_Windowed;
-      } else {
-        eD2ApplicationModeAndRenderer = (pD2IniData->bD3D ? 3 : 0) + RENDERED_DirectDraw;
-      }
+    // Chosen once, in PreInitApplication (Game::Config::ResolveRenderer).
+    if (Game::Config::GetResolvedRenderer() >= 0) {
+      eD2ApplicationModeAndRenderer = Game::Config::GetResolvedRenderer();
+    } else if (geModState != APPMODE_server) {
+      eD2ApplicationModeAndRenderer = (eD2RendererMode)Game::Config::ResolveRenderer(pD2IniData);
     }
 #elif D2_BACKEND_POSIX
     // The Win32Posix builds (the modern Mac, Linux): the software renderer (D2Uni on SDL3, mode
@@ -1307,329 +1188,52 @@ BOOL __stdcall ReturnTrue() {
     return 1;
 }
 
-void __fastcall D2INIT_CheckCommandLineOrLoadItFromRegistry(char * * ppszText) {
-    // Static local variables (originally global data)
-    static char REGISTRY_CmdLine[260] = {
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00',
-    '\x00'
-}; D2_STATIC_GUARD(REGISTRY_CmdLine, "Game::Main::D2INIT_CheckCommandLineOrLoadItFromRegistry::REGISTRY_CmdLine");
-
-    int32_t bUseCmdLine;
-    char szCmdLineBuf[2048];
-    char* pszOrigCmdLine = *ppszText;
-    bUseCmdLine = 0;
-    if (pszOrigCmdLine && strlen(pszOrigCmdLine)) {
-      sprintf(szCmdLineBuf, "%s -skiptobnet", pszOrigCmdLine);
-      Storm::Source::SReg::SRegSaveString("Diablo II", "CmdLine", 0, szCmdLineBuf);
+// Relaunch. After a patch the launcher restarts the game with no arguments and asks for the
+// arguments it last ran with ("UseCmdLine" is set, "CmdLine" holds them plus -skiptobnet). When the
+// game starts with arguments they are remembered the same way. szLine is the joined argument line;
+// true when it was replaced by the remembered one. These values live in SReg's store (the
+// registry on Windows until SReg moves to D2.ini); nothing else here touches the registry.
+bool D2INIT_CheckCommandLineOrLoadItFromRegistry(char * szLine, size_t cbLine) {
+    char szSaved[D2Config::MAX_LINE];
+    int32_t bUseCmdLine = 0;
+    bool bReplaced = false;
+    if (szLine[0]) {
+      if ((size_t)snprintf(szSaved, sizeof(szSaved), "%s -skiptobnet", szLine) < sizeof(szSaved)) {
+        Storm::Source::SReg::SRegSaveString("Diablo II", "CmdLine", 0, szSaved);
+      }
     } else {
       Storm::Source::SReg::SRegLoadValue("Diablo II", "UseCmdLine", 0, &bUseCmdLine);
       if (bUseCmdLine) {
-        Storm::Source::SReg::SRegLoadString("Diablo II", "CmdLine", 0, REGISTRY_CmdLine, 0x400);
-        *ppszText = REGISTRY_CmdLine;
+        szSaved[0] = '\0';
+        Storm::Source::SReg::SRegLoadString("Diablo II", "CmdLine", 0, szSaved, sizeof(szSaved));
+        szSaved[sizeof(szSaved) - 1] = '\0';
+        if (strlen(szSaved) < cbLine) {
+          strcpy(szLine, szSaved);
+          bReplaced = true;
+        }
       } else {
-        memcpy(szCmdLineBuf, "-skiptobnet", sizeof("-skiptobnet"));
-        Storm::Source::SReg::SRegSaveString("Diablo II", "CmdLine", 0, szCmdLineBuf);
+        Storm::Source::SReg::SRegSaveString("Diablo II", "CmdLine", 0, "-skiptobnet");
       }
     }
 
-    bUseCmdLine = 0;
-    Storm::Source::SReg::SRegSaveValue("Diablo II", "UseCmdLine", 0, bUseCmdLine);
+    Storm::Source::SReg::SRegSaveValue("Diablo II", "UseCmdLine", 0, 0);
     if (gnServiceRunning) {
-      Storm::Source::SReg::SRegLoadString("Diablo II", "SvcCmdLine", 0, REGISTRY_CmdLine, 0x400);
-      *ppszText = REGISTRY_CmdLine;
+      szSaved[0] = '\0';
+      Storm::Source::SReg::SRegLoadString("Diablo II", "SvcCmdLine", 0, szSaved, sizeof(szSaved));
+      szSaved[sizeof(szSaved) - 1] = '\0';
+      if (strlen(szSaved) < cbLine) {
+        strcpy(szLine, szSaved);
+        bReplaced = true;
+      }
     }
+
+    return bReplaced;
 }
 
 // Windows-only, not in the 1.14d Mac binary (it has no registry, ini file, security descriptor or service control manager).
 #if defined(_WIN32)
-void __stdcall CreateRegedit() {
-    DWORD dwValueInfo;
-    DWORD dwValueNameLen;
-    DWORD dwValueDataSize;
-    HKEY hKeyDest;
-    HKEY hKeySrc;
-    uint8_t dataBuf[1024];
-    char szValueName[260];
-    LSTATUS nRegStatus = RegOpenKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta", &hKeySrc);
-    if (!nRegStatus) {
-      DWORD dwIndex;
-      /* PHKEY phkResult for RegCreateKeyA */ /* LPCSTR lpSubKey for RegCreateKeyA */ /* HKEY hKey for RegCreateKeyA */ RegCreateKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II", &hKeyDest);
-      dwIndex = 0;
-      do {
-        /* LPDWORD lpcbData for RegEnumValueA */ /* LPBYTE lpData for RegEnumValueA */ /* LPDWORD lpType for RegEnumValueA */ /* LPDWORD lpReserved for RegEnumValueA */ /* LPDWORD lpcchValueName for RegEnumValueA */ /* LPSTR lpValueName for RegEnumValueA */ /* DWORD dwIndex for RegEnumValueA */ /* HKEY hKey for RegEnumValueA */ dwValueNameLen = 0x104;
-        dwValueDataSize = 0x400;
-        nRegStatus = RegEnumValueA(hKeySrc, dwIndex, szValueName, &dwValueNameLen, (LPDWORD)0x0, &dwValueInfo, dataBuf, &dwValueDataSize);
-        dwIndex++;
-        if (nRegStatus) {
-          break;
-        }
-
-        /* DWORD cbData for RegSetValueExA */ /* BYTE * lpData for RegSetValueExA */ /* DWORD dwType for RegSetValueExA */ /* DWORD Reserved for RegSetValueExA */ /* LPCSTR lpValueName for RegSetValueExA */ /* HKEY hKey for RegSetValueExA */ nRegStatus = RegSetValueExA(hKeyDest, szValueName, 0, dwValueInfo, dataBuf, dwValueDataSize);
-      } while (!nRegStatus);
-
-      /* HKEY hKey for RegCloseKey */ RegCloseKey(hKeyDest);
-      /* HKEY hKey for RegCloseKey */ RegCloseKey(hKeySrc);
-      /* LPCSTR lpSubKey for RegDeleteKeyA */ /* HKEY hKey for RegDeleteKeyA */ RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Blizzard Entertainment\\Diablo II Beta");
-    }
-
+// A service starts in system32; the game's files are beside the executable.
+void __stdcall ServiceSetWorkingDirectory() {
     char szInstallPath[MAX_PATH] = "";
     Fog::Source::SFile::SFILE_GetInstallPath(szInstallPath, sizeof(szInstallPath));
     if (gnServiceRunning) {
@@ -1700,43 +1304,6 @@ BOOL __stdcall LIB_LoadAdvapi32() {
 }
 
 #endif
-#if !D2_MAC_CARBON
-// @sourcefile .\Main.cpp
-static int __stdcall CLIENT_CheckIfApplicationModeIsInCommandLineAndSetItToArgument(eD2ApplicationMode * eAppMode, char * szText) {
-    // Static local variables (originally global data)
-    static char * gApplicationModeCommandLineArgumentArray[6] = { (char*)"modstate0", (char*)"client", (char*)"server", (char*)"multiplayer", (char*)"launcher", (char*)"expand" }; D2_STATIC_GUARD(gApplicationModeCommandLineArgumentArray, "Game::Main::CLIENT_CheckIfApplicationModeIsInCommandLineAndSetItToArgument::gApplicationModeCommandLineArgumentArray");
-
-    int nStrCmp;
-    char cChar;
-    char* pszModeStr;
-    char* pszCmdToken;
-    int nStrLen;
-    nStrLen = (int)strlen(szText);
-    char* szCmdLineCopy = (char*)D2_ALLOC_AT((size_t)(nStrLen + 1), ".\\Main.cpp", 0x1ba);
-    Storm::Source::SSTR::SStrCopy(szCmdLineCopy, szText, (int32_t)(nStrLen + 1));
-    pszCmdToken = strtok(szCmdLineCopy, "-");
-    while (pszCmdToken) {
-      eD2ApplicationMode eMode;
-      eMode = APPMODE_mode0;
-      do {
-        pszModeStr = gApplicationModeCommandLineArgumentArray[eMode];
-        int nLen = (int)strlen(pszModeStr);
-        nStrCmp = strncmp(pszCmdToken, pszModeStr, nLen);
-        if (!nStrCmp && eMode != APPMODE_client) {
-          *eAppMode = eMode;
-        }
-
-        eMode += APPMODE_client;
-      } while ((int)eMode < 6);
-
-      pszCmdToken = strtok(nullptr, "-");
-    }
-
-    D2_FREE_AT(szCmdLineCopy, ".\\Main.cpp", 0x1e0);
-    return 1;
-}
-
-#endif
 #if defined(_WIN32)
 // lpHandlerProc parameter of RegisterServiceCtrlHandlerA
 void __stdcall ERRORMANAGER_ServiceControlHandler(int32_t nServiceControl) {
@@ -1789,11 +1356,7 @@ static BOOL Unreferenced_00406470(SC_HANDLE * phSCManager, SC_HANDLE * phService
 void __fastcall PreInitApplication(int32_t argc, char * * argv) {
     D2IniConfigStrc pD2IniData;
     char szVersionString[260];
-    char* szRawCommandLine = "";
-    if (argc > 1) {
-      szRawCommandLine = argv[argc - 1];
-    }
-
+    // argv is the real argument vector: argv[0] the program, argv[1..] the arguments.
     Storm::Source::SSTR::SStrPrintf(szVersionString, 0x104, "v%d.%02d", 1, 0xe);
     Fog::Source::SFile::FILETOOLS_SetLogFilePathWithoutDateAndExtension2("D2");
     Fog::Src::ErrorManager::ERRORMANAGER_InitErrorManager("Diablo II", szVersionString, 1);
@@ -1806,32 +1369,32 @@ void __fastcall PreInitApplication(int32_t argc, char * * argv) {
     }
 #endif
 
+    // The mode words and options come from argv. After a patch the launcher restarts the game with
+    // none, and the arguments it last ran with are used instead.
+    D2Config::ArgList relaunchArgs;
 #if defined(_WIN32)
-    D2INIT_CheckCommandLineOrLoadItFromRegistry(&szRawCommandLine);
-    CreateRegedit();
-#endif
-    char* szCommandLine = szRawCommandLine;
-    eD2ApplicationMode eAppMode = APPMODE_launcher;
-    CLIENT_CheckIfApplicationModeIsInCommandLineAndSetItToArgument(&eAppMode, szRawCommandLine);
-    MISC_InitD2IniAndIgnorelist(&pD2IniData, szCommandLine);
-    pD2IniData.pTrueFunction = ReturnTrue;
-#if D2_RENDERER_OPENGL
-    // -opengl stays set: ApplicationMain selects the OpenGL row for it.
-#else
-    pD2IniData.bOPENGL = false;
-#endif
-#if !defined(_WIN32) && D2_BACKEND_POSIX
-    // Win32Posix has no Direct3D: full screen is D2Uni (mode 2) or OpenGL, never mode 6. With
-    // bD3D set, ClientInit_Renderer_D3D makes the client's engine 6, so DrawFloorTile, dRoofDraw
-    // and the wall pass build 6x6 vertex light grids, while D2Uni lights through D2gfx's
-    // fpDrawGroundTile, which reads an 8x8 grid: subtile rows 3 and 4 of every floor tile took
-    // their light from past the 6x6 grid and the floor was banded dark per tile row.
-    pD2IniData.bD3D = false;
-#else
-    if (!pD2IniData.b3DFX) {
-      pD2IniData.bD3D = !pD2IniData.bWINDOW;
+    {
+      char szLine[D2Config::MAX_LINE];
+      if (!D2Config::JoinArgs(argc, argv, 1, szLine, sizeof(szLine))) {
+        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Command line too long; the rest is ignored");
+      }
+      if (D2INIT_CheckCommandLineOrLoadItFromRegistry(szLine, sizeof(szLine))) {
+        D2Config::SplitCommandLine(szLine, "d2", &relaunchArgs);
+        argc = relaunchArgs.argc;
+        argv = relaunchArgs.argv;
+      }
     }
+    ServiceSetWorkingDirectory();
 #endif
+    eD2ApplicationMode eAppMode = APPMODE_launcher;
+    MISC_InitD2IniBase(&pD2IniData);
+    Game::Config::ApplyArgs(&pD2IniData, argc, argv, 1, &eAppMode);
+    pD2IniData.pTrueFunction = ReturnTrue;
+    // One decision for the renderer, from -renderer, the legacy flags, [VIDEO] in D2.ini and what
+    // this build links. It rewrites bWINDOW, b3DFX, bOPENGL and bD3D to match, so everything that
+    // still reads them agrees: a windowed or D2Uni run never has bD3D set, which would make
+    // ClientInit_Renderer_D3D build the 6x6 vertex light grids D2Uni does not read.
+    Game::Config::ResolveRenderer(&pD2IniData);
 
     ApplicationMain(WinMain_hInstance, &pD2IniData, eAppMode);
     D2LUA_Shutdown();
@@ -1886,11 +1449,13 @@ int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lp
     WinMain_nShowCmd = nShowCmd;
     BOOL bStartedAsService = StartDiablo2ServerAsService();
     if (!bStartedAsService) {
-      char* aszArgv[2];
-      aszArgv[0] = "d2server";
-      aszArgv[1] = lpCmdLine;
+      // WinMain hands over the command line as one string, without the program name.
+      D2Config::ArgList args;
+      if (!D2Config::SplitCommandLine(lpCmdLine, "d2", &args)) {
+        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Command line too long; the rest is ignored");
+      }
       LIB_LoadAdvapi32();
-      PreInitApplication(2, aszArgv);
+      PreInitApplication(args.argc, args.argv);
     }
 
     return 0;
@@ -1912,28 +1477,13 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 #endif
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_TARGET_CLIENT
-// The POSIX process entry: WinMain's client path (the server's is Redivivus/Server/ServerMain.cpp). Windows hands WinMain the command line as one
-// string, and PreInitApplication reads it as its last argument, so the arguments are joined.
+// The POSIX process entry: WinMain's client path (the server's is Redivivus/Server/ServerApi.cpp).
+// PreInitApplication takes the real argument vector.
 int main(int argc, char** argv) {
-    static char szCommandLine[0x400];
-    size_t nUsed = 0;
-    for (int nArg = 1; nArg < argc; nArg++) {
-      size_t nLen = strlen(argv[nArg]);
-      if (nUsed + nLen + 2 > sizeof(szCommandLine)) {
-        break;
-      }
-      if (nUsed) {
-        szCommandLine[nUsed++] = ' ';
-      }
-      memcpy(szCommandLine + nUsed, argv[nArg], nLen);
-      nUsed += nLen;
-    }
-    szCommandLine[nUsed] = '\0';
     if (!POSIX_LocateGameData()) {
       return 0;
     }
-    char* aszArgv[2] = {argv[0], szCommandLine};
-    Game::Main::PreInitApplication(2, aszArgv);
+    Game::Main::PreInitApplication(argc, argv);
     return 0;
 }
 #endif

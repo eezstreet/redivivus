@@ -20,7 +20,6 @@ namespace D2Client::Renderer {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __fastcall RENDERER_D3D_CopyPixelsWithStride(uint8_t * pSrc, uint8_t * pDest, size_t nWidthBytes, int nHeight, int nDestPitch, uint32_t dwParam6);
-void __fastcall RENDERER_D3D_CloseRegistryKey(HKEY * phKey);
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::Renderer

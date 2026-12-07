@@ -61,7 +61,7 @@ FolderChoice AskForFolder() {
 int POSIX_LocateGameData(void) {
     if (HasGameData(MpqDir())) {
         if (!InstallPath_Record()) {
-            fprintf(stderr, "Win32Posix: could not keep InstallPath in the registry\n");
+            fprintf(stderr, "Win32Posix: could not keep InstallPath in the settings file\n");
         }
         return 1;
     }
@@ -104,7 +104,7 @@ int POSIX_LocateGameData(void) {
         }
         fprintf(stderr, "Win32Posix: game data in %s\n", MpqDir().c_str());
         if (!InstallPath_Record()) {
-            fprintf(stderr, "Win32Posix: could not keep InstallPath in the registry\n");
+            fprintf(stderr, "Win32Posix: could not keep InstallPath in the settings file\n");
         }
         return 1;
     }

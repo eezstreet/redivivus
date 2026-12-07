@@ -262,23 +262,16 @@ bool MpqDir_Store(const std::string& sDir) {
     return WritePrivateProfileStringA("Paths", "MpqDir", MpqDirSlot().c_str(), POSIX_SettingsFile()) != 0;
 }
 
+// Records the game folder as Storm's SRegLoadString("Diablo II", "InstallPath") reads it: SReg keeps
+// its values in the settings ini, [Diablo II] InstallPath.
 bool InstallPath_Record() {
     const std::string sValue = Path_ToWindows(MpqDir()) + "\\";
-    HKEY hKey = nullptr;
-    if (RegCreateKeyExA(HKEY_CURRENT_USER, "Software\\Blizzard Entertainment\\Diablo II", 0, nullptr, 0, 0x20006,
-                        nullptr, &hKey, nullptr) != 0) {
-        return false;
-    }
     char szOld[MAX_PATH] = "";
-    DWORD dwType = 0;
-    DWORD cbOld = sizeof(szOld) - 1;
-    bool bOk = true;
-    if (RegQueryValueExA(hKey, "InstallPath", nullptr, &dwType, (LPBYTE)szOld, &cbOld) != 0 || dwType != 1 /* REG_SZ */ ||
-        strcmp(szOld, sValue.c_str()) != 0) {
-        bOk = RegSetValueExA(hKey, "InstallPath", 0, 1, (const BYTE*)sValue.c_str(), (DWORD)sValue.size() + 1) == 0;
+    GetPrivateProfileStringA("Diablo II", "InstallPath", "", szOld, sizeof(szOld), POSIX_SettingsFile());
+    if (sValue == szOld) {
+        return true;
     }
-    RegCloseKey(hKey);
-    return bOk;
+    return WritePrivateProfileStringA("Diablo II", "InstallPath", sValue.c_str(), POSIX_SettingsFile()) != 0;
 }
 
 // ---- the picture's scaling (Win32PosixUser.h) ----

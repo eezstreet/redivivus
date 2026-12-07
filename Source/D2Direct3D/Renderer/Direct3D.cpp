@@ -478,39 +478,14 @@ void __fastcall DIRECT3D_SetPerspectiveMode(uint32_t bPerspective) {
     g_bPerspectiveMode = bPerspective;
 }
 
+// Remembers the Direct3D device the first run settled on. SReg keeps it in the settings ini, in
+// the [Diablo II\VideoConfig] section that the device loader in this file reads.
 void __fastcall RENDERER_D3D_SaveDeviceConfigToRegistry(uint32_t nRenderMode, int nDeviceIndex) {
-    char szGuidKey[260];
-    char szDeviceNameKey[260];
-    char szFlagsKey[260];
-    DWORD dwDisposition;
-    sprintf(szDeviceNameKey, "DeviceName");
-    sprintf(szFlagsKey, "dwFlags");
-    sprintf(szGuidKey, "GUID");
-    HKEY hCreatedKey = (HKEY)0x0;
-    LSTATUS nRegResult = RegCreateKeyExA(HKEY_CURRENT_USER, "SOFTWARE\\Blizzard Entertainment\\Diablo II\\VideoConfig", 0, (LPSTR)0x0, 0, 0x20006, (LPSECURITY_ATTRIBUTES)0x0, &hCreatedKey, &dwDisposition);
-    if (nRegResult) {
-      return;
-    }
-
-    HKEY hKey = hCreatedKey;
-    uint32_t dwRegValue = nRenderMode;
-    /* BYTE * lpData for RegSetValueExA */ /* DWORD dwType for RegSetValueExA */ /* DWORD Reserved for RegSetValueExA */ /* LPCSTR lpValueName for RegSetValueExA */ /* HKEY hKey for RegSetValueExA */ RegSetValueExA(hCreatedKey, "Render", 0, 4, (uint8_t*)&dwRegValue, 4);
-    char* lpData = gdwD3DDeviceFlags[nDeviceIndex].szName;
-    if (!lpData) {
-      AtlThrow(0x80004005);
-    }
-
-    int nNameLen = lstrlenA(lpData);
-    nNameLen += 1;
-    /* DWORD cbData for RegSetValueExA */ /* BYTE * lpData for RegSetValueExA */ /* DWORD dwType for RegSetValueExA */ /* DWORD Reserved for RegSetValueExA */ /* LPCSTR lpValueName for RegSetValueExA */ /* HKEY hKey for RegSetValueExA */ RegSetValueExA(hKey, szDeviceNameKey, 0, 1, (uint8_t*)lpData, nNameLen);
-    dwRegValue = gdwD3DDeviceFlags[nDeviceIndex].dwFlags;
-    /* DWORD cbData for RegSetValueExA */ /* BYTE * lpData for RegSetValueExA */ /* DWORD dwType for RegSetValueExA */ /* DWORD Reserved for RegSetValueExA */ /* LPCSTR lpValueName for RegSetValueExA */ /* HKEY hKey for RegSetValueExA */ RegSetValueExA(hKey, szFlagsKey, 0, 4, (uint8_t*)&dwRegValue, 4);
-    /* DWORD cbData for RegSetValueExA */ /* BYTE * lpData for RegSetValueExA */ /* DWORD dwType for RegSetValueExA */ /* DWORD Reserved for RegSetValueExA */ /* LPCSTR lpValueName for RegSetValueExA */ /* HKEY hKey for RegSetValueExA */ RegSetValueExA(hKey, szGuidKey, 0, 3, (uint8_t*)&gdwD3DDeviceFlags[nDeviceIndex].guid, 0x10);
-    if (!hKey) {
-      return;
-    }
-
-    /* HKEY hKey for RegCloseKey */ RegCloseKey(hKey);
+    char szSection[] = "Diablo II\\VideoConfig";
+    Storm::Source::SReg::SRegSaveValue(szSection, "Render", 0, (int32_t)nRenderMode);
+    Storm::Source::SReg::SRegSaveString(szSection, "DeviceName", 0, gdwD3DDeviceFlags[nDeviceIndex].szName);
+    Storm::Source::SReg::SRegSaveValue(szSection, "dwFlags", 0, (int32_t)gdwD3DDeviceFlags[nDeviceIndex].dwFlags);
+    Storm::Source::SReg::SRegSaveData(szSection, "GUID", 0, (BYTE *)&gdwD3DDeviceFlags[nDeviceIndex].guid, sizeof(gdwD3DDeviceFlags[nDeviceIndex].guid));
 }
 
 void __stdcall RENDERER_D3D_AllocateTextureCaches() {

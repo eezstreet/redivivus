@@ -126,6 +126,8 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|MoreFiles|macstubs|modernstubs)/")
     # The command-line core's unit test has a main(); it is a target of its own (cmdline_test).
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/tests/")
+    # The settings-file handler for the Win32Posix builds; this build has d2_settings_path_win32.cpp.
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/d2_settings_path_posix[.]cpp$")
     # The Lua host's own test program has a main(); it is a target of its own below.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Lua/test/")
     # The override tables: each one #includes its Source unit and takes that unit's place in a

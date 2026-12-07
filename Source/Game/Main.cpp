@@ -5,6 +5,7 @@
 #include "Source/D2gfx/Src/RendererRegistry.h"
 #include "Source/Game/GameConfig.h"
 #include "Redivivus/Config/d2_cmdline.h"
+#include "Redivivus/Config/d2_settings_path.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Hell/D2Hell.h"
 #include "Source/D2Lang/D2Lang.h"
@@ -685,11 +686,13 @@ void * MISC_OperatorNewShim(uint32_t nSize) {
 }
 
 #if !D2_MAC_CARBON
-// Builds the path of D2.ini beside the executable. Expanded inline by MISC_GetValueFromD2Ini;
-// 1.14d also keeps an unreferenced out-of-line copy (keep_ below).
+// The path of the settings ini: D2.ini beside the executable, or in the player's folder when that
+// one cannot be written (D2Settings_FilePath). It is the file SReg stores to as well, so the
+// options read here and the values the game saves live together.
 static inline void MISC_GetD2IniPath(char * szIniPath) {
-    Fog::Source::SFile::SFILE_GetExecutableDirectory(szIniPath, MAX_PATH);
-    Storm::Source::SSTR::SStrPack(szIniPath, "D2.ini", MAX_PATH);
+    szIniPath[0] = '\0';
+    strncpy(szIniPath, D2Settings_FilePath(), MAX_PATH - 1);
+    szIniPath[MAX_PATH - 1] = '\0';
 }
 
 void __stdcall MISC_GetValueFromD2Ini(D2IniConfigStrc * pD2IniData) {

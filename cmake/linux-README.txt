@@ -23,7 +23,7 @@ The game data is not included: it needs the .mpq files of your own Diablo II 1.1
   $XDG_DATA_HOME/Diablo II (default ~/.local/share/Diablo II)
   the folder chosen when the game asked for it (kept in Win32Posix.ini)
 
-Saves, Registry.ini and Win32Posix.ini are kept in $XDG_DATA_HOME/Diablo II
+Saves and Win32Posix.ini (the game's settings too) are kept in $XDG_DATA_HOME/Diablo II
 (D2_INSTALL_DIR names another folder); mods in its mods/ folder or beside the program.
 
 The game needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, Fedora 40), libGL and libGLU.
@@ -31,7 +31,7 @@ The game needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, Fedora 40), libGL a
 The server (d2host, lib/) needs no SDL, no X11 or Wayland, no GL and no audio library: only
 libc, libm, libstdc++ and libgcc_s, as Ubuntu 24.04 or Debian 13 has them, so it runs in a slim
 container such as debian:trixie-slim or gcr.io/distroless/cc-debian13. Mount the MPQs and
-point D2_MPQ_DIR at them; saves and Registry.ini go to $XDG_DATA_HOME/Diablo II. It listens on
+point D2_MPQ_DIR at them; saves and settings go to $XDG_DATA_HOME/Diablo II. It listens on
 TCP port 4000:
 
   docker run -v /path/to/mpqs:/d2data:ro -e D2_MPQ_DIR=/d2data -p 4000:4000 \

@@ -4,6 +4,10 @@
 #include "Source/Storm/Source/SErr.h"
 #include "Source/Storm/Source/SSTR.h"
 #include "Source/D2Headers/d2_platform.h"
+#include "Redivivus/Config/d2_settings_path.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -32,161 +36,164 @@ BOOL __stdcall SRegGetBaseKey(uint8_t byFlags, char * szText, int32_t nBufSize) 
     return 1;
 }
 
+// The registry is gone. What SReg stored there is kept in the settings ini (D2Settings_FilePath),
+// one section per old key path, one key per old value:
+//     [Diablo II]            was  ...\Blizzard Entertainment\Diablo II
+//     [Battle.net\Configuration]   was  ...\Battle.net\Configuration  (flag 2: the Battle.net base)
+// HKCU and HKLM are one store now, so the flags that pick between them do nothing. A string is
+// stored as text and a number in decimal (the loaders read either); binary data as "hex:" and
+// the bytes in hex.
+namespace {
+
+const char kHexPrefix[] = "hex:";
+
+void SectionName(uint32_t dwFlags, char * pszSubKey, char * szSection, size_t cbSection) {
+    szSection[0] = '\0';
+    if (!(dwFlags & 0x10) && (dwFlags & 2)) {
+      SSTR::SStrCopy(szSection, "Battle.net\\", (int32_t)cbSection);
+    }
+    SSTR::SStrPack(szSection, pszSubKey, (int32_t)cbSection);
+}
+
+// Reads one value into a malloc'd, NUL-terminated string; null when it is not there.
+char * ReadRaw(const char * szSection, const char * szKey) {
+    static const char kMissing[] = "\x01<missing>\x01";
+    const char * szFile = D2Settings_FilePath();
+    size_t cb = 512;
+    for (;;) {
+      char * pBuf = (char *)malloc(cb);
+      if (!pBuf) {
+        return nullptr;
+      }
+      const DWORD nLen = GetPrivateProfileStringA(szSection, szKey, kMissing, pBuf, (DWORD)cb, szFile);
+      if (nLen + 1 < cb) {
+        if (!strcmp(pBuf, kMissing)) {
+          free(pBuf);
+          return nullptr;
+        }
+        return pBuf;
+      }
+      free(pBuf);
+      if (cb >= 0x100000) {
+        return nullptr;
+      }
+      cb *= 4;
+    }
+}
+
+int HexNibble(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+}  // namespace
+
 // @wasnamed SSTR_RegistryDeleteValue
-// @basis internal. NOT an exported Storm symbol: no such name on the 337-entry Storm 1.10b export table. Renamed only to correct the module prefix - this is SReg code, not SStr code. Worker for SRegDeleteValue: builds the key path via SRegGetBaseKey, then RegDeleteValueA on HKCU (0x80000001) and/or HKLM (0x80000002) as the flag bits select.
-// @namespace-fix moved from Storm::Source::SSTR to Storm::Source::SReg. SReg is a separate
-// Storm module with its own nine exported symbols; nothing in this family belongs to the string module.
-// The SReg block occupies 00414930-0041513f, contiguous, between SStr and SFile.
-// Worker for SRegDeleteValue: deletes one registry value.
-// Name from the PowerPC 1.13c Storm traceback table (static InternalDeleteEntry @10037640).
+// Worker for SRegDeleteValue: deletes one stored value.
 BOOL __fastcall SREG_InternalDeleteEntry(DWORD byFlags, char * pszSubKey, LPCSTR szValueName) {
-    LPCSTR szValue = szValueName;
-    BOOL bSuccess = FALSE;
-    char szKeyPath[MAX_PATH];
-    HKEY hKey;
-    szKeyPath[0] = '\0';
-    if (!(byFlags & 0x10)) {
-      SRegGetBaseKey((uint8_t)byFlags, szKeyPath, sizeof(szKeyPath));
+    char szSection[MAX_PATH];
+    SectionName(byFlags, pszSubKey, szSection, sizeof(szSection));
+    char * pOld = ReadRaw(szSection, szValueName);
+    if (!pOld) {
+      SetLastError(2);  // ERROR_FILE_NOT_FOUND
+      return FALSE;
     }
-
-    SSTR::SStrPack(szKeyPath, pszSubKey, sizeof(szKeyPath));
-    LSTATUS nUserError = 0;
-    if ((byFlags & 5) != 4) {
-      LSTATUS nError = RegOpenKeyExA(HKEY_CURRENT_USER, szKeyPath, 0, 0x20019, &hKey);
-      if (!nError) {
-        nError = RegDeleteValueA(hKey, szValue);
-        if (nError) {
-          nUserError = nError;
-        }
-
-        nError = RegCloseKey(hKey);
-      }
-
-      if (nError) {
-        nUserError = nError;
-      }
-
-      if (!nUserError) {
-        bSuccess = TRUE;
-      }
+    free(pOld);
+    if (!WritePrivateProfileStringA(szSection, szValueName, nullptr, D2Settings_FilePath())) {
+      return FALSE;
     }
-
-    LSTATUS nMachineError = 0;
-    if ((byFlags & 5) != 1) {
-      LSTATUS nError = RegOpenKeyExA(HKEY_LOCAL_MACHINE, szKeyPath, 0, 0x20019, &hKey);
-      if (!nError) {
-        nError = RegDeleteValueA(hKey, szValue);
-        if (nError) {
-          nMachineError = nError;
-        }
-
-        nError = RegCloseKey(hKey);
-      }
-
-      if (nError) {
-        nMachineError = nError;
-      }
-
-      if (!nMachineError) {
-        return TRUE;
-      }
-    }
-
-    if (bSuccess) {
-      return bSuccess;
-    }
-
-    if (nUserError) {
-      SetLastError(nUserError);
-    } else {
-      SetLastError(nMachineError);
-    }
-
-    return bSuccess;
+    return TRUE;
 }
 
 // @wasnamed SSTR_RegistryReadValue
-// @basis internal. NOT an exported Storm symbol: no such name on the 337-entry Storm 1.10b export table. Renamed only to correct the module prefix - this is SReg code, not SStr code. Register-convention worker shared by SRegLoadValue, SRegLoadString and SRegLoadData: RegQueryValueExA against HKCU then HKLM, returning the REG type and byte count to the caller, which is what interprets them.
 // @blizzard InternalLoadEntry (SREG.CPP)
+// Worker shared by SRegLoadValue, SRegLoadString and SRegLoadData. Reports the value as REG_SZ
+// (1) text, or REG_BINARY (3) when it was saved as hex. With pbData null it only reports the size.
 static BOOL __stdcall SREG_InternalLoadEntry(char * pszSubKey, LPCSTR szValueName, uint8_t byFlags, LPDWORD pdwType, LPBYTE pbData, DWORD dwBufSize, LPDWORD pdwDataLen) {
-    char szKeyPath[260];
+    char szSection[MAX_PATH];
     *pdwDataLen = 0;
-    HKEY hKey;
-    hKey = (HKEY)0x0;
-    LSTATUS dwErrCode;
-    dwErrCode = 0x3f3;
-    szKeyPath[0] = '\0';
-    if (!(byFlags & 0x10)) {
-      SRegGetBaseKey(byFlags, szKeyPath, 0x104);
+    SectionName(byFlags, pszSubKey, szSection, sizeof(szSection));
+    char * pRaw = ReadRaw(szSection, szValueName);
+    if (!pRaw) {
+      SetLastError(2);  // ERROR_FILE_NOT_FOUND
+      return 0;
     }
 
-    SSTR::SStrPack(szKeyPath, pszSubKey, 0x104);
-    if (!(byFlags & 4)) {
-      dwErrCode = RegOpenKeyExA(HKEY_CURRENT_USER, szKeyPath, 0, 0x20019, &hKey);
-      if (!dwErrCode) {
-        *pdwDataLen = dwBufSize;
-        dwErrCode = RegQueryValueExA(hKey, szValueName, (LPDWORD)0x0, pdwType, pbData, pdwDataLen);
-        RegCloseKey(hKey);
+    BOOL bOk = 1;
+    if (!strncmp(pRaw, kHexPrefix, sizeof(kHexPrefix) - 1)) {
+      const char * pHex = pRaw + sizeof(kHexPrefix) - 1;
+      const size_t nBytes = strlen(pHex) / 2;
+      *pdwType = 3;
+      *pdwDataLen = (DWORD)nBytes;
+      if (pbData) {
+        if (nBytes > dwBufSize) {
+          SetLastError(234);  // ERROR_MORE_DATA
+          bOk = 0;
+        } else {
+          for (size_t i = 0; i < nBytes; i++) {
+            const int nHi = HexNibble(pHex[i * 2]);
+            const int nLo = HexNibble(pHex[i * 2 + 1]);
+            pbData[i] = (uint8_t)(((nHi < 0 ? 0 : nHi) << 4) | (nLo < 0 ? 0 : nLo));
+          }
+        }
+      }
+    } else {
+      const size_t nBytes = strlen(pRaw) + 1;
+      *pdwType = 1;
+      *pdwDataLen = (DWORD)nBytes;
+      if (pbData) {
+        if (nBytes > dwBufSize) {
+          SetLastError(234);  // ERROR_MORE_DATA
+          bOk = 0;
+        } else {
+          memcpy(pbData, pRaw, nBytes);
+        }
       }
     }
-    if (dwErrCode && !(byFlags & 1)) {
-      dwErrCode = RegOpenKeyExA(HKEY_LOCAL_MACHINE, szKeyPath, 0, 0x20019, &hKey);
-      if (!dwErrCode) {
-        *pdwDataLen = dwBufSize;
-        dwErrCode = RegQueryValueExA(hKey, szValueName, (LPDWORD)0x0, pdwType, pbData, pdwDataLen);
-        RegCloseKey(hKey);
-      }
-    }
-    if (!dwErrCode) {
-      return 1;
-    }
-
-    SetLastError(dwErrCode);
-    return 0;
+    free(pRaw);
+    return bOk;
 }
 
 // @wasnamed SSTR_RegistryWriteValue
-// @basis internal. NOT an exported Storm symbol: no such name on the 337-entry Storm 1.10b export table. Renamed only to correct the module prefix - this is SReg code, not SStr code. Register-convention worker shared by SRegSaveValue, SRegSaveString and SRegSaveData: RegCreateKeyExA then RegSetValueExA with a caller-supplied REG type, optional RegFlushKey on flag bit 3.
-// @namespace-fix moved from Storm::Source::SSTR to Storm::Source::SReg. SReg is a separate
-// Storm module with its own nine exported symbols; nothing in this family belongs to the string module.
-// The SReg block occupies 00414930-0041513f, contiguous, between SStr and SFile.
 // @blizzard InternalSaveEntry (SREG.CPP)
+// Worker shared by SRegSaveValue, SRegSaveString and SRegSaveData: dwType 1 is text, 4 a number,
+// anything else (binary, multi-string) is kept as hex.
 static int __stdcall SREG_InternalSaveEntry(char * pszSubKey, LPCSTR szValueName, uint32_t dwType, uint8_t * pbData, uint32_t dwDataLen, uint32_t dwFlags) {
-    DWORD dwDisposition;
-    HKEY hKey;
-    char szKeyPath[260];
-    uint8_t* pbDataLocal;
-    pbDataLocal = pbData;
-    szKeyPath[0] = '\0';
-    if (!(dwFlags & 0x10)) {
-      SRegGetBaseKey((uint8_t)dwFlags, szKeyPath, 0x104);
-    }
+    char szSection[MAX_PATH];
+    SectionName(dwFlags, pszSubKey, szSection, sizeof(szSection));
 
-    SSTR::SStrPack(szKeyPath, pszSubKey, 0x104);
-    DWORD dwErrCode;
-    dwErrCode = RegCreateKeyExA((dwFlags & 4) != 0 ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER, szKeyPath, 0, (LPSTR)0x0, 0, 0x20006, (LPSECURITY_ATTRIBUTES)0x0, &hKey, &dwDisposition);
-    if (!dwErrCode) {
-      /* DWORD cbData for RegSetValueExA */ /* BYTE * lpData for RegSetValueExA */ /* DWORD dwType for RegSetValueExA */ /* DWORD Reserved for RegSetValueExA */ /* LPCSTR lpValueName for RegSetValueExA */ /* HKEY hKey for RegSetValueExA */ dwErrCode = RegSetValueExA(hKey, szValueName, 0, dwType, pbDataLocal, dwDataLen);
-      if (!dwErrCode) {
-        if (dwFlags & 8) {
-          /* HKEY hKey for RegFlushKey */ dwErrCode = RegFlushKey(hKey);
-          if (dwErrCode) {
-            goto close_key_and_fail;
-          }
-        }
-
-        /* HKEY hKey for RegCloseKey */ dwErrCode = RegCloseKey(hKey);
-        if (!dwErrCode) {
-          return 1;
-        }
+    char * pText = nullptr;
+    char szNumber[16];
+    const char * szOut = nullptr;
+    if (dwType == 4 && dwDataLen >= 4) {
+      uint32_t nValue;
+      memcpy(&nValue, pbData, sizeof(nValue));
+      sprintf(szNumber, "%u", nValue);
+      szOut = szNumber;
+    } else if (dwType == 1) {
+      szOut = (const char *)pbData;
+    } else {
+      pText = (char *)malloc(sizeof(kHexPrefix) + (size_t)dwDataLen * 2);
+      if (!pText) {
+        SetLastError(8);  // ERROR_NOT_ENOUGH_MEMORY
+        return 0;
       }
-
-      close_key_and_fail:
-      /* HKEY hKey for RegCloseKey */ RegCloseKey(hKey);
+      memcpy(pText, kHexPrefix, sizeof(kHexPrefix) - 1);
+      char * pDst = pText + sizeof(kHexPrefix) - 1;
+      for (uint32_t i = 0; i < dwDataLen; i++) {
+        static const char kDigits[] = "0123456789abcdef";
+        *pDst++ = kDigits[pbData[i] >> 4];
+        *pDst++ = kDigits[pbData[i] & 15];
+      }
+      *pDst = '\0';
+      szOut = pText;
     }
 
-    /* DWORD dwErrCode for SetLastError */ SetLastError(dwErrCode);
-    return 0;
+    const BOOL bOk = WritePrivateProfileStringA(szSection, szValueName, szOut, D2Settings_FilePath());
+    free(pText);
+    return bOk ? 1 : 0;
 }
 
 // @oracle Storm PPC export table, Mac PPC 1.10b Storm: "SRegDeleteValue"

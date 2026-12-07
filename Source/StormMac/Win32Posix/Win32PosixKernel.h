@@ -1,4 +1,4 @@
-// Win32Posix: the kernel entry points (files, time, threads, modules, locale, the registry,
+// Win32Posix: the kernel entry points (files, time, threads, modules, locale,
 // strings and the CRT's Microsoft extras) the shared game code calls, as the SDK declares them.
 // Read through Win32Posix.h. d2_platform.h still declares the file calls it gives every
 // non-Windows build (ReadFile, CreateFileA, SetFilePointer ...) over these types.
@@ -6,8 +6,6 @@
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
-#define HKEY_CURRENT_USER ((HKEY)(uintptr_t)0x80000001)
-#define HKEY_LOCAL_MACHINE ((HKEY)(uintptr_t)0x80000002)
 #define ERROR_SUCCESS 0L
 #define ERROR_IO_PENDING 997L
 #define FILE_BEGIN 0
@@ -187,19 +185,6 @@ UINT GetPrivateProfileIntA(LPCSTR lpAppName, LPCSTR lpKeyName, INT nDefault, LPC
 DWORD GetPrivateProfileStringA(LPCSTR lpAppName, LPCSTR lpKeyName, LPCSTR lpDefault, LPSTR lpReturnedString, DWORD nSize,
                                LPCSTR lpFileName);
 BOOL WritePrivateProfileStringA(LPCSTR lpAppName, LPCSTR lpKeyName, LPCSTR lpString, LPCSTR lpFileName);
-
-// ---- the registry ----
-LSTATUS RegOpenKeyExA(HKEY hKey, LPCSTR lpSubKey, DWORD ulOptions, DWORD samDesired, HKEY* phkResult);
-LSTATUS RegCreateKeyExA(HKEY hKey, LPCSTR lpSubKey, DWORD Reserved, LPSTR lpClass, DWORD dwOptions,
-                        DWORD samDesired, LPSECURITY_ATTRIBUTES lpSecurityAttributes, HKEY* phkResult,
-                        LPDWORD lpdwDisposition);
-LSTATUS RegCloseKey(HKEY hKey);
-LSTATUS RegQueryValueExA(HKEY hKey, LPCSTR lpValueName, LPDWORD lpReserved, LPDWORD lpType, LPBYTE lpData,
-                         LPDWORD lpcbData);
-LSTATUS RegSetValueExA(HKEY hKey, LPCSTR lpValueName, DWORD Reserved, DWORD dwType, const BYTE* lpData,
-                       DWORD cbData);
-LSTATUS RegDeleteValueA(HKEY hKey, LPCSTR lpValueName);
-LSTATUS RegFlushKey(HKEY hKey);
 
 // ---- strings ----
 #define CP_ACP 0

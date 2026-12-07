@@ -70,7 +70,7 @@ std::string ReadAll(const std::string& sPath) {
 std::string RunCase(const std::string& sInstall, const std::string& sMpqEnv, const std::string& sStore = "") {
     unlink(g_sResult.c_str());
     std::vector<std::string> aEnv = {"D2_INSTALL_DIR=" + sInstall, "D2_MPQDIR_TEST_OUT=" + g_sResult,
-                                     "HOME=" + g_sRoot, "D2_REGISTRY=" + g_sRoot + "/Registry.ini"};
+                                     "HOME=" + g_sRoot};
     if (!sMpqEnv.empty()) {
         aEnv.push_back("D2_MPQ_DIR=" + sMpqEnv);
     }
@@ -111,12 +111,10 @@ int Child() {
     }
     char szInstallPath[MAX_PATH] = "";
     DWORD cbInstallPath = sizeof(szInstallPath);
-    HKEY hKey = nullptr;
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Blizzard Entertainment\\Diablo II", 0, 0x20019, &hKey) != 0 ||
-        RegQueryValueExA(hKey, "InstallPath", nullptr, nullptr, (LPBYTE)szInstallPath, &cbInstallPath) != 0) {
+    if (!GetPrivateProfileStringA("Diablo II", "InstallPath", "", szInstallPath, cbInstallPath, POSIX_SettingsFile()) ||
+        !szInstallPath[0]) {
         return 1;
     }
-    RegCloseKey(hKey);
     char szModule[MAX_PATH] = "";
     GetModuleFileNameA(nullptr, szModule, sizeof(szModule));
     pFile = fopen((std::string(getenv("D2_MPQDIR_TEST_OUT")) + ".game").c_str(), "wb");
@@ -206,7 +204,7 @@ int main(int argc, char** argv) {
     CHECK(ReadAll(g_sResult + ".game") == sGame);
     CHECK(RunCase(sInstall, "") == sBeside);
     CHECK(ReadAll(g_sResult + ".game") == WinDir(sBeside) + "|" + WinDir(sInstall) + "Game.exe");
-    CHECK(ReadAll(g_sRoot + "/Registry.ini").find("InstallPath=sz:" + WinDir(sBeside)) != std::string::npos);
+    CHECK(ReadAll(sInstall + "/Win32Posix.ini").find("InstallPath=" + WinDir(sBeside)) != std::string::npos);
 
     printf("mpqdir: %d checks, %d failed (%s)\n", g_nChecks, g_nFailures, g_sRoot.c_str());
     if (g_nFailures == 0) {

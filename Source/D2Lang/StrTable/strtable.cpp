@@ -809,39 +809,14 @@ uint32_t __stdcall STRTABLE_GetRegistryLanguage() {
     // The Mac reads no Control Panel language: the game's own language file decides.
     return 0;
 #else
-    // Static local variables (originally global data)
-    static char gszRegistryLanguage[256] = {}; D2_STATIC_GUARD(gszRegistryLanguage, "D2Lang::StrTable::strtable::STRTABLE_GetRegistryLanguage::gszRegistryLanguage");
-
-    DWORD dwType;
-    DWORD dwDataSize;
-    HKEY hKey;
-    char cChar;
-    LSTATUS lStatus = RegOpenKeyExA(HKEY_CURRENT_USER, "Control Panel\\International", 0, 0x20019, &hKey);
-    if (lStatus) {
+    // The user's language as the abbreviated name Windows uses ("ENU", "DEU" ...), which is what
+    // Control Panel\International\sLanguage held. Asked of Windows directly, not its registry.
+    char szLanguage[16] = "";
+    if (!GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SABBREVLANGNAME, szLanguage, sizeof(szLanguage)) || !szLanguage[0]) {
       return 0;
     }
 
-    /* LPDWORD lpcbData for RegQueryValueExA */ /* LPBYTE lpData for RegQueryValueExA */ /* LPDWORD lpType for RegQueryValueExA */ /* LPDWORD lpReserved for RegQueryValueExA */ /* LPCSTR lpValueName for RegQueryValueExA */ /* HKEY hKey for RegQueryValueExA */ lStatus = RegQueryValueExA(hKey, "sLanguage", (LPDWORD)0x0, &dwType, (LPBYTE)gszRegistryLanguage, &dwDataSize);
-    if (lStatus) {
-      return 0;
-    }
-
-    char* pcLangStr;
-    if (strlen(gszRegistryLanguage) == 0) {
-      return 0;
-    }
-
-    pcLangStr = gszRegistryLanguage;
-    char* pcEnd = pcLangStr + strlen(pcLangStr);
-    pcLangStr = pcEnd + 1;
-    if ((char*)(pcEnd - (char*)&gszRegistryLanguage) < (char*)(void*)0x4) {
-      uint32_t nLangId;
-      /* HKEY hKey for RegCloseKey */ RegCloseKey(hKey);
-      nLangId = STRTABLE_GetLanguageId(gszRegistryLanguage);
-      return nLangId;
-    }
-
-    return 0;
+    return STRTABLE_GetLanguageId(szLanguage);
 #endif
 }
 

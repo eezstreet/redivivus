@@ -149,7 +149,7 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
   4. the `MpqDir` remembered in `Win32Posix.ini`;
   5. otherwise a folder picker, which asks again for a folder without `d2data.mpq` and remembers the choice.
 
-  Saves, the registry and logs go to `~/Library/Application Support/Diablo II`.
+  Saves, settings (`Win32Posix.ini`) and logs go to `~/Library/Application Support/Diablo II`.
 - **Run:** `-w` windowed, `-opengl` the D2OpenGL renderer; Cmd-F toggles full screen.
 - **For:** playing and testing on a current Mac.
 - **Status:** arm64 only for now (Homebrew's SDL3 is arm64). Reaches the main menu, Act 1, save and

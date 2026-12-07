@@ -28,7 +28,6 @@ enum ObjectType : DWORD {
     OBJECT_THREAD,
     OBJECT_MAPPING,
     OBJECT_MODULE,
-    OBJECT_REGKEY,
     OBJECT_COMPLETION_PORT,
     OBJECT_OTHER,
 };
@@ -86,10 +85,10 @@ bool HasGameData(const std::string& sDir);
 // Makes sDir the MPQ directory, now and on the next launch (MpqDir in Win32Posix.ini); false
 // when the .ini could not be written (the directory is used for this run all the same).
 bool MpqDir_Store(const std::string& sDir);
-// Points the game's InstallPath (HKEY_CURRENT_USER\Software\Blizzard Entertainment\Diablo II,
-// the folder Fog's SFILE_GetInstallPath hands every archive lookup) at the MPQ directory, where
-// the game data was found; the install directory keeps the saves and the settings. False when
-// the registry could not be written.
+// Points the game's InstallPath ([Diablo II] InstallPath in the settings ini, which is where
+// Storm's SReg keeps it; the folder Fog's SFILE_GetInstallPath hands every archive lookup) at the
+// MPQ directory, where the game data was found; the install directory keeps the saves and the
+// settings. False when the ini could not be written.
 bool InstallPath_Record();
 // The POSIX path of a Windows one, as Wine maps it on a case-sensitive file system: each
 // component that does not exist as spelled is matched without case against its directory's
@@ -116,7 +115,7 @@ bool Thread_ExitCode(HANDLE hThread, LPDWORD pdwExitCode);
 int File_Descriptor(HANDLE hFile);
 
 // An .ini file as GetPrivateProfileString reads it: sections and keys matched without case,
-// comments and blank lines kept for the write back. The registry's file is one too.
+// comments and blank lines kept for the write back.
 struct IniFile {
     struct Entry {
         std::string sKey;  // empty for a line that is not key=value

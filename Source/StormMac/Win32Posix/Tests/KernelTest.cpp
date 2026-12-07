@@ -1,11 +1,11 @@
 // The Win32Posix kernel's unit test: files, the find calls, events and waits, threads and
-// critical sections, the clocks, the profile and the registry, virtual memory, file mappings,
+// critical sections, the clocks, the profile, virtual memory, file mappings,
 // the string calls and the completion port, each against what Windows answers.
 //
 //   ninja -C <modern build> d2_win32posix_test && <modern build>/d2_win32posix_test
 //
-// It runs in a fresh temporary install directory (D2_INSTALL_DIR) with its own registry file
-// (D2_REGISTRY), and exits nonzero when a check fails.
+// It runs in a fresh temporary install directory (D2_INSTALL_DIR) and exits nonzero when a check
+// fails.
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include <dlfcn.h>
@@ -429,44 +429,6 @@ void TestProfile() {
     CHECK(GetPrivateProfileIntA("Diablo II", "Windowed", 0, "D2.ini") == 1);
 }
 
-void TestRegistry() {
-    HKEY hKey;
-    const char* szKey = "Software\\Blizzard Entertainment\\Diablo II";
-    CHECK(RegOpenKeyExA(HKEY_CURRENT_USER, szKey, 0, 0x20019, &hKey) == 2);
-    DWORD dwDisposition = 0;
-    CHECK(RegCreateKeyExA(HKEY_CURRENT_USER, szKey, 0, nullptr, 0, 0xF003F, nullptr, &hKey, &dwDisposition) == 0 &&
-          dwDisposition == 1);
-    CHECK(RegSetValueExA(hKey, "Save Path", 0, 1, (const BYTE*)"C:\\Saves\\", 10) == 0);
-    DWORD dwResolution = 1;
-    CHECK(RegSetValueExA(hKey, "Resolution", 0, 4, (const BYTE*)&dwResolution, 4) == 0);
-    CHECK(RegCloseKey(hKey) == 0);
-    HKEY hParent;
-    CHECK(RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Blizzard Entertainment", 0, 0x20019, &hParent) == 0);
-    RegCloseKey(hParent);
-    CHECK(RegOpenKeyExA(HKEY_CURRENT_USER, "software\\BLIZZARD ENTERTAINMENT\\diablo ii", 0, 0x20019, &hKey) == 0);
-    char szValue[64];
-    DWORD dwType = 0, cb = 4;
-    CHECK(RegQueryValueExA(hKey, "Save Path", nullptr, &dwType, (LPBYTE)szValue, &cb) == 234 && cb == 10);
-    cb = sizeof(szValue);
-    CHECK(RegQueryValueExA(hKey, "save path", nullptr, &dwType, (LPBYTE)szValue, &cb) == 0 && dwType == 1 && cb == 10 &&
-          strcmp(szValue, "C:\\Saves\\") == 0);
-    DWORD dwRead = 0;
-    cb = 4;
-    CHECK(RegQueryValueExA(hKey, "Resolution", nullptr, &dwType, (LPBYTE)&dwRead, &cb) == 0 && dwType == 4 && dwRead == 1);
-    CHECK(RegDeleteValueA(hKey, "Resolution") == 0);
-    CHECK(RegQueryValueExA(hKey, "Resolution", nullptr, &dwType, (LPBYTE)&dwRead, &cb) == 2);
-    CHECK(RegFlushKey(hKey) == 0);
-    RegCloseKey(hKey);
-    FILE* pFile = fopen(getenv("D2_REGISTRY"), "rb");
-    char aText[512] = {};
-    CHECK(pFile && fread(aText, 1, sizeof(aText) - 1, pFile) > 0);
-    if (pFile) {
-        fclose(pFile);
-    }
-    CHECK(strstr(aText, "[HKEY_CURRENT_USER\\Software\\Blizzard Entertainment\\Diablo II]") &&
-          strstr(aText, "Save Path=sz:C:\\Saves\\"));
-}
-
 void TestMemory() {
     SYSTEM_INFO tInfo;
     GetSystemInfo(&tInfo);
@@ -644,7 +606,6 @@ int main() {
     char szReal[PATH_MAX];
     realpath(szDir, szReal);
     setenv("D2_INSTALL_DIR", szReal, 1);
-    setenv("D2_REGISTRY", (std::string(szReal) + "/Registry.ini").c_str(), 1);
     g_sPosixDir = szReal;
     g_sDir = "C:" + std::string(szReal) + "/";
     for (char& c : g_sDir) {
@@ -659,7 +620,6 @@ int main() {
     TestThreads();
     TestClocks();
     TestProfile();
-    TestRegistry();
     TestMemory();
     TestMapping();
     TestStrings();

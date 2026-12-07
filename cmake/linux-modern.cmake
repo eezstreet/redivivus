@@ -10,7 +10,7 @@
 #     SDL3, as on the Mac), and the Mac menu bar (Win32Posix/MacMenu.mm) is not built.
 #   - the renderer: D2OpenGL by default, where the Mac defaults to D2Uni. -nogl asks for D2Uni,
 #     and a GL that gives no 2.1 context falls back to it (OGL_SdlPreferOpenGL, oglSdl.cpp).
-#   - the player's files follow XDG: saves and Registry.ini under $XDG_DATA_HOME/Diablo II
+#   - the player's files follow XDG: saves and settings (Win32Posix.ini) under $XDG_DATA_HOME/Diablo II
 #     (default ~/.local/share/Diablo II), see Win32Posix/KernelPaths.cpp.
 #
 # Targets:
@@ -62,6 +62,7 @@ list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Source/globals/globals.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/3rdparty/crashy/crashyRoot.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_cmdline.cpp")
+list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_settings_path_posix.cpp")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
 # The Windows LNG resource loader and the Warden client, left out as in the macOS builds.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")

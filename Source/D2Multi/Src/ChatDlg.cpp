@@ -2130,29 +2130,6 @@ BOOL __stdcall CHATDLG_OnPressUserListNextLine(D2ControlMsg * pControlMsg) {
 
 namespace D2Multi::OOGUtilities {
 
-// Not in the 1.14d Mac binary: it has no registry.
-#if defined(_WIN32)
-static uint32_t __stdcall LAUNCHER_ReadRegistryValue(LPCSTR szSubKey, LPCSTR szValueName, LPBYTE pbData, DWORD dwDataSize, LPDWORD pdwDataSize) {
-    DWORD dwValueType;
-    HKEY hKey;
-    /* PHKEY phkResult for RegOpenKeyExA */ /* REGSAM samDesired for RegOpenKeyExA */ /* DWORD ulOptions for RegOpenKeyExA */ /* LPCSTR lpSubKey for RegOpenKeyExA */ /* HKEY hKey for RegOpenKeyExA */ *pdwDataSize = 0;
-    LSTATUS lStatus = RegOpenKeyExA(HKEY_LOCAL_MACHINE, szSubKey, 0, 0x20019, &hKey);
-    if (lStatus) {
-      return 0;
-    }
-
-    /* LPDWORD lpcbData for RegQueryValueExA */ /* LPBYTE lpData for RegQueryValueExA */ /* LPDWORD lpType for RegQueryValueExA */ *pdwDataSize = dwDataSize;
-    /* LPDWORD lpReserved for RegQueryValueExA */ /* LPCSTR lpValueName for RegQueryValueExA */ /* HKEY hKey for RegQueryValueExA */ lStatus = RegQueryValueExA(hKey, szValueName, (LPDWORD)0x0, &dwValueType, pbData, pdwDataSize);
-    if (lStatus) {
-      /* HKEY hKey for RegCloseKey */ RegCloseKey(hKey);
-      return 0;
-    }
-
-    /* HKEY hKey for RegCloseKey */ lStatus = RegCloseKey(hKey);
-    return (uint32_t)!lStatus;
-}
-#endif
-
 } // namespace D2Multi::OOGUtilities
 
 namespace D2Multi::ChatDlg {
@@ -4323,43 +4300,16 @@ int __stdcall OOGUTIL_OpenBrowserWithURL(D2ControlMsg * pControlMsg) {
     return 1;
 }
 #else
+// Opens the banner ad's URL in the user's default browser. The shell knows which that is; the
+// old code looked it up in HKLM\SOFTWARE\Classes.
 int __stdcall OOGUTIL_OpenBrowserWithURL(D2ControlMsg * pControlMsg) {
-    char szFileType[2048];
-    char szRegistryCommandPath[1024];
-    char szRegistryKeyPath[1024];
-    char szCommandLine[1024];
-    _STARTUPINFOA sStartupInfo;
-    _PROCESS_INFORMATION sProcessInfo;
-    DWORD dwBytesRead;
-    char* pszUrl;
-    pszUrl = pNetworkUnknown->pfnSendQueryAdURL(ghBannerAdProcess);
+    char* pszUrl = pNetworkUnknown->pfnSendQueryAdURL(ghBannerAdProcess);
     if (!pszUrl) {
       return 1;
     }
 
-    szFileType[0] = '\0';
-    memset(szFileType + 1, 0, sizeof(szFileType) - 1);
-    int bLaunched;
-    bLaunched = 0;
     SetForegroundWindow(GetDesktopWindow());
-    sprintf(szRegistryKeyPath, "%s\\.html", "SOFTWARE\\Classes");
-    if (LAUNCHER_ReadRegistryValue(szRegistryKeyPath, (LPCSTR)0x0, (LPBYTE)szFileType, 0x400, &dwBytesRead)) {
-      sprintf(szRegistryCommandPath, "%s\\%s\\shell\\open\\command", "SOFTWARE\\Classes", szFileType);
-      szCommandLine[0] = '\0';
-      memset(szCommandLine + 1, 0, sizeof(szCommandLine) - 1);
-      if (LAUNCHER_ReadRegistryValue(szRegistryCommandPath, (LPCSTR)0x0, (LPBYTE)szCommandLine, 0x400, &dwBytesRead)) {
-        strcat(szCommandLine, " ");
-        strcat(szCommandLine, pszUrl);
-        Storm::Source::SMem::SMemZero(&sStartupInfo, sizeof(_STARTUPINFOA));
-        sStartupInfo.cb = sizeof(sStartupInfo);
-        if (CreateProcessA((LPCSTR)0x0, szCommandLine, (LPSECURITY_ATTRIBUTES)0x0, (LPSECURITY_ATTRIBUTES)0x0, 0, 0x20, (LPVOID)0x0, (LPCSTR)0x0, &sStartupInfo, &sProcessInfo)) {
-          CloseHandle(sProcessInfo.hThread);
-          CloseHandle(sProcessInfo.hProcess);
-          bLaunched = 1;
-        }
-      }
-    }
-
+    const BOOL bLaunched = (INT_PTR)ShellExecuteA(nullptr, "open", pszUrl, nullptr, nullptr, SW_SHOWNORMAL) > 32;
     if (!bLaunched) {
       ChatDlg::UIMENU_DrawTitleOnCenterSmaller(D2Lang::StrTable::strtable::GetLocaleString(0x14dc), nullptr);
     }

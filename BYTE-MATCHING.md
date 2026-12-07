@@ -5,6 +5,8 @@ is how that claim is checked, one function at a time: compile the tree with the 
 that built the original, Visual C++ 2005 SP1, and compare the machine code of each
 function with the code in the shipped executable.
 
+> **Not a goal on `config_cleanup`.** That branch deliberately restructures renderer selection, command-line and config handling (no registry, ini file only) and moves platform code into per-platform handlers. Functions in `Source/Game/Main.cpp`, `Source/D2gfx/`, `Source/Storm/Source/SReg.*`, `Source/D2Hell/` and `Source/Fog/` will no longer match `Game.exe`, and the oracle numbers there are not meaningful.
+
 Where the code comes out identical, the source is a faithful reading of that function. Where it
 does not, the difference shows where the reading is still off.
 

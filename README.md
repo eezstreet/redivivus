@@ -47,6 +47,8 @@ It can still crash, rarely. A crash writes a report with a stack trace next to t
 |Original Mac i386 (clang 4.2.5)|instruction-matching the Mac-only code|compiles, does not link or run|
 |macOS arm64, `Diablo II.app`|running the game on a current Mac|reaches Act 1, SDL3, `-opengl` optional|
 
+> **`config_cleanup` branch:** byte-matching against `Game.exe` is not a goal here. This branch restructures renderer selection, command-line and config handling and the platform code, so the VC8 oracle figures will drift and the oracle jobs may fail. The figures above describe the branch they were measured on.
+
 Toolchains, commands and targets per build: [docs/build-targets.md](docs/build-targets.md).
 
 ## Contributing

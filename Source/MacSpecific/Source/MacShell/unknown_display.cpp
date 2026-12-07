@@ -99,11 +99,6 @@ struct MacDisplayMode {
 // 1.14d mac: 002b603a
 void MACGFX_EnumerateDisplayModes(int* pnDisplayModule, int* pnOption4, int* pnOption5, uint32_t* pnDisplayID,
                                   MacDisplayMode* pOption2, MacDisplayMode* pOption3);
-namespace D2Client::GAME::Rendering {
-// 1.14d mac: 0005e6ac
-void CLIENT_SetRendererMode(int nVideoMode, int bFullScreen);
-}
-using D2Client::GAME::Rendering::CLIENT_SetRendererMode;
 // 1.14d mac: 0004d278
 namespace D2Win {
 namespace Src {
@@ -205,7 +200,6 @@ int FUN_0019c96e(Boolean bFullScreen) {
         int nVideoMode = g_nMacVideoMode;
         if (!D2GFX_SwitchModule(nVideoMode, 1, 1))
             MAC_ResetVideoSettingsAndExit();
-        CLIENT_SetRendererMode(nVideoMode, 1);
         g_tMacDisplayState.b0A = 0;
         g_tMacDisplayState.b0B = 1;
         g_tMacDisplayState.b0C = 0;
@@ -220,7 +214,6 @@ int FUN_0019c96e(Boolean bFullScreen) {
             if (!D2GFX_SwitchModule(2, 0, 1))
                 MAC_ResetVideoSettingsAndExit();
         }
-        CLIENT_SetRendererMode(g_nMacVideoMode, 0);
         g_tMacDisplayState.b0A = 0;
         g_tMacDisplayState.b0B = 1;
         g_tMacDisplayState.b0C = 0;

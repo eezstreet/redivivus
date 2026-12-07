@@ -24,15 +24,6 @@ void __fastcall SetupGamma(DWORD dwGamma) {
     D2gfx::D2GFX::D2GFX_SetGamma(dwGamma);
 }
 
-#if !defined(_WIN32) && D2_OS_MAC
-// 1.14d mac: 0005e6ac
-// The Carbon shell's video-mode choice. The renderer is no longer kept here: the shared code asks
-// D2gfx (D2GFX_GetRendererMode, IsAccelerated), whose mode the Mac renderer sets itself.
-void CLIENT_SetRendererMode(int, int) {
-}
-
-#endif
-
 // Debug overlay that queries sprite-cache and floor/subtile/sprite-cache render statistics and prints them as formatted strings to the screen via D2GFX_DrawString. Displays tile cache KB size, miss rate, and percent utilization; floor cache, subtile cache, and three sprite cache tiers if their sizes are nonzero.
 void __stdcall DrawRenderStats() {
     char szStatLine[1024];

@@ -978,8 +978,7 @@ void D2GFX_ResetViewport() {
     } while ((intptr_t)pWindowPlacement < (intptr_t)((char*)&gaD2GFXWindowPlacements + sizeof(gaD2GFXWindowPlacements)));
 }
 
-#endif
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#elif D2_BACKEND_POSIX
 // No taskbar or app bars off Windows: nothing to hide, nothing to restore.
 void __stdcall DRAW_HideTaskbarAppBars() {
 }

@@ -45,9 +45,9 @@ void SetRendererName(const char* szName);
 // Chooses the renderer once, from -renderer, then the legacy flags in their old order of
 // precedence (-opengl, -3dfx, -w, -d3d), then the platform's preference (Platform::PreferOpenGL),
 // then the default for the build, skipping any renderer
-// this build does not link. Rewrites the legacy flags in *pIni (bWINDOW, b3DFX, bOPENGL, bD3D,
-// bRAVE) so the code that still reads them agrees with the choice. Returns the eD2RendererMode,
-// or -1 when nothing is available (the server).
+// this build does not link. The legacy flags (b3DFX, bOPENGL, bD3D, bRAVE) are inputs only;
+// nothing reads them afterwards (ask D2gfx). bWINDOW is rewritten to whether the run is windowed.
+// Returns the eD2RendererMode, or -1 when nothing is available (the server).
 int32_t ResolveRenderer(D2IniConfigStrc* pIni);
 
 // What ResolveRenderer chose; -1 before it has run.

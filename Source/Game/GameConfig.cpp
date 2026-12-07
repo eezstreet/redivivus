@@ -829,10 +829,6 @@ int32_t ResolveRenderer(D2IniConfigStrc* pIni) {
     }
 
     pIni->bWINDOW = bWindowed;
-    pIni->b3DFX = nWant == 4;
-    pIni->bOPENGL = nWant == 5;
-    pIni->bD3D = nWant == 6;
-    pIni->bRAVE = nWant == 7;
     gnResolvedRenderer = nWant;
     if (nWant >= 0) {
         Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer: %s (%s)", Find(nWant)->name, bWindowed ? "windowed" : "full screen");

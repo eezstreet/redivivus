@@ -5,6 +5,9 @@
 
 #include "Source/D2Headers/d2_platform.h"
 #include "Redivivus/Config/d2_cmdline.h"
+#include <cstdio>
+
+struct D2IniConfigStrc;
 
 namespace Game::Platform {
 
@@ -21,5 +24,30 @@ int RunFromLine(const char * szLine);
 // Whether OpenGL is the renderer to use when nothing asked for one. Linux probes for a usable GL 2.1
 // context (and honours -nogl); the other platforms say no and fall through to the usual defaults.
 bool PreferOpenGL();
+
+// The rest are the steps of ApplicationMain that differ on the Carbon Mac shell. Everything else
+// uses Platform/Desktop.cpp; the Carbon shell has Source/MacSpecific/Source/MacShell/MacPlatform.cpp.
+
+// Where the Blizzard per-user data lives (the System Survey locale file goes under it).
+bool AppDataPath(char * szOut, int nSize);
+
+// fopen(szPath, "w"); Carbon resolves the classic Mac path first.
+FILE * OpenForWrite(const char * szPath);
+
+// Starts the SystemSurvey helper next to the game when its signature checks out.
+void StartSystemSurvey();
+
+// Loads the data and media archives. On failure tells the user, unloads and returns false.
+bool LoadArchives(D2IniConfigStrc * pIni);
+
+// The renderer the platform forces, or -1 to let Config::ResolveRenderer choose. Carbon always
+// OpenGL (the Mac 1.14d only has that row).
+int32_t FixedRenderer();
+
+// Around window creation: before it (display settings), after a failed start (Carbon forgets the
+// video settings and quits), and once the window exists (menus).
+void BeforeWindow();
+void OnVideoFailed();
+void AfterWindow();
 
 }  // namespace Game::Platform

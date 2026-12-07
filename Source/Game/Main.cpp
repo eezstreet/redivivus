@@ -20,10 +20,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Launch/D2LaunchRoot.h"
 #include "Source/Game/Main.data.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include "Source/MacSpecific/Source/MacShell/MacShell.h"
-#include <Carbon/Carbon.h>
-#endif
 #if D2_TARGET_CLIENT
 #elif D2_TARGET_SERVER
 #include "Redivivus/Server/ServerHost.h"
@@ -177,28 +173,19 @@ int32_t __stdcall ApplicationRunCurrentMode(D2IniConfigStrc * pD2IniData) {
 
 void __stdcall SystemSurvey_WriteProductLanugageToLocaleFile() {
     uint32_t langInfo;
-    char szExePathBuf[1024];
     char szLocaleFilePath[260];
     char* szBufferOutput;
     FILE* pLocaleFile;
     BOOL bIsExpansion;
     D2Lang::StrTable::strtable::TABLES_GetLangAbbreviation((char*)&langInfo, 3);
-#if !defined(_WIN32) && D2_MAC_CARBON
-    int bAppDataPathOk = FOG_MacGetBlizzardSupportPath(szLocaleFilePath, 0x104);
-#else
-    int bAppDataPathOk = Fog::Source::SFile::SFILE_GetBlizzardAppDataPath(szLocaleFilePath, 0x104);
-#endif
+    int bAppDataPathOk = Game::Platform::AppDataPath(szLocaleFilePath, 0x104);
     if (bAppDataPathOk) {
       Storm::Source::SSTR::SStrPack(szLocaleFilePath, "System Survey\\ProductData\\", 0x104);
       szBufferOutput = szLocaleFilePath + Storm::Source::SSTR::SStrLen(szLocaleFilePath);
       const int32_t nRemaining = (int32_t)(szLocaleFilePath + sizeof(szLocaleFilePath) - szBufferOutput);
       Storm::Source::SSTR::SStrCopy(szBufferOutput, "D2DV\\locale", nRemaining);
       Fog::Source::SFile::SafeCreateDirectoryTree(szLocaleFilePath);
-#if !defined(_WIN32) && D2_MAC_CARBON
-      pLocaleFile = FOpenResolveMacPath(szLocaleFilePath, "w");
-#else
-      pLocaleFile = fopen(szLocaleFilePath, "w");
-#endif
+      pLocaleFile = Game::Platform::OpenForWrite(szLocaleFilePath);
       if (pLocaleFile) {
         fputc(langInfo >> 0x18, pLocaleFile);
         fputc(langInfo >> 0x10 & 0xff, pLocaleFile);
@@ -211,11 +198,7 @@ void __stdcall SystemSurvey_WriteProductLanugageToLocaleFile() {
       if (bIsExpansion) {
         Storm::Source::SSTR::SStrCopy(szBufferOutput, "D2XP\\locale", nRemaining);
         Fog::Source::SFile::SafeCreateDirectoryTree(szLocaleFilePath);
-#if !defined(_WIN32) && D2_MAC_CARBON
-        pLocaleFile = FOpenResolveMacPath(szLocaleFilePath, "w");
-#else
-        pLocaleFile = fopen(szLocaleFilePath, "w");
-#endif
+        pLocaleFile = Game::Platform::OpenForWrite(szLocaleFilePath);
         if (pLocaleFile) {
           fputc(langInfo >> 0x18, pLocaleFile);
           fputc(langInfo >> 0x10 & 0xff, pLocaleFile);
@@ -226,21 +209,7 @@ void __stdcall SystemSurvey_WriteProductLanugageToLocaleFile() {
       }
     }
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-    if (MAC_GetSharedSupportPath(szExePathBuf, 0x400)) {
-      Storm::Source::SSTR::SStrPack(szExePathBuf, "/SystemSurvey", 0x400);
-      if (MACSEC_IsBlizzardSigned(szExePathBuf) == 1) {
-        MAC_SpawnProcess(szExePathBuf);
-      }
-    }
-#else
-    Fog::Source::SFile::SFILE_GetExecutableDirectory(szExePathBuf, 0x400);
-    Storm::Source::SSTR::SStrPack(szExePathBuf, "SystemSurvey.exe", 0x400);
-    char bSignatureValid = D2Hell::D2FILE_VerifyFileSignature(szExePathBuf);
-    if (bSignatureValid != '\0') {
-      D2Hell::D2FILE_CreateProcess(szExePathBuf);
-    }
-#endif
+    Game::Platform::StartSystemSurvey();
 }
 
 // Main app init. Client path loads MPQ data/media, sets renderer/window, optional keyhook, sound/gamma/vsync, then loops ApplicationRunCurrentMode until exit. On exit unloads MPQs and cleans up.
@@ -265,22 +234,9 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
     Fog::Src::D2Net::NET_SERVER_SentPacketLog_Clear();
     if (geModState != APPMODE_server) {
 #if D2_TARGET_CLIENT
-      bMpqLoaded = D2Win::Src::D2WinArchive::MPQ_LoadAllDataMpqFiles();
-#if !defined(_WIN32) && D2_MAC_CARBON
-      if (!bMpqLoaded || (bMpqLoaded = D2Win::Src::D2WinArchive::MPQ_LoadAllMediaMpqFiles((::fpRequiredUserAction)0, (::fpRequiredUserAction)0, 0, pD2IniData) , !bMpqLoaded)) {
-        Str255 szMpqError;
-        GetIndString(szMpqError, 200, 0xd);
-        ParamText(szMpqError, "\p", "\p", "\p");
-        StopAlert(0x211, 0);
-        D2Win::Src::D2WinArchive::MPQ_UnloadAllDataMpqFiles();
+      if (!Game::Platform::LoadArchives(pD2IniData)) {
         return 0;
       }
-#else
-      if (!bMpqLoaded || (bMpqLoaded = D2Win::Src::D2WinArchive::MPQ_LoadAllMediaMpqFiles((::fpRequiredUserAction)D2Win::Src::D2WinArchive::MessageBoxA_InsertPlayDisc, (::fpRequiredUserAction)D2Win::Src::D2WinArchive::MessageBoxA_InsertExpansionDisc, 0, pD2IniData) , !bMpqLoaded)) {
-        D2Win::Src::D2WinArchive::MPQ_UnloadAllDataMpqFiles();
-        return 0;
-      }
-#endif
 
       bMpqLoaded = Fog::D2CheckExpansionGame();
       *(BOOL*)pD2IniData->bD2ExpMpqExistsOrLanugageCode = bMpqLoaded;
@@ -292,18 +248,15 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
     }
 
     D2Lang::StrTable::strtable::MISC_GetLanguageCode();
-#if !defined(_WIN32) && D2_MAC_CARBON
-    // The Mac 1.14d (0019ebbe) has only the OpenGL row and always asks for it.
-    eD2ApplicationModeAndRenderer = RENDERER_OpenGL;
-#else
     // Chosen once, in PreInitApplication (Game::Config::ResolveRenderer): -renderer, the legacy
-    // flags, the platform's preference, then the build's default.
-    if (Game::Config::GetResolvedRenderer() >= 0) {
-      eD2ApplicationModeAndRenderer = Game::Config::GetResolvedRenderer();
+    // flags, the platform's preference, then the build's default. A platform may force one.
+    if (Game::Platform::FixedRenderer() >= 0) {
+      eD2ApplicationModeAndRenderer = (eD2RendererMode)Game::Platform::FixedRenderer();
+    } else if (Game::Config::GetResolvedRenderer() >= 0) {
+      eD2ApplicationModeAndRenderer = (eD2RendererMode)Game::Config::GetResolvedRenderer();
     } else if (geModState != APPMODE_server) {
       eD2ApplicationModeAndRenderer = (eD2RendererMode)Game::Config::ResolveRenderer(pD2IniData);
     }
-#endif
 
     BOOL bWindowed = pD2IniData->bWINDOW != 0;
     int nResolution = *(int*)pD2IniData->bD2ExpMpqExistsOrLanugageCode ? 2 : 0;
@@ -312,14 +265,10 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
       HWND hWnd;
       bMpqLoaded = D2Win::Src::D2WinMain::D2GFX_PreSetupBeforeCreatingWindow(hInstance, eD2ApplicationModeAndRenderer, bWindowed, (uint32_t)!pD2IniData->bNOCOMPRESS);
       if (!bMpqLoaded) {
-#if !defined(_WIN32) && D2_MAC_CARBON
-        MAC_ResetVideoSettingsAndExit();
-#endif
+        Game::Platform::OnVideoFailed();
         return 0;
       }
-#if !defined(_WIN32) && D2_MAC_CARBON
-      MAC_ApplyDisplayModuleSettings();
-#endif
+      Game::Platform::BeforeWindow();
       if (pD2IniData->bPERSPECTIVE && D2gfx::Registry::HasCap(eD2ApplicationModeAndRenderer, D2gfx::Registry::CAP_ACCELERATED)) {
         D2gfx::D2GFX::D2GFX_SetPerspective(1);
       }
@@ -327,9 +276,7 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
       bMpqLoaded = D2Win::D2GFX::CreateWindowWithChecks(bWindowed, nResolution);
       if (!bMpqLoaded) {
         D2gfx::D2GFX::D2GFX_Release();
-#if !defined(_WIN32) && D2_MAC_CARBON
-        MAC_ResetVideoSettingsAndExit();
-#endif
+        Game::Platform::OnVideoFailed();
         return 0;
       }
 #if defined(_WIN32)
@@ -351,9 +298,7 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
 
       bWindowCreated = 1;
     }
-#if !defined(_WIN32) && D2_MAC_CARBON
-    MAC_EnableMenus();
-#endif
+    Game::Platform::AfterWindow();
 #if D2_TARGET_CLIENT
     if (pD2IniData->bQUALITY) {
       D2gfx::D2GFX::D2GFX_ToggleLowQuality();
@@ -478,9 +423,8 @@ void __fastcall PreInitApplication(int32_t argc, char * * argv) {
     Game::Platform::BeforeConfig(&argc, &argv, &platformArgs);
 
     // The whole configuration: defaults, then the settings ini, then argv, then the one decision
-    // for the renderer. It rewrites bWINDOW, b3DFX, bOPENGL and bD3D to match what it chose, so
-    // everything that still reads them agrees: a windowed or D2Uni run never has bD3D set, which
-    // would make the D3D init build the 6x6 vertex light grids D2Uni does not read.
+    // for the renderer. It rewrites bWINDOW to whether the run is windowed; which renderer was
+    // chosen is asked of Game::Config::GetResolvedRenderer / D2gfx.
     eD2ApplicationMode eAppMode = APPMODE_launcher;
     Game::Config::LoadFromCommandLine(&pD2IniData, argc, argv, &eAppMode);
     pD2IniData.pTrueFunction = ReturnTrue;

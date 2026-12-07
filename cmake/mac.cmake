@@ -73,6 +73,8 @@ list(APPEND D2_MAC_SHARED_SOURCES "${CMAKE_SOURCE_DIR}/Source/globals/globals.cp
 list(APPEND D2_MAC_SHARED_SOURCES "${CMAKE_SOURCE_DIR}/3rdparty/crashy/crashyRoot.cpp")
 # The Mac variants of D2gfx and D2Hell are Mac-only code, in d2_mac_objs.
 list(FILTER D2_MAC_SHARED_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
+# The Win32 and POSIX process entries; the Carbon shell has MacShell/MacPlatform.cpp and its own main.
+list(FILTER D2_MAC_SHARED_SOURCES EXCLUDE REGEX "/Source/Game/Platform/(Win32|Posix)/")
 # Storm's Mac build is Source/StormMac/SOURCE (see Source/StormMac/README.md): the Mac binary
 # implements SStr*, SMem*, SFile*, SLog*, SReg*, SErr*, SBmp*, SCmd*, SMsg* and the signature
 # check in StormMac's SSTR/SMEM/SFILE/SLOG/SRegMac/SERR/SBMP/SCMD/SMSG/SSignature units (all in

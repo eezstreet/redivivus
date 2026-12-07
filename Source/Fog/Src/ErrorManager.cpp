@@ -18,10 +18,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Fog/Src/ErrorManager.data.h"
 #include "Source/D2Headers/D2Arch.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include <CoreServices/CoreServices.h>
-#include "Source/MacSpecific/Source/MacShell/MacShell.h"
-#endif
 static_assert(sizeof(void*) != 4 || sizeof(D2BlizzardErrorArgument) == 0x54, "D2BlizzardErrorArgument is 0x54 bytes on 32-bit");
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
@@ -46,11 +42,6 @@ static char * gaErrorTypeNames[12] = {
     (char*)"Deadlock",
     (char*)"\?\?\?"
 }; D2_STATIC_GUARD(gaErrorTypeNames, "gaErrorTypeNames");
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac's critical section is a pthread mutex, set up by InitializeCriticalSection.
-static _RTL_CRITICAL_SECTION lpCriticalSection_0074c830 = {}; D2_STATIC_GUARD(lpCriticalSection_0074c830, "lpCriticalSection_0074c830");
-#endif
-#if !D2_MAC_CARBON
 static _RTL_CRITICAL_SECTION lpCriticalSection_0074c830 = {
     /* .DebugInfo = */ nullptr,
     /* .LockCount = */ 0x0,
@@ -59,7 +50,6 @@ static _RTL_CRITICAL_SECTION lpCriticalSection_0074c830 = {
     /* .LockSemaphore = */ nullptr,
     /* .SpinCount = */ 0x0
 }; D2_STATIC_GUARD(lpCriticalSection_0074c830, "lpCriticalSection_0074c830");
-#endif
 static _RTL_CRITICAL_SECTION lpCriticalSection_0074d848 = {}; D2_STATIC_GUARD(lpCriticalSection_0074d848, "lpCriticalSection_0074d848");
 static uint32_t g_nProjectId = 0; D2_STATIC_GUARD(g_nProjectId, "g_nProjectId");
 static char * szProduct = 0; D2_STATIC_GUARD(szProduct, "szProduct");
@@ -274,25 +264,6 @@ bool __fastcall WriteCrashReportProcessInfo(::Report * pReport) {
 }
 #endif
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// crashy's Mac reporting entry points, called by the crash writers below (third-party code).
-// 1.14d mac: 000035c0
-void CRASHY_Exit(int nExitCode);
-// 1.14d mac: 000035e9
-uint32_t CRASHY_GetCurrentThread(void);
-// 1.14d mac: 00007d0a
-void CRASHY_WriteModules(fnCrashOutputLine pfnOutput, ::Report* pReport);
-// 1.14d mac: 00007d13
-void CRASHY_WriteThreadBacktrace(uint32_t hThread, void* pContext, fnCrashOutputLine pfnOutput, ::Report* pReport,
-                                 char bIncludeThreadName, char bIncludeStackInfo, int nSkipFrames);
-// 1.14d mac: 00007d53
-void CRASHY_WriteFrameBacktrace(uint32_t hThread, void** apFrameAddrs, uint32_t nCount, fnCrashOutputLine pfnOutput,
-                                ::Report* pReport);
-// 1.14d mac: 00007deb
-void CRASHY_WriteThreadRegisters(uint32_t hThread, fnCrashOutputLine pfnOutput, ::Report* pReport);
-// 1.14d mac: 00007df4
-void CRASHY_WriteOtherThreadBacktraces(fnCrashOutputLine pfnOutput, ::Report* pReport, uint32_t hExcludeThread);
-#endif
 #if !defined(_WIN32)
 static char* gaMacLanguageNames[15] = {
     (char*)"English", (char*)"Spanish", (char*)"German", (char*)"French", (char*)"Portuguese",
@@ -556,7 +527,6 @@ void OutputDebugStringSimple(char * szText, ...) {
     va_end(__va);
 }
 
-#if !D2_MAC_CARBON
 void OutputDebugStringIfCapsLock(char * szText, ...) {
     va_list __va;
     va_start(__va, szText);
@@ -571,7 +541,6 @@ void OutputDebugStringIfCapsLock(char * szText, ...) {
     }
     va_end(__va);
 }
-#endif
 
 void FormatDebugOutputVariadic(int bFlags, char * szText, ...) {
     va_list __va;
@@ -673,87 +642,6 @@ int __fastcall DumpLog(D2CrashReportStrc * pCrashInfo, void * pUserContext) {
 }
 #endif
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 002ee625
-// Unlike the Windows filter the Mac one ends the process itself (CRASHY_Exit); it never sets a return value.
-void __fastcall DumpLog(D2CrashReportStrc * pCrashInfo, void * pUserContext) {
-    static int32_t lpAddend_003cec90 = -0x1; D2_STATIC_GUARD(lpAddend_003cec90, "Fog::Src::ErrorManager::DumpLog::lpAddend_003cec90");
-
-    D2BlizzardErrorArgument errorArg;
-    ::Report crashFile;
-    uint32_t nSkipFrames;
-    if (InterlockedIncrement((LONG*)&lpAddend_003cec90) != 0) {
-      return;
-    }
-
-    g_dwErrorState = 1;
-    if (!crashFile.Open("Crash.txt")) {
-      g_dwErrorState = 0;
-      InterlockedDecrement((LONG*)&lpAddend_003cec90);
-      CRASHY_Exit(-1);
-    } else {
-      WriteCrashReportProcessInfo(&crashFile);
-      crashFile.Printf("<Inspector.Summary:>\n%s", pCrashInfo->pszExceptionName);
-      if (*pCrashInfo->pszMessage != '\0') {
-        crashFile.Printf(" (%s)", pCrashInfo->pszMessage);
-      }
-
-      crashFile.Printf("\n<:Inspector.Summary>\n");
-      crashFile.Printf("<Inspector.Assertion:>\n");
-      if (!pCrashInfo->apFrameAddrs) {
-        nSkipFrames = pCrashInfo->nSkipFrames;
-        if (pCrashInfo->dwThreadId == CRASHY_GetCurrentThread()) {
-          nSkipFrames += 2;
-        }
-        CRASHY_WriteThreadBacktrace(pCrashInfo->dwThreadId, nullptr, FILETOOLS_WriteOneStringToFile, &crashFile, 0, 1, nSkipFrames);
-      } else {
-        nSkipFrames = 0;
-        CRASHY_WriteFrameBacktrace(pCrashInfo->dwThreadId, pCrashInfo->apFrameAddrs, pCrashInfo->nNumFrames, FILETOOLS_WriteOneStringToFile, &crashFile);
-      }
-
-      crashFile.Printf("<:Inspector.Assertion>\n");
-      crashFile.Printf("Registers:\n");
-      CRASHY_WriteThreadRegisters(pCrashInfo->dwThreadId, FILETOOLS_WriteOneStringToFile, &crashFile);
-      crashFile.Printf("Threads:\n");
-      CRASHY_WriteOtherThreadBacktraces(FILETOOLS_WriteOneStringToFile, &crashFile, pCrashInfo->dwThreadId);
-      crashFile.Printf("<Inspector.DebugModules:>\n");
-      CRASHY_WriteModules(FILETOOLS_WriteOneStringToFile, &crashFile);
-      crashFile.Printf("<:Inspector.DebugModules>\n");
-      crashFile.Printf("<Inspector.HashBlock:>\n");
-      crashFile.Printf("Mac\n%s\n================================================================================\n", pCrashInfo->pszExceptionName);
-      if (!pCrashInfo->apFrameAddrs) {
-        CRASHY_WriteThreadBacktrace(pCrashInfo->dwThreadId, nullptr, FILETOOLS_WriteOneStringToFile, &crashFile, 0, 0, nSkipFrames);
-      } else {
-        CRASHY_WriteFrameBacktrace(pCrashInfo->dwThreadId, pCrashInfo->apFrameAddrs, pCrashInfo->nNumFrames, FILETOOLS_WriteOneStringToFile, &crashFile);
-      }
-
-      crashFile.Printf("<:Inspector.HashBlock>\n");
-      crashFile.Close();
-      memset(&errorArg, 0, sizeof(errorArg));
-      errorArg.szProduct = szProduct;
-      uint32_t nAttachIndex = 0;
-      if (crashFile.nAttachmentCount > 0) {
-        char (*pAttachment)[1024] = crashFile.aszAttachmentPaths;
-        do {
-          if (nAttachIndex < 0x10) {
-            errorArg.szAttachment[nAttachIndex] = *pAttachment;
-            errorArg.nAttachmentCount++;
-          }
-
-          nAttachIndex++;
-          pAttachment++;
-        } while ((int)nAttachIndex < crashFile.nAttachmentCount);
-      }
-
-      _3rdparty::crashy::ErrorReportingLaunch(crashFile.szFilePath, &errorArg);
-      g_dwErrorState = 0;
-      InterlockedDecrement((LONG*)&lpAddend_003cec90);
-      CRASHY_Exit(-1);
-    }
-
-    return;
-}
-#endif
 
 #if defined(_WIN32)
 // Fog's implementation of Storm's Blizzard-error callback: writes Crash.txt (summary, line number,
@@ -835,69 +723,6 @@ bool __fastcall CRASH_FillupCrashTxt(char * szSummary, char * szReason, char * *
 }
 #endif
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 002eea97
-// Same job as the Windows body; the crash writers are crashy's CRASHY_* entry points and there is no exception frame.
-bool __fastcall CRASH_FillupCrashTxt(char * szSummary, char * szReason, char * * ppszAttachPaths, uint32_t nAttachPathCount, uint32_t nLineNumber, bool bSilentFlag) {
-    static int32_t lpAddend_003cec94 = -0x1; D2_STATIC_GUARD(lpAddend_003cec94, "Fog::Src::ErrorManager::CRASH_FillupCrashTxt::lpAddend_003cec94");
-
-    D2BlizzardErrorArgument errorArg;
-    ::Report crashFile;
-    if (InterlockedIncrement((LONG*)&lpAddend_003cec94) == 0) {
-      g_dwErrorState = 1;
-      if (crashFile.Open("Crash.txt")) {
-        WriteCrashReportProcessInfo(&crashFile);
-        crashFile.Printf("<Inspector.Summary:>\n%s\n<:Inspector.Summary>\n", szSummary);
-        if (nLineNumber != 0) {
-          crashFile.Printf("<Inspector.LineNumber>%u\n", nLineNumber);
-        }
-
-        crashFile.Printf("<Inspector.Assertion:>\n");
-        DWORD dwThreadId = GetCurrentThreadId();
-        CRASHY_WriteThreadBacktrace(dwThreadId, nullptr, FILETOOLS_WriteOneStringToFile, &crashFile, 0, 1, 4);
-        crashFile.Printf("<:Inspector.Assertion>\n");
-        crashFile.Printf("Registers:\n");
-        CRASHY_WriteThreadRegisters(dwThreadId, FILETOOLS_WriteOneStringToFile, &crashFile);
-        crashFile.Printf("Threads:\n");
-        CRASHY_WriteOtherThreadBacktraces(FILETOOLS_WriteOneStringToFile, &crashFile, dwThreadId);
-        for (uint32_t nAttach = 0; nAttach != nAttachPathCount; nAttach++) {
-          crashFile.AddAttachment(ppszAttachPaths[nAttach], '\x01');
-        }
-
-        crashFile.Close();
-        memset(&errorArg, 0, sizeof(errorArg));
-        errorArg.szProduct = szProduct;
-        errorArg.nFlags = bSilentFlag;
-        uint32_t nAttachIndex = 0;
-        if (crashFile.nAttachmentCount > 0) {
-          char (*pAttachment)[1024] = crashFile.aszAttachmentPaths;
-          do {
-            if (nAttachIndex < 0x10) {
-              errorArg.szAttachment[nAttachIndex] = *pAttachment;
-              errorArg.nAttachmentCount++;
-            }
-
-            nAttachIndex++;
-            pAttachment++;
-          } while ((int)nAttachIndex < crashFile.nAttachmentCount);
-        }
-
-        bool bLaunched = _3rdparty::crashy::ErrorReportingLaunch(crashFile.szFilePath, &errorArg);
-        g_dwErrorState = 0;
-        InterlockedDecrement((LONG*)&lpAddend_003cec94);
-        return bLaunched;
-      } else {
-        g_dwErrorState = 0;
-        InterlockedDecrement((LONG*)&lpAddend_003cec94);
-      }
-    } else {
-      g_dwErrorState = 0;
-      InterlockedDecrement((LONG*)&lpAddend_003cec94);
-    }
-
-    return false;
-}
-#endif
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 // The POSIX twin of the two bodies above: Crash.txt through crashy's report file
@@ -5257,28 +5082,6 @@ void __fastcall StubHook2_Unref_004095d0(int32_t nReserved) {
 
 }
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac build keeps its error and log files in a "Blizzard" folder of the user's Application
-// Support folder, as a Mac path token ("\\{MacPathNN}\\Blizzard\\").
-
-// 1.14d mac: 002ef7cd
-bool FOG_MacGetBlizzardSupportPath(char* szPath, size_t nSize) {
-    FSRef tFolderRef;
-    FSCatalogInfo tCatalogInfo;
-    char szSupportPath[260];
-    bool bResult = false;
-    if (FSFindFolder(kUserDomain, kApplicationSupportFolderType, true, &tFolderRef) == noErr) {
-        FSGetCatalogInfo(&tFolderRef, kFSCatInfoVolume | kFSCatInfoNodeID, &tCatalogInfo, NULL, NULL, NULL);
-        ::PATH_MakeMacPathToken(szSupportPath, (const unsigned char*)"\pBlizzard", tCatalogInfo.volume,
-                              tCatalogInfo.nodeID, 0, 0);
-        if (Fog::Source::SFile::FOG_AppendBackslash(szSupportPath, nSize) && Fog::Source::SFile::SafeCreateDirectoryTree(szSupportPath)) {
-            Storm::Source::SSTR::SStrCopy(szPath, szSupportPath, nSize);
-            bResult = Storm::Source::SSTR::SStrLen(szPath) == Storm::Source::SSTR::SStrLen(szSupportPath);
-        }
-    }
-    return bResult;
-}
-#endif
 
 #if !defined(_WIN32)
 // 1.14d mac: 002ef34b
@@ -5293,93 +5096,6 @@ int ERRORMANAGER_ReturnFalse(void* pOutBuffer, uint32_t* pnBufferSize) {
 }
 #endif
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac binary's crash and error-report entry points live in its own unit and in the crash library.
-// 1.14d mac: 00002e4d
-void CRASH_InitCrashReporter();
-// 1.14d mac: 00002e52
-void ErrorReportingSetSupportPath(const char* szPath);
-// 1.14d mac: 00005cd5
-void CRASHY_SetCrashCallback(void* pfnCallback, void* pContext);
-
-// The crash report's custom message (the second argument of the init call), 0x400 bytes.
-// 1.14d mac: 00553356
-static char gszFogCrashReportCustomMessage[0x400] = {};
-// "D2 1.14d", the milestone string handed to the crash report.
-// 1.14d mac: 00552f56
-static char gszFogVersionString[16] = {};
-
-// StormMac/SOURCE/SERR.CPP, 0000fec0
-typedef void (*pfnBlizzardError)(const char* szTitle, const char* szText, char** ppExtra, int nUnused, int nFlags,
-                                 bool bFatal);
-// The StormMac function is global; this namespace would hide it.
-void SERR_SetDisplayErrorCallback(pfnBlizzardError pfnCallback) __asm__("__Z28SERR_SetDisplayErrorCallbackPFvPKcS0_PPciibE");
-
-// 1.14d mac: 002eed78
-void FOG_InitErrorManager(void* pUnused, char* szText, int bStoreStartupInfo) {
-    char szSharedSupportPath[0x400];
-    if (gbFogErrorManagerInitialized) {
-      if (bStoreStartupInfo) {
-        Source::SFile::LOGFILE_StoreGameStartupInfo();
-      }
-      return;
-    }
-
-    CRASH_InitCrashReporter();
-    CRASHY_SetCrashCallback((void*)DumpLog, nullptr);
-    if (MAC_GetSharedSupportPath(szSharedSupportPath, sizeof(szSharedSupportPath))) {
-      ErrorReportingSetSupportPath(szSharedSupportPath);
-    }
-
-    g_nProjectId = 1;
-    szProduct = (char*)"Diablo II";
-    g_szApplicationName = (char*)"Diablo II";
-    g_szModuleName = (char*)"Diablo II";
-    sprintf(gszFogVersionString, "D2 %i.%i%c", 1, 14, 'd');
-    g_szMilestone = gszFogVersionString;
-    g_szBuildNumber = (char*)"77";
-    g_szPlatform = (char*)"OSX";
-    g_szPrimaryAssignment = (char*)".ClassicErrorReporter";
-    g_szAssignments = (char*)".ClassicErrorReporter";
-    if (szText) {
-      Storm::Source::SSTR::SStrCopy(gszFogCrashReportCustomMessage, szText, sizeof(gszFogCrashReportCustomMessage));
-    }
-
-    InitializeCriticalSection(&lpCriticalSection_0074c830);
-    InitializeCriticalSection(&lpCriticalSection_0074d848);
-    gbFogErrorManagerInitialized = 1;
-    LogManager::InitHighResTimer();
-    Memory::InitializePoolSystem(nullptr, "Global Pool System", 0x40000, 0x8000);
-    SMem::SMemInitPerfCounters();
-    for (int nBit = 0; nBit < 0x20; nBit++) {
-      uint32_t nMask = 1u << nBit;
-      if (BitBuffer::gadwBitMasks[nBit] != nMask || BitBuffer::gadwInvBitMasks[nBit] != ~nMask) {
-        return;
-      }
-    }
-
-    uint32_t nGestaltResult;
-    gSystemInfo.eOSType = 9;
-    Gestalt('sysv', (SInt32*)&nGestaltResult);
-    gSystemInfo.fOSVersion = (float)(nGestaltResult & 0xf) / 100.0f + (float)(nGestaltResult >> 8 & 0xf) +
-                             (float)(nGestaltResult >> 0xc & 0xf) * 10.0f + (float)(nGestaltResult >> 4 & 0xf) / 10.0f;
-    Gestalt('ram ', (SInt32*)&nGestaltResult);
-    gSystemInfo.dwTotalPhysicalMemory = nGestaltResult;
-    Gestalt('lram', (SInt32*)&nGestaltResult);
-    gSystemInfo.dwUnknown10 = nGestaltResult;
-    memset(&gSystemInfo.sWinSystemInfo, 0, sizeof(gSystemInfo.sWinSystemInfo));
-    gSystemInfo.sWinSystemInfo.dwNumberOfProcessors = 1;
-    gSystemInfo.bInitialized = 1;
-    LogManager::StartLogWriterThread();
-    if (bStoreStartupInfo) {
-      Source::SFile::LOGFILE_StoreGameStartupInfo();
-    }
-
-    atexit(EXIT_AtExit);
-    ERRORMANAGER_ReturnTrue();
-    SERR_SetDisplayErrorCallback((pfnBlizzardError)CRASH_FillupCrashTxt);
-}
-#endif
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 // The POSIX crash path: a fatal signal (Win32PosixShell.h) is written to the log and to
@@ -5458,11 +5174,3 @@ void __fastcall ERRORMANAGER_InitErrorManager(char * dwUnused1, char * szText, B
 
 } // namespace Fog::Src::ErrorManager
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 002ef085
-// The frame pointer of its own frame: the %08x of the "Unrecoverable internal error" text the
-// Mac renderer units format (Windows inlines GetInstructionPointer at each site instead).
-void* FOG_GetFramePointer(void) {
-    return *(void**)__builtin_frame_address(0);
-}
-#endif

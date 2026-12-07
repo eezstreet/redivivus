@@ -4,7 +4,7 @@
 #include "Source/D2Common/D2GambleTxt.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/Items/Items.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
@@ -1789,12 +1789,12 @@ static BOOL __stdcall ITEMTBLS_CheckIfDataFileExists(char * szFileName, D2PoolMa
     D2MPQFileStrc* pFile;
     char szFilePath[260];
     /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szFilePath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", szFileName, szFileExt);
-    BOOL fFileExistsCheck = D2Hell::CheckIfFileExists(pPoolManagerStrc, szFilePath, &pFile, 1);
+    BOOL fFileExistsCheck = Fog::Src::ArchiveFile::CheckIfFileExists(pPoolManagerStrc, szFilePath, &pFile, 1);
     if (!fFileExistsCheck) {
       return 0;
     }
 
-    D2Hell::D2FILE_CloseFile(pPoolManagerStrc, pFile);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(pPoolManagerStrc, pFile);
     return 1;
 }
 

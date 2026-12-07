@@ -42,7 +42,6 @@ void __thiscall MISC_ParseCommandLineAndPutIntoD2IniData(char * szText, struct D
 void __fastcall MISC_InitD2IniAndIgnorelist(struct D2IniConfigStrc * D2IniData, char * szCommandLine);
 // Dispatch current app mode via ApplicationBootstrapArray: init -> run -> shutdown for selected mode.
 int32_t __stdcall ApplicationRunCurrentMode(struct D2IniConfigStrc * pD2IniData);
-void __stdcall SystemSurvey_WriteProductLanugageToLocaleFile();
 // Main app init. Client path loads MPQ data/media, sets renderer/window, optional keyhook, sound/gamma/vsync, then loops ApplicationRunCurrentMode until exit. On exit unloads MPQs and cleans up.
 int __fastcall ApplicationMain(HINSTANCE hInstance, struct D2IniConfigStrc * pD2IniData, eD2RendererMode eD2ApplicationModeAndRenderer);
 BOOL __stdcall ReturnTrue();

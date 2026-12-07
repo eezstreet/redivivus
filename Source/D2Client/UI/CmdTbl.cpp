@@ -14,7 +14,7 @@
 #include "Source/D2Client/Unit/Player.h"
 #include "Source/D2Client/Unit/UnitMode.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2gfx/D2gfx.public.h"
@@ -1061,11 +1061,7 @@ void __stdcall CMD_WriteKeyFile() {
     Fog::Source::SFile::SFILE_Win32CloseHandle(hFile);
     Fog::Source::SFile::SFILE_GetInstallPath(szInstallPath, 0xdc);
     strcat(szInstallPath, "default.key");
-#if !defined(_WIN32) && D2_MAC_CARBON
-    hFile = Fog::Source::SFile::thunk_CreateFileA(szInstallPath, 0x40000000, 0, nullptr, 2, 0x80, 0);
-#else
     hFile = Fog::Source::SFile::thunk_CreateFileA(szInstallPath, 0x40000000, 0, nullptr, 2, 0x80, nullptr);
-#endif
     if (hFile == (HANDLE)-1) {
       return;
     }
@@ -1110,7 +1106,7 @@ void __stdcall CMD_LoadDefaultKeyBindings(DWORD bUseInstallDir) {
     int nLine;
     nLine = 0x51e;
     pScan = ".\\UI\\CmdTbl.cpp";
-    pKeyData = (D2CmdTbl_Line0x50f*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, 0, pScan, nLine);
+    pKeyData = (D2CmdTbl_Line0x50f*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, 0, pScan, nLine);
     apply_key_data:
     if (pKeyData) {
       if (pKeyData->wMagic == 0x5357 && pKeyData->wVersion == 0x25 && pKeyData->wSize == 0x47a) {

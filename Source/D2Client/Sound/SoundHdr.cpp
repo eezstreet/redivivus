@@ -8,7 +8,7 @@
 #include "Source/D2Client/Unit/Player.h"
 #include "Source/D2Client/Utils.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Sound/D2Sound.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
@@ -362,7 +362,7 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
       nLine = 0x101;
       pD2File = ".\\Sound\\SoundHdr.cpp";
       pFileSize = &nFileSize;
-      pD2File = (char*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, pFileSize, pD2File, nLine);
+      pD2File = (char*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, pFileSize, pD2File, nLine);
       pBinExcel = Fog::Src::Excel::STRUCT_CreateBinFieldExcelAndFillData(pD2File, nFileSize);
       nTxtSoundsSize = Fog::Src::Excel::TXT_GetLinesCountFromBinFieldExcel(pBinExcel);
       pSounds = (D2SoundsTxt*)D2_ALLOC_AT(nTxtSoundsSize * sizeof(D2SoundsTxt), ".\\Sound\\SoundHdr.cpp", 0x106);
@@ -374,7 +374,7 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
       nLine = 0x10d;
       pD2File = ".\\Sound\\SoundHdr.cpp";
       pFileSize = &nFileSize;
-      pD2File = (char*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, pFileSize, pD2File, nLine);
+      pD2File = (char*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, pFileSize, pD2File, nLine);
       pBinExcel = Fog::Src::Excel::STRUCT_CreateBinFieldExcelAndFillData(pD2File, nFileSize);
       nTxtSoundEnvironSize = Fog::Src::Excel::TXT_GetLinesCountFromBinFieldExcel(pBinExcel);
       pSoundEnviron = (D2SoundEnvironTxt*)D2_ALLOC_AT(nTxtSoundEnvironSize * sizeof(D2SoundEnvironTxt), ".\\Sound\\SoundHdr.cpp", 0x112);
@@ -789,7 +789,7 @@ void __fastcall SOUNDHDR_LoadSoundFile(int32_t nSoundId, int32_t bForceSync, int
     }
 
     if (bForceSync) {
-      pSound->pSoundDataBuffer = D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, (uint32_t*)&pSound->nSoundDataBytes, ".\\Sound\\SoundHdr.cpp", 0x301);
+      pSound->pSoundDataBuffer = Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, (uint32_t*)&pSound->nSoundDataBytes, ".\\Sound\\SoundHdr.cpp", 0x301);
       if (!pSound->pSoundDataBuffer || !pSound->nSoundDataBytes) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x302);
         exit(-1);

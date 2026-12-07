@@ -49,11 +49,11 @@ BOOL __stdcall SPRITECACHE_AllocEntry(D2TileLibraryEntryStrc * pTile, uint32_t d
 }
 } // namespace D2CMP::SRC::SpriteCache
 
-namespace D2Hell {
+namespace Fog::Src::MiscUtil {
 int32_t D2MEM_FindLowestSetBit(uint32_t dwMask) {
     return dwMask ? __builtin_ctz(dwMask) : -1;
 }
-} // namespace D2Hell
+} // namespace Fog::Src::MiscUtil
 
 namespace Fog::Src::ErrorManager {
 void * __stdcall GetInstructionPointer() {
@@ -101,7 +101,7 @@ UNI_TEST_UNREACHED(UniTestUnreached13, "__ZN5Storm6Source4SBMP15SBmpDecodeImageE
 UNI_TEST_UNREACHED(UniTestUnreached14, "__ZN5Storm6Source4SMem8SMemFreeEPvPcij")
 UNI_TEST_UNREACHED(UniTestUnreached16, "__ZN5Storm6Source5SFile15SFileLoadFileExEP13D2ArchiveStrcPcPPvPjjjP11_OVERLAPPED")
 UNI_TEST_UNREACHED(UniTestUnreached17, "__ZN5Storm6Source5SFile15SFileOpenFileExEP13D2ArchiveStrcPcjPPv")
-UNI_TEST_UNREACHED(UniTestUnreached18, "__ZN6D2Hell14D2MEM_CopyRowsEPcPhiiij")
+UNI_TEST_UNREACHED(UniTestUnreached18, "__ZN3Fog3Src8MiscUtil14D2MEM_CopyRowsEPcPhiiij")
 UNI_TEST_UNREACHED(UniTestUnreached19, "__ZN6D2Lang7Unicode6UNISYS25STRING_ConvertCharToWcharEPtPci")
 UNI_TEST_UNREACHED(UniTestUnreached20, "__ZN6TSListI9TCELENTRY9TSGetLinkIS0_EE5ClearEv")
 UNI_TEST_UNREACHED(UniTestUnreached21, "_BinkClose")

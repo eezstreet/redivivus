@@ -29,13 +29,11 @@ int __stdcall SSYSTEM_Shutdown(uint32_t nShutdownCode) {
     return 0;
 }
 
-#if !D2_MAC_CARBON
 void __stdcall SSYSTEM_Initialize() {
     SMem::SMemInitialize();
     SLog::SLogInitialize();
     SSTR::SStrInitialize();
 }
-#endif
 
 // @blizzard StormGetInstance (STORM.CPP)
 HMODULE __stdcall StormGetInstance() {
@@ -144,12 +142,10 @@ BOOL __stdcall SSYSTEM_SetSystemOption(uint32_t nOptionId, uint32_t * pValue, in
     return 1;
 }
 
-#if !D2_MAC_CARBON
 uint32_t __fastcall SSYSTEM_InitializeAndReturn(uint32_t nFlags) {
     SSYSTEM_Initialize();
     return nFlags;
 }
-#endif
 
 char * ILT_strpbrk(char * _Str, char * _Control) {
     char* pResult = strpbrk(_Str, _Control);
@@ -172,11 +168,9 @@ uintptr_t __fastcall Unreferenced_0041c380(StormLinkStrc * pLink) {
     return pLink->pNext;
 }
 
-#if !D2_MAC_CARBON
 // JMP thunk
 void __stdcall StaticInit_6ca890() {
     ::Storm::Source::SSystem::SSYSTEM_Initialize();
 }
-#endif
 
 } // namespace Storm::Source::SSystem

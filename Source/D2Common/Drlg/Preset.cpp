@@ -13,7 +13,7 @@
 #include "Source/D2Common/Drlg/DrlgVer.h"
 #include "Source/D2Common/Drlg/DrlgWarp.h"
 #include "Source/D2Common/Drlg/RoomTile.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
@@ -636,7 +636,7 @@ void __fastcall ParsePresetsOfDrlgFile(D2DrlgFileStrc * pFile, D2PoolManagerStrc
     // Static local variables (originally global data)
     static char * gpD2DrlgFileBuffer = (char*)"HDM"; D2_STATIC_GUARD(gpD2DrlgFileBuffer, "D2Common::Drlg::Preset::ParsePresetsOfDrlgFile::gpD2DrlgFileBuffer");
 
-    int32_t* pData = (int32_t*)D2Hell::D2FILE_AllocAndLoadD2File(pMemory, pBuffer, nullptr, ".\\DRLG\\Preset.cpp", 0x300);
+    int32_t* pData = (int32_t*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(pMemory, pBuffer, nullptr, ".\\DRLG\\Preset.cpp", 0x300);
     pFile->pDS1File = pData;
     uint32_t nAct = 0;
     int nVersion = *pData++;
@@ -657,7 +657,7 @@ void __fastcall ParsePresetsOfDrlgFile(D2DrlgFileStrc * pFile, D2PoolManagerStrc
     if (nVersion >= 3) {
       int nFiles = *pData++;
       for (int i = 0; i < nFiles; ++i) {
-        pData = (int32_t*)((char*)pData + D2Hell::SSTR_StringLength((char*)pData) + 1);
+        pData = (int32_t*)((char*)pData + Fog::Src::MiscUtil::SSTR_StringLength((char*)pData) + 1);
       }
     }
 

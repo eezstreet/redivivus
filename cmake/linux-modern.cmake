@@ -3,7 +3,7 @@
 # (Source/StormMac/Win32Posix). Included from CMakeLists.txt when the toolchain is
 # cmake/linux-clang.cmake. It mirrors cmake/mac-modern.cmake target for target; what differs:
 #
-#   - the target axes: D2_OS_LINUX (not D2_OS_MAC), D2_BACKEND_POSIX, D2_MAC_CARBON=0. Linux takes
+#   - the target axes: D2_OS_LINUX (not D2_OS_MAC), D2_BACKEND_POSIX. Linux takes
 #     the 1.14d Windows game's behaviour wherever the 1.14d Mac build differs from it, and the
 #     POSIX layer's wherever the build is simply not Windows.
 #   - no bundle and no frameworks: OpenGL is libGL (an OpenGL 2.1 compatibility context through
@@ -37,10 +37,10 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
 else()
     message(FATAL_ERROR "linux-modern: unsupported architecture ${CMAKE_SYSTEM_PROCESSOR} (x86_64 or aarch64)")
 endif()
-set(D2_LINUX_DEFS D2_OS_LINUX=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0)
+set(D2_LINUX_DEFS D2_OS_LINUX=1 D2_BACKEND_POSIX=1)
 
 set(D2_MODERN_MODULES
-    D2Common D2CMP D2Lang D2Game D2Client Fog Storm D2Win D2gfx D2Sound D2Net D2Launch D2Hell
+    D2Common D2CMP D2Lang D2Game D2Client Fog Storm D2Win D2gfx D2Sound D2Net D2Launch
     D2Multi D2MCPClient Bnclient Game)
 set(D2_MODERN_SOURCES)
 foreach(m IN LISTS D2_MODERN_MODULES)
@@ -59,7 +59,6 @@ list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/3rdparty/crashy/crashyRoot.cp
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_cmdline.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_settings_path_posix.cpp")
-list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
 # The Windows process entry (WinMain, the service); these builds have Platform/Posix.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/Game/Platform/Win32/")
 # The Windows LNG resource loader and the Warden client, left out as in the macOS builds.
@@ -75,7 +74,7 @@ list(SORT D2_MODERN_SOURCES)
 file(GLOB_RECURSE _modern_headers CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/*.h")
 list(FILTER _modern_headers EXCLUDE REGEX
-    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni|D2Server)/")
+    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni)/")
 set(D2_MODERN_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}")
 foreach(h IN LISTS _modern_headers)
     get_filename_component(_dir "${h}" DIRECTORY)
@@ -108,7 +107,6 @@ add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_open
 add_dependencies(d2_modern_objs d2_modern_opengl_built)
 
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
-list(FILTER _uni_sources EXCLUDE REGEX "/Source/D2Uni/Src/(dspCore|qdCore)\\.cpp$")
 
 # ---- Win32Posix and the link ----
 # As cmake/mac-modern.cmake, less the Objective-C units (the AppKit menu bar).

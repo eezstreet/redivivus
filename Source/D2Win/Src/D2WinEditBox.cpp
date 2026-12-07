@@ -13,9 +13,6 @@
 #include "Source/D2Win/D2Win.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Win/D2WinEditBox.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include <Carbon/Carbon.h>
-#endif
 
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
@@ -120,43 +117,9 @@ void __fastcall D2WINEDITBOX_SetChangeCallback(::D2WinEditBox * pEditBox, fpD2Wi
     }
 }
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 00044f0d
-char * __stdcall D2WINEDITBOX_GetClipboardText() {
-    static char gszClipboardTextBuffer[512] = {};
-    ScrapRef hScrap;
-    ByteCount nSize = 0;
-    GetCurrentScrap(&hScrap);
-    GetScrapFlavorSize(hScrap, 'TEXT', (Size*)&nSize);
-    char* szResult = (char*)"";
-    if (nSize != 0 && nSize < 0x200) {
-      szResult = gszClipboardTextBuffer;
-      GetScrapFlavorData(hScrap, 'TEXT', (Size*)&nSize, gszClipboardTextBuffer);
-      gszClipboardTextBuffer[nSize] = 0;
-    }
-
-    return szResult;
-}
-
-#endif
 #if !defined(_WIN32) && D2_OS_MAC
 // 00431854: set by the cut menu path while it puts its own text on the scrap.
 static char gbSuppressClipboardSet = 0;
-
-#endif
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 00044f92
-BOOL __fastcall D2WINEDITBOX_SetClipboardText(char * szText) {
-    BOOL bResult = 0;
-    if (!gbSuppressClipboardSet) {
-      ScrapRef hScrap;
-      ClearCurrentScrap();
-      GetCurrentScrap(&hScrap);
-      bResult = PutScrapFlavor(hScrap, 'TEXT', 0, strlen(szText), szText) == noErr;
-    }
-
-    return bResult;
-}
 
 #endif
 #if !defined(_WIN32) && D2_OS_MAC
@@ -194,8 +157,6 @@ BOOL __fastcall D2WINEDITBOX_HandleMenuCommand(::D2WinEditBox * pEditBox, uint32
     return D2WINEDITBOX_HandleKeyPress(pEditBox, byKeyChar);
 }
 #endif
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
-#if !D2_MAC_CARBON
 char * __stdcall D2WINEDITBOX_GetClipboardText() {
     // Static local variables (originally global data)
     static char gszClipboardTextBuffer[512] = {}; D2_STATIC_GUARD(gszClipboardTextBuffer, "D2Win::Src::D2WinEditBox::D2WINEDITBOX_GetClipboardText::gszClipboardTextBuffer");
@@ -258,9 +219,7 @@ BOOL __fastcall D2WINEDITBOX_SetClipboardText(char * szText) {
     CloseClipboard();
     return 1;
 }
-#endif
 
-#endif
 
 // Returns TRUE when the edit box has a non-empty selection: nSelAnchor (+0x54) != -1 and
 // nSelAnchor != nSelCursor (+0x58). HandleKeyPress uses it to decide whether typing replaces a selection

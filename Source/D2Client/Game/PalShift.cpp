@@ -8,7 +8,7 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.twin.inline.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/PalShift.data.h"
@@ -48,7 +48,7 @@ void __stdcall AllocPalShift_GreenBlood() {
     BOOL _bFileExists;
     bool bFileExists;
     D2MPQFileStrc* pFileHandle;
-    _bFileExists = D2Hell::CheckIfFileExists(nullptr, "Data\\Global\\Monsters\\GreenBlood.dat", &pFileHandle, 1);
+    _bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, "Data\\Global\\Monsters\\GreenBlood.dat", &pFileHandle, 1);
     if (!_bFileExists) {
       return;
     }
@@ -56,8 +56,8 @@ void __stdcall AllocPalShift_GreenBlood() {
     D2GamePalShiftGreenBloodStrc* pGreenBlood = D2_NEW_AT(D2GamePalShiftGreenBloodStrc, ".\\GAME\\PalShift.cpp", 0x52);
     PalShift_GreenBlood = pGreenBlood;
     memset(pGreenBlood, 0, sizeof(*pGreenBlood));
-    D2Hell::D2FILE_ReadFile(nullptr, pFileHandle, pGreenBlood, sizeof(*pGreenBlood));
-    D2Hell::D2FILE_CloseFile(nullptr, pFileHandle);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pFileHandle, pGreenBlood, sizeof(*pGreenBlood));
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pFileHandle);
 }
 
 // @sourcefile .\GAME\PalShift.cpp
@@ -76,14 +76,14 @@ void __stdcall InitPal() {
     }
 
     gpPalShiftEntryListHead = 0;
-    BOOL bFileExists = D2Hell::CheckIfFileExists(nullptr, "Data\\Global\\Monsters\\RandTransforms.dat", &pRandTransformFile, 1);
+    BOOL bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, "Data\\Global\\Monsters\\RandTransforms.dat", &pRandTransformFile, 1);
     if (bFileExists) {
-      D2Hell::D2FILE_ReadFile(nullptr, pRandTransformFile, PalShift_RandTransform, 0x1e00);
-      D2Hell::D2FILE_CloseFile(nullptr, pRandTransformFile);
+      Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pRandTransformFile, PalShift_RandTransform, 0x1e00);
+      Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pRandTransformFile);
       gbPalShiftRandTransformLoaded = 1;
     }
 
-    bFileExists = D2Hell::CheckIfFileExists(nullptr, "Data\\Global\\Monsters\\GreenBlood.dat", &pGreenBloodFile, 1);
+    bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, "Data\\Global\\Monsters\\GreenBlood.dat", &pGreenBloodFile, 1);
     if (!bFileExists) {
       return;
     }
@@ -91,8 +91,8 @@ void __stdcall InitPal() {
     D2GamePalShiftGreenBloodStrc* pGreenBlood = D2_NEW_AT(D2GamePalShiftGreenBloodStrc, ".\\GAME\\PalShift.cpp", 0x52);
     PalShift_GreenBlood = pGreenBlood;
     memset(pGreenBlood, 0, sizeof(*pGreenBlood));
-    D2Hell::D2FILE_ReadFile(nullptr, pGreenBloodFile, pGreenBlood, sizeof(*pGreenBlood));
-    D2Hell::D2FILE_CloseFile(nullptr, pGreenBloodFile);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pGreenBloodFile, pGreenBlood, sizeof(*pGreenBlood));
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pGreenBloodFile);
 }
 
 // @sourcefile .\GAME\PalShift.cpp
@@ -199,15 +199,15 @@ void __fastcall PALSHIFT_LoadMonsterPalShift(int32_t nMonsterId) {
     } while (pPathEnd2[1] != '\0');
 
     memcpy(pPathEnd2 + 1, "\\Cof\\palshift.dat", sizeof("\\Cof\\palshift.dat"));
-    BOOL bFileExists = D2Hell::CheckIfFileExists(nullptr, szFilePath, &pFileHandle, 1);
+    BOOL bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, szFilePath, &pFileHandle, 1);
     if (!bFileExists) {
       return;
     }
 
     D2PalShiftEntryStrc* pPalShiftEntry = D2_NEW_AT(D2PalShiftEntryStrc, ".\\GAME\\PalShift.cpp", 0xf4);
     memset(pPalShiftEntry, 0, sizeof(*pPalShiftEntry));
-    D2Hell::D2FILE_ReadFile(nullptr, pFileHandle, pPalShiftEntry->aPalShifts, 0x800);
-    D2Hell::D2FILE_CloseFile(nullptr, pFileHandle);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pFileHandle, pPalShiftEntry->aPalShifts, 0x800);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pFileHandle);
     PALSHIFT_ApplyGreenBloodPalette((uint8_t*)pPalShiftEntry, nMonsterId);
     pPalShiftEntry->nMonsterId = nMonsterId;
     pPalShiftEntry->pNext = gpPalShiftEntryListHead;

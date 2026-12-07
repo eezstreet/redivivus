@@ -27,8 +27,30 @@ typedef uint32_t HSHEAP; // a Storm heap handle: the heap record's 32-bit hash (
 typedef uint32_t D2SMemLink;
 #endif // D2_DEFINED_D2SMemLink
 
-// Forward declarations
-struct SMemHeapDetailsStrc;
+// What SMemFindNextHeap and SMemFindNextBlock report. The caller sets dwSize.
+struct SMemHeapDetailsStrc {
+    /* 0x000 */ uint32_t dwSize; // set to sizeof by the caller (0x128)
+    /* 0x004 */ uint32_t hHeap;
+    /* 0x008 */ char szFilename[260];
+    /* 0x10C */ int32_t nLineNumber;
+    /* 0x110 */ uint32_t nRegions;
+    /* 0x114 */ uint32_t dwCommittedBytes;
+    /* 0x118 */ uint32_t dwReservedBytes;
+    /* 0x11C */ uint32_t dwMaximumSize;
+    /* 0x120 */ uint32_t nAllocatedBlocks;
+    /* 0x124 */ uint32_t dwAllocatedBytes; // summed per region like the fields before it
+};
+
+struct SMemBlockDetailsStrc {
+    /* 0x00 */ DWORD dwSize; // set to sizeof by the caller (0x1c on x86), SMemFindNextBlock checks it
+    /* 0x04 */ void * pBlock;
+    /* 0x08 */ BOOL bAllocated;
+    /* 0x0C */ BOOL bValid;
+    /* 0x10 */ int nBlockSize;
+    /* 0x14 */ int nOverhead;
+    /* 0x18 */ uint32_t dwField18;
+};
+
 #ifndef RECON_FPTD_pfnSMemDumpCallback
 #define RECON_FPTD_pfnSMemDumpCallback
 typedef void (__stdcall *pfnSMemDumpCallback)(uint32_t dwUserArg, char * szLine);
@@ -133,25 +155,13 @@ namespace Storm::Source::SMem {
 __attribute__((noinline)) inline void MISC_OperatorDeleteShim(void * p);
 int32_t __stdcall SMemFindNextBlock(HSHEAP nHeapId, uint8_t * pPrevBlock, uint8_t * * ppOutBlock, int * pnInfo);
 int32_t __stdcall SMemFindNextHeap(HSHEAP nCurHeapId, HSHEAP * pnNextHeapId, struct SMemHeapDetailsStrc * pHeapDetails);
-#if !defined(_WIN32) && D2_MAC_CARBON
-BOOL __stdcall SMemFree(void * pObject, const char * szFile, int32_t nLine, DWORD dwFlags);
-#else
 // A Storm export with C linkage, as STORM.H declares it: under /EHsc VC8 then knows it cannot
 // throw, so ~BigData (00421d80) keeps one EH state around the inline frees, as 1.14d does.
 extern "C" BOOL __stdcall SMemFree(void * pObject, char * szFile, int32_t nLine, DWORD dwFlags);
-#endif
 HSHEAP __stdcall SMemGetHeapByCaller(char * pszName, uint32_t dwHashSeed);
-#if !defined(_WIN32) && D2_MAC_CARBON
-void * __stdcall SMemAlloc(uint32_t nSize, const char * szFile, uint32_t nLine, uint32_t nFlags);
-#else
 void * __stdcall SMemAlloc(uint32_t nSize, char * szFile, uint32_t nLine, uint32_t nFlags);
-#endif
 // @blizzard SMemReAlloc (Storm assert string)
-#if !defined(_WIN32) && D2_MAC_CARBON
-void * __stdcall SMemReAlloc(void * pBlock, uint32_t nSize, const char * szSourceFile, int32_t nSourceLine, uint32_t dwFlags);
-#else
 void * __stdcall SMemReAlloc(void * pBlock, uint32_t nSize, char * szSourceFile, int32_t nSourceLine, uint32_t dwFlags);
-#endif
 // Compares two memory blocks (Storm's memcmp).
 // Name from the PowerPC 1.13c Storm traceback table (exported SMemCmp @10025840, one run with SMemZero/Move/Fill/Copy).
 int __stdcall SMemCmp(uint8_t * pLeft, uint8_t * pRight, uint32_t nLength);

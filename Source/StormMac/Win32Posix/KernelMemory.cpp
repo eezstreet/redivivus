@@ -8,7 +8,7 @@
 // pages it covers whole, so a committed 4 KB page never loses its memory.
 //
 // Nothing is mapped executable: arm64 macOS gives no writable executable memory without
-// MAP_JIT, and the code the game generates or loads at run time (D2Hell, the Warden loader) is
+// MAP_JIT, and the code the game generates or loads at run time (the Warden loader) is
 // x86 code either way. The EXECUTE protections map to their data equivalents.
 //
 // VirtualQuery and the IsBad*Ptr probes read the task's own map (mach_vm_region; on Linux

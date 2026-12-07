@@ -2,7 +2,7 @@
 
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2CMP/D2CMP.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
@@ -22,7 +22,7 @@ DC6 * __fastcall IMAGE_LoadDC6Ex(char * szFilename, BOOL bUseDccExtension) {
     char aFullName[260];
     strcpy(aFullName, szFilename);
     strcat(aFullName, D2CMP::SRC::SpriteCache::IMAGE_ReturnImageExtension(bUseDccExtension));
-    DC6* pArchiveData = (DC6*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), aFullName, nullptr, ".\\CORE\\ARCHIVE.CPP", 0x53);
+    DC6* pArchiveData = (DC6*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), aFullName, nullptr, ".\\CORE\\ARCHIVE.CPP", 0x53);
     DC6* pDC6Result = 0;
     D2CMP::SRC::CelCmp::CELCMP_FixupPointersAndPrepare(pArchiveData, &pDC6Result, ".\\CORE\\ARCHIVE.CPP", 0x56, -1, aFullName);
     return pDC6Result;
@@ -34,7 +34,7 @@ DC6 * __fastcall IMAGE_LoadWeatherDC6ToPointer(char * szFilename, uint32_t * pnS
     char aFullName[260];
     strcpy(aFullName, szFilename);
     strcat(aFullName, D2CMP::SRC::SpriteCache::IMAGE_ReturnImageExtension(bUseDccExtension));
-    DC6* pArchiveData = (DC6*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), aFullName, pnSize, ".\\CORE\\ARCHIVE.CPP", 0x68);
+    DC6* pArchiveData = (DC6*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), aFullName, pnSize, ".\\CORE\\ARCHIVE.CPP", 0x68);
     DC6* pDC6Result = 0;
     D2CMP::SRC::CelCmp::CELCMP_FixupPointersAndPrepare(pArchiveData, &pDC6Result, ".\\CORE\\ARCHIVE.CPP", 0x6b, -1, aFullName);
     return pDC6Result;

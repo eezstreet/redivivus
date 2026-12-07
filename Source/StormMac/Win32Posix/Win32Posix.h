@@ -129,8 +129,6 @@ typedef struct HMONITOR__* HMONITOR;
 typedef struct HACCEL__* HACCEL;
 typedef struct HIMC__* HIMC;
 typedef struct HKL__* HKL;
-typedef void* HCERTSTORE;
-typedef void* HCRYPTMSG;
 typedef intptr_t LRESULT;
 typedef uintptr_t WPARAM;
 typedef intptr_t LPARAM;
@@ -555,66 +553,6 @@ struct _EXCEPTION_POINTERS {
 typedef _EXCEPTION_POINTERS EXCEPTION_POINTERS;
 typedef EXCEPTION_POINTERS* PEXCEPTION_POINTERS;
 typedef EXCEPTION_POINTERS* LPEXCEPTION_POINTERS;
-
-// CryptoAPI and WinTrust (wincrypt.h): the records D2Hell's signature check declares with.
-struct _CRYPTOAPI_BLOB {
-    DWORD cbData;
-    BYTE* pbData;
-};
-typedef _CRYPTOAPI_BLOB CRYPT_INTEGER_BLOB;
-typedef _CRYPTOAPI_BLOB CERT_NAME_BLOB;
-typedef _CRYPTOAPI_BLOB CRYPT_OBJID_BLOB;
-typedef _CRYPTOAPI_BLOB CRYPT_DATA_BLOB;
-WIN32POSIX_SIZE(CRYPT_INTEGER_BLOB, 0x08, 0x10);
-struct _CRYPT_ALGORITHM_IDENTIFIER {
-    LPSTR pszObjId;
-    CRYPT_OBJID_BLOB Parameters;
-};
-typedef _CRYPT_ALGORITHM_IDENTIFIER CRYPT_ALGORITHM_IDENTIFIER;
-struct _CRYPT_BIT_BLOB {
-    DWORD cbData;
-    BYTE* pbData;
-    DWORD cUnusedBits;
-};
-typedef _CRYPT_BIT_BLOB CRYPT_BIT_BLOB;
-struct _CERT_PUBLIC_KEY_INFO {
-    CRYPT_ALGORITHM_IDENTIFIER Algorithm;
-    CRYPT_BIT_BLOB PublicKey;
-};
-typedef _CERT_PUBLIC_KEY_INFO CERT_PUBLIC_KEY_INFO;
-struct _CERT_EXTENSION {
-    LPSTR pszObjId;
-    BOOL fCritical;
-    CRYPT_OBJID_BLOB Value;
-};
-typedef _CERT_EXTENSION* PCERT_EXTENSION;
-struct _CERT_INFO {
-    DWORD dwVersion;
-    CRYPT_INTEGER_BLOB SerialNumber;
-    CRYPT_ALGORITHM_IDENTIFIER SignatureAlgorithm;
-    CERT_NAME_BLOB Issuer;
-    FILETIME NotBefore;
-    FILETIME NotAfter;
-    CERT_NAME_BLOB Subject;
-    CERT_PUBLIC_KEY_INFO SubjectPublicKeyInfo;
-    CRYPT_BIT_BLOB IssuerUniqueId;
-    CRYPT_BIT_BLOB SubjectUniqueId;
-    DWORD cExtension;
-    PCERT_EXTENSION rgExtension;
-};
-typedef _CERT_INFO CERT_INFO;
-typedef CERT_INFO* PCERT_INFO;
-WIN32POSIX_SIZE(CERT_INFO, 0x70, 0xD0);
-struct _CERT_CONTEXT {
-    DWORD dwCertEncodingType;
-    BYTE* pbCertEncoded;
-    DWORD cbCertEncoded;
-    PCERT_INFO pCertInfo;
-    HCERTSTORE hCertStore;
-};
-typedef _CERT_CONTEXT CERT_CONTEXT;
-typedef CERT_CONTEXT* PCERT_CONTEXT;
-typedef const CERT_CONTEXT* PCCERT_CONTEXT;
 
 #include "Source/StormMac/Win32Posix/Win32PosixKernel.h"
 #include "Source/StormMac/Win32Posix/Win32PosixUser.h"

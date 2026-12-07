@@ -597,23 +597,19 @@ void StaticInit_CriticalSection_0088caa8() {
     atexit(StaticFini_CriticalSection_0088caa8);
 }
 
-#if !D2_MAC_CARBON
 // Constructs the 32 task-queue critical sections in aTaskQueueCriticalSections through the compiler's array iterator, InitCriticalSection per element; THREADING_DeleteCriticalSection_Thunk is the matching destructor.
 void StaticInit_aTaskQueueCriticalSections() {
     _eh_vector_constructor_iterator_(aTaskQueueCriticalSections, sizeof(CRITICAL_SECTION), 0x20, (void (__fastcall *)(void*))Fog::Src::LogManager::InitCriticalSection, Fog::THREADING_DeleteCriticalSection_Thunk);
     atexit(StaticFini_aTaskQueueCriticalSections);
 }
-#endif
 
 void StaticFini_CriticalSection_0088caa8() {
     DeleteCriticalSection(&lpCriticalSection_0088caa8);
 }
 
-#if !D2_MAC_CARBON
 void StaticFini_aTaskQueueCriticalSections() {
     _eh_vector_destructor_iterator_(aTaskQueueCriticalSections, sizeof(CRITICAL_SECTION), 0x20, Fog::THREADING_DeleteCriticalSection_Thunk);
 }
-#endif
 
 static void * keep_005641f0 = (0 ? (LINKLIST_GetLast(*(D2LinkNodeStrc * *)0), (void *)0) : (void *)0);
 static void * keep_00564200 = (0 ? (LINKLIST_GetFirst(*(D2LinkNodeStrc * *)0), (void *)0) : (void *)0);

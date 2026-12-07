@@ -15,16 +15,8 @@
 #                        D2gfx's video mode 2.
 #
 # What it leaves out, and why:
-#   Source/StormMac        Storm's Mac project: SOURCE is the Carbon Storm, Win32Mac the
-#                          Win32-on-Carbon layer. The shared Source/Storm units (SFile, SMem,
-#                          SReg ...) are built instead, on Win32Posix.
-#   Source/MacSpecific/Source/MacShell, Source/D2gfx/Mac, Source/D2Hell/Mac
-#                          the Carbon shell, the Carbon D2gfx and the Mac copy protection.
-#   Source/D2Rave, and D2Uni's DrawSprocket and QuickDraw back ends   the classic Mac PowerPC
-#                          renderers (D2Uni's shared slots build here, in d2_uni_objs).
 #   Source/D2DDraw, D2Direct3D, D2Gdi, D2Glide   the Windows renderers (not in the module list).
 #   Source/D2OpenGL/Src/MacSdkOnWin32.cpp        the renderer's Mac SDK on Win32/WGL.
-#   3rdparty/macstubs and the other Mac link dependencies (cmake/mac.cmake).
 # What it keeps beside the shared modules: D2OpenGL, and the texture manager it builds on
 # (Source/MacSpecific/Source/CD2Textures, no Carbon), as the Windows d2opengl_objs does - compiled
 # in d2_modern_opengl_objs.
@@ -36,7 +28,7 @@
 # OpenGL by default instead.
 #
 # The target axes: D2_OS_MAC (macOS behaviour, shared with the 1.14d Mac build),
-# D2_BACKEND_POSIX (the Win32Posix layer), D2_MAC_CARBON=0 (no Carbon layer), and one
+# D2_BACKEND_POSIX (the Win32Posix layer), (no Carbon layer), and one
 # architecture macro per slice: -Xarch_ keeps a universal build to one compile per unit.
 
 option(REDIVIVUS_OPENGL
@@ -45,7 +37,7 @@ option(REDIVIVUS_SERVER
     "Also build the dedicated server: the server library (redivivus_server) and d2host, every unit of it compiled with D2_TARGET_SERVER=1 (cmake/mac-server.cmake)." OFF)
 
 set(D2_MODERN_MODULES
-    D2Common D2CMP D2Lang D2Game D2Client Fog Storm D2Win D2gfx D2Sound D2Net D2Launch D2Hell
+    D2Common D2CMP D2Lang D2Game D2Client Fog Storm D2Win D2gfx D2Sound D2Net D2Launch
     D2Multi D2MCPClient Bnclient Game)
 set(D2_MODERN_SOURCES)
 foreach(m IN LISTS D2_MODERN_MODULES)
@@ -66,11 +58,10 @@ list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/3rdparty/crashy/crashyRoot.cp
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_cmdline.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_settings_path_posix.cpp")
-list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
 # The Windows process entry (WinMain, the service); these builds have Platform/Posix.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/Game/Platform/Win32/")
-# As in the 1.14d Mac build: the Windows LNG resource loader and the Warden client are not
-# Mac code (cmake/mac.cmake); WardenMac.cpp carries the Mac's stubs.
+# The Windows LNG resource loader and the Warden client are not built here;
+# WardenMac.cpp carries the stubs.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Warden/(WardenClient\\.cpp|NWardenClient/.*)$")
 
@@ -87,7 +78,7 @@ list(SORT D2_MODERN_SOURCES)
 file(GLOB_RECURSE _modern_headers CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/*.h")
 list(FILTER _modern_headers EXCLUDE REGEX
-    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni|D2Server)/")
+    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni)/")
 set(D2_MODERN_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}")
 foreach(h IN LISTS _modern_headers)
     get_filename_component(_dir "${h}" DIRECTORY)
@@ -115,7 +106,7 @@ function(d2_modern_game_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(${_target} PRIVATE
-        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1)
+        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_TARGET_CLIENT=1)
     if(REDIVIVUS_OPENGL)
         target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
     endif()
@@ -137,10 +128,8 @@ target_compile_definitions(d2_modern_opengl_objs PRIVATE GL_SILENCE_DEPRECATION=
 add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
 add_dependencies(d2_modern_objs d2_modern_opengl_built)
 
-# D2Uni: every unit but the PowerPC back ends (dspCore.cpp, qdCore.cpp compile to nothing here
-# anyway). Its tree headers are found from the root, as the PowerPC check finds them.
+# D2Uni: every unit. Its tree headers are found from the root.
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
-list(FILTER _uni_sources EXCLUDE REGEX "/Source/D2Uni/Src/(dspCore|qdCore)\\.cpp$")
 
 # ---- Win32Posix and the link ----
 #
@@ -207,7 +196,7 @@ function(d2_win32posix_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE "${CMAKE_SOURCE_DIR}")
     target_compile_definitions(${_target} PRIVATE
-        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1)
+        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_TARGET_CLIENT=1)
     target_compile_options(${_target} PRIVATE ${_d2_arch_flags}
         -g -fwrapv -fpascal-strings -Wshorten-64-to-32 -Wno-ignored-attributes -Wno-writable-strings
         -Wno-deprecated-declarations -Werror=implicit-function-declaration)

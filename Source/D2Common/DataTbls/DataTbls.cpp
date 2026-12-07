@@ -16,7 +16,7 @@
 #include "Source/D2Common/DataTbls/TokTbls.h"
 #include "Source/D2Common/Txt/Cube.h"
 #include "Source/D2Common/Skills/Skills.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
@@ -562,7 +562,7 @@ void __stdcall StoreDataTables(char * szFileName, void * pWriteBuffer, size_t nS
 void * __fastcall ARCHIVE_LoadDataTables(D2PoolManagerStrc * pMemory, char * szTableName, char * szExtension, uint32_t * pSize, char * szFile, int32_t nLine) {
     char szFilePath[260];
     /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szFilePath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", szTableName, szExtension);
-    void* pDVar1 = D2Hell::D2FILE_AllocAndLoadD2File(pMemory, szFilePath, pSize, ".\\DATATBLS\\DataTbls.cpp", 0x82f);
+    void* pDVar1 = Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(pMemory, szFilePath, pSize, ".\\DATATBLS\\DataTbls.cpp", 0x82f);
     return pDVar1;
 }
 

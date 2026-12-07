@@ -5,7 +5,7 @@
 #include "Source/D2CMP/Src/SpriteCache.h"
 #include "Source/D2CMP/Src/SubTile.h"
 #include "Source/D2CMP/Src/TileProjects.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
 #include "Source/D2Common/D2Common.h"
@@ -259,7 +259,7 @@ void __stdcall TILECMP_CacheTileData(D2TileCmpTileSetStrc * pTileMeasures, uint3
       pNewTileNode->wPixelSize = 0xc00;
       pNewTileNode->pPixelBuf = (uint8_t*)pNodePixelBuf;
       pNewTileNode->wFlags = 0x1001;
-      D2Hell::D2MEM_CopyRows((char*)pNodePixelBuf, (uint8_t*)pTilePixels, 0x60, nPitch, 0x20, 0x60);
+      Fog::Src::MiscUtil::D2MEM_CopyRows((char*)pNodePixelBuf, (uint8_t*)pTilePixels, 0x60, nPitch, 0x20, 0x60);
       if (nOffsetX < pTileMeasures->nMinX) {
         pTileMeasures->nMinX = nOffsetX;
       }

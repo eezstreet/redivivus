@@ -26,9 +26,6 @@
 #include "Source/D2Win/D2WinImageEx.h"
 #include "Source/D2Win/D2WinScrollbar.h"
 #include "Source/D2Win/D2WinTimer.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include "Source/MacSpecific/Source/MacShell/MacShell.h"
-#endif
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -4234,17 +4231,13 @@ static D2ControlStrc * gpCtlBnetPasswordOkButton = 0; D2_STATIC_GUARD(gpCtlBnetP
 
 namespace D2Launch::MainMenus {
 
-#if !D2_MAC_CARBON
 void __fastcall FORMS_DestroyEncoderContext_Thunk_Unref_0041f930(uint32_t * pEncoder) {
     Storm::Source::SComp::COMPRESS_DestroyEncoderContext((D2CompressEncoderStrc*)pEncoder);
 }
-#endif
 
-#if !D2_MAC_CARBON
 void __fastcall FORMS_DestroyEncoderContext_Thunk_Unref_0041f940(uint32_t * pEncoder) {
     Storm::Source::SComp::COMPRESS_DestroyEncoderContext((D2CompressEncoderStrc*)pEncoder);
 }
-#endif
 
 uint16_t __fastcall Unreferenced_0042e5c0(uint16_t nValue) {
     return _rotl16(nValue, 8);
@@ -6065,9 +6058,6 @@ BOOL __stdcall MAINMENU_ShowCinematicsMenu(D2ControlMsg * pControlMsg) {
 // 1.14d mac: 002cb1f2
 void __stdcall GetAndDispatchAllPossible() {
     tagMSG msg;
-#if !defined(_WIN32) && D2_MAC_CARBON
-    MAC_ProcessEvents();
-#endif
 #if D2_BACKEND_POSIX
     // Win32Posix's video players end on a waiting close and leave it queued (Windows' D2DDraw
     // player takes the WM_QUIT itself and exits). Dispatched here, the close posts WM_QUIT
@@ -6215,11 +6205,7 @@ uint32_t __fastcall MAINMENU_DetectDoubleClick(D2ControlMsg * pMsg) {
       bIsDoubleClick = 0;
     }
 
-    #if D2_MAC_CARBON
-    GetCursorPos((POINT*)&cursorPos);
-#else
     /* LPPOINT lpPoint for GetCursorPos */ GetCursorPos(&cursorPos);
-#endif
     if (abs(cursorPos.y - gnDoubleClickLastY) + abs(cursorPos.x - gnDoubleClickLastX) > 4) {
       bIsDoubleClick = 0;
     }
@@ -8044,29 +8030,6 @@ BOOL __stdcall MAINMENU_OnPressReturnToMainMenu(D2ControlMsg * pControlMsg) {
     return 1;
 }
 
-#if D2_MAC_CARBON
-// 1.14d mac: 002c1dd4
-// The Mac keeps no wait screen here: a full volume goes straight to the popup, otherwise the
-// terms of service follow. The save path is a Mac path token, so it is not cut at a backslash.
-BOOL __stdcall UIMENU_AndOneMorePleaseWait(D2ControlMsg * pControlMsg) {
-    char szSavePath[1024];
-    MAINMENU_SaveAccountAndPasswordToINI(&gpBnetAccountEditBox->sControl, &gpBnetPasswordEditBox->sControl);
-    Fog::Source::SFile::GetAndCreateSavePath(szSavePath, 0x400);
-    uint64_t nFreeBytesAvailable = 0;
-    uint64_t nTotalBytes = 0;
-    uint64_t nTotalFreeBytes = 0;
-    GetDiskFreeSpaceEx(szSavePath, &nFreeBytesAvailable, &nTotalBytes, &nTotalFreeBytes);
-    BOOL nTosResult;
-    if (nTotalFreeBytes < 5000) {
-      uint16_t* wszText = D2Lang::StrTable::strtable::GetLocaleString(0x141d);
-      MAINMENU_ShowPopupDialog(wszText, MAINMENU_CloseAndLaunchCharSelect, 1);
-      nTosResult = 1;
-    } else {
-      nTosResult = UIMENU_ShowTermsOfService();
-    }
-    return nTosResult;
-}
-#else
 // FORMS_CreateAnyFormFromList as the original expands it in place (forced: VC8 does not inline a callee that halts).
 static D2_FORCEINLINE D2ControlStrc * FORMS_CreateAnyFormFromListInline(int32_t nFormIndex) {
     if (FORMS_nListCount >= 0x40) {
@@ -8141,7 +8104,6 @@ BOOL __stdcall UIMENU_AndOneMorePleaseWait(D2ControlMsg * pControlMsg) {
 
     return nTosResult;
 }
-#endif
 
 // 1.14d mac: 002c1f2d
 BOOL __stdcall MAINMENUS_OnPressReturnToMainMenu_ForCreditsAndMainMenuAgain(D2ControlMsg * pControlMsg) {
@@ -8540,18 +8502,14 @@ int32_t __fastcall fAPPMODE_launcher_ReturnAppMode_Caller(D2IniConfigStrc * pD2I
         D2IniData_launcher->bSKIPTOBNET = false;
         D2IniData_launcher->padding_0x35F[0] = 1;
         D2Win::D2GFX::D2GFX_SetVideoMode(1);
-#if !D2_MAC_CARBON
         D2gfx::D2GFX::D2GFX_UpdateWindowSize(1);
-#endif
         OogCurrentCharSelectionMode = nSkipToOpen ? CHAR_SELECTION_BNET_OPEN_Unsure : CHAR_SELECTION_BNET;
         UIMENU_MainMenuAgain();
       } else {
         if (!D2IniData_launcher->padding_0x35F[0]) {
           OogCurrentCharSelectionMode = CHAR_SELECTION_SP;
           D2Win::D2GFX::D2GFX_SetVideoMode(1);
-#if !D2_MAC_CARBON
           D2gfx::D2GFX::D2GFX_UpdateWindowSize(1);
-#endif
           /* Show intro and first screen without menus */ PlaysBlizzardNorthCutScene();
           D2IniData_launcher->padding_0x35F[0] = 1;
         } else {
@@ -9034,14 +8992,6 @@ BOOL __stdcall MAINMENU_OnPressCreateCharacterOk(D2ControlStrc * pControl) {
     }
 
     Fog::Source::SFile::GetAndCreateSavePath(szSavePath, 0x400);
-#if D2_MAC_CARBON
-    // 1.14d mac: 002c2af6 tests the first (available) figure and does not cut the Mac path token at a backslash
-    uint64_t nFreeBytesAvailable = 0;
-    uint64_t nTotalBytes = 0;
-    uint64_t nTotalFreeBytes = 0;
-    GetDiskFreeSpaceEx(szSavePath, &nFreeBytesAvailable, &nTotalBytes, &nTotalFreeBytes);
-#define MAINMENU_SAVE_PATH_LOW_ON_SPACE (nFreeBytesAvailable < 5000)
-#else
     uint32_t nIndex = 0;
     do {
       if (szSavePath[nIndex] == '\\') {
@@ -9058,7 +9008,6 @@ BOOL __stdcall MAINMENU_OnPressCreateCharacterOk(D2ControlStrc * pControl) {
     DWORD dwTotalClusters = 0;
     /* LPDWORD lpBytesPerSector for GetDiskFreeSpaceA */ /* LPDWORD lpSectorsPerCluster for GetDiskFreeSpaceA */ /* LPCSTR lpRootPathName for GetDiskFreeSpaceA */ GetDiskFreeSpaceA(szSavePath, &dwSectorsPerCluster, &dwFreeClusters, &dwBytesPerSector, &dwTotalClusters);
 #define MAINMENU_SAVE_PATH_LOW_ON_SPACE (dwBytesPerSector * dwFreeClusters * dwSectorsPerCluster < 5000)
-#endif
     if (MAINMENU_SAVE_PATH_LOW_ON_SPACE) {
       uint16_t* wszPopupText;
       wszPopupText = D2Lang::StrTable::strtable::GetLocaleString(0x141d);
@@ -9685,48 +9634,5 @@ int MAINMENU_ReturnTrue() {
 }
 #endif
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-} // namespace D2Launch::MainMenus
-int ARCHIVE_UnmountCdVolumes(void);
-namespace D2Launch::MainMenus {
-
-BOOL MAINMENU_PollInsertCdDialog();
-
-// 1.14d mac: 002c9eb7
-BOOL MAINMENU_RunInsertExpansionCdDialog() {
-    UIMENU_PleaseInsertExpansionCdWithNotWorkingCancelButton(0);
-    gbCinematicsMenuShown = 0;
-    ::fpInsertPlayCd = 0;
-    fpLoadAllMediaMpqCallback = D2Win::Src::D2WinArchive::MPQ_LoadAllMediaMpqFiles;
-    gbCdCheckPassed[0] = 0;
-    D2Win::Src::D2WinMain::MessagePump((pfnFramePump)MAINMENU_PollInsertCdDialog);
-    FORMS_DestroyList();
-    return ::fpInsertPlayCd;
-}
-
-// 1.14d mac: 002c9f0f
-BOOL MAINMENU_PollInsertCdDialog() {
-    BOOL bCdFound;
-    if (gbCdCheckPassed[0] == 1) {
-      bCdFound = fpLoadVideoMpqCallback(0, 1, 0);
-    } else {
-      bCdFound = fpLoadAllMediaMpqCallback(0, 0, 1, D2IniData_launcher);
-    }
-
-    if (bCdFound) {
-      ::fpInsertPlayCd = 1;
-      D2Win::Src::D2WinArchive::MPQ_UnloadAllMediaMpqFiles();
-      D2Win::Src::D2WinMain::D2WINMAIN_ClearMessageLoopFlag();
-    } else {
-      ::ARCHIVE_UnmountCdVolumes();
-    }
-
-    if (gbCinematicsMenuShown || (::fpInsertPlayCd & 1)) {
-      D2Win::Src::D2WinMain::D2WINMAIN_ClearMessageLoopFlag();
-    }
-
-    return 1;
-}
-#endif
 
 } // namespace D2Launch::MainMenus

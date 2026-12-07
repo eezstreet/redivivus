@@ -37,9 +37,6 @@
 #include "Source/D2Win/D2WinScrollbar.h"
 #include "Source/D2Win/D2WinTimer.h"
 #include "Source/D2Win/Src/D2WinMain.data.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include "Source/MacSpecific/Source/MacShell/MacShell.h"
-#endif
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -841,11 +838,6 @@ void __stdcall INPUT_CtrlKeyUp(D2UIMouseMsgStrc * pMsg) {
     Storm::SMsgBreakHandlerChain(pMsg);
 }
 
-#if D2_MAC_CARBON
-// 1.14d mac: 0004ba8d
-void __stdcall D2WIN_HandleSystemCommand(D2UIMouseMsgStrc * pMsg) {
-}
-#else
 void __stdcall D2WIN_HandleSystemCommand(D2UIMouseMsgStrc * pMsg) {
     uint16_t uSysCmd = (uint16_t)pMsg->nWParam & 0xfff0;
     if (uSysCmd == 0xf130 || uSysCmd == 0xf100) {
@@ -922,7 +914,6 @@ void __stdcall D2WIN_HandleSystemCommand(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
 }
-#endif
 
 // 1.14d mac: 0004ba39
 void __stdcall D2WIN_HandleActivation(D2UIMouseMsgStrc * pMsg) {
@@ -1311,9 +1302,6 @@ BOOL __stdcall MessagePump(pfnFramePump pfnFrameCallback)
     uint32_t nBudgetAccum = 0;
     while (gbMessageLoopActive) {
       BOOL hasMessage;
-#if !defined(_WIN32) && D2_MAC_CARBON
-      MAC_ProcessEvents();
-#endif
       /* UINT wRemoveMsg for PeekMessageA */ /* UINT wMsgFilterMax for PeekMessageA */ /* UINT wMsgFilterMin for PeekMessageA */ /* HWND hWnd for PeekMessageA */ /* LPMSG lpMsg for PeekMessageA */ hasMessage = PeekMessageA(&windowMsg, (HWND)0x0, 0, 0, 0);
       if (hasMessage) {
         /* UINT wMsgFilterMax for GetMessageA */ /* UINT wMsgFilterMin for GetMessageA */ /* HWND hWnd for GetMessageA */ /* LPMSG lpMsg for GetMessageA */ gbMessageLoopActive = GetMessageA(&windowMsg, (HWND)0x0, 0, 0);
@@ -1368,7 +1356,6 @@ BOOL __stdcall MessagePump(pfnFramePump pfnFrameCallback)
 
 // 1.14d mac: 0004b5ef (no TrackMouseEvent)
 void __stdcall MOUSE_CaptureMousePosition(D2UIMouseMsgStrc * phWnd) {
-#if !D2_MAC_CARBON
     if (!gbMouseInWindow) {
       tagTRACKMOUSEEVENT sTrackMouseEvent;
       sTrackMouseEvent.cbSize = sizeof(sTrackMouseEvent);
@@ -1378,7 +1365,6 @@ void __stdcall MOUSE_CaptureMousePosition(D2UIMouseMsgStrc * phWnd) {
       TrackMouseEvent(&sTrackMouseEvent);
       gbMouseInWindow = 1;
     }
-#endif
 
     int nMouseX = phWnd->uLParam.sMousePos.nMouseX;
     int nMouseY = phWnd->uLParam.sMousePos.nMouseY;

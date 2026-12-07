@@ -22,22 +22,13 @@
 
 
 static BOOL gbSoundInBackground = 0; D2_STATIC_GUARD(gbSoundInBackground, "gbSoundInBackground");
-#if !(!defined(_WIN32) && D2_MAC_CARBON)  // the 1.14d Mac takes the EAX set straight from the buffer, no 3D buffer between
 static IDirectSound3DBuffer * gpEAXInterface1 = 0; D2_STATIC_GUARD(gpEAXInterface1, "gpEAXInterface1");
-#endif
 static IDirectSoundBuffer * gpEAXInterface2 = 0; D2_STATIC_GUARD(gpEAXInterface2, "gpEAXInterface2");
 static IDirectSoundBuffer * gpDSoundPrimaryBuffer = 0; D2_STATIC_GUARD(gpDSoundPrimaryBuffer, "gpDSoundPrimaryBuffer");
 // also labelled: lpCriticalSection_SoundPlay, lpCriticalSection_0088174c
 _RTL_CRITICAL_SECTION gSoundSmpCs = {}; D2_GLOBAL_GUARD(gSoundSmpCs, "gSoundSmpCs");
 static uint32_t gnDirectSoundInitialized = 0; D2_STATIC_GUARD(gnDirectSoundInitialized, "gnDirectSoundInitialized");
 IDirectSound * gpDirectSound = 0; D2_GLOBAL_GUARD(gpDirectSound, "gpDirectSound");
-#if !defined(_WIN32) && D2_MAC_CARBON
-// Bytes on the 1.14d Mac (see Sound.data.h); gnSoundQualityMode is set only for EAX 2 there.
-bool gbSound3DEnabled = 0; D2_GLOBAL_GUARD(gbSound3DEnabled, "gbSound3DEnabled");
-bool gnSoundQualityMode = 0; D2_GLOBAL_GUARD(gnSoundQualityMode, "gnSoundQualityMode");
-bool g_bEAXEnabled = 0; D2_GLOBAL_GUARD(g_bEAXEnabled, "g_bEAXEnabled");
-static bool gbDirectSoundCritSecInitialized = 0; D2_STATIC_GUARD(gbDirectSoundCritSecInitialized, "gbDirectSoundCritSecInitialized");
-#else
 BOOL gbDSoundPrimaryBufferMode = 0; D2_GLOBAL_GUARD(gbDSoundPrimaryBufferMode, "gbDSoundPrimaryBufferMode");
 BOOL gbSound3DEnabled = 0; D2_GLOBAL_GUARD(gbSound3DEnabled, "gbSound3DEnabled");
 int gnSoundQualityMode = 0; D2_GLOBAL_GUARD(gnSoundQualityMode, "gnSoundQualityMode");
@@ -45,7 +36,6 @@ uint32_t g_bEAXEnabled = 0; D2_GLOBAL_GUARD(g_bEAXEnabled, "g_bEAXEnabled");
 static uint32_t gbDirectSoundCritSecInitialized = 0; D2_STATIC_GUARD(gbDirectSoundCritSecInitialized, "gbDirectSoundCritSecInitialized");
 uint32_t g_bSoundDriverScanComplete = 0; D2_GLOBAL_GUARD(g_bSoundDriverScanComplete, "g_bSoundDriverScanComplete");
 static uint32_t gbDirectSoundDelayWorkaround = 0; D2_STATIC_GUARD(gbDirectSoundDelayWorkaround, "gbDirectSoundDelayWorkaround");
-#endif
 
 namespace D2Sound::Sound {
 
@@ -56,12 +46,10 @@ void __stdcall SOUND_ReleaseEAXInterfaces() {
       gpDirectSoundEAXInterface->Release();
       gpDirectSoundEAXInterface = 0;
     }
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
     if (gpEAXInterface1) {
       gpEAXInterface1->Release();
       gpEAXInterface1 = 0;
     }
-#endif
     if (!gpEAXInterface2) {
       return;
     }
@@ -78,19 +66,13 @@ void __fastcall SOUND_ApplyEAXEnvironment(D2SoundEaxEnvironStrc * pEnviron) {
     if (!(gbSound3DEnabled && gpDirectSoundEAXInterface)) {
       return;
     }
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
     if (gnSoundQualityMode == 1) {
       fAttenuation.fValue = Src::D2SoundSmp::SOUNDSMP_ClampAttenuation((float)pEnviron->nRoom);
       gpDirectSoundEAXInterface->Set(gEAXPropertyGuid_Reserved1, 1, nullptr, 0, pEnviron, 4);
       gpDirectSoundEAXInterface->Set(gEAXPropertyGuid_Reserved1, 2, nullptr, 0, &fAttenuation, 4);
       gpDirectSoundEAXInterface->Set(gEAXPropertyGuid_Reserved1, 3, nullptr, 0, &pEnviron->fDecayTime, 4);
     }
-#endif
-#if !defined(_WIN32) && D2_MAC_CARBON
-#define SOUND_EAX_SET_IS_EAX2 (gnSoundQualityMode)
-#else
 #define SOUND_EAX_SET_IS_EAX2 (gnSoundQualityMode == 2)
-#endif
     if (SOUND_EAX_SET_IS_EAX2) {
       fAttenuation.nValue = 0x20;
       gpDirectSoundEAXInterface->Set(gEAXPropertyGuid_Reserved2, 0xb, nullptr, 0, pEnviron, 4);
@@ -135,116 +117,6 @@ void __stdcall SOUND_ShutdownDirectSound() {
     gbDirectSoundCritSecInitialized = 0;
 }
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 002e7227
-// The Mac has no primary-buffer 3D mode, no driver-delay workaround and no hardware 3D buffer
-// count check; its EAX set comes straight from the 3D-sound buffer (no IDirectSound3DBuffer
-// between) and only EAX 2 is tried: without it DirectSound shuts down and SOUND_Initialize
-// retries without 3D.
-void __stdcall SOUND_InitDirectSound() {
-    // Static local variables (originally global data)
-    static DSCAPS gDSoundCapsBuffer = {}; D2_STATIC_GUARD(gDSoundCapsBuffer, "D2Sound::Sound::SOUND_InitDirectSound::gDSoundCapsBuffer");
-
-    char* szErrorMsg;
-    BOOL BVar2;
-    WAVEFORMATEX tSecondaryFormat;
-    ULONG aEAXSupportCaps;
-    if (gbDirectSoundCritSecInitialized) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x53);
-      exit(-1);
-    }
-
-    InitializeCriticalSection(&gSoundSmpCs);
-    gbDirectSoundCritSecInitialized = 1;
-    int hResultCall = DirectSoundCreate(0, &gpDirectSound, 0);
-    if (hResultCall < 0) {
-      szErrorMsg = SOUND_GetDirectSoundErrorString(hResultCall);
-      Fog::Src::LogManager::LOGFILE_WriteStringToFile("DirectSound error: %s returned on DirectSoundCreate", szErrorMsg);
-      SOUND_ShutdownDirectSound();
-      return;
-    }
-
-    HWND hWnd = D2gfx::D2GFX::GetHwnd();
-    HRESULT hResultDSCall = gpDirectSound->SetCooperativeLevel(hWnd, 2);
-    if (hResultDSCall < 0) {
-      szErrorMsg = SOUND_GetDirectSoundErrorString(hResultDSCall);
-      Fog::Src::LogManager::LOGFILE_WriteStringToFile("DirectSound error: %s returned on SetCooperativeLevel", szErrorMsg);
-      SOUND_ShutdownDirectSound();
-      return;
-    }
-
-    DSBUFFERDESC tPrimaryBufferDesc;
-    memset(&tPrimaryBufferDesc, 0, sizeof(tPrimaryBufferDesc));
-    tPrimaryBufferDesc.dwSize = sizeof(tPrimaryBufferDesc);
-    tPrimaryBufferDesc.dwFlags = 1;
-    tPrimaryBufferDesc.dwBufferBytes = 0;
-    tPrimaryBufferDesc.lpwfxFormat = 0;
-    hResultDSCall = gpDirectSound->CreateSoundBuffer(&tPrimaryBufferDesc, (void**)&gpDSoundPrimaryBuffer, nullptr);
-    if (hResultDSCall < 0) {
-      szErrorMsg = SOUND_GetDirectSoundErrorString(hResultDSCall);
-      Fog::Src::LogManager::LOGFILE_WriteStringToFile("........DirectSound progress: %s returned on failed CreateSoundBuffer", szErrorMsg);
-      SOUND_ShutdownDirectSound();
-      return;
-    }
-
-    gDSoundCapsBuffer.dwSize = sizeof(gDSoundCapsBuffer);
-    hResultDSCall = gpDirectSound->GetCaps(&gDSoundCapsBuffer);
-    if (hResultDSCall < 0) {
-      szErrorMsg = SOUND_GetDirectSoundErrorString(hResultDSCall);
-      Fog::Src::LogManager::LOGFILE_WriteStringToFile("........DirectSound progress: %s returned on failed GetCaps", szErrorMsg);
-      SOUND_ShutdownDirectSound();
-      return;
-    }
-
-    WAVEFORMATEX tPrimaryFormat;
-    memset(&tPrimaryFormat, 0, sizeof(tPrimaryFormat));
-    tPrimaryFormat.wFormatTag = 1;
-    tPrimaryFormat.nChannels = 2;
-    tPrimaryFormat.nSamplesPerSec = 0x5622;
-    tPrimaryFormat.nBlockAlign = 4;
-    tPrimaryFormat.wBitsPerSample = 0x10;
-    tPrimaryFormat.nAvgBytesPerSec = 0x15888;
-    hResultDSCall = gpDSoundPrimaryBuffer->SetFormat(&tPrimaryFormat);
-    if (hResultDSCall < 0) {
-      szErrorMsg = SOUND_GetDirectSoundErrorString(hResultDSCall);
-      Fog::Src::LogManager::LOGFILE_WriteStringToFile("........DirectSound progress: %s returned on failed SetFormat", szErrorMsg);
-      gpDSoundPrimaryBuffer->Release();
-      SOUND_ShutdownDirectSound();
-      return;
-    }
-
-    if (gbSound3DEnabled) {
-      Src::D2SoundSmp::SOUNDSMP_InitWaveFormat(&tSecondaryFormat, 1);
-      DSBUFFERDESC tEaxBufferDesc;
-      memset(&tEaxBufferDesc, 0, sizeof(tEaxBufferDesc));
-      tEaxBufferDesc.dwSize = sizeof(tEaxBufferDesc);
-      tEaxBufferDesc.dwBufferBytes = 0x400;
-      tEaxBufferDesc.dwFlags = 0x12;
-      tEaxBufferDesc.lpwfxFormat = &tSecondaryFormat;
-      hResultDSCall = gpDirectSound->CreateSoundBuffer(&tEaxBufferDesc, (void**)&gpEAXInterface2, nullptr);
-      if (hResultDSCall < 0 || gpEAXInterface2->QueryInterface((GUID*)&gIID_IKsPropertySet, (void**)&gpDirectSoundEAXInterface) < 0 || gpDirectSoundEAXInterface->QuerySupport(gEAXPropertyGuid_Reserved2, 1, &aEAXSupportCaps) < 0 || ((uint8_t)aEAXSupportCaps & 3) != 3 || (BVar2 = SOUND_ToggleEAXEnvironmentPreset(2) , !BVar2)) {
-        SOUND_ReleaseEAXInterfaces();
-        SOUND_ShutdownDirectSound();
-        gnSoundQualityMode = 0;
-        return;
-      }
-
-      gnSoundQualityMode = 1;
-    }
-
-    DSBCAPS sPrimaryBufferCaps;
-    memset(&sPrimaryBufferCaps, 0, sizeof(sPrimaryBufferCaps));
-    sPrimaryBufferCaps.dwSize = sizeof(sPrimaryBufferCaps);
-    gpDSoundPrimaryBuffer->GetCaps(&sPrimaryBufferCaps);
-    Src::D2SoundSmp::SOUNDSMP_ClearBuffer(gpDSoundPrimaryBuffer, 0, sPrimaryBufferCaps.dwBufferBytes);
-    gpDSoundPrimaryBuffer->Play(0, 0, 1);
-    Src::D2SoundSmp::SOUNDSMP_CreateSoundThread();
-    SOUND_InitMusicBuffer(gbSoundInBackground);
-    Src::D2SoundFast::SOUND_LoadRegistrySettings();
-    Src::D2SoundSmp::SOUNDSMP_SetGlobalVolume(0xff);
-    gnDirectSoundInitialized = 1;
-}
-#else
 // Initializes DirectSound 8 with EAX 3.0 support - creates primary buffer, configures format, tests environment presets
 void __stdcall SOUND_InitDirectSound() {
     // Static local variables (originally global data)
@@ -381,26 +253,7 @@ void __stdcall SOUND_InitDirectSound() {
     Src::D2SoundSmp::SOUNDSMP_SetGlobalVolume(0xff);
     gnDirectSoundInitialized = 1;
 }
-#endif
 
-#if D2_MAC_CARBON
-// 1.14d mac: 002e71c0
-void __fastcall SOUND_Initialize(uint32_t dwLanguageCode, BOOL bSoundInBackground) {
-    LanguageCode = dwLanguageCode;
-    gbSoundInBackground = bSoundInBackground;
-    if (!gnDirectSoundInitialized) {
-      gbSound3DEnabled = 1;
-      SOUND_InitDirectSound();
-      if (!gnDirectSoundInitialized) {
-        gbSound3DEnabled = 0;
-        SOUND_InitDirectSound();
-        if (!gnDirectSoundInitialized) {
-          Fog::Src::LogManager::LOGFILE_WriteStringToFile("\tCouldn\'t initialize DirectSound");
-        }
-      }
-    }
-}
-#else
 void __fastcall SOUND_Initialize(uint32_t dwLanguageCode, BOOL bSoundInBackground) {
 #if defined(_WIN32)
     // Frame slots -12..-4 are ONE object: &dwVerMinor is passed out and the callee reaches the rest by byte offset.
@@ -474,7 +327,6 @@ void __fastcall SOUND_Initialize(uint32_t dwLanguageCode, BOOL bSoundInBackgroun
     Fog::Src::LogManager::LOGFILE_WriteStringToFile("\tCouldn\'t initialize DirectSound");
     D2TraceFmt("SOUND: couldn't initialize DirectSound, the game runs silent");
 }
-#endif
 
 void __fastcall SOUND_InitMusicBuffer(BOOL bSoundInBackground) {
     // Static local variables (originally global data)

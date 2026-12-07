@@ -28,15 +28,6 @@ bool PreferOpenGL();
 // The rest are the steps of ApplicationMain that differ on the Carbon Mac shell. Everything else
 // uses Platform/Desktop.cpp; the Carbon shell has Source/MacSpecific/Source/MacShell/MacPlatform.cpp.
 
-// Where the Blizzard per-user data lives (the System Survey locale file goes under it).
-bool AppDataPath(char * szOut, int nSize);
-
-// fopen(szPath, "w"); Carbon resolves the classic Mac path first.
-FILE * OpenForWrite(const char * szPath);
-
-// Starts the SystemSurvey helper next to the game when its signature checks out.
-void StartSystemSurvey();
-
 // Loads the data and media archives. On failure tells the user, unloads and returns false.
 bool LoadArchives(D2IniConfigStrc * pIni);
 

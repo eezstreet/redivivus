@@ -5,7 +5,7 @@
 #include "Source/D2Client/D2GfxSettingsStrc.h"
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Game/PalShift.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2gfx/D2GfxHelperStrc.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
@@ -34,16 +34,8 @@
 #endif
 #elif D2_OS_MAC
 #if D2_ARCH_PPC
-#if D2_MAC_CARBON
-#include "Source/D2Rave/D2Rave.h"
-#include "Source/D2Uni/D2Uni.h"
-#endif
 #elif D2_ARCH_X86
 #include "Source/D2OpenGL/Src/D2gfxRenderer.h"
-#if D2_MAC_CARBON
-// defined in D2GFXMacForward.cpp, in the global namespace
-void FUN_002b6035(void);
-#endif
 #else
 #error "D2GFX.cpp: unsupported Mac architecture"
 #endif
@@ -86,12 +78,7 @@ eD2RendererMode eRendererMode = 0; D2_GLOBAL_GUARD(eRendererMode, "D2gfx::D2GFX:
 BOOL bD2GFX_Windowed = 0; D2_GLOBAL_GUARD(bD2GFX_Windowed, "bD2GFX_Windowed");
 uint32_t gnD2GFXResolutionMode = 0; D2_GLOBAL_GUARD(gnD2GFXResolutionMode, "gnD2GFXResolutionMode");
 HWND hwndD2GFX_Window = 0; D2_GLOBAL_GUARD(hwndD2GFX_Window, "hwndD2GFX_Window");
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac build defines the renderer pointer in the Mac unit (D2GFXMacRenderer.cpp), whose renderer switch addresses it directly.
-extern D2RendererFunctionsStrc * RENDERER_CurrentRenderedFunctions;
-#else
 D2RendererFunctionsStrc * RENDERER_CurrentRenderedFunctions = 0; D2_GLOBAL_GUARD(RENDERER_CurrentRenderedFunctions, "RENDERER_CurrentRenderedFunctions");
-#endif
 namespace D2gfx::D2GFX {
 uint32_t gnGfxOverlayMode = 0; D2_GLOBAL_GUARD(gnGfxOverlayMode, "D2gfx::D2GFX::gnGfxOverlayMode");
 } // namespace D2gfx::D2GFX
@@ -156,30 +143,14 @@ BOOL __stdcall D2GFX_CheckGamma_ForGammaItem() {
 }
 
 // JMP thunk
-#if D2_MAC_CARBON
-// 1.14d mac: 002b4b33
-void thunk_D2GFX_ResetViewport() {
-    ::FUN_002b6035();
-}
-#else
 void thunk_D2GFX_ResetViewport() {
     ::D2gfx::D2GFX::D2GFX_ResetViewport();
 }
-#endif
 
 int __stdcall Unreferenced_004f5040(int param_1, int param_2, int param_3) {
     return 0;
 }
 
-#if D2_MAC_CARBON
-// 1.14d mac: 002b4d0c
-BOOL __stdcall D2GFX_Release() {
-    RENDERER_CurrentRenderedFunctions->nfpRelease();
-    UnregisterClass("Diablo II");
-    RENDERER_CurrentRenderedFunctions = nullptr;
-    return 1;
-}
-#else
 BOOL __stdcall D2GFX_Release() {
     char szErrorMsg[256];
     char szCaption[256];
@@ -200,7 +171,6 @@ BOOL __stdcall D2GFX_Release() {
     RENDERER_CurrentRenderedFunctions = nullptr;
     return 1;
 }
-#endif
 
 eD2RendererMode __stdcall D2GFX_GetRendererMode() {
     return eRendererMode;
@@ -320,29 +290,6 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
 }; D2_STATIC_GUARD(D2GfxHelperStrc_0072da60, "D2gfx::D2GFX::D2GFX_Initialize::D2GfxHelperStrc_0072da60");
     static WNDPROC gpfnWndProc; D2_STATIC_GUARD_BSS(gpfnWndProc, "D2gfx::D2GFX::D2GFX_Initialize::gpfnWndProc");
 
-#if D2_MAC_CARBON
-    // 1.14d mac: 002b4975
-    WNDCLASS wndClass;
-    ghD2GFXInstance = hInstance;
-    gpfnWndProc = pfWndProc;
-    wndClass.style = eRenderedMode == RENDERER_OpenGL ? 0x20 : 0;
-    wndClass.lpfnWndProc = pfWndProc;
-    wndClass.cbClsExtra = 0;
-    wndClass.cbWndExtra = 0;
-    wndClass.hInstance = (int)(intptr_t)hInstance;
-    wndClass.hIcon = 0;
-    wndClass.hCursor = LoadCursor(0, 0x7f00);
-    wndClass.hbrBackground = GetSystemMetrics(5);
-    wndClass.lpszMenuName = (LPCSTR)0x0;
-    wndClass.lpszClassName = "Diablo II";
-    uint16_t nAtom = RegisterClass(&wndClass);
-    if (!nAtom) {
-      DWORD dwLastError;
-      dwLastError = GetLastError();
-      D2Hell::FAULT_ShowFormattedErrorWithArgs(dwLastError);
-      return 0;
-    }
-#else
     ghD2GFXInstance = hInstance;
     gpfnWndProc = pfWndProc;
     WNDCLASSA wndClass;
@@ -358,10 +305,9 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     wndClass.lpszMenuName = nullptr;
     wndClass.lpszClassName = gpszWindowClassName;
     if (!RegisterClassA(&wndClass)) {
-      D2Hell::FAULT_ShowFormattedErrorWithArgs(GetLastError());
+      Fog::Src::Fault::FAULT_ShowFormattedErrorWithArgs(GetLastError());
       return 0;
     }
-#endif
 
     D2GFX_SetupRenderFunctions();
     atexit(thunk_D2GFX_ResetViewport);
@@ -488,83 +434,6 @@ void __stdcall D2GFX_GetWindowSizeByResolutionMode(int32_t nResolutionMode, int 
     }
 }
 
-#if D2_MAC_CARBON
-// 1.14d mac: 002b576b
-BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
-    tagRECT WindowRectangle;
-    DWORD dwStyle;
-    int nWindowWidth;
-    int nWindowHeight;
-    int nSystemWidth;
-    int nSystemHeight;
-    BOOL bResult;
-    if (!RENDERER_CurrentRenderedFunctions) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x90);
-      exit(-1);
-    }
-    if (hwndD2GFX_Window) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x91);
-      exit(-1);
-    }
-
-    bD2GFX_Windowed = bWindowed;
-    gnD2GFXResolutionMode = nResolution;
-    WindowRectangle.left = 0;
-    WindowRectangle.top = 0;
-    D2GFX_GetWindowSizeByResolutionMode(nResolution, (int*)&WindowRectangle.right, (int*)&WindowRectangle.bottom);
-    nWindowSizeY = WindowRectangle.bottom;
-    dwStyle = 0xcb0000;
-    if (bD2GFX_Windowed != 1) {
-      dwStyle = 0x80080000;
-      if (eRendererMode == RENDERER_OpenGL) {
-        dwStyle = 0x86080000;
-      }
-    }
-
-    AdjustWindowRectEx(&WindowRectangle, dwStyle, 0, 0x40000);
-    nWindowWidth = WindowRectangle.right - WindowRectangle.left;
-    nWindowHeight = WindowRectangle.bottom - WindowRectangle.top;
-    nWindowSizeY = nWindowHeight - nWindowSizeY;
-    if (eRendererMode == RENDERER_Glide) {
-      nSystemWidth = GetSystemMetrics(0);
-      nWindowWidth = 800;
-      if (800 < nSystemWidth) {
-        nWindowWidth = GetSystemMetrics(0);
-      }
-
-      nSystemHeight = GetSystemMetrics(1);
-      nWindowHeight = 600;
-      if (600 < nSystemHeight) {
-        nWindowHeight = GetSystemMetrics(1);
-      }
-    }
-
-    hwndD2GFX_Window = CreateWindowEx(0x40000, "Diablo II", gpszWindowTitle, dwStyle, 0, 0, nWindowWidth, nWindowHeight, (HWND)0x0, 0, (int)(intptr_t)ghD2GFXInstance, 0);
-    if (!hwndD2GFX_Window) {
-      DWORD nErrorCode = GetLastError();
-      D2Hell::FAULT_ShowFormattedErrorWithArgs(nErrorCode);
-      return 0;
-    }
-
-    SetWindowPos(hwndD2GFX_Window, HWND_NOTOPMOST, 0, 0, nWindowWidth, nWindowHeight, 0x16);
-    ShowWindow(hwndD2GFX_Window, 1);
-    UpdateWindow(hwndD2GFX_Window);
-    SetFocus(hwndD2GFX_Window);
-    HideOSCursor();
-    bResult = RENDERER_CurrentRenderedFunctions->nfpCreateWindow(hwndD2GFX_Window, gnD2GFXResolutionMode);
-    if (!bResult) {
-      ghWndMain = 1;
-      ShowOSCursor();
-      if (hwndD2GFX_Window) {
-        DestroyWindow(hwndD2GFX_Window);
-        hwndD2GFX_Window = (HWND)0x0;
-      }
-    }
-
-    D2GFX_InitializeWindowSize();
-    return bResult;
-}
-#else
 BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
     if (FindWindowA(szWindowClassName, nullptr)) {
       char szCaption[256];
@@ -638,7 +507,7 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
 
     hwndD2GFX_Window = CreateWindowExA(0x40008 /* WS_EX_APPWINDOW | WS_EX_TOPMOST */, szWindowClassName, gpszWindowTitle, dwStyle, nWindowX, nWindowY, nWindowWidth, nWindowHeight, nullptr, nullptr, ghD2GFXInstance, nullptr);
     if (!hwndD2GFX_Window) {
-      D2Hell::FAULT_ShowFormattedErrorWithArgs(GetLastError());
+      Fog::Src::Fault::FAULT_ShowFormattedErrorWithArgs(GetLastError());
       return 0;
     }
 
@@ -661,7 +530,6 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
     SetWindowPos(hwndD2GFX_Window, HWND_NOTOPMOST, 0, 0, nWindowWidth, nWindowHeight, 2 /* SWP_NOMOVE */);
     return bResult;
 }
-#endif
 
 // 1.14d mac: 002b5a1c
 BOOL __stdcall D2GFX_DestroyWindow() {
@@ -691,9 +559,7 @@ BOOL __stdcall D2GFX_DestroyWindow() {
       hwndD2GFX_Window = nullptr;
     }
 
-#if !D2_MAC_CARBON
     ChangeDisplaySettingsA(nullptr, 0);
-#endif
     return bSuccess;
 }
 
@@ -828,7 +694,6 @@ BOOL __stdcall D2GFX_ResizeWindow(int32_t nResolution, BOOL bForceResize) {
 #endif
 
 // Not in the 1.14d Mac binary: its window is moved by the window layer.
-#if !D2_MAC_CARBON
 BOOL __stdcall D2GFX_UpdateWindowSize(int32_t nResolutionMode) {
     if (!RENDERER_CurrentRenderedFunctions) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x232);
@@ -875,7 +740,6 @@ BOOL __stdcall D2GFX_UpdateWindowSize(int32_t nResolutionMode) {
 
     return 1;
 }
-#endif
 
 void __stdcall D2GFX_ClearCaches() {
     RENDERER_CurrentRenderedFunctions->nfpClearCaches();
@@ -986,7 +850,6 @@ void __stdcall DRAW_HideTaskbarAppBars() {
 void D2GFX_ResetViewport() {
 }
 #endif
-#if !D2_MAC_CARBON
 void __stdcall D2GFX_EndCutScene() {
     BOOL bIsIconic;
     int nCursorDisplayCount;
@@ -1023,54 +886,7 @@ void __stdcall D2GFX_EndCutScene() {
     D2GFX_SetPalette((LPPALETTEENTRY)0x0);
     D2GFX_InitializeWindowSize();
 }
-#endif
 
-#if D2_MAC_CARBON
-// 1.14d mac: 002b5aab
-int32_t __stdcall D2GFX_EndCutSceneReturnSceneState() {
-    if (::D2GFX_EndCutScene != D2GFX_EndCutSceneCurrentState && hwndD2GFX_Window) {
-      if (!RENDERER_CurrentRenderedFunctions) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x169);
-        exit(-1);
-      }
-
-      // 1.14d mac: 00031564, the layer's IsIconic stub
-      if (D2GFX_EndCutSceneCurrentState || Wnd_ReturnZero() == 0) {
-        ::D2GFX_EndCutScene = D2GFX_EndCutSceneCurrentState;
-        RENDERER_CurrentRenderedFunctions->nfpEndCutScene(hwndD2GFX_Window, gnD2GFXResolutionMode, ::D2GFX_EndCutScene);
-        if (!::D2GFX_EndCutScene) {
-          D2GFX_SetPalette((LPPALETTEENTRY)0x0);
-          D2GFX_InitializeWindowSize();
-        }
-      }
-    }
-
-    return ::D2GFX_EndCutScene;
-}
-
-// 1.14d mac: 002b5e47
-void __stdcall EndCutScene(int32_t nResolution) {
-    int32_t nSceneState;
-    BOOL bResizeOk;
-    if (!RENDERER_CurrentRenderedFunctions) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2b9);
-      exit(-1);
-    }
-
-    nSceneState = D2GFX_EndCutSceneReturnSceneState();
-    if (!nSceneState) {
-      bResizeOk = D2GFX_ResizeWindow(nResolution, 0);
-      if (!bResizeOk) {
-        Fog::Src::LogManager::LOGFILE_WriteStringToFile("Failed to resize window after cutscenes... this is fatal!");
-        exit(-1);
-      }
-    } else {
-      gnD2GFXResolutionMode = nResolution;
-    }
-
-    D2GFX_SetPalette((LPPALETTEENTRY)0x0);
-}
-#else
 int32_t __stdcall D2GFX_EndCutSceneReturnSceneState() {
     D2GFX_EndCutScene();
     return ::D2GFX_EndCutScene;
@@ -1097,9 +913,8 @@ void __stdcall EndCutScene(int32_t nResolution) {
     D2GFX_SetPalette((LPPALETTEENTRY)0x0);
 }
 
-#endif
 
-// Start render frame. Dispatches to backend (Glide/D3D/OpenGL/Rave) via vtable.
+// Start render frame. Dispatches to backend (Glide/D3D/OpenGL) via vtable.
 // bClear=1 clears backbuffer. RGB sets clear color (level-specific darkness).
 // 1.14d mac: 002b4ebc
 BOOL __stdcall D2GFX_BeginScene(BOOL bClear, DWORD nRed, DWORD nGreen, DWORD nBlue) {

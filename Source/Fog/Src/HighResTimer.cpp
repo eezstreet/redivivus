@@ -54,12 +54,10 @@ uint32_t LOGMGR_GetHighResolutionTime() {
     Atomic64Load((int64_t*)&tBase, (int64_t*)&gHighResTimerInitTimestamp);
 #endif
     if (dwNowTick - tBase.dwTick > 30000) {
-#if !D2_MAC_CARBON
       int nPriority = GetThreadPriority(GetCurrentThread());
       if (nPriority != THREAD_PRIORITY_ERROR_RETURN) {
         SetThreadPriority(GetCurrentThread(), nPriority);
       }
-#endif
 
       D2HighResTimestampStrc tRefresh;
       tRefresh.nSeconds = _time32(nullptr);

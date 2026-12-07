@@ -27,14 +27,9 @@ if(NOT MSVC)
     enable_language(ASM)
 endif()
 
-# Mac OS X: the Mac-only code (Storm's Mac layer), compile only. See cmake/mac.cmake.
-# The modern macOS build (toolchain cmake/mac-appleclang.cmake) is cmake/mac-modern.cmake.
+# macOS: the native build, cmake/mac-modern.cmake (toolchain cmake/mac-appleclang.cmake).
 if(APPLE)
-    if(D2_MAC_MODERN)
-        include("${CMAKE_SOURCE_DIR}/cmake/mac-modern.cmake")
-    else()
-        include("${CMAKE_SOURCE_DIR}/cmake/mac.cmake")
-    endif()
+    include("${CMAKE_SOURCE_DIR}/cmake/mac-modern.cmake")
     return()
 endif()
 # The native Linux build (toolchain cmake/linux-clang.cmake) is cmake/linux-modern.cmake.
@@ -113,9 +108,9 @@ foreach(list D2_SOURCES D2_HEADERS)
     # Vendored C library, built as its own target below; its headers (config.h,
     # internal.h) must not land on the game's include path.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/libbacktrace/")
-    # Mac link dependencies (zlib, blast, MoreFiles, the link stubs): built by cmake/mac.cmake only,
+    # Mac link dependencies (zlib, blast, the link stubs): built by the Mac and Linux builds only,
     # and the modern build's (modernstubs) by cmake/mac-modern.cmake only.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|MoreFiles|macstubs|modernstubs)/")
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|modernstubs)/")
     # The command-line core's unit test has a main(); it is a target of its own (cmdline_test).
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/tests/")
     # The settings-file handler for the Win32Posix builds; this build has d2_settings_path_win32.cpp.
@@ -126,21 +121,13 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${CMAKE_BINARY_DIR}/")
     # The 64-bit shims are their own target below, never part of the Redivivus module.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/x64/")
-    # D2Server (the 1.00 game-server host) is its own object library below, never part
-    # of the game executable.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/D2Server/")
     # The dedicated-server host (Redivivus/Server) is its own executable below.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Server/")
-    # D2OpenGL and the MacSpecific texture manager it builds on are the Mac 1.14d
-    # renderer, their own object library below; the rest of MacSpecific (the Mac shell)
-    # is Mac-only, built by cmake/mac.cmake, and so is Source/StormMac (Storm's Mac
-    # project). Their directories stay off the include path too: they include by
-    # tree-relative path, and their globals.h would shadow.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/(D2OpenGL|MacSpecific|StormMac)/")
-    # D2Rave and D2Uni are the classic Mac PowerPC renderers (RAVE, and DrawSprocket with
-    # QuickDraw), and Redivivus/Platform holds the stub headers they are checked against:
-    # none belongs to any build here. cmake/check-macppc.sh syntax-checks them.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/(Source/D2Rave|Source/D2Uni|Redivivus/Platform)/")
+    # D2OpenGL and the MacSpecific texture manager it builds on are their own object library
+    # below, StormMac is the Win32Posix layer of the Mac and Linux builds, and D2Uni is the
+    # software renderer of those builds. None belongs to this build. Their directories stay
+    # off the include path too: they include by tree-relative path, and their globals.h would shadow.
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/(D2OpenGL|MacSpecific|StormMac|D2Uni)/")
 endforeach()
 if(D2_ARCH_X64 OR MSVC)
     # GNU i686 assembly: the stub the 64-bit build defines in C++ instead
@@ -350,20 +337,6 @@ else()
     set(_d2_units ${D2_SOURCES})
     add_executable(d2 ${_d2_units})
     target_link_libraries(d2 PRIVATE d2_flags)
-endif()
-
-# ---------------------------------------------------------------------------
-# D2Server: Blizzard's 1.00 game-server host (Source/D2Server), reconstructed from
-# the 1.00 D2Server.dll. Compiled, not linked: it is not part of Game.exe, and its
-# imports from the 1.00 DLLs are not bound to the tree yet. Not built by default:
-#   cmake --build build --target d2server_objs
-# ---------------------------------------------------------------------------
-file(GLOB_RECURSE D2SERVER_SOURCES CONFIGURE_DEPENDS LIST_DIRECTORIES false
-    "${D2_ROOT}/Source/D2Server/*.cpp")
-list(SORT D2SERVER_SOURCES)
-if(D2SERVER_SOURCES)
-    add_library(d2server_objs OBJECT EXCLUDE_FROM_ALL ${D2SERVER_SOURCES})
-    target_link_libraries(d2server_objs PRIVATE d2_flags)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -609,7 +582,7 @@ if(REDIVIVUS_SERVER)
     target_compile_definitions(d2_flags INTERFACE D2_TARGET_SERVER=1)
     set_target_properties(d2 PROPERTIES EXCLUDE_FROM_ALL ON)
 
-    set(D2_SERVER_MODULES crashy Fog Game Storm D2Hell D2Lang D2Net D2Game D2CMP D2Common d2_root)
+    set(D2_SERVER_MODULES crashy Fog Game Storm D2Lang D2Net D2Game D2CMP D2Common d2_root)
     set(D2_SERVER_LIBRARIES)
     foreach(m IN LISTS D2_SERVER_MODULES)
         if(TARGET ${m} AND m IN_LIST D2_MODULE_LIBRARIES_LINKED)

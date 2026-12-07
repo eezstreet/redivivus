@@ -12,7 +12,7 @@
 // into the decoder and the player.
 //
 // Classic Mac PowerPC, and the Win32Posix build (D2_BACKEND_POSIX) over the SDL3 back end.
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include "Source/D2Uni/Src/uniInternal.h"
 #include "Source/D2Multi/D2Multi.h"
@@ -201,4 +201,4 @@ static void sUniSmackBlit(D2SmackerContextStrc * pContext, uint32_t nWidth, int 
     }
 }
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // !defined(_WIN32) && D2_BACKEND_POSIX

@@ -15,7 +15,7 @@
 //
 // The Win32Posix build (D2_BACKEND_POSIX) dispatches the same way to one back end of its own,
 // SDL3 (gnUniMode 4, sdlCore.cpp), and leaves DrawSprocket and QuickDraw out.
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include "Source/D2Uni/Src/uniInternal.h"
 
@@ -734,4 +734,4 @@ D2MacRendererSlotsStrc UniMacFunctionTable = {
     UniLocalToGlobal,
 };
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // !defined(_WIN32) && D2_BACKEND_POSIX

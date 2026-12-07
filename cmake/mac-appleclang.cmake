@@ -4,7 +4,7 @@
 #   ninja -C build-modern -k 0 d2_modern_objs
 #
 # x86_64 or a universal build: -DCMAKE_OSX_ARCHITECTURES=x86_64 (or "arm64;x86_64").
-# The target is cmake/mac-modern.cmake; the 1.14d Mac build is cmake/mac-i386-clang425.cmake.
+# The target is cmake/mac-modern.cmake.
 #
 # D2_XCODE   the Xcode developer directory (default /Applications/Xcode.app/Contents/Developer).
 #            The SDK is taken from it explicitly: an SDKROOT in the environment may name a

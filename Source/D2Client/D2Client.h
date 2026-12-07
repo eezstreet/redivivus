@@ -3054,10 +3054,8 @@ struct D2SoundSmpStrc {
     /* 0x00 */ struct IDirectSoundBuffer * pDSBuffer; // IDirectSoundBuffer
     /* 0x04 */ uint32_t nBufSize; // total DirectSound buffer size in bytes
     /* 0x08 */ uint32_t nHalfBufSize; // half buffer size
-#if !(!defined(_WIN32) && D2_MAC_CARBON)  // the 1.14d Mac sample has no 3D buffer and no EAX set: 0x58 bytes, pPcmData at +0x0C
     /* 0x0C */ struct IDirectSound3DBuffer * pDS3DBuffer; // IDirectSound3DBuffer (stereo only)
     /* 0x10 */ struct IKsPropertySet * pEaxInterface; // IKsPropertySet (EAX), QI'd from pDS3DBuffer
-#endif
     /* 0x14 */ uint8_t * pPcmData; // pointer to PCM source data
     /* 0x18 */ uint32_t nPcmSize; // PCM data size in bytes
     /* 0x1C */ int32_t bIsPlaying; // non-zero if buffer is currently playing
@@ -3617,21 +3615,6 @@ D2_PACKED_BEGIN struct __attribute__((packed)) ScreenMessage_t {
     /* 0x22 */ struct ScreenMessage_t * pNext; // next message; every list walk reads +0x22
 }; D2_PACKED_END
 #endif // D2_DEFINED_ScreenMessage_t
-#ifndef D2_DEFINED_SMemHeapDetailsStrc
-#define D2_DEFINED_SMemHeapDetailsStrc
-struct SMemHeapDetailsStrc {
-    /* 0x000 */ uint32_t dwSize; // set to sizeof by the caller (0x128)
-    /* 0x004 */ uint32_t hHeap;
-    /* 0x008 */ char szFilename[260];
-    /* 0x10C */ int32_t nLineNumber;
-    /* 0x110 */ uint32_t nRegions;
-    /* 0x114 */ uint32_t dwCommittedBytes;
-    /* 0x118 */ uint32_t dwReservedBytes;
-    /* 0x11C */ uint32_t dwMaximumSize;
-    /* 0x120 */ uint32_t nAllocatedBlocks;
-    /* 0x124 */ uint32_t dwAllocatedBytes; // summed per region like the fields before it
-};
-#endif // D2_DEFINED_SMemHeapDetailsStrc
 #ifndef D2_DEFINED_SpinnerImplementation
 #define D2_DEFINED_SpinnerImplementation
 struct SpinnerImplementation {
@@ -3743,9 +3726,6 @@ struct UIWidgetVtable {
 namespace D2Client::_Message {
 LRESULT __stdcall WndProcB(HWND hWnd, uint32_t uMsg, WPARAM wParam, LPARAM lParam);
 } // namespace D2Client::_Message
-namespace D2Client::Archive {
-__attribute__((noinline)) inline void __fastcall ARCHIVE_ClearList(struct StormLinkedListStrc * nList);
-} // namespace D2Client::Archive
 namespace D2Client::ClientModeInGame {
 fnAppModeRun * (__fastcall AppModeClientInit)(HMODULE hModule);
 // Client app mode shutdown: close server/profiler logging.
@@ -3966,28 +3946,3 @@ extern D2WaypointStrc * pWaypoint;
 } // namespace D2Client::Waypoint
 
 // Inline functions: the module compiled these into each caller
-namespace D2Client::Archive {
-#ifndef D2_DEFINED_INLINE_0045bd00
-#define D2_DEFINED_INLINE_0045bd00
-__attribute__((noinline)) inline void __fastcall ARCHIVE_ClearList(StormLinkedListStrc * nList) {
-    StormLinkStrc** pPrevLink;
-    StormLinkStrc* pNode;
-    while (true) {
-      StormLinkStrc* pNext;
-      pNode = (intptr_t)(StormLinkStrc*)nList->head.pNext > 0 ? (StormLinkStrc*)nList->head.pNext : 0;
-      if (!pNode) {
-        break;
-      }
-
-      pNext = pNode->pPrevLink;
-      if (pNext) {
-        pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-        *pPrevLink = pNext;
-        pNode->pPrevLink->pNext = pNode->pNext;
-        pNode->pPrevLink = 0;
-        pNode->pNext = 0;
-      }
-    }
-}
-#endif // D2_DEFINED_INLINE_0045bd00
-} // namespace D2Client::Archive

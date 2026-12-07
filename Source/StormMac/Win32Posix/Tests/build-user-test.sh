@@ -18,7 +18,7 @@ for f in "$ROOT"/Source/StormMac/Win32Posix/User*.cpp "$ROOT"/Source/StormMac/Wi
     xcrun clang++ -isysroot "$SYSROOT" -arch "$ARCH" -mmacosx-version-min=12 -std=gnu++17 -g -fwrapv \
         -fpascal-strings -Wall -Wextra -Wshorten-64-to-32 -Wno-ignored-attributes -Wno-writable-strings \
         -Wno-deprecated-declarations -Wno-unused-parameter -Werror \
-        -DD2_OS_MAC=1 -DD2_BACKEND_POSIX=1 -DD2_MAC_CARBON=0 -DD2_TARGET_CLIENT=1 $ARCHDEF \
+        -DD2_OS_MAC=1 -DD2_BACKEND_POSIX=1 -DD2_TARGET_CLIENT=1 $ARCHDEF \
         -DWIN32POSIX_TEST_KERNEL_STUBS=1 -I"$ROOT" -I"$SDL/include" \
         -include "$ROOT/Source/D2Headers/d2_platform.h" -c "$f" -o "$OUT/$(basename "$f" .cpp).o"
 done

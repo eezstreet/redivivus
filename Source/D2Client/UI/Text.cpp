@@ -44,9 +44,6 @@
 #include "Source/D2Client/UI/Text.data.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include "Source/MacSpecific/Source/MacShell/MacShell.h"
-#endif
 #include "Source/D2Client/UI/UIWidgetClasses.h"
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
@@ -2967,11 +2964,7 @@ static bool TEXT_ConvertCharToWideWithLanguage(uint32_t nLanguage, uint16_t * pw
       return true;
     }
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-    MAC_ConvertTextToUnicode(szText, (char*)pwszDest, strlen(szText), 0x200, -0x80);
-#else
     MultiByteToWideChar(0, 1, szText, 0x100, (LPWSTR)pwszDest, 0x100);
-#endif
     const uint32_t nCurLanguage = D2Lang::StrTable::strtable::MISC_GetLanguageCode();
     if (nCurLanguage == nLanguage) {
       return true;
@@ -3707,11 +3700,7 @@ void __fastcall TEXT_ProcessChatMessage(MessageStrc * pMessage) {
           {
             Fog::File::CONTAINER_InitializeBuffer(wcWideStart, 2, 0x100, D2Lang::Unicode::UNISYS::STRING_ZeroOneWCHAR);
             /* int cchWideChar for MultiByteToWideChar */ /* LPWSTR lpWideCharStr for MultiByteToWideChar */ /* int cbMultiByte for MultiByteToWideChar */ /* LPCSTR lpMultiByteStr for MultiByteToWideChar */ /* DWORD dwFlags for MultiByteToWideChar */ /* UINT CodePage for MultiByteToWideChar */ 
-#if !defined(_WIN32) && D2_MAC_CARBON
-            MAC_ConvertTextToUnicode(pszName, (char*)wcWideStart, strlen(pszName), 0x200, -0x80);
-#else
             MultiByteToWideChar(0, 1, pszName, 0x100, (LPWSTR)wcWideStart, 0x100);
-#endif
             byMsgType = pMessage->language;
             nCheckResult = D2Lang::StrTable::strtable::MISC_GetLanguageCode();
             if (byMsgType != nCheckResult) {

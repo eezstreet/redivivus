@@ -1,24 +1,9 @@
 # D2Uni
 
-The classic Mac PowerPC software renderer, reconstructed by hand from the LoD 1.10b classic PEF
-(`Diablo2Lod/mac/powerpc/lod/1.10b/Diablo_II`), with the other four PowerPC builds (classic 1.00,
-classic 1.13d, Carbon 1.10b, Carbon 1.13d) used to place and cross-check it. D2gfx picks it from
-the mode array as mode 2 (`DISPLAYTYPE_SOFTWARE`).
-
-It is one renderer table over two back ends. `SetOption(8, windowed)` picks the back end: full
-screen runs DrawSprocket (`dspCore.cpp`), windowed runs QuickDraw (`qdCore.cpp`). That is where
-Windows picks a DLL: D2DDraw (full screen) and D2Gdi (windowed). The drawing slots draw into one
-8-bit back buffer and are shared by both.
-
-**Mac PowerPC, and the Win32Posix build.** The DrawSprocket and QuickDraw back ends compile to
-nothing unless the Mac PowerPC target's flags define `D2_OS_MAC`, `D2_MAC_CARBON` and
-`D2_ARCH_PPC` (`#if !defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC`). The shared files -
-`D2Uni.h`, `uniInternal.h`, `uniCore.cpp`, `uniEngine.cpp`, `uniSprite.cpp`, `uniSmack.cpp` - also
-build on the modern macOS target, `#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) ||
-D2_BACKEND_POSIX)`, where the SDL3 back end `sdlCore.cpp` stands in for both (below). Every guard
-sits before any include. Nothing
-here includes `D2Arch.h`. The Carbon builds' CoreGraphics back end (`cgCore.cpp`) is not
-reconstructed.
+The software renderer of the modern Mac and Linux builds (`D2_BACKEND_POSIX`), originally
+reconstructed from the classic Mac PowerPC LoD 1.10b renderer. D2gfx picks it from the registry as
+`software` (mode 2). One renderer table with one back end, `sdlCore.cpp` (SDL3). The classic
+PowerPC DrawSprocket and QuickDraw back ends have been removed.
 
 ## The SDL3 back end (Win32Posix build)
 
@@ -73,38 +58,10 @@ Video Wizard calls it "Software". Function names with a log string of their own 
 `DSpBlit`, `QDCreateContext`, ...) are evidence; the rest are slot names with the back-end prefix,
 or descriptive. `DSpDeactivateSurface`, `DSpCloseContext`, `DSpSwapContext` and `DSpCreateContext`
 exist only inlined but log under those names. Each function carries its address in all five
-builds (`// ppc 1.10b: ...`). The evidence is in `d2-surveys/macppc/uni/` (`map.tsv`, `files.md`,
+builds (`// ppc 1.10b: ...`). The evidence was in `d2-surveys/macppc/uni/` (`map.tsv`, `files.md`,
 `structs.md`, `api.md`).
 
-## Link order and source order
+## Building
 
-The objects sit in link order uniEngine, uniSmack, uniSprite, dspCore, uniCore, qdCore (cgCore in
-Carbon), confirmed by the string pools. MWCC emits each object's functions last to first, so each
-file lists its functions from the highest address down; `uniSmack.cpp`'s `__FILE__` line numbers
-agree.
-
-## The function table
-
-`UniFunctionTable` is the shared `D2RendererFunctionsStrc` of `Source/D2gfx/D2gfx.public.h`, the
-type the Windows renderers fill. The shipped Mac table has 57 slots: the shared 54 with three
-Mac-only slots (ProcessEvent, GlobalToLocal, LocalToGlobal) after slot 10 (56 in classic 1.00,
-which lacks DrawClippedImage). The three are `UniMacFunctionTable`, a `D2MacRendererSlotsStrc`
-declared in `D2Uni.h`, so the shared type is not forked.
-
-## The Mac stub headers
-
-`Redivivus/Platform/MacClassic/MacClassicUni*.h` are **stubs owned by Redivivus**, not Apple or
-RAD headers: the Toolbox, DrawSprocket, Bink and Smacker names D2Uni uses (the CFM import lists in
-`d2-surveys/macppc/uni/api.md`), written from the public documentation, with only the record
-fields D2Uni touches. They exist so the module can be syntax-checked without the old SDKs. Bink
-and Smacker calls that `Source/D2Headers/d2_platform.h` already declares for every target are not
-redeclared. A parallel D2Rave branch carries its own stub set in the same folder; the two should
-be folded into one when both land.
-
-## Checking
-
-Modern clang has no `powerpc-apple` target, so the check is the i386 fallback with the PPC
-macros forced:
-`clang++ -std=gnu++17 -fsyntax-only -target i386-apple-macos10.13 -DD2_OS_MAC=1 -DD2_MAC_CARBON=1 -DD2_ARCH_PPC=1 -I<tree> -I<tree>/Source/D2Headers Source/D2Uni/Src/<file>.cpp`
-(0 errors on every file); `cmake/check-macppc.sh` runs it over the module. Under mingw each file is
-an empty object. On the modern target `ninja d2_uni_objs` builds the shared files and `sdlCore.cpp`.
+On the modern target `ninja d2_uni_objs` builds the shared files and `sdlCore.cpp`. Under the
+Windows build the module is not compiled.

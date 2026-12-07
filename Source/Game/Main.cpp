@@ -7,7 +7,7 @@
 #include "Redivivus/Config/d2_cmdline.h"
 #include "Redivivus/Config/d2_settings_path.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2MCPClient/D2MCPClient.h"
 #include "Source/D2Sound/D2Sound.h"
@@ -64,9 +64,7 @@ void __stdcall CloseDiablo() {
 // The ini file and the ignore list: what a run starts from before the command line is applied.
 void MISC_InitD2IniBase(D2IniConfigStrc * pD2IniData) {
     memset(pD2IniData, 0, sizeof(*pD2IniData));
-#if !D2_MAC_CARBON
     Game::Config::LoadIni(pD2IniData);
-#endif
     D2Common::Chat::Ignorelist::MISC_InitIgnorelist();
 }
 
@@ -171,47 +169,6 @@ int32_t __stdcall ApplicationRunCurrentMode(D2IniConfigStrc * pD2IniData) {
     return 0;
 }
 
-void __stdcall SystemSurvey_WriteProductLanugageToLocaleFile() {
-    uint32_t langInfo;
-    char szLocaleFilePath[260];
-    char* szBufferOutput;
-    FILE* pLocaleFile;
-    BOOL bIsExpansion;
-    D2Lang::StrTable::strtable::TABLES_GetLangAbbreviation((char*)&langInfo, 3);
-    int bAppDataPathOk = Game::Platform::AppDataPath(szLocaleFilePath, 0x104);
-    if (bAppDataPathOk) {
-      Storm::Source::SSTR::SStrPack(szLocaleFilePath, "System Survey\\ProductData\\", 0x104);
-      szBufferOutput = szLocaleFilePath + Storm::Source::SSTR::SStrLen(szLocaleFilePath);
-      const int32_t nRemaining = (int32_t)(szLocaleFilePath + sizeof(szLocaleFilePath) - szBufferOutput);
-      Storm::Source::SSTR::SStrCopy(szBufferOutput, "D2DV\\locale", nRemaining);
-      Fog::Source::SFile::SafeCreateDirectoryTree(szLocaleFilePath);
-      pLocaleFile = Game::Platform::OpenForWrite(szLocaleFilePath);
-      if (pLocaleFile) {
-        fputc(langInfo >> 0x18, pLocaleFile);
-        fputc(langInfo >> 0x10 & 0xff, pLocaleFile);
-        fputc(langInfo >> 8 & 0xff, pLocaleFile);
-        fputc(langInfo & 0xff, pLocaleFile);
-        fclose(pLocaleFile);
-      }
-
-      bIsExpansion = Fog::D2CheckExpansionGame();
-      if (bIsExpansion) {
-        Storm::Source::SSTR::SStrCopy(szBufferOutput, "D2XP\\locale", nRemaining);
-        Fog::Source::SFile::SafeCreateDirectoryTree(szLocaleFilePath);
-        pLocaleFile = Game::Platform::OpenForWrite(szLocaleFilePath);
-        if (pLocaleFile) {
-          fputc(langInfo >> 0x18, pLocaleFile);
-          fputc(langInfo >> 0x10 & 0xff, pLocaleFile);
-          fputc(langInfo >> 8 & 0xff, pLocaleFile);
-          fputc(langInfo & 0xff, pLocaleFile);
-          fclose(pLocaleFile);
-        }
-      }
-    }
-
-    Game::Platform::StartSystemSurvey();
-}
-
 // Main app init. Client path loads MPQ data/media, sets renderer/window, optional keyhook, sound/gamma/vsync, then loops ApplicationRunCurrentMode until exit. On exit unloads MPQs and cleans up.
 int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData, eD2RendererMode eD2ApplicationModeAndRenderer) {
     // Static local variables (originally global data)
@@ -240,7 +197,6 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
 
       bMpqLoaded = Fog::D2CheckExpansionGame();
       *(BOOL*)pD2IniData->bD2ExpMpqExistsOrLanugageCode = bMpqLoaded;
-      SystemSurvey_WriteProductLanugageToLocaleFile();
 #elif D2_TARGET_SERVER
 #else
 #error "Main.cpp: define exactly one of D2_TARGET_CLIENT or D2_TARGET_SERVER"
@@ -409,7 +365,6 @@ BOOL __stdcall ReturnTrue() {
     return 1;
 }
 
-#if !D2_MAC_CARBON
 // Early app bootstrap: set log path, parse cmdline/registry for app mode, init INI, then ApplicationMain.
 void __fastcall PreInitApplication(int32_t argc, char * * argv) {
     D2IniConfigStrc pD2IniData;
@@ -433,6 +388,5 @@ void __fastcall PreInitApplication(int32_t argc, char * * argv) {
     ApplicationMain(WinMain_hInstance, &pD2IniData, eAppMode);
 }
 
-#endif
 
 } // namespace Game::Main

@@ -9,8 +9,7 @@
 //   D2_OS_LINUX   Linux (clang; the native build, cmake/linux-modern.cmake). It takes the 1.14d
 //                 Windows game's behaviour where the Mac build differs, on the Win32Posix layer.
 //
-// The Mac's layer, beside D2_OS_MAC (Source/StormMac/README.md), from the toolchain:
-//   D2_MAC_CARBON     the 1.14d build's Carbon, Win32Mac and StormMac layer (cmake/mac.cmake)
+// The Mac and Linux layer, from the toolchain:
 //   D2_BACKEND_POSIX  the Win32Posix layer (the modern Mac and Linux builds)
 //
 // Architecture, exactly one defined, to 1:

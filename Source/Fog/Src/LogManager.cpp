@@ -2,7 +2,7 @@
 
 #include "Source/Fog/Src/LogManager.h"
 #include "Source/Fog/Memory.h"
-#if (D2_MAC_CARBON || D2_BACKEND_POSIX)  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
+#if D2_BACKEND_POSIX  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
 #include "Source/Fog/Debug.h"
 #endif
 #include "Source/Fog/Source/SFile.h"
@@ -792,7 +792,7 @@ FILE * __fastcall FindOrOpenLogFileSlot(uint8_t * szFileName, uint32_t * pnSlotI
     return pLogFile;
 }
 
-#if !(D2_MAC_CARBON || D2_BACKEND_POSIX)  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
+#if !D2_BACKEND_POSIX  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
 void __fastcall FILETOOLS_GetUserMyDocumentsDiabloIIGameLogsFolder(char * szGameLogsPath, int32_t nGameLogsPathLength) {
     char szMyDocuments[260];
     *szGameLogsPath = '\0';
@@ -1545,11 +1545,7 @@ void __fastcall EnqueueFormattedLogMessage(char * szText, int32_t nPriority, int
 // 1.14d mac: 002efad4
 void __stdcall StartLogWriterThread() {
     /* LPDWORD lpThreadId for CreateThread */ /* DWORD dwCreationFlags for CreateThread */ /* LPVOID lpParameter for CreateThread */ /* LPTHREAD_START_ROUTINE lpStartAddress for CreateThread */ /* SIZE_T dwStackSize for CreateThread */ /* LPSECURITY_ATTRIBUTES lpThreadAttributes for CreateThread */ gLogWriterThreadStopFlag = 0;
-#if !defined(_WIN32) && D2_MAC_CARBON
-    gLogWriterThreadHandle = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)LOGMANAGER_LogWriterThreadProc, (LPVOID)0x0, 0, &gLogWriterThreadId, "LogThread");
-#else
     gLogWriterThreadHandle = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)LOGMANAGER_LogWriterThreadProc, (LPVOID)0x0, 0, &gLogWriterThreadId);
-#endif
     /* LPSYSTEMTIME lpSystemTime for GetLocalTime */ gLogManagerInitialized = 1;
     GetLocalTime(&gLogRealmStartupLocalTime);
     for (int i = 0; i < (int)(sizeof(gLogFileSlotMutex) / sizeof(gLogFileSlotMutex[0])); i++) {

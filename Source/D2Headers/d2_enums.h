@@ -2431,11 +2431,11 @@ using define__USE_DECLSPECS_FOR_SAL_ns::_USE_DECLSPECS_FOR_SAL;
 
 typedef uint64_t define_TRUE;
 namespace define_TRUE_ns {
-#if !defined(_WIN32) && !(D2_MAC_CARBON || D2_BACKEND_POSIX)  // <windows.h>/<winnt.h> on Windows, Win32Mac.h on the Mac
+#if !defined(_WIN32) && !D2_BACKEND_POSIX  // <windows.h>/<winnt.h> on Windows
 constexpr define_TRUE TRUE = 1;
 #endif
 }
-#if !defined(_WIN32) && !(D2_MAC_CARBON || D2_BACKEND_POSIX)  // <windows.h>/<winnt.h> on Windows, Win32Mac.h on the Mac
+#if !defined(_WIN32) && !D2_BACKEND_POSIX  // <windows.h>/<winnt.h> on Windows
 using define_TRUE_ns::TRUE;
 #endif
 
@@ -5637,8 +5637,7 @@ constexpr eD2RendererMode RENDERER_DirectDraw = 3;
 constexpr eD2RendererMode RENDERER_Glide = 4;
 constexpr eD2RendererMode RENDERER_OpenGL = 5;
 constexpr eD2RendererMode RENDERER_Direct3D = 6;
-constexpr eD2RendererMode RENDERER_Rave = 7;
-constexpr eD2RendererMode RENDERER_Count = 8;
+constexpr eD2RendererMode RENDERER_Count = 7;
 }
 using eD2RendererMode_ns::RENDERER_None;
 using eD2RendererMode_ns::RENDERER_Gdi;
@@ -5647,7 +5646,6 @@ using eD2RendererMode_ns::RENDERER_DirectDraw;
 using eD2RendererMode_ns::RENDERER_Glide;
 using eD2RendererMode_ns::RENDERER_OpenGL;
 using eD2RendererMode_ns::RENDERER_Direct3D;
-using eD2RendererMode_ns::RENDERER_Rave;
 using eD2RendererMode_ns::RENDERER_Count;
 
 typedef uint32_t eD2ServerIncomingStatus;

@@ -18,7 +18,6 @@
 #include "Source/Storm/Source/SErr.h"
 #include "Source/Storm/Source/SReg.h"
 #include "Source/Storm/Source/SSTR.h"
-#include "Source/D2Client/D2Hell/Src/Archive.h"
 
 // SMem's few Storm neighbours, reduced to what it asks of them.
 uint32_t gnSSystemOption3 = 0;

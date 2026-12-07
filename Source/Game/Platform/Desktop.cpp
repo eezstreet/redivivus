@@ -4,33 +4,12 @@
 
 #include "Source/Game/Platform.h"
 
-#if !D2_MAC_CARBON
 
 #include "Source/D2Client/D2IniConfigStrc.h"
-#include "Source/D2Hell/D2Hell.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Storm/Storm.h"
 
 namespace Game::Platform {
-
-bool AppDataPath(char * szOut, int nSize) {
-    (void)nSize;  // the Fog call takes a 0x104 buffer, which every caller passes
-    return Fog::Source::SFile::SFILE_GetBlizzardAppDataPath(szOut, 0x104) != 0;
-}
-
-FILE * OpenForWrite(const char * szPath) {
-    return fopen(szPath, "w");
-}
-
-void StartSystemSurvey() {
-    char szExePath[1024];
-    Fog::Source::SFile::SFILE_GetExecutableDirectory(szExePath, 0x400);
-    Storm::Source::SSTR::SStrPack(szExePath, "SystemSurvey.exe", 0x400);
-    if (D2Hell::D2FILE_VerifyFileSignature(szExePath) != '\0') {
-      D2Hell::D2FILE_CreateProcess(szExePath);
-    }
-}
 
 bool LoadArchives(D2IniConfigStrc * pIni) {
 #if D2_TARGET_CLIENT
@@ -60,4 +39,3 @@ void AfterWindow() {
 
 }  // namespace Game::Platform
 
-#endif

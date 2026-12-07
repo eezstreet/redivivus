@@ -70,13 +70,12 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 
 | Option | Ini key | Meaning |
 |-|-|-|
-| `-renderer=<name>` | `[VIDEO] RENDERER` | Pick the renderer: `gdi`, `software`, `ddraw`, `glide`, `opengl`, `d3d`, `rave`, or `auto`. |
+| `-renderer=<name>` | `[VIDEO] RENDERER` | Pick the renderer: `gdi`, `software`, `ddraw`, `glide`, `opengl`, `d3d`, or `auto`. |
 | `-w`, `-window`, `-windowed` | `[VIDEO] WINDOW` | Run in a window. |
 | `-fullscreen` | | Run full screen, over `WINDOW=1` in the ini. |
 | `-3dfx` | `[VIDEO] 3DFX` | Same as `-renderer=glide`. |
 | `-opengl` | `[VIDEO] OPENGL` | Same as `-renderer=opengl`. |
 | `-d3d` | `[VIDEO] D3D` | Same as `-renderer=d3d`. |
-| `-rave` | `[VIDEO] RAVE` | Same as `-renderer=rave`. |
 | `-nofixaspect` | `[VIDEO] ASPECT` | Do not correct the aspect ratio. |
 | `-per` | `[VIDEO] PERSPECTIVE` | Perspective, on a 3D renderer. |
 | `-lq` | `[VIDEO] QUALITY` | Low quality. |
@@ -104,7 +103,6 @@ A renderer this build does not contain is skipped, with a line in the log. The r
 | `glide` | 4 | 3dfx Glide | no |
 | `opengl` | 5 | D2OpenGL | yes |
 | `d3d` | 6 | Direct3D | no |
-| `rave` | 7 | Apple RAVE (classic Mac PowerPC) | no |
 
 A renderer marked "no" under Window runs full screen: with `-w` the game says so in the log and goes
 full screen. Ask for `gdi` to get a window on Windows.

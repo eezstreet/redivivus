@@ -33,7 +33,7 @@ void LoadFromCommandLine(D2IniConfigStrc* pIni, int argc, char** argv, eD2Applic
 
 // Applies argv[nFirst..argc-1] over what the ini file already put in *pIni:
 //   * every option in D2IniConfigValues (-w, -3dfx, -d3d, -opengl, -s, -name ...), exact names;
-//   * -renderer=<name> (gdi, software, ddraw, glide, opengl, d3d, rave, auto), -fullscreen;
+//   * -renderer=<name> (gdi, software, ddraw, glide, opengl, d3d, auto), -fullscreen;
 //   * the application mode words -server -multiplayer -launcher -expand (the last wins).
 // Problems (unknown option, missing value) are written to the log and skipped.
 // *pMode is changed only when a mode word is present; it may be null.
@@ -45,7 +45,7 @@ void SetRendererName(const char* szName);
 // Chooses the renderer once, from -renderer, then the legacy flags in their old order of
 // precedence (-opengl, -3dfx, -w, -d3d), then the platform's preference (Platform::PreferOpenGL),
 // then the default for the build, skipping any renderer
-// this build does not link. The legacy flags (b3DFX, bOPENGL, bD3D, bRAVE) are inputs only;
+// this build does not link. The legacy flags (b3DFX, bOPENGL, bD3D) are inputs only;
 // nothing reads them afterwards (ask D2gfx). bWINDOW is rewritten to whether the run is windowed.
 // Returns the eD2RendererMode, or -1 when nothing is available (the server).
 int32_t ResolveRenderer(D2IniConfigStrc* pIni);

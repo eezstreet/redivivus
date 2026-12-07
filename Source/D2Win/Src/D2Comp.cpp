@@ -6,7 +6,7 @@
 #include "Source/D2Client/Game/PalShift.h"
 #include "Source/D2Common/Items/Items.h"
 #include "Source/D2Common/Skills/Skills.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Launch/Src/CharSel.h"
 #include "Source/D2Win/Src/D2WinArchive.h"
@@ -1666,7 +1666,7 @@ static void * D2COMP_AssertNotNull(void * pValue) {
 static uint8_t * __stdcall D2COMP_LoadAndValidateCOFFile(char * szCOFFilePath, uint32_t * pnSize) {
     int32_t nLineNum = 0x3eb;
     char* pszSourceFile = ".\\Src\\D2Comp.cpp";
-    uint8_t* pArchive = (uint8_t*)D2Hell::D2FILE_AllocAndLoadD2File(D2WinArchive::ReturnZero(), szCOFFilePath, pnSize, pszSourceFile, nLineNum);
+    uint8_t* pArchive = (uint8_t*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2WinArchive::ReturnZero(), szCOFFilePath, pnSize, pszSourceFile, nLineNum);
     if (!pArchive) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (uint8_t*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x3ec);
       exit(-1);
@@ -2463,7 +2463,7 @@ static uint8_t __stdcall D2COMP_ValidateComponentType(uint32_t dwComponentMask, 
       exit(-1);
     }
 
-    nLine = D2Hell::D2MEM_FindLowestSetBit(dwComponentMask);
+    nLine = Fog::Src::MiscUtil::D2MEM_FindLowestSetBit(dwComponentMask);
     if (!(gaComponentValidationData[(uint32_t)bComponentType + nLine * 0x40] <= 0x40)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x578);
       exit(-1);
@@ -2950,7 +2950,7 @@ void __stdcall D2COMP_FreeServerMemory(void * pMemory) {
 void * __stdcall D2COMP_LoadExcelTxtFile(D2PoolManagerStrc * pMemory, char * szFileBaseName, char * szFileExt, uint32_t * pnSize) {
     char szFilePath[260];
     /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szFilePath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", szFileBaseName, szFileExt);
-    void* pFileData = D2Hell::D2FILE_AllocAndLoadD2File(pMemory, szFilePath, pnSize, ".\\Src\\D2Comp.cpp", 0x958);
+    void* pFileData = Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(pMemory, szFilePath, pnSize, ".\\Src\\D2Comp.cpp", 0x958);
     return pFileData;
 }
 
@@ -2967,7 +2967,7 @@ void * __stdcall LoadTxt(D2PoolManagerStrc * pMemory, char * szTxtName, D2BinFie
     uint32_t nFileSize = 0;
     if (gbLoadBinFiles) {
       /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szFilePath, "%s\\%s%s", "DATA\\GLOBAL\\EXCEL", szTxtName, ".bin");
-      pArchive = (uint32_t*)D2Hell::D2FILE_AllocAndLoadD2File(pMemory, szFilePath, &nFileSize, ".\\Src\\D2Comp.cpp", 0x958);
+      pArchive = (uint32_t*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(pMemory, szFilePath, &nFileSize, ".\\Src\\D2Comp.cpp", 0x958);
     } else {
       if (!_stricmp(szTxtName, "leveldefs")) {
         pArchive = (uint32_t*)D2COMP_LoadExcelTxtFile(pMemory, "levels", ".txt", &nFileSize);
@@ -3585,14 +3585,14 @@ static void D2COMP_LoadItemPaletteFile(char * szPaletteFilename, int32_t nPalett
     strcpy(szFullPath, "Data\\Global\\Items\\Palette\\");
     strcat(szFullPath, szPaletteFilename);
     strcat(szFullPath, ".dat");
-    BOOL bFileExists = D2Hell::CheckIfFileExists(nullptr, szFullPath, &pFile, 1);
+    BOOL bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, szFullPath, &pFile, 1);
     if (!bFileExists) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdd8);
       exit(-1);
     }
 
-    D2Hell::D2FILE_ReadFile(nullptr, pFile, gaItemPaletteTransformData + nPaletteSlot * 0x6900, 0x1500);
-    D2Hell::D2FILE_CloseFile(nullptr, pFile);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pFile, gaItemPaletteTransformData + nPaletteSlot * 0x6900, 0x1500);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pFile);
 }
 
 void __stdcall D2COMP_LoadAllItemPalettes() {

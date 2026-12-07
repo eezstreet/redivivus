@@ -73,9 +73,9 @@ extern "C" BOOL __stdcall SMemFree(void *, char *, int32_t, DWORD) { Unreached("
 namespace Storm::Source::SSTR {
 int UTF8_ToUTF16(uint16_t *, int, uint8_t *, int, int *, int *) { Unreached("UTF8_ToUTF16"); }
 }  // namespace Storm::Source::SSTR
-namespace D2Hell {
+namespace Fog::Src::ArchiveFile {
 void * __fastcall D2FILE_AllocAndLoadD2File(D2PoolManagerStrc *, char *, uint32_t *, char *, int32_t) { Unreached("D2FILE_AllocAndLoadD2File"); }
-}  // namespace D2Hell
+}  // namespace Fog::Src::ArchiveFile
 
 using D2Lang::Unicode::UNISYS::UNICODE_FormatWideString;
 

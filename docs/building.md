@@ -74,7 +74,7 @@ FFmpeg-backed stand-ins for them, are covered in [building-x64.md](building-x64.
 
 A separate build directory can build `d2host.exe`, a console program that loads the game
 data and runs the game-server loop with no window, renderer or sound. It is built from the
-modules a game server uses (Fog, Storm, D2Hell, D2Lang, D2Net, D2Game, D2CMP, D2Common) and
+modules a game server uses (Fog, Storm, D2Lang, D2Net, D2Game, D2CMP, D2Common) and
 its host in `Redivivus/Server/`; the option is off by default and does not change `d2.exe`:
 
 ```sh

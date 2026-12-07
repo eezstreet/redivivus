@@ -262,11 +262,7 @@ BOOL __fastcall CreateSocketOnline(D2QServerStrc * pQServer, u_short nPort) {
     }
 
     pQServer->hEmptyEvent = CreateEventA(nullptr, FALSE, FALSE, nullptr);
-#if !defined(_WIN32) && D2_MAC_CARBON
-    HANDLE hThread = CreateThread(nullptr, 0, (LPTHREAD_START_ROUTINE)SocketThreadMain, pQServer, 0, (LPDWORD)pQServer->aAcceptThreadIds, "sServerThread");
-#else
     HANDLE hThread = CreateThread(nullptr, 0, (LPTHREAD_START_ROUTINE)SocketThreadMain, pQServer, 0, (LPDWORD)pQServer->aAcceptThreadIds);
-#endif
     pQServer->aAcceptThreadHandles[0] = hThread;
     ErrorManager::StubHook1(pQServer->aAcceptThreadIds[0], hThread);
     return 1;

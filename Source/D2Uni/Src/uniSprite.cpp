@@ -12,7 +12,7 @@
 // cel at +0x3C (pDC6Block), and the Win32Posix build, which runs the 1.14d game, reads it there.
 //
 // Classic Mac PowerPC, and the Win32Posix build (D2_BACKEND_POSIX) over the SDL3 back end.
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include "Source/D2Uni/Src/uniInternal.h"
 
@@ -389,4 +389,4 @@ void __fastcall UniDebugFillBackBuffer(int nPosX, int nPosY) {
     MacFatal("UniLens");
 }
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // !defined(_WIN32) && D2_BACKEND_POSIX

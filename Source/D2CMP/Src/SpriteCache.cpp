@@ -11,7 +11,7 @@
 #include "Source/D2CMP/Src/Tilecmp.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
 #include "Source/D2Client/D2GfxMemoryStrc.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Win/DC6Block.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
@@ -131,18 +131,18 @@ BOOL __stdcall SPRITECACHE_AllocEntry(D2TileLibraryEntryStrc * pTile, uint32_t d
     pTile->pSubTiles = pCacheData;
     memset(pCacheData, 0, nCacheSize);
 #endif
-    BOOL bFileExists = D2Hell::CheckIfFileExists(nullptr, pTile->szFilePath, (D2MPQFileStrc**)&pTileSlot, 0);
+    BOOL bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, pTile->szFilePath, (D2MPQFileStrc**)&pTileSlot, 0);
     if (!bFileExists) {
       return 0;
     }
 
-    D2Hell::D2FILE_SeekFile(nullptr, (D2MPQFileStrc*)pTileSlot, pTile->dwBlockDataOffset, nullptr, 0);
+    Fog::Src::ArchiveFile::D2FILE_SeekFile(nullptr, (D2MPQFileStrc*)pTileSlot, pTile->dwBlockDataOffset, nullptr, 0);
 #if D2_ARCH_X86
-    D2Hell::D2FILE_ReadFile(nullptr, (D2MPQFileStrc*)pTileSlot, pTile->pSubTiles, pTile->nBlockDataSize);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, (D2MPQFileStrc*)pTileSlot, pTile->pSubTiles, pTile->nBlockDataSize);
 #elif D2_ARCH_X64 || D2_ARCH_ARM64
-    D2Hell::D2FILE_ReadFile(nullptr, (D2MPQFileStrc*)pTileSlot, Tilecmp::TILECMP_GetSubTileBlock(pTile), pTile->nBlockDataSize);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, (D2MPQFileStrc*)pTileSlot, Tilecmp::TILECMP_GetSubTileBlock(pTile), pTile->nBlockDataSize);
 #endif
-    D2Hell::D2FILE_CloseFile(nullptr, (D2MPQFileStrc*)pTileSlot);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, (D2MPQFileStrc*)pTileSlot);
     Tilecmp::TILECMP_RelocateSubTilePixelData(pTile);
     return 1;
 }
@@ -157,13 +157,13 @@ void __stdcall SPRITECACHE_FreeEntry(D2TileLibraryEntryStrc * pTile) {
 int __fastcall SPRITECACHE_LoadFromFile(char * szFilename) {
     D2MPQFileStrc* pFile;
     char aFileHeader[276];
-    BOOL bFileExistsResult = D2Hell::CheckIfFileExists(nullptr, szFilename, &pFile, 0);
+    BOOL bFileExistsResult = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, szFilename, &pFile, 0);
     if (!bFileExistsResult) {
       return 0;
     }
 
-    D2Hell::D2FILE_ReadFile(nullptr, pFile, aFileHeader, 0x114);
-    D2Hell::D2FILE_CloseFile(nullptr, pFile);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pFile, aFileHeader, 0x114);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pFile);
     return *(uint32_t*)((char*)&aFileHeader + 268) * 0x60 + 0x114;
 }
 
@@ -1578,11 +1578,6 @@ void __stdcall GFX_InitCelDataCache(D2PoolManagerStrc * nFlags, uint32_t dwCache
     }
 
     GFX_AllocSpriteCache(&D2GfxMemoryStrc_0089db60, nFlags, dwCacheBytes, (fnSpriteCacheEntryRelease)SPRITECACHE_ReleaseHashEntry);
-#if !defined(_WIN32) && D2_MAC_CARBON
-    // The Mac build hands Storm the eviction callback for the cel cache.
-    extern uint32_t SPRITECACHE_EvictCelCacheEntry();
-    ::STORM_StoreValue((uint32_t)(uintptr_t)SPRITECACHE_EvictCelCacheEntry);
-#endif
 }
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
@@ -1965,30 +1960,3 @@ BOOL __stdcall SPRITECACHE_PrecacheSpriteSync(D2GfxDataStrc * pGfxData) {
 static void * keep_005ff0d0 = (0 ? (SPRITECACHE_AppendToFreeTail(*(D2GfxMemoryStrc * *)0, *(D2SpriteCacheEntryStrc * *)0), (void *)0) : (void *)0);
 static void * keep_005ff170 = (0 ? (SPRITECACHE_PopFreeHead(*(D2GfxMemoryStrc * *)0), (void *)0) : (void *)0);
 } // namespace D2CMP::SRC::SpriteCache
-#if !defined(_WIN32) && D2_MAC_CARBON
-
-namespace D2CMP::SRC::SpriteCache {
-
-// The cel cache record is 0x64 bytes on the Mac (a 0x2c-byte pthread mutex); the word the binary keeps
-// at +0x64, right behind it, is a decode-in-progress counter that SPRITECACHE_DecodeFrameByIndex
-// raises and lowers. It is declared next to the record rather than as a member so the record's
-// layout, which the shared code clears with memset(sizeof), stays the one 1.14d clears.
-static_assert(sizeof(D2GfxMemoryStrc) == 0x64, "Mac D2GfxMemoryStrc: the cel cache's decode counter sits at +0x64, right after the 0x64-byte record");
-// 1.14d mac: 0051d094
-uint32_t gnCelCacheDecodeCounter;
-
-// 1.14d mac: 0013268b
-// Eviction callback registered in GFX_InitCelDataCache: frees the oldest cel cache entry and returns
-// the number of bytes it held, or 0 when nothing could be freed. Old entries are preferred while no decode runs.
-uint32_t SPRITECACHE_EvictCelCacheEntry() {
-    uint32_t nFreedSize = 0;
-    D2SpriteCacheEntryStrc* pEntry = SPRITECACHE_EvictEntry(&D2GfxMemoryStrc_0089db60, nullptr, gnCelCacheDecodeCounter == 0);
-    if (pEntry) {
-      nFreedSize = pEntry->nSize;
-    }
-    return nFreedSize;
-}
-
-} // namespace D2CMP::SRC::SpriteCache
-
-#endif

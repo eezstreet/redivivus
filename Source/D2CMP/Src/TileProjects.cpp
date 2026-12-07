@@ -6,7 +6,7 @@
 #include "Source/D2CMP/Src/FindTiles.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
 #include "Source/D2CMP/Src/Tilecmp.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
@@ -116,9 +116,9 @@ D2TileLibraryHeaderStrc * __stdcall Alloc(D2TileLibraryHashStrc * * ppHash, char
     }
 
     memset(pTileBuffer, 0, nFileSize);
-    D2Hell::CheckIfFileExists(nullptr, szFilename, &pFile, 0);
-    D2Hell::D2FILE_ReadFile(nullptr, pFile, pTileBuffer, nFileSize);
-    D2Hell::D2FILE_CloseFile(nullptr, pFile);
+    Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, szFilename, &pFile, 0);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pFile, pTileBuffer, nFileSize);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pFile);
     Tilecmp::TILECMP_FixupMinimalPointers(pTileBuffer, &pTileData, szFilename);
     D2TileLibraryHashStrc* pNewHash = Tilecmp::TILECMP_RegisterTilesForLookup(pTileData);
     D2TileProjectStrc* pNewNode = D2_NEW_AT(D2TileProjectStrc, ".\\SRC\\TileProjects.cpp", 0x7b);

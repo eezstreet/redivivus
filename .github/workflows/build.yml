@@ -132,8 +132,6 @@ jobs:
   # the runner's Xcode, arm64, SDL3 from Homebrew, D2OpenGL linked in. It builds the game, the
   # .app bundle and the Win32Posix tests, runs the tests headless, and checks the bundle's
   # signature and that nothing in it still points into Homebrew. No MPQs, so the game itself
-  # is not started. The 1.14d Mac build (cmake/mac-i386-clang425.cmake) needs Apple clang 4.2.5
-  # for i386, which no hosted runner has, so it is not built here.
   macos-arm64:
     runs-on: macos-15
     env:

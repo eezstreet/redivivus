@@ -2,7 +2,7 @@
 
 #include "Source/D2Lang/Unicode/UNISYS.h"
 #include "Source/D2Lang/Unicode/UnicodeChar.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/Fog/Fog.h"
@@ -932,7 +932,7 @@ BOOL __fastcall UNICODE_LoadKamapFile(D2PoolManagerStrc * pMemory, char * szFile
 
     uint8_t szVersionBuf[40];
     uint8_t cTmp;
-    char* pFileData = (char*)D2Hell::D2FILE_AllocAndLoadD2File(pMemory, szFilename, nullptr, ".\\Unicode\\UNISYS.CPP", 0x61);
+    char* pFileData = (char*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(pMemory, szFilename, nullptr, ".\\Unicode\\UNISYS.CPP", 0x61);
     int nOffset = strncmp(pFileData, "KAMAP\n", 5);
     if (nOffset) {
       D2_FREE_AT(pFileData, ".\\Unicode\\UNISYS.CPP", 0x65);

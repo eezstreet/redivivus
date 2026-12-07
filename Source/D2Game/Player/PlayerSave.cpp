@@ -66,8 +66,8 @@
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
-#include "Source/D2Hell/D2Hell.h"
-#include "Source/D2Hell/D2HellRoot.h"
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Win/DC6.h"
 #include "Source/D2Win/DC6Block.h"
 #include "Source/Fog/Fog.h"
@@ -798,7 +798,7 @@ uint32_t __fastcall PLAYERSAVE_CalculateChecksum(D2SaveFileHeaderStrc * pSaveHea
       pSaveHeader->nInitSeed = 0;
     }
 
-    uint32_t dwCrc = D2Hell::CRC32_Calculate((uint8_t*)pSaveHeader, nSize);
+    uint32_t dwCrc = Fog::Src::MiscUtil::CRC32_Calculate((uint8_t*)pSaveHeader, nSize);
     if (nFieldCount > 0x5b) {
       pSaveHeader->nTime32 = savedCltHitSubs;
       pSaveHeader->dwChecksum = savedFuncIds;

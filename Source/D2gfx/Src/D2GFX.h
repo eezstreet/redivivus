@@ -383,7 +383,7 @@ void D2GFX_ResetViewport();
 void __stdcall D2GFX_EndCutScene();
 int32_t __stdcall D2GFX_EndCutSceneReturnSceneState();
 void __stdcall EndCutScene(int32_t nResolution);
-// Start render frame. Dispatches to backend (Glide/D3D/OpenGL/Rave) via vtable.
+// Start render frame. Dispatches to backend (Glide/D3D/OpenGL) via vtable.
 // bClear=1 clears backbuffer. RGB sets clear color (level-specific darkness).
 BOOL __stdcall D2GFX_BeginScene(BOOL bClear, DWORD nRed, DWORD nGreen, DWORD nBlue);
 // End render frame. Dispatches EndScene1/2 to backend, then Sleep() for frame pacing.

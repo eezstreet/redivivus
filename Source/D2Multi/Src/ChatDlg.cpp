@@ -78,10 +78,6 @@ static uint32_t gbLadderExpansionEnabled = 0x1; D2_STATIC_GUARD(gbLadderExpansio
 int gnChatTabCompletionIndex = -0x1; D2_GLOBAL_GUARD(gnChatTabCompletionIndex, "gnChatTabCompletionIndex");
 static int gnLadderBoardSelectedRank = -0x1; D2_STATIC_GUARD(gnLadderBoardSelectedRank, "gnLadderBoardSelectedRank");
 static uint32_t gnLadderRequestedCharIndex = -0x1; D2_STATIC_GUARD(gnLadderRequestedCharIndex, "gnLadderRequestedCharIndex");
-#if D2_MAC_CARBON
-// MacShell/GameSetup.cpp: text in a Mac script to UTF-16.
-void MAC_ConvertTextToUnicode(const char* pSrc, char* wszDest, int nSrcLength, int nDestSize, int nScript);
-#endif
 
 namespace D2Multi::OOGUtilities {
 int32_t gaMultiFormFontParamsFont4[2] = { 0x4, 0x0 }; D2_GLOBAL_GUARD(gaMultiFormFontParamsFont4, "D2Multi::OOGUtilities::gaMultiFormFontParamsFont4");
@@ -2622,19 +2618,6 @@ void __stdcall CHATDLG_ProcessPendingMessages() {
     }
 }
 
-#if D2_MAC_CARBON
-// 1.14d mac: 002d1dc6 (inline in CHATDLG_DisplayTimestampedMessage; no standalone function)
-static void __stdcall CHATDLG_FormatFileTimeToDate(char * szText, int32_t nBufSize, FILETIME * pFileTime) {
-    uint16_t wszWideBuf[256];
-    SYSTEMTIME systemTime;
-    memset(wszWideBuf, 0, sizeof(wszWideBuf));
-    FileTimeToSystemTime(pFileTime, &systemTime);
-    GetDateFormat(0x400, 2, &systemTime, (LPCSTR)0x0, szText, nBufSize);
-    uint32_t nSrcLength = Storm::Source::SSTR::SStrLen(szText);
-    MAC_ConvertTextToUnicode(szText, (char*)wszWideBuf, nSrcLength, 0x100, -0x80);
-    D2Lang::WideCharToUTF8(szText, (const UnicodeChar*)wszWideBuf, nBufSize);
-}
-#else
 static void __stdcall CHATDLG_FormatFileTimeToDate(char * szText, int32_t nBufSize, FILETIME * pFileTime) {
     int nZeroCount;
     uint16_t wszWideBuf[256];
@@ -2653,7 +2636,6 @@ static void __stdcall CHATDLG_FormatFileTimeToDate(char * szText, int32_t nBufSi
     /* UINT CodePage for MultiByteToWideChar */ MultiByteToWideChar(GetACP(), dwFlags, lpMultiByteStr, nZeroCount, (LPWSTR)pwszWide, cchWideChar);
     D2Lang::WideCharToUTF8(szText, (const UnicodeChar*)wszWideBuf, nBufSize);
 }
-#endif
 
 int __fastcall CHATDLG_DisplayTimestampedMessage(uint32_t nUnixTime, char * pszMessage) {
     char szDateStr[64];
@@ -4281,7 +4263,7 @@ namespace D2Multi::ChatDlg {
 namespace D2Multi::OOGUtilities {
 
 // Opens a URL in the default system browser by querying registry for .html file association. Reads "SOFTWARE\\Classes\\.html" to get file type, then reads "SOFTWARE\\Classes\\{type}\\shell\\open\\command" to get the command line. Appends the URL to the command string, creates a process via CreateProcessA with NORMAL_PRIORITY_CLASS flag, and closes process handles. Shows error dialog (locale 5340) if registry lookup fails. Uses 1024-byte buffers for registry paths and 1025-byte buffer for final command line construction.
-#if !defined(_WIN32)  // STORM_LaunchURL: Win32MacUser.h or Win32PosixShell.h
+#if !defined(_WIN32)  // STORM_LaunchURL: Win32PosixShell.h
 // 1.14d mac: 002cdd63
 int __stdcall OOGUTIL_OpenBrowserWithURL(D2ControlMsg * pControlMsg) {
     char* pszUrl;

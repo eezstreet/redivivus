@@ -11,7 +11,7 @@
 #include "Source/D2Direct3D/Src/d3dSubtileCache.h"
 #include "Source/D2Gdi/Renderer/Windowed.h"
 #include "Source/D2Glide/Renderer/Glide.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Multi/Src/ChatDlg.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
@@ -1444,7 +1444,7 @@ int __stdcall BootDirect3d(HINSTANCE hInstance) {
       wndclass.lpszMenuName = 0;
       wndclass.lpszClassName = s_Enumeration_Class_0074c044;
       if (!RegisterClassA(&wndclass)) {
-        D2Hell::FAULT_ShowFormattedErrorWithArgs(GetLastError());
+        Fog::Src::Fault::FAULT_ShowFormattedErrorWithArgs(GetLastError());
         return 0;
       }
 

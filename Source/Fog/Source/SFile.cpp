@@ -441,7 +441,7 @@ int __fastcall GetAndCreateSavePath(char * pBuffer, uint32_t nSize) {
 }
 #endif
 
-#if !defined(_WIN32) && (D2_MAC_CARBON || D2_BACKEND_POSIX)  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
+#if !defined(_WIN32) && D2_BACKEND_POSIX  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
 // 1.14d mac: 002ef740
 BOOL FOG_GetInstallPath(char * szPath, size_t nSize) {
     if (!SFILE_GetExecutableDirectory(szPath, nSize)) {

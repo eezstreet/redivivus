@@ -297,7 +297,6 @@ BOOL __stdcall LoadDataForGameAndSetupServer(D2IniConfigStrc * D2IniData) {
     return 1;
 }
 
-#if !D2_MAC_CARBON
 void Unreferenced_0044b780() {
     HWND hWnd = D2gfx::D2GFX::GetHwnd();
     if (hWnd) {
@@ -306,7 +305,6 @@ void Unreferenced_0044b780() {
 
     D2gfx::D2GFX::D2GFX_ResetViewport();
 }
-#endif
 
 // 1.14d mac: 0005db6b
 D2IniConfigStrc * __stdcall D2IniData_Getter() {

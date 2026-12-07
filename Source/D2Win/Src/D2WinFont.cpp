@@ -4,7 +4,7 @@
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
 #include "Source/D2Client/UI/Text.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Lang/Unicode/UnicodeChar.h"
 #include "Source/D2Win/Src/D2WinArchive.h"
@@ -129,7 +129,7 @@ static void InitFontCache(int32_t nFontIndex) {
 
     int32_t nAllocLine = 0xb5;
     char* szAllocFile = ".\\Src\\D2WinFont.cpp";
-    D2FontTableHeaderStrc* pFontTable = (D2FontTableHeaderStrc*)D2Hell::D2FILE_AllocAndLoadD2File(D2WinArchive::ReturnZero(), szFontTablePath, 0, szAllocFile, nAllocLine);
+    D2FontTableHeaderStrc* pFontTable = (D2FontTableHeaderStrc*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2WinArchive::ReturnZero(), szFontTablePath, 0, szAllocFile, nAllocLine);
     gaFontCache[nFontIndex].pFontTable = pFontTable;
     gaFontCache[nFontIndex].pFontTableHeader = pFontTable;
     gaFontCache[nFontIndex].pGlyphs = (D2FontGlyphStrc*)(pFontTable + 1);

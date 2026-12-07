@@ -3,7 +3,7 @@
 #include "Source/D2Sound/Src/D2SoundFast.h"
 #include "Source/D2Client/Game/Sound.h"
 #include "Source/D2Client/Sound/Sound.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Sound/D2SoundRoot.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/Fog/Fog.h"
@@ -552,7 +552,7 @@ void __fastcall SOUND_LoadWavFile(char * szText) {
       return;
     }
 
-    int* pArchive = (int*)D2Hell::D2FILE_AllocAndLoadD2File(nullptr, szText, &nAllocSize, ".\\Src\\D2SoundFast.cpp", 0x77);
+    int* pArchive = (int*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(nullptr, szText, &nAllocSize, ".\\Src\\D2SoundFast.cpp", 0x77);
     if (!pArchive) {
       return;
     }

@@ -28,12 +28,7 @@
 #define D2_NEW_AT(T, szFile, nLine) ((T*)D2_ALLOC_AT(sizeof(T), (szFile), (nLine)))
 #endif
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The 1.14d Mac allocates and zeroes 0x58 bytes in CallSounds (002e8c21) and SOUNDSMP_ReleaseInterfaces (002e8e43).
-static_assert(sizeof(void*) != 4 || sizeof(::D2SoundSmpStrc) == 0x58, "D2_NEW_AT(D2SoundSmpStrc): the 32-bit Mac layout must be the 0x58 bytes 1.14d Mac allocates");
-#else
 static_assert(sizeof(void*) != 4 || sizeof(::D2SoundSmpStrc) == 0x60, "D2_NEW_AT(D2SoundSmpStrc): the 32-bit layout must be the 0x60 bytes 1.14d allocates");
-#endif
 
 
 static uint8_t gEAXPropertyGuid_Obstruction[16] = {
@@ -163,35 +158,6 @@ BOOL __fastcall SOUNDSMP_ClearBuffer(IDirectSoundBuffer * pSoundSmp, DWORD dwWri
     return 1;
 }
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// 1.14d mac: 002e8cf1
-// The Mac sample has no 3D buffer and no EAX set: one CreateSoundBuffer, never the 3D caps
-// (0x14), and the sample-param case keeps only the pan control the |= adds. The Mac passes
-// pSoundSmp in ECX and nFlags in EDX (clang's internal fastcc).
-static BOOL __stdcall SOUNDSMP_CreateSoundBuffer(uint32_t nFlags, D2SoundSmpStrc * pSoundSmp) {
-    WAVEFORMATEX tWaveFormat;
-    SOUNDSMP_InitWaveFormat(&tWaveFormat, (WORD)((nFlags & 1) + 1));
-    DSBUFFERDESC tBufferDesc;
-    memset(&tBufferDesc, 0, sizeof(tBufferDesc));
-    tBufferDesc.dwSize = sizeof(tBufferDesc);
-    uint32_t nBufSize = (nFlags & 1) * 0x20000 + 0x20000;
-    if (!g_nSoundSampleParam) {
-      tBufferDesc.dwFlags = 0xa0;
-    }
-    tBufferDesc.dwFlags |= 0x40;
-    tBufferDesc.dwBufferBytes = nBufSize;
-    tBufferDesc.lpwfxFormat = &tWaveFormat;
-    IDirectSound* pDSDevice = SOUND_GetDirectSoundDevice();
-    HRESULT nHResult = pDSDevice->CreateSoundBuffer(&tBufferDesc, (void**)&pSoundSmp->pDSBuffer, nullptr);
-    if (nHResult >= 0) {
-      pSoundSmp->dwFlags = nFlags;
-      pSoundSmp->nBufSize = nBufSize;
-      pSoundSmp->nHalfBufSize = nBufSize >> 1;
-      pSoundSmp->nLoopEnd = -1;
-    }
-    return nHResult >= 0;
-}
-#else
 static BOOL __stdcall SOUNDSMP_CreateSoundBuffer(uint32_t nFlags, D2SoundSmpStrc * pSoundSmp) {
     WAVEFORMATEX tWaveFormat;
     SOUNDSMP_InitWaveFormat(&tWaveFormat, (nFlags & 1) ? 2 : 1);
@@ -248,7 +214,6 @@ static BOOL __stdcall SOUNDSMP_CreateSoundBuffer(uint32_t nFlags, D2SoundSmpStrc
     pSoundSmp->nLoopEnd = -1;
     return 1;
 }
-#endif
 
 // @sourcefile .\Src\D2SoundSmp.cpp
 // 1.14d mac: 002e8c21
@@ -407,16 +372,12 @@ void __fastcall SOUNDSMP_SetPan(D2SoundSmpStrc * ppSoundSmp, int32_t nPan) {
 // The Mac has no 3D buffer: only the checks remain.
 void __thiscall SOUNDSMP_Set3DPosition(D2SoundSmpStrc * pThis, float nSoundHandle, float fY, float pD2SoundsTxt) {
     if (pThis && pThis->pDSBuffer) {
-#if !defined(_WIN32) && D2_MAC_CARBON
-      return;
-#else
       if (!(pThis->dwFlags & 2)) {
         return;
       }
 
       pThis->pDS3DBuffer->SetPosition(nSoundHandle, fY, pD2SoundsTxt, 0);
       return;
-#endif
     }
 
     Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x302);
@@ -478,7 +439,6 @@ void __fastcall SOUNDSMP_SetEaxObstruction(D2SoundSmpStrc * pSoundSmp, float fOb
     }
 
     pSoundSmp->fEaxObstruction = fObstruction;
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
     if (pSoundSmp->pEaxInterface && SOUND_GetSoundQualityFlag() == 2) {
       if ((pSoundSmp->dwFlags & 4) || fObstruction == 0.0f) {
         fObstruction = 1.0f - fObstruction;
@@ -486,7 +446,6 @@ void __fastcall SOUNDSMP_SetEaxObstruction(D2SoundSmpStrc * pSoundSmp, float fOb
         pSoundSmp->pEaxInterface->Set(gEAXPropertyGuid_Obstruction, 7, nullptr, 0, &nEaxLevel, 4);
       }
     }
-#endif
 }
 
 // Set the EAX room-level obstruction on the 3D sound buffer; clamps to -10000 for DS3D or passes a float to the EAX property set
@@ -497,7 +456,6 @@ void __fastcall SOUNDSMP_SetEaxRoomLevel(D2SoundSmpStrc * pSoundSmp, float fPara
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x359);
       exit(-1);
     }
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
 
     DWORD DVar1 = SOUND_GetEAXEnabledFlag();
     if (DVar1) {
@@ -521,7 +479,6 @@ void __fastcall SOUNDSMP_SetEaxRoomLevel(D2SoundSmpStrc * pSoundSmp, float fPara
     int nEaxLevel = (int)fVar2;
     pSoundSmp->pEaxInterface->Set(gEAXPropertyGuid_Obstruction, 5, nullptr, 0, &nEaxLevel, 4);
     pSoundSmp->pEaxInterface->Set(gEAXPropertyGuid_Obstruction, 4, nullptr, 0, &nEaxLevel, 4);
-#endif
 }
 
 // 1.14d mac: 002e95f4
@@ -725,7 +682,6 @@ BOOL __fastcall SOUNDSMP_CheckBufferLost(D2SoundSmpStrc * ppnParam) {
 // The Mac sample holds only the sound buffer.
 static void SOUNDSMP_ReleaseInterfaces(D2SoundSmpStrc * ppnParam) {
     SOUNDSMP_Stop(ppnParam);
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
     IKsPropertySet* pInterface = ppnParam->pEaxInterface;
     if (pInterface) {
       pInterface->Release();
@@ -737,7 +693,6 @@ static void SOUNDSMP_ReleaseInterfaces(D2SoundSmpStrc * ppnParam) {
       This->Release();
       ppnParam->pDS3DBuffer = 0;
     }
-#endif
 
     IDirectSoundBuffer* This_00 = ppnParam->pDSBuffer;
     if (This_00) {
@@ -767,9 +722,7 @@ void __fastcall SOUNDSMP_Destroy(D2SoundSmpStrc * pSoundSmp) {
 // The Mac has no 3D buffer: no distances, no 3D position; the pan is centred through
 // SOUNDSMP_SetPan(0x80) for every sample.
 void __fastcall SOUNDSMP_Reset(D2SoundSmpStrc * pSoundSmp) {
-#if !(!defined(_WIN32) && D2_MAC_CARBON)
     IDirectSound3DBuffer* This;
-#endif
     DWORD DVar1;
     if (!pSoundSmp || !pSoundSmp->pDSBuffer) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x226);
@@ -798,9 +751,6 @@ void __fastcall SOUNDSMP_Reset(D2SoundSmpStrc * pSoundSmp) {
       }
 
       pSoundSmp->pDSBuffer->SetCurrentPosition(0);
-#if !defined(_WIN32) && D2_MAC_CARBON
-      SOUNDSMP_SetPan(pSoundSmp, 0x80);
-#else
       This = pSoundSmp->pDS3DBuffer;
       if (This) {
         This->SetMaxDistance(100.0, 0);
@@ -811,7 +761,6 @@ void __fastcall SOUNDSMP_Reset(D2SoundSmpStrc * pSoundSmp) {
       } else {
         pSoundSmp->pDSBuffer->SetPan(0);
       }
-#endif
 
       SOUNDSMP_SetEaxObstruction(pSoundSmp, 0.0);
       SOUNDSMP_SetVolume(pSoundSmp, 0xff);
@@ -857,12 +806,7 @@ DWORD __stdcall D2SOUNDSMP_SoundUpdateThreadProc(void * lpThreadParam) {
       /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gSoundSmpCs);
       __frame0.nPrevMinimized = gbWindowIsMinimized;
       hWnd = D2gfx::D2GFX::GetHwnd();
-      #if D2_MAC_CARBON
-      // 1.14d mac: 00031564, the layer's IsIconic stub
-      gbWindowIsMinimized = Wnd_ReturnZero();
-#else
       /* HWND hWnd for IsIconic */ gbWindowIsMinimized = IsIconic(hWnd);
-#endif
       bMusicOn = D2SoundFast::SOUND_GetMusicEnabled();
       ppSoundSmp = gpSoundSampleList;
       if (bMusicOn) {
@@ -979,11 +923,7 @@ void __stdcall SOUNDSMP_CreateSoundThread() {
     }
 
     /* LPCSTR lpName for CreateEventA */ /* BOOL bInitialState for CreateEventA */ /* BOOL bManualReset for CreateEventA */ /* LPSECURITY_ATTRIBUTES lpEventAttributes for CreateEventA */ ghSoundThreadStopEvent = CreateEventA((LPSECURITY_ATTRIBUTES)0x0, 1, 0, (LPCSTR)0x0);
-#if !defined(_WIN32) && D2_MAC_CARBON
-    ghSoundThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)D2SOUNDSMP_SoundUpdateThreadProc, (LPVOID)0x0, 0, &dwThreadId, "sSampleThreadProc");
-#else
     /* LPDWORD lpThreadId for CreateThread */ /* DWORD dwCreationFlags for CreateThread */ /* LPVOID lpParameter for CreateThread */ /* LPTHREAD_START_ROUTINE lpStartAddress for CreateThread */ /* SIZE_T dwStackSize for CreateThread */ /* LPSECURITY_ATTRIBUTES lpThreadAttributes for CreateThread */ ghSoundThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)D2SOUNDSMP_SoundUpdateThreadProc, (LPVOID)0x0, 0, &dwThreadId);
-#endif
 #if !defined(_WIN32) && D2_BACKEND_POSIX
     static bool bStopAtExitRegistered = false;
     gdwSoundThreadId = dwThreadId;

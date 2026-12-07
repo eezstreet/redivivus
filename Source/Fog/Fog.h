@@ -747,7 +747,7 @@ int __fastcall SFILE_GetExecutableDirectory(char * szText, DWORD nSize);
 int __fastcall SFILE_GetInstallPath(LPSTR lpFilename, DWORD nSize);
 int __fastcall SFILE_GetBlizzardAppDataPath(char * szOutPath, uint32_t nMaxLen);
 BOOL __stdcall GetUseDirectCommand();
-#if !(!defined(_WIN32) && (D2_MAC_CARBON || D2_BACKEND_POSIX))  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
+#if !(!defined(_WIN32) && D2_BACKEND_POSIX)  // the non-Windows side runs on a Win32 layer: Win32Mac or Win32Posix
 int __fastcall GetAndCreateSavePath(char * pBuffer, uint32_t nSize);
 #else
 // The Mac binary has no GetAndCreateSavePath (it reads the Windows registry and shell folders): its
@@ -937,3 +937,8 @@ extern uint32_t gadwInvBitMasks[32];
 namespace Fog::Debug {
 extern HMODULE hDbgHelpDll;
 } // namespace Fog::Debug
+
+// Hand-written addition: the file layer, fault reporting and helpers that used to be the D2Hell module.
+#include "Source/Fog/Src/ArchiveFile.h"
+#include "Source/Fog/Src/Fault.h"
+#include "Source/Fog/Src/MiscUtil.h"

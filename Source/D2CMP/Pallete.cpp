@@ -3,7 +3,7 @@
 #include "Source/D2CMP/Pallete.h"
 #include "Source/D2CMP/Src/TileProjects.h"
 #include "Source/D2Common/D2TileLibraryEntryStrc.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
@@ -27,13 +27,13 @@ void __fastcall PALETTE_LoadFromFile(char * szPaletteName, int32_t nPaletteSet) 
     strcat(szPath, szPaletteName);
     strcat(szPath, ".dat");
     uint32_t nPaletteDataSize = 0x1500;
-    if (!D2Hell::CheckIfFileExists(nullptr, szPath, &pArchive, 1)) {
+    if (!Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, szPath, &pArchive, 1)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x39);
       exit(-1);
       memset(gaItemPaletteData + nPaletteSet * 0x6900, 0, nPaletteDataSize);
     } else {
-      D2Hell::D2FILE_ReadFile(nullptr, pArchive, gaItemPaletteData + nPaletteSet * 0x6900, nPaletteDataSize);
-      D2Hell::D2FILE_CloseFile(nullptr, pArchive);
+      Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pArchive, gaItemPaletteData + nPaletteSet * 0x6900, nPaletteDataSize);
+      Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pArchive);
     }
 }
 
@@ -71,7 +71,7 @@ uint8_t * __stdcall PALETTE_GetItemPalette(int32_t nPaletteSet, int32_t nRow) {
 }
 
 int __fastcall Unreferenced_00600c60(int param_1) {
-    int32_t iVar1 = D2Hell::D2MEM_FindLowestSetBit(param_1);
+    int32_t iVar1 = Fog::Src::MiscUtil::D2MEM_FindLowestSetBit(param_1);
     return iVar1;
 }
 
@@ -816,7 +816,7 @@ uint32_t __stdcall PALETTE_GetColorShiftIndex(int32_t nIndex, uint32_t dwMask) {
     0x3f
 }; D2_STATIC_GUARD(gdwPaletteTableSize, "D2CMP::Pallete::PALETTE_GetColorShiftIndex::gdwPaletteTableSize");
 
-    int32_t nLowestBit = D2Hell::D2MEM_FindLowestSetBit(dwMask);
+    int32_t nLowestBit = Fog::Src::MiscUtil::D2MEM_FindLowestSetBit(dwMask);
     return gdwPaletteTableSize[nLowestBit * 0x20 + nIndex];
 }
 

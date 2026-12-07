@@ -4,8 +4,8 @@
 // (fAPPMODE_client_ReturnAppMode, 0044b8a0): the Fog memory managers, the server part of
 // LoadDataForGame, the string tables, the txt tables.
 //
-// The data MPQs are opened with D2Hell's archive functions directly, as Blizzard's 1.00
-// D2Server did (Source/D2Server/Core/CharServ.cpp, LoadMPQArchives). ApplicationMain
+// The data MPQs are opened with Fog's archive functions (Source/Fog/Src/ArchiveFile.cpp) directly, as Blizzard's 1.00
+// D2Server did (LoadMPQArchives in the original). ApplicationMain
 // skips D2Win's MPQ_LoadAllDataMpqFiles for APPMODE_server, and D2Win is not linked here.
 #if defined(_WIN32)
 #include <windows.h>
@@ -16,7 +16,7 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Redivivus/Server/ServerData.h"
 #include "Redivivus/Server/ServerInternal.h"
 
@@ -55,7 +55,7 @@ bool gbTablesLoaded = false;
 bool OpenDataArchives() {
     const BOOL bDirect = Fog::Source::SFile::GetUseDirectCommand();
     for (ServerArchive & a : gaServerArchives) {
-        a.pArchive = D2Hell::ARCHIVE_LoadMPQ((char *)a.szName, 0, nullptr, a.nPriority);
+        a.pArchive = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ((char *)a.szName, 0, nullptr, a.nPriority);
         LogInfo("archive %s: %s", a.szName, a.pArchive ? "open" : "not found");
         if (!a.pArchive && a.bRequired && !bDirect) {
             return false;
@@ -79,7 +79,7 @@ void CloseDataArchives() {
     D2Win::Src::D2WinArchive::MPQ_patch_d2 = nullptr;
     for (int i = (int)(sizeof(gaServerArchives) / sizeof(gaServerArchives[0])) - 1; i >= 0; i--) {
         if (gaServerArchives[i].pArchive) {
-            D2Hell::ARCHIVE_FreeMpqFile(gaServerArchives[i].pArchive);
+            Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(gaServerArchives[i].pArchive);
             gaServerArchives[i].pArchive = nullptr;
         }
     }

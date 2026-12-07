@@ -29,7 +29,7 @@ struct Descriptor {
 };
 
 // Number of ids the registry knows (0 .. COUNT-1). Valid for every build.
-constexpr int32_t COUNT = 8;
+constexpr int32_t COUNT = 7;
 
 // null when nId is outside 0..COUNT-1.
 const Descriptor* Find(int32_t nId);

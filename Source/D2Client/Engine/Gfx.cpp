@@ -59,8 +59,8 @@
 #include "Source/D2Game/Objects/Objects.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
-#include "Source/D2Hell/D2Hell.h"
-#include "Source/D2Hell/D2HellRoot.h"
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/DC6.h"
 #include "Source/D2Win/DC6Block.h"
@@ -354,7 +354,7 @@ static void * __stdcall GFX_LoadCofFile(D2CofCacheStrc * pTextureCache, char * s
       memset(pEntry, 0, sizeof(*pEntry));
       pEntry->dwFlags |= 1;
       strcpy(pEntry->szName, szFilename);
-      pEntry->pFileData = (uint8_t*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, &pEntry->nFileSize, ".\\ENGINE\\Gfx.cpp", 0xe0);
+      pEntry->pFileData = (uint8_t*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, &pEntry->nFileSize, ".\\ENGINE\\Gfx.cpp", 0xe0);
       if (!pEntry->pFileData) {
         return nullptr;
       }
@@ -385,7 +385,7 @@ static void __stdcall GFX_LoadAndHashCofArchive(char * szPath, D2CofCacheStrc * 
 
     int32_t nSrcLine = 0x10b;
     char* pNameEnd = ".\\ENGINE\\Gfx.cpp";
-    D2CofTextureCacheEntryStrc* pEntry = (D2CofTextureCacheEntryStrc*)D2Hell::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, (uint32_t*)&pCache->nCacheEntryCount, pNameEnd, nSrcLine);
+    D2CofTextureCacheEntryStrc* pEntry = (D2CofTextureCacheEntryStrc*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(D2Win::Src::D2WinArchive::ReturnZero(), szPath, (uint32_t*)&pCache->nCacheEntryCount, pNameEnd, nSrcLine);
     pCache->pCacheMemory = pEntry;
     if (!pEntry) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x10c);

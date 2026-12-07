@@ -16,7 +16,7 @@
 # reaches comes along. It needs no SDL3 to build: a machine with only clang, CMake and Ninja
 # builds it.
 
-set(D2_LINUX_SERVER_MODULES Fog Game Storm D2Hell D2Lang D2Net D2Game D2CMP D2Common)
+set(D2_LINUX_SERVER_MODULES Fog Game Storm D2Lang D2Net D2Game D2CMP D2Common)
 
 function(d2_linux_server_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON
@@ -35,7 +35,6 @@ set(D2_LINUX_SERVER_LIBRARIES)
 foreach(m IN LISTS D2_LINUX_SERVER_MODULES)
     file(GLOB_RECURSE _srv_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false
         "${CMAKE_SOURCE_DIR}/Source/${m}/*.cpp")
-    list(FILTER _srv_sources EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
     list(FILTER _srv_sources EXCLUDE REGEX "/Source/Game/Platform/Win32/")
     if(EXISTS "${CMAKE_SOURCE_DIR}/Source/globals/${m}.cpp")
         list(APPEND _srv_sources "${CMAKE_SOURCE_DIR}/Source/globals/${m}.cpp")

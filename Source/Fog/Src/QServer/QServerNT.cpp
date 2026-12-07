@@ -203,9 +203,7 @@ static SOCKET __stdcall AcceptConnection(D2QServerStrc * pQServer, sockaddr * pS
       exit(-1);
     }
 
-#if !D2_MAC_CARBON
     CreateIoCompletionPort((HANDLE)hSocket, pQServer->aIoCompletionPorts[nWorkerIndex], pClient->nClientToken, 0);
-#endif
     QueryPerformanceCounter(&pQServer->aWorkerTelemetry[nWorkerIndex].qpcStampAfterAttachIocp);
 
     if (!BeginAsyncReadForClient(pQServer, pClient)) {
@@ -314,12 +312,10 @@ DWORD __stdcall AcceptThreadMain(D2QServerWorkerThreadContextStrc * lpThreadPara
       if (nResult) {
         LARGE_INTEGER qpcStart;
         QueryPerformanceCounter(&qpcStart);
-#if !D2_MAC_CARBON
         int nPriority = GetThreadPriority(pQServer->aAcceptThreadHandles[nWorkerIndex]);
         if (nPriority != 0x7fffffff) { // THREAD_PRIORITY_ERROR_RETURN
           SetThreadPriority(pQServer->aAcceptThreadHandles[nWorkerIndex], nPriority);
         }
-#endif
 
         sockaddr addrClient;
         int nAddrLen;
@@ -399,19 +395,6 @@ BOOL __fastcall SendToClientLocal(D2QServerStrc * pQServer, D2QServerClientConne
 }
 
 // NOTE: Register params: pQServer (ECX): D2QServerStrc *, nWorkerIndex (EDX): int
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac binary has no completion port: its pump (002f70c5) only waits out the tick window.
-int __fastcall PumpIoCompletionQueueForWorker(D2QServerStrc * pQServer, int nWorkerIndex, uint32_t dwTimeoutMs) {
-    DWORD dwTickNow = GetTickCount();
-    DWORD dwTickStart = GetTickCount();
-    while (dwTickNow - dwTickStart < 0x65 && GetLastError() != 0x102) {
-      ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x3c8);
-      exit(-1);
-    }
-    return 0;
-}
-#endif
-#if !D2_MAC_CARBON
 int __fastcall PumpIoCompletionQueueForWorker(D2QServerStrc * pQServer, int nWorkerIndex, uint32_t dwTimeoutMs) {
     DWORD dwBytesTransferred;
     ULONG_PTR ulCompletionKey;
@@ -509,7 +492,6 @@ int __fastcall PumpIoCompletionQueueForWorker(D2QServerStrc * pQServer, int nWor
 
     return bReceivedData;
 }
-#endif
 
 // lpStartAddress parameter of CreateThread
 // 1.14d mac: 002f6c7f
@@ -565,13 +547,11 @@ SOCKET __fastcall StartListening(D2QServerStrc * pQServer, uint32_t nPort) {
     sockaddr bindAddr;
     uint32_t* pIocp2;
     uint32_t nPortLocal = nPort;
-#if !D2_MAC_CARBON
     HANDLE pIocp = CreateIoCompletionPort((HANDLE)-1, (HANDLE)0x0, 0, 0);
     if (!pIocp) {
       ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x4e);
       exit(-1);
     }
-#endif
 
     SOCKET hListenSocket = socket(2, 1, 0);
     if (hListenSocket == -1) {
@@ -606,20 +586,14 @@ SOCKET __fastcall StartListening(D2QServerStrc * pQServer, uint32_t nPort) {
 
     nResult = pQServer->nListeningWorkers;
     pQServer->nListeningWorkers = nResult + 1;
-#if !D2_MAC_CARBON
     pQServer->aIoCompletionPorts[nResult] = pIocp;
-#endif
     pQServer->aListenPorts[nResult] = (u_short)nPortLocal;
     pQServer->aListenSockets[nResult] = hListenSocket;
     pQServer->aWorkerSlotValues[nResult] = 1;
     pThreadArgs = (D2QServerWorkerThreadContextStrc*)D2_ALLOC_AT(sizeof(D2QServerWorkerThreadContextStrc), ".\\Src\\QServer\\QServerNT.cpp", 0xa2);
     /* LPDWORD lpThreadId for CreateThread */ /* DWORD dwCreationFlags for CreateThread */ /* LPVOID lpParameter for CreateThread */ /* LPTHREAD_START_ROUTINE lpStartAddress for CreateThread */ /* SIZE_T dwStackSize for CreateThread */ /* LPSECURITY_ATTRIBUTES lpThreadAttributes for CreateThread */ pThreadArgs->pQServer = pQServer;
     pThreadArgs->nWorkerIndex = nResult;
-#if !defined(_WIN32) && D2_MAC_CARBON
-    hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)AcceptThreadMain, pThreadArgs, 0, (LPDWORD)(pQServer->aAcceptThreadIds + nResult), "sAcceptThread");
-#else
     hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)AcceptThreadMain, pThreadArgs, 0, (LPDWORD)(pQServer->aAcceptThreadIds + nResult));
-#endif
     pQServer->aAcceptThreadHandles[nResult] = hThread;
     ErrorManager::StubHook1(pQServer->aAcceptThreadIds[nResult], hThread);
     if (pQServer->bUseDedicatedIoWorkers) {
@@ -627,11 +601,7 @@ SOCKET __fastcall StartListening(D2QServerStrc * pQServer, uint32_t nPort) {
       /* LPDWORD lpThreadId for CreateThread */ /* DWORD dwCreationFlags for CreateThread */ /* LPVOID lpParameter for CreateThread */ /* LPTHREAD_START_ROUTINE lpStartAddress for CreateThread */ /* SIZE_T dwStackSize for CreateThread */ /* LPSECURITY_ATTRIBUTES lpThreadAttributes for CreateThread */ pThreadArgs->pQServer = pQServer;
       pThreadArgs->nWorkerIndex = nResult;
       pIocp2 = (uint32_t*)(pQServer->aIoWorkerThreadIds + nResult);
-#if !defined(_WIN32) && D2_MAC_CARBON
-      hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)IoWorkerThreadMain, pThreadArgs, 0, (LPDWORD)pIocp2, "sReadThread");
-#else
       hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)IoWorkerThreadMain, pThreadArgs, 0, (LPDWORD)pIocp2);
-#endif
       pQServer->aIoWorkerThreadHandles[nResult] = hThread;
       ErrorManager::StubHook1(*pIocp2, hThread);
     }
@@ -654,20 +624,5 @@ SOCKET __fastcall CreateSocketLocal(D2QServerStrc * pQServer, int nPort) {
 
 static void * keep_006c2810 = (0 ? (PopAndFreeCompletedSendPacket(*(D2QServerClientConnectionStrc * *)0), (void *)0) : (void *)0);
 
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac binary's wait loop of the NT server file: it runs for 100 ms unless the last error is
-// WAIT_TIMEOUT, halting at line 0x3c8 on every pass.
-// 1.14d mac: 002f70c5
-int32_t QSERVER_WaitLoopMac() {
-    DWORD dwStart = GetTickCount();
-    DWORD dwNow = GetTickCount();
-    while (dwStart - dwNow < 0x65 && GetLastError() != 0x102) {
-      fp_fatal("Unrecoverable internal error %08x line %d", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3c8);
-      dwNow = GetTickCount();
-    }
-
-    return 0;
-}
-#endif
 
 } // namespace Fog::Src::QServer::QServerNT

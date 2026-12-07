@@ -11,7 +11,6 @@ clone ([.github/workflows/](../.github/workflows/)).
 |[Windows i686](#windows-i686)|`d2.exe`, `d2host.exe`|`cmake/mingw-i686.cmake`|shipping, the reference build|
 |[Windows x86-64](#windows-x86-64)|`d2.exe`, `d2host.exe` (64-bit)|`cmake/mingw-x86_64.cmake`|experiment, pointer-width work|
 |[Visual Studio](#visual-studio)|`d2.exe`, `d2host.exe`|`CMakePresets.json`, `cmake/msvc.cmake`|debugging in the IDE|
-|[Original Mac i386](#original-mac-i386)|objects (no link)|`cmake/mac-i386-clang425.cmake`|instruction-matching the Mac-only code|
 |[Modern macOS arm64](#modern-macos-arm64)|`Diablo II`, `Diablo II.app`, tests|`cmake/mac-appleclang.cmake`|running the game on a current Mac|
 
 ## Windows i686
@@ -57,24 +56,6 @@ Visual Studio 2022 17.8 or later or 2026, cl or clang-cl, x86 and x64, from `CMa
 (`cmake --preset msvc-x86-debug`, `cmake --build --preset msvc-x86-debug`). It exists to step
 through the recovered source in the debugger. See [building-msvc.md](building-msvc.md).
 CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
-
-## Original Mac i386
-
-- **Produces:** objects for the Mac-only code of 1.14d (`d2_mac_objs`) and the shared code the Mac
-  binary also carries (`d2_mac_shared_objs`). Nothing links.
-- **Toolchain:** Apple LLVM 4.2 (`clang-425.0.28`, Xcode 4.6.2 command line tools), i386, `-Os`,
-  libc++, the 10.7 SDK. It is an x86_64 binary: on Apple silicon it runs under Rosetta. Node runs
-  `cmake/mac-cxx.ts`, which rewrites C++17 nested namespaces for this C++11 compiler. The result
-  does not run on a current macOS.
-- **Build:** set `D2_MAC_TOOLCHAIN` (the extracted tools) and `D2_MAC_SDK` (a `MacOSX10.7.sdk`).
-
-  ```sh
-  cmake -S . -B build-mac -DCMAKE_TOOLCHAIN_FILE=cmake/mac-i386-clang425.cmake
-  cmake --build build-mac --target d2_mac_objs
-  ```
-
-- **For:** checking that the Mac-only code still compiles with the original compiler.
-- **Status:** compile only.
 
 ## Modern macOS arm64
 

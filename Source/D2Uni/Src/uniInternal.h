@@ -6,13 +6,13 @@
 // listed with their LoD 1.10b classic address. Names are inferred unless a comment says otherwise.
 //
 // Classic Mac PowerPC, and the Win32Posix build: the guard is
-// `#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)`, from the compiler
+// `#if !defined(_WIN32) && D2_BACKEND_POSIX`, from the compiler
 // flags of the target (never from D2Arch.h). On D2_BACKEND_POSIX the DrawSprocket and QuickDraw
 // back ends and the Mac platform calls are left out, and the SDL3 back end (sdlCore.cpp) stands
 // in for them; uniPosix.h supplies the Toolbox and RAD records the shared slots read.
 #pragma once
 
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #if !D2_BACKEND_POSIX
 // The Mac C library owns FILE; d2_platform.h's MSVC _iobuf stand-in is for the Windows CRT layout.
@@ -346,4 +346,4 @@ void YieldToThinThread(int nFlags);
 int16_t FilepathToFSSpec(FSSpec * pSpec, const char * szPath, int hBase);
 #endif
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // !defined(_WIN32) && D2_BACKEND_POSIX

@@ -492,37 +492,6 @@
       "exceptions": [],
       "strict": false
     },
-    "D2Hell": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2Hell"
-      ],
-      "dir": "Source/D2Hell",
-      "linkOrder": 13,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d import table"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d import table"
-        }
-      ],
-      "exceptions": [
-        {
-          "to": "Game",
-          "symbol": "MISC_OperatorNewShim",
-          "reason": "D2FILE_VerifySignatureWinTrust (00517ad6) and D2FILE_GetSignerOrganization (00517c30) are 1.14-only WinTrust code (no WINTRUST import in any 1.13d binary) and allocate through the program's global operator new (00405410, Game::Main)"
-        }
-      ],
-      "strict": false,
-      "embedded": true,
-      "description": "static library linked into each DLL that used it; calls only Storm and Fog"
-    },
     "Bnclient": {
       "kind": "dll-module",
       "namespaces": [

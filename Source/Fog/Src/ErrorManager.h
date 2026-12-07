@@ -136,12 +136,7 @@ void FormatDebugOutputLogOnly(char * szText, ...);
 // the pfnFogExceptionFilter slot's 2.
 // Returns int 2 ('mov eax,2' at 00408637, before the only RET at 00408657); the dispatcher
 // compares that EAX at 00403f28 and 00403f2f, matching the pfnFogExceptionFilter slot.
-#if !defined(_WIN32) && D2_MAC_CARBON
-// The Mac body returns nothing (1.14d mac).
-void __fastcall DumpLog(struct D2CrashReportStrc * pCrashInfo, void * pUserContext);
-#else
 int __fastcall DumpLog(struct D2CrashReportStrc * pCrashInfo, void * pUserContext);
-#endif
 // Fog's implementation of Storm's Blizzard-error callback: writes Crash.txt (summary, line number,
 // thread context, registers, thread list, attachments) and hands it to ErrorReportingLaunch.
 // @abi __fastcall(char *szSummary @ECX, char *szReason @EDX, char **ppszAttachPaths @Stack[0x4],

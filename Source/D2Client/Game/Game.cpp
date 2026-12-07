@@ -40,7 +40,7 @@
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2MCPClient/D2MCPClient.h"
 #include "Source/D2Net/D2Net.h"
@@ -54,9 +54,6 @@
 #include "Source/D2Client/Engine.h"
 #include "Source/D2Client/Game/Game.data.h"
 #include "Source/D2Client/Game/Server.h"
-#if !defined(_WIN32) && D2_MAC_CARBON
-#include "Source/MacSpecific/Source/MacShell/MacShell.h"
-#endif
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -1760,7 +1757,7 @@ BOOL __fastcall LoadDataForGame(D2IniConfigStrc * pIni) {
     nullptr,
     nullptr,
     &D2Client::GAME::Game::ClientInit_AspectRatio,
-    nullptr,  // the renderer flags (-3dfx, -opengl, -d3d, -rave): ResolveRenderer
+    nullptr,  // the renderer flags (-3dfx, -opengl, -d3d): ResolveRenderer
     nullptr,
     nullptr,
     nullptr,
@@ -1939,13 +1936,13 @@ void GAMEDATA_CheckColorTxtOverride() {
       return;
     }
 
-    BOOL bFileExists = D2Hell::CheckIfFileExists(nullptr, "Data\\Local\\Color.txt", &pFileHandle, 1);
+    BOOL bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(nullptr, "Data\\Local\\Color.txt", &pFileHandle, 1);
     if (!bFileExists) {
       return;
     }
 
-    D2Hell::D2FILE_ReadFile(nullptr, pFileHandle, &byColorByte, 1);
-    D2Hell::D2FILE_CloseFile(nullptr, pFileHandle);
+    Fog::Src::ArchiveFile::D2FILE_ReadFile(nullptr, pFileHandle, &byColorByte, 1);
+    Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, pFileHandle);
     if (byColorByte != '1') {
       return;
     }
@@ -2137,7 +2134,7 @@ void __stdcall GAME_InitClientSide() {
       Msg::NET_D2GS_CLIENT_Send_0x6C(1);
     }
 
-    D2Hell::RegisterExitFunction((pfnFaultError)ExitFunction);
+    Fog::Src::Fault::RegisterExitFunction((pfnFaultError)ExitFunction);
     PalShift::InitPal();
     D2CMP::Pallete::PALETTE_InitItemPalettes();
     UI::Draw::CLIENT_AdjustMemoryBudget(gClientGameData.gpClientPoolManager, 1);
@@ -2844,11 +2841,7 @@ static uint32_t gdwHostGameThreadId; D2_STATIC_GUARD_BSS(gdwHostGameThreadId, "D
         /* LPCRITICAL_SECTION lpCriticalSection for InitializeCriticalSection */ ExitingGame = 0;
         EnteringGame = 0;
         InitializeCriticalSection(&gHostGameStateCs);
-#if !defined(_WIN32) && D2_MAC_CARBON
-        HostGameThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0x20000, (LPTHREAD_START_ROUTINE)Server::QSERVER_CooperativeThreadMain, (LPVOID)0x0, 0, (LPDWORD)&gdwHostGameThreadId, "OpenServerThread");
-#else
         /* LPDWORD lpThreadId for CreateThread */ /* DWORD dwCreationFlags for CreateThread */ /* LPVOID lpParameter for CreateThread */ /* LPTHREAD_START_ROUTINE lpStartAddress for CreateThread */ /* SIZE_T dwStackSize for CreateThread */ /* LPSECURITY_ATTRIBUTES lpThreadAttributes for CreateThread */ HostGameThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)Server::QSERVER_CooperativeThreadMain, (LPVOID)0x0, 0, (LPDWORD)&gdwHostGameThreadId);
-#endif
       }
     }
 
@@ -2856,9 +2849,6 @@ static uint32_t gdwHostGameThreadId; D2_STATIC_GUARD_BSS(gdwHostGameThreadId, "D
     GAME_InitClientSide();
     bResult = Record::IsNotRecording();
     if (bResult || (bResult = Record::IsRecording() , bResult != 0)) {
-#if !defined(_WIN32) && D2_MAC_CARBON
-      MAC_ProcessEvents();
-#endif
       do {
         /* UINT wRemoveMsg for PeekMessageA */ /* UINT wMsgFilterMax for PeekMessageA */ /* UINT wMsgFilterMin for PeekMessageA */ /* HWND hWnd for PeekMessageA */ /* LPMSG lpMsg for PeekMessageA */ bResult = PeekMessageA(&sMsg, (HWND)0x0, 0, 0, 1);
       } while (bResult);

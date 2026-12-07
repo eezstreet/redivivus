@@ -3,7 +3,7 @@
 #include "Source/D2Client/Game/Record.h"
 #include "Source/D2Client/Game/Game.h"
 #include "Source/D2Game/D2Game.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Client/D2Client.globals.h"
@@ -289,7 +289,7 @@ void __stdcall CallCloseRecordingFunction(LPCSTR szFile, int nLine, LPCSTR szExp
 // 1.14d mac: 000749b7
 void __stdcall SetCleanupFunction() {
     SettedUp = 1;
-    CleanUpFn = D2Hell::RegisterExitFunction(CallCloseRecordingFunction);
+    CleanUpFn = Fog::Src::Fault::RegisterExitFunction(CallCloseRecordingFunction);
 }
 
 BOOL __stdcall RECORD_GetSettedUp() {

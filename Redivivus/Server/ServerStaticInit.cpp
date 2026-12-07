@@ -20,7 +20,7 @@
 #include "Source/Fog/Src/LogManager.h"
 #include "Source/Storm/Source/SSystem.h"
 #include "3rdparty/crashy/crashyRoot.h"
-#include "Source/D2Hell/D2HellRoot.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2CMP/Src/CelCmp.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Game/Game/Server.h"
@@ -78,7 +78,7 @@ extern "C" __attribute__((constructor(200))) void D2RunServerStaticInitializers(
     D2Trace("server staticinit[15] 006ca920");
     Storm::Source::SEVT::StaticInit_CriticalSection_0077930c();
     D2Trace("server staticinit[50] 006cae5f");
-    D2Hell::StaticInit_gFaultHandlerList();
+    Fog::Src::Fault::StaticInit_gFaultHandlerList();
     D2Trace("server staticinit[56] 006caf10");
     D2Game::GAME::Server::StaticInit_Frames_TimeBetweenFrames();
     D2Trace("server staticinit[57] 006caf30");

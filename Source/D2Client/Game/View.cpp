@@ -19,7 +19,7 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Game/D2Game.h"
-#include "Source/D2Hell/D2Hell.h"
+#include "Source/Fog/Fog.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2Client/D2Client.globals.h"
@@ -126,7 +126,7 @@ void __stdcall VIEW_Init() {
 
 // 1.14d mac: 0007c521
 uint8_t * __stdcall VIEW_AllocByteTable(uint32_t nDim, int32_t nSteps) {
-    uint8_t* pTable = (uint8_t*)D2Hell::D2MEM_VirtualAlloc(nDim * nDim * nSteps + 3);
+    uint8_t* pTable = (uint8_t*)Fog::Src::MiscUtil::D2MEM_VirtualAlloc(nDim * nDim * nSteps + 3);
     uint8_t* pWrite = pTable;
     for (uint32_t nX = 0; nX < nDim; nX++) {
       for (uint32_t nY = 0; nY < nDim; nY++) {
@@ -148,12 +148,12 @@ void __fastcall Unreferenced_00475c30(LPVOID pMemory) {
       return;
     }
 
-    D2Hell::D2MEM_VirtualFree(pMemory);
+    Fog::Src::MiscUtil::D2MEM_VirtualFree(pMemory);
 }
 
 // Allocates a (nDim × nDim × (nSteps+1)) pointer table via D2MEM_VirtualAlloc and fills it with pointers into gPaletteTransitionTable for each interpolated palette entry. Used to build lighting/palette blend lookup tables for the game view renderer. Returns the base pointer of the allocated table.
 uint8_t * * __stdcall VIEW_AllocPalettePointerTable(uint32_t nDim, uint32_t nSteps) {
-    uint8_t** pTable = (uint8_t**)D2Hell::D2MEM_VirtualAlloc((nSteps + 1) * nDim * nDim * sizeof(uint8_t*));
+    uint8_t** pTable = (uint8_t**)Fog::Src::MiscUtil::D2MEM_VirtualAlloc((nSteps + 1) * nDim * nDim * sizeof(uint8_t*));
     uint8_t** pWrite = pTable;
     uint8_t nPaletteIdx;
     for (int nFrom = 0; nFrom < nDim; ++nFrom) {
@@ -178,11 +178,11 @@ void __fastcall Unreferenced_00475d20(LPVOID pMemory) {
       return;
     }
 
-    D2Hell::D2MEM_VirtualFree(pMemory);
+    Fog::Src::MiscUtil::D2MEM_VirtualFree(pMemory);
 }
 
 uint8_t * * __stdcall VIEW_AllocPalettePointerTable2(uint32_t nDim, int32_t nSteps) {
-    uint8_t** pTable = (uint8_t**)D2Hell::D2MEM_VirtualAlloc(nDim * nDim * nSteps * sizeof(uint8_t*));
+    uint8_t** pTable = (uint8_t**)Fog::Src::MiscUtil::D2MEM_VirtualAlloc(nDim * nDim * nSteps * sizeof(uint8_t*));
     uint8_t** pWrite = pTable;
     for (uint32_t nX = 0; nX < nDim; nX++) {
       for (uint32_t nY = 0; nY < nDim; nY++) {
@@ -204,7 +204,7 @@ void __fastcall Unreferenced_00475de0(LPVOID pMemory) {
       return;
     }
 
-    D2Hell::D2MEM_VirtualFree(pMemory);
+    Fog::Src::MiscUtil::D2MEM_VirtualFree(pMemory);
 }
 
 // 1.14d mac: 0007c2b1
@@ -273,18 +273,18 @@ void __stdcall VIEW_FreeLookupTables() {
         exit(-1);
       }
 
-      D2Hell::D2MEM_VirtualFree(gpViewPalPointerTable32x8);
+      Fog::Src::MiscUtil::D2MEM_VirtualFree(gpViewPalPointerTable32x8);
       if (gpViewPalByteTable32x16) {
-        D2Hell::D2MEM_VirtualFree(gpViewPalByteTable32x16);
+        Fog::Src::MiscUtil::D2MEM_VirtualFree(gpViewPalByteTable32x16);
       }
       if (gpViewPalByteTable16x32) {
-        D2Hell::D2MEM_VirtualFree(gpViewPalByteTable16x32);
+        Fog::Src::MiscUtil::D2MEM_VirtualFree(gpViewPalByteTable16x32);
       }
       if (gpViewPalPointerTable32x32) {
-        D2Hell::D2MEM_VirtualFree(gpViewPalPointerTable32x32);
+        Fog::Src::MiscUtil::D2MEM_VirtualFree(gpViewPalPointerTable32x32);
       }
       if (gpViewPalByteTable32x40) {
-        D2Hell::D2MEM_VirtualFree(gpViewPalByteTable32x40);
+        Fog::Src::MiscUtil::D2MEM_VirtualFree(gpViewPalByteTable32x40);
       }
 
       gpViewPalPointerTable32x8 = 0;

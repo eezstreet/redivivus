@@ -11,7 +11,7 @@
 // Bodies from the LoD 1.10b classic PEF; differences in other builds are noted where seen.
 //
 // Classic Mac PowerPC, and the Win32Posix build (D2_BACKEND_POSIX) over the SDL3 back end.
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include "Source/D2Uni/Src/uniInternal.h"
 
@@ -521,4 +521,4 @@ void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitc
     }
 }
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // !defined(_WIN32) && D2_BACKEND_POSIX

@@ -128,7 +128,7 @@ the others take a value, a number or text (text is cut at 23 characters).
 | `[DEBUG]` | `-crash` (CRASHAPP), `-log` (LOG), `-msglog` (MSGLOG), `-safe` (SAFEMODE), `-nosave` (NOSAVE), `-seed <n>` (SEED), `-cheats` (CHEATS), `-teen` (TEEN), `-ns` and `-nosound` (NOSOUND), `-sndbkg` (SOUNDBKG), `-questall` (QuEsTs) |
 | `[TXT]`, `[BUILD]` | `-txt` (TXT), `-build` (BUILD) |
 
-The authoritative list is `D2IniConfigValues` in `Source/Game/Main.cpp`. Two options are read from
+The authoritative list is `D2IniConfigValues` in `Source/Game/GameConfig.cpp`. Two options are read from
 the process's own command line by the renderers, not by this parser: `-nogl` (D2Uni instead of
 OpenGL, Linux) and `-scale` (picture scaling, macOS and Linux).
 
@@ -137,10 +137,12 @@ OpenGL, Linux) and `-scale` (picture scaling, macOS and Linux).
 | What | Where |
 |-|-|
 | Split, join and walk arguments (no game code) | `Redivivus/Config/d2_cmdline.*`, tested by `cmdline_test` |
-| Apply options to the config struct, choose the renderer | `Source/Game/GameConfig.*` |
-| Renderer list and capabilities | `Source/D2gfx/Src/RendererRegistry.*` |
+| The option table, ini load, apply options to the config struct, choose the renderer | `Source/Game/GameConfig.*` |
+| Renderer list and capabilities (the one place; `D2GFX_GetRendererMode()` is the one mode) | `Source/D2gfx/Src/RendererRegistry.*` |
+| Process entry and what each platform does before the config is read | `Source/Game/Platform.h`; `Source/Game/Platform/Win32/Win32Entry.cpp`, `Platform/Posix/PosixEntry.cpp` |
 | Where the settings file is | `Redivivus/Config/d2_settings_path_win32.cpp`, `_posix.cpp` |
-| The settings store behind the old registry calls | `Source/Storm/Source/SReg.cpp` |
+| Reading and writing any .ini file (typed get/set, hex blobs), for every module | `Source/Storm/Source/SIni.*` |
+| The settings store behind the old registry calls | `Source/Storm/Source/SReg.cpp`, on SIni |
 
 `cmdline_test` is built with `cmake --build <build> --target cmdline_test`; run it, and exit status 0
 means every check passed.

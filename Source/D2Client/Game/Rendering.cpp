@@ -7,7 +7,6 @@
 #include "Source/D2Client/Sound/SoundHdr.h"
 #include "Source/D2Direct3D/Renderer/Direct3D.h"
 #include "Source/D2gfx/D2gfx.public.h"
-#include "Source/D2gfx/Src/RendererRegistry.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
@@ -27,53 +26,12 @@ void __fastcall SetupGamma(DWORD dwGamma) {
 
 #if !defined(_WIN32) && D2_OS_MAC
 // 1.14d mac: 0005e6ac
-// Takes the renderer id and the engine index; SetCurrentEngineToOne and the RENDERER_Set* stubs
-// fix them to constants.
-void CLIENT_SetRendererMode(int nRenderer, int nEngineIndex) {
-    CurrentRendingEngine = nRenderer;
-    gnCurrentEngineIndex = nEngineIndex;
+// The Carbon shell's video-mode choice. The renderer is no longer kept here: the shared code asks
+// D2gfx (D2GFX_GetRendererMode, IsAccelerated), whose mode the Mac renderer sets itself.
+void CLIENT_SetRendererMode(int, int) {
 }
 
 #endif
-// 1.14d mac: 0005e6c9
-void __stdcall SetCurrentEngineToOne() {
-    CurrentRendingEngine = 1;
-    gnCurrentEngineIndex = 1;
-}
-
-// 1.14d mac: 0005e6e8
-void __stdcall RENDERER_Set3DFX() {
-    CurrentRendingEngine = 4;
-}
-
-// 1.14d mac: 0005e6fd
-void __stdcall RENDERER_SetOpenGL() {
-    CurrentRendingEngine = 5;
-}
-
-// 1.14d mac: 0005e712
-void __stdcall RENDERER_SetMode6() {
-    CurrentRendingEngine = 6;
-}
-
-// 1.14d mac: 0005e727
-void __stdcall RENDERER_SetMode7() {
-    CurrentRendingEngine = 7;
-}
-
-// 1.14d mac: 0005e73c
-int __stdcall GetCurrentEngine() {
-    return CurrentRendingEngine;
-}
-
-int __stdcall RENDERING_GetCurrentEngineIndex() {
-    return gnCurrentEngineIndex;
-}
-
-// 1.14d mac: 0005e74e
-uint32_t __stdcall IsWindowMode() {
-    return (uint32_t)(CurrentRendingEngine >= 4);
-}
 
 // Debug overlay that queries sprite-cache and floor/subtile/sprite-cache render statistics and prints them as formatted strings to the screen via D2GFX_DrawString. Displays tile cache KB size, miss rate, and percent utilization; floor cache, subtile cache, and three sprite cache tiers if their sizes are nonzero.
 void __stdcall DrawRenderStats() {

@@ -4,7 +4,7 @@
 #include "Source/Storm/Source/SErr.h"
 #include "Source/Storm/Source/SSTR.h"
 #include "Source/D2Headers/d2_platform.h"
-#include "Redivivus/Config/d2_settings_path.h"
+#include "Source/Storm/Source/SIni.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -36,7 +36,7 @@ BOOL __stdcall SRegGetBaseKey(uint8_t byFlags, char * szText, int32_t nBufSize) 
     return 1;
 }
 
-// The registry is gone. What SReg stored there is kept in the settings ini (D2Settings_FilePath),
+// The registry is gone. What SReg stored there is kept in the settings ini (SIni::File),
 // one section per old key path, one key per old value:
 //     [Diablo II]            was  ...\Blizzard Entertainment\Diablo II
 //     [Battle.net\Configuration]   was  ...\Battle.net\Configuration  (flag 2: the Battle.net base)
@@ -44,8 +44,6 @@ BOOL __stdcall SRegGetBaseKey(uint8_t byFlags, char * szText, int32_t nBufSize) 
 // stored as text and a number in decimal (the loaders read either); binary data as "hex:" and
 // the bytes in hex.
 namespace {
-
-const char kHexPrefix[] = "hex:";
 
 void SectionName(uint32_t dwFlags, char * pszSubKey, char * szSection, size_t cbSection) {
     szSection[0] = '\0';
@@ -55,38 +53,6 @@ void SectionName(uint32_t dwFlags, char * pszSubKey, char * szSection, size_t cb
     SSTR::SStrPack(szSection, pszSubKey, (int32_t)cbSection);
 }
 
-// Reads one value into a malloc'd, NUL-terminated string; null when it is not there.
-char * ReadRaw(const char * szSection, const char * szKey) {
-    static const char kMissing[] = "\x01<missing>\x01";
-    const char * szFile = D2Settings_FilePath();
-    size_t cb = 512;
-    for (;;) {
-      char * pBuf = (char *)malloc(cb);
-      if (!pBuf) {
-        return nullptr;
-      }
-      const DWORD nLen = GetPrivateProfileStringA(szSection, szKey, kMissing, pBuf, (DWORD)cb, szFile);
-      if (nLen + 1 < cb) {
-        if (!strcmp(pBuf, kMissing)) {
-          free(pBuf);
-          return nullptr;
-        }
-        return pBuf;
-      }
-      free(pBuf);
-      if (cb >= 0x100000) {
-        return nullptr;
-      }
-      cb *= 4;
-    }
-}
-
-int HexNibble(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
 
 }  // namespace
 
@@ -95,13 +61,8 @@ int HexNibble(char c) {
 BOOL __fastcall SREG_InternalDeleteEntry(DWORD byFlags, char * pszSubKey, LPCSTR szValueName) {
     char szSection[MAX_PATH];
     SectionName(byFlags, pszSubKey, szSection, sizeof(szSection));
-    char * pOld = ReadRaw(szSection, szValueName);
-    if (!pOld) {
+    if (!SIni::Remove(szSection, szValueName)) {
       SetLastError(2);  // ERROR_FILE_NOT_FOUND
-      return FALSE;
-    }
-    free(pOld);
-    if (!WritePrivateProfileStringA(szSection, szValueName, nullptr, D2Settings_FilePath())) {
       return FALSE;
     }
     return TRUE;
@@ -115,16 +76,15 @@ static BOOL __stdcall SREG_InternalLoadEntry(char * pszSubKey, LPCSTR szValueNam
     char szSection[MAX_PATH];
     *pdwDataLen = 0;
     SectionName(byFlags, pszSubKey, szSection, sizeof(szSection));
-    char * pRaw = ReadRaw(szSection, szValueName);
+    char * pRaw = SIni::GetAlloc(szSection, szValueName);
     if (!pRaw) {
       SetLastError(2);  // ERROR_FILE_NOT_FOUND
       return 0;
     }
 
     BOOL bOk = 1;
-    if (!strncmp(pRaw, kHexPrefix, sizeof(kHexPrefix) - 1)) {
-      const char * pHex = pRaw + sizeof(kHexPrefix) - 1;
-      const size_t nBytes = strlen(pHex) / 2;
+    if (SIni::IsBlobText(pRaw)) {
+      const size_t nBytes = SIni::DecodeBlob(pRaw, nullptr, 0);
       *pdwType = 3;
       *pdwDataLen = (DWORD)nBytes;
       if (pbData) {
@@ -132,11 +92,7 @@ static BOOL __stdcall SREG_InternalLoadEntry(char * pszSubKey, LPCSTR szValueNam
           SetLastError(234);  // ERROR_MORE_DATA
           bOk = 0;
         } else {
-          for (size_t i = 0; i < nBytes; i++) {
-            const int nHi = HexNibble(pHex[i * 2]);
-            const int nLo = HexNibble(pHex[i * 2 + 1]);
-            pbData[i] = (uint8_t)(((nHi < 0 ? 0 : nHi) << 4) | (nLo < 0 ? 0 : nLo));
-          }
+          SIni::DecodeBlob(pRaw, pbData, dwBufSize);
         }
       }
     } else {
@@ -164,36 +120,21 @@ static int __stdcall SREG_InternalSaveEntry(char * pszSubKey, LPCSTR szValueName
     char szSection[MAX_PATH];
     SectionName(dwFlags, pszSubKey, szSection, sizeof(szSection));
 
-    char * pText = nullptr;
-    char szNumber[16];
-    const char * szOut = nullptr;
     if (dwType == 4 && dwDataLen >= 4) {
       uint32_t nValue;
       memcpy(&nValue, pbData, sizeof(nValue));
+      char szNumber[16];
       sprintf(szNumber, "%u", nValue);
-      szOut = szNumber;
-    } else if (dwType == 1) {
-      szOut = (const char *)pbData;
-    } else {
-      pText = (char *)malloc(sizeof(kHexPrefix) + (size_t)dwDataLen * 2);
-      if (!pText) {
-        SetLastError(8);  // ERROR_NOT_ENOUGH_MEMORY
-        return 0;
-      }
-      memcpy(pText, kHexPrefix, sizeof(kHexPrefix) - 1);
-      char * pDst = pText + sizeof(kHexPrefix) - 1;
-      for (uint32_t i = 0; i < dwDataLen; i++) {
-        static const char kDigits[] = "0123456789abcdef";
-        *pDst++ = kDigits[pbData[i] >> 4];
-        *pDst++ = kDigits[pbData[i] & 15];
-      }
-      *pDst = '\0';
-      szOut = pText;
+      return SIni::SetString(szSection, szValueName, szNumber) ? 1 : 0;
     }
-
-    const BOOL bOk = WritePrivateProfileStringA(szSection, szValueName, szOut, D2Settings_FilePath());
-    free(pText);
-    return bOk ? 1 : 0;
+    if (dwType == 1) {
+      return SIni::SetString(szSection, szValueName, (const char *)pbData) ? 1 : 0;
+    }
+    if (!SIni::SetBlob(szSection, szValueName, pbData, dwDataLen)) {
+      SetLastError(8);  // ERROR_NOT_ENOUGH_MEMORY, or the file is not writable
+      return 0;
+    }
+    return 1;
 }
 
 // @oracle Storm PPC export table, Mac PPC 1.10b Storm: "SRegDeleteValue"

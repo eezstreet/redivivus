@@ -195,8 +195,6 @@ namespace D2Client::GAME::Record {
 extern char s___AV__TSHashObjectChunk_USGAMEDA_0070f5f4[56];
 } // namespace D2Client::GAME::Record
 namespace D2Client::GAME::Rendering {
-extern int CurrentRendingEngine;
-extern uint32_t gnCurrentEngineIndex;
 extern uint32_t fps;
 } // namespace D2Client::GAME::Rendering
 namespace D2Client::GAME::Select {

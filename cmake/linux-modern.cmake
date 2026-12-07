@@ -60,6 +60,8 @@ list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp"
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_cmdline.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/Config/d2_settings_path_posix.cpp")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
+# The Windows process entry (WinMain, the service); these builds have Platform/Posix.
+list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/Game/Platform/Win32/")
 # The Windows LNG resource loader and the Warden client, left out as in the macOS builds.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Warden/(WardenClient\\.cpp|NWardenClient/.*)$")

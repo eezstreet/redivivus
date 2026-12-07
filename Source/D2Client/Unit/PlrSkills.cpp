@@ -869,7 +869,7 @@ void __stdcall STATES_UpdateColorShiftAndLight(D2UnitStrc * pUnit) {
       if (!pStatesTxt) {
         return;
       }
-      if (pStatesTxt->colorshift == 'h' && pUnit == Player::GetPlayerUnit_UI() && D2gfx::D2GFX::IsWindowMode()) {
+      if (pStatesTxt->colorshift == 'h' && pUnit == Player::GetPlayerUnit_UI() && D2gfx::D2GFX::IsAccelerated()) {
         pUnit->uSideData.pClientSide.nPaletteIndex = 0;
       } else {
         pUnit->uSideData.pClientSide.nPaletteIndex = (uint8_t)pStatesTxt->colorshift;

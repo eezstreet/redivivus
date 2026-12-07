@@ -305,7 +305,7 @@ void __thiscall DrawFloorTile(D2DrawFloorStrc * pFloor, D2DrlgTileDataStrc * pTi
 
     D2GfxLightExStrc aFloorLightGrid8x8[64];
     D2GfxLightExStrc aFloorLightGrid6x6[36];
-    if (Rendering::GetCurrentEngine() < 4) {
+    if (!D2gfx::D2GFX::IsAccelerated()) {
       if (pTile->nFlags & 0x100U) {
         DRAW_SetFloorLightGridFullBright(aFloorLightGrid8x8);
       } else {
@@ -498,7 +498,7 @@ void __thiscall DrawFloorByViewAndFloor(D2DrawFloorStrc * pDrawFloor, D2GameView
 // 1.14d mac: 00060489
 void __fastcall dRoofDraw(D2GameViewStrc * pGameView) {
     uint32_t dwTickCount = GetTickCount();
-    int nEngine = Rendering::GetCurrentEngine();
+    const bool bAccelerated = D2gfx::D2GFX::IsAccelerated();
     BOOL bIsPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
     BOOL bLowQuality = D2gfx::D2GFX::D2GFX_GetLowQuality();
     int nOffsetX = 0x50 - pGameView->nCenterX;
@@ -522,7 +522,7 @@ void __fastcall dRoofDraw(D2GameViewStrc * pGameView) {
 
           uint32_t nTransitionFlags = pRoofEntry->nTransitionFlags;
           if (nTransitionFlags & 2) {
-            if (nEngine >= 4) {
+            if (bAccelerated) {
               if (dwTickCount >= (uint32_t)pRoofEntry->nFadeEndTime) {
                 uint8_t nAlphaEnd = pRoofEntry->nAlphaEnd;
                 pRoofEntry->nCurrentAlpha = nAlphaEnd;
@@ -562,7 +562,7 @@ void __fastcall dRoofDraw(D2GameViewStrc * pGameView) {
 
           int nWorldX = pRoofNode->nX >> 3;
           int nWorldY = pRoofNode->nY >> 3;
-          if (Rendering::GetCurrentEngine() < 4) {
+          if (!D2gfx::D2GFX::IsAccelerated()) {
             GetIntensityFlagsForTile(nWorldX, nWorldY, pTile->nRoofHeight, aRoofLightGrid8x8);
             D2gfx::D2GFX::D2GFX_DrawGroundTile(pRoofEntry->pTileLibraryEntry, aRoofLightGrid8x8, nScreenX, nScreenY, nWorldX, nWorldY, pRoofEntry->nCurrentAlpha, nBorderType, nullptr);
           } else {

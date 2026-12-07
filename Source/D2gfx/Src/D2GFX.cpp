@@ -234,7 +234,8 @@ D2_INLINE void __stdcall D2GFX_SetPerspectiveCapable(BOOL bResult) {
     D2GFXRenderedData.bPerspectiveCapable = bResult;
 }
 
-uint32_t __stdcall IsWindowMode() {
+// Whether the renderer is a 3D path (perspective, blended shadows, gamma ramps): the registry's CAP_ACCELERATED.
+uint32_t __stdcall IsAccelerated() {
     return (uint32_t)D2gfx::Registry::HasCap(eRendererMode, D2gfx::Registry::CAP_ACCELERATED);
 }
 
@@ -324,7 +325,7 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     WNDCLASS wndClass;
     ghD2GFXInstance = hInstance;
     gpfnWndProc = pfWndProc;
-    wndClass.style = eRenderedMode == RENDERED_Unused5 ? 0x20 : 0;
+    wndClass.style = eRenderedMode == RENDERER_OpenGL ? 0x20 : 0;
     wndClass.lpfnWndProc = pfWndProc;
     wndClass.cbClsExtra = 0;
     wndClass.cbWndExtra = 0;
@@ -345,7 +346,7 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     ghD2GFXInstance = hInstance;
     gpfnWndProc = pfWndProc;
     WNDCLASSA wndClass;
-    wndClass.style = eRenderedMode == RENDERED_Unused5 ? CS_OWNDC : 0;
+    wndClass.style = eRenderedMode == RENDERER_OpenGL ? CS_OWNDC : 0;
     wndClass.lpfnWndProc = pfWndProc;
     wndClass.cbClsExtra = 0;
     wndClass.cbWndExtra = 0;
@@ -515,7 +516,7 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
     dwStyle = 0xcb0000;
     if (bD2GFX_Windowed != 1) {
       dwStyle = 0x80080000;
-      if (eRendererMode == RENDERED_Unused5) {
+      if (eRendererMode == RENDERER_OpenGL) {
         dwStyle = 0x86080000;
       }
     }
@@ -595,7 +596,7 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
       dwStyle = 0xcb0000; // WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX
     } else {
       dwStyle = 0x80080000; // WS_POPUP | WS_SYSMENU
-      if (eRendererMode == RENDERED_Unused5) {
+      if (eRendererMode == RENDERER_OpenGL) {
         dwStyle = 0x86080000; // WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_SYSMENU
       }
     }

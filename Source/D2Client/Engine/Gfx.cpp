@@ -2666,7 +2666,7 @@ static D2GfxInfoUnkStrc * __stdcall GFX_DrawUnitComponents(int32_t nWorldX, uint
     if (D2Common::DATATBLS::ItemStats::STATES_HasGreenFlagState(pUnit)) {
       if (pUnit != UNIT::Player::GetPlayerUnit_UI()) {
         bApplyItemColor = 0;
-      } else if (!GAME::Rendering::IsWindowMode()) {
+      } else if (!D2gfx::D2GFX::IsAccelerated()) {
         bApplyItemColor = 0;
       }
     }

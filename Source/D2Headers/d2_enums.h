@@ -5630,23 +5630,25 @@ using eD2QuestState_ns::QUESTSTATE_FinishedInPreviousGame;
 
 typedef int32_t eD2RendererMode;
 namespace eD2RendererMode_ns {
-constexpr eD2RendererMode RENDERER_Unused0 = 0;
-constexpr eD2RendererMode RENDERER_Windowed = 1;
-constexpr eD2RendererMode RENDERER_Unused2 = 2;
-constexpr eD2RendererMode RENDERED_DirectDraw = 3;
+constexpr eD2RendererMode RENDERER_None = 0;
+constexpr eD2RendererMode RENDERER_Gdi = 1;
+constexpr eD2RendererMode RENDERER_Software = 2;
+constexpr eD2RendererMode RENDERER_DirectDraw = 3;
 constexpr eD2RendererMode RENDERER_Glide = 4;
-constexpr eD2RendererMode RENDERED_Unused5 = 5;
+constexpr eD2RendererMode RENDERER_OpenGL = 5;
 constexpr eD2RendererMode RENDERER_Direct3D = 6;
-constexpr eD2RendererMode RENDERER_COUNT = 7;
+constexpr eD2RendererMode RENDERER_Rave = 7;
+constexpr eD2RendererMode RENDERER_Count = 8;
 }
-using eD2RendererMode_ns::RENDERER_Unused0;
-using eD2RendererMode_ns::RENDERER_Windowed;
-using eD2RendererMode_ns::RENDERER_Unused2;
-using eD2RendererMode_ns::RENDERED_DirectDraw;
+using eD2RendererMode_ns::RENDERER_None;
+using eD2RendererMode_ns::RENDERER_Gdi;
+using eD2RendererMode_ns::RENDERER_Software;
+using eD2RendererMode_ns::RENDERER_DirectDraw;
 using eD2RendererMode_ns::RENDERER_Glide;
-using eD2RendererMode_ns::RENDERED_Unused5;
+using eD2RendererMode_ns::RENDERER_OpenGL;
 using eD2RendererMode_ns::RENDERER_Direct3D;
-using eD2RendererMode_ns::RENDERER_COUNT;
+using eD2RendererMode_ns::RENDERER_Rave;
+using eD2RendererMode_ns::RENDERER_Count;
 
 typedef uint32_t eD2ServerIncomingStatus;
 namespace eD2ServerIncomingStatus_ns {

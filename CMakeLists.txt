@@ -120,6 +120,8 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/tests/")
     # The settings-file handler for the Win32Posix builds; this build has d2_settings_path_win32.cpp.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/d2_settings_path_posix[.]cpp$")
+    # The process entry of the Win32Posix builds; this build has Platform/Win32.
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/Game/Platform/Posix/")
     list(FILTER ${list} EXCLUDE REGEX "/node_modules/")
     list(FILTER ${list} EXCLUDE REGEX "^${CMAKE_BINARY_DIR}/")
     # The 64-bit shims are their own target below, never part of the Redivivus module.

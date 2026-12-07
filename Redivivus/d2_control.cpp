@@ -1330,7 +1330,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
             (int)D2Client::GAME::Game::gnRecordingIndex(),
             RENDERER_nWindowWidth, RENDERER_nWindowHeight,
             RENDERER_nWindowHeight + 0x20,
-            (int)D2Win::Src::D2WinMain::D2GFX_eRendererMode, (int)D2gfx::D2GFX::eRendererMode, szFns,
+            (int)D2gfx::D2GFX::eRendererMode, (int)D2gfx::D2GFX::eRendererMode, szFns,
             D2gfx::gnMinTileDrawY, D2gfx::gnTileClipYMin, D2gfx::gnTileInnerClipXMin,
             D2gfx::gnTileInnerClipYMin, D2gfx::gnTileInnerClipYMinRow,
             D2gfx::D2GFX::gnTileClipBottom, D2gfx::gnMinTileScreenY, D2gfx::D2GFX::gnGfxOverlayMode,

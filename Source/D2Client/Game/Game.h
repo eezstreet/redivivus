@@ -253,20 +253,8 @@ void __fastcall ClientInit_PlayerClass(struct D2IniConfigStrc * pIniConfig);
 void __fastcall ClientInit_Noop04(struct D2IniConfigStrc * pIni);
 void __fastcall ClientInit_Noop05(struct D2IniConfigStrc * pIni);
 void __fastcall ClientInit_Noop03(struct D2IniConfigStrc * pIni);
-// Set fullscreen rendering mode.
-// Body continues at 0044d76b, the JZ target of 0044d764 - a branch, not a call. Ghidra had a CALL_RETURN flow override there and a separate function named 'GAMEDATA_Noop1'; that made EBP look like a parameter and turned this frame's locals into wild pointers.
-// Retired notes from 'GAMEDATA_Noop1':
-void __fastcall ClientInit_Fullscreen(struct D2IniConfigStrc * pIni);
 // Adjust fixed aspect ratio setting based on config.
 void __fastcall ClientInit_AspectRatio(struct D2IniConfigStrc * pIniConfig);
-// Select 3DFX renderer.
-void __fastcall ClientInit_Renderer_3DFX(struct D2IniConfigStrc * pIniConfig);
-// Select OpenGL renderer.
-void __fastcall ClientInit_Renderer_OpenGL(struct D2IniConfigStrc * pIniConfig);
-// Select Direct3D renderer.
-void __fastcall ClientInit_Renderer_D3D(struct D2IniConfigStrc * pIniConfig);
-// Select Rave renderer.
-void __fastcall ClientInit_Renderer_Rave(struct D2IniConfigStrc * pIniConfig);
 void __fastcall ClientInit_Noop01(struct D2IniConfigStrc * pIni);
 // Apply gamma setting from config.
 void __fastcall ClientInit_Gamma(struct D2IniConfigStrc * pIniConfig);

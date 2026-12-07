@@ -152,7 +152,7 @@ DWORD __stdcall D2GFX_GetResolutionMode();
 BOOL __stdcall D2GFX_GetPerspectiveCapable();
 BOOL __stdcall D2GFX_GetFixAspect();
 void __stdcall D2GFX_SetPerspectiveCapable(BOOL bResult);
-uint32_t __stdcall IsWindowMode();
+uint32_t __stdcall IsAccelerated();
 uint32_t __stdcall D2GFX_IsPerspectiveActive();
 void __stdcall D2GFX_SetPerspective(BOOL bPerspective);
 void __stdcall D2GFX_SetBlendedShadows(BOOL bResult);
@@ -250,3 +250,5 @@ extern tagRECT rInitialWindowRect;
 namespace D2gfx::D2GFX {
 extern eD2RendererMode eRendererMode;
 } // namespace D2gfx::D2GFX
+// Hand-written addition, so other modules reach the registry through the public header:
+#include "Source/D2gfx/Src/RendererRegistry.h"

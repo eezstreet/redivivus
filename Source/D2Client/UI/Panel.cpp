@@ -503,8 +503,8 @@ void __stdcall PANEL_DrawHealthOrb() {
     sGfxData.nFrameNumber = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(UNIT::Player::GetPlayerUnit_UI(), STATE_poison) ? 2 : 0;
     if (nPercentHideFromBottom) {
       switch (D2gfx::D2GFX::D2GFX_GetRendererMode()) {
-        case RENDERER_Windowed:
-        case RENDERED_DirectDraw:
+        case RENDERER_Gdi:
+        case RENDERER_DirectDraw:
           D2gfx::D2GFX::D2GFX_DrawVerticalCropImage(&sGfxData, 0x1d, Inv::ScreenSizeY - 0xd, 0, nPercentHideFromBottom, DRAW_SOLID);
           break;
         default:
@@ -550,8 +550,8 @@ void __stdcall PANEL_DrawManaOrb() {
     }
 
     switch (D2gfx::D2GFX::D2GFX_GetRendererMode()) {
-      case RENDERER_Windowed:
-      case RENDERED_DirectDraw:
+      case RENDERER_Gdi:
+      case RENDERER_DirectDraw:
         D2gfx::D2GFX::D2GFX_DrawVerticalCropImage(&sGfxData, ui::ScreenSizeX - 0x6f, Inv::ScreenSizeY - 0xd, 0, nPercentHideFromBottom, DRAW_SOLID);
         break;
       default:
@@ -1864,7 +1864,7 @@ void __stdcall PANEL_DrawBottomPanel() {
 void __stdcall DRAW_UI_BordersAndOrbsAndFillers() {
     eD2LevelId eRoomLevelId;
     BOOL bDirectDraw = FALSE;
-    if (D2gfx::D2GFX::D2GFX_GetRendererMode() == RENDERED_DirectDraw) {
+    if (D2gfx::D2GFX::D2GFX_GetRendererMode() == RENDERER_DirectDraw) {
       bDirectDraw = TRUE;
     }
 

@@ -345,7 +345,7 @@ DWORD __stdcall D2GFX_GetResolutionMode();
 BOOL __stdcall D2GFX_GetPerspectiveCapable();
 BOOL __stdcall D2GFX_GetFixAspect();
 void __stdcall D2GFX_SetPerspectiveCapable(BOOL bResult);
-uint32_t __stdcall IsWindowMode();
+uint32_t __stdcall IsAccelerated();
 uint32_t __stdcall D2GFX_IsPerspectiveActive();
 void __stdcall D2GFX_SetPerspective(BOOL bPerspective);
 void __stdcall D2GFX_SetBlendedShadows(BOOL bResult);

@@ -4,7 +4,7 @@
 // server, its lifecycle, the work queues other threads feed, and the game calls.
 //
 // rd_server_run starts the engine the way d2host always has: the game's own entry
-// (WinMain on Windows, PreInitApplication elsewhere) with "-server" last on its command
+// (Game::Platform::RunFromLine: WinMain on Windows, PreInitApplication elsewhere) with "-server" last on its command
 // line, which reaches the APPMODE_server row; that row (ServerHost.cpp) loads the data and
 // runs the loop, and calls back here once per pass.
 #if defined(_WIN32)
@@ -30,11 +30,7 @@
 #include "Redivivus/Server/ServerInternal.h"
 #include "Redivivus/Config/d2_cmdline.h"
 
-#if defined(_WIN32)
-extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32_t nShowCmd);
-#else
-namespace Game::Main { void __fastcall PreInitApplication(int32_t argc, char * * argv); }
-#endif
+namespace Game::Platform { int RunFromLine(const char * szLine); }
 
 struct rd_server {
     int nUnused;
@@ -458,17 +454,8 @@ RD_SERVER_API rd_result RD_CALL rd_server_run(rd_server * pServer) {
         snprintf(s.szCommandLine, nSize, " %s -server", szArgs);
     }
     s.nRunResult = RD_ERR_ENGINE;
-#if defined(_WIN32)
-    // The engine may write into the line it parses: it gets a copy.
-    char * szCmdLine = CopyString(s.szCommandLine);
-    WinMain(GetModuleHandleA(nullptr), nullptr, szCmdLine, SW_SHOWDEFAULT);
-    free(szCmdLine);
-#else
-    // The engine takes real arguments: the line is split the way WinMain's is.
-    D2Config::ArgList tArgs;
-    D2Config::SplitCommandLine(s.szCommandLine, "d2server", &tArgs);
-    Game::Main::PreInitApplication(tArgs.argc, tArgs.argv);
-#endif
+    // The platform's entry runs the engine from the line, as its own process entry would.
+    Game::Platform::RunFromLine(s.szCommandLine);
     SetStage(kStageStopped);
     ForgetAllGames();
     ResetRealmState();

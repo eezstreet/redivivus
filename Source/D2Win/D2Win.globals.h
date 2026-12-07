@@ -56,7 +56,6 @@ namespace D2Win::Src::D2WinButton {
 extern int gnFormControlCount;
 } // namespace D2Win::Src::D2WinButton
 namespace D2Win::Src::D2WinMain {
-extern eD2RendererMode D2GFX_eRendererMode;
 extern D2ControlStrc * pFormsList;
 extern D2ControlStrc * pFormUnknown;
 extern D2ControlStrc * pFormSecond;

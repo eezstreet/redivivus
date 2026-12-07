@@ -343,7 +343,7 @@ void __stdcall DEBUG_DrawLogicalRoomOverlay() {
     int nX;
     int nY;
     eD2RendererMode eRendererMode_lcl = D2gfx::D2GFX::D2GFX_GetRendererMode();
-    if (eRendererMode_lcl == RENDERED_DirectDraw) {
+    if (eRendererMode_lcl == RENDERER_DirectDraw) {
       return;
     }
 

@@ -1407,3 +1407,5 @@ __attribute__((noinline)) inline void MISC_OperatorDeleteShim(void * p) {
 } // namespace Storm::Source::SMem
 namespace Storm::Source::SSignature {
 } // namespace Storm::Source::SSignature
+// Hand-written additions, so other modules reach them through the public header:
+#include "Source/Storm/Source/SIni.h"

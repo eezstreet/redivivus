@@ -415,9 +415,8 @@ static void __stdcall WALL2_DrawUnderFloorTiles(D2GameViewStrc * pViewData, D2Wa
 D2_INLINE void __stdcall WALL2_DrawWallTilesWithAlpha(D2Wall2CellStrc * pWall2Cell, uint32_t eRenderPass, D2GameViewStrc * pCameraView) {
     const int nBorderType = UI::Path::DRAW_GetTypeOfBorder();
     const int bPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
-    const int nEngine = Rendering::GetCurrentEngine();
     const uint32_t dwTickCount = GetTickCount();
-    const BOOL bIs3DEngine = nEngine >= 4;
+    const BOOL bIs3DEngine = D2gfx::D2GFX::IsAccelerated();
     if (eRenderPass != 0 && eRenderPass != 1) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf3);
       exit(-1);

@@ -241,7 +241,6 @@ D2WinWndHandlerStrc gaUIWindowHandlers[33] = {
 }; D2_GLOBAL_GUARD(gaUIWindowHandlers, "gaUIWindowHandlers");
 static uint32_t gbMessageLoopActive = 0x1; D2_STATIC_GUARD(gbMessageLoopActive, "gbMessageLoopActive");
 namespace D2Win::Src::D2WinMain {
-eD2RendererMode D2GFX_eRendererMode = 0; D2_GLOBAL_GUARD(D2GFX_eRendererMode, "D2Win::Src::D2WinMain::D2GFX_eRendererMode");
 } // namespace D2Win::Src::D2WinMain
 static DC6 * gpCursorDC6 = 0; D2_STATIC_GUARD(gpCursorDC6, "gpCursorDC6");
 static uint32_t gbMouseButtonDown = 0; D2_STATIC_GUARD(gbMouseButtonDown, "gbMouseButtonDown");
@@ -1275,7 +1274,7 @@ void __stdcall D2WIN_HandleCursorHide(D2UIMouseMsgStrc * pMsg) {
 
 void __stdcall D2WIN_HandleMouseLeave(D2UIMouseMsgStrc * pMsg) {
     gbMouseInWindow = 0;
-    if (D2GFX_eRendererMode != RENDERER_Glide) {
+    if (D2gfx::D2GFX::D2GFX_GetRendererMode() != RENDERER_Glide) {
       gbCursorVisible = 0;
     }
 
@@ -1286,7 +1285,6 @@ void __stdcall D2WIN_HandleMouseLeave(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 0004a074
 BOOL __stdcall D2GFX_PreSetupBeforeCreatingWindow(HINSTANCE hInstance, eD2RendererMode eRenderedMode, BOOL bWindowed, BOOL bDontUseCompression) {
-    D2GFX_eRendererMode = eRenderedMode;
     D2CMP::SRC::SpriteCache::SetCompressedDataGlobalAndSaveItToRegistry(bDontUseCompression);
     BOOL BVar1 = D2gfx::D2GFX::D2GFX_Initialize(hInstance, (WNDPROC)WndProc, eRenderedMode, bWindowed);
     return BVar1;

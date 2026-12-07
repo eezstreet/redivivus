@@ -1572,18 +1572,6 @@ void __fastcall ClientInit_Noop03(D2IniConfigStrc * pIni) {
 
 }
 
-// Set fullscreen rendering mode.
-// Body continues at 0044d76b, the JZ target of 0044d764 - a branch, not a call. Ghidra had a CALL_RETURN flow override there and a separate function named 'GAMEDATA_Noop1'; that made EBP look like a parameter and turned this frame's locals into wild pointers.
-// Retired notes from 'GAMEDATA_Noop1':
-// 1.14d mac: 000718a4
-void __fastcall ClientInit_Fullscreen(D2IniConfigStrc * pIni) {
-    if (!pIni->bWINDOW) {
-      return;
-    }
-
-    Rendering::SetCurrentEngineToOne();
-}
-
 // Adjust fixed aspect ratio setting based on config.
 // 1.14d mac: 000718b8
 void __fastcall ClientInit_AspectRatio(D2IniConfigStrc * pIniConfig) {
@@ -1592,46 +1580,6 @@ void __fastcall ClientInit_AspectRatio(D2IniConfigStrc * pIniConfig) {
     }
 
     D2gfx::D2GFX::D2GFX_DisableFixAspect();
-}
-
-// Select 3DFX renderer.
-// 1.14d mac: 000718cc
-void __fastcall ClientInit_Renderer_3DFX(D2IniConfigStrc * pIniConfig) {
-    if (!pIniConfig->b3DFX) {
-      return;
-    }
-
-    Rendering::RENDERER_Set3DFX();
-}
-
-// Select OpenGL renderer.
-// 1.14d mac: 000718e0
-void __fastcall ClientInit_Renderer_OpenGL(D2IniConfigStrc * pIniConfig) {
-    if (!pIniConfig->bOPENGL) {
-      return;
-    }
-
-    Rendering::RENDERER_SetOpenGL();
-}
-
-// Select Direct3D renderer.
-// 1.14d mac: 000718f4
-void __fastcall ClientInit_Renderer_D3D(D2IniConfigStrc * pIniConfig) {
-    if (!pIniConfig->bD3D) {
-      return;
-    }
-
-    Rendering::RENDERER_SetMode6();
-}
-
-// Select Rave renderer.
-// 1.14d mac: 00071908
-void __fastcall ClientInit_Renderer_Rave(D2IniConfigStrc * pIniConfig) {
-    if (!pIniConfig->bRAVE) {
-      return;
-    }
-
-    Rendering::RENDERER_SetMode7();
 }
 
 // 1.14d mac: 0007191c
@@ -1808,14 +1756,14 @@ BOOL __fastcall LoadDataForGame(D2IniConfigStrc * pIni) {
     // Static local variables (originally global data)
     static uint32_t gClientInitOk = 0x1; D2_STATIC_GUARD(gClientInitOk, "D2Client::GAME::Game::LoadDataForGame::gClientInitOk");
     static fpServerInitFunctions ClientInitFunctions[52] = {
-    &D2Client::GAME::Game::ClientInit_Fullscreen,
-    &D2Client::GAME::Game::ClientInit_Fullscreen,
-    &D2Client::GAME::Game::ClientInit_Fullscreen,
+    nullptr,  // the window flags: ResolveRenderer reads them now
+    nullptr,
+    nullptr,
     &D2Client::GAME::Game::ClientInit_AspectRatio,
-    &D2Client::GAME::Game::ClientInit_Renderer_3DFX,
-    &D2Client::GAME::Game::ClientInit_Renderer_OpenGL,
-    &D2Client::GAME::Game::ClientInit_Renderer_D3D,
-    &D2Client::GAME::Game::ClientInit_Renderer_Rave,
+    nullptr,  // the renderer flags (-3dfx, -opengl, -d3d, -rave): ResolveRenderer
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Client::GAME::Game::ClientInit_Noop01,
     &D2Client::GAME::Game::ClientInit_Gamma,
     &D2Client::GAME::Game::ClientInit_Vsync,

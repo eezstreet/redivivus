@@ -1,8 +1,6 @@
 # Building and running Redivivus
 
-This is the build that delivers a runnable `d2.exe` today, with a modern compiler. To compile
-with the compilers that built the original, Visual C++ 2005 SP1 and Apple LLVM 4.2, with their
-flags, see [original-compilers.md](original-compilers.md).
+This is the build that delivers a runnable `d2.exe` today, with a modern compiler.
 
 ## You need
 

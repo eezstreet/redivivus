@@ -6,7 +6,7 @@
 // and that text is compiled. A unit without one compiles from its source as before.
 //
 // The rewrite changes no declaration: the same names in the same scopes, so the same code and
-// the same symbols. It is what the VC8 oracle's translation does for the same reason.
+// the same symbols.
 //
 //   node cmake/mac-cxx.ts <compiler> <arguments...>      (CXX_COMPILER_LAUNCHER)
 import { spawnSync } from 'node:child_process';

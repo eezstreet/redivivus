@@ -2,8 +2,8 @@
 
 Every build the repository supports, what it produces and what it is for. The step-by-step
 instructions for the Windows builds are in [building.md](building.md),
-[building-x64.md](building-x64.md) and [building-msvc.md](building-msvc.md); the original
-compilers are in [original-compilers.md](original-compilers.md). CI runs each build from a clean
+[building-x64.md](building-x64.md) and [building-msvc.md](building-msvc.md).
+CI runs each build from a clean
 clone ([.github/workflows/](../.github/workflows/)).
 
 |Build|Produces|Toolchain file|For|
@@ -11,7 +11,6 @@ clone ([.github/workflows/](../.github/workflows/)).
 |[Windows i686](#windows-i686)|`d2.exe`, `d2host.exe`|`cmake/mingw-i686.cmake`|shipping, the reference build|
 |[Windows x86-64](#windows-x86-64)|`d2.exe`, `d2host.exe` (64-bit)|`cmake/mingw-x86_64.cmake`|experiment, pointer-width work|
 |[Visual Studio](#visual-studio)|`d2.exe`, `d2host.exe`|`CMakePresets.json`, `cmake/msvc.cmake`|debugging in the IDE|
-|[VC8 oracle](#vc8-byte-matching-oracle)|objects, `audit.tsv`|Visual C++ 2005 SP1 under wine|byte-matching against `Game.exe`|
 |[Original Mac i386](#original-mac-i386)|objects (no link)|`cmake/mac-i386-clang425.cmake`|instruction-matching the Mac-only code|
 |[Modern macOS arm64](#modern-macos-arm64)|`Diablo II`, `Diablo II.app`, tests|`cmake/mac-appleclang.cmake`|running the game on a current Mac|
 
@@ -59,30 +58,6 @@ Visual Studio 2022 17.8 or later or 2026, cl or clang-cl, x86 and x64, from `CMa
 through the recovered source in the debugger. See [building-msvc.md](building-msvc.md).
 CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
 
-## VC8 byte-matching oracle
-
-- **Produces:** objects in `asm_matching/msvc8/build/obj/` and a function-by-function comparison
-  with the shipped `Game.exe` 1.14d (`evidence/audit.tsv` and its `.summary`).
-- **Toolchain:** Visual C++ 2005 SP1 (`cl.exe` 14.00.50727.762) from Microsoft's own packages, run
-  under wine on Linux and macOS (Homebrew wine 11 on Apple silicon; GNU coreutils first on `PATH`),
-  about 4 GB of setup. The tree is translated line-for-line to C++03 first.
-- **Build:**
-
-  ```sh
-  asm_matching/msvc8/oracle setup     # once: Game.exe 1.14d and the compiler
-  asm_matching/msvc8/oracle all       # compile, pair, compare (8-9 minutes on 16 cores)
-  asm_matching/msvc8/oracle build Source/D2Common/Environment   # one file
-  asm_matching/msvc8/oracle diff <function>
-  ```
-
-- **Targets:** `setup`, `all`, `quick`, `build`, `diff`, `classify`.
-- **For:** the byte-match measurement. A function counts as `MATCH` when the instructions, the
-  masked bytes and every comparable reference agree. The numbers are the README badges and
-  [BYTE-MATCHING.md](../BYTE-MATCHING.md). `asm_matching/msvc8/translated/` is committed and must be
-  refreshed when a source changes.
-- **Status:** no executable links with it yet. CI workflows `vc8.yml` (compiles every unit) and
-  `oracle.yml` / `oracle-windows.yml` (the comparison).
-
 ## Original Mac i386
 
 - **Produces:** objects for the Mac-only code of 1.14d (`d2_mac_objs`) and the shared code the Mac
@@ -96,12 +71,10 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
   ```sh
   cmake -S . -B build-mac -DCMAKE_TOOLCHAIN_FILE=cmake/mac-i386-clang425.cmake
   cmake --build build-mac --target d2_mac_objs
-  node asm_matching/mac/cmp.ts --build build-mac
   ```
 
-- **For:** instruction-by-instruction comparison with `DiabloII_macho`; `cmp.ts` reports MATCH
-  counts, see [asm_matching/mac/README.md](../asm_matching/mac/README.md).
-- **Status:** compile and compare only. Getting the compiler: [original-compilers.md](original-compilers.md).
+- **For:** checking that the Mac-only code still compiles with the original compiler.
+- **Status:** compile only.
 
 ## Modern macOS arm64
 

@@ -6,13 +6,10 @@ original put it: the binary's source paths read
 `Diablo2/Source/DiabloAll/../MacSpecific/Source/...`.
 
 The Mac shell (`Source/MacShell/`) is Mac-only and not part of the Windows game: every file
-compiles to nothing unless `D2_MAC_CARBON`, with the guard spelled `#if !defined(_WIN32) && D2_MAC_CARBON`
-(the VC8 oracle's translator reads every source in the checkout and skips only `!defined(_WIN32)`
-blocks). `Source/CD2Textures/` is the D2OpenGL texture base with the Mac system calls restored on
+compiles to nothing unless `D2_MAC_CARBON`, with the guard spelled `#if !defined(_WIN32) && D2_MAC_CARBON`. `Source/CD2Textures/` is the D2OpenGL texture base with the Mac system calls restored on
 Win32/WGL, compiled with D2OpenGL by the CMake target `d2opengl_objs` and never linked into the
-game. CMake's game build, the oracle (`NOT_GAME` in `compile.zig`) and `recon/runs/link.sh` leave
-the folder out. The Mac shell is built by `cmake/mac.cmake` (compile only); both are measured by
-`asm_matching/mac/cmp.ts`.
+game. CMake's game build leaves
+the folder out. The Mac shell is built by `cmake/mac.cmake` (compile only).
 
 ## Folders
 

@@ -15,8 +15,8 @@ nothing unless the Mac PowerPC target's flags define `D2_OS_MAC`, `D2_MAC_CARBON
 `D2_ARCH_PPC` (`#if !defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC`). The shared files -
 `D2Uni.h`, `uniInternal.h`, `uniCore.cpp`, `uniEngine.cpp`, `uniSprite.cpp`, `uniSmack.cpp` - also
 build on the modern macOS target, `#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) ||
-D2_BACKEND_POSIX)`, where the SDL3 back end `sdlCore.cpp` stands in for both (below). The VC8
-oracle's translator skips `!defined(_WIN32)` blocks; every guard sits before any include. Nothing
+D2_BACKEND_POSIX)`, where the SDL3 back end `sdlCore.cpp` stands in for both (below). Every guard
+sits before any include. Nothing
 here includes `D2Arch.h`. The Carbon builds' CoreGraphics back end (`cgCore.cpp`) is not
 reconstructed.
 

@@ -21,7 +21,7 @@ DC6 * __fastcall IMAGE_LoadDC6(char * szFilename, BOOL bUseDccExtension) {
     char szFullPath[260];
     strcpy(szFullPath, szFilename);
     strcat(szFullPath, D2CMP::SRC::SpriteCache::IMAGE_ReturnImageExtension(bUseDccExtension));
-    DC6* pOutDC6;
+    DC6* pOutDC6 = nullptr;
     DC6* pRawArchiveData = (DC6*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(nullptr, szFullPath, nullptr, ".\\Src\\D2WinArchive.cpp", 0x41);
     D2CMP::SRC::CelCmp::CELCMP_FixupPointersAndPrepare(pRawArchiveData, &pOutDC6, ".\\Src\\D2WinArchive.cpp", 0x42, -1, nullptr);
     return pOutDC6;

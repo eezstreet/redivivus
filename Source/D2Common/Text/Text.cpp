@@ -230,18 +230,29 @@ int32_t __fastcall TEXT_CompareMessagesByCode(uint16_t * pnCodeA, uint16_t * pnC
     return 0;
 }
 
+// The scratch record TEXT_SortMessageList sorts. It is always 12 bytes (the stride that function uses when it fills the
+// buffer); D2GSPacketSrv0x27_EntryStrc is 16 bytes on x64 because of its pPrev pointer, so it cannot be used to walk the buffer.
+struct D2TextSortRecord {
+    short nMessage;
+    uint8_t field_0x2;
+    uint8_t field_0x3;
+    int nType;
+    int nPad;
+};
+static_assert(sizeof(D2TextSortRecord) == 12, "TEXT_SortMessageList fills its buffer with 12-byte records");
+
 void __thiscall TEXT_SortMessages(uint16_t nCount, uint16_t * pEntries, pfnTextMessageCompare pfnCompare) {
     if (nCount <= 1) {
       return;
     }
 
-    D2GSPacketSrv0x27_EntryStrc* pArray = (D2GSPacketSrv0x27_EntryStrc*)pEntries;
-    D2GSPacketSrv0x27_EntryStrc sPrev;
+    D2TextSortRecord* pArray = (D2TextSortRecord*)pEntries;
+    D2TextSortRecord sPrev;
     sPrev.nMessage = pArray[0].nMessage;
     sPrev.nType = pArray[0].nType;
 
     for (uint32_t i = 1; i < nCount; ++i) {
-      D2GSPacketSrv0x27_EntryStrc sPivot;
+      D2TextSortRecord sPivot;
       sPivot.nMessage = pArray[i].nMessage;
       sPivot.nType = pArray[i].nType;
       if ((*pfnCompare)((uint16_t*)&sPrev, (uint16_t*)&sPivot) > 0) {
@@ -250,7 +261,7 @@ void __thiscall TEXT_SortMessages(uint16_t nCount, uint16_t * pEntries, pfnTextM
 
         uint32_t nInsertIndex = i - 1;
         while (nInsertIndex > 0) {
-          D2GSPacketSrv0x27_EntryStrc sInner;
+          D2TextSortRecord sInner;
           sInner.nType = pArray[nInsertIndex - 1].nType;
           sInner.nMessage = pArray[nInsertIndex - 1].nMessage;
           if ((*pfnCompare)((uint16_t*)&sInner, (uint16_t*)&sPivot) <= 0) {

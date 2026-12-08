@@ -910,12 +910,12 @@ uint32_t __stdcall GetYSP1(D2DynamicPathStrc * pDynamicPath) {
 
 // 1.14d mac: 00180e10
 uint32_t __stdcall GetXSP3(D2DynamicPathStrc * pDynamicPath) {
-    return pDynamicPath->nSavedTargetX;
+    return pDynamicPath->tSavedTargetCoord.nX;
 }
 
 // 1.14d mac: 00180e1c
 uint32_t __stdcall GetYSP3(D2DynamicPathStrc * pDynamicPath) {
-    return pDynamicPath->nSavedTargetY;
+    return pDynamicPath->tSavedTargetCoord.nY;
 }
 
 // 1.14d mac: 00180e28
@@ -1236,8 +1236,8 @@ void __stdcall SetUnsetFlags0x40(D2DynamicPathStrc * pDynamicPath, int32_t bSet)
 
 // 1.14d mac: 0018110c
 void __stdcall ResetSP2(D2DynamicPathStrc * pDynamicPath) {
-    pDynamicPath->nPrevTargetX = 0;
-    pDynamicPath->nPrevTargetY = 0;
+    pDynamicPath->tPrevTargetCoord.nX = 0;
+    pDynamicPath->tPrevTargetCoord.nY = 0;
 }
 
 // 1.14d mac: 0018111b
@@ -1671,8 +1671,8 @@ uint32_t __stdcall PATH_CalculatePath(D2DynamicPathStrc * pDynamicPath, D2UnitSt
                 bCanProceed = PATH_FindAlternateAroundObstacle(&sPathTypeArg);
               }
 
-              pDynamicPath->nSavedTargetX = sPathTypeArg.tTargetCoord.nX;
-              pDynamicPath->nSavedTargetY = sPathTypeArg.tTargetCoord.nY;
+              pDynamicPath->tSavedTargetCoord.nX = sPathTypeArg.tTargetCoord.nX;
+              pDynamicPath->tSavedTargetCoord.nY = sPathTypeArg.tTargetCoord.nY;
               pDynamicPath->dwPathPoints = 0;
               pDynamicPath->nPathPointIndex = 0;
 
@@ -1705,8 +1705,8 @@ uint32_t __stdcall PATH_CalculatePath(D2DynamicPathStrc * pDynamicPath, D2UnitSt
               if (pDynamicPath->nPathPointIndex < pDynamicPath->dwPathPoints) {
                 Path::PATH_CheckPathPointsInRoom(pDynamicPath);
                 pDynamicPath->nSavedPathPoints = 0;
-                pDynamicPath->nPrevTargetX = pDynamicPath->tTargetCoord.nX;
-                pDynamicPath->nPrevTargetY = pDynamicPath->tTargetCoord.nY;
+                pDynamicPath->tPrevTargetCoord.nX = pDynamicPath->tTargetCoord.nX;
+                pDynamicPath->tPrevTargetCoord.nY = pDynamicPath->tTargetCoord.nY;
                 if (!(pDynamicPath->nFlags & 0x10) && !pDynamicPath->pTargetUnit) {
                   pDynamicPath->tTargetCoord.nX = pDynamicPath->PathPoints[pDynamicPath->dwPathPoints - 1].nX;
                   pDynamicPath->tTargetCoord.nY = pDynamicPath->PathPoints[pDynamicPath->dwPathPoints - 1].nY;

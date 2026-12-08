@@ -1360,7 +1360,7 @@ int32_t __stdcall ITEM_GetItemsTxt_dwMinStack(D2UnitStrc * pUnit) {
     }
 }
 
-bool __stdcall ITEM_GetItemsTxt_bQntWarning(D2UnitStrc * pUnit) {
+uint8_t __stdcall ITEM_GetItemsTxt_bQntWarning(D2UnitStrc * pUnit) {
     D2ItemsTxt* pItemsTxt;
     if (!pUnit) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdcf);

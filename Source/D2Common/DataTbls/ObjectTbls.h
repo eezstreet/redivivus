@@ -100,7 +100,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ObjectsTxt {
     /* 0x15E */ bool S6;
     /* 0x15F */ bool S7;
     /* 0x160 */ bool S8;
-    /* 0x161 */ char TotalPieces;
+    /* 0x161 */ uint8_t TotalPieces;
     /* 0x162 */ uint8_t XSpace;
     /* 0x163 */ uint8_t YSpace;
     /* 0x164 */ char Red;
@@ -140,7 +140,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ObjectsTxt {
     /* 0x1B4 */ eD2ObjectClientFn ClientFn;
     /* 0x1B5 */ bool Overlay;
     /* 0x1B6 */ char BlockMissile;
-    /* 0x1B7 */ bool DrawUnder;
+    /* 0x1B7 */ uint8_t DrawUnder;
     /* 0x1B8 */ bool OpenWarp;
     /* 0x1B9 */ uint8_t field_0x1b9;
     /* 0x1BA */ uint8_t field_0x1ba;

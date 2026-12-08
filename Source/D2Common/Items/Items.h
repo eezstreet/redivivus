@@ -151,7 +151,7 @@ int32_t __stdcall IsQuestItem(struct D2UnitStrc * pUnit);
 int __stdcall ITEM_GetMaxStack(struct D2UnitStrc * pUnit);
 int32_t __stdcall ITEM_GetItemsTxt_dwSpawnStack(struct D2UnitStrc * pUnit);
 int32_t __stdcall ITEM_GetItemsTxt_dwMinStack(struct D2UnitStrc * pUnit);
-bool __stdcall ITEM_GetItemsTxt_bQntWarning(struct D2UnitStrc * pUnit);
+uint8_t __stdcall ITEM_GetItemsTxt_bQntWarning(struct D2UnitStrc * pUnit);
 int16_t __stdcall ITEM_GetItemsTxt_wStrBonus(struct D2UnitStrc * pUnit);
 int16_t __stdcall ITEM_GetItemsTxt_wDexBonus(struct D2UnitStrc * pUnit);
 // Returns a full 32-bit value: every return path writes all of EAX (MOV EAX,imm32 / XOR EAX,EAX / MOVZX EAX,<narrow>).

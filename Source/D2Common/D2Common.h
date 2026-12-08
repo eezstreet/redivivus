@@ -1369,10 +1369,8 @@ struct D2DynamicPathStrc {
     /* 0x000 */ D2DynamicPathCoordsUnion Coords; // Fixed-point world pos (hi=tile, lo=subtile)
     /* 0x008 */ POINT ScreenPos; // Screen X/Y derived from world coords
     /* 0x010 */ D2PathPointStrc tTargetCoord; // Target subtile X/Y; read and copied as one dword (0x0064939b, 0x00649a5d, 0x0067a2bc)
-    /* 0x014 */ short nPrevTargetX; // Previous target tile X
-    /* 0x016 */ short nPrevTargetY; // Previous target tile Y
-    /* 0x018 */ uint16_t nSavedTargetX; // Saved/final target tile X
-    /* 0x01A */ uint16_t nSavedTargetY; // Saved/final target tile Y
+    /* 0x014 */ D2PathPointStrc tPrevTargetCoord; // Previous target X/Y; copied as one dword (0x00465153)
+    /* 0x018 */ D2PathPointStrc tSavedTargetCoord; // Saved/final target X/Y; copied as one dword (0x00465159)
     /* 0x01C */ struct D2RoomStrc * pRoom; // Current room the unit occupies
     /* 0x020 */ struct D2RoomStrc * pRoomNext; // Previous/next room during transitions
     /* 0x024 */ int nPathPointIndex; // Current index in PathPoints array
@@ -1868,16 +1866,16 @@ struct D2ItemsTxt {
     /* 0x132 */ bool bStackable;
     /* 0x133 */ char bSpawnable;
     /* 0x134 */ char bSpellIcon;
-    /* 0x135 */ bool bDurWarning;
-    /* 0x136 */ bool bQntWarning;
+    /* 0x135 */ uint8_t bDurWarning;
+    /* 0x136 */ uint8_t bQntWarning;
     /* 0x137 */ bool bHasInv;
-    /* 0x138 */ bool bGemSockets;
+    /* 0x138 */ uint8_t bGemSockets;
     /* 0x139 */ uint8_t bTransmogrify;
     /* 0x13A */ uint8_t bTMogMin;
     /* 0x13B */ uint8_t bTMogMax;
     /* 0x13C */ uint8_t bHitClass;
     /* 0x13D */ bool b1or2Handed;
-    /* 0x13E */ bool bGemApplyType;
+    /* 0x13E */ uint8_t bGemApplyType;
     /* 0x13F */ char bLevelReq;
     /* 0x140 */ uint8_t bMagicLvl;
     /* 0x141 */ uint8_t bTransform;
@@ -8738,7 +8736,7 @@ int32_t __stdcall IsQuestItem(struct D2UnitStrc * pUnit);
 int __stdcall ITEM_GetMaxStack(struct D2UnitStrc * pUnit);
 int32_t __stdcall ITEM_GetItemsTxt_dwSpawnStack(struct D2UnitStrc * pUnit);
 int32_t __stdcall ITEM_GetItemsTxt_dwMinStack(struct D2UnitStrc * pUnit);
-bool __stdcall ITEM_GetItemsTxt_bQntWarning(struct D2UnitStrc * pUnit);
+uint8_t __stdcall ITEM_GetItemsTxt_bQntWarning(struct D2UnitStrc * pUnit);
 int16_t __stdcall ITEM_GetItemsTxt_wStrBonus(struct D2UnitStrc * pUnit);
 int16_t __stdcall ITEM_GetItemsTxt_wDexBonus(struct D2UnitStrc * pUnit);
 // Returns a full 32-bit value: every return path writes all of EAX (MOV EAX,imm32 / XOR EAX,EAX / MOVZX EAX,<narrow>).

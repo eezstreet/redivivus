@@ -49,7 +49,6 @@ typedef LRESULT (__stdcall *WndProcB)(HWND param_1, uint32_t uMsg, uint32_t para
 typedef uint32_t (__stdcall *fpGameLoopFunction)(uint32_t param_1);
 #endif
 
-char * gpszCmdLineHelpText = (char*)"Available command line options:\012  -set[default command line]\011\011Set new default command line string\012  -lng[lngfile]\011\011\011Use \"lngfile\" for language resources\012"; D2_GLOBAL_GUARD(gpszCmdLineHelpText, "gpszCmdLineHelpText");
 namespace D2Client::ClientModeInGame {
 eD2ClientAppMode gdwAppMode = eD2ClientAppMode::Save; D2_GLOBAL_GUARD(gdwAppMode, "D2Client::ClientModeInGame::gdwAppMode");
 } // namespace D2Client::ClientModeInGame
@@ -157,11 +156,6 @@ uint32_t __stdcall CLIENTMODE_WaitForQServerConnection(uint32_t dwUnused) {
     return 1;
 }
 
-void Unreferenced_0044bb70() {
-    gbQServerRunning = 1;
-    D2Game::GAME::Server::QSERVER_InitializeServerState();
-}
-
 // 1.14d mac: 00073a2b
 int __stdcall FreeQServer() {
     if (!gbQServerRunning) {
@@ -198,12 +192,6 @@ BOOL __stdcall GameLoopFuncInitGame(uint32_t dwUnused) {
 
 
 
-
-int __fastcall Unreferenced_0044bc10(int param_1, char * param_2) {
-    D2Net::SRC::Client::NET_D2GS_ConnectToServer(static_cast<eD2GSConnectionType>(param_1), param_2);
-    _Message::MessageGameLoop((::fpGameLoopFunction)GameLoopFuncInitGame);
-    return 1;
-}
 
 // pfModes_StartServer: create/init QServer, connect to server, run MessageGameLoop for required user action; sets player count and globals.
 eD2ClientAppMode __stdcall NET_QServer_StartServer() {

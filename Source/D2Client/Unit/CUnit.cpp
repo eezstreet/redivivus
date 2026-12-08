@@ -660,20 +660,6 @@ uint32_t __fastcall IsSelected(D2UnitStrc * pUnit) {
     return (uint32_t)(pSelectedUnit == pUnit);
 }
 
-// TRUE when pUnit->eUnitType is UNIT_PLAYER or UNIT_MONSTER; halts (CUnit.cpp line 1939) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall CUNIT_IsPlayerOrMonster(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x793);
-      exit(-1);
-    }
-    if (pUnit->eUnitType != UNIT_PLAYER && pUnit->eUnitType != UNIT_MONSTER) {
-      return 0;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 000ff7e0
 void __fastcall SetTargetByTypeAndGUID(D2UnitStrc * pUnit, eD2UnitType eUnitType, int32_t nTargetGUID) {
     D2UnitStrc* pTargetUnit = FindUnit(ServerSideUnitHashTables[static_cast<uint32_t>(eUnitType)], nTargetGUID & 0x7f, eUnitType, nTargetGUID);
@@ -1163,17 +1149,6 @@ void __fastcall CUNIT_SetUnitFlag3(D2UnitStrc * pUnit) {
     }
 
     pUnit->pGfxDataCopy = (uint8_t*)0x3;
-}
-
-// Returns the client-side dwStartLight (+0x68) of pUnit; halts (CUnit.cpp line 2623) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-uint32_t __fastcall CUNIT_GetStartLight(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa3f);
-      exit(-1);
-    }
-
-    return pUnit->uSideData.pClientSide.dwStartLight;
 }
 
 // 1.14d mac: 00100339
@@ -2841,14 +2816,6 @@ static void * keep_004667f0 = (0 ? (ROOM_SpawnPresetUnitAtCoords(*(D2RoomStrc * 
 } // namespace D2Client::UNIT::CUnit
 
 namespace D2Client::UNIT::Player {
-
-uint8_t * __fastcall Unreferenced_004637f0(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
-      return pUnit->pUnitData.pUnitDataMonster->Components;
-    }
-
-    return nullptr;
-}
 
 uint16_t * __fastcall PLAYER_GetMonsterOwnerId(D2UnitStrc * pUnit) {
     if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {

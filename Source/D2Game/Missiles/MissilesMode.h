@@ -52,7 +52,6 @@ namespace D2Game::MISSILES::MissilesMode {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
-uint32_t __thiscall MISSILE_RollAttackHit(void * pThis, struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit1);
 // MISSILE DAMAGE PACKET ASSEMBLY: Fills the caller's D2DamageStrc (memset 0x70, then +8 physical, +0x10 fire, +0x14/+0x18 burn, +0x1c lightning,
 // +0x20 magic, +0x24 cold, +0x28/+0x2c poison, +0x30 cold length, +0x38/+0x3c/+0x40 leech, +0x44 stun; deadly strike sets wResultFlags |= 0x2000).
 // The stack slot of pDamage is reused by MSVC for the damage-percent total, hence the pointer-typed arithmetic in the decompile.
@@ -69,9 +68,6 @@ void __fastcall MISSILE_SetDamage(::SGAMEDATA * pGame, struct D2UnitStrc * pOwne
 // Server-side: computes one missile's damage component and writes it into pMissileDamageData, dispatched on the missile's elemental type (from GetElemTypeFromMissileId of pUnit->nClassId). NONE=physical: rolls min/max, applies damage% plus demon/undead bonuses vs pTarget (floored at -90%), and deadly-strike (sets flag bit 0x2000, doubles max). FIRE/LIGHT/MAGIC/COLD/POISON/BURNING/FREEZE roll element damage with the matching mastery stat and store min/max + length/count fields. LIFEDRAIN/MANADRAIN/STAMDRAIN/STUN pull the corresponding drain/stun stat. Returns the computed damage value (poison/burning return min*25). Field naming in the struct appears offset/reused across cases (noted).
 int32_t __fastcall MISSILES_CalculateElementalDamage(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget, struct D2DamageStrc * pDamage);
 void __fastcall MISSILES_SetDamageByElementType(::SGAMEDATA * pGame, struct D2UnitStrc * pMissile, struct D2UnitStrc * pTarget, struct D2DamageStrc * pDamageStruct, int nDuration);
-// Writes a damage value into the correct elemental field of a D2DamageStrc based on the elemental type of the missile unit. Resolves the elemental type via GetElemTypeFromMissileId on the missile's class ID, then sets the appropriate damage field (physical, fire, lightning, magic, cold, poison, life-leech, mana-leech, stamina-leech, stun, burning, or freeze). For cold, poison, and burning, also zeroes the corresponding duration field if the damage value is zero or negative.
-void __fastcall MISSILESMODE_SetElementalDamageField(int32_t nMissileUnit, struct D2UnitStrc * pMissile, int32_t nUnused, struct D2DamageStrc * pDamageStruct, int32_t nDamage);
-int __fastcall MISSILESMODE_GetElementalDamageField(int32_t nUnused1, struct D2UnitStrc * pMissile, int32_t nUnused2, struct D2DamageStrc * pDamageStruct, int32_t nUnused3);
 // Zeroes all damage fields in a D2DamageStrc for the given missile. Clears phys/fire/lightning/magic/cold/poison/leech/stun/burn damage and flags, then based on the missile's elemental type also clears the appropriate duration fields (cold/freeze/poison/burn lengths), leaving only the relevant ones intact.
 void __fastcall MISSILES_ClearDamageStruct(::SGAMEDATA * pGameStrc, struct D2UnitStrc * nMissileId, struct D2DamageStrc * pDamage);
 // Adds nParam bonus to the D2MissileDamageDataStrc field that corresponds to the missile's elemental type (derived from its class ID). Dispatches on ELEMENTAL_NONE/FIRE/LIGHTNING/MAGIC/COLD/POISON/LIFEDRAIN/MANADRAIN/STAMDRAIN/STUN/BURNING/FREEZE, mapping each to the appropriate min/max/length/count field.
@@ -191,7 +187,6 @@ void __fastcall MISSMODE_ApplyMissileHitDamage(::SGAMEDATA * pGame, struct D2Uni
 BOOL __fastcall MISSMODE_RedemptionHitNoMana(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget, int nEvent, uint32_t dwReserved);
 BOOL __fastcall MISSMODE_RedemptionHitWithMana(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget, int nEvent, uint32_t dwReserved);
 BOOL __fastcall Missiles_SrvHitFunc_SpawnTyraelAndOpenPortal(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget);
-void __fastcall MISSMODE_ExpireAndFree(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t bOnExpire);
 void __fastcall MISSILESMODE_StatExpireCallback_ClearState(struct D2UnitStrc * pUnit, eD2States eState, struct D2StatListExStrc * pStatList);
 void __fastcall MISSILEEVENT_DefaultCallback(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nIndex);
 // Server-side missile hit function: on impact, resolves the owning unit and skill parameters, looks up the HitSubMissile1 entry from MissilesTxt, computes AoE radius and max-count (from HitPar or skill calcs), applies damage to the primary target via MISSMODE_HitWithArmorReduction, then calls SKILLS_ApplyAreaEffect with MISSMODE_CreateSubMissileInvertFrame as the area callback to spawn inverted-frame sub-missiles around the impact point. Returns TRUE in all non-error paths.
@@ -266,9 +261,6 @@ int __fastcall MISSILESMODE_SrvDoFn36_BaalFxControl(::SGAMEDATA * pGame, struct 
 // Server-side missile per-frame do-function for missile type 037. On each frame, checks up to three sub-missiles (SubMissile1/2/3 from the missile txt row): if the missile's remaining frames match the corresponding ParamN threshold, spawns the sub-missile at the missile's current position via SKILLS_CreateMissileAtTarget, inheriting the owner, skill ID, and level. After sub-missile checks, calls Missiles_SrvDoFunc_001 for standard movement/collision processing.
 int __fastcall MISSILESMODE_SrvDoFn37_Unused(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 int __fastcall thunk_MISSILESMODE_SrvDoFn01_BasicMissile(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-BOOL __fastcall Missiles_SrvHitFunc_NoOp_Unref_00643880(::SGAMEDATA * pGame, struct D2UnitStrc * pMissile, struct D2UnitStrc * pTarget);
-BOOL __fastcall Missiles_SrvHitFunc_NoOp_Unref_00646260(::SGAMEDATA * pGame, struct D2UnitStrc * pMissile, struct D2UnitStrc * pTarget);
-BOOL __fastcall Missiles_SrvHitFunc_NoOp_Unref_00646270(::SGAMEDATA * pGame, struct D2UnitStrc * pMissile, struct D2UnitStrc * pTarget);
 #endif // D2_MODULE_D2Game
 // 13 internal functions (defined in .cpp)
 

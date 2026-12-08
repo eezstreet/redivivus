@@ -581,20 +581,12 @@ D2MonLvlTxt * __fastcall GetMonLvlTxt(int32_t nMonLvlId) {
     return nullptr;
 }
 
-int Unreferenced_005a0030() {
-    return D2Common::ITEMS::Items::sgptDataTable->nTxtMonLvlSize;
-}
-
 D2_INLINE D2MonUModTxt * __fastcall Unreferenced_005a0040(int nIndex) {
     if (nIndex >= D2Common::ITEMS::Items::sgptDataTable->nTxtMonUmodSize) {
       return nullptr;
     }
 
     return D2Common::ITEMS::Items::sgptDataTable->pTxtMonUmod + nIndex;
-}
-
-int Unreferenced_005a0060() {
-    return D2Common::ITEMS::Items::sgptDataTable->nTxtMonUmodSize;
 }
 
 uint32_t __fastcall MONSTER_CheckMonTypeHasFlag(D2UnitStrc * pUnit, int32_t nMonTypeFlag) {
@@ -727,34 +719,6 @@ int32_t __fastcall CountActiveUMods(uint8_t * pUModList) {
     } while (nCount < 9);
 
     return 9;
-}
-
-int32_t __fastcall MONSTER_GetChampionUMod(D2UnitStrc * pUnit) {
-    if (!(::D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : nullptr)) {
-      return 0;
-    }
-
-    D2UnitDataMonsterStrc* pMonData = pUnit->pUnitData.pUnitDataMonster;
-    if (!(pMonData->eMonsterType & MONTYPE_CHAMPION)) {
-      return 0;
-    }
-
-    for (int nSlot = 0; nSlot < (int)_countof(pMonData->MonUModList); nSlot++) {
-      if (!pMonData->MonUModList[nSlot]) {
-        return 0;
-      }
-
-      D2MonUModTxt* pMonUModTxt = pMonData->MonUModList[nSlot] < D2Common::ITEMS::Items::sgptDataTable->nTxtMonUmodSize ? &D2Common::ITEMS::Items::sgptDataTable->pTxtMonUmod[pMonData->MonUModList[nSlot]] : nullptr;
-      if (!pMonUModTxt) {
-        return 0;
-      }
-
-      if (pMonUModTxt->champion) {
-        return pMonData->MonUModList[nSlot];
-      }
-    }
-
-    return 0;
 }
 
 static void __stdcall MONSTER_AddEnchantmentToList(uint8_t byEnchantId, D2UnitStrc * pUnit) {
@@ -3973,10 +3937,6 @@ void __fastcall MONSTER_RecalculateCombatStats(D2UnitStrc * pUnit, int32_t eMode
         }
       }
     }
-}
-
-void __fastcall MONSTER_CalculateHitCheck(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pUnit2, int32_t nToHitBonusExtra, uint32_t dwUnused) {
-    UNIT::SUnitDmg::DAMAGE_CalculateHitCheck(pGame, pUnit, pUnit2, nToHitBonusExtra, 0);
 }
 
 // 1.14d mac: 001da506

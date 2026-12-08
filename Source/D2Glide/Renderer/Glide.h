@@ -131,7 +131,6 @@ BOOL __fastcall CreateWindow(HWND hWnd, int32_t nResolutionMode);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Glide)
 BOOL __stdcall RENDERER_GLIDE_LoadLibrarySymbols();
-void __stdcall RENDERER_GLIDE_LoadLibrarySymbols_HaltTail(int nLine);
 BOOL __fastcall Initialize(HINSTANCE hInstance);
 void __fastcall ClearCaches();
 BOOL __fastcall CheckCutScene();
@@ -154,9 +153,7 @@ void __fastcall RENDERER_GLIDE_SetAlphaBlendMode(int32_t nAlphaBlendMode);
 void __fastcall RENDERER_GLIDE_SetTextureFiltering(int32_t nFilteringMode);
 int * __fastcall GetRenderStatistics();
 BOOL __stdcall RENDERER_GLIDE_IsPerspectiveMode();
-void __fastcall GLIDE_SetPerspectiveMode(uint32_t bCompactLineSpacingMode);
 BOOL __stdcall RENDERER_GLIDE_InitTextureMemory();
-void Unreferenced_00509a70();
 BOOL __stdcall RENDERER_GLIDE_DestroyWindow();
 void __fastcall PlayCutScene(char * szFile, int32_t nResolutionMode, void * fpFrame);
 BOOL Release();
@@ -183,7 +180,6 @@ int32_t __fastcall RENDERER_GLIDE_InitDebugFont(FxU32 dwTexMemStart, int32_t nTe
 void __stdcall RENDERER_GLIDE_GenerateDebugFont();
 void __stdcall RENDERER_GLIDE_FreeDebugFont();
 void __fastcall DrawString(int32_t nPosX, int32_t nPosY, char * szFormat, va_list va);
-void __stdcall RENDERER_GLIDE_DrawLightGradient();
 void __stdcall RENDERER_GLIDE_DrawLightMap();
 void __fastcall DrawLight(DWORD * pLight, DWORD * pPlayerLight, int32_t nPosX, int32_t nPosY);
 BOOL __stdcall RENDERER_GLIDE_AreBlendedShadowsEnabled();

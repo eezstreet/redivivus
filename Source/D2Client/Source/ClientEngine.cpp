@@ -2145,14 +2145,6 @@ void __fastcall CLIENT_DispatchMonsterAiBehavior(D2UnitStrc * pUnit) {
     CLIENT_SendMonsterWanderMessage(pUnit);
 }
 
-D2OverlayTxt * __fastcall Unreferenced_0046d9c0(int nIndex) {
-    if (nIndex >= 0 && nIndex < D2Common::ITEMS::Items::sgptDataTable->nTxtOverlaySize) {
-      return D2Common::ITEMS::Items::sgptDataTable->pTxtOverlay + nIndex;
-    }
-
-    return nullptr;
-}
-
 // The flag bit as the original's header getter returns it: a value of its own, tested in a register.
 static D2_FORCEINLINE uint32_t FlagBit_D2UnitStrc_eUnitFlagsEx_3(D2UnitStrc * p) {
     if (!p) {
@@ -2208,28 +2200,10 @@ DWORD __fastcall CLIENT_GetEffectiveClassId(D2UnitStrc * pUnit) {
     return nEffectiveClassId;
 }
 
-void RENDERING_TogglePerspective_Thunk() {
-    D2gfx::D2GFX::RENDERER_TogglePerspective();
-}
-
-void RENDERING_ToggleBlendedShadows_Thunk() {
-    D2gfx::D2GFX::RENDERER_ToggleBlendedShadows();
-}
-
-void RENDERING_ToggleLowQuality_Thunk() {
-    D2gfx::D2GFX::D2GFX_ToggleLowQuality();
-}
-
 #if defined(_WIN32)
-void __fastcall WARDEN_FreeModuleLibraries_Thunk_Unref_0047f940(D2WardenModuleStrc * pWardenModule) {
-    Warden::WARDEN_FreeModuleLibraries(pWardenModule);
-}
 #endif
 
 #if defined(_WIN32)
-void __fastcall WARDEN_FreeModuleLibraries_Thunk_Unref_0047fbe0(D2WardenModuleStrc * pWardenModule) {
-    Warden::WARDEN_FreeModuleLibraries(pWardenModule);
-}
 #endif
 
 static void * keep_0046bd20 = (0 ? (CLIENT_GetDiabloSpawnLightIntensity(*(char * *)0, *(char * *)0, *(char * *)0), (void *)0) : (void *)0);

@@ -73,75 +73,6 @@ void __stdcall OVERLAYTBLS_FreeOverlayTables() {
     MonsterTbls::sgtDataTable.pTxtOverlay = 0;
 }
 
-int32_t __stdcall OVERLAYTBLS_GetFrames(int32_t nOverlayId) {
-    D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlayTxt) {
-      return 0;
-    }
-
-    return pOverlayTxt->Frames;
-}
-
-uint32_t __stdcall OVERLAYTBLS_GetPreDraw(int32_t nOverlayId) {
-    D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlayTxt) {
-      return 0;
-    }
-
-    return (uint32_t)pOverlayTxt->PreDraw;
-}
-
-int32_t __stdcall OVERLAYTBLS_GetXOffset(int32_t nOverlayId) {
-    D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlayTxt) {
-      return 0;
-    }
-
-    return pOverlayTxt->Xoffset;
-}
-
-int32_t __stdcall OVERLAYTBLS_GetYOffset(int32_t nOverlayId) {
-    D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlayTxt) {
-      return 0;
-    }
-
-    return pOverlayTxt->Yoffset;
-}
-
-uint32_t __stdcall OVERLAYTBLS_GetTrans(int32_t nOverlayId) {
-    D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlayTxt) {
-      return 0;
-    }
-
-    return (uint32_t)pOverlayTxt->Trans;
-}
-
-uint32_t __stdcall OVERLAYTBLS_GetLightRadiusAndRGB(int32_t nOverlayId, int * pnInitRadius, int * pnRadius, char * pbyRed, char * pbyGreen, char * pbyBlue) {
-    D2OverlayTxt* pOverlay;
-    pOverlay = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlay) {
-      *pnInitRadius = 0;
-      *pnRadius = 0;
-      *pbyRed = '\0';
-      *pbyGreen = '\0';
-      *pbyBlue = '\0';
-      return 0;
-    }
-
-    *pnInitRadius = pOverlay->InitRadius;
-    *pnRadius = pOverlay->Radius;
-    *pbyRed = pOverlay->Red;
-    *pbyGreen = pOverlay->Green;
-    *pbyBlue = pOverlay->Blue;
-    if (!*pnRadius && !*pnInitRadius) {
-      return 0;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 0014b01e
 int32_t __stdcall OVERLAYTBLS_Get1ofN(int32_t nOverlayId) {
     D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
@@ -150,15 +81,6 @@ int32_t __stdcall OVERLAYTBLS_Get1ofN(int32_t nOverlayId) {
     }
 
     return pOverlayTxt->_1ofN;
-}
-
-uint32_t __stdcall OVERLAYTBLS_GetDir(int32_t nOverlayId) {
-    D2OverlayTxt* pOverlayTxt = nOverlayId >= 0 && nOverlayId < ITEMS::Items::sgptDataTable->nTxtOverlaySize ? ITEMS::Items::sgptDataTable->pTxtOverlay + nOverlayId : nullptr;
-    if (!pOverlayTxt) {
-      return 0;
-    }
-
-    return (uint32_t)pOverlayTxt->Dir;
 }
 
 // 2022.01.09 - dzik
@@ -178,23 +100,6 @@ uint32_t __stdcall GetComponentsData(D2UnitStrc * pUnit, uint32_t nIndex) {
     }
 
     return 0;
-}
-
-int __fastcall Unreferenced_00664800(int nMonStatsId, int nIndex) {
-    if ((uint32_t)nIndex >= 0x10) {
-      return 0;
-    }
-
-    D2MonStats2Txt* pMonStatsExTxt = nullptr;
-    if (nMonStatsId >= 0 && nMonStatsId < ITEMS::Items::sgptDataTable->nTxtMonStatsSize) {
-      int iVar1 = (int)ITEMS::Items::sgptDataTable->pTxtMonStats[nMonStatsId].MonStatsEx;
-      pMonStatsExTxt = iVar1 >= 0 && iVar1 < ITEMS::Items::sgptDataTable->nTxtMonStatsExSize ? ITEMS::Items::sgptDataTable->pTxtMonStatsEx + iVar1 : nullptr;
-    }
-    if (!pMonStatsExTxt) {
-      return 0;
-    }
-
-    return (uint32_t)pMonStatsExTxt->aComponents[nIndex];
 }
 
 // Resolves the graphic-component (DCC/COF token) for one of a monster's render components by index and variant. Validates the unit is a monster, reads its MonStats2 component table, bounds-checks the variant, and looks up the base comp-code via DATATBLS_GetCompCodeByIndex. For Act II monsters it may override the component from the gnOverlayTblsCount / gnOverlayTblsMaxId tables depending on the monster's validated base class id (special-cases base id 0xaa). Returns the resolved component token (cast as D2UnitStrc*), or NULL for non-monsters / out-of-range component or variant.

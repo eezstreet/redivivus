@@ -513,29 +513,6 @@ BOOL __fastcall Skills_CltStFunc_CheckTargetIsUnclaimedGroundItem(D2UnitStrc * p
     return (uint32_t)!pTargetItem;
 }
 
-D2UnitStrc * __fastcall Unreferenced_004f3fb0(D2UnitStrc * pUnit) {
-    D2UnitStrc* pUnit_00 = UNIT::CUnit::GetConfirmedTargetUnit(pUnit);
-    if (!pUnit_00) {
-      return nullptr;
-    }
-    if (pUnit_00->eUnitType != UNIT_MONSTER) {
-      return nullptr;
-    }
-
-    BOOL BVar1 = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pUnit_00->nClassId, TXTMonStats2Field0x04DWORD_ns::revive);
-    if (!BVar1) {
-      return nullptr;
-    }
-
-    uint32_t uVar2 = D2Common::Skills::D2CheckIfCorpseIsConsumable(pUnit_00, 0);
-    if (!uVar2) {
-      return nullptr;
-    }
-
-    int iVar3 = UNIT::Monster::MONSTER_CanBeConverted(pUnit_00);
-    return iVar3 ? (D2UnitStrc*)pUnit_00 : nullptr;
-}
-
 // Client start-function for Necromancer Revive. Validates that the confirmed target is a revivable, consumable, convertible monster, then selects a missile type from the skill txt (cltmissilea/b/c) based on the monster's overlayHeight size class (1=medium, 3=large). Launches the selected missile with the corpse as target. Returns 1 on success, 0 if any check fails.
 // 1.14d mac: 00090c6c
 BOOL __fastcall Skills_CltStFunc_SelectReviveMissileByMonsterSize(D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {

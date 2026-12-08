@@ -70,7 +70,6 @@ int32_t __stdcall TestUnit(struct D2UnitStrc * pUnit, struct D2UnitFindArgStrc *
 int32_t __stdcall UNITFINDS_FindCullRange(struct D2UnitFindDataStrc * pUnitFindData);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-int32_t __stdcall GetTestedUnitsFromRoom(struct D2RoomStrc * pRoom, struct D2UnitStrc * * ppUnitList, UNITFINDTEST nfpUnitTest, struct D2UnitFindArgStrc * pUnitFindArg);
 #endif // D2_MODULE_D2Common
 // 3 internal functions (defined in .cpp)
 

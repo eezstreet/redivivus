@@ -288,10 +288,6 @@ void __stdcall TEXT_DrawCashDisplay() {
 
 namespace D2Client::UI::ui {
 
-void __stdcall CHAR_FreePanelAssets_NoOp_Unref_004c0080() {
-
-}
-
 } // namespace D2Client::UI::ui
 
 namespace D2Client::UI::UseItem {

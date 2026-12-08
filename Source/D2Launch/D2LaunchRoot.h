@@ -30,8 +30,6 @@ fnAppModeRun * (__fastcall AppModeLauncherInit)(HMODULE hModule);
 void __stdcall AppModeLauncherShutdown();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Launch)
-void thunk__strstr(char * szText1, char * szText2);
-uint32_t MAINMENU_ShowBnetConnectionError();
 BOOL __stdcall UIMENU_ToggleHardcoreMode(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall UIMENU_DisconnectAndReturnToMainMenu(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_ConnectViaTCPIPAndSelectChar(struct D2ControlMsg * pControlMsg);

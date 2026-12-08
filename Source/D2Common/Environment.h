@@ -39,11 +39,6 @@ void __stdcall DRLGENV_TaintedSunEnd(struct D2DrlgActStrc * pDrlgAct);
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2DrlgEnvironmentStrc * __fastcall DRLGENV_AllocEnvironment(struct D2PoolManagerStrc * pMemory);
 void __fastcall DRLGENV_FreeEnvironment(struct D2PoolManagerStrc * pMemory, struct D2DrlgEnvironmentStrc * pDrlgEnvironment);
-int32_t __stdcall DRLGENV_GetUnusedMember(struct D2DrlgActStrc * pDrlgAct);
-void __stdcall DRLGENV_NextEnvCycle(struct D2DrlgActStrc * pDrlgAct, struct D2RoomStrc * pRoom);
-void __stdcall DRLGENV_GetStatistics(struct D2DrlgActStrc * pDrlgAct, float * pCos, float * pLast, float * pSin, int * a5);
-int32_t __stdcall DRLGENV_GetTimeRateFromAct(struct D2DrlgActStrc * pDrlgAct);
-void __stdcall DRLGENV_SetNextTimeRate(struct D2DrlgActStrc * pDrlgAct, struct D2RoomStrc * pRoom);
 #endif // D2_MODULE_D2Common
 // 4 internal functions (defined in .cpp)
 

@@ -16,7 +16,6 @@
 // =============================================================================
 
 char s_207_82_87_133_0070f130[] = "207.82.87.133"; D2_GLOBAL_GUARD(s_207_82_87_133_0070f130, "s_207_82_87_133_0070f130");
-char s_BLIZZARDKEY_006cef6c[] = "BLIZZARDKEY"; D2_GLOBAL_GUARD(s_BLIZZARDKEY_006cef6c, "s_BLIZZARDKEY_006cef6c");
 char s_DIABLO2SRV_007065dc[] = "DIABLO2SRV"; D2_GLOBAL_GUARD(s_DIABLO2SRV_007065dc, "s_DIABLO2SRV_007065dc");
 char s_Direct3D_Enumeration_0074c058[] = "Direct3D Enumeration"; D2_GLOBAL_GUARD(s_Direct3D_Enumeration_0074c058, "s_Direct3D_Enumeration_0074c058");
 char s_Enumeration_Class_0074c044[] = "Enumeration Class"; D2_GLOBAL_GUARD(s_Enumeration_Class_0074c044, "s_Enumeration_Class_0074c044");
@@ -27,8 +26,6 @@ char s__not_xlated_call_ken_w_00730520[] = " -not xlated call ken w"; D2_GLOBAL_
 char s_buffer_error_006d37e0[] = "buffer error"; D2_GLOBAL_GUARD(s_buffer_error_006d37e0, "s_buffer_error_006d37e0");
 char s_buysell_006d6b50[] = "buysell"; D2_GLOBAL_GUARD(s_buysell_006d6b50, "s_buysell_006d6b50");
 char s_data_error_006d3804[] = "data error"; D2_GLOBAL_GUARD(s_data_error_006d3804, "s_data_error_006d3804");
-char s_data_local_lng__s_expansionstring_006e028c[] = "data\\local\\lng\\%s\\expansionstring.tbl"; D2_GLOBAL_GUARD(s_data_local_lng__s_expansionstring_006e028c, "s_data_local_lng__s_expansionstring_006e028c");
-char s_data_local_lng__s_patchstring_tbl_006e02b4[] = "data\\local\\lng\\%s\\patchstring.tbl"; D2_GLOBAL_GUARD(s_data_local_lng__s_patchstring_tbl_006e02b4, "s_data_local_lng__s_patchstring_tbl_006e02b4");
 char s_dialogbackground_00727498[] = "dialogbackground"; D2_GLOBAL_GUARD(s_dialogbackground_00727498, "s_dialogbackground_00727498");
 char s_file_error_006d3820[] = "file error"; D2_GLOBAL_GUARD(s_file_error_006d3820, "s_file_error_006d3820");
 char s_incompatible_version_006d37c8[] = "incompatible version"; D2_GLOBAL_GUARD(s_incompatible_version_006d37c8, "s_incompatible_version_006d37c8");
@@ -40,7 +37,6 @@ char s_palette_sky_pal_dat_006d39bc[] = "palette\\sky\\pal.dat"; D2_GLOBAL_GUARD
 char s_palette_sky_pal_pl2_006d39a8[] = "palette\\sky\\pal.pl2"; D2_GLOBAL_GUARD(s_palette_sky_pal_pl2_006d39a8, "s_palette_sky_pal_pl2_006d39a8");
 char s_stream_end_006d382c[] = "stream end"; D2_GLOBAL_GUARD(s_stream_end_006d382c, "s_stream_end_006d382c");
 char s_stream_error_006d3810[] = "stream error"; D2_GLOBAL_GUARD(s_stream_error_006d3810, "s_stream_error_006d3810");
-char s_unknown_006cd5fc[] = "unknown"; D2_GLOBAL_GUARD(s_unknown_006cd5fc, "s_unknown_006cd5fc");
 
 namespace Storm::Source::SFile {
 extern uint8_t RTTI_Type_Descriptor;
@@ -65,197 +61,21 @@ extern uint8_t RTTI_Type_Descriptor;
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char gpCutsceneVideoFrameBuffer[8] = { "640x146" }; D2_GLOBAL_GUARD(gpCutsceneVideoFrameBuffer, "gpCutsceneVideoFrameBuffer");
 
-char * gaAtlRegistryRootKeys[12] = {
-    (char*)"AppID",
-    (char*)"CLSID",
-    (char*)"Component Categories",
-    (char*)"FileType",
-    (char*)"Interface",
-    (char*)"Hardware",
-    (char*)"Mime",
-    (char*)"SAM",
-    (char*)"SECURITY",
-    (char*)"SYSTEM",
-    (char*)"Software",
-    (char*)"TypeLib"
-}; D2_GLOBAL_GUARD(gaAtlRegistryRootKeys, "gaAtlRegistryRootKeys");
 
-char * gaLanguageNames_00705000[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_00705000, "gaLanguageNames_00705000");
 
-char * gaMonthAbbreviations[12] = {
-    (char*)"Jan",
-    (char*)"Feb",
-    (char*)"Mar",
-    (char*)"Apr",
-    (char*)"May",
-    (char*)"Jun",
-    (char*)"Jul",
-    (char*)"Aug",
-    (char*)"Sep",
-    (char*)"Oct",
-    (char*)"Nov",
-    (char*)"Dec"
-}; D2_GLOBAL_GUARD(gaMonthAbbreviations, "gaMonthAbbreviations");
 
-char * gaLanguageNames_0072d994[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0072d994, "gaLanguageNames_0072d994");
 
-char * gaLanguageNames_0072d9d0[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0072d9d0, "gaLanguageNames_0072d9d0");
 
-char * gaLanguageNames_0072da0c[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0072da0c, "gaLanguageNames_0072da0c");
 
-char * gaszLanguageNames[32] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14",
-    nullptr,
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14",
-    nullptr
-}; D2_GLOBAL_GUARD(gaszLanguageNames, "gaszLanguageNames");
 
-double DOUBLE_0074adb4 = 1; D2_GLOBAL_GUARD(DOUBLE_0074adb4, "DOUBLE_0074adb4");
 
-uint8_t gabyFxamClassOffset[16] = {
-    0x8,
-    0x4,
-    0x8,
-    0x8,
-    0x8,
-    0x4,
-    0x8,
-    0x8,
-    0x0,
-    0x4,
-    0xc,
-    0x8,
-    0x0,
-    0x4,
-    0xc,
-    0x8
-}; D2_GLOBAL_GUARD(gabyFxamClassOffset, "gabyFxamClassOffset");
 
-char Rsrc_Manifest_1_409[1745] = { "<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">\r\n</assembly>PAPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGX" }; D2_GLOBAL_GUARD(Rsrc_Manifest_1_409, "Rsrc_Manifest_1_409");
 
 // =============================================================================
 // Initialized scalars
 // =============================================================================
 
-uint8_t gbChatDlgUpdateMarker = 0x2d; D2_GLOBAL_GUARD(gbChatDlgUpdateMarker, "gbChatDlgUpdateMarker");
-uint16_t gnSymbolSearchPathSeparator = 0x3b; D2_GLOBAL_GUARD(gnSymbolSearchPathSeparator, "gnSymbolSearchPathSeparator");
-uint8_t gbFloatConstantBase = 0x0; D2_GLOBAL_GUARD(gbFloatConstantBase, "gbFloatConstantBase");
-uint8_t gaMonsterDenEnvironmentData = 0x0; D2_GLOBAL_GUARD(gaMonsterDenEnvironmentData, "gaMonsterDenEnvironmentData");
-uint8_t gaWeatherTransitionConstant = 0x0; D2_GLOBAL_GUARD(gaWeatherTransitionConstant, "gaWeatherTransitionConstant");
-char * gpszPaletteAct1Dat = (char*)"palette\\act1\\pal.dat"; D2_GLOBAL_GUARD(gpszPaletteAct1Dat, "gpszPaletteAct1Dat");
-char * gpszPaletteAct1Pl2 = (char*)"palette\\act1\\pal.pl2"; D2_GLOBAL_GUARD(gpszPaletteAct1Pl2, "gpszPaletteAct1Pl2");
-char * gpszPaletteActPathFormat = (char*)"%s\\palette\\act%d\\%s"; D2_GLOBAL_GUARD(gpszPaletteActPathFormat, "gpszPaletteActPathFormat");
-char * gpszPalDatName = (char*)"pal.dat"; D2_GLOBAL_GUARD(gpszPalDatName, "gpszPalDatName");
-char * gpszPalPl2Name = (char*)"pal.pl2"; D2_GLOBAL_GUARD(gpszPalPl2Name, "gpszPalPl2Name");
-unsigned int gaItemTypeTxtIndexData = 0x6d6567; D2_GLOBAL_GUARD(gaItemTypeTxtIndexData, "gaItemTypeTxtIndexData");
-char gDebugSpaceString = ' '; D2_GLOBAL_GUARD(gDebugSpaceString, "gDebugSpaceString");
-unsigned int gaCRT_FPremData_3 = 0x6a9a24; D2_GLOBAL_GUARD(gaCRT_FPremData_3, "gaCRT_FPremData_3");
-unsigned int UINT_0096d6a8 = {}; D2_GLOBAL_GUARD(UINT_0096d6a8, "UINT_0096d6a8");
-uint8_t IMAGE_RESOURCE_DIRECTORY_00995000[16] = {}; D2_GLOBAL_GUARD(IMAGE_RESOURCE_DIRECTORY_00995000, "IMAGE_RESOURCE_DIRECTORY_00995000");
-uint8_t Rsrc_Icon_1_409[744] = {}; D2_GLOBAL_GUARD(Rsrc_Icon_1_409, "Rsrc_Icon_1_409");
-uint8_t Rsrc_Icon_2_409[296] = {}; D2_GLOBAL_GUARD(Rsrc_Icon_2_409, "Rsrc_Icon_2_409");
-uint8_t Rsrc_Icon_3_409[744] = {}; D2_GLOBAL_GUARD(Rsrc_Icon_3_409, "Rsrc_Icon_3_409");
-uint8_t Rsrc_Icon_4_409[296] = {}; D2_GLOBAL_GUARD(Rsrc_Icon_4_409, "Rsrc_Icon_4_409");
-uint8_t Rsrc_Icon_5_409[2216] = {}; D2_GLOBAL_GUARD(Rsrc_Icon_5_409, "Rsrc_Icon_5_409");
-uint8_t Rsrc_Icon_6_409[296] = {}; D2_GLOBAL_GUARD(Rsrc_Icon_6_409, "Rsrc_Icon_6_409");
-uint8_t Rsrc_GroupIcon_65_409[34] = {}; D2_GLOBAL_GUARD(Rsrc_GroupIcon_65_409, "Rsrc_GroupIcon_65_409");
-uint8_t Rsrc_GroupIcon_66_409[34] = {}; D2_GLOBAL_GUARD(Rsrc_GroupIcon_66_409, "Rsrc_GroupIcon_66_409");
-uint8_t Rsrc_GroupIcon_67_409[34] = {}; D2_GLOBAL_GUARD(Rsrc_GroupIcon_67_409, "Rsrc_GroupIcon_67_409");
-uint8_t Rsrc_Version_1_409[92] = {}; D2_GLOBAL_GUARD(Rsrc_Version_1_409, "Rsrc_Version_1_409");
 
 namespace D2Common::Drlg::Maze {
 
@@ -419,7 +239,6 @@ namespace Define_the_symbol__ATL_MIXED {
 // Initialized scalars
 // =============================================================================
 
-void* vftable_meta_ptr = (void*)0x007009cc; D2_GLOBAL_GUARD(vftable_meta_ptr, "Define_the_symbol__ATL_MIXED::vftable_meta_ptr");
 
 } // namespace Define_the_symbol__ATL_MIXED
 

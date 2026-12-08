@@ -132,58 +132,6 @@ void __fastcall D2WINLIST_AddListItem(::D2WinList * pList, uint16_t * wszText, f
     }
 }
 
-// Returns the position of pSelectedEntry in the entry chain (pNext), or -1 when nothing is selected; halts (D2WinList.cpp line 210, ptListData->eType == D2WIN_LIST) on a non-list control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall D2WINLIST_GetSelectedIndex(::D2WinList * pList) {
-    if (pList->sControl.neD2FormType != FORM_List) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd2);
-      exit(-1);
-    }
-
-    D2WinListEntry* pDVar1 = pList->sEntriesControl.pFirstEntry;
-    int nIndex = 0;
-    while (pDVar1) {
-      if (pList->sEntriesControl.pSelectedEntry == pDVar1) {
-        break;
-      }
-
-      pDVar1 = pDVar1->pNext;
-      nIndex++;
-    }
-
-    if (!pDVar1) {
-      return -1;
-    }
-
-    return nIndex;
-}
-
-// Returns entry nIndex of the list (walks pNext from pFirstEntry), or NULL; halts (D2WinList.cpp line 229, eType == D2WIN_LIST) on a non-list control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-D2WinListEntry * __fastcall D2WINLIST_GetEntryByIndex(::D2WinList * pList, int nIndex) {
-    if (pList->sControl.neD2FormType != FORM_List) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe5);
-      exit(-1);
-    }
-
-    int nCurIndex = 0;
-    D2WinListEntry* pDVar1 = pList->sEntriesControl.pFirstEntry;
-    while (pDVar1) {
-      if (nCurIndex == nIndex) {
-        break;
-      }
-
-      pDVar1 = pDVar1->pNext;
-      nCurIndex++;
-    }
-
-    if (!pDVar1) {
-      return nullptr;
-    }
-
-    return pDVar1;
-}
-
 // Returns the list's item count (+0x50 sEntriesControl.nItemCount, incremented by D2WINLIST_AddListItem); halts (D2WinList.cpp line 248, eType == D2WIN_LIST) on a non-list control.
 // Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
 int __fastcall D2WINLIST_GetItemCount(::D2WinList * pList) {

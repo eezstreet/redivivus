@@ -144,50 +144,6 @@ static inline D2RoomExStrc * DRLGLEVEL_FindRoomExWithWarpSlotInline(D2DrlgLevelS
     return nullptr;
 }
 
-static inline D2PresetUnitStrc * DRLGROOMEX_FindWarpPresetUnitInline(D2RoomExStrc * pRoomEx) {
-    D2PresetUnitStrc* pPresetUnit = GetPresetUnits(pRoomEx);
-    while (pPresetUnit && pPresetUnit->eType != UNIT_WARP) {
-      pPresetUnit = pPresetUnit->pPresetUnitNext;
-    }
-
-    return pPresetUnit;
-}
-
-void __fastcall Unreferenced_0066b010(D2RoomExStrc * pRoomEx) {
-    DRLGROOMEX_FindWarpPresetUnitInline(pRoomEx);
-}
-
-// Ensure both levels are allocated+initialized. For each matching visibility-slot pair between eLevel and eLevelTarget, find a room in each level with the corresponding warp flag bit (slot+4), init both rooms, and locate UNIT_WARP preset units. Repeats up to 8 pairs; returns if no matching vis slots.
-void __fastcall DRLGWARP_InitWarpConnectionsBetweenLevels(D2DrlgStrc * pDrlg, uint8_t nActNo, eD2LevelId eLevel, eD2LevelId eLevelTarget) {
-    OutPlace::DRLGACTMISC_AllocDrlgLevelForAct(pDrlg, static_cast<eAct>(nActNo));
-    D2DrlgLevelStrc* pSrcLevel = GetLevelAndAlloc(pDrlg, static_cast<int>(eLevel));
-    if (!pSrcLevel->pRoomExFirst) {
-      D2Common::Drlg::InitLevel(pSrcLevel);
-    }
-
-    D2DrlgLevelStrc* pDstLevel = GetLevelAndAlloc(pDrlg, static_cast<int>(eLevelTarget));
-    if (!pDstLevel->pRoomExFirst) {
-      D2Common::Drlg::InitLevel(pDstLevel);
-    }
-
-    for (int nPairIndex = 0; nPairIndex < 8; ++nPairIndex) {
-      int nSrcVisSlot = DRLGWARP_FindNthVisEntryForLevel(pDrlg, eLevel, eLevelTarget, nPairIndex);
-      int nDstVisSlot = DRLGWARP_FindNthVisEntryForLevel(pDrlg, eLevelTarget, eLevel, nPairIndex);
-      if (nSrcVisSlot == -1 || nDstVisSlot == -1) {
-        return;
-      }
-
-      DRLGLEVEL_GetWarpsIdInline(pSrcLevel);
-      DRLGLEVEL_GetWarpsIdInline(pDstLevel);
-      D2RoomExStrc* pSrcRoomEx = DRLGLEVEL_FindRoomExWithWarpSlotInline(pSrcLevel, nSrcVisSlot);
-      D2RoomExStrc* pDstRoomEx = DRLGLEVEL_FindRoomExWithWarpSlotInline(pDstLevel, nDstVisSlot);
-      DUNGEON::Dungeon::InitRoomEx(pSrcRoomEx);
-      DUNGEON::Dungeon::InitRoomEx(pDstRoomEx);
-      DRLGROOMEX_FindWarpPresetUnitInline(pSrcRoomEx);
-      DRLGROOMEX_FindWarpPresetUnitInline(pDstRoomEx);
-    }
-}
-
 } // namespace D2Common::Drlg::DrlgRoom
 
 namespace D2Common::Drlg::DrlgWarp {

@@ -182,11 +182,9 @@ namespace D2Game::Quests::QUESTS {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 struct D2BitBufferStrc * __fastcall GetQuestBitBuffer(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-struct D2UnitDataPlayerInteractedNPCStrc * __fastcall Unreferenced_00543540(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 // @sourcefile .\QUESTS\QUESTS.CPP
 void __fastcall FreeQuestDataList(::SGAMEDATA * pGame, struct D2UnitQuestDataListStrc * pQuestDataList);
 struct D2QuestDataStrc * __fastcall GetQuestDataByQuestNoInternal(::SGAMEDATA * pGame, eD2QuestsInternal eQuestNoInternal);
-int * __fastcall Unreferenced_00543690(intptr_t param_1, int param_2);
 // Looks up quest data by internal quest ID and attaches it to a unit. For QUESTINT_TheSearchForCain attaches to the cage object (classId 0x3d) and calls Q04_SetRescueTrigger; for QUESTINT_RadamentsLair attaches to Radament (0xe5); for QUESTINT_TheSummoner runs Q14 join noop on the Summoner (0xfa). Falls through to QUEST_AttachToUnit for all others.
 BOOL __fastcall QUEST_AttachToUnitByQuestId(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2QuestsInternal nQuestNoInternal);
 void __fastcall AddGossipMessageOnMonster(struct D2QuestDataStrc * pQuestData, struct D2GSPacketSrv0x27_TextStrc * sTextMessage, int32_t nMonStatsId, int32_t nMessageIndexMaybe);
@@ -198,7 +196,6 @@ void __fastcall QUEST_OnMonsterKilled(::SGAMEDATA * pGame, struct D2UnitStrc * p
 void __fastcall QUEST_OnPlayerEnteredArea(::SGAMEDATA * pGame, int32_t ePreviousLevelId, int32_t eEnteredLevelId, struct D2UnitStrc * pUnit);
 // Quest system hook called when a player disconnects. Iterates all items in the player's inventory looking for carried quest items (pItemTxt-&gt;bQuest != 0); for each found quest item fires fpQuestStateHandler[9] (the disconnect event handler) of the matching quest data node, validating the callback pointer with IsBadCodePtr first (halts on bad ptr). After the item loop, broadcasts quest event 10 (QUEST_EVENT_DISCONNECT_POST) to all quests via QUEST_DispatchBroadcast.
 void __fastcall QUEST_OnPlayerDisconnect(::SGAMEDATA * pGame, struct D2UnitStrc * pPlayer);
-void __fastcall QUEST_OnUnitInteraction_Unused(::SGAMEDATA * pGame, struct D2UnitStrc * pPlayer, struct D2UnitStrc * pUnit);
 // NOTE: Register param types inferred (medium confidence): pClient (ECX): D2ClientStrc *, pUnitStrc (EDX): D2UnitStrc *
 void __fastcall QUEST_OnNpcInteraction(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnitStrc, struct D2UnitStrc * pUnit, struct D2GSPacketSrv0x27_TextStrc * pGSPacketSrv0x27_Text);
 // Takes THREE arguments and the entire 0x1c-byte frame (SUB ESP,0x1c) is ONE D2QuestArgStrc, which is also 28 bytes. The body fills it and hands it to QUEST_DispatchBroadcast in EDI:
@@ -210,7 +207,6 @@ void __fastcall QUEST_OnNpcInteraction(struct D2ClientStrc * pClient, struct D2U
 void __fastcall QUEST_OnNpcDeactivate(::SGAMEDATA * pGame, struct D2UnitStrc * pPlayer, struct D2UnitStrc * pTarget);
 void __fastcall QUEST_OnItemPickedUp(::SGAMEDATA * pGame, struct D2UnitStrc * pPlayer, struct D2UnitStrc * pUnit);
 void __fastcall QUEST_OnItemDropped(::SGAMEDATA * pGame, struct D2UnitStrc * pPlayer, struct D2UnitStrc * pUnit);
-void __fastcall QUEST_OnItemEvent_Unused(::SGAMEDATA * pGame, struct D2UnitStrc * pTarget);
 // Advances the quest tick counter and fires/reschedules/frees expired quest timers in pQuestControl->pTimer.
 // @sourcefile .\QUESTS\QUESTS.CPP
 void __fastcall QUEST_ProcessQuestTimers(::SGAMEDATA * pGame);
@@ -223,11 +219,9 @@ void __fastcall QUEST_RemoveQuestItemFromPlayer(::SGAMEDATA * pGame, struct D2Un
 // Sends a 0x5D QuestState packet to the client for a specific quest identified by nInternalQuestNo. Looks up the matching D2QuestDataStrc, verifies the player is in the correct act, assembles the packet (quest flags + optional status-filter callback), appends extra data for Den of Evil (monsters remaining) or Rescue on Mount Arreat (prisoners remaining), then calls NET_D2GS_SERVER_Send_0x5D_QuestState.
 // @sourcefile .\QUESTS\QUESTS.CPP
 void __fastcall QUEST_SendQuestUpdateToPlayer(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nInternalQuestNo);
-void __stdcall QUEST_SendQuestUpdateToPlayer_HaltTail(int nLine);
 void __fastcall QUEST_SetStateAndBroadcast(struct D2QuestDataStrc * pQuestData, int nPrevStateFlag, struct D2UnitStrc * pUnit, ::fpExecuteOnUnitFunction fpFunction, uint8_t bExecute);
 void __fastcall QUEST_SetStateFlag(struct D2QuestDataStrc * pQuestData, int32_t nState, char * szSourceFile, uint32_t nSourceLine);
 void __fastcall QUEST_OnNpcGossip(::SGAMEDATA * pGame, struct D2UnitStrc * pPlayer, uint32_t nNpcGUID, uint16_t nGossipIndex);
-int32_t __stdcall QUEST_GetQuestSpecificDataPtr(::SGAMEDATA * pGame);
 uint32_t __stdcall CheckIntroductionFlagByInternalQuestId(::SGAMEDATA * pGame, eD2QuestsInternal nQuestNoInternal);
 void __fastcall NET_D2GS_SERVER_Send_0x29_GAMEQUESTRECORD_Prepare(::SGAMEDATA * pGame, struct D2ClientStrc * pClient);
 // Server-side handler that determines whether an NPC wants to initiate a quest interaction with a player unit. Validates that pUnit is a player and that the target NPC's MonStats.interact flag is set. Iterates the game's quest list for the player's current act; for each quest calls fpActiveFilter to check eligibility against the player's quest record. On first match, sends packet 0x8A (NpcWantsInteract) to the client and returns 1. Triggers fatal error if called with bad state (null quest-set, bad function pointer, null player data, null quest record).
@@ -237,9 +231,6 @@ uint32_t __fastcall QUEST_NpcWantsInteract(::SGAMEDATA * pGame, struct D2UnitStr
 void __fastcall QUEST_SetQuestRecordState(::SGAMEDATA * pGame, eD2Quests eQuest, eD2QuestState eState);
 int __fastcall QUEST_GetQuestRecordState(::SGAMEDATA * pGame, eD2Quests eQuestId, int32_t nUnused);
 void __fastcall QUEST_DispatchMonsterCreateToA2Q4(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nMonsterClassId);
-// Finds the QUESTINT_SistersToTheSlaughter entry in pGame's quest list (pPrev chain) and returns Q06_GetQuestSpecificFlag for it; halts (line 2140) when there is none.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-uint32_t __fastcall QUEST_GetSistersToTheSlaughterSpecificFlag(::SGAMEDATA * pGame);
 void __fastcall QUEST_HandleClientQuestMessage(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, DWORD dwItemGUID);
 void __fastcall Objects_InitFn18_JerhynPosition(struct D2ObjectInitFnArg * pInitArg);
 void __fastcall Objects_InitFn19_JerhynPosition(struct D2ObjectInitFnArg * pInitArg);
@@ -256,7 +247,6 @@ void __fastcall QUEST_OnGoldenBirdCouncilKilled(::SGAMEDATA * pGameStrc, struct 
 // @sourcefile .\QUESTS\QUESTS.CPP
 // @returns void: EAX at the epilogue is leftover from the last call, and all four call sites in IterateNpcIntroUnits (void) discard it. Found by KierTaylor on the Mac twin (Redivivus proposal #1215).
 void __fastcall INTRONPC_FillInPacketWithIntroNpcIdsInAct(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eAct nActNo);
-uint32_t __fastcall Unreferenced_005451b0(struct D2UnitStrc * pUnit);
 void __fastcall QUESTGUID_AddPlayerToList(struct D2QuestGUIDStrc * pQuestGUID, int32_t nPlayerGUID);
 BOOL __fastcall QUESTGUID_RemovePlayerFromList(struct D2QuestGUIDStrc * pQuestGUID, int32_t nPlayerGUID);
 // Returns 1 if iValue is one of the first nPlayerCount entries of
@@ -264,7 +254,6 @@ BOOL __fastcall QUESTGUID_RemovePlayerFromList(struct D2QuestGUIDStrc * pQuestGU
 // every caller passes a quest data block's sQuestGUID member.
 BOOL __fastcall QUESTGUID_SearchForValueInIntArray32(struct D2QuestGUIDStrc * pQuestGUID, int32_t iValue);
 BOOL __fastcall QUEST_HasPlayerParticipated(struct D2QuestDataStrc * pQuestData, int32_t nPlayerGUID);
-int __fastcall Unreferenced_005452f0(intptr_t param_1);
 void __fastcall QUESTGUID_SetPlayerCountToZero(struct D2QuestGUIDStrc * pQuestGUID);
 // @wasnamed QUESTGUID_RemovePlayerFromList - one name on two different functions.
 // @evidence Takes D2QuestDataStrc + D2QuestArgStrc, resolves the player
@@ -272,7 +261,6 @@ void __fastcall QUESTGUID_SetPlayerCountToZero(struct D2QuestGUIDStrc * pQuestGU
 void __fastcall QUESTGUID_RemovePlayerFromQuest(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
 // Searches outward from a candidate POINT in expanding rings (up to nSearchIterations passes, stride 2) for a map tile that passes a collision-vector check (eCollisionFlags) within nScanRadius. Steps across nearby rooms via DRLGROOM_FindBetterNearbyRoom when the search position leaves the current room. On success writes the adjusted tile coordinates back into pPoint and the containing room into *pRoomsNear; on failure sets *pRoomsNear to NULL.
 void __fastcall FindSpawnableLocation(struct D2RoomStrc * pRoom, POINT * pPoint, uint32_t nScanRadius, int32_t neCollisionFlags, struct D2RoomStrc * * pRoomsNear, int32_t nMaxTries, int32_t nSearchIterations);
-void __fastcall Unreferenced_005454e0(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 void __fastcall SetRewardAndFinishFlags(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
 // Sends quest state information to a specific unit (player). Retrieves quest control by difficulty, constructs a quest info packet, and sends to the player client.
 // @sourcefile .\QUESTS\QUESTS.CPP
@@ -303,9 +291,6 @@ void __fastcall AttachToUnit(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, str
 // Builds the game's quest-state object graph at game creation. Allocates one 0xF8-byte D2QuestDataStrc per entry in aQuestInitDataExtended (the real act quests) and per entry in QuestInitDataSimple (sub-quests/QUESTINT_SimpleQuest1+), linking them into a singly-linked list via pPrev, stamping nAct/nQuestNoInternal/pGame and calling each entry's fpQuestInit/fpQuestData callback (validated with IsBadCodePtr). Then allocates the 0x24-byte D2QuestControlStrc head (pQuestData=list, fresh seed derived from the game seed with nSeedHigh=0x29A, a quest-flag BitBuffer) and stores it in pGame->pQuestControl. Halts via ERROR_UnrecoverableInternalError on a bad callback pointer.
 // @sourcefile .\QUESTS\QUESTS.CPP
 void __fastcall AllocQuestControl(::SGAMEDATA * pGame);
-// Searches the quest-control timer list for the entry matching both pQuestUpdate (callback) and pQuestData (quest), unlinks it from the singly-linked list, and frees its memory. Asserts the timer list is not currently being executed (bExecuting). Logs a debug message if no matching timer is found. The game comes from pQuestData->pGame. No caller in 1.14d.
-// @sourcefile .\QUESTS\QUESTS.CPP
-void __fastcall RemoveQuestTimer(struct D2QuestDataStrc * pQuestData, QUESTUPDATE pQuestUpdate);
 // Resends a player's full quest state to their client (called on (re)entering a game / quest log refresh). Sends the raw quest-record bitfield via the 0x28 PlayerQuestInfo packet, then walks the game's quest-data linked list computing each quest's display state into a 0x29-byte per-quest array using each quest's fpStatusFilter callback (or QUEST_GetQuestLogDisplayState fallback). Builds and conditionally sends a 0x50 QuestSpecial packet carrying Act1 Den-of-Evil monsters-left, Act5 RescueOnMountArreat barbarians-left, and (once the Summoner is dead and Act2 reached) Tal Rasha's tomb symbol level id. Finally sends the assembled 0x52 PlayerQuestLog packet. Halts via ErrorManager on a malformed quest list / bad filter pointer.
 // @sourcefile .\QUESTS\QUESTS.CPP
 void __fastcall RefreshQuestDataForUnit(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);

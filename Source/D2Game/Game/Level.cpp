@@ -555,24 +555,6 @@ void __fastcall ProcessUnitUpdateFlags(::SGAMEDATA * pGame) {
     Arena::ARENA_ClearUpdateFlag(pGame);
 }
 
-// Counts the rooms of pGame->pAct[nAct] (DRLGROOM_GetRoomFromAct, pDrlgRoomNext chain); halts (line 660) when nAct >= 5.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall LEVEL_CountRoomsInAct(::SGAMEDATA * pGame, uint8_t nAct) {
-    if (nAct >= 5) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x294);
-      exit(-1);
-    }
-
-    D2DrlgActStrc* pAct = pGame->pAct[nAct];
-    D2RoomStrc* pRoom = D2Common::DUNGEON::Dungeon::DRLGROOM_GetRoomFromAct(pAct);
-    int iVar1 = 0;
-    for (; pRoom; pRoom = pRoom->pDrlgRoomNext) {
-      iVar1++;
-    }
-
-    return iVar1;
-}
-
 static void * keep_0053a8b0 = (0 ? (LEVEL_RemoveRoomMonsterTimers(*(::SGAMEDATA * *)0, *(D2RoomStrc * *)0), (void *)0) : (void *)0);
 
 } // namespace D2Game::GAME::Level

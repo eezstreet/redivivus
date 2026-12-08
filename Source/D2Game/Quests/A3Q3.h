@@ -126,9 +126,6 @@ void __fastcall Q20_Callback13_PlayerStartedGame(struct D2QuestDataStrc * pQuest
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a3q3.cpp
 // Passes Q20_Callback02_NpcDeactivate by address.
 void __fastcall Q20_InitData(struct D2QuestDataStrc * pQuestData);
-// A3Q3 "Khalim's Will" — accessor: returns the quest's "blade has been given/dropped" flag
-// (bTaintedSunStartedFailed field of the A3Q3 state struct) from the global quest data. Read-only.
-uint8_t __fastcall Q20_GetBladeHasBeenGiven(::SGAMEDATA * pGame);
 // A3Q3 "Khalim's Will" — quest-state callback #8: on-monster-death drop handler. If the quest can
 // still drop the Will (bCanDropBlade) during real play and the dead target is a boss/marked-boss,
 // forces its drop code to the quest item (0x20333367) and drops it. On success marks
@@ -146,10 +143,6 @@ void __fastcall Objects_InitFn25_Gidbinn(struct D2ObjectInitFnArg * pInitArg);
 // A3Q3 Gidbinn object operate fn (OperateFn 31, The Blade of the Old Religion). Fires when the object's victim is null/dead and the attacker's quest is not completed nor at steps 7/8: bumps the state flag 0->1, schedules the object's open event, sets the pending flag and on first use installs the Q20_QuestUpdate timer.
 // Slot from objects.txt OperateFn 31.
 BOOL __fastcall OBJOP_A3Q3_ActivateGidbinn(struct D2ObjectOperateFnArg * pOperation);
-// A3Q3 "Khalim's Will" — accessor: returns the recorded serpent-killer/spawn GUID into *pnParam
-// (and true) when the quest is in real play and the relevant flag is set; else false. Read-only.
-bool __fastcall Q20_GetSerpentKillerGUID(::SGAMEDATA * pGame, int * pnPlayerGUID);
-void __fastcall Unreferenced_005b9c80(struct D2QuestDataStrc * pQuestData, struct D2UnitStrc * pUnit);
 // A3Q3 "Khalim's Will" — accessor: when the serpent/orb-object "pending" flag (field_0x06) is set,
 // returns its location (field_0x10) and GUID into pdwParam[0..1] and 1; else 0. Read-only.
 BOOL __fastcall Q20_GetSerpentLocation(::SGAMEDATA * pGame, uint32_t * pdwOut);

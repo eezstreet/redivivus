@@ -164,8 +164,6 @@ DWORD * __stdcall D2GFX_GetRenderStatistics();
 void __fastcall D2GFX_SetOverlayMode(DWORD dwMode);
 BOOL __fastcall D2GFX_SetOption(int32_t nOption, intptr_t nValue);
 BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2RendererMode eRenderedMode, BOOL bWindowed);
-void __stdcall RENDERER_TogglePerspective();
-void __stdcall RENDERER_ToggleBlendedShadows();
 BOOL __stdcall D2GFX_ToggleLowQuality();
 void __stdcall D2GFX_GetWindowSizeByResolutionMode(int32_t nResolutionMode, int * nWidth, int * nHeight);
 BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution);
@@ -196,7 +194,6 @@ BOOL __stdcall D2GFX_BeginScene(BOOL bClear, DWORD nRed, DWORD nGreen, DWORD nBl
 BOOL __stdcall D2GFX_EndScene();
 BOOL __stdcall D2GFX_GetBackBuffer(BYTE * pBuffer);
 uint32_t __stdcall D2GFX_IsWindowActive();
-void __stdcall D2GFX_DrawRect(RECT * pRect, BYTE nPaletteIndex);
 void __stdcall D2GFX_DrawRectEx(RECT * pRect, BYTE nPaletteIndex);
 void __stdcall D2GFX_DrawSolidRectEx(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, BYTE nColor, DRAWMODE nDrawMode);
 void __stdcall D2GFX_DrawSolidRectAlpha(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, DWORD dwColor, DWORD nAlpha);

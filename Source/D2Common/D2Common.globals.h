@@ -129,7 +129,6 @@ extern D2BeltsTxt * pTxtBelts;
 } // namespace D2Common::DATATBLS::BeltsTbls
 namespace D2Common::DATATBLS::ItemTbls {
 extern D2MagicAffixTableStrc gsMagicAffixTable;
-extern D2MagicAffixTableStrc pTxtMagicAffixes;
 extern D2GemsTableStrc nTxtGemsSize;
 } // namespace D2Common::DATATBLS::ItemTbls
 namespace D2Common::DATATBLS::LvlTbls {
@@ -162,7 +161,6 @@ namespace D2Common::Drlg::DrlgGrid {
 extern fpFlagOperations apFlagOperations[6];
 } // namespace D2Common::Drlg::DrlgGrid
 namespace D2Common::Drlg::Maze {
-extern uint8_t gaMazeLevelTypeCaseTable[40];
 } // namespace D2Common::Drlg::Maze
 namespace D2Common::Drlg::Outdoors {
 extern int aAct4OutdoorSceneryBaseByLevel[3];

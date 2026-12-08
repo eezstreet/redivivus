@@ -27,7 +27,6 @@ void __stdcall SetPartyColors();
 void __stdcall SetRedToBlack();
 void __stdcall UI_DrawPartyPanelBackground();
 void __stdcall FreeAllUiParty();
-int Unreferenced_0049a2a0();
 void __thiscall UI_DrawPartyButtonLabelText(int32_t eButtonType, int32_t nBaseY, int32_t bHostileMode, uint16_t nPartyId);
 void __stdcall UI_DrawPartyLeaveButton();
 void __stdcall UI_DrawPlayerNameInParty();

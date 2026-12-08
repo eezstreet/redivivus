@@ -506,52 +506,6 @@ BOOL __fastcall Skills_SrvDoFunc_119_SummonDireWolf(::SGAMEDATA * pGame, D2UnitS
     return 1;
 }
 
-// Server helper: generic Druid summon creation. Resolves monster class ID and pet type from skill txt, creates the summon, registers it in the owner's node table, revives it as a minion at the level from calc[1] via SKILLNEC_ReviveCorpseAsMinion, then applies summon buffs. Structurally identical to SummonRaven but without raven-specific stat clears; reused for shapeshifter animal summons.
-BOOL __fastcall SKILLDRUID_CreateSummon(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {
-    D2SkillsTxt* pSkillTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
-    if (!pSkillTxt) {
-      return 0;
-    }
-
-    int nSpawnMode;
-    const int32_t nClassId = SkillsServer::SKILLS_GetSummonMonsterClassId(pUnit, 0, eSkill, nSkillLvl, &nSpawnMode, nullptr, nullptr);
-    if (nClassId < 0 || !SKILLDRUID_IsValidPetType((char)pSkillTxt->pettype)) {
-      return 0;
-    }
-
-    uint8_t byPetType = pSkillTxt->pettype;
-    if (byPetType >= D2Common::ITEMS::Items::sgptDataTable->nTxtPetTypeSize) {
-      byPetType = 0;
-    }
-    if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
-    }
-
-    D2MonsterCastPetStrc sPetCast;
-    memset(&sPetCast, 0, sizeof(sPetCast));
-    sPetCast.classId = nClassId;
-    sPetCast.nFlags = 0;
-    sPetCast.nFunctionId = 0;
-    sPetCast.pPlayer = pUnit;
-    sPetCast.nMode = nSpawnMode;
-    sPetCast.nType = byPetType;
-    sPetCast.nSkillCalc = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->petmax, eSkill, nSkillLvl);
-    D2UnitStrc* pSummon = SkillsServer::SKILL_CreateSummon(pGame, &sPetCast);
-    if (!pSummon) {
-      return 0;
-    }
-
-    GAME::Targets::CreateUnitNode(pGame, pSummon, nullptr, pUnit->nNodeTableIndex);
-    int32_t nLevel = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[1], eSkill, nSkillLvl);
-    if (nLevel < 1) {
-      nLevel = 1;
-    }
-
-    SkillNec::SKILLS_SetSummonBaseStats(pGame, pUnit, pSummon, nLevel, nSkillLvl);
-    SkillNec::SKILLNEC_ApplySummonBuffs(pGame, pUnit, pSummon, eSkill, nSkillLvl, 0);
-    return 1;
-}
-
 // Server StFunc for Druid skill index 56: performs a melee to-hit check against the current target and, on hit, evaluates optional elemental conversion damage (EType/calc[3]) and enhanced damage percent (calc[0]). Applies damage via DAMAGE_CalculateAndApplyDamage. Stores 1 in Param1 if the hit landed, 0 otherwise. Likely used for a shapeshifter melee skill (Feral Rage / Rabies setup step).
 // 1.14d mac: 00253b31
 BOOL __fastcall SKILLDRUID_SrvStFn56_FeralRageMaul(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {

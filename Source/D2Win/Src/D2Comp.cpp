@@ -59,8 +59,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2CharSelCompStrc) == 0x234, "D2_NE
 typedef void (__fastcall *CONTAINER_TypeInitialValue)(void * pBuffer);
 #endif
 
-uint32_t gnStringTruncateConstant = 0x2e2e2e; D2_GLOBAL_GUARD(gnStringTruncateConstant, "gnStringTruncateConstant");
-char gszDatExtension[5] = { '.', 'd', 'a', 't', '\x00' }; D2_GLOBAL_GUARD(gszDatExtension, "gszDatExtension");
 static uint32_t gaCompCharClassTokens[25] = {
     0x20204d41,
     0x20204f53,
@@ -2827,17 +2825,6 @@ void __fastcall D2COMP_UnlinkCompositeUnit(D2CharSelStrc * pCharSel) {
     D2_FREE_AT(pCharSel, ".\\Src\\D2Comp.cpp", 0x85a);
 }
 
-// 1.14d mac: 000414bf
-void __stdcall D2COMP_AllocSmallClientBlock() {
-    uint32_t* pAllocated = (uint32_t*)D2_ALLOC_AT(4, ".\\Src\\D2Comp.cpp", 0x866);
-    if (!pAllocated) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x867);
-      exit(-1);
-    }
-
-    *pAllocated = 0;
-}
-
 // 1.14d mac: 00040658
 void __stdcall D2COMP_DestroyCompositeUnit(D2CharSelCompStrc * pCharSel, int32_t bUnlink) {
     D2CompCofListNodeStrc** pCOFListHead;
@@ -2926,23 +2913,6 @@ BOOL __fastcall D2COMP_SetAnimationMode(D2CharSelCompStrc * pCompUnit, int32_t n
         return 1;
       }
     }
-}
-
-// Returns the code index (1..13) paired with the four-character weapon-class code nWeaponClassCode ('bow '..'ht2 ') in gaCompWeaponClassCodeMap, or 0 when the code is not in the map; the index selects gaCompWeaponClassByCodeIndex.
-// Provenance: 1.14d asm 00504370 (pair scan over gnCompWeaponClassCodeMapCount entries); no callers, the same scan is inlined in D2COMP_AllocTxt_EverythingItems.
-int __stdcall D2COMP_GetWeaponClassCodeIndex(int32_t nWeaponClassCode) {
-    uint32_t nIndex;
-    for (nIndex = 0; nIndex < gnCompWeaponClassCodeMapCount; nIndex++) {
-      if (nWeaponClassCode == gaCompWeaponClassCodeMap[nIndex * 2]) {
-        return gaCompWeaponClassCodeMap[nIndex * 2 + 1];
-      }
-    }
-
-    return 0;
-}
-
-void __stdcall D2COMP_FreeServerMemory(void * pMemory) {
-    D2_FREE_POOL_AT(nullptr, pMemory, ".\\Src\\D2Comp.cpp", 0x939);
 }
 
 void * __stdcall D2COMP_LoadExcelTxtFile(D2PoolManagerStrc * pMemory, char * szFileBaseName, char * szFileExt, uint32_t * pnSize) {
@@ -3059,34 +3029,6 @@ void __fastcall D2COMP_AllocTxt_Items(D2PoolManagerStrc * pMemory) {
     for (nItem = 0; nItem < (int)nD2CompItemsSize; ++nItem) {
       Fog::Src::Excel::FOG_AddTxtLinkRecord(pD2CompItemsLinker, pD2CompItems[nItem].dwCode);
     }
-}
-
-void __fastcall D2COMP_LoadItemTypesTxt(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc aBinFields[4] = {
-      {"code", FIELDTYPE_CODE4, 0, 0, &gnItemTypesCacheHandle},
-      {"equiv1", FIELDTYPE_CODE_SHORT, 0, 4, &gnItemTypesCacheHandle},
-      {"equiv2", FIELDTYPE_CODE_SHORT, 0, 6, &gnItemTypesCacheHandle},
-      {"end", FIELDTYPE_END, 0, 0, 0}
-    };
-    gnItemTypesCacheHandle = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\Src\\D2Comp.cpp", 0xa97);
-    gpItemTypesTxt = (D2ItemTypesTxt*)LoadTxt(pMemory, "itemtypes", aBinFields, &gnD2CompCompressionBufferSize, 0xe4);
-}
-
-void __stdcall Unreferenced_005049d0() {
-    if (pD2CompItemsLinker) {
-      Fog::Src::Excel::STRUCT_FreeTxtLink(pD2CompItemsLinker);
-      pD2CompItemsLinker = 0;
-    }
-    if (gnItemTypesCacheHandle) {
-      Fog::Src::Excel::STRUCT_FreeTxtLink(gnItemTypesCacheHandle);
-      gnItemTypesCacheHandle = 0;
-    }
-    if (!gnHitClassTxtLinkHandle) {
-      return;
-    }
-
-    Fog::Src::Excel::STRUCT_FreeTxtLink(gnHitClassTxtLinkHandle);
-    gnHitClassTxtLinkHandle = 0;
 }
 
 // 1.14d mac: 00040daa
@@ -3472,15 +3414,6 @@ void __stdcall D2COMP_SetAnimationSpeed(D2CharSelCompStrc * pCompUnit, uint8_t b
     pCompUnit->nAnimSpeed = min(max(bySpeed, 0), pCompUnit->nNumDirections); // steer-ok: windef.h min/max macros
 }
 
-uint8_t __stdcall D2COMP_GetNumDirections(D2CharSelCompStrc * pCompUnit) {
-    if (!pCompUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd61);
-      exit(-1);
-    }
-
-    return pCompUnit->nNumDirections;
-}
-
 // 1.14d mac: 00041e1a
 int __stdcall D2COMP_GetNumFrames(D2CharSelCompStrc * pCompUnit) {
     if (!pCompUnit) {
@@ -3545,35 +3478,6 @@ void __stdcall D2COMP_SetFlags(D2CharSelCompStrc * pCharSel, uint32_t dwFlags) {
     }
 
     pCharSel->nFlags = dwFlags;
-}
-
-void __stdcall D2COMP_LoadGuildEmblemIcon(D2CharSelCompStrc * pCompUnit, uint8_t byEmblemIcon, uint8_t byPrimaryColor, uint8_t bySecondaryColor) {
-    char szEmblemPath[512];
-    if (!pCompUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdb0);
-      exit(-1);
-    }
-    if ((uint8_t)(byEmblemIcon - 1) > 0x1f) {
-      return;
-    }
-
-    /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szEmblemPath, "%s\\ui\\emblems\\icon%02dc", "DATA\\GLOBAL", byEmblemIcon - 1);
-    DC6* pEmblemDC6 = D2WinArchive::IMAGE_LoadDC6(szEmblemPath, 0);
-    pCompUnit->pGuildEmblemImage = pEmblemDC6;
-    uint8_t nGuildEmblemColor1Value;
-    if ((uint8_t)(byPrimaryColor - 1) <= 9) {
-      nGuildEmblemColor1Value = gaGlideEmblemPrimaryColorTableEntries[byPrimaryColor - 1];
-      pCompUnit->nGuildEmblemColor1 = nGuildEmblemColor1Value;
-    } else {
-      nGuildEmblemColor1Value = 0;
-      pCompUnit->nGuildEmblemColor1 = nGuildEmblemColor1Value;
-    }
-    if ((uint8_t)(bySecondaryColor - 1) <= 9) {
-      pCompUnit->nGuildEmblemColor2 = gaGlideEmblemSecondaryColorTableEntries[bySecondaryColor - 1];
-      return;
-    }
-
-    pCompUnit->nGuildEmblemColor2 = 0;
 }
 
 // 1.14d mac: 00042042

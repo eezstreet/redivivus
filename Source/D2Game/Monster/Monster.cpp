@@ -411,43 +411,6 @@ void __fastcall MONSTER_CreateAndEquipItem(::SGAMEDATA * pGame, D2UnitStrc * pUn
     D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pItemUnit, UNITSTAT_durability, D2Common::Stats::StatsEx::STATLIST_GetMaxDurabilityFromUnit(pItemUnit), 0);
 }
 
-// Force-kills all living, non-boss, neutral-alignment monsters of class nAltMonClassId or nAltMonClassId2 in the specified level (or all rooms of the act if eLevel==LEVEL_None). For each match, sets the Death skill and executes the lifecycle transition via MONSTERAI_ExecuteLifecycleTransition.
-void __fastcall MONSTER_KillAllInLevel(::SGAMEDATA * pGame, int32_t nAltMonClassId, int32_t nAltMonClassId2, eD2LevelId eLevel) {
-    bool bIsDead;
-    D2RoomStrc* pRoom;
-    int32_t nMonAlignment;
-    D2ModeChangeStrc killData;
-    BOOL BVar1;
-    D2UnitStrc* pNextUnit;
-    D2UnitStrc* pUnit;
-    ::SGAMEDATA* pGameSaved = pGame;
-    int nTargetClassId = nAltMonClassId;
-    eAct neAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (!pGame->pAct[static_cast<uint32_t>(neAct)]) {
-      return;
-    }
-
-    for (pRoom = D2Common::DUNGEON::Dungeon::DRLGROOM_GetRoomFromAct(pGame->pAct[static_cast<uint32_t>(neAct)]); pRoom; pRoom = pRoom->pDrlgRoomNext) {
-      eD2LevelId eRoomLevelId;
-      if (eLevel == LEVEL_None || (eRoomLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) , eRoomLevelId == eLevel)) {
-        pNextUnit = pRoom->pUnitList;
-        while (pUnit = pNextUnit) {
-          pNextUnit = pUnit->pRoomNext;
-          if (pUnit->eUnitType == UNIT_MONSTER && (pUnit->nClassId == nTargetClassId || pUnit->nClassId == nAltMonClassId2)) {
-            BVar1 = UNIT::SUnit::CheckForModeZeroDeath(pUnit);
-            if (!BVar1) {
-              nMonAlignment = D2Common::Stats::StatsEx::STATSEX_GetAlignment(pUnit);
-              if (!nMonAlignment) {
-                MonsterMode::MONMODE_InitModeChange(pUnit, Death, &killData);
-                MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGameSaved, &killData, 1);
-              }
-            }
-          }
-        }
-      }
-    }
-}
-
 // Server-side: fully initializes a spawned monster's stats/skills/inventory. Bails unless pUnit is a valid UNIT_MONSTER with MonStats/MonStatsEx records. Rolls component appearance, applies act-boss name bytes (classId 0x137/0x138), computes level/difficulty scaling (player-count multipliers), then SETs resistances, block, attack/velocity/animrate, HP (rolled min..max + player% bonus, capped 0x7FFFFF, x256), armorclass, experience and HP-regen via STATLIST_SetUnitStat. Applies difficulty scaling, attaches a second stat list, creates player or NPC inventory, builds the skills list (8 skills from MonStatsEx with level bonus + mode), sets CANBEATTACKED/PETIGNORE flags, rolls up-to-6 random monster properties (MonProp txt, per-difficulty chance), and equips summon items. Halts on bad HP-regen value.
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))

@@ -239,10 +239,6 @@ void __fastcall CURSOR_SetCursorItem(D2UnitStrc * pUnit, int32_t nAnimFrame) {
     ItemTypeOnHand = 6;
 }
 
-int32_t __stdcall CURSOR_GetAnimationFrame() {
-    return gCursorAnimationFrame;
-}
-
 // 1.14d mac: 00063305
 void __fastcall UI_SetCursorToSpecialIcon(int32_t nAnimFrame, int32_t bAltIcon) {
     pCursorItem = 0;
@@ -465,56 +461,6 @@ void __stdcall DrawCursor() {
     }
 }
 
-void __stdcall UI_DrawCursorWithItem() {
-    // Static local variables (originally global data)
-    static uint32_t gnCursorClipHeight; D2_STATIC_GUARD_BSS(gnCursorClipHeight, "D2Client::Cursor::UI_DrawCursorWithItem::gnCursorClipHeight");
-    static uint32_t gnCursorItemAnimDrawOffset; D2_STATIC_GUARD_BSS(gnCursorItemAnimDrawOffset, "D2Client::Cursor::UI_DrawCursorWithItem::gnCursorItemAnimDrawOffset");
-
-    if (!gnCursorInitialized) {
-      return;
-    }
-
-    D2GfxDataStrc sGfxData;
-    if (pCursorItem && pCursorItem->eUnitType == UNIT_ITEM) {
-      memset(&sGfxData, 0, sizeof(sGfxData));
-      int nOutValue;
-      if (Engine::GfxUtil::DC6_AssignParams(&sGfxData, pCursorItem, nullptr, 0, 0, &nOutValue, '\x01', -1) && D2CMP::SRC::SpriteCache::SPRITECACHE_GetOrLoadSprite(&sGfxData, 0, 1)) {
-        if (!sGfxData.pDC6Block) {
-          Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 699);
-          exit(-1);
-        }
-
-        Engine::Gfx::DrawItemGfx(pCursorItem, gnCursorType - ((uint32_t)D2CMP::SRC::CelCmp::GetDC6Width(sGfxData.pDC6Block) >> 1) + MouseX, MouseY - ((uint32_t)D2CMP::SRC::CelCmp::GetDC6Height(sGfxData.pDC6Block) >> 1));
-      }
-      return;
-    }
-
-    int nCursorIndex = nCursorDataIndex;
-    if (nCursorIndex >= 7) {
-      return;
-    }
-
-    int nPositionX = gnCursorType + MouseX;
-    int nPositionY = MouseY;
-    if (MouseY < 0) {
-      nPositionY = 0;
-    } else if (MouseY > (int)gnCursorClipHeight - 1) {
-      nPositionY = gnCursorClipHeight - 1;
-    }
-    if (nPositionX < MouseX) {
-      nPositionX = MouseX;
-    } else if (nPositionX > (int)gnCursorItemAnimDrawOffset - MouseX - 1) {
-      nPositionX = gnCursorItemAnimDrawOffset - MouseX - 1;
-    }
-
-    memset(&sGfxData, 0, sizeof(sGfxData));
-    sGfxData.pDC6 = pCursorsDC6[nCursorIndex];
-    sGfxData.nDirection = 0;
-    sGfxData.nFrameNumber = gCursorAnimationFrame >> 8;
-    D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nPositionX, nPositionY, -1, DRAW_SOLID, nullptr);
-    UI_UpdateCursorAnimation();
-}
-
 // 1.14d mac: 000639d6
 int __stdcall GetMouseX() {
     return MouseX;
@@ -523,14 +469,6 @@ int __stdcall GetMouseX() {
 // 1.14d mac: 000639f5
 int __stdcall GetMouseY() {
     return MouseY;
-}
-
-// SetCursorPos(nX, nY), then caches nX in the GetMouseX global (007a6ab0) and nY in the
-// GetMouseY global (007a6aac). nX arrives in ECX, nY in EDX (00468752/00468754).
-void __fastcall UI_SetMousePosition(int32_t nX, int32_t nY) {
-    SetCursorPos(nX, nY);
-    MouseX = nX;
-    MouseY = nY;
 }
 
 // 1.14d mac: 00063a1d

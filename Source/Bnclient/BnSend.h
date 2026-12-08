@@ -201,22 +201,16 @@ namespace Bnclient::BnSend {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Bnclient)
-int __stdcall NET_SID_CLIENT_Send_0x1E_ClientId2();
 void __fastcall BNSEND_SetServerToken(uint32_t nServerToken);
 // Returns cached Battle.net server token (g_nBNetServerToken) received from SID_AUTH_INFO. Used during CD key authentication.
 uint32_t __stdcall BNSEND_GetServerToken();
 void __fastcall BNSEND_SetClientToken(DWORD nClientToken);
 DWORD __stdcall BNCLIENT_GetBNetClientToken();
-int __fastcall NET_SID_CLIENT_Send_0x29_LogonResponse(char * szText1, char * szText2);
 int __fastcall NET_SID_CLIENT_Send_0x3A_LogonResponse2(char * szText1, char * szText2);
 int __fastcall NET_SID_CLIENT_Send_0x3D_CreateAccount2(char * szText1, char * szText2);
 int __fastcall NET_SID_CLIENT_Send_0x31_ChangePassword(char * szText1, char * szText2, char * szNewPassword);
-BOOL __fastcall NET_SID_CLIENT_Send_0x07_ReportVersion(uint32_t dwExeHash, uint32_t dwExeChecksum, char * szExeInfoStr);
-int __fastcall NET_SID_CLIENT_Send_0x06_StartVersioning();
 // @sourcefile .\BnSend.cpp
 void __fastcall BNSEND_StoreCDKeyHashData(void * pKeyHashData, uint32_t nSize);
-// @sourcefile .\BnSend.cpp
-void BNSEND_FreeRealmQueryData();
 char * __fastcall NET_SID_CLIENT_Send_0x41_QueryAdURL(uint32_t dwAdId);
 // SID_QUERYREALMS2 (0x40) client request sender. Queries available Battle.net realms. Packet format: empty (no payload). Sends request, waits for 0x40 response containing realm list with names and descriptions. Returns gpRealmQueryData on success, 0 on send failure.
 void * __stdcall NET_SID_CLIENT_Send_0x40_QueryRealms2();
@@ -224,7 +218,6 @@ void * __stdcall NET_SID_CLIENT_Send_0x40_QueryRealms2();
 void __stdcall BNSEND_FreeChannelListData();
 char * __fastcall NET_SID_CLIENT_Send_0x0B_GetChannelList(int32_t bIsExpansionChar);
 BOOL __fastcall NET_SID_CLIENT_Send_0x0C_JoinChannel(char * szText, int32_t bForceJoin, int32_t nJoinType);
-BOOL __fastcall BNSEND_EncodePacketEscape(char * szText, uint32_t nByteCount);
 BOOL __fastcall NET_SID_CLIENT_Send_0x0B_GetChannelList_0x0A_EnterChat(char * szText1, char * szText2, char * dwProductCode);
 uint32_t __fastcall NET_SID_CLIENT_Send_0x10_LeaveChat();
 BOOL __fastcall NET_SID_CLIENT_Send_0x0E_ChatCommand(uint8_t * szChatText);
@@ -233,7 +226,6 @@ int __stdcall NET_SID_CLIENT_Send_0x15_CheckAd();
 int __fastcall NET_SID_CLIENT_Send_0x21_DisplayAd(char * szDestPath, void * pPoolMgr);
 BOOL __fastcall NET_SID_CLIENT_Send_0x1C_StartAdVex3(char * szGameName, char * szGamePassword, char * szGameDescription, int32_t nFlags);
 DWORD __stdcall BNCLIENT_SendKeepAlive();
-uint32_t __fastcall thunk_NET_SID_CLIENT_Send(uint8_t nPacketId, char * szText);
 int __stdcall NET_SID_CLIENT_Send_0x1F_LeaveGame();
 BOOL __fastcall BNCLIENT_GetEnterChatResponseFlags(uint32_t * pOutFlags);
 // @sourcefile .\BnSend.cpp
@@ -244,7 +236,6 @@ BOOL __fastcall NET_SID_CLIENT_Send_0x22_NotifyJoin(char * szText1, char * szTex
 void __fastcall BNSEND_StoreUserProfileData(uint8_t * pbProfileData, uint32_t nDataSize);
 // SID_LOGONREALMEX (0x3E) client request sender. Computes double-SHA1 password hash for realm logon. Packet format: (DWORD)ClientToken, (BYTE[20])PasswordHash, (STRING)RealmName. Hash computed as SHA1(SHA1(ClientToken, ServerToken, Password)). Sends request, waits for 0x3E response containing MCP server connection info. Increments gnBNetRealmClientToken client token counter.
 void * __fastcall NET_SID_CLIENT_Send_0x3E_LogonRealmEx(char * szRealmName, char * szPassword);
-void __stdcall NET_SID_CLIENT_Send_0x12_LocaleInfo();
 int __fastcall NET_SID_CLIENT_Send_0x16_ClickAd(uint32_t dwAdId, int32_t bRequestType);
 // @sourcefile .\BnSend.cpp
 uint32_t __fastcall NET_SID_CLIENT_Send_0x27_WriteUserData(char * szAccount, uint32_t nCount, char * * pszKeys, char * * pszValues);
@@ -264,14 +255,10 @@ void __fastcall BNSEND_StoreRealmQueryData(uint8_t * pbRealmData, uint32_t nSize
 void __fastcall BNSEND_StoreChannelListData(uint8_t * pbChannelData, uint32_t nSize);
 // @sourcefile .\BnSend.cpp
 void __fastcall BNSEND_StoreGameListData(uint8_t * pbGameData, uint32_t nSize);
-void BNCLIENT_InterlockedCompareExchange(LONG * pDestination, LONG nExchange, LONG nComperand);
-int Unreferenced_0051bea0();
 BOOL __stdcall D2CheckExpansionGame();
-void __fastcall Unreferenced_0051bed0(int nConnectionState);
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall GetDnsResults(void * lpThreadParam);
 void __fastcall GetDnsRecordSync(char * * ppszDnsOutput, char * nDnsThreadParam2);
-void Unreferenced_0051c170();
 struct D2BNetGatewayAccessStr * __stdcall BnetLoadAndReturn();
 void __fastcall GetBnetIp(char * szText, int32_t nBufferOutputLength);
 // Returns current Battle.net connection state into output parameter. Validates param is non-null.
@@ -285,10 +272,7 @@ BOOL __fastcall BNCLIENT_WaitForChangePasswordResponse(uint32_t * pOutResponseCo
 int __fastcall BNCLIENT_EnterChatAndJoinChannel(char * szUsername, char * szStatstring, char * szAccountName, char * szChannelName, uint32_t dwFlags);
 int __stdcall thunk_NET_SID_CLIENT_Send_0x10_LeaveChat();
 BOOL __stdcall BNSEND_Disconnect();
-int __fastcall Unreferenced_0051c570(char * szText);
 int32_t __fastcall NET_SID_CLIENT_Send(uint8_t nPacketId, char * pBytes, uint32_t nSizeNoHeader);
-void __fastcall Unreferenced_0051c6b0(char * szText);
-void __fastcall BNCLIENT_ParseAndEnqueueChatMessages(char * szMessageText);
 // BATTLE.NET PACKET DISPATCH LOOP
 // Iterates over received network buffer, scanning for 0xFF packet start markers and dispatching complete packets to NET_SID_CLIENT_IncomingPacketHandler. For each packet: validates 4-byte header (0xFF, ID, size_lo, size_hi), checks if buffer contains full packet based on 2-byte little-endian size field, dispatches packet data (excluding 4-byte header) to handler, advances buffer pointer by packet size. Returns pointer to remaining unparsed buffer data for next iteration.
 uint32_t __fastcall NET_SID_CLIENT_IncomingPacketHandlerLoop(char * pBytes, uint32_t nSize);
@@ -307,26 +291,13 @@ BOOL __stdcall NET_SID_CLIENT_LogonSequence(char * szServerList);
 int __stdcall BattleConnectFastest();
 HANDLE __fastcall ConnectingToBattleNet();
 void __fastcall BNNEWS_SetNewsChannel(int bIsClassic);
-int __thiscall BNNEWS_GetNewsEntryByIndex(int * pNewsTable, int nIndex);
 uint32_t __thiscall BNNEWS_RoundToPowerOfTwo(struct D2BnNewsTableStrc * pNewsTable, uint32_t dwSize);
-DWORD __stdcall BNNEWS_RoundUpToMultiple(DWORD dwValue, DWORD dwMultiple);
-void __fastcall Unreferenced_0051d350(uint32_t * pDst, uint32_t * pSrc);
 // @sourcefile .\BNNews.cpp
 BOOL __stdcall BNNEWS_SaveToCache();
 // Calls g_pfnMotdCallback(dwEntryId in ECX, szMessage in EDX) once per unread news entry.
 void __stdcall BNNEWS_InvokeCallbacks();
-void __fastcall TSFixedArray_Ui_Destructor_Unref_0051d570(void * pArray);
-void * __thiscall BNNEWS_DestroyNewsTable(struct D2BnNewsTableStrc * pNewsTable, uint8_t bFreeMemory);
 void __thiscall BNNEWS_ReallocateNewsTable(struct D2BnNewsTableStrc * pNewsTable, uint32_t dwNewCapacity);
-void __fastcall TSFixedArray_Ui_Destructor_Unref_0051d670(void * pArray);
-uint32_t * __fastcall Unreferenced_0051d690(uint32_t * pData);
-void __fastcall BNNEWS_ClearNewsTable(struct D2BnNewsTableStrc * pNewsTable);
-void __thiscall BNNEWS_EnsureCapacityWithGrowth(uint32_t * pNewsTable, uint32_t dwAdditionalCount, int bGrow);
-uint32_t * __fastcall Unreferenced_0051d720(uint32_t * pData);
-void __fastcall Unreferenced_0051d730(void * pArray);
 BOOL __stdcall BNNEWS_Shutdown();
-int __fastcall BNNEWS_AllocateNewsEntry(uint32_t * pNewsTable);
-void __thiscall BNNEWS_EnsureCapacity(struct D2BnNewsTableStrc * pNewsTable, uint32_t dwAdditionalCount);
 void __thiscall BNNEWS_SetNewsEntryCount(struct D2BnNewsTableStrc * pNewsTable, uint32_t dwNewCount);
 // BATTLE.NET NEWS PARSER (SID_NEWS_INFO 0x46)
 // Parses news entries from Battle.net packet containing: count(1), unknown(4), motd_timestamp(4), timestamp(4), then array of entries. Each entry: entry_id(4), message(null-terminated). Maintains sorted cache (up to 256 entries) in gpBNetNewsCache, each 0x408 bytes with entry_id at +4 and message at +8. Special case: entry_id=0 triggers callback g_pfnMotdCallback for MOTD. Sorts by entry_id descending, calculates first unread index (g_nFirstUnreadNewsIndex) based on motd_timestamp, saves to disk cache, and invokes UI callbacks.
@@ -338,9 +309,6 @@ int __fastcall NET_SID_CLIENT_Send_0x46_NewsInfo(pfnNewsEntryCallback pfnMotdCal
 void __fastcall BNSEND_HashCDKeyData(void * pOutHash, void * pTokenData, uint32_t nDataLength);
 // Decodes 16-character CD key string into three components (Product: 3 hex digits, Public: 7 hex digits, Private: 9 hex digits). Validates checksum and performs character shuffling/XOR transformations. Returns 1 on success, 0 on failure.
 int __fastcall BNSEND_DecodeCDKeyString(uint32_t * pOutProduct, uint32_t * pOutPublic, char * szCDKey, uint32_t * pOutPrivate);
-BOOL __fastcall BNNEWS_DecodeCDKey26Char(char * szCDKey, uint32_t * pOutValue1, uint32_t * pOutValue2, uint16_t * pOutValue3);
-BOOL __stdcall NET_SID_CLIENT_Send_0x42_CDKey3();
-int Unreferenced_0051e240();
 BOOL __stdcall BNNEWS_DecodeCDKeys();
 // High-level CD key hash helper. Gets server token, retrieves CD key by type (0=classic, 1=expansion), and prepares hash structure for SID_AUTH_CHECK.
 void __fastcall BNSEND_HashCDKeyByType(struct D2CDKeyHashStrc * pOutHash, uint32_t nToken, int32_t nCDKeyType);

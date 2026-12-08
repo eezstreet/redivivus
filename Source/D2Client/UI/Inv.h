@@ -163,14 +163,12 @@ void __stdcall szPrintfBuffer(struct D2UnitStrc * pUnit, uint16_t * wszText);
 void __stdcall INV_FormatArmorClassText(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2, uint16_t * wszText);
 void __stdcall INV_LoadBodySlotImages();
 void __stdcall INV_FreeBodySlotImages();
-uint8_t Unreferenced_00486ad0();
 int32_t __stdcall INV_GetGoldButtonX();
 int32_t __stdcall INV_GetGoldButtonY();
 // Returns whether the inventory is in an interactive (shop/stash/trade) mode. Thirty-three bytes that touch EAX only - a global load, a jump table and a return - so it preserves ECX. Declaring it __stdcall made the decompiler treat ECX as killed by the call, and ClickItemLeft carries a SETZ result in ECX across exactly this call. The lost register became an unassigned local, the pick-up branch was never taken, and clicking an inventory item stopped lifting it.
 BOOL __fastcall INV_IsInteractiveMode();
 BOOL __stdcall INV_IsInteractiveModeEx();
 int __stdcall INV_CheckActionThrottle();
-int Unreferenced_00486d70();
 BOOL __fastcall INV_IsMouseOverCloseButton(int32_t nMouseX, int32_t nMouseY);
 void __stdcall INV_HandleInventoryRightClick(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleMouseMove(struct D2UIMouseMsgStrc * pMsg);
@@ -189,19 +187,16 @@ void __stdcall INV_SelectDefaultNpcButton();
 void __stdcall INV_SetIdentifyMode();
 void __stdcall INV_ExitIdentifyMode();
 void __stdcall INV_InitNpcButtonsByClass();
-void __stdcall PANEL_ClearInvMousePosition();
 // Draws gold amount and coin icon in inventory UI for three contexts: stash (param=0), inventory (param=1), and trade (param=2). Retrieves player's gold from appropriate stat (UNITSTAT_goldbank for stash, UNITSTAT_gold for inventory), formats the number, renders text and animated coin icon at context-specific screen coordinates.
 void __fastcall DRAW_UI_INVENTORY_Gold(int32_t nGoldPanelMode);
 void __stdcall DRAW_UI_Inventory_DrawShop();
 void __stdcall INV_DrawNpcButtonTooltip();
-int Unreferenced_00488890();
 BOOL __stdcall INV_CanReturnToShop();
 void __stdcall INV_HandleShopEscapeKey(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleShopMouseMove(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleShopLeftClick(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_ConsumeInputEvent(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleShopEnterKey(struct D2UIMouseMsgStrc * pMsg);
-void __stdcall INV_HandleShopRightClick(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleShopReturnAction();
 BOOL __stdcall INV_HandleInventoryMouseMove(struct D2UIMouseMsgStrc * pMsg);
 BOOL __stdcall INV_HandleInventoryLeftClick(struct D2UIMouseMsgStrc * pMsg);
@@ -214,7 +209,6 @@ void __fastcall INV_InitTradeMode(int32_t nTradeMode);
 void __stdcall INV_HandleTradeMouseMove(struct D2UIMouseMsgStrc * pMsg);
 // Handles left-click in trade window. Sets/clears gbInventoryDragInProgress based on cursor state. Picks up item from trade grid or places item, sends trade update packet to partner.
 void __stdcall INV_HandleTradeLeftClick(struct D2UIMouseMsgStrc * pMsg);
-void __stdcall INV_HandleTradeRightClick(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleTradeEscapeKey(struct D2UIMouseMsgStrc * pMsg);
 void __fastcall INV_PlayTradeStatusSound(int32_t bLocalAcceptState, int32_t bPartnerAcceptState);
 BOOL __stdcall INV_IsShopBuySellMode();
@@ -223,11 +217,9 @@ BOOL __stdcall INV_GetGambleFlag();
 void __stdcall INV_StashOpened();
 void __fastcall INV_StashOpenedWithGold(int nTransactionType);
 void __fastcall INV_SetInventoryActive(int32_t bActive);
-void Unreferenced_00489a10();
 void __stdcall INV_HandleStashMouseMove(struct D2UIMouseMsgStrc * pMsg);
 // Handles left-click in stash window. Sets/clears gbInventoryDragInProgress based on cursor state. Picks up item from stash grid or places item, sends stash update packet to server.
 void __stdcall INV_HandleStashLeftClick(struct D2UIMouseMsgStrc * pMsg);
-void __stdcall INV_PanelKeyNoOp_Unref_00489cd0(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleStashEscapeKey(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleStashRightClick(struct D2UIMouseMsgStrc * pMsg);
 void __fastcall INV_SetStashNpcGuid(struct D2UnitStrc * pUnit);
@@ -237,11 +229,9 @@ void __stdcall INV_LoadStashImages();
 void __stdcall INV_FreeStashImages();
 void __stdcall CloseStash();
 void __stdcall CloseCube();
-void __fastcall Transmute(int32_t nParam);
 void __stdcall INV_HandleCubeMouseMove(struct D2UIMouseMsgStrc * pMsg);
 // Handles left-click in cube window. Sets/clears gbInventoryDragInProgress based on cursor state. Picks up item from cube grid or places item, validates cube placement rules.
 void __stdcall INV_HandleCubeLeftClick(struct D2UIMouseMsgStrc * pMsg);
-void __stdcall INV_HandleCubeRightClick(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INV_HandleCubeEscapeKey(struct D2UIMouseMsgStrc * pMsg);
 // Calls SetUIFlag(UI_CUBE, UI_SET, 0) - and
 // SetUIFlag @00455f20 writes 1 into GFX_bShowUIFlag[eUI] for UI_SET, returning 1/0 for
@@ -269,7 +259,6 @@ void __stdcall INV_DrawHirelingName(struct D2UnitStrc * pUnit);
 void __stdcall INV_DrawHirelingStatLabels();
 void __stdcall INV_DrawHirelingEmptySlots(struct D2UnitStrc * pUnit);
 void __fastcall INV_DrawHirelingCursorHighlight(struct D2UnitStrc * pUnit);
-struct D2UnitStrc * Unreferenced_0048b640();
 void __stdcall INV_HandleMercInvLeftDown(struct D2UIMouseMsgStrc * pMsg);
 // Handles left-click events in mercenary inventory UI. Checks for close button click, then iterates through mercenary equipment slots to handle item equipping/unequipping. Validates item compatibility with mercenary, removes items client-side, sends 0x61 packet to server, and plays appropriate success/failure sounds.
 void __stdcall INV_HandleMercInvLeftClick(struct D2UIMouseMsgStrc * pMsg);

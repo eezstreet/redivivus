@@ -121,24 +121,14 @@ BOOL fpInsertPlayCd();
 BOOL fpInsertExpansionCd();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Launch)
-void __fastcall FORMS_DestroyEncoderContext_Thunk_Unref_0041f930(uint32_t * pEncoder);
-void __fastcall FORMS_DestroyEncoderContext_Thunk_Unref_0041f940(uint32_t * pEncoder);
-uint16_t __fastcall Unreferenced_0042e5c0(uint16_t nValue);
 void __fastcall CRYPTO_ByteSwap16Array(uint16_t * pArray, uint32_t nCount);
-uint16_t * __thiscall CRYPTO_ByteSwap32Array(uint16_t * pwOut, uint16_t wValue);
-uint16_t __fastcall Unreferenced_0042e610(uint16_t * pCharacter);
-int __fastcall Unreferenced_0042e620(uint16_t * pChar);
-int __fastcall Unreferenced_0042e630(uint16_t * pChar);
-uint16_t * __thiscall CRYPTO_ByteSwap64Array(uint16_t * pwIn, uint16_t * pwOut);
 void __fastcall MAINMENU_SetGlobalValue1(pfnUIMenuInstance pfnMenuInstance);
 void __fastcall MAINMENU_SetGlobalFlag(int32_t nValue);
-BOOL __stdcall MAINMENU_GetMainMenuUIActive();
 // Loads all predefined DC6 image resources for main menus and UI elements. Constructs file paths using wsprintfA into a stack buffer, then loads 40+ DC6 images (buttons, backgrounds, popups) via IMAGE_LoadDC6. Expansion detection switches between classic and expansion asset paths for 8 conditional images.
 void __stdcall IMAGE_LoadPredefinedImages();
 void __stdcall IMAGE_FreePredefinedImages();
 // Loads a palette pair (.dat and .pl2 files) for rendering. Constructs full paths by prepending "DATA\\GLOBAL\\" to the input filenames, checks if the palette is "palette\\fechar\\pal.dat" via string comparison, sets global flag gnIsFecharPalette accordingly, then calls D2Win palette loader with the constructed paths.
 int __fastcall D2GFX_SetPaletteForDraw(char * szPaletteDat, char * szPalettePl2);
-void __stdcall Unreferenced_0042f370();
 struct D2ControlStrc * __fastcall FORMS_CreateAnyFormFromList(int32_t nFormIndex);
 void __stdcall FORMS_DestroyList();
 struct D2ControlStrc * __fastcall FORMS_CreateAnyFormFromListExEx(int32_t nFormIndex);
@@ -185,7 +175,6 @@ BOOL __stdcall MAINMENU_DisableControlIfDataNonZero2(struct D2ControlMsg * pCont
 // Shows BNet account creation UI. Clears gbPasswordChangeInProgress, creates form with username/password/confirmation fields. Entry point for new account flow from main menu.
 void __stdcall UIMENU_CreateBattleNetAccount();
 void __stdcall UIMENU_BackgroundAndExpansionText();
-uint8_t __stdcall MAINMENU_FilterNewlineKey(int16_t wChar);
 int __stdcall MAINMENU_PollRevisionCheckPump(int nFrameIndex);
 BOOL __stdcall MAINMENU_OnPressCreateBattleNetAccount(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_ScrollListExUp(struct D2ControlMsg * pControlMsg);
@@ -234,9 +223,6 @@ BOOL __stdcall MAINMENU_FreeRealmList();
 int MAINMENU_CompareRealmNames(LPCVOID pRealmA, LPCVOID pRealmB);
 int __stdcall MAINMENU_GetRealmCount();
 char * __fastcall MAINMENU_GetRealmName(int32_t nIndex);
-// Returns the description string of realm entry nIndex (g_pBNetRealmList[nIndex][1], filled by MAINMENU_QueryAndBuildRealmList); halts (MainMenus.cpp line 4450) on an empty slot.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-char * __fastcall MAINMENU_GetRealmDescription(int nIndex);
 int __stdcall MAINMENU_ReturnTrue(int nControlIndex);
 BOOL __stdcall SAVEFILE_FindAllSaveFiles();
 BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect(struct D2ControlMsg * pControlMsg);
@@ -245,8 +231,6 @@ void __stdcall MAINMENU_AppendCreditsEnd();
 // @sourcefile .\Src\MainMenus.cpp
 uint16_t * __stdcall MAINMENU_LoadCreditsFile(uint32_t * pnCharCount);
 void __stdcall MAINMENU_SyncCreditsColumns();
-void __stdcall Unreferenced_00431020();
-void Unreferenced_00431040();
 // @sourcefile .\Src\MainMenus.cpp
 // Registers: nReserved (ECX) is 0 at the only call site and not read.
 int __fastcall MAINMENU_DisplayCredits(int32_t nReserved);
@@ -264,20 +248,15 @@ BOOL __stdcall MAINMENU_OnPressTcpIpOptions(struct D2ControlMsg * pControlMsg);
 uint32_t __fastcall MAINMENU_DetectDoubleClick(struct D2ControlMsg * pMsg);
 void __stdcall UIMENU_ShowRealmNameOnButton();
 BOOL __stdcall MAINMENU_CleanupSoundAndClearMessageLoop(struct D2ControlMsg * pControlMsg);
-void __fastcall Unreferenced_00431c60(uint8_t * pPacket, int nSize);
 int __stdcall MAINMENU_HandleNetworkPacket(int nFrameIndex);
 int __stdcall MAINMENU_ClearLoopFlagPump(int nFrameIndex);
 BOOL __stdcall UIMENU_TCPIPAddressInput(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressStartTcpIpTimer(struct D2ControlMsg * pControlMsg);
 int __stdcall MAINMENU_CreateGameServerThreadPump(int nFrameIndex);
-BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect_Unref_00431f50(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_CheckCharacterSaveFileExists();
-BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect_Unref_00432020(struct D2ControlMsg * pControlMsg);
-BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect_Unref_00432040(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressInvokeCurrentMenuInstance(struct D2ControlMsg * pControlMsg);
 // Shows password change UI. Sets gbPasswordChangeInProgress flag, creates form with old/new password fields, email input. Validates Battle.net connectivity before showing.
 void __stdcall UIMENU_ChangePassword();
-BOOL __stdcall MAINMENU_OnPressChangePassword_Unref_00432300(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressSaveAccountNameAndShowDisconnected(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressShowDisconnectedFromBattleNet2(struct D2ControlMsg * pControlMsg);
 uint32_t __stdcall MAINMENU_PollMCPThreadStatus();
@@ -296,7 +275,6 @@ void __fastcall UIMENU_CreatePopupWithContent(uint16_t * wszTitle, uint16_t * ws
 void __fastcall UIMENU_CreatePopupWithContentAndFooter(uint16_t * wszTitle, uint16_t * wszContent, uint16_t * wszFooter, pfnUIMenuInstance pMenuInstance);
 void __fastcall UIMENU_CrashingCantTestIt(uint16_t * wszText1, uint16_t * wszText2, uint16_t * wszText3, uint16_t * wszText4, pfnUIMenuInstance pfnMenuInstance);
 void __fastcall MAINMENU_ShowPopupDialog(uint16_t * wszText, pfnUIMenuInstance pfnMenuInstance, int32_t bHasCancel);
-void __fastcall Unreferenced_00433440(uint16_t * wszText, pfnUIMenuInstance pfnMenu);
 void __fastcall MAINMENU_ShowPopupWithCancel(uint16_t * wszText, pfnUIMenuInstance pfnMenuInstance);
 void __fastcall UIMENU_CreateSmallPopup(uint16_t * wszTitle, pfnUIMenuInstance pfnMenuInstance);
 BOOL __stdcall MAINMENU_DismissPopup(struct D2ControlStrc * pControl);
@@ -354,15 +332,12 @@ BOOL __stdcall MAINMENU_OnPressLogIn(struct D2ControlStrc * pControl);
 BOOL __stdcall MAINMENU_OnPressReturnToMainMenuAgain(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressNewAccountNoticeOk(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressDestroyListAndReturnToMainMenuAgain(struct D2ControlMsg * pControlMsg);
-BOOL __stdcall MAINMENU_SetUIActiveAndMainMenuAgain(struct D2ControlMsg * pControlMsg);
-int __stdcall Unreferenced_00436340(int param_1);
 BOOL __stdcall MAINMENU_OnPressCommitNewCharacterAndStartGame(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressCreateHeroSinglePlayer(struct D2ControlMsg * pControlMsg);
 void __stdcall UIMENU_ConfirmCreateCharacter();
 // BNet account creation handler. Validates username/password from gbPasswordChangeInProgress inputs (2-15 chars, matching confirmation), shows please-read dialog on success or error popup on validation failure.
 BOOL __stdcall MAINMENU_OnSubmitCreateBattleNetAccount(struct D2ControlStrc * pControl);
 BOOL __stdcall MAINMENU_OnPressCreateCharacterOk(struct D2ControlStrc * pControl);
-void __stdcall MAINMENU_ClearBnetProgressBarAndTimer();
 void __stdcall MAINMENU_BnetConnectionProgress();
 BOOL __stdcall MAINMENU_OnPressConfirmSkipEmailPopup(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_OnPressAcceptEmailAddress(struct D2ControlMsg * pControlMsg);
@@ -397,12 +372,6 @@ BOOL __stdcall MAINMENU_OnPressShowDisconnectedFromBattleNet2Alt2(struct D2Contr
 BOOL __stdcall thunk_UIMENU_YouWereDisconnectedFromBattleNet3(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall MAINMENU_HandleEmailChange(int32_t bSubmit);
 BOOL __stdcall MAINMENU_OnSubmitResetPassword(int32_t bSubmit);
-// Returns dwFlags & 0x20.
-// Provenance: asm 004379d0..004379d5; unreferenced in 1.14d.
-uint32_t __fastcall MAINMENU_TestFlag0x20(uint32_t dwFlags);
-// Returns (dwFlags >> 8) & 0x1f.
-// Provenance: asm 004379e0..004379e8; unreferenced in 1.14d.
-uint32_t __fastcall MAINMENU_GetFlagBits8To12(uint32_t dwFlags);
 int __stdcall LAUNCHER_PollBNConnectionPump(int nFrameIndex);
 #endif // D2_MODULE_D2Launch
 // 9 internal functions (defined in .cpp)

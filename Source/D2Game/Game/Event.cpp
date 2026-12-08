@@ -609,11 +609,6 @@ void __fastcall EVENT_TriggerImmediate(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
     EVENT_TriggerTimerInternal(nullptr, nArg1, nArg2, pUnit, nTimerType, pGame);
 }
 
-// Triggers an immediate timer with a custom callback function. Calls EVENT_TriggerTimerInternal with the supplied fpTimerFunction. Unused in the codebase (0 call sites), but provided as API symmetry with EVENT_TriggerImmediate.
-void __fastcall EVENT_TriggerWithCallback(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2TimerTypeDWORD nTimerType, fpTimerFunctionUnit pfnTimer, int32_t nArg1, int32_t nArg2) {
-    EVENT_TriggerTimerInternal(pfnTimer, nArg1, nArg2, pUnit, nTimerType, pGame);
-}
-
 // Core timer scheduling. Returns at once for eTimerType >= 0xF. nFrame == -1 runs the
 // timer immediately through EVENT_TriggerTimerInternal and returns. Otherwise nFrame is raised to
 // dwGameFrame+1 when not in the future; for a player in STATE 0x36 and eTimerType 2 it first calls

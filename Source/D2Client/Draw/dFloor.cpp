@@ -19,25 +19,6 @@
 
 namespace D2Client {
 
-BOOL __stdcall DRAW_ShouldDrawEdges(int32_t nParam) {
-    D2LevelsTxt* pLevelTxt;
-    DWORD dwResMode;
-    D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
-    if (pRoom) {
-      eD2LevelId eLevel;
-      eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-      pLevelTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eLevel);
-      if (pLevelTxt->DrawEdges != '\0' && !nParam) {
-        dwResMode = D2gfx::D2GFX::D2GFX_GetResolutionMode();
-        if (dwResMode == 2) {
-          return 1;
-        }
-      }
-    }
-
-    return 0;
-}
-
 // TRUE when left <= nX < right and top <= nY < bottom; halts (dFloor.cpp line 118, ptRect) on a NULL rect.
 // Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
 // 1.14d mac: 0005fdfe

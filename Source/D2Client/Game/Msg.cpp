@@ -37,13 +37,6 @@ void __stdcall NET_SendPacket0x3f_0x1a() {
     NET_D2GS_CLIENT_Send_SHORT('?', 0x1a);
 }
 
-int __stdcall RENDERING_GetEngineMode() {
-    // Static local variables (originally global data)
-    static uint32_t gnEngineMode; D2_STATIC_GUARD_BSS(gnEngineMode, "D2Client::GAME::Msg::RENDERING_GetEngineMode::gnEngineMode");
-
-    return gnEngineMode;
-}
-
 // Client-side sender for opcode 0x67 (game join/create handshake). Fills D2GSPacketClt0x67 with game name, game type (SP/open-bnet/LAN/open), char class (or arena default), language code, arena flags (initialising to ClientUpdate|Expansion if zero), difficulty, and saved character name, then dispatches via NET_D2GS_CLIENT_SendPacketAfterChecks.
 // 1.14d mac: 00072e2f
 void __fastcall NET_D2GS_CLIENT_Send_0x67(char * szGameName, uint32_t nArenaFlags) {
@@ -218,13 +211,6 @@ void __fastcall NET_D2GS_CLIENT_Send_0x68(int16_t nGameToken, int32_t nGameHash)
     Storm::Source::SSTR::SStrCopy(packet.szCharName, D2Game::Save::szSaveCharacterName, 0x7fffffff);
     D2Net::SRC::Client::NET_D2GS_CLIENT_SendPacketAfterChecks(0x25, 0, (char*)&packet);
     gnD2GSBytesSentTotal += 0x25;
-    gnD2GSPacketsSentTotal++;
-}
-
-void __stdcall NET_D2GS_CLIENT_Send_0x6A() {
-    char nOpcode = 0x6a;
-    D2Net::SRC::Client::NET_D2GS_CLIENT_SendPacketAfterChecks(sizeof(nOpcode), 0, &nOpcode);
-    gnD2GSBytesSentTotal++;
     gnD2GSPacketsSentTotal++;
 }
 
@@ -483,16 +469,6 @@ void __fastcall NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT(uint8_t nPacketId, int16_
     NET_D2GS_CLIENT_Send(&packet.nId, 7);
 }
 
-void __fastcall NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT_SHORT(uint8_t nPacketId, int16_t nArg1, int16_t nArg2, int16_t nArg3, int16_t nArg4) {
-    D2GSPacketClt_CMD_SHORT_SHORT_SHORT_SHORT packet;
-    packet.nArg2 = nArg2;
-    packet.nId = nPacketId;
-    packet.nArg1 = nArg1;
-    packet.nArg3 = nArg3;
-    packet.nArg4 = nArg4;
-    NET_D2GS_CLIENT_Send(&packet.nId, 9);
-}
-
 // 1.14d mac: 00073774
 void __fastcall NET_D2GS_CLIENT_Send_INT(uint8_t nId, int32_t nArg1) {
     D2GSPacketClt_CMD_INT sPacket;
@@ -590,11 +566,6 @@ void __fastcall NET_D2GS_CLIENT_Send_0x66(void * pData, uint32_t nLen) {
     }
 
     Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x452);
-    exit(-1);
-}
-
-void __stdcall NET_D2GS_CLIENT_Send_0x66_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
     exit(-1);
 }
 

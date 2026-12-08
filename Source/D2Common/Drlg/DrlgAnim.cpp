@@ -241,10 +241,6 @@ void __fastcall DRLGROOMTILE_AllocAnimTiles(D2RoomExStrc * pRoomEx, int nFrameSt
     DRLGANIM_AllocAnimatedTiles(pRoofGrids, pRoomEx, nFrameStep, pTileGrid->sRoomTiles.pRoofTiles, pTileGrid->nShadows);
 }
 
-int __fastcall DRLGANIM_GetOrientationFromIndex_Unref_0066d7e0(int nAnimIndex) {
-    return gaDs1TileTypeConversion[nAnimIndex + 0x1a];
-}
-
 // Returns the tile orientation value for a given animation index by indexing the static gnDrlgAnimFrameCounter lookup table. Maps DS1 animation indices to their corresponding DRLG orientation constants.
 // 1.14d mac: 001614cf
 int __fastcall DRLGPRESET_MapTileType(int nAnimIndex) {

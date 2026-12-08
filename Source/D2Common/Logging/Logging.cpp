@@ -8,13 +8,6 @@
 
 namespace D2Common::Logging {
 
-void __fastcall D2COMMON_Set_gpItemTypeTableContext(uint32_t nSize) {
-    // Static local variables (originally global data)
-    static unsigned long long gpItemTypeTableContext = 0; D2_STATIC_GUARD(gpItemTypeTableContext, "D2Common::Logging::D2COMMON_Set_gpItemTypeTableContext::gpItemTypeTableContext");
-
-    *(uint32_t*)(char*)&gpItemTypeTableContext = nSize;
-}
-
 // Opens the log file for writing, in text mode.
 // 00624720 is the out-of-line copy, with no callers; LOGGING_OpenLogFile expands it.
 static inline FILE * LOGGING_OpenFile(char * szLogFileName) {
@@ -25,12 +18,6 @@ static inline FILE * LOGGING_OpenFile(char * szLogFileName) {
 // 00624730 is the out-of-line copy, with no callers; CloseLogging expands it.
 static inline void LOGGING_CloseFile(FILE * pFile) {
     fclose(pFile);
-}
-
-void __stdcall MISC_SafeStrncpy(char * szText, size_t nSize) {
-    _SYSTEMTIME szLogBuf;
-    /* LPSYSTEMTIME lpSystemTime for GetLocalTime */ GetLocalTime(&szLogBuf);
-    Storm::Source::SSTR::SStrPrintf(szText, nSize, "%02u:%02u:%02u.%03u\t", (uint32_t)szLogBuf.wHour, (uint32_t)szLogBuf.wMinute, (uint32_t)szLogBuf.wSecond, (uint32_t)szLogBuf.wMilliseconds);
 }
 
 // NOTE: Callee-saved register params inferred (medium confidence): pchar (EBX): char*
@@ -57,12 +44,6 @@ static void __fastcall StoreLogging(FILE * pFile, uint32_t nThreadId, uint32_t n
     }
 }
 
-void LOGGING_FilePrintf(FILE * pFile, uint32_t dwGame, uint32_t dwFrame, uint32_t dwClient, uint32_t dwLogType, char * szFilename, uint32_t nLine, char * szFormatString, ...) {
-    va_list __va;
-    va_start(__va, szFormatString);
-    StoreLogging(pFile, dwGame, dwFrame, dwClient, dwLogType, szFilename, nLine, szFormatString, __va);
-}
-
 // 1.14d mac: 0017ba7d
 void LOGGING_LogLine(int32_t nGame, int32_t nFrame, int32_t nClient, int32_t nLogType, char * szFilename, int32_t nLine, char * szFormatString, ...) {
     va_list __va;
@@ -74,38 +55,6 @@ void LOGGING_LogLine(int32_t nGame, int32_t nFrame, int32_t nClient, int32_t nLo
     /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&lpCriticalSection_0096ca30);
     StoreLogging(pLOGFILE, nGame, nFrame, nClient, nLogType, szFilename, nLine, szFormatString, __va);
     /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&lpCriticalSection_0096ca30);
-}
-
-// @wasnamed StoreLogging - one name on two different functions.
-// @evidence Has its own critical section 0096ca30 and its own pLOGFILE, and formats
-// "Game:%02d\tFrame:%d\tClient:%02d\t" plus Type:System/Type:Game and Size:%d. 00624780 is the generic
-// time/thread/level logger. Two different loggers, one name.
-// @caveat zero xrefs - called through a pointer or dead. Name derived from its format strings.
-void StoreGameLogging(int32_t nGame, int32_t nFrame, int32_t nClient, int32_t nLogType, int32_t nLogTypeArg, char * szFormat, ...) {
-    va_list __va;
-    va_start(__va, szFormat);
-    char szLogLine[500];
-    if (pLOGFILE && bLOGFILE_ENABLED) {
-      EnterCriticalSection(&lpCriticalSection_0096ca30);
-      Storm::Source::SSTR::SStrPrintf(szLogLine, 500, "Game:%02d\tFrame:%d\tClient:%02d\t", nGame, nFrame, nClient);
-      if (nLogType == 1) {
-        strcat(szLogLine, "Type:System\t");
-      } else {
-        strcat(szLogLine, "Type:Game\t");
-      }
-
-      int nLength = (int)strlen(szLogLine);
-      char* pszBody = szLogLine + nLength;
-      int nSize = 500 - nLength;
-      int nPrefixLen = Storm::Source::SSTR::SStrPrintf(pszBody, nSize, "Size:%d\n", nLogTypeArg);
-      nSize -= nPrefixLen;
-      pszBody += nPrefixLen;
-      Storm::Source::SSTR::SStrVPrintf(pszBody, nSize, szFormat, __va);
-      strcat(pszBody, "\n\n");
-      fwrite(szLogLine, strlen(szLogLine), 1, pLOGFILE);
-      fflush(pLOGFILE);
-      LeaveCriticalSection(&lpCriticalSection_0096ca30);
-    }
 }
 
 // 1.14d mac: 0017b828

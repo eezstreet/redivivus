@@ -201,21 +201,4 @@ void __fastcall MONSTER_FreeUnitNodes(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     pUnit->nNodeTableIndex = 0xb;
 }
 
-void __fastcall TARGETS_FreeAllUnitNodes(::SGAMEDATA * pGame) {
-    if (!pGame) {
-      return;
-    }
-
-    D2UnitNodeStrc** ppNodeSlot = pGame->pUnitNodes;
-    D2UnitNodeStrc* pNode = *ppNodeSlot;
-    for (int i = 0; i < 10; i++) {
-      if (pNode && pNode->pUnit) {
-        UNIT_FreeUnitNodes(pGame, pNode->pUnit);
-      }
-
-      ppNodeSlot++;
-      pNode = *ppNodeSlot;
-    }
-}
-
 } // namespace D2Game::GAME::Targets

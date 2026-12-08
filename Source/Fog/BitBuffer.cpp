@@ -35,82 +35,6 @@ void __stdcall UnsetBitAtOffset(char * pBuffer, int32_t nOffset) {
     pBuffer[nOffset >> 3] &= (uint8_t)gadwInvBitMasks[nOffset & 7];
 }
 
-void __stdcall XorBitAtOffset(char * pBuffer, int32_t nOffset) {
-    pBuffer[nOffset >> 3] ^= (uint8_t)gadwBitMasks[nOffset & 7];
-}
-
-void __stdcall BITBUF_AndBuffers(uint32_t * pBufferA, uint32_t * pBufferB, uint32_t * pDest, int32_t nBitCount) {
-    nBitCount = (nBitCount + 7) / 8;
-    int nDwordBytes = nBitCount / 4 * 4;
-    int i;
-    for (i = 0; i < nDwordBytes; i += 4) {
-      *(uint32_t*)((uint8_t*)pDest + i) = *(uint32_t*)((uint8_t*)pBufferA + i) & *(uint32_t*)((uint8_t*)pBufferB + i);
-    }
-
-    switch (nBitCount - nDwordBytes) {
-      case 3:
-        ((uint8_t*)pDest)[i + 2] = ((uint8_t*)pBufferA)[i + 2] & ((uint8_t*)pBufferB)[i + 2];
-      case 2:
-        ((uint8_t*)pDest)[i + 1] = ((uint8_t*)pBufferA)[i + 1] & ((uint8_t*)pBufferB)[i + 1];
-      case 1:
-        ((uint8_t*)pDest)[i] = ((uint8_t*)pBufferA)[i] & ((uint8_t*)pBufferB)[i];
-    }
-}
-
-void __stdcall BITBUF_OrBuffers(uint8_t * pBufferA, uint32_t * pBufferB, uint8_t * pDest, int32_t nBitCount) {
-    nBitCount = (nBitCount + 7) / 8;
-    int nDwordBytes = nBitCount / 4 * 4;
-    int i;
-    for (i = 0; i < nDwordBytes; i += 4) {
-      *(uint32_t*)(pDest + i) = *(uint32_t*)(pBufferA + i) | *(uint32_t*)((uint8_t*)pBufferB + i);
-    }
-
-    switch (nBitCount - nDwordBytes) {
-      case 3:
-        pDest[i + 2] = pBufferA[i + 2] | ((uint8_t*)pBufferB)[i + 2];
-      case 2:
-        pDest[i + 1] = pBufferA[i + 1] | ((uint8_t*)pBufferB)[i + 1];
-      case 1:
-        pDest[i] = pBufferA[i] | ((uint8_t*)pBufferB)[i];
-    }
-}
-
-void __stdcall BITBUF_NotBuffer(uint8_t * pSrc, uint32_t * pDest, int32_t nBitCount) {
-    int nByteCount = (nBitCount + 7) / 8;
-    int nDwordBytes = nByteCount / 4 * 4;
-    int i;
-    for (i = 0; i < nDwordBytes; i += 4) {
-      *(uint32_t*)((uint8_t*)pDest + i) = ~*(uint32_t*)(pSrc + i);
-    }
-
-    switch (nByteCount - nDwordBytes) {
-      case 3:
-        ((uint8_t*)pDest)[i + 2] = ~pSrc[i + 2];
-      case 2:
-        ((uint8_t*)pDest)[i + 1] = ~pSrc[i + 1];
-      case 1:
-        ((uint8_t*)pDest)[i] = ~pSrc[i];
-    }
-}
-
-void __stdcall BITBUF_XorBuffers(uint8_t * pBufferA, uint32_t * pBufferB, uint8_t * pDest, int32_t nBitCount) {
-    nBitCount = (nBitCount + 7) / 8;
-    int nDwordBytes = nBitCount / 4 * 4;
-    int i;
-    for (i = 0; i < nDwordBytes; i += 4) {
-      *(uint32_t*)(pDest + i) = *(uint32_t*)(pBufferA + i) ^ *(uint32_t*)((uint8_t*)pBufferB + i);
-    }
-
-    switch (nBitCount - nDwordBytes) {
-      case 3:
-        pDest[i + 2] = pBufferA[i + 2] ^ ((uint8_t*)pBufferB)[i + 2];
-      case 2:
-        pDest[i + 1] = pBufferA[i + 1] ^ ((uint8_t*)pBufferB)[i + 1];
-      case 1:
-        pDest[i] = pBufferA[i] ^ ((uint8_t*)pBufferB)[i];
-    }
-}
-
 // 1.14d mac: 002ec750
 void __stdcall InitBitBuffer(D2BitBufferStrc * pBitBuffer, uint8_t * pBytes, uint32_t nSize) {
     if (!pBitBuffer) {
@@ -260,36 +184,6 @@ void __stdcall BitBufferEndCurrentByte(D2BitBufferStrc * pBitBuffer) {
     }
 
     *pBitBuffer->pBuffer = 0;
-}
-
-void __stdcall BITBUFFER_WriteDwordPair(D2BitBufferStrc * pBitBuffer, int32_t * nValue, int32_t nSize) {
-    WriteValueToBitBuffer(pBitBuffer, nValue[nSize * 2], nValue[nSize * 2 + 1]);
-}
-
-int32_t __stdcall BITBUFFER_ReadHuffmanValue(D2BitBufferStrc * pBitBuffer, int32_t * pHuffmanTree) {
-    uint32_t nBit;
-    uint32_t nBitsAtPos;
-    int nNodeBase = 0;
-    while (true) {
-      int iVar1;
-      nBitsAtPos = pBitBuffer->nBitsAtPos;
-      nBit = (gadwBitMasks[nBitsAtPos] & (uint32_t)*pBitBuffer->pBuffer) >> D2_SHIFT_COUNT(nBitsAtPos);
-      pBitBuffer->nBitsAtPos = nBitsAtPos + 1;
-      if (nBitsAtPos + 1 == 8) {
-        pBitBuffer->pBuffer++;
-        pBitBuffer->nCurrentPos++;
-        pBitBuffer->nBitsAtPos = 0;
-      }
-
-      iVar1 = nBit + nNodeBase;
-      if (pHuffmanTree[iVar1] >= 0) {
-        break;
-      }
-
-      nNodeBase = iVar1 * 2 + 2;
-    }
-
-    return pHuffmanTree[nBit + nNodeBase];
 }
 
 } // namespace Fog::BitBuffer

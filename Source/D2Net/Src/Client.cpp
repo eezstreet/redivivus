@@ -35,19 +35,6 @@ static uint32_t gbClientConnectionShutdown = 0; D2_STATIC_GUARD(gbClientConnecti
 
 namespace D2Net::SRC::Client {
 
-// Sets client connection timeout value in gnNetConnectionTimeoutMs. Thread-safe update via critical section. Only applies to non-singleplayer modes.
-// 1.14d mac: 002dcb35
-void __fastcall NET_CLIENT_SetConnected(int32_t bConnected) {
-    BOOL BVar1 = ::D2Net::Game::Server::NET_D2GS_CLIENT_CheckIfConnectionTypeIsSinglePlayer();
-    if (BVar1) {
-      return;
-    }
-
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&lpCriticalSection_00882ce8);
-    ::D2Net::SRC::Client::gbClientConnected = bConnected;
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&lpCriticalSection_00882ce8);
-}
-
 // Gets client connection timeout value from gnNetConnectionTimeoutMs. Thread-safe read via critical section. Returns 1 for singleplayer, 0 if no packet buffer.
 // 1.14d mac: 002dcb74
 int32_t __stdcall NET_CLIENT_IsConnected() {
@@ -228,29 +215,6 @@ int __stdcall NET_D2GS_CLIENT_ParseRecvBufferIntoPacketQueues() {
     return bHasCompressionPacket;
 }
 
-void Unreferenced_0052aaa0() {
-    WSAGetLastError();
-    BOOL BVar1 = ::D2Net::Game::Server::NET_D2GS_CLIENT_CheckIfConnectionTypeIsSinglePlayer();
-    if (BVar1) {
-      return;
-    }
-
-    EnterCriticalSection(&lpCriticalSection_00882ce8);
-    ::D2Net::SRC::Client::gbClientConnected = 0;
-    LeaveCriticalSection(&lpCriticalSection_00882ce8);
-}
-
-void Unreferenced_0052aad0() {
-    BOOL BVar1 = ::D2Net::Game::Server::NET_D2GS_CLIENT_CheckIfConnectionTypeIsSinglePlayer();
-    if (BVar1) {
-      return;
-    }
-
-    EnterCriticalSection(&lpCriticalSection_00882ce8);
-    ::D2Net::SRC::Client::gbClientConnected = 0;
-    LeaveCriticalSection(&lpCriticalSection_00882ce8);
-}
-
 // lpStartAddress parameter of CreateThread
 // 1.14d mac: 002dcd68
 DWORD __stdcall ThreadClientToServer(void * lpThreadParam) {
@@ -348,16 +312,6 @@ DWORD __stdcall ThreadClientToServer(void * lpThreadParam) {
         }
       }
     }
-}
-
-// Sends packet to server. Validates packet size <= 0x204 bytes, forwards to NET_SendPacketToClient (misnomer in callee name).
-void __fastcall NET_CLIENT_SendPacketToServer(void * pUnused, uint16_t nPacketSize, char * pPacket) {
-    if (nPacketSize > 0x204) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1c6);
-      exit(-1);
-    }
-
-    ::D2Net::Game::Server::NET_EnqueueLocalClientPacket(pPacket, nPacketSize);
 }
 
 static int32_t NET_SendPacketToD2GSOnline(char * pBytes, uint32_t nSize) {

@@ -44,15 +44,6 @@ float __stdcall MATH_sinTable_f32_Lookup(uint32_t findex);
 void __fastcall THREADING_DeleteCriticalSection_Thunk(void * pElement);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
-void __stdcall Return_Unref_00409c70();
-void __stdcall Return_Unref_0040a030();
-int32_t __stdcall FOG_GetAsyncFileCount_ReturnZero_Unref_0040a070();
-void __stdcall Return_Unref_0040ada0();
-void __stdcall Return_Unref_0040b110();
-void __stdcall Return_Unref_0040b120();
-void __fastcall THREADING_EnterCriticalSection_Thunk(void * pElement);
-void __fastcall THREADING_LeaveCriticalSection_Thunk(void * pElement);
-_EXCEPTION_DISPOSITION __GSHandlerCheck_EH_6ca548(struct EHExceptionRecord * pExceptionRecord, struct EHRegistrationNode * pRegistrationNode, struct _CONTEXT * pContext, void * pDispatcherContext);
 #endif // D2_MODULE_Fog
 
 } // namespace Fog

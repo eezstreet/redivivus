@@ -87,8 +87,6 @@ uint32_t __fastcall A2Q6_GetNextFalseTombPortalClassIdForGame(::SGAMEDATA * pGam
 uint8_t __fastcall Q14_TimerCreatePortal(::SGAMEDATA * pGame, struct D2QuestDataStrc * pQuestData);
 // Q14 helper: scans the victim object's room for any UNIT_WARP and walks the operating player through it (SUnit::TakeStairs). Used by the tomb-stairs operate fn.
 void __fastcall TakeStairs(struct D2ObjectOperateFnArg * pOperateArg);
-// Q14 object OperateFn: stairs/warp into the Tal Rasha tombs. Allows traversal only if The Seven Tombs isn't introduced yet OR the Duriel-area portal has already been created (field_0x0B), and the warp object is in Walk (open) anim. Calls TakeStairs. No quest-state transition.
-uint32_t __fastcall Q14_OperateStairsToTombs(struct D2ObjectOperateFnArg * pOperateArg);
 // Q14 object InitFn (Objects_InitFn37): on spawn of a Q14 quest object, records its GUID into A2Q6 data (field_0x28) and marks it present (field_0x6=1). Sets the object's client visibility/update mode: hidden(2) if quest not introduced or already-portal-created flag set, else visible(0). No quest-record state change.
 void __fastcall Objects_InitFn37(struct D2ObjectInitFnArg * pInitArg);
 // Q14 object InitFn (Objects_InitFn38): records this object's GUID into A2Q6 data and sets bAllPlayersLeft. Update mode = hidden(2) if quest not introduced, else field_0x18. No quest-record state change.

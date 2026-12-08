@@ -170,18 +170,6 @@ int32_t __fastcall SKILLS_CalcSkillParam(eD2Skills eSkill, int32_t nSkillLevel) 
     return (nSkillLevel - 1) * pSkillsTxt->Param[7] + pSkillsTxt->Param[6];
 }
 
-int Unreferenced_006435c0() {
-    return ITEMS::Items::sgptDataTable->nPassiveSkillsCount;
-}
-
-short __fastcall Unreferenced_006435d0(int nIndex) {
-    if (nIndex >= 0 && nIndex < ITEMS::Items::sgptDataTable->nPassiveSkillsCount) {
-      return ITEMS::Items::sgptDataTable->pPassiveSkillsPerClassStrc[nIndex].nSkillId;
-    }
-
-    return -1;
-}
-
 // Gets or allocates a stat list associated with a given state on a unit. If arg1 is nonzero and no stat list exists for the state, allocates one and attaches it. If arg1 is zero, frees the existing stat list for that state.
 // 1.14d mac: 0018666b
 static inline D2StatListExStrc * __stdcall SKILLS_GetOrAllocStateStatList(int32_t bAlloc, D2UnitStrc * pUnit, eD2States eState) {
@@ -349,17 +337,6 @@ int __stdcall GetSkillMode(D2UnitStrc * pUnit, D2SkillStrc * pSkill) {
     return 0;
 }
 
-int32_t __stdcall SKILLS_GetSkillsTxtField0x14(D2SkillStrc * pSkill) {
-    if (!pSkill) {
-      return 0;
-    }
-    if (!pSkill->pRecord) {
-      return 0;
-    }
-
-    return (int)pSkill->pRecord->range;
-}
-
 // @sourcefile .\SKILLS\Skills.cpp
 // 1.14d mac: 001867e5
 D2SkillListStrc * __stdcall STRUCT_CreateSkillsList(D2PoolManagerStrc * pMemory) {
@@ -454,17 +431,6 @@ D2LightMapStrc * __stdcall SwapLightMap(D2UnitStrc * pUnit, D2LightMapStrc * pLi
     return pOldLight;
 }
 
-D2LightMapStrc * __stdcall SKILLS_GetUnitField0xa8_0x14(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      return nullptr;
-    }
-    if (!pUnit->pSkillsList) {
-      return nullptr;
-    }
-
-    return pUnit->pSkillsList->pLight;
-}
-
 // Frees the entire skill list on a unit. Iterates through pFirstSkill linked list, freeing each D2SkillStrc, then frees the D2SkillListStrc itself. Sets pUnit->pSkillsList to NULL. Called by FreeUnit.
 // @sourcefile .\SKILLS\Skills.cpp
 // 1.14d mac: 00186ed1
@@ -529,20 +495,6 @@ BOOL __stdcall SKILLS_GetSkillData(D2SkillStrc * pSkill, int32_t * pOwnerGUID, e
       *pCharges = pSkill->nCharges;
     }
 
-    return 1;
-}
-
-BOOL __stdcall SKILLS_SetCharges(D2SkillStrc * pSkill, int32_t nCharges) {
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x657);
-      exit(-1);
-    }
-    if (pSkill->nOwnerGUID == -1) {
-      return 0;
-    }
-
-    pSkill->bItemSkill = 1;
-    pSkill->nCharges = nCharges;
     return 1;
 }
 
@@ -977,52 +929,6 @@ int32_t __stdcall SKILL_GetMode(D2SkillStrc * pSkill) {
     }
 
     return pSkill->nMode;
-}
-
-int __stdcall SKILLS_GetField0x10(D2SkillStrc * pSkill) {
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa23);
-      exit(-1);
-    }
-
-    return pSkill->dwTargetInfo;
-}
-
-void __stdcall SKILLS_SetField0x10(D2SkillStrc * pSkill, int32_t nTargetInfo) {
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa2c);
-      exit(-1);
-    }
-
-    pSkill->dwTargetInfo = nTargetInfo;
-}
-
-int __stdcall SKILLS_GetField0x14(D2SkillStrc * pSkill) {
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa35);
-      exit(-1);
-    }
-
-    return pSkill->dwTargetType;
-}
-
-void __stdcall SKILLS_SetField0x14(D2SkillStrc * pSkill, int32_t nTargetType) {
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa3e);
-      exit(-1);
-    }
-
-    pSkill->dwTargetType = nTargetType;
-}
-
-void __stdcall SKILLS_ClearFields0x10_0x14(D2SkillStrc * pSkill) {
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa47);
-      exit(-1);
-    }
-
-    pSkill->dwTargetInfo = 0;
-    pSkill->dwTargetType = 0;
 }
 
 // 1.14d mac: 00187e1a
@@ -1695,49 +1601,6 @@ void __stdcall SKILLS_GetStateTransformGfx(D2UnitStrc * pUnit, eD2UnitType * pUn
     }
 }
 
-// Initialises or advances a skill sequence entry for a unit. Searches the unit's sequence list for the entry matching nSeqId that has not yet been committed (pSeqEntry[0xd] == -1). Derives a position seed from the unit's dynamic path sub-positions (or player-specific fields). If the seed matches the stored seed, advances the sequence frame by 7; otherwise resets both seed and frame to the new value. Writes the resulting frame and constant 0x29A into the unit param array. Halts fatally if no matching sequence entry is found.
-void __stdcall SKILLS_InitSkillSequence(D2UnitStrc * pUnit, int32_t bIsPlayerUnit, int32_t nSeqId) {
-    uint32_t uXSP1;
-    uint32_t uYSP1;
-    int nInitSeed;
-    int nPosSeed;
-    D2SkillStrc* pSeqEntry;
-    if (pUnit->pSkillsList) {
-      for (pSeqEntry = pUnit->pSkillsList->pFirstSkill; pSeqEntry; pSeqEntry = pSeqEntry->pNext) {
-        if (pSeqEntry->pRecord->skill == nSeqId && pSeqEntry->nOwnerGUID == -1) {
-          goto update_seq_entry;
-        }
-      }
-    }
-
-    pSeqEntry = 0;
-    update_seq_entry:
-    if (!bIsPlayerUnit) {
-      uXSP1 = PATH::DynamicPath::GetXSP1(pUnit->pPath.pDynamicPath);
-      uYSP1 = PATH::DynamicPath::GetYSP1(pUnit->pPath.pDynamicPath);
-      nPosSeed = uXSP1 + uYSP1 * 2;
-    } else {
-      uYSP1 = pUnit->nUnitGUID;
-      nPosSeed = static_cast<uint32_t>(pUnit->eUnitType) << 0x10;
-    }
-    nPosSeed += uYSP1;
-    if (!pSeqEntry) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa52);
-      exit(-1);
-    }
-    if (pSeqEntry->nPar1 == nPosSeed) {
-      nInitSeed = pSeqEntry->nPar2 + 7;
-      pSeqEntry->nPar1 = nPosSeed;
-      pSeqEntry->nPar2 = nInitSeed;
-      Seed::InitSeed_Param_666(&pUnit->sSeed, nInitSeed);
-      return;
-    }
-
-    pSeqEntry->nPar2 = nPosSeed;
-    pSeqEntry->nPar1 = nPosSeed;
-    Seed::InitSeed_Param_666(&pUnit->sSeed, pSeqEntry->nPar2);
-}
-
 // 1.14d mac: 00188f1e
 int32_t __stdcall SKILLS_GetSkillWeaponClass(D2UnitStrc * pUnit, D2SkillStrc * pSkill) {
     if (!pSkill) {
@@ -2050,24 +1913,6 @@ int32_t __stdcall SKILLS_CalculateManaCostShifted(eD2Skills eSkillId, int32_t nS
     return nLine;
 }
 
-int32_t __stdcall SKILLS_CalculateDamageReduction(int32_t nParam) {
-    return (nParam + 1) * 100 / (nParam + 8);
-}
-
-int32_t __fastcall SKILLS_CalculateSynergyValue_Recursive(int32_t nLevel, int32_t nMinVal, int32_t nMaxVal) {
-    int32_t nCurrentVal = nLevel * 0x6e / (nLevel + 6) * (nMaxVal - nMinVal) / 100 + nMinVal;
-    if (nCurrentVal <= (nLevel * 0x6e - 0x6e) / (nLevel + 5) * (nMaxVal - nMinVal) / 100 + 1 + nMinVal) {
-      int32_t nResult;
-      nResult = SKILLS_CalculateSynergyValue_Recursive(nLevel - 1, nMinVal, nMaxVal);
-      return nResult + 1;
-    }
-    if (nCurrentVal > nMaxVal) {
-      nCurrentVal = nMaxVal;
-    }
-
-    return nCurrentVal;
-}
-
 // 1.14d mac: 00185a39
 int32_t __stdcall SKILLS_CalcDiminishingReturns(int32_t nLevel, int32_t nMinVal, int32_t nMaxVal) {
     int nResult = nLevel * 0x6e / (nLevel + 6) * (nMaxVal - nMinVal) / 100 + nMinVal;
@@ -2293,10 +2138,6 @@ BOOL __stdcall STATES_RemoveDisguiseStates(D2UnitStrc * pUnit) {
     }
 
     return 1;
-}
-
-void __stdcall Unreferenced_006460b0(int nUnused1, int nUnused2, int nUnused3) {
-
 }
 
 // 1.14d mac: 00189a26

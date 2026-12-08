@@ -68,13 +68,8 @@ BOOL __stdcall STATES_HasGreenFlagState(struct D2UnitStrc * pUnit);
 BOOL __stdcall ITEMSTATS_CheckUnitHasStateFlagIndex(struct D2UnitStrc * pUnit, uint32_t nFlagArrayIdx);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-uint32_t __stdcall GetStateGfxFlag(struct D2UnitStrc * pUnit, eD2States eState);
 void __stdcall STATES_MoveToGfxFlags(struct D2UnitStrc * pUnit, uint32_t * pMaskWords);
-uint32_t __stdcall ITEMSTATS_CheckStateFlagArray4(eD2States eState);
-uint32_t __stdcall ITEMSTATS_CheckStateFlagArray2(eD2States eState);
 BOOL __fastcall STATES_HasRestrictFlagState(struct D2UnitStrc * pUnit);
-BOOL __stdcall STATES_HasBlueFlagState(struct D2UnitStrc * pUnit);
-uint32_t __stdcall ITEMSTATS_CheckStateFlagArray31(uint32_t nStateId);
 #endif // D2_MODULE_D2Common
 // 1 internal function (defined in .cpp)
 

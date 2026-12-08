@@ -195,7 +195,6 @@ void __fastcall Objects_InitFn10(struct D2ObjectInitFnArg * pInitArg);
 void __fastcall Objects_InitFn28_GoldPlaceholder(struct D2ObjectInitFnArg * pInitArg);
 // Shrine object initialization function (object init table entry 1). Reads the shrine-type param from ObjectsTxt; if 0, randomly rolls a shrine type from the Shrines table (up to 8 tries, filtered by dwLevelMin vs current level); if 1/2 rolls fixed shrine category 2/3; otherwise calls OBJECT_SelectRandomShrineType. Remaps certain shrine IDs (4→2, 5→3, 0x10→0x12), stores the result in the object's szCharName[4], and sets the ShrineTxt record pointer.
 void __fastcall Objects_InitFn01_Shrine(struct D2ObjectInitFnArg * pInitArg);
-void __fastcall Objects_InitFn05_Door_Unref_0054fb30(struct D2ObjectInitFnArg * pInitArg);
 void __fastcall Objects_InitFn22_Fire(struct D2ObjectInitFnArg * pInitArg);
 void __fastcall Objects_InitFn24_FloorTrap(struct D2ObjectInitFnArg * pInitArg);
 void __fastcall Objects_InitFn02_Urn(struct D2ObjectInitFnArg * pInitArg);
@@ -246,9 +245,6 @@ int32_t __fastcall RollArmorStand(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom
 int32_t __fastcall RollWeaponRack(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, struct D2DrlgRoomCoordsStrc * pDrlgCoords);
 // Populates a room with objects drawn from the level's ObjGrp/ObjPrb table entries. For each of up to 8 group slots, rolls the room seed, checks spawn density constraints, then picks one object from the group's weighted probability list and invokes its PopulateFn dispatch (via OBJECTSPOPULATEFN table). Falls through special-object population first via OBJECT_PopulateRoomSpecialObjects.
 void __fastcall OBJECT_PopulateRoomObjects(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom);
-void __fastcall OBJECT_CallPopulateFn(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nObjectClassId);
-// Spawns one object from an ObjGroup.txt group entry into pRoom during level population. Rolls the game control seed against a cumulative probability table (up to 8 entries); on a hit, looks up the Objects.txt PopulateFn index and dispatches to OBJECTSPOPULATEFN[fn](pGame, pRoom, density, classId, 100). Validates the fn index and code pointer; halts with a fatal error on invalid entries. Skips if the room has no valid level ID.
-void __fastcall OBJECT_PopulateFromObjGroup(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nObjGroupId);
 void __fastcall OBJECT_FreeObjectData(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 void __fastcall FreeObjects(::SGAMEDATA * pGame);
 int32_t __fastcall OBJECT_GetDoubledTxtSize(struct D2ObjectsTxt * pObjectsTxt);

@@ -49,7 +49,6 @@ namespace D2Direct3D::d3dSubtileCache {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Direct3D)
 int __fastcall D3DSUBTILE_Initialize(struct D3DSubtileCacheStrc * pCache, int nBaseMemoryUsed, int nAvailableMemory, uint32_t dwTextureSize);
-void __fastcall D3DSUBTILE_SetPalette(struct D3DSubtileCacheStrc * pCache, void * pPalette);
 struct D3DSubtileCacheNodeStrc * __fastcall D3DSUBTILE_RemoveNodeByIndex(struct D3DSubtileCacheStrc * pCache, int nIndex);
 // Moves the subtile-cache node for the 1-based nIndex to the most-recently-used end: returns at once if
 // fewer than 2 nodes are in use, otherwise D3DSUBTILE_RemoveNodeByIndex(nIndex-1) then

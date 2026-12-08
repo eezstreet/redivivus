@@ -838,10 +838,6 @@ void __stdcall SBigFromUnsigned(struct BigData * pDstBignum, uint32_t dwValue);
 // @oracle Mac PPC 1.10b Storm -- PPC SBigNew -> 100995c0, calls .SMemAlloc + .__construct_array. 1.14d: SMemAlloc(0x168, .\SOURCE\SBig.cpp:0x521) then the EH vector constructor. 12 callers outside SBig, pairing with SBigDel 00424e40.
 // @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
 void __stdcall SBigNew(struct BigData * * ppBigData);
-// @renamed-from SBIG_ShiftLeftWrapper (2026-08-28, Storm PowerPC oracle pass 4)
-// @oracle Mac PPC 1.10b Storm -- PPC SBigShl -> 10099370, single bl .Shl__FR9BigBufferRC9BigBufferUi. 1.14d: 3-arg forwarder onto BigBuffer_Shl 00422d00.
-// @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
-void __stdcall SBigShl(struct BigData * pnDst, struct BigData * pnSrc, uint32_t nShift);
 // @renamed-from SBIG_SubWrapper (2026-08-28, Storm PowerPC oracle pass 4)
 // @oracle Mac PPC 1.10b Storm -- PPC SBigSub -> 100992a0, single bl .Sub__FR9BigBufferRC9BigBufferRC9BigBuffer. 1.14d: 3-arg forwarder onto BigBuffer_Sub 00423100.
 // @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
@@ -854,14 +850,6 @@ void __stdcall SBigToBinaryBuffer(struct BigData * pBigData, void * pDest, uint3
 // @oracle Mac PPC 1.10b Storm -- PPC SBigDel -> 10099e10, frees the buffer array then the object. 1.14d: __stdcall, 1 arg, ArrayContainerDestructor + SMemFree, 11 callers outside SBig pairing with SBigNew's 12. NOT 00423820, which takes this in ECX plus a delete-flags byte and is the compiler-generated scalar deleting destructor.
 // @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
 void __stdcall SBigDel(struct BigData * pBigData);
-// @renamed-from SBIG_DivModWrapper (2026-08-28, Storm PowerPC oracle pass 4)
-// @oracle Mac PPC 1.10b Storm -- PPC SBigDiv -> 10099d70, 160B, single bl .Div__FR9BigBufferR9BigBufferRC9BigBufferRC9BigBufferR8BigStack (quot, rem, a, b, stack). 1.14d passes the caller's destination in the QUOTIENT slot and a BigStack temp in the remainder slot - the mirror image of SBigMod 00424ed0.
-// @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
-void __stdcall SBigDiv(struct BigData * pResult, struct BigData * pBigA, struct BigData * pBigB);
-// @renamed-from SBIG_DivModWrapperReverse (2026-08-28, Storm PowerPC oracle pass 4)
-// @oracle Mac PPC 1.10b Storm -- PPC SBigMod -> 10099900, 160B, single bl .Div (same method as SBigDiv). 1.14d passes the caller's destination in the REMAINDER slot. Slot order proved from BigBuffer_MulMod 004245f0, which reduces a product by calling Div with the product in the quotient slot and the result in the remainder slot.
-// @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
-void __stdcall SBigMod(struct BigData * pResult, struct BigData * pBigA, struct BigData * pBigB);
 // @renamed-from SBIG_MontgomeryMulWrapper (2026-08-28, Storm PowerPC oracle pass 4)
 // @oracle Mac PPC 1.10b Storm -- PPC SBigMul -> 100998c0, single bl .Mul__FR9BigBufferRC9BigBufferRC9BigBufferR8BigStack. 1.14d: 3-arg forwarder onto BigBuffer_Mul 004242c0. Was SBIG_MontgomeryMulWrapper; there is no Montgomery arithmetic in Storm's bignum.
 // @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
@@ -870,10 +858,6 @@ void __stdcall SBigMul(struct BigData * pResult, struct BigData * pBigA, struct 
 // @oracle Mac PPC 1.10b Storm -- PPC SBigPowMod -> 100994b0, single bl .PowMod__FR9BigBufferRC9BigBufferRC9BigBufferRC9BigBufferR8BigStackR (5 args -> 4-arg C API). 1.14d: 4-arg forwarder onto BigBuffer_PowMod 00425150, whose callee set {SetOne, MulMod, Square, Div} matches .PowMod's {SetOne, Mul, Div, Square}.
 // @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
 void __stdcall SBigPowMod(struct BigData * pResult, struct BigData * pBase, struct BigData * pExponent, struct BigData * pModulus);
-// @renamed-from SBIG_MillerRabinTestWrapper (2026-08-28, Storm PowerPC oracle pass 4)
-// @oracle Mac PPC 1.10b Storm -- PPC SBigIsPrime -> 100999e0, single bl .IsPrime__FRC9BigBufferR8BigStack (2 args -> 1-arg C API). 1.14d: 1-arg forwarder onto BigBuffer_IsPrime 00425350.
-// @oracle-note Real Storm export name, present in the 337-name TVector export table at 100cbc34-100ce064.
-BOOL __stdcall SBigIsPrime(struct BigData * pBigNum);
 } // namespace Storm::Source::SBig
 namespace Storm::Source::SBMP {
 // Decodes an image already held in memory. With nFormat 0 it sniffs the first two bytes via SBMP_DetectFormat, then dispatches to SBMP_LoadBMPFromMemory / SBMP_LoadGIFFromMemory / SBMP_LoadFromMemory (TGA).
@@ -1059,7 +1043,6 @@ int32_t __stdcall SMemFindNextHeap(HSHEAP nCurHeapId, HSHEAP * pnNextHeapId, str
 // A Storm export with C linkage, as STORM.H declares it: under /EHsc VC8 then knows it cannot
 // throw, so ~BigData (00421d80) keeps one EH state around the inline frees, as 1.14d does.
 extern "C" BOOL __stdcall SMemFree(void * pObject, char * szFile, int32_t nLine, DWORD dwFlags);
-HSHEAP __stdcall SMemGetHeapByCaller(char * pszName, uint32_t dwHashSeed);
 void * __stdcall SMemAlloc(uint32_t nSize, char * szFile, uint32_t nLine, uint32_t nFlags);
 // @blizzard SMemReAlloc (Storm assert string)
 void * __stdcall SMemReAlloc(void * pBlock, uint32_t nSize, char * szSourceFile, int32_t nSourceLine, uint32_t dwFlags);

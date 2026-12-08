@@ -3818,31 +3818,6 @@ int32_t __fastcall MISSILE_CltHitFn31_IceBreak(D2UnitStrc * pUnit, D2UnitStrc * 
     return 1;
 }
 
-D2UnitStrc * __fastcall MISSILE_CreateFootprint(D2UnitStrc * pUnit, int32_t nStartFrame) {
-    D2SkillArgStrc sSkillArg;
-    D2UnitStrc* pUnit_00 = 0;
-    if (pUnit->pPath.pDynamicPath) {
-      uint8_t byDirection;
-      byDirection = D2Common::PATH::DynamicPath::GetDirection(pUnit->pPath.pDynamicPath);
-      memset(&sSkillArg, 0, sizeof(sSkillArg));
-      sSkillArg.pOwner = pUnit;
-      sSkillArg.pMissile = pUnit;
-      sSkillArg.nMissileTxtNo = MISSILE_Footprint;
-      sSkillArg.nSkillLevel = 1;
-      pUnit_00 = Missile::MakeMissile(&sSkillArg);
-      if (pUnit_00) {
-        pUnit_00->nGfxCurrentFrame = nStartFrame << 8;
-        if (pUnit_00->pPath.pDynamicPath) {
-          D2Common::PATH::DynamicPath::PATH_SetNewDirection(pUnit_00->pPath.pDynamicPath, byDirection);
-        }
-
-        CUnit::SetDeadFlag(pUnit_00);
-      }
-    }
-
-    return pUnit_00;
-}
-
 // Creates a client-side tracking missile (MISSILE_Hfspirit1) aimed from pUnit toward a world object looked up by nObjectId. Resolves both units' positions (static or dynamic path), computes the offset vector, allocates a particle, and sets its velocity direction. Called for Holy Freeze/spirit visual effects.
 void __thiscall MISSILE_CreateTowardObject(int32_t nObjectId, D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     D2SkillArgStrc sSkillArg;

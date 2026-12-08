@@ -1103,22 +1103,6 @@ void __fastcall TakeStairs(D2ObjectOperateFnArg * pOperateArg) {
     }
 }
 
-// Q14 object OperateFn: stairs/warp into the Tal Rasha tombs. Allows traversal only if The Seven Tombs isn't introduced yet OR the Duriel-area portal has already been created (field_0x0B), and the warp object is in Walk (open) anim. Calls TakeStairs. No quest-state transition.
-uint32_t __fastcall Q14_OperateStairsToTombs(D2ObjectOperateFnArg * pOperateArg) {
-    D2QuestDataStrc* pDVar2 = GetQuestDataByQuestNoInternal(pOperateArg->sArg.pGame, QUESTINT_TheSevenTombs);
-    if (!(!pDVar2 || pDVar2->bIsNotIntroduction != '\x01' || pDVar2->pQuestSpecificData.pA2Q6->bPortalCreated)) {
-      return 0;
-    }
-
-    D2UnitStrc* pDVar1 = pOperateArg->sArg.pVictim;
-    if (!(pDVar1 && pDVar1->eAnimMode.ePlayerMode == Walk)) {
-      return 0;
-    }
-
-    A2Q6::TakeStairs(pOperateArg);
-    return 0;
-}
-
 // Q14 object InitFn (Objects_InitFn37): on spawn of a Q14 quest object, records its GUID into A2Q6 data (field_0x28) and marks it present (field_0x6=1). Sets the object's client visibility/update mode: hidden(2) if quest not introduced or already-portal-created flag set, else visible(0). No quest-record state change.
 // 1.14d mac: 00229a5b
 void __fastcall Objects_InitFn37(D2ObjectInitFnArg * pInitArg) {

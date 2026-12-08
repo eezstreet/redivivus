@@ -104,9 +104,6 @@ void __fastcall SOUNDSMP_CalculateVolumeAndPan(uint32_t * pnVolume, uint32_t * p
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Sound)
 BOOL __fastcall SOUNDSMP_WriteToBuffer(struct D2SoundSmpStrc * pSoundSmp, uint32_t nSrcPos, uint32_t nLockOffset, uint32_t nBytesToWrite);
 BOOL __fastcall SOUNDSMP_ClearBuffer(struct IDirectSoundBuffer * pSoundSmp, DWORD dwWriteOffset, uint32_t nBytesToClear);
-// Returns pSoundSmp->nVolume, the value SOUNDSMP_SetVolume stores; halts (line 740) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall SOUNDSMP_GetVolume(struct D2SoundSmpStrc * pSoundSmp);
 void __fastcall SOUNDSMP_StartFade(struct D2SoundSmpStrc * pSoundSmp, uint32_t dwTargetVolume, int32_t nFadeDuration);
 uint32_t __stdcall SOUNDSMP_GetEffectiveVolume();
 void __fastcall SOUNDSMP_CancelStream(struct D2SoundSmpStrc * ppnParam);
@@ -114,10 +111,6 @@ BOOL __fastcall SOUNDSMP_CheckBufferLost(struct D2SoundSmpStrc * ppnParam);
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall D2SOUNDSMP_SoundUpdateThreadProc(void * lpThreadParam);
 void __stdcall SOUNDSMP_CreateSoundThread();
-float __stdcall SOUNDSMP_LogVolumeToLinear(float fVolume);
-float __stdcall SOUNDSMP_LinearToLogVolume(float fLinearValue, float fScale);
-float SOUNDSMP_LogToLinearNoParam(float fValue);
-float SOUNDSMP_LinearToLogNoParam(float fValue, float fValue2);
 // No register arguments: EAX is first written by FNSTSW AX at 00516607 and only carries the x87 status word (1.14d asm).
 float __stdcall SOUNDSMP_ClampVolume(float fValue, float fMax, float fInput);
 float __stdcall SOUNDSMP_ClampAttenuation(float fMillibels);

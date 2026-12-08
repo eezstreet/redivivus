@@ -36,45 +36,6 @@ int32_t __fastcall TXT_MonStats_GetBaseId_NoChecks(int32_t nMonsterId) {
     return nMonsterId;
 }
 
-int * * __fastcall MONSTER_FindUnitInPartySlot(D2UnitStrc * pUnit, ::SGAMEDATA * pGame) {
-    D2UnitNodeStrc* pPartyNode;
-    if (!(pGame && pUnit && (pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER) && pUnit->nNodeTableIndex != 0xb)) {
-      return nullptr;
-    }
-
-    for (pPartyNode = pGame->pUnitNodes[pUnit->nNodeTableIndex]; pPartyNode; pPartyNode = pPartyNode->pPrev) {
-      if (pPartyNode->pUnit == pUnit) {
-        return (int**)pPartyNode;
-      }
-    }
-
-    return nullptr;
-}
-
-void __fastcall MONSTER_SetClearPartyFlags(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint32_t dwFlagMask, int32_t bSet) {
-    if (!pGame || !pUnit) {
-      return;
-    }
-
-    int** pPartySlot;
-    if (pUnit->eUnitType == UNIT_PLAYER) {
-      pPartySlot = MONSTER_FindUnitInPartySlot(pUnit, pGame);
-    } else if (pUnit->eUnitType == UNIT_MONSTER) {
-      pPartySlot = MONSTER_FindUnitInPartySlot(pUnit, pGame);
-    } else {
-      return;
-    }
-
-    if (!pPartySlot) {
-      return;
-    }
-    if (bSet) {
-      pPartySlot[1] = (int*)((uintptr_t)pPartySlot[1] | dwFlagMask);
-    } else {
-      pPartySlot[1] = (int*)((uintptr_t)pPartySlot[1] & ~(uintptr_t)dwFlagMask);
-    }
-}
-
 static void __fastcall MONSTER_EquipFromClassTable(D2UnitStrc * pUnit) {
     const int nClassId = !pUnit ? -1 : pUnit->nClassId;
     ::SGAMEDATA* pGame = UNIT::SUnit::GetGamePointer(pUnit);

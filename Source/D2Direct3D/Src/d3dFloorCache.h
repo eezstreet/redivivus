@@ -54,7 +54,6 @@ namespace D2Direct3D::d3dFloorCache {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Direct3D)
 int __fastcall D3DFLOOR_Initialize(struct D3DFloorCacheStrc * pCache, int nBaseMemoryUsed, int nAvailableMemory, uint32_t dwTextureSize);
-void __fastcall D3DFLOOR_SetPalette(struct D3DFloorCacheStrc * pCache, void * pPalette);
 struct D3DFloorCacheNodeStrc * __fastcall D3DFLOOR_RemoveNodeByIndex(struct D3DFloorCacheStrc * pCache, int nIndex);
 // Moves the floor-cache node for the 1-based nIndex to the most-recently-used end: returns at once if
 // fewer than 2 nodes are in use, otherwise D3DFLOOR_RemoveNodeByIndex(nIndex-1) then

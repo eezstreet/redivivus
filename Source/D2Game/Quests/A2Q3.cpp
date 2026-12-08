@@ -654,18 +654,6 @@ BOOL __fastcall OBJOP_A2Q3_ActivateTaintedSunAltar(D2ObjectOperateFnArg * pOpera
     return 0;
 }
 
-// A2Q3 - Q11_IsTaintedSunComplete: returns true if the Tainted Sun quest has progressed past stateFlag 3
-// (i.e. altar destroyed / quest finished), or true if quest data missing / intro not started. Read-only.
-// 1.14d mac: 0022580c
-bool __fastcall Q11_IsTaintedSunComplete(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheTaintedSun);
-    if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
-      return pQuestData->nStateFlag >= 4 ? true : false;
-    }
-
-    return true;
-}
-
 // A2Q3 - Q11_InitTaintedSunForAct: on Act 2 (re)load, if the quest is mid-darkening (pending flag at +3 set),
 // re-applies DRLGENV_TaintedSunBegin() to re-darken the act and flips pending(+3)->0, darkened(+2)->1.
 // Restores the visual darkness after a level/act reload. No quest-record access.

@@ -2577,56 +2577,12 @@ namespace D2Common::ITEMS::Items {
 D2DataTableTxtStrc * sgptDataTable = (D2DataTableTxtStrc *)&D2Common::DATATBLS::MonsterTbls::sgtDataTable; D2_GLOBAL_GUARD(sgptDataTable, "D2Common::ITEMS::Items::sgptDataTable");
 } // namespace D2Common::ITEMS::Items
 int gbTxtAllocCountHeader = 0x1; D2_GLOBAL_GUARD(gbTxtAllocCountHeader, "gbTxtAllocCountHeader");
-char * gaLanguageNames_0074430c[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0074430c, "gaLanguageNames_0074430c");
 
 namespace D2Common::Logging::ProfCore {
 
 // JMP thunk
 void __stdcall CloseProfCore() {
     ::D2Common::Logging::CloseLogging();
-}
-
-void __fastcall PROFCORE_RegisterSlot(uint32_t nSlotId, uint8_t * pSlotData, uint32_t dwFlags) {
-    // Static local variables (originally global data)
-    static fpProfCoreRegisterSlotCb gpfnProfCoreRegisterCallback; D2_STATIC_GUARD_BSS(gpfnProfCoreRegisterCallback, "D2Common::Logging::ProfCore::PROFCORE_RegisterSlot::gpfnProfCoreRegisterCallback");
-
-    fpProfCoreRegisterSlotCb pfnCallback = gpfnProfCoreRegisterCallback;
-    bool bHasCallback = gpfnProfCoreRegisterCallback != 0;
-    *pSlotData = 0;
-    if (!bHasCallback) {
-      return;
-    }
-
-    (*pfnCallback)(nSlotId, pSlotData, dwFlags);
-}
-
-int Unreferenced_00611650() {
-    // Static local variables (originally global data)
-    static fpProfCoreInitCb gpfnProfCoreInitCallback; D2_STATIC_GUARD_BSS(gpfnProfCoreInitCallback, "D2Common::Logging::ProfCore::Unreferenced_00611650::gpfnProfCoreInitCallback");
-
-    if (gpfnProfCoreInitCallback) {
-      int32_t iVar1;
-      iVar1 = (*gpfnProfCoreInitCallback)();
-      return iVar1;
-    }
-
-    return 0;
 }
 
 // Adds the QueryPerformanceCounter ticks elapsed since liStart to gaProfilingDumpFrequency[nIndex].liTime and counts the call.
@@ -2647,19 +2603,6 @@ void __stdcall D2ProfileDump() {
     for (int i = 0; i < (int)_countof(gaProfilingDumpFrequency); i++) {
       LOGGING_LogLine(1, 2, 1, 0x80000, ".\\Logging\\ProfCore.cpp", 0x54, "FUNCTION: %30s, TIME %12d, COUNT %5d", gaProfilingDumpFrequency[i].szFunction, gaProfilingDumpFrequency[i].liTime.u.LowPart, gaProfilingDumpFrequency[i].nCount);
     }
-}
-
-// Dumps the profiling table, then clears every slot's time and call count. Unreferenced in 1.14d.
-void __stdcall Unreferenced_00611730() {
-    D2ProfileDump();
-    for (int i = 0; i < (int)_countof(gaProfilingDumpFrequency); i++) {
-      gaProfilingDumpFrequency[i].liTime.QuadPart = 0;
-      gaProfilingDumpFrequency[i].nCount = 0;
-    }
-}
-
-void __stdcall TXT_FreeParsedTC_Thunk() {
-    DATATBLS::MonsterTbls::FreeParsedTC();
 }
 
 } // namespace D2Common::Logging::ProfCore

@@ -135,23 +135,6 @@ static int gnDrlgMemoryMax[48] = {
 
 namespace D2Common::Drlg::Path {
 
-// Computes a simple distance heuristic between two packed coordinates: min(dx,dy) + max(dx,dy)*2. This is equivalent to a simple diagonal distance estimation.
-int32_t __stdcall DRLGPATH_GetSimpleDistancePacked(uint32_t nPackedPosA, uint32_t nPackedPosB) {
-    int nDX = (uint16_t)nPackedPosB - (uint16_t)nPackedPosA;
-    if (nDX < 0) {
-      nDX = -nDX;
-    }
-
-    int nDY = (nPackedPosB >> 0x10) - (nPackedPosA >> 0x10);
-    if (nDY < 0) {
-      nDY = -nDY;
-    }
-
-    int nMin = nDX < nDY ? nDX : nDY; // steer-ok: MIN then MAX of the two axis deltas, weighted distance min + 2*max
-    int nMax = nDX > nDY ? nDX : nDY;
-    return nMin + nMax * 2;
-}
-
 // Returns a pointer into the direction delta lookup table based on the difference between two direction indices. Each entry in the table provides directional offsets for path exploration. Trivial helper function.
 // Takes the next node of the search's pool, cleared; nullptr once every node is in use.
 static inline D2DrlgRoomAStarNodeStrc * DRLGPATH_AllocAStarNodeInline(D2DrlgAStarContextStrc * pAStarCtx) {
@@ -168,19 +151,6 @@ static inline D2DrlgRoomAStarNodeStrc * DRLGPATH_AllocAStarNodeInline(D2DrlgASta
 
 static uint8_t * __stdcall DRLGPATH_GetDirectionDeltaTable(int32_t nDirFrom, int32_t nDirTo) {
     return (uint8_t*)(gnDrlgLevelSeed + (nDirTo - nDirFrom & 7U) * 8);
-}
-
-// Checks if a packed coordinate (X|Y) is within the bounding rectangle of the path search area. Returns 1 if inside bounds, 0 otherwise.
-uint32_t __thiscall DRLGPATH_IsPositionInBounds(D2DrlgAStarContextStrc * pThis, uint32_t nPackedPos) {
-    if ((uint16_t)nPackedPos >= pThis->nMinX && (uint16_t)nPackedPos <= pThis->nMaxX) {
-      uint16_t wPosY;
-      wPosY = (uint16_t)(nPackedPos >> 0x10);
-      if (wPosY >= pThis->nMinY && wPosY <= pThis->nMaxY) {
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // Advances a path node's direction by stepping through its direction delta table. Optionally applies a random perturbation from the seed. Used during A* node expansion.

@@ -422,18 +422,6 @@ int __fastcall SAFESOCK_SetSocketNonBlocking(D2NetDataStrc * pNetData, u_long bN
     return 1;
 }
 
-void __fastcall SAFESOCK_EnableNonBlocking(D2NetDataStrc * pNetData) {
-    u_long nIoctlArg = 1;
-    SOCKET hSocket = pNetData->hSocket;
-    ioctlsocket(hSocket, -0x7ffb9982, &nIoctlArg);
-}
-
-void __fastcall SAFESOCK_DisableNonBlocking(D2NetDataStrc * pNetData) {
-    u_long nIoctlArg = 0;
-    SOCKET hSocket = pNetData->hSocket;
-    ioctlsocket(hSocket, -0x7ffb9982, &nIoctlArg);
-}
-
 D2NetDataStrc * __fastcall SAFESOCK_CreateBlocking(char * szText1, int nPort, LPTHREAD_START_ROUTINE pThreadProc, LPVOID pThreadParam, char * szText2) {
     D2NetDataStrc* pNetData = Create(szText1, (u_short)nPort, pThreadProc, pThreadParam, szText2, 0);
     return pNetData;

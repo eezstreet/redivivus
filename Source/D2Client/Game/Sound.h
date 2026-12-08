@@ -136,15 +136,12 @@ BOOL __stdcall SOUND_IsInitialized_ForNpcSpeechItem();
 BOOL __fastcall SOUND_ParseStreamWavHeader(struct D2SoundsTxt * pSoundStream);
 // Sets the EAX reverb environment for the current room if the active sound mixer supports 3D audio and the requested environment ID differs from the current one. Reads all EAX parameters (room volume, HF, decay, reflections, reverb, size, diffusion, air absorption, room rolloff) from the SoundEnvironTxt record for nEnvId, scales integer fields by /1000 to floats, and calls SOUND_ApplyEAXEnvironment. Updates gnCurrentEaxEnvironmentId.
 void __fastcall SOUND_SetEaxEnvironment(int32_t nEnvId);
-uint32_t __thiscall SOUND_MatchesSoundId(intptr_t pSoundEntry, int32_t nSoundId);
-void __fastcall SOUND_DetachUnit(struct D2ClientSoundChannelStrc * pSoundEntry);
 void __fastcall SOUND_StopAndDetach(struct D2ClientSoundChannelStrc * ppnParam);
 void __stdcall CleanUpGame();
 BOOL __stdcall SOUND_IsInitialized();
 BOOL __stdcall SOUND_IsInitializedDup();
 void __stdcall SOUND_UpdateNonLoopingStreams();
 uint32_t __fastcall SOUND_GetStreamProgress(struct D2ClientSoundChannelStrc * pChannel);
-void __stdcall SOUND_GetSoundMixer_Thunk();
 BOOL __stdcall SOUND_Is3DMixerActive();
 uint32_t __stdcall SOUND_IsEaxMixerActive();
 // Body continues at 004df9e6, the JNZ target of 004df9de - a branch, not a call. Ghidra had a CALL_RETURN flow override there and a separate function named 'SOUND_FindPlayingById'; that made EBP look like a parameter and turned this frame's locals into wild pointers.
@@ -163,7 +160,6 @@ struct D2ClientSoundChannelStrc * __fastcall SOUND_PlaySoundWithPanning(struct D
 // Returns a greeting sound id from pUnit's class-id greeting set, or 0 when the class has none. nMode 2 returns nReturnSoundId directly; otherwise picks nGreetingSoundId, or nInactiveSoundId 1 in 2 when nMode is 0, or the time-of-day id (+0/+1/+2 by DRLGENV_GetCycleIndexFromAct), retrying up to 20 times to avoid repeating nLastSoundId, and records the pick.
 // Provenance: 1.14d asm 004e0590; callers pass nMode 1 (004b510e greeting, 004cc04d mercenary) or the greeting mode (004b691b).
 int32_t __fastcall SOUND_SelectNpcGreetingSound(struct D2UnitStrc * pUnit, int32_t nMode);
-BOOL __stdcall SOUND_GetDialogDataInitialized();
 #endif // D2_MODULE_D2Client
 // 3 internal functions (defined in .cpp)
 

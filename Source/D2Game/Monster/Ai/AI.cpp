@@ -3661,19 +3661,6 @@ void __fastcall AITHINK_Fn1_FlyingScimitar(::SGAMEDATA * pGame, D2UnitStrc * pUn
     }
 }
 
-int __fastcall Unreferenced_005f6e20(uint8_t * pData) {
-    uint32_t uVar1 = 0;
-    if (*(short int*)(pData + 0x32) > 0) {
-      uVar1 = *(short int*)(pData + 0x34) * 100 / (int)*(short int*)(pData + 0x32) - 100;
-      uVar1 = (int)uVar1 <= 0 ? 0 : uVar1;
-      if ((int)uVar1 >= 0x78) {
-        uVar1 = 0x78;
-      }
-    }
-
-    return uVar1;
-}
-
 // Per-think server AI for the Zakarum Zealot/Fanatic melee monster (__fastcall: pGame, pUnit, pAiParam). Computes a run-speed pct from MonStats Run/Velocity and current life pct. If the target resolves to a player and the act is Act III with the Blackened Temple quest completed, the monster flees (MONSTERAI_CommandRunAwayFromUnit) or wanders. While attacking, if life dropped below a difficulty-scaled threshold it sets a brief flee flag and runs away; then checks line-of-sight to the target's path position (CheckCollision_BlockPlayerMissile) and approaches/walks toward it if blocked. Out of combat it rolls a chance to walk to vs run to the target. In combat it rolls flee vs SetCombatStateAndApproachTarget, ending the think with CalledOnEndAiFunction1 (engage) using difficulty-indexed MonStats chances. Uses per-unit seed RNG for all rolls and stores flee state in the AiGeneral struct.
 // 1.14d mac: 002961e7
 void __fastcall AITHINK_Fn1_ZakarumZealot(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
@@ -4182,88 +4169,6 @@ void __fastcall AITHINK_Fn1_Mephisto(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2
     }
 
     pAiGeneral->nArgs[2] = nState;
-}
-
-// Spawns one Uber minion for an Uber boss (Tristram event). Builds a 16-entry table: indices 0-7 map to monster class IDs 0x2D5-0x2DA (Uber minion types), indices 8-15 all map to mode 8. Selects a random index (seed & 7), picks the corresponding class and mode, then calls SpawnMonster. Grants the spawned unit UNITFLAG_NOXP and STATE_uberminion. If no anchor unit is supplied, spawns relative to pUnit itself.
-void __fastcall AI_UberBoss_SpawnMinion(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pSpawnAtUnit) {
-    eD2UnitType eUnitTypeTmp = pUnit->eUnitType;
-    if (eUnitTypeTmp != UNIT_OBJECT && ((int)eUnitTypeTmp <= 3 || (int)eUnitTypeTmp > 5) && pUnit->pPath.pDynamicPath) {
-      D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
-    }
-
-    eUnitTypeTmp = pUnit->eUnitType;
-    if (eUnitTypeTmp != UNIT_OBJECT && ((int)eUnitTypeTmp <= 3 || (int)eUnitTypeTmp > 5) && pUnit->pPath.pDynamicPath) {
-      D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
-    }
-
-    eD2MonsterAnimMode anMinionClassIds[8];
-    eD2MonsterAnimMode anMinionModes[8];
-    anMinionClassIds[0] = static_cast<eD2MonsterAnimMode>(0x2d5);
-    anMinionClassIds[1] = static_cast<eD2MonsterAnimMode>(0x2d5);
-    anMinionClassIds[2] = static_cast<eD2MonsterAnimMode>(0x2d6);
-    anMinionClassIds[3] = static_cast<eD2MonsterAnimMode>(0x2d6);
-    anMinionClassIds[4] = static_cast<eD2MonsterAnimMode>(0x2d7);
-    anMinionClassIds[5] = static_cast<eD2MonsterAnimMode>(0x2d8);
-    anMinionClassIds[6] = static_cast<eD2MonsterAnimMode>(0x2d9);
-    anMinionClassIds[7] = static_cast<eD2MonsterAnimMode>(0x2da);
-    anMinionModes[0] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[1] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[2] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[3] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[4] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[5] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[6] = static_cast<eD2MonsterAnimMode>(8);
-    anMinionModes[7] = static_cast<eD2MonsterAnimMode>(8);
-    D2SeedStrc sSeed = D2_SEED_NEXT(pUnit->sSeed);
-    pUnit->sSeed = sSeed;
-    uint32_t nRandIdx = sSeed.nSeedLow & 7;
-    D2UnitStrc* pUnit_00;
-    if (pSpawnAtUnit) {
-      pUnit_00 = Create::SpawnMonsterAtUnit(pGame, pSpawnAtUnit, static_cast<int32_t>(anMinionClassIds[nRandIdx]), anMinionModes[nRandIdx], 4, 0);
-    } else {
-      pUnit_00 = Create::SpawnMonsterAtUnit(pGame, pUnit, static_cast<int32_t>(anMinionClassIds[nRandIdx]), anMinionModes[nRandIdx], 4, 0);
-    }
-    if (!pUnit_00) {
-      return;
-    }
-
-    pUnit_00->eUnitFlags |= UNITFLAG_NOXP;
-    D2Common::DATATBLS::ItemStats::SetState(pUnit_00, STATE_uberminion, 1);
-}
-
-// Scans all player unit slots (up to 8) for a valid random attack target for Baal. Filters by: same level ID as Baal, not dead (CheckForModeZeroDeath), and within collision distance 0x3FC. Among eligible players, applies a class-weight bias table (Amazon=0x23, Necromancer=0x28, Sorceress=0x1e, Paladin=0x14, Barbarian=0x19, Druid=10) and rolls Baal's internal LCG seed against the weight. Returns the last player that passes the weighted roll, or NULL if none qualify.
-D2UnitStrc * __fastcall AI_BAAL_FindRandomTargetPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2UnitStrc* pFoundPlayer = nullptr;
-    D2UnitNodeStrc** ppPlayerUnitNodes = pGame->pUnitNodes;
-    D2UnitNodeStrc* pCurUnitNode = *ppPlayerUnitNodes;
-    const int32_t nSelfX = D2Common::Units::GetXPosFromDynamicPathUnitInline(pUnit);
-    const int32_t nSelfY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pUnit);
-    const eD2LevelId eSelfLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pUnit));
-    for (int32_t nPlayerIdx = 0; nPlayerIdx < 8; ++nPlayerIdx) {
-      if (pCurUnitNode) {
-        D2UnitStrc* pPlayer = pCurUnitNode->pUnit;
-        if (D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pPlayer)) == eSelfLevel && !UNIT::SUnit::CheckForModeZeroDeath(pPlayer)) {
-          const uint32_t nDistToSelf = GetCollisionDistanceFromXY(pPlayer, nSelfX, nSelfY);
-          if (nDistToSelf < 1020) {
-            if (!pPlayer || pPlayer->eUnitType != UNIT_PLAYER) {
-              Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x13fd);
-              exit(-1);
-            }
-
-            const int32_t aClassWeight[7] = { 35, 40, 30, 20, 0, 25, 10 };
-            const int32_t nClassId = pPlayer->nClassId;
-            const uint32_t nRoll = D2_SeedRoll(&pUnit->sSeed);
-            if (aClassWeight[nClassId] + (int32_t)(nRoll % 20) > -1) {
-              pFoundPlayer = pPlayer;
-            }
-          }
-        }
-      }
-
-      pCurUnitNode = *++ppPlayerUnitNodes;
-    }
-
-    return pFoundPlayer;
 }
 
 // 1.14d mac: 00297759

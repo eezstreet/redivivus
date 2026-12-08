@@ -56,7 +56,6 @@ typedef FxU32 (__stdcall *grTexMinAddress)(GrChipID_t tmu);
 typedef void (__stdcall *grVertexLayout)(FxU32 param, FxI32 offset, FxU32 mode);
 typedef FxBool (__stdcall *grSstWinClose)(GrContext_t context);
 
-extern uint64_t gaEnvironmentConstantData1;
 #ifndef D2_DEFINED_D2GlideAspectDimStrc
 #define D2_DEFINED_D2GlideAspectDimStrc
 // Texture width and height in texels for each Glide aspect ratio, indexed by GrAspectRatio_t + 3

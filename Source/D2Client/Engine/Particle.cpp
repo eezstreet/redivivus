@@ -112,24 +112,6 @@ int32_t __stdcall PARTICLE_GetPosZShifted(D2UnitStrc * pUnit) {
     return 0;
 }
 
-int32_t __stdcall PARTICLE_GetPosXRaw(D2UnitStrc * pUnit) {
-    D2ParticleStrc* pParticle = Gfx::GetParticleFromUnit(pUnit);
-    if (pParticle) {
-      return pParticle->nPosX;
-    }
-
-    return 0;
-}
-
-int32_t __stdcall PARTICLE_GetPosYRaw(D2UnitStrc * pUnit) {
-    D2ParticleStrc* pParticle = Gfx::GetParticleFromUnit(pUnit);
-    if (pParticle) {
-      return pParticle->nPosY;
-    }
-
-    return 0;
-}
-
 int32_t __stdcall PARTICLE_GetPosZRaw(D2UnitStrc * pUnit) {
     D2ParticleStrc* pParticle = Gfx::GetParticleFromUnit(pUnit);
     if (pParticle) {
@@ -374,15 +356,6 @@ void __stdcall PARTICLE_SetStopped(D2UnitStrc * pUnit) {
     }
 
     pParticle->nFlags |= 1;
-}
-
-BOOL __stdcall PARTICLE_IsStopped(D2UnitStrc * pUnit) {
-    D2ParticleStrc* pParticle = Gfx::GetParticleFromUnit(pUnit);
-    if (pParticle && pParticle->nFlags & 1) {
-      return 1;
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 0006c1be

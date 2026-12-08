@@ -128,25 +128,9 @@ static int NPCButtonArray[16] = {
     0x111
 }; D2_STATIC_GUARD(NPCButtonArray, "NPCButtonArray");
 static D2NpcShopButtonStrc gaNpcShopButtons[4] = {}; D2_STATIC_GUARD(gaNpcShopButtons, "gaNpcShopButtons");
-static D2NpcShopButtonStrc DRAW_UI_NPC_BUTTONS[4] = { {} }; D2_STATIC_GUARD(DRAW_UI_NPC_BUTTONS, "DRAW_UI_NPC_BUTTONS");
-static D2NpcShopButtonStrc gaNpcShopButtonStringIds[4] = { {} }; D2_STATIC_GUARD(gaNpcShopButtonStringIds, "gaNpcShopButtonStringIds");
-static D2NpcShopButtonStrc gnNpcShopButtonActionType[4] = { {} }; D2_STATIC_GUARD(gnNpcShopButtonActionType, "gnNpcShopButtonActionType");
-static D2NpcShopButtonStrc gnCurrentNpcButtonSelection[4] = { {} }; D2_STATIC_GUARD(gnCurrentNpcButtonSelection, "gnCurrentNpcButtonSelection");
-static D2NpcShopButtonStrc gnNpcShopButtonActionType_b[4] = { {} }; D2_STATIC_GUARD(gnNpcShopButtonActionType_b, "gnNpcShopButtonActionType_b");
-static D2NpcShopButtonStrc gnSomeUIOffset1[4] = { {} }; D2_STATIC_GUARD(gnSomeUIOffset1, "gnSomeUIOffset1");
-static D2NpcShopButtonStrc gnCurrentShopNpcButtonState[4] = { {} }; D2_STATIC_GUARD(gnCurrentShopNpcButtonState, "gnCurrentShopNpcButtonState");
-static D2NpcShopButtonStrc NpcButtonFirst[4] = { {} }; D2_STATIC_GUARD(NpcButtonFirst, "NpcButtonFirst");
-static D2NpcShopButtonStrc NpcButtonThird[4] = { {} }; D2_STATIC_GUARD(NpcButtonThird, "NpcButtonThird");
-static D2NpcShopButtonStrc gwInvNpcButton1TextId[4] = { {} }; D2_STATIC_GUARD(gwInvNpcButton1TextId, "gwInvNpcButton1TextId");
-static D2NpcShopButtonStrc gbInvNpcButtonState[4] = { {} }; D2_STATIC_GUARD(gbInvNpcButtonState, "gbInvNpcButtonState");
-static D2NpcShopButtonStrc gwInvNpcButton4TextId[4] = { {} }; D2_STATIC_GUARD(gwInvNpcButton4TextId, "gwInvNpcButton4TextId");
 namespace D2Client::UI::Inv {
 D2GridScreenCoordinates pTradePage2GridScreenCoordinates = {}; D2_GLOBAL_GUARD(pTradePage2GridScreenCoordinates, "D2Client::UI::Inv::pTradePage2GridScreenCoordinates");
 } // namespace D2Client::UI::Inv
-static D2GridScreenCoordinates gnTradePage2ScreenTop = {}; D2_STATIC_GUARD(gnTradePage2ScreenTop, "gnTradePage2ScreenTop");
-static D2GridScreenCoordinates gnTradePage2ScreenBottom = {}; D2_STATIC_GUARD(gnTradePage2ScreenBottom, "gnTradePage2ScreenBottom");
-static D2GridScreenCoordinates gnTradePage2ScreenLeft = {}; D2_STATIC_GUARD(gnTradePage2ScreenLeft, "gnTradePage2ScreenLeft");
-static D2GridScreenCoordinates gnTradePage2ScreenRight = {}; D2_STATIC_GUARD(gnTradePage2ScreenRight, "gnTradePage2ScreenRight");
 static unsigned int gdwInvLastActionTickCount = {}; D2_STATIC_GUARD(gdwInvLastActionTickCount, "gdwInvLastActionTickCount");
 static int gnInvMouseX = 0; D2_STATIC_GUARD(gnInvMouseX, "gnInvMouseX");
 namespace D2Client::UI::Inv {
@@ -2685,14 +2669,6 @@ void __stdcall INV_FreeBodySlotImages() {
     gpInvGoldCoinImage = 0;
 }
 
-uint8_t Unreferenced_00486ad0() {
-    // Static local variables (originally global data)
-    static bool gbInvImageLoadToggle; D2_STATIC_GUARD_BSS(gbInvImageLoadToggle, "D2Client::UI::Inv::Unreferenced_00486ad0::gbInvImageLoadToggle");
-
-    gbInvImageLoadToggle = !gbInvImageLoadToggle;
-    return gbInvImageLoadToggle;
-}
-
 int32_t __stdcall INV_GetGoldButtonX() {
     BOOL bExpansion = GAME::Game::CLIENT_CheckExpansion();
     if (!bExpansion) {
@@ -2843,21 +2819,9 @@ int __stdcall INV_CheckActionThrottle() {
     }
 }
 
-int Unreferenced_00486d70() {
-    return (uint32_t)(g_nCurrentInventoryPage != 0xb);
-}
-
 } // namespace D2Client::UI::Inv
 
 namespace D2Client::UI::ui {
-
-int __stdcall INV_IsCurrentInventoryPage1Or2() {
-    if (Inv::g_nCurrentInventoryPage != 1 && Inv::g_nCurrentInventoryPage != 2) {
-      return 0;
-    }
-
-    return 1;
-}
 
 } // namespace D2Client::UI::ui
 
@@ -3627,11 +3591,6 @@ void __stdcall INV_InitNpcButtonsByClass() {
     gaNpcShopButtons[3].nDrawCallback = 0;
 }
 
-void __stdcall PANEL_ClearInvMousePosition() {
-    gnInvMouseX = 0;
-    gnInvMouseY = 0;
-}
-
 // Draws gold amount and coin icon in inventory UI for three contexts: stash (param=0), inventory (param=1), and trade (param=2). Retrieves player's gold from appropriate stat (UNITSTAT_goldbank for stash, UNITSTAT_gold for inventory), formats the number, renders text and animated coin icon at context-specific screen coordinates.
 void __fastcall DRAW_UI_INVENTORY_Gold(int32_t nGoldPanelMode) {
     const int32_t nPrevFont = D2Win::Src::D2WinFont::SetAndReturnLastFont(1);
@@ -3843,14 +3802,6 @@ void __stdcall INV_DrawNpcButtonTooltip() {
     }
 }
 
-int Unreferenced_00488890() {
-    if (g_nCurrentInventoryPage != 1 && g_nCurrentInventoryPage != 2 && g_nCurrentInventoryPage != 3 && g_nCurrentInventoryPage != 4 && g_nCurrentInventoryPage != 9) {
-      return 0;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 000b6b5a
 void __stdcall INV_HandleShopEscapeKey(D2UIMouseMsgStrc * pMsg) {
     if (!(g_nCurrentInventoryPage == 1 || g_nCurrentInventoryPage == 2 || g_nCurrentInventoryPage == 3 || g_nCurrentInventoryPage == 4 || g_nCurrentInventoryPage == 9)) {
@@ -4049,16 +4000,6 @@ void __stdcall INV_HandleShopEnterKey(D2UIMouseMsgStrc * pMsg) {
 
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
-    Storm::SMsgBreakHandlerChain(pMsg);
-}
-
-void __stdcall INV_HandleShopRightClick(D2UIMouseMsgStrc * pMsg) {
-    if ((g_nCurrentInventoryPage == 1 || g_nCurrentInventoryPage == 2 || g_nCurrentInventoryPage == 3 || g_nCurrentInventoryPage == 4 || g_nCurrentInventoryPage == 9) && !(pMsg->uLParam.nLParam & 0x40000000U)) {
-      ui::UI_ToggleBeltRows();
-    }
-
-    pMsg->bHandled = 1;
-    pMsg->dwResult = 1;
     Storm::SMsgBreakHandlerChain(pMsg);
 }
 
@@ -4388,16 +4329,6 @@ void __stdcall INV_HandleTradeLeftClick(D2UIMouseMsgStrc * pMsg) {
     Storm::SMsgBreakHandlerChain(pMsg);
 }
 
-void __stdcall INV_HandleTradeRightClick(D2UIMouseMsgStrc * pMsg) {
-    if (g_nCurrentInventoryPage != 0xb) {
-      return;
-    }
-
-    pMsg->bHandled = 1;
-    pMsg->dwResult = 0;
-    Storm::SMsgBreakHandlerChain(pMsg);
-}
-
 // 1.14d mac: 000b85ee
 void __stdcall INV_HandleTradeEscapeKey(D2UIMouseMsgStrc * pMsg) {
     if (g_nCurrentInventoryPage != 0xb) {
@@ -4533,11 +4464,6 @@ static BOOL INV_IsMouseOverStashGoldBtn(int32_t nMouseX, int32_t nMouseY) {
     return 0;
 }
 
-void Unreferenced_00489a10() {
-    ui::SetUIFlag(UI_STASH, UI_RESET, 0);
-    GAME::Msg::NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT(0x4f, 0x12, 0, 0);
-}
-
 // 1.14d mac: 000b8814
 void __stdcall INV_HandleStashMouseMove(D2UIMouseMsgStrc * pMsg) {
     if (g_nCurrentInventoryPage != 0xc && g_nCurrentInventoryPage != 0xd) {
@@ -4666,10 +4592,6 @@ void __stdcall INV_HandleStashLeftClick(D2UIMouseMsgStrc * pMsg) {
     gShopTradeUIState = 0;
     gbInvStashPageOpen = 0;
     gbTradeConfirmationPending = 0;
-}
-
-void __stdcall INV_PanelKeyNoOp_Unref_00489cd0(D2UIMouseMsgStrc * pMsg) {
-
 }
 
 // 1.14d mac: 000b8f24
@@ -4845,10 +4767,6 @@ void __stdcall CloseCube() {
     gnInvCubeCloseClickState = 0;
 }
 
-void __fastcall Transmute(int32_t nParam) {
-    GAME::Msg::NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT(0x4f, 0x18, 0, 0);
-}
-
 // The inventory screens' point-in-box test: left and top inclusive, right exclusive, bottom inclusive.
 static inline BOOL INV_IsPointInBox(int nX, int nY, int nLeft, int nRight, int nTop, int nBottom) {
     return nX >= nLeft && nX < nRight && nY >= nTop && nY <= nBottom;
@@ -4965,16 +4883,6 @@ void __stdcall INV_HandleCubeLeftClick(D2UIMouseMsgStrc * pMsg) {
     gbInvCubePageOpen = 0;
     gbInvCubePageOpen2 = 0;
     gbTradeConfirmationPending = 0;
-}
-
-void __stdcall INV_HandleCubeRightClick(D2UIMouseMsgStrc * pMsg) {
-    if (g_nCurrentInventoryPage != 0xe) {
-      return;
-    }
-
-    pMsg->bHandled = 1;
-    pMsg->dwResult = 0;
-    Storm::SMsgBreakHandlerChain(pMsg);
 }
 
 // 1.14d mac: 000b9a4d
@@ -5802,21 +5710,6 @@ static void INV_DrawHirelingEquippedItems(D2UnitStrc * pMercUnit) {
         }
       }
     }
-}
-
-// 1.14d mac: 000ba2b4
-D2UnitStrc * Unreferenced_0048b640() {
-    int32_t iVar2 = GAME::RosterPets::GetRosterPetGUID(UNIT::Player::GetPlayerUnit_UI(), 7, 0);
-    if (iVar2 != -1) {
-      D2UnitStrc* pDVar1;
-      pDVar1 = UNIT::CUnit::UNITS_FindClientSideUnit(iVar2, UNIT_MONSTER);
-      if (pDVar1) {
-        return pDVar1;
-      }
-    }
-
-    ui::SetUIFlag(UI_MERCINV, UI_TOGGLE, 0);
-    return nullptr;
 }
 
 // 1.14d mac: 000bb6a4

@@ -86,16 +86,7 @@ void ERROR_UnrecoverableInternalError_Halt(char * szMessage, void * nAddress, in
 void __fastcall ERRORMANAGER_InitErrorManager(char * dwUnused1, char * szText, BOOL bLogGameStrartupInfo);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog) || defined(D2_MODULE_crashy)
-void __fastcall StubHook1_Unref_004016b0(uint32_t dwThreadId, HANDLE hThread);
 BOOL __stdcall FOG_ReturnZeroCallback(char * szFileName, void * pContext);
-void __fastcall StubHook1_Unref_00403f50(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_00405a50(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_00405a60(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_004072c0(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_004072d0(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_004072e0(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_004072f0(uint32_t dwThreadId, HANDLE hThread);
-void __fastcall StubHook1_Unref_00407300(uint32_t dwThreadId, HANDLE hThread);
 void __fastcall FILETOOLS_WriteOneStringToFile(::Report * pReport, char * szString);
 DWORD __fastcall GetParentProcessId(int32_t nProcessId);
 uint8_t __fastcall GetModuleFileNameForProcess(DWORD nProcessId, LPSTR szText, DWORD nBufferSize);
@@ -106,7 +97,6 @@ void __fastcall WriteCrashReportProcessInfo(::Report * pReport);
 #else
 bool __fastcall WriteCrashReportProcessInfo(::Report * pReport);
 #endif
-uint8_t Unreferenced_00407dd0();
 void __stdcall InitializeSystemInfo();
 // Registered with atexit. Tears down the Fog error/log subsystem and deletes the two critical sections at 0074c830 and 0074d848. Takes no arguments: the earlier EAX/ESI "parameters" were a callee-save PUSH ESI / POP ESI pair misread as inputs.
 void EXIT_AtExit();
@@ -114,18 +104,8 @@ void EXIT_AtExit();
 void __fastcall StubHook1(uint32_t dwThreadId, HANDLE hThread);
 // Registers: nReserved (ECX) is 0 at every call site and not read.
 void __fastcall StubHook2(int32_t nReserved);
-void __fastcall StubHook2_Unref_00407fa0(int32_t nReserved);
-void __fastcall StubHook2_Unref_00407fb0(int32_t nReserved);
 // @sourcefile .\Src\ErrorManager.cpp
 char * __fastcall StripPathPrefixToRelative(char * szText);
-void __fastcall StubHook2_Unref_00408050(int32_t nReserved);
-void __fastcall StubHook2_Unref_00408060(int32_t nReserved);
-void __fastcall StubHook2_Unref_00408070(int32_t nReserved);
-void __fastcall StubHook2_Unref_00408080(int32_t nReserved);
-void OutputDebugStringSimple(char * szText, ...);
-void OutputDebugStringIfCapsLock(char * szText, ...);
-void FormatDebugOutputVariadic(int bFlags, char * szText, ...);
-void FormatDebugOutputLogOnly(char * szText, ...);
 // The registered Fog exception filter. Its ABI is measured at the only dispatch,
 // 00403f21 'call dword ptr [gpCurrentExceptionFilter]' with NO pushes: ECX = &crashInfo
 // (00403efd 'lea ecx,[ebp-0x320]') and EDX = the stored context (00403ef5
@@ -157,14 +137,6 @@ int __fastcall DumpLog(struct D2CrashReportStrc * pCrashInfo, void * pUserContex
 // and both early exits return false (xor al,al).
 bool __fastcall CRASH_FillupCrashTxt(char * szSummary, char * szReason, char * * ppszAttachPaths, uint32_t nAttachPathCount, uint32_t nLineNumber, bool bSilentFlag);
 BOOL __fastcall CheckErrorDuringError(char * szText, int32_t nLine, char * szReason);
-void ERROR_UnrecoverableInternalError_AssertionFailure(char * szUnused, int32_t nAddress, int32_t nLine);
-void ERROR_UnrecoverableInternalError_Warning(char * szUnused, int32_t nAddress, int32_t nLine);
-void ERROR_DeadlockedThread(DWORD pThread, int32_t nTicks);
-void ERROR_UnrecoverableInternalError_Any(eFOG_ErrorType eErrorType, uint32_t dwParam, int32_t nAddress, int32_t nLine);
-// Displays an unrecoverable error message box and logs to file. Formats the error message via vsnprintf with varargs, optionally prepends file/line info if provided, constructs a "Diablo II Error" title, and shows MessageBoxA with MB_ICONEXCLAMATION. Logs the full error message to the error log before displaying. Uses three buffers: 4096 bytes for vsnprintf formatting, 4096 bytes for final message (with file/line), and 256 bytes for the title string.
-// EDI is not an argument: saved at 00408b40 PUSH EDI, then loaded from [EBP+0xc].
-void __fastcall ShowUnrecoverableErrorDialog(int32_t eErrorType, char * szText, int nLine, char * szSourceFile, va_list vaArgs);
-void __fastcall StubHook2_Unref_004095d0(int32_t nReserved);
 #endif // D2_MODULE_Fog
 // 1 internal function (defined in .cpp)
 

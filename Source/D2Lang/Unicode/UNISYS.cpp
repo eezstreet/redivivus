@@ -16,7 +16,6 @@
 #endif
 
 
-uint16_t gaPossessiveNameData = 0x2073; D2_GLOBAL_GUARD(gaPossessiveNameData, "gaPossessiveNameData");
 static uint16_t gnUnicodeKamapEntryCount = 0; D2_STATIC_GUARD(gnUnicodeKamapEntryCount, "gnUnicodeKamapEntryCount");
 static uint8_t gnUnicodeKamapGroupCount = 0; D2_STATIC_GUARD(gnUnicodeKamapGroupCount, "gnUnicodeKamapGroupCount");
 static D2UnicodeKamapEntryStrc * gpUnicodeKamapToCodeTable = 0; D2_STATIC_GUARD(gpUnicodeKamapToCodeTable, "gpUnicodeKamapToCodeTable");
@@ -178,80 +177,6 @@ uint16_t * __fastcall STRING_CopyWideString(uint16_t * wDestination, uint16_t * 
     } while (*wSource++ != L'\0');
 
     return wDestination;
-}
-
-uint16_t * __fastcall UNICODE_FindSubstringNoCase(uint16_t * pwszHaystack, uint16_t * pwszNeedle) {
-    uint16_t wNeedleMapped;
-    uint16_t wNeedleMapped2;
-    int nMatchOffset;
-    uint16_t wHayMapped;
-    if (!pwszHaystack || !pwszNeedle) {
-      return nullptr;
-    }
-
-    uint16_t wHayCur = *pwszHaystack;
-    uint16_t* pNeedleCur = (uint16_t*)pwszNeedle;
-    while (true) {
-      uint16_t wNeedleCur;
-      wNeedleCur = *pNeedleCur;
-      while (true) {
-        wHayMapped = wHayCur;
-        if ((uint16_t)wHayCur < 0x100) {
-          wHayMapped = CharacterLookupTable[(uint16_t)wHayCur];
-        }
-
-        wNeedleMapped = wNeedleCur;
-        if ((uint16_t)wNeedleCur < 0x100) {
-          wNeedleMapped = CharacterLookupTable[(uint16_t)wNeedleCur];
-        }
-        if (wHayMapped == wNeedleMapped) {
-          break;
-        }
-
-        wHayCur = pwszHaystack[1];
-        pwszHaystack++;
-        if (wHayCur == L'\0') {
-          return nullptr;
-        }
-      }
-
-      nMatchOffset = 0;
-      while (true) {
-        wNeedleCur = *pwszHaystack;
-        wHayMapped = *pNeedleCur;
-        wNeedleMapped = wNeedleCur;
-        if ((uint16_t)wNeedleCur < 0x100) {
-          wNeedleMapped = CharacterLookupTable[(uint16_t)wNeedleCur];
-        }
-
-        wNeedleMapped2 = wHayMapped;
-        if ((uint16_t)wHayMapped < 0x100) {
-          wNeedleMapped2 = CharacterLookupTable[(uint16_t)wHayMapped];
-        }
-        if (wNeedleMapped != wNeedleMapped2 || wNeedleCur == L'\0') {
-          break;
-        }
-        if (wHayMapped == L'\0') {
-          return pwszHaystack - nMatchOffset;
-        }
-
-        pNeedleCur++;
-        pwszHaystack++;
-        nMatchOffset++;
-      }
-
-      if (*pNeedleCur == L'\0') {
-        break;
-      }
-      if (*pwszHaystack == L'\0') {
-        return nullptr;
-      }
-
-      pwszHaystack += 1 - nMatchOffset;
-      pNeedleCur += -nMatchOffset;
-    }
-
-    return pwszHaystack - nMatchOffset;
 }
 
 // 1.14d mac: 002ba152
@@ -474,14 +399,6 @@ void UNICODE_FormatWideString(int32_t nMaxChars, uint16_t * wszDst, uint16_t * w
     }
 }
 
-int __fastcall Unreferenced_00526d00(uint16_t * pChar) {
-    if (!((*pChar < 0x590 || *pChar > 0x5ff) && (*pChar < 0x600 || *pChar > 0x6ff))) {
-      return 0;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 002b78f4
 BOOL __fastcall UNICODE_CheckLineBreakPosition(uint16_t * pWszText, int32_t nPos) {
     if (!nPos) {
@@ -586,49 +503,6 @@ enum D2BidiClass {
     BIDI_RIGHT_TO_LEFT = 0xf1,
     BIDI_NEUTRAL = 0xf2,
 };
-
-int __fastcall UNICODE_GetBidiClass(const uint16_t * pChar) {
-    if (*pChar >= 0x590 && *pChar <= 0x8ff) {
-      return BIDI_RIGHT_TO_LEFT;
-    }
-    if (*pChar >= L'a' && *pChar <= L'z') {
-      return BIDI_LEFT_TO_RIGHT;
-    }
-    if (*pChar >= L'@' && *pChar <= L'Z') {
-      return BIDI_LEFT_TO_RIGHT;
-    }
-    if (*pChar >= L'0' && *pChar <= L'9') {
-      return BIDI_LEFT_TO_RIGHT;
-    }
-    if (*pChar <= L'?') {
-      return *pChar == L'&' ? BIDI_LEFT_TO_RIGHT : BIDI_NEUTRAL;
-    }
-    if (*pChar >= 0x3040 && *pChar <= 0x8bff) {
-      return BIDI_LEFT_TO_RIGHT;
-    }
-    if (*pChar >= 0xc0 && *pChar <= 0x58f && *pChar != 0xd7 && *pChar != 0xf7) {
-      return BIDI_LEFT_TO_RIGHT;
-    }
-    if (*pChar >= 0x900 && *pChar <= 0x10ff) {
-      return BIDI_LEFT_TO_RIGHT;
-    }
-    if ((*pChar & 0xfe00) == 0x2000) {
-      if (*pChar >= 0x2160 && *pChar <= 0x2182) {
-        return BIDI_LEFT_TO_RIGHT;
-      }
-      if (*pChar >= 0x20d0 && *pChar <= 0x20ff) {
-        return BIDI_LEFT_TO_RIGHT;
-      }
-      if (*pChar == 0x200e) {
-        return BIDI_LEFT_TO_RIGHT;
-      }
-      if (*pChar == 0x200f) {
-        return BIDI_RIGHT_TO_LEFT;
-      }
-    }
-
-    return BIDI_NEUTRAL;
-}
 
 bool __thiscall UNICODE_CheckTrailingPunctuation(char * szSourceFile, uint16_t * pwChar) {
     uint16_t wszTable[20];
@@ -865,31 +739,6 @@ void __fastcall UNICODE_FormatPossessiveName(uint16_t * wszText1, uint16_t * wsz
     }
 }
 
-void UNICODE_FreeBuffer(void * pBuffer) {
-    if (!pBuffer) {
-      return;
-    }
-
-    Storm::Source::SMem::SMemFree(pBuffer, "delete[]", -1, 0);
-}
-
-void UNICODE_AllocBuffer(uint32_t nSize) {
-    Storm::Source::SMem::SMemAlloc(nSize, "new[]", -1, 0);
-}
-
-void __thiscall UNICODE_ReadByteRange(void * pThis, uint8_t * pByteRange) {
-    ((D2UnicodeKamapEntryStrc*)pThis)->wCode = (uint16_t)*pByteRange;
-    ((D2UnicodeKamapEntryStrc*)pThis)->wUnicode = (uint16_t)pByteRange[2];
-}
-
-uint32_t __thiscall UNICODE_CheckByteInRange(void * pThis, uint8_t byValue) {
-    if (((D2UnicodeKamapRangeStrc*)pThis)->bLow <= byValue && byValue <= ((D2UnicodeKamapRangeStrc*)pThis)->bHigh) {
-      return 1;
-    }
-
-    return 0;
-}
-
 static int32_t __stdcall UNICODE_IsControlChar(uint8_t byChar) {
     if (byChar < 0x20) {
       return 0;
@@ -1021,40 +870,6 @@ BOOL __fastcall UNICODE_LoadKamapFile(D2PoolManagerStrc * pMemory, char * szFile
     return 1;
 }
 
-static uint32_t UNICODE_MapCharacterToCode(uint16_t wChar) {
-    if (wChar < 0x20) {
-      return wChar;
-    }
-
-    int nLo = 0;
-    int nHi = gnUnicodeKamapEntryCount - 1;
-    int nIndex;
-    if (wChar < gpUnicodeKamapToCodeTable[gpUnicodeCodeToMapTable[0]].wCode || wChar > gpUnicodeKamapToCodeTable[gpUnicodeCodeToMapTable[nHi]].wCode) {
-      nIndex = -1;
-    } else if (wChar == gpUnicodeKamapToCodeTable[gpUnicodeCodeToMapTable[nHi]].wCode) {
-      nIndex = nHi;
-    } else {
-      int nMid = nHi >> 1;
-      do {
-        if (wChar < gpUnicodeKamapToCodeTable[gpUnicodeCodeToMapTable[nMid]].wCode) {
-          nHi = nMid;
-        } else {
-          nLo = nMid;
-        }
-
-        nMid = (nHi + nLo) >> 1;
-      } while (nHi - nLo > 1);
-
-      nIndex = gpUnicodeKamapToCodeTable[gpUnicodeCodeToMapTable[nMid]].wCode == wChar ? nMid : -1;
-    }
-
-    if (nIndex < 0) {
-      return -1;
-    }
-
-    return gpUnicodeKamapToCodeTable[gpUnicodeCodeToMapTable[nIndex]].wUnicode;
-}
-
 int UNICODE_CompareKamapEntry(LPCVOID pKey, LPCVOID pEntry) {
     return (uint32_t)((const D2UnicodeKamapEntryStrc*)pKey)->wUnicode - (uint32_t)((const D2UnicodeKamapEntryStrc*)pEntry)->wUnicode;
 }
@@ -1074,94 +889,6 @@ static inline int32_t UNICODE_BinarySearchKamap(uint16_t wChar) {
     }
 
     return *pFoundEntry;
-}
-
-uint16_t * __fastcall UNICODE_ConvertMultiByteToWide(uint16_t * wszText, uint8_t * szSource, int32_t nSize) {
-    if (!gpUnicodeCodeToMapTable) {
-      return STRING_CopyCharToWCharWithSetMaxSize(wszText, (char*)szSource, nSize);
-    }
-
-    int i = 0;
-    while (i < nSize && *szSource) {
-      uint8_t byChar = *szSource;
-      uint16_t wChar;
-      if (UNICODE_IsControlChar(byChar)) {
-        wChar = (uint16_t)(byChar << 8 | szSource[1]);
-        szSource += sizeof(wChar);
-      } else {
-        wChar = byChar;
-        szSource++;
-      }
-
-      int32_t nCode = UNICODE_MapCharacterToCode(wChar);
-      if (nCode < 0) {
-        i--;
-      } else {
-        wszText[i] = (uint16_t)nCode;
-      }
-
-      i++;
-    }
-
-    if (!*szSource && i < nSize) {
-      wszText[i] = L'\0';
-    }
-
-    return wszText;
-}
-
-char * __fastcall UNICODE_ConvertWideToMultiByte(char * szDest, uint16_t * wszSource, int32_t nSize) {
-    if (!gpUnicodeKamapToCodeTable) {
-      return UNICODE_WideToMultiByte(szDest, wszSource, nSize);
-    }
-
-    int i = 0;
-    while (i < nSize && *wszSource) {
-      int32_t nCode = UNICODE_BinarySearchKamap(*wszSource);
-      if (nCode >= 0) {
-        uint16_t wChar = (uint16_t)nCode;
-        if (wChar & 0xff00 || UNICODE_IsControlChar((uint8_t)wChar)) {
-          szDest[i] = (char)(wChar >> 8);
-          i++;
-        }
-
-        szDest[i] = (char)wChar;
-        i++;
-      }
-
-      wszSource++;
-    }
-
-    if (!*wszSource && i < nSize) {
-      szDest[i] = '\0';
-    }
-
-    return szDest;
-}
-
-int32_t __fastcall UNICODE_GetMultiByteLength(uint16_t * wszText, int32_t nMaxChars) {
-    if (!gpUnicodeKamapToCodeTable) {
-      return STRING_GetWideStringLength(wszText);
-    }
-
-    int32_t nByteLen = 0;
-    for (int i = 0; i < nMaxChars; i++) {
-      if (!wszText[i]) {
-        break;
-      }
-
-      int32_t nCode = UNICODE_BinarySearchKamap(wszText[i]);
-      if (nCode >= 0) {
-        uint16_t wChar = (uint16_t)nCode;
-        if (wChar & 0xff00 || UNICODE_IsControlChar((uint8_t)wChar)) {
-          nByteLen += 2;
-        } else {
-          nByteLen++;
-        }
-      }
-    }
-
-    return nByteLen;
 }
 
 // 1.14d mac: 002b8358

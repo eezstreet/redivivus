@@ -50,7 +50,6 @@ void * aFontNames[14] = {
     (void*)(char*)"ReallyTheLastSucker",
     (void*)(char*)"FontInGameChat"
 }; D2_GLOBAL_GUARD(aFontNames, "D2Win::_FONT::aFontNames");
-char szKOR[4] = { 'K', 'O', 'R', '\\' }; D2_GLOBAL_GUARD(szKOR, "D2Win::_FONT::szKOR");
 } // namespace D2Win::_FONT
 static int32_t gnLastUsedFontId = 0x1; D2_STATIC_GUARD(gnLastUsedFontId, "gnLastUsedFontId");
 static uint32_t gnFontIdSmall = 0x10; D2_STATIC_GUARD(gnFontIdSmall, "gnFontIdSmall");
@@ -604,39 +603,6 @@ void __fastcall D2WINFONT_DrawTickerText(uint16_t * wszText, int32_t nX, int32_t
     } while (nCharIndex < nStrLen);
 }
 
-// Simplified wide string renderer without color code processing. Skips color code sequences (0xFF + 3 chars), handles newlines, draws glyphs. Uses DRAW_SOLID mode with no palette shift.
-static void D2WINFONT_DrawWideStringSimple(int32_t nX, uint16_t * wszText, int32_t nY) {
-    uint16_t* pCurChar = wszText;
-    int32_t nStartX = nX;
-    int32_t nStrLen = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszText);
-    D2GfxDataStrc sGfxData;
-    memset(&sGfxData, 0, sizeof(sGfxData));
-    sGfxData.pDC6 = *gppDC6FontCache;
-    sGfxData.nDirection = 0;
-    if (nStrLen <= 0) {
-      return;
-    }
-
-    while (true) {
-      UnicodeChar tChar = *(UnicodeChar*)pCurChar;
-      ++pCurChar;
-      if (tChar.isPipe()) {
-        pCurChar += 2;
-        continue;
-      }
-
-      if (tChar.wChar != L'\n') {
-        D2FontGlyphStrc* pGlyph = (*gpfnFontGetCharWidth)(*(const int*)&tChar);
-        sGfxData.nFrameNumber = *(uint16_t*)(pGlyph->abUnverified + 6);
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nX, nY, -1, DRAW_SOLID, nullptr);
-        nX += pGlyph->abUnverified[1];
-      } else {
-        nX = nStartX;
-        nY += -0xf * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10;
-      }
-    }
-}
-
 // 1.14d mac: 00048370
 void __fastcall TEXT_TooltipSetAttributes(uint16_t * wszBuffer, int32_t nTooltipX, int32_t nTooltipY, int32_t nTooltipColor, int32_t nCenterFlag) {
     if (!wszBuffer) {
@@ -698,11 +664,6 @@ void __fastcall D2WINFONT_DrawTextWithOptionalBackground(uint16_t * wszText, int
     }
 
     D2WINFONT_DrawWideStringWithDrawMode(wszText, nX, eGlobalPalette, nY, nTextWidth, bDrawBackground, eDrawMode);
-}
-
-// Thunk/wrapper for DrawWideStringSimple. Direct passthrough.
-void __fastcall D2WINFONT_DrawWideStringSimpleThunk(uint16_t * wszText, int32_t nX, int32_t nY) {
-    D2WINFONT_DrawWideStringSimple(nX, wszText, nY);
 }
 
 // Draws text with background rectangle. Calculates text dimensions, clamps to screen bounds, draws solid rect, then renders centered text. Used for tooltips and popups.
@@ -844,45 +805,6 @@ void __fastcall IMAGE_DrawDC6ImageOnScreen(DC6 * pDC6, int32_t nPosX, int32_t nP
     }
 }
 
-// Draws text with background progress bar. If nProgressPercent is non-zero, draws filled portion in dark color. Calculates text dimensions, clamps to screen, draws layered rectangles (filled + unfilled), renders centered text.
-void __fastcall D2WINFONT_DrawTextWithProgressBar(uint16_t * wszText, int nX, int32_t nY, GLOBALPALLETE eGlobalPalette, uint32_t nAlignMode, int32_t nProgressPercent) {
-    if (!D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszText)) {
-      return;
-    }
-
-    int nWidth = TEXT_CalculateTextWidth(wszText) + 8;
-    int nScreenWidth;
-    int nScreenHeight;
-    int nRest;
-    int nHeight = TEXT_CalculateTextHeight(wszText);
-    if (nAlignMode == 1) {
-      nX -= nWidth >> 1;
-    }
-
-    nY += 2;
-    D2gfx::D2GFX::D2GFX_GetScreenSize(&nScreenWidth, &nScreenHeight);
-    int nLeft = D2_MIN(D2_MAX(nX, 0), nScreenWidth - nWidth);
-    nY = D2_MIN(nY > nHeight ? nY : nHeight, nScreenHeight - 0x1f);
-    if (nProgressPercent) {
-      if (!gcTooltipBarColor) {
-        gcTooltipBarColor = D2WinPalette::D2GFX_GetColorFromCurrentPallete(0x50, 0, 0);
-      }
-
-      int nFilled = nWidth * nProgressPercent >> 7;
-      int nRight = nFilled + nLeft;
-      D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nLeft, nY - nHeight, nRight, nY, gcTooltipBarColor, DRAW_TRANSPARENT);
-      nRest = nWidth - nFilled;
-      if (nRest) {
-        D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nRight, nY - nHeight, nRight + nRest, nY, 0, DRAW_LESSTRANSPARENT);
-      }
-    } else {
-      D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nLeft, nY - nHeight, nLeft + nWidth, nY, 0, DRAW_LESSTRANSPARENT);
-    }
-
-    int nInset = 3 * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10;
-    D2WINFONT_DrawWideString(wszText, nLeft, nY - nInset, nWidth, eGlobalPalette, 1);
-}
-
 // @sourcefile .\Src\D2WinFont.cpp
 // 1.14d mac: 00048a74
 void __fastcall D2WINFONT_FreeWordWrapList(void * * ppNodeList) {
@@ -1021,17 +943,6 @@ D2TextLineStrc * __fastcall D2WINFONT_WordWrapString(uint16_t * wszText, int * p
     }
 
     return pHead;
-}
-
-intptr_t __fastcall Unreferenced_00502c40(intptr_t param_1) {
-    int iVar1;
-    uint32_t* puVar2 = (uint32_t*)param_1;
-    for (iVar1 = 0x200; iVar1; iVar1--) {
-      *puVar2 = 0;
-      puVar2++;
-    }
-
-    return param_1;
 }
 
 // 1.14d mac: 0004701c

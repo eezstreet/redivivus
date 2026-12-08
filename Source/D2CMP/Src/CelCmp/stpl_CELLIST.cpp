@@ -502,15 +502,6 @@ template<> __attribute__((noinline)) inline void TSHashTable<CELLIST, HASHKEY_NO
     ExceptionList = pPrevSehFrame;
 }
 
-// Points an empty list's terminator at itself; same code as LogManager's Unreferenced_0040f580.
-// 00603500 is an out-of-line COMDAT copy with no callers.
-intptr_t __fastcall Unreferenced_00603500(StormLinkedListStrc * pList) {
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = pSVar1;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-    return ~(uintptr_t)pSVar1;
-}
-
 template<> ::CELLIST * TSExplicitList<CELLIST, -572662307>::NewNode(uint32_t nLocation, uint32_t nExtraBytes, uint32_t dwFlags) {
     ::CELLIST* pAlloc = (::CELLIST*)Storm::Source::SMem::SMemAlloc(nExtraBytes + sizeof(::CELLIST), D2CMP::SRC::CelCmp::CELLIST::s___AUCELLIST___00741f2c, -2, dwFlags | 8);
     ::CELLIST* pNewEntry;

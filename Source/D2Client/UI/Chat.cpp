@@ -127,10 +127,6 @@ uint16_t gwcIMECompositionString[32] = {}; D2_GLOBAL_GUARD(gwcIMECompositionStri
 
 namespace D2Client::UI::Chat {
 
-void __stdcall CHAT_InitEmpty_Unref_00477970() {
-
-}
-
 } // namespace D2Client::UI::Chat
 
 namespace D2Client {

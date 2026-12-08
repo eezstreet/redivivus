@@ -156,7 +156,6 @@ int32_t __stdcall SMemFindNextHeap(HSHEAP nCurHeapId, HSHEAP * pnNextHeapId, str
 // A Storm export with C linkage, as STORM.H declares it: under /EHsc VC8 then knows it cannot
 // throw, so ~BigData (00421d80) keeps one EH state around the inline frees, as 1.14d does.
 extern "C" BOOL __stdcall SMemFree(void * pObject, char * szFile, int32_t nLine, DWORD dwFlags);
-HSHEAP __stdcall SMemGetHeapByCaller(char * pszName, uint32_t dwHashSeed);
 void * __stdcall SMemAlloc(uint32_t nSize, char * szFile, uint32_t nLine, uint32_t nFlags);
 // @blizzard SMemReAlloc (Storm assert string)
 void * __stdcall SMemReAlloc(void * pBlock, uint32_t nSize, char * szSourceFile, int32_t nSourceLine, uint32_t dwFlags);
@@ -172,7 +171,6 @@ void __stdcall SMemZero(void * pMemory, size_t nSize);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 void * __fastcall Unreferenced_004116e0(struct D2FogHeapBlockHdrStrc * pBlockHdr);
-uint32_t __stdcall SMemExtractBucketIndex(uint32_t nHeapId);
 // @blizzard ComputePageSize (SMEM.CPP)
 void __stdcall SMEM_ComputePageSize();
 // @blizzard FreeHeap (SMEM.CPP)
@@ -180,7 +178,6 @@ void __fastcall SMEM_FreeHeap(struct D2FogHeapDescStrc * * ppListHead);
 // @blizzard SMemInitialize (SMEM.CPP)
 void __stdcall SMemInitialize();
 void __stdcall SMemSetDebugFlags(uint32_t dwFlags, uint8_t byMask);
-BOOL Unreferenced_00411da0();
 // @blizzard DestroyHeap (SMEM.CPP)
 struct D2FogHeapDescStrc * * __fastcall SMEM_DestroyHeap(struct D2FogHeapDescStrc * * ppHeap);
 // @blizzard FreeEmptyHeaps (SMEM.CPP)
@@ -193,7 +190,6 @@ HSHEAP __stdcall SMemHeapCreate(int32_t nReserved, uint32_t nMaxSize, uint32_t d
 int32_t __stdcall SMemHeapDestroy(HSHEAP nHeapId);
 BOOL __stdcall SMemHeapFree(HSHEAP nHeapId, uint32_t dwFlags, void * pObject);
 int32_t __stdcall SMemHeapSize(HSHEAP nHeapId, uint32_t dwFlags, void * pObject);
-BOOL __stdcall SMemDumpState(pfnSMemDumpCallback pfnCallback, uint32_t dwCallbackArg);
 // @blizzard SMemHeapAlloc (SMEM.CPP)
 uint32_t * __stdcall SMemHeapAlloc(HSHEAP nHeapId, uint32_t dwAllocFlags, uint32_t nAllocSize);
 // @blizzard SMemHeapReAlloc (Storm assert string)

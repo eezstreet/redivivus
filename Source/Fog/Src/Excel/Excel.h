@@ -71,8 +71,6 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(struct D2BinFieldExcelStrc * pBi
 int __stdcall FOG_ParseBinField(short * pOutMapping, struct D2BinFieldExcelStrc * pBinFieldExcel, struct D2BinFieldInputStrc * pBinFieldInput);
 // @sourcefile .\Src\Excel\Excel.cpp
 void __fastcall STRUCT_FreeTxtLinkNode(struct D2TxtLinkNodeStrc * pTxtLinkNode);
-char * __fastcall FOG_GetRecordField(struct D2TxtLinkNodeStrc * pClientSideData, int nLinkIndex);
-char * __stdcall FOG_ParseIntField(struct D2TxtLinkStrc * pTxtLink, int nLinkIndex, int nParam2);
 int __fastcall FOG_ParseTxtLink(struct D2TxtLinkStrc * pTxtLink, char * szText);
 #endif // D2_MODULE_Fog
 // 1 internal function (defined in .cpp)

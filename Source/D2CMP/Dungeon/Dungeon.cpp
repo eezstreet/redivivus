@@ -38,29 +38,6 @@ int * __stdcall TILEPROJECT_AllocSlot(void * pTileProject, char * szFilename) {
     return &pDVar1->nVersion;
 }
 
-void __stdcall TILEPROJECT_FreeSlot(D2TileLibraryHashStrc * * ppProjectSlots, D2TileLibraryHeaderStrc * pTileLibrary) {
-    if (!pTileLibrary) {
-      return;
-    }
-
-    D2TileLibraryHashStrc* pProjectId = SRC::TileProjects::TILEPROJECT_GetProjectId(pTileLibrary->szLibraryName);
-    if (!pProjectId) {
-      return;
-    }
-
-    int nSlotIndex = 0;
-    while (ppProjectSlots[nSlotIndex] != pProjectId) {
-      nSlotIndex++;
-      if (nSlotIndex < 0x20) {
-        continue;
-      }
-
-      return;
-    }
-
-    ppProjectSlots[nSlotIndex] = 0;
-}
-
 uint32_t __stdcall TILEPROJECT_LookupTilesInAllProjects(void * * ppProjects, int32_t nTileType, int32_t nTileSubType, int32_t nSubIndex, D2TileLibraryEntryStrc * * pnFoundTiles, uint32_t nMaxTiles) {
     int32_t nTotalFound;
     if (!ppProjects) {
@@ -119,15 +96,6 @@ uint32_t __stdcall TILEPROJECT_GetTileCount(D2TileLibraryEntryStrc * pTileEntry)
     return (uint32_t)(uint16_t)pTileEntry->nFlags;
 }
 
-int __stdcall TILEPROJECT_GetTileDataPtr(D2TileLibraryEntryStrc * pTileLibraryEntry) {
-    if (!pTileLibraryEntry) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7c);
-      exit(-1);
-    }
-
-    return pTileLibraryEntry->nWidth;
-}
-
 int __stdcall TILEPROJECT_GetAnimatedTileDataPtr(D2TileLibraryEntryStrc * pTileLibraryEntry) {
     if (!pTileLibraryEntry) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7d);
@@ -145,15 +113,6 @@ int32_t __stdcall GetSubIndex(D2TileLibraryEntryStrc * pTileLibraryEntry) {
     }
 
     return pTileLibraryEntry->nSubIndex;
-}
-
-int __stdcall TILEPROJECT_GetTileOrientationIndex(D2TileLibraryEntryStrc * pTileLibraryEntry) {
-    if (!pTileLibraryEntry) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7f);
-      exit(-1);
-    }
-
-    return pTileLibraryEntry->nDirection;
 }
 
 // 1.14d mac: 00135637

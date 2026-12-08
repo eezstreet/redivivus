@@ -248,11 +248,6 @@ static unsigned int gdwLastScreenshotTick = {}; D2_STATIC_GUARD(gdwLastScreensho
 
 namespace D2Win::Src::D2WinMain {
 
-BOOL __stdcall D2WINMAIN_ClearCurrentRenderedFunctions() {
-    RENDERER_CurrentRenderedFunctions = 0;
-    return 1;
-}
-
 // Sets gnWindowInitState background DC6 pointer, returns 1
 // 1.14d mac: 0004a5ab
 BOOL __stdcall D2WINMAIN_SetBackgroundDC6(DC6 * pBackgroundDC6) {
@@ -568,25 +563,10 @@ void __fastcall D2WINMAIN_SetControlActive(D2ControlStrc * pControl, BOOL bActiv
     pControl->dwState &= Fog::BitBuffer::gadwInvBitMasks[2];
 }
 
-// Returns pControl->dwState & gadwBitMasks[2], the active bit D2WINMAIN_SetControlActive sets; halts (line 858) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall D2WINMAIN_IsControlActive(D2ControlStrc * pControl) {
-    if (!pControl) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x35a);
-      exit(-1);
-    }
-
-    return pControl->dwState & Fog::BitBuffer::gadwBitMasks[2];
-}
-
 // Tests if the current mouse position (gptMouse) is inside the specified RECT using PtInRect
 // 1.14d mac: 0004b07c
 BOOL __stdcall D2WINMAIN_TestMouseInRect(RECT * pRect) {
     return PtInRect(pRect, gptMouse);
-}
-
-uint32_t __stdcall FORMS_GetFormTextAndEditBox_Unref_004f97d0() {
-    return gbCtrlKeyDown;
 }
 
 void __stdcall DrawCursorOOG() {
@@ -724,26 +704,6 @@ LRESULT __stdcall WndProc(HWND hWnd, uint32_t uMsg, uint32_t nWParam, LPARAM lPa
 
     /* LPARAM lParam for DefWindowProcA */ /* WPARAM wParam for DefWindowProcA */ /* UINT Msg for DefWindowProcA */ /* HWND hWnd for DefWindowProcA */ lResult = DefWindowProcA(hWnd, uMsg, nWParam, lParam);
     return lResult;
-}
-
-int __fastcall Unreferenced_004f9b30(D2ControlStrc * pControl) {
-    if (!pFormImage) {
-      return 1;
-    }
-
-    D2ControlStrc* pDVar2 = pFormImage;
-    while (pDVar2 != pControl) {
-      D2ControlStrc** ppDVar1;
-      ppDVar1 = &pDVar2->pNext;
-      pDVar2 = *ppDVar1;
-      if (*ppDVar1) {
-        continue;
-      }
-
-      return 0;
-    }
-
-    return 1;
 }
 
 // 1.14d mac: 0004b810

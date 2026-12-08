@@ -10,8 +10,6 @@
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 
-static double gdFogJulianDaysPerYear = 365.25; D2_STATIC_GUARD(gdFogJulianDaysPerYear, "gdFogJulianDaysPerYear");
-static double gdFogJulianDaysPerMonth = 30.6001000000000; D2_STATIC_GUARD(gdFogJulianDaysPerMonth, "gdFogJulianDaysPerMonth");
 static BOOL D2Ini_bUseDirect = 0x0; D2_STATIC_GUARD(D2Ini_bUseDirect, "D2Ini_bUseDirect");
 
 namespace Fog::Source::SFile {
@@ -461,107 +459,8 @@ int FOG_GetSavePath(char * szPath, size_t nSize) {
 }
 #endif
 
-uint32_t * __fastcall Unreferenced_00407260(uint32_t * pData) {
-    *pData = 0;
-    pData[1] = 0;
-    pData[2] = 0;
-    pData[3] = 0;
-    return pData;
-}
-
-char * __fastcall Unreferenced_00407270(char * pPathStorage) {
-    return pPathStorage + 8;
-}
-
-int __fastcall Unreferenced_00407280(int param_1) {
-    return param_1 + 0x408;
-}
-
-int __fastcall Unreferenced_00407290(intptr_t param_1) {
-    return *(int*)(param_1 + 0x808);
-}
-
-int32_t __thiscall SFILE_CalculateBufferOffset(int32_t pThis, int32_t nBufferOffset) {
-    return nBufferOffset * 0x400 + 0x80c + pThis;
-}
-
-char * ERRORMANAGER_SprintfToBuffer(char * szText1, char * szText2, ...) {
-    va_list __va;
-    va_start(__va, szText2);
-    vsprintf(szText1, szText2, __va);
-    return szText1;
-}
-
-char * ERRORMANAGER_SnprintfTerminated(char * szText1, size_t nSize, char * szText2, ...) {
-    va_list __va;
-    va_start(__va, szText2);
-    vsnprintf(szText1, nSize, szText2, __va);
-    szText1[nSize - 1] = '\0';
-    return szText1;
-}
-
 D2SystemInfoStrc * __stdcall SFILE_GetGlobalPointer() {
     return gSystemInfo.bInitialized ? (D2SystemInfoStrc*)&gSystemInfo : nullptr;
-}
-
-int32_t __fastcall SFILE_JulianDayNumber(int32_t nYear, int32_t nMonth, int32_t nDay) {
-    int fpTmp;
-    int fpTmp2;
-    int nTmp;
-    int nTmp2;
-    int nJulian;
-    int32_t nYearAdj = nYear;
-    if (!nYearAdj) {
-      return 0;
-    }
-
-    if (nYear < 0) {
-      nYearAdj = nYear + 1;
-    }
-    if (nMonth > 2) {
-      nJulian = nMonth + 1;
-    } else {
-      nYearAdj--;
-      nJulian = nMonth + 0xd;
-    }
-
-    const double fAdjustedYear = static_cast<double>(nYearAdj);
-    long double fMonthDays = floor((double)nJulian * 30.6001);
-    long double fYearDays = floor(fAdjustedYear * 365.25);
-    nJulian = (int)(fYearDays + (long double)(double)fMonthDays + (long double)nDay + (long double)1720995.0);
-    if ((nMonth + nYear * 0xc) * 0x1f + nDay >= 0x8fc1d) {
-      int nCentury;
-      nCentury = (int)(fAdjustedYear * 0.01);
-      nJulian += 2 - (int)((double)nCentury * -0.25) - nCentury;
-    }
-
-    return nJulian;
-}
-
-void __fastcall SFILE_GregorianCalendarFromJulian(int32_t nJulianDay, int * pYear, int * pMonth, int * pDay) {
-    int nAdjustedDay = nJulianDay;
-    if (nJulianDay >= 0x8fc1d) {
-      int nCenturies = (int)(((double)(nJulianDay - 1867216) - 0.25) / 36524.25);
-      nAdjustedDay = nJulianDay + 1 + nCenturies - (int)(0.25 * nCenturies);
-    }
-
-    int nShiftedDay = nAdjustedDay + 1524;
-    int nYearCount = (int)(6680.0 + ((double)(nShiftedDay - 2439870) - 122.1) / 365.25);
-    int nDaysBeforeYear = (int)(365 * nYearCount + (0.25 * nYearCount));
-    int nMonthIndex = (int)((nShiftedDay - nDaysBeforeYear) / 30.6001);
-    *pDay = nShiftedDay - nDaysBeforeYear - (int)(30.6001 * nMonthIndex);
-    *pMonth = nMonthIndex - 1;
-    if (*pMonth > 12) {
-      *pMonth -= 12;
-    }
-
-    *pYear = nYearCount - 4715;
-    if (*pMonth > 2) {
-      --*pYear;
-    }
-    if (*pYear <= 0) {
-      --*pYear;
-    }
 }
 
 // Puts the executable's folder and a trailing '\' into szPath (ESI, nSize bytes in EDI) and creates it. Nothing in 1.14d calls it.
@@ -570,32 +469,6 @@ static void SFILE_CreateExecutableFolder(char * szPath, DWORD nSize) {
     if (Debug::FILETOOLS_GetExecutableFolderPath(szPath, nSize)) {
       Storm::Source::SSTR::SStrPack(szPath, "\\", nSize);
       SafeCreateDirectoryTree(szPath);
-    }
-}
-
-void __fastcall SFILE_DeleteOldLogFiles(char * szLogPrefix) {
-    _SYSTEMTIME systemTime;
-    char szFilePath[4096];
-    char szLogDir[4096];
-    char* szFileNamePrefix = szLogPrefix;
-    /* LPSYSTEMTIME lpSystemTime for GetLocalTime */ GetLocalTime(&systemTime);
-    szLogDir[0] = '\0';
-    BOOL BVar1 = Debug::FILETOOLS_GetExecutableFolderPath(szLogDir, 0x1000);
-    if (BVar1) {
-      Storm::Source::SSTR::SStrPack(szLogDir, "\\", 0x1000);
-      SafeCreateDirectoryTree(szLogDir);
-    }
-
-    uint32_t nYear = (uint32_t)systemTime.wYear;
-    uint32_t nMonth = (uint32_t)systemTime.wMonth;
-    uint32_t nDay = (uint32_t)systemTime.wDay;
-    int32_t nTodayJulian = SFILE_JulianDayNumber(nYear, nMonth, nDay);
-    int nJulianDay = nTodayJulian - 5;
-    for (int iCount = 0; iCount < 10; iCount++) {
-      SFILE_GregorianCalendarFromJulian(nJulianDay, (int*)&nYear, (int*)&nMonth, (int*)&nDay);
-      Storm::Source::SSTR::SStrPrintf(szFilePath, 0x1000, "%s%s%02d%02d%02d.txt", szLogDir, szFileNamePrefix, (int)nYear % 100, nMonth, nDay);
-      /* LPCSTR lpFileName for DeleteFileA */ DeleteFileA(szFilePath);
-      nJulianDay--;
     }
 }
 

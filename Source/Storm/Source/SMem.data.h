@@ -13,5 +13,3 @@
 
 #include "Source/D2Headers/d2_platform.h"
 
-extern CRITICAL_SECTION gUICtrlSkillColumnState[256];
-extern CRITICAL_SECTION gUICtrlPanelArrowState[256];

@@ -351,17 +351,6 @@ void __stdcall INPUT_HireableInteract(D2UIMouseMsgStrc * pMsg) {
     return;
 }
 
-// 1.14d mac: 000aa1f4
-D2UnitStrc * Unreferenced_004934b0() {
-    D2UnitStrc* pDVar1 = UNIT::Player::GetPlayerUnit_UI();
-    if (!pDVar1) {
-      return nullptr;
-    }
-
-    pDVar1 = D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pDVar1->pInventory);
-    return pDVar1;
-}
-
 // 1.14d mac: 000a9e45
 int32_t __stdcall UI_CheckItemCanEquipToHireling(int32_t bPlaySound) {
     if (!GAME::Game::CLIENT_CheckExpansion()) {

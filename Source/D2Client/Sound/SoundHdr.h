@@ -25,8 +25,6 @@ namespace D2Client::Sound::SoundHdr {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 eD2LevelId __stdcall SOUND_GetCurrentLevelId();
 uint32_t __stdcall GetSoundEnv();
-int __stdcall SOUNDHDR_GetTxtSoundsSize();
-int __stdcall SOUNDHDR_GetTxtSoundEnvironSize();
 int __stdcall SOUNDHDR_GetGlobal0();
 int __stdcall SOUNDHDR_GetGlobal1();
 int * __stdcall SOUNDHDR_GetGlobal2();
@@ -60,7 +58,6 @@ void __fastcall SOUNDHDR_LoadSoundFile(int32_t nSoundId, int32_t bForceSync, int
 void __fastcall SOUNDHDR_ProcessAsyncLoads(int32_t dwTick);
 void __stdcall DRAW_AfterDraw();
 void __fastcall SOUNDHDR_UpdateRegistryVersion(int32_t nSoundHeaderIndex);
-void __stdcall Cleanup_Unref_00522c20();
 #endif // D2_MODULE_D2Client
 // 1 internal function (defined in .cpp)
 

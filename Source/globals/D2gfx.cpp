@@ -98,7 +98,6 @@ namespace D2gfx::D2GFX {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-uint64_t gaIntensityTableConstant = 0x408f400000000000; D2_GLOBAL_GUARD(gaIntensityTableConstant, "D2gfx::D2GFX::gaIntensityTableConstant");
 
 int gaGroundTileRowOffsets[15] = {
     0xe,

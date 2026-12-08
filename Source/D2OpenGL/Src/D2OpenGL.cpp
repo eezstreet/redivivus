@@ -10,13 +10,9 @@
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-int INT_ARRAY_00334c40[6] = { 0x10, 0x20, 0x40, 0x80, 0xa0, 0x100 }; D2_GLOBAL_GUARD(INT_ARRAY_00334c40, "INT_ARRAY_00334c40");
 
-int INT_ARRAY_00334c58[6] = { 0x10, 0x20, 0x40, 0x80, 0x50, 0x100 }; D2_GLOBAL_GUARD(INT_ARRAY_00334c58, "INT_ARRAY_00334c58");
 
-uint16_t (*PTR_USHORT_ARRAY_0039636c)[256] = &USHORT_ARRAY_005ea2e0; D2_GLOBAL_GUARD(PTR_USHORT_ARRAY_0039636c, "PTR_USHORT_ARRAY_0039636c");
 
-uint32_t (*PTR_UINT_ARRAY_00396370)[256] = &UINT_ARRAY_005e9ee0; D2_GLOBAL_GUARD(PTR_UINT_ARRAY_00396370, "PTR_UINT_ARRAY_00396370");
 
 // =============================================================================
 // Initialized scalars

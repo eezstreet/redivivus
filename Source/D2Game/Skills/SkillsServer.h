@@ -205,8 +205,6 @@ void __fastcall SKILLS_NormalizeDirectionPerp(int * pnDx, int * pnDy);
 void __fastcall SKILLS_CreateMissileRing(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit, eMissilesId eMissileId, eD2Skills eSkill, int32_t nSkillLevel, int32_t nVelocity);
 // Spawns a star-pattern burst of missiles for skills like Meteor/Nova rings. Fires one central missile offset (+14,-14), then iterates ring rows (up to 7 rings, 5 missiles per ring) using gaSkillMissileStarOffsets lookup tables to compute symmetric X/Y offsets, calling CreatingMissile for each. Halts with an unrecoverable error if nMissileCount exceeds the supported ring table size.
 void __fastcall SKILLS_CreateMissileStar(::SGAMEDATA * pGame, int32_t nMissileCount, struct D2SkillArgStrc * pSkillArg);
-// Server-side: gives a player a temporary weapon item in the free weapon hand for skills that require one. Inspects the player's R_ARM/L_ARM body-loc items; if a hand is empty (or the held item is not a one-handed weapon) it generates a normal-quality item of szItemCode via ITEM_CreateItemInstance at the appropriate ilvl and equips it to that body location (BODYLOC_R_ARM=4 / L_ARM=5) via SERVER_EquipItemToBodyLoc. No-op for non-player units. Halts with Fog error 0xf4c (bad item code) or 0xf55 (item creation failed).
-int32_t __fastcall SKILLS_SpawnWeaponForHand(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, uint32_t dwItemCode);
 void __fastcall SKILLS_DispatchStateActiveFunc(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nSkillId, int32_t nSkillLvl);
 void __fastcall SKILLS_DispatchSrvDoFunc(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, uint32_t nSrvDoFuncIdx, eD2Skills eSkill, int32_t nSkillLvl);
 // Spawns a summoned pet monster for the casting player. Resolves spawn position from pPetCreation (explicit coords or cursor target), finds the nearest valid room, calls SpawnMonster, initialises the pet via SKILLS_InitSummonedPet, assigns minion ownership, attaches the correct AI function, and fires the initial AI-think and stat-regen events. Returns the new monster unit or NULL on failure.
@@ -219,19 +217,13 @@ void __fastcall SKILLS_ForEachUnitInRangeCallback(::SGAMEDATA * pGame, int32_t n
 void __fastcall SKILLS_ForEachUnitBaalWave(::SGAMEDATA * pGame, struct D2BaalWaveParamStrc * pBaalWaveParam);
 void __fastcall SKILLS_SetupBaalWaveParams(::SGAMEDATA * pGame, int32_t nUnitFindFlags, int32_t nX, int32_t nY, struct D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLevel, ::fpBaalWaveFunction pfnBaalWave);
 void __fastcall SKILLS_UpdatePassivesAndPets(struct D2UnitStrc * pUnit);
-struct D2SkillStrc * __fastcall SKILLS_AllocSkillAndUpdatePassives(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 // @sourcefile .\SKILLS\Skills.cpp
 void __fastcall SetSkill(struct D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLevel, BOOL bBool);
-// @sourcefile .\SKILLS\Skills.cpp
-void __fastcall SKILLS_FreeSkillAndUpdatePassives(struct D2UnitStrc * pUnit, eD2Skills eSkill);
-// @sourcefile .\SKILLS\Skills.cpp
-BOOL __fastcall SKILLS_IsSkillEquipped(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 // @sourcefile .\SKILLS\Skills.cpp
 void __fastcall SKILLS_ApplyAllPassiveStates(struct D2UnitStrc * pUnit);
 void __thiscall SKILLS_CalcPetSkillDamage(struct D2UnitStrc * pThis, int * pnDamageOut);
 int32_t __fastcall SetDamageOnEvent(struct D2UnitStrc * pUnit, struct D2DamageStrc * pEvent, eD2Skills eSkill, int32_t nSkillLvl);
 void __fastcall SKILLS_AddRandomSkillDamage(struct D2UnitStrc * pUnit, int32_t * pDamageAccum, eD2Skills eSkill, int32_t nSkillLevel);
-uint32_t __fastcall SKILLS_GetWeaponClassBitfield(struct D2UnitStrc * pUnit);
 void __fastcall SKILLS_SetupAnimTimerPercent(struct D2UnitStrc * pUnit, int32_t nPercent);
 BOOL __fastcall SKILLS_ForceAttackTarget(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget);
 BOOL __fastcall SKILLS_CanSwitchAi(struct D2UnitStrc * pUnit, int32_t nAiSpecialState);
@@ -297,9 +289,7 @@ void __fastcall Server_SelectSkill(struct D2UnitStrc * pUnit, int32_t leftOrRigh
 void __fastcall ClearSkills(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 // Applies STATE_stunned to a non-boss, non-special monster unit. Skips if already STATE_uninterruptable. Allocates a stat list expiring in 100 game frames, attaches STATE_stunned state, schedules a game event, then interrupts the monster's current AI by calling SetCurrentSkill(Neutral) and MONSTERAI_ExecuteLifecycleTransition. Extends existing stun timeout if a stun statlist is already present.
 void __fastcall SKILL_ApplyStunState(::SGAMEDATA * pGame, struct D2UnitStrc * pAttacker, struct D2UnitStrc * pUnit, eD2States eState);
-void __fastcall SKILL_StunExpireAndRestoreAi(struct D2UnitStrc * pUnit, eD2States eState, struct D2StatListExStrc * pStatListEx);
 struct D2StatListStrc * __fastcall SKILL_CreateTimedAuraStatList(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit, eD2States eState, eD2Skills eSkill, int32_t nSkillLvl);
-void __fastcall SKILLS_CallD2UpdateStateWithOne(uint16_t * wszText, eD2States pfnMenuInstance);
 #endif // D2_MODULE_D2Game
 // 9 internal functions (defined in .cpp)
 

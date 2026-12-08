@@ -72,14 +72,6 @@ BOOL __fastcall NET_SID_CLIENT_Incoming_ChatEvent(char * pBytes, uint32_t nSize)
     return 1;
 }
 
-void __fastcall Unreferenced_00520680(D2XSHA1Strc * pSha1) {
-    pSha1->h[0] = 0x67452301;
-    pSha1->h[1] = 0xefcdab89;
-    pSha1->h[2] = 0x98badcfe;
-    pSha1->h[3] = 0x10325476;
-    pSha1->h[4] = 0xc3d2e1f0;
-}
-
 // Battle.net "broken SHA-1" (XSHA1) block transform: schedule W[i] = ROL(1, (W[i-3]^W[i-8]^W[i-14]^W[i-16]) & 31), block copied without byte swap.
 // Name per redivivus issue #36 (asm-verified hash variant).
 void __fastcall XSHA1_Transform(D2XSHA1ContextStrc * pShaCtx) {
@@ -221,14 +213,6 @@ BOOL __stdcall SID_GetReadyFlag() {
     return g_bSIDProtocolReady;
 }
 
-BOOL __stdcall SID_GetRealmLogonResult() {
-    return g_nRealmLogonResult;
-}
-
-void * __stdcall NET_SID_CLIENT_GetCDKeyInUseByUsernamePtr() {
-    return gszCDKeyInUseByUsername;
-}
-
 // 1.14d mac: 00051313
 uint32_t __stdcall NET_SID_CLIENT_GetResponseCount2() {
     return g_nSIDResponseCount2;
@@ -298,11 +282,6 @@ void __fastcall NET_SID_CLIENT_ResetRequireResponse(uint8_t nPacketId) {
 // 1.14d mac: 00051453
 uint32_t __fastcall SID_GetPacketResponseFlag(uint8_t nPacketId) {
     return g_SIDPacketResponseFlags[nPacketId];
-}
-
-int __fastcall Unreferenced_00520c30(uint8_t byPacketId, int nValue) {
-    g_SIDPacketResponseFlags[byPacketId] = nValue;
-    return (uint32_t)byPacketId;
 }
 
 // 1.14d mac: 0005146a
@@ -1577,10 +1556,6 @@ D2_INLINE void __fastcall NET_SID_CLIENT_SetCDKeyNibble(uint32_t * pCdKeyData, u
     pCdKeyData[nWordIndex] = (pCdKeyData[nWordIndex] & ~(0xf << nShift)) | ((nNibbleValue & 0xf) << nShift);
 }
 
-uint32_t __fastcall NET_SID_CLIENT_ExtractCDKeyNibble(uint32_t * pCdKeyData, uint32_t nNibbleIndex) {
-    return NET_SID_CLIENT_GetCDKeyNibbleInline(pCdKeyData, nNibbleIndex);
-}
-
 // Bit nBitIndex of a 128-bit big-endian word array (word 3 holds bits 0..31). The original expands
 // both accessors inline in NET_SID_CLIENT_PermuteBitsLFSR and keeps the out-of-line copies below.
 static inline uint32_t NET_SID_CLIENT_GetCDKeyBitInline(uint32_t * pBits, uint32_t nBitIndex) {
@@ -1592,10 +1567,6 @@ D2_INLINE void __fastcall NET_SID_CLIENT_SetCDKeyBit(uint32_t * pCdKeyData, uint
     uint32_t nShift = nBitIndex & 0x1f;
     uint32_t nWordIndex = 3 - (nBitIndex >> 5);
     pCdKeyData[nWordIndex] = (nBitValue & 1) << nShift | ~(1 << nShift) & pCdKeyData[nWordIndex];
-}
-
-int __fastcall Unreferenced_00522570(uint32_t * pBits, int nBitIndex) {
-    return NET_SID_CLIENT_GetCDKeyBitInline(pBits, nBitIndex);
 }
 
 uint32_t __fastcall NET_SID_CLIENT_BigNumMultiplyAccumulate(int32_t nWords, uint32_t multiplier, uint32_t * pSrc, uint32_t * pDst, uint32_t carryIn)

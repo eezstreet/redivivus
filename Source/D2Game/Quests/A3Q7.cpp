@@ -64,30 +64,6 @@ void __fastcall Objects_InitFn52_NatalyaStart(D2ObjectInitFnArg * pInitArg) {
     pQuestSpecific->bDrlgMapTaken = true;
 }
 
-// A3Q7 / slot QUESTINT_TheGuardian (Mephisto). Q23_NotifyGuardianStateToPlayers(pGame, cParam): drives/broadcasts the quest's state-flag machine. While quest is active (bIsNotIntroduction) and nStateFlag<6: if cParam==0 it saves the current prev-flag and advances state to 6 (or 7 in multiplayer); else it restores the saved prev-flag. Calls QUEST_SetStateAndBroadcast with A3Q6::Q23_PlayerNotifyCompleted as the per-player notify cb. No GetQuestState/SetQuestState calls here (uses the broadcast helper instead).
-void __fastcall Q23_NotifyGuardianStateToPlayers(::SGAMEDATA * pGame, char bRestorePrevState) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheGuardian);
-    if (!pQuestData || !pQuestData->bIsNotIntroduction || pQuestData->nStateFlag >= 6) {
-      return;
-    }
-
-    D2QuestDataA3Q6Strc* pA3Q6Data = pQuestData->pQuestSpecificData.pA3Q6;
-    int32_t nPrevStateFlag;
-    if (bRestorePrevState) {
-      nPrevStateFlag = pA3Q6Data->nPrevStateFlagPrev;
-    } else {
-      pA3Q6Data->nPrevStateFlagPrev = (uint32_t)pQuestData->nStateFlagPrev;
-      nPrevStateFlag = pQuestData->pGame->nGameType != SGAMETYPE_SINGLEPLAYER ? 7 : 6;
-    }
-
-    bool bBroadcast = false;
-    if (pQuestData->nStateFlag > 0) {
-      bBroadcast = true;
-    }
-
-    QUEST_SetStateAndBroadcast(pQuestData, nPrevStateFlag, nullptr, (::fpExecuteOnUnitFunction)A3Q6::Q23_PlayerNotifyCompleted, bBroadcast);
-}
-
 // A3Q7 / slot QUESTINT_TheGuardian. Q24_HandleKhalimsWillCompletion(pGame): on the Guardian quest data, force Khalim's-Eye and Khalim's-Flail counts to 2 (mark Khalim's Will assembled), then if the orb unit exists flag it for client update (SetupUpdateFlag 1, and mode-2 update for the secondary orb ref). Cross-quest helper: pokes the Khalim's-Will item bookkeeping that gates the Mephisto fight. No quest-state transitions.
 // 1.14d mac: 002338e5
 void __fastcall Q24_HandleKhalimsWillCompletion(::SGAMEDATA * pGame, D2UnitStrc * nEventCode) {
@@ -116,29 +92,6 @@ void __fastcall Q24_HandleKhalimsWillCompletion(::SGAMEDATA * pGame, D2UnitStrc 
     }
 
     D2Common::Units::ChangeAnimMode(pQuestData, 2);
-}
-
-// A3Q7 / slot QUESTINT_TheGuardian. Q24_SetupDarkWandererMapAi(pGame, pDrlgMap): stores the passed DRLG map pointer into quest data, then if the tracked "wanderer" monster exists, its map is valid, and the map hasn't been taken yet -> transfers (DRLGPRESET_TakeFileFromDrlgMap) the monster's map-AI DRLG file into quest data and marks bDrlgMapTaken. Binds the Mephisto/Act4-transition actor's generated map into the quest. No quest-state transitions.
-void __thiscall Q24_SetupDarkWandererMapAi(void * pThis, D2MapAIStrc * pMapAI) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal((::SGAMEDATA*)pThis, QUESTINT_TheGuardian);
-    if (!pQuestData) {
-      return;
-    }
-
-    D2QuestDataA3Q6Strc* pQuestSpecificData = pQuestData->pQuestSpecificData.pA3Q6;
-    pQuestSpecificData->pDrlgMap = pMapAI;
-    if (pQuestSpecificData->nDarkWandererMapAiState == '\0') {
-      return;
-    }
-
-    D2UnitStrc* pMonster = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_MONSTER, pQuestSpecificData->nDarkWandererGUID);
-    if (!(pMonster && pQuestSpecificData->pDrlgMap && pQuestSpecificData->pDrlgMap->pPosition && !pQuestSpecificData->bDrlgMapTaken)) {
-      return;
-    }
-
-    D2MapAIStrc** ppDstMapAI = Ai::AiGeneral::GetMonsterMapAi(pMonster);
-    D2Common::Drlg::Preset::DRLGPRESET_TransferMapAI(&pQuestSpecificData->pDrlgMap, ppDstMapAI);
-    pQuestSpecificData->bDrlgMapTaken = true;
 }
 
 // A3Q7 / slot QUESTINT_TheGuardian. Q24_StatusFilter: quest status-string filter callback (installed by Q24_InitData into fpStatusFilter). Stub - always returns false (no special status-bit suppression for this slot).

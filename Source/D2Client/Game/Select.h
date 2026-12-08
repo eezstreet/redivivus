@@ -40,7 +40,6 @@ int __stdcall SELECT_GetConstant13_X();
 int __stdcall SELECT_GetConstant13_Y();
 void __stdcall ClearSelectedUnit();
 void __stdcall SetCanBeSelectedToFalse();
-int __stdcall SELECT_HasSelectedUnit();
 void __fastcall SELECT_SetPetSeedTimestamp(struct D2UnitStrc * bEnabled, struct D2UnitStrc * pUnit, int32_t nTimestamp);
 void __fastcall SELECT_SetExclusionRect(RECT * pRect);
 int __fastcall UnitIsOfTypeMonster(struct D2UnitStrc * pUnit, ::SGAMEDATA * pGame);

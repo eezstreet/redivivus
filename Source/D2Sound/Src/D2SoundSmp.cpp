@@ -76,9 +76,6 @@ static uint8_t gaEAXPropertyGuid_ObstructionParams[9] = {
     0x11,
     0xb7
 }; D2_STATIC_GUARD(gaEAXPropertyGuid_ObstructionParams, "gaEAXPropertyGuid_ObstructionParams");
-static float gnSoundFrequency_22kHz = 2; D2_STATIC_GUARD(gnSoundFrequency_22kHz, "gnSoundFrequency_22kHz");
-static float gnSoundQuality_Low = 100; D2_STATIC_GUARD(gnSoundQuality_Low, "gnSoundQuality_Low");
-static double gnSoundAttenuation_Max = 0.00009999999747378752; D2_STATIC_GUARD(gnSoundAttenuation_Max, "gnSoundAttenuation_Max");
 static int32_t gnSoundGlobalVolume = 0xff; D2_STATIC_GUARD(gnSoundGlobalVolume, "gnSoundGlobalVolume");
 static uint32_t g_nSoundSampleParam = 0; D2_STATIC_GUARD(g_nSoundSampleParam, "g_nSoundSampleParam");
 static D2SoundListNodeStrc * gpSoundSampleList = 0; D2_STATIC_GUARD(gpSoundSampleList, "gpSoundSampleList");
@@ -334,18 +331,6 @@ void __fastcall SOUNDSMP_SetVolume(D2SoundSmpStrc * ppSoundSmp, int nVolume) {
     }
 
     ppSoundSmp->pDSBuffer->SetVolume((int)SOUNDSMP_ClampVolume(0.0, 255.0, (float)nScaledVolume));
-}
-
-// Returns pSoundSmp->nVolume, the value SOUNDSMP_SetVolume stores; halts (line 740) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 002e9432
-int __fastcall SOUNDSMP_GetVolume(D2SoundSmpStrc * pSoundSmp) {
-    if (!pSoundSmp) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2e4);
-      exit(-1);
-    }
-
-    return pSoundSmp->nVolume;
 }
 
 // 1.14d mac: 002e8f8c

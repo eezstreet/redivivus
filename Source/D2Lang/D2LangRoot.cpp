@@ -213,11 +213,6 @@ int32_t __fastcall UTF8_GetStringLength(char * szUtf8, int32_t nMaxBytes) {
     return nCharCount;
 }
 
-void __fastcall UTF8_EncodeCodePoint(uint16_t * pCodePoint) {
-    uint8_t abUtf8Buf[8];
-    EncodeUTF8CodePoint(abUtf8Buf, *pCodePoint);
-}
-
 // 1.14d mac: 002b83b6
 uint16_t * __fastcall UTF8_ConvertToWideChar(uint16_t * wszText, char * szText, int32_t nMaxWideChars) {
     int nWideCharIdx = 0;
@@ -256,25 +251,6 @@ char * __fastcall WideCharToUTF8(char * pDest, const UnicodeChar * pSrc, int nMa
 
     pDest[nBytesWritten] = '\0';
     return pDest;
-}
-
-int32_t __fastcall UTF8_GetEncodedLength(const UnicodeChar * pwszStr, int32_t nMaxChars) {
-    uint8_t abUtf8Buf[12];
-    int32_t nTotalBytes = 0;
-    for (int i = 0; pwszStr[i].wChar && i < nMaxChars; ++i) {
-      int32_t nEncBytes = EncodeUTF8CodePoint(abUtf8Buf, pwszStr[i]);
-      if (nEncBytes == -1) {
-        break;
-      }
-
-      nTotalBytes += nEncBytes;
-    }
-    return nTotalBytes;
-}
-
-// Compares two characters using UI character lookup table for case-insensitive comparison. If char < 0x100, maps via CharacterLookupTable, else uses raw value. Returns 1 if equal, 0 otherwise.
-BOOL __stdcall UI_CompareCharsUsingLookupTable(uint16_t wChar1, uint16_t wChar2) {
-    return (wChar1 < 0x100 ? Unicode::UNISYS::CharacterLookupTable[wChar1] : wChar1) == (wChar2 < 0x100 ? Unicode::UNISYS::CharacterLookupTable[wChar2] : wChar2);
 }
 
 } // namespace D2Lang

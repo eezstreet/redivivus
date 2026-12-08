@@ -1409,43 +1409,28 @@ void __stdcall STRUCT_FillSkillsList(struct D2UnitStrc * pUnit);
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 // Calculates a skill parameter value using Param[6] and Param[7] from SkillsTxt. Formula: (level - 1) * Param[7] + Param[6]. Returns 0 if skill ID or level is invalid.
 int32_t __fastcall SKILLS_CalcSkillParam(eD2Skills eSkill, int32_t nSkillLevel);
-int Unreferenced_006435c0();
-short __fastcall Unreferenced_006435d0(int nIndex);
 int __fastcall SKILLS_Min(int nLeft, int nRight, uint32_t nOperand3, void * pContext);
 int __fastcall SKILLS_Max(int nLeft, int nRight, uint32_t nOperand3, void * pContext);
 int __fastcall SKILLS_RandomRange(int32_t pnMinVal, int32_t nRange, uint32_t nUnused, struct D2SkillCalcContextStrc * pnSeed);
 int __fastcall SKILLS_GetMissileSpecialParam(int32_t nParamIndex, uint8_t bParamType, uint32_t nUnused, struct D2SkillCalcContextStrc * ppContext);
 int32_t __fastcall SKILLS_GetUnitStatValue(eD2UnitStat eUnitStat, int32_t nShiftCount, uint32_t nUnused, struct D2UnitStrc * * ppContext);
-int32_t __stdcall SKILLS_GetSkillsTxtField0x14(struct D2SkillStrc * pSkill);
 struct D2SkillStrc * __fastcall GetLeftSkill(struct D2SkillListStrc * pSkillsList);
 struct D2SkillStrc * __fastcall GetRightSkill(struct D2SkillListStrc * pSkillsList);
 void __fastcall SetCurrentSkill(struct D2SkillListStrc * pPlayerSkills, struct D2SkillStrc * pSkill);
 struct D2SkillStrc * __fastcall GetCurrentSkill(struct D2SkillListStrc * pSkillsList);
-struct D2LightMapStrc * __stdcall SKILLS_GetUnitField0xa8_0x14(struct D2UnitStrc * pUnit);
 // Frees the entire skill list on a unit. Iterates through pFirstSkill linked list, freeing each D2SkillStrc, then frees the D2SkillListStrc itself. Sets pUnit->pSkillsList to NULL. Called by FreeUnit.
 // @sourcefile .\SKILLS\Skills.cpp
 void __stdcall SKILLS_FreeSkillList(struct D2UnitStrc * pUnit);
-BOOL __stdcall SKILLS_SetCharges(struct D2SkillStrc * pSkill, int32_t nCharges);
 uint32_t __fastcall GetSequenceId(struct D2UnitStrc * pUnit, struct D2SkillStrc * pSkill);
 int32_t __stdcall GetShrineBonus(struct D2UnitStrc * pUnit);
-int __stdcall SKILLS_GetField0x10(struct D2SkillStrc * pSkill);
-void __stdcall SKILLS_SetField0x10(struct D2SkillStrc * pSkill, int32_t nTargetInfo);
-int __stdcall SKILLS_GetField0x14(struct D2SkillStrc * pSkill);
-void __stdcall SKILLS_SetField0x14(struct D2SkillStrc * pSkill, int32_t nTargetType);
-void __stdcall SKILLS_ClearFields0x10_0x14(struct D2SkillStrc * pSkill);
 int32_t __stdcall TXT_Skills_GetReqLevel(eD2Skills eSkill);
 int32_t __stdcall SKILL_GetRequiredLevel(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 int32_t __fastcall GetSkillLevelById(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 int32_t __fastcall SKILLS_GetValueByLevelBreakpoints(int32_t nLevel, int * pLevelArray);
 // Validates that a monster supports a given animation mode, falling back to a supported substitute if not. Checks the monster's MonStats2 byModeFlags bitfield; if the requested mode is unsupported, maps it to a nearby fallback (e.g. modes 5/7→4, 6→3, 9-11→8, 15→2, default→1). Used before playing a skill animation on a monster to avoid unsupported mode crashes.
 int __stdcall SKILLS_ValidateAnimModeForMonster(int32_t eAnimMode, int32_t nMonId);
-// Initialises or advances a skill sequence entry for a unit. Searches the unit's sequence list for the entry matching nSeqId that has not yet been committed (pSeqEntry[0xd] == -1). Derives a position seed from the unit's dynamic path sub-positions (or player-specific fields). If the seed matches the stored seed, advances the sequence frame by 7; otherwise resets both seed and frame to the new value. Writes the resulting frame and constant 0x29A into the unit param array. Halts fatally if no matching sequence entry is found.
-void __stdcall SKILLS_InitSkillSequence(struct D2UnitStrc * pUnit, int32_t bIsPlayerUnit, int32_t nSeqId);
-int32_t __stdcall SKILLS_CalculateDamageReduction(int32_t nParam);
-int32_t __fastcall SKILLS_CalculateSynergyValue_Recursive(int32_t nLevel, int32_t nMinVal, int32_t nMaxVal);
 int32_t __stdcall SKILLS_CalcDiminishingReturns(int32_t nLevel, int32_t nMinVal, int32_t nMaxVal);
 int32_t __stdcall SKILLS_GetParam23WithDiminishing(int32_t nLevel, eD2Skills nSkillId);
-void __stdcall Unreferenced_006460b0(int nUnused1, int nUnused2, int nUnused3);
 int __stdcall SKILL_CalcAttackFrames(struct D2UnitStrc * pUnit);
 // Evaluates one skill-description calc code (bParam selects which, 0..0x48) for skill eSkill at level/param nParam, optionally for unit pUnit; returns the computed value. Dispatches a large switch over the calc selector to skill range, mana cost (and shifted variants), to-hit, min/max/synergy damage (>>8 for display scaling), per-element min/max damage and length from the skill's descmissile entries, missile range, unit level/skill-level, aura/passive radii, and the raw skills.txt calc-column fields (auralencalc, calc[0..3], aurarangecalc, aurastatcalc[0..5], passivecalc[0..4], petmax, skpoints). For the raw-field cases it then runs the value through SKILLS_CompileSkillFormula against the skills calc-code blob. Bounds-checks eSkill; returns 0 on invalid skill/missile or out-of-range selector.
 uint32_t __stdcall SKILLDESC_EvalDescCalcValue(struct D2UnitStrc * pUnit, uint8_t byCalcType, eD2Skills eSkill, int nSkillLevel);

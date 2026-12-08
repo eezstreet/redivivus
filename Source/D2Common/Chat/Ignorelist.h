@@ -35,18 +35,9 @@ void __stdcall MISC_InitIgnorelist();
 void __stdcall IGNORELIST_Initialize();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-void __stdcall IGNORELIST_Initialize_Unref_005fe0e0();
-void __stdcall IGNORELIST_Initialize_Unref_005fe0f0();
-void __stdcall IGNORELIST_Initialize_Unref_005fe110();
-void __stdcall IGNORELIST_Initialize_Unref_005ff390();
-void __stdcall IGNORELIST_Initialize_Unref_00601b50();
-uintptr_t __fastcall Unreferenced_00601b70(struct StormLinkStrc * pLink);
-void __stdcall IGNORELIST_Initialize_Unref_0060ac50();
 void __thiscall IGNORELIST_ExtractPrefix(::IgnoreList * pThis, char * szText, char * pszDstBuf, int32_t nBufLen);
 void __thiscall IGNORELIST_ExtractSuffix(::IgnoreList * pThis, char * szText, char * nDstBuf, int32_t nBufLen);
 int __thiscall IGNORELIST_ParsePattern(::IgnoreList * pThis, char * szText1, char * szText2, int32_t nBufferSize);
-void __stdcall IGNORELIST_Initialize_Unref_0063a800();
-void __stdcall IGNORELIST_Initialize_Unref_0063b9c0();
 #endif // D2_MODULE_D2Common
 
 } // namespace D2Common::Chat::Ignorelist

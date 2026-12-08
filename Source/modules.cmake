@@ -178,8 +178,6 @@ set(D2_MODULE_D2Client_DATA "Source/globals/D2Client.cpp")
 set(D2_MODULE_D2Client_UNIT_ORDER "original-address")
 set(D2_MODULE_D2Client_UNITS
     Source/D2Client/BNGatewayAccess.cpp  # 0042e680 (outside the module's runs), 2 runs
-    Source/D2Client/ComCallback.cpp  # 004497f0 (outside the module's runs), 1 run
-    Source/D2Client/McpConnect.cpp  # 0044b1f0 (outside the module's runs), 1 run
     Source/D2Client/ClientModeInGame.cpp  # 0044b430, 5 runs
     Source/D2Client/Core/WINMAIN.cpp  # 0044b440, 1 run
     Source/D2Client/D2ClientRoot.cpp  # 0044b550, 39 runs
@@ -191,7 +189,6 @@ set(D2_MODULE_D2Client_UNITS
     Source/D2Client/Core/Lng.cpp  # 004512c0, 1 run
     Source/D2Client/Game/Record.cpp  # 00451400, 1 run
     Source/D2Client/Message.cpp  # 00451a90, 1 run
-    Source/D2Client/DataTbls/MonsterTbls.cpp  # 00451fb0, 1 run
     Source/D2Client/UI/ui.cpp  # 00452090, 33 runs
     Source/D2Client/UI/stpl_SGAMEDATA.cpp  # 004545a0, 1 run
     Source/D2Client/UI/Draw.cpp  # 00456550, 2 runs
@@ -281,7 +278,6 @@ set(D2_MODULE_D2Client_UNITS
     Source/D2Client/Skills/SkillsNec.cpp  # 004f34d0, 1 run
     Source/D2Client/Skills/SkillsAma.cpp  # 004f4140, 1 run
     Source/D2Client/net_sid.cpp  # 00523ac0 (outside the module's runs), 2 runs
-    Source/D2Client/Renderer/Direct3D.cpp  # 006b1d80 (outside the module's runs), 2 runs
 )
 
 # D2Launch -> Storm (import): 1.13d D2Launch import table: 19 symbol(s) from Storm; also in 1.13c, 1.10f
@@ -742,7 +738,6 @@ set(D2_MODULE_D2CMP_UNITS
     Source/D2CMP/Src/CelDataHash.cpp  # 0060aeb0, 1 run
     Source/D2CMP/Src/Codec.cpp  # 0060b200, 1 run
     Source/D2CMP/Src/FindTiles.cpp  # 0060cd70, 1 run
-    Source/D2CMP/Src/Raw.cpp  # 0060d190, 1 run
     Source/D2CMP/Src/SubTile.cpp  # 0060d310, 2 runs
 )
 

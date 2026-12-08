@@ -119,10 +119,6 @@ typedef BOOL (__stdcall *ROOMCALLBACKFN)(D2RoomStrc * pRoom, void * pArgs);
 
 namespace D2Common::DUNGEON::Dungeon {
 
-D2RoomExStrc * __fastcall GetRoomExFromRoom_Unref_005a6220(D2RoomStrc * pRoom) {
-    return pRoom->pRoomEx;
-}
-
 // Allocates D2DrlgActStrc, fills core fields, allocates DRLG act misc (server/client path), allocates environment, and initializes tile cache.
 // @sourcefile .\DUNGEON\Dungeon.cpp
 // 1.14d mac: 00164bbc
@@ -151,16 +147,6 @@ D2DrlgActStrc * __stdcall AllocAct(BYTE nActNo, int32_t dwInitSeed, BOOL bClient
 // 1.14d mac: 00164e6a
 D2PoolManagerStrc * __fastcall GetMemPoolFromAct(D2DrlgActStrc * pDrlgAct) {
     return pDrlgAct->pMemory;
-}
-
-// Sets warp tile selection state on a room's RoomEx warp tile list. Wraps DRLGWARP_SetAllWarpTilesSelectValue after null check and extracting pRoomEx from offset 0x10.
-void __stdcall DRLGROOM_SetWarpTileSelect(D2RoomStrc * pRoom, BOOL bSelect) {
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x62);
-      exit(-1);
-    }
-
-    Drlg::DrlgRoom::DRLGWARP_SetAllWarpTilesSelectValue(pRoom->pRoomEx, bSelect);
 }
 
 using ::D2Common::Units::GetTypeInline;
@@ -269,14 +255,6 @@ void __stdcall DRLGROOM_GetAdjacentRoomsList(D2RoomStrc * pRoom, D2RoomStrc * * 
     *pppRoomList = pRoom->ppRoomList;
 }
 
-// Allocates and zero-initializes a D2RoomStrc (0x80 bytes) from the server memory pool.
-// @sourcefile .\DUNGEON\Dungeon.cpp
-D2RoomStrc * __fastcall DRLGROOM_AllocRoomStrc(D2PoolManagerStrc * pMemory) {
-    D2RoomStrc* pNewRoom = D2_NEW_POOL_AT(pMemory, D2RoomStrc, ".\\DUNGEON\\Dungeon.cpp", 0xf5);
-    memset(pNewRoom, 0, sizeof(D2RoomStrc));
-    return pNewRoom;
-}
-
 // @sourcefile .\DUNGEON\Dungeon.cpp
 static void __stdcall DRLGROOM_UpdateRoomsNearAndCount(D2PoolManagerStrc * pMemory, D2RoomStrc * pRoom) {
     int32_t nNearCount = Drlg::DrlgRoom::GetRoomsNearCount(pRoom->pRoomEx);
@@ -336,138 +314,6 @@ D2RoomStrc * __fastcall AllocRoom(D2DrlgActStrc * pDrlgAct, D2RoomExStrc * pRoom
     return pDrlgRoom;
 }
 
-uint32_t __stdcall DoRoomsTouchOrOverlap(D2RoomStrc * pRoom, D2RoomStrc * pRoom2) {
-    int nRoom2Start;
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x13e);
-      exit(-1);
-    } else {
-      int nRoom1Left;
-      if (!pRoom2) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x141);
-        exit(-1);
-      }
-
-      nRoom2Start = pRoom2->sCoords.sTileRect.left;
-      nRoom1Left = pRoom->sCoords.sTileRect.left;
-      if (!(nRoom1Left <= pRoom2->sCoords.sTileRect.right + nRoom2Start)) {
-        return 0;
-      }
-      if (!(pRoom->sCoords.sTileRect.right + nRoom1Left >= nRoom2Start)) {
-        return 0;
-      }
-
-      nRoom2Start = pRoom2->sCoords.sTileRect.top;
-      nRoom1Left = pRoom->sCoords.sTileRect.top;
-      if (!(nRoom1Left <= pRoom2->sCoords.sTileRect.bottom + nRoom2Start)) {
-        return 0;
-      }
-
-      return (uint32_t)(pRoom->sCoords.sTileRect.bottom + nRoom1Left >= nRoom2Start);
-    }
-}
-
-BOOL __stdcall AreTileCoordinatesInsideRoom(D2RoomStrc * pRoom, int32_t nX, int32_t nY) {
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x168);
-      exit(-1);
-    }
-
-    int nRectEdge = pRoom->sCoords.sTileRect.left;
-    if (nX >= nRectEdge && nX < pRoom->sCoords.sTileRect.right + nRectEdge) {
-      nRectEdge = pRoom->sCoords.sTileRect.top;
-      if (nY >= nRectEdge && nY < pRoom->sCoords.sTileRect.bottom + nRectEdge) {
-        return 1;
-      }
-    }
-
-    return 0;
-}
-
-// Determines the shape/orientation of a room based on its tile coordinates. Returns 0 (invalid), 1 (zero width), 2 (mirrored width), 3 (zero height), or 4 (normal).
-int32_t __stdcall DRLGROOM_GetRoomShape(D2RoomStrc * pRoom, int32_t nMode) {
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x17b);
-      exit(-1);
-    }
-
-    // The original compares the room's tile rect with itself (the second room is never read).
-    D2DrlgRoomCoordsStrc* pFirst = &pRoom->sCoords;
-    D2DrlgRoomCoordsStrc* pSecond = &pRoom->sCoords;
-    int nX2 = pSecond->sTileRect.left;
-    int nX1 = pFirst->sTileRect.left;
-    if (nX1 > nX2 + pSecond->sTileRect.right) {
-      return 0;
-    }
-    if (nX1 + pFirst->sTileRect.right < nX2) {
-      return 0;
-    }
-    int nY2 = pSecond->sTileRect.top;
-    if (pFirst->sTileRect.top > nY2 + pSecond->sTileRect.bottom) {
-      return 0;
-    }
-    if (pFirst->sTileRect.top + pFirst->sTileRect.bottom < nY2) {
-      return 0;
-    }
-    if (nX1 == nX2 + pSecond->sTileRect.right) {
-      return 1;
-    }
-    if (nX1 + pFirst->sTileRect.right == nX2) {
-      return 2;
-    }
-    if (pFirst->sTileRect.top == nY2 + pSecond->sTileRect.bottom) {
-      return 3;
-    }
-    return 4;
-}
-
-D2RoomStrc * __stdcall FindRoomByTileCoordinates(D2DrlgActStrc * pDrlgAct, int32_t nX, int32_t nY) {
-    D2RoomStrc* pCurRoom = pDrlgAct->pRoom;
-    while (true) {
-      int nRoomEdge;
-      if (!pCurRoom) {
-        return nullptr;
-      }
-
-      nRoomEdge = pCurRoom->sCoords.sTileRect.left;
-      if (nX >= nRoomEdge && nX < pCurRoom->sCoords.sTileRect.right + nRoomEdge) {
-        nRoomEdge = pCurRoom->sCoords.sTileRect.top;
-        if (nY >= nRoomEdge && nY < pCurRoom->sCoords.sTileRect.bottom + nRoomEdge) {
-          break;
-        }
-      }
-
-      pCurRoom = pCurRoom->pDrlgRoomNext;
-    }
-
-    return pCurRoom;
-}
-
-D2RoomStrc * __stdcall GetAdjacentRoomByCoordinates(D2RoomStrc * pRoom, int32_t nX, int32_t nY) {
-    uint32_t nRoomIdx;
-    D2RoomStrc* pAdjacentRoom;
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1af);
-      exit(-1);
-    }
-
-    for (nRoomIdx = 0; nRoomIdx < pRoom->nRoomListCount; nRoomIdx++) {
-      BOOL bInsideRoom;
-      pAdjacentRoom = pRoom->ppRoomList[nRoomIdx];
-      if (!pAdjacentRoom) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1b3);
-        exit(-1);
-      }
-
-      bInsideRoom = AreTileCoordinatesInsideRoom(pAdjacentRoom, nX, nY);
-      if (bInsideRoom) {
-        return pAdjacentRoom;
-      }
-    }
-
-    return nullptr;
-}
-
 // 1.14d mac: 00165293
 void __stdcall CallRoomCallback(D2RoomStrc * pRoom, ROOMCALLBACKFN pfnRoomCallback, void * pArgs) {
     uint32_t nRoomIdx;
@@ -521,26 +367,6 @@ int32_t * __stdcall DRLGROOM_GetMinimapRect(D2RoomStrc * pRoom, int32_t * pRect)
       }
 
       return (int32_t*)pRect2;
-    }
-}
-
-void __stdcall GetSubtileRect(D2RoomStrc * pRoom, RECT * pRect) {
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1e3);
-      exit(-1);
-    }
-
-    pRect->top = pRoom->sCoords.dwYStart;
-    pRect->bottom = pRoom->sCoords.dwYStart + pRoom->sCoords.dwYSize;
-    pRect->left = pRoom->sCoords.dwXStart;
-    pRect->right = pRoom->sCoords.dwXStart + pRoom->sCoords.dwXSize;
-    if (pRect->top > pRect->bottom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1eb);
-      exit(-1);
-    }
-    if (pRect->left > pRect->right) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1ec);
-      exit(-1);
     }
 }
 
@@ -621,14 +447,6 @@ void __stdcall DRLGROOM_IncreaseAlliedCount(D2RoomStrc * pRoom) {
     }
 
     pRoom->nAllies++;
-}
-
-int32_t __stdcall GetAlliedCountFromRoom(D2RoomStrc * pRoom) {
-    if (!pRoom) {
-      return 0;
-    }
-
-    return pRoom->nAllies;
 }
 
 // 1.14d mac: 00165744
@@ -806,15 +624,6 @@ BOOL __stdcall HasWaypoint(D2RoomStrc * pRoom) {
     return BVar1;
 }
 
-char * __stdcall GetPickedLevelPrestFilePathFromRoom(D2RoomStrc * pRoom) {
-    if (!pRoom) {
-      return nullptr;
-    }
-
-    char* szFilePath = Drlg::DrlgRoom::GetPickedLevelPrestFilePathFromRoomEx(pRoom->pRoomEx);
-    return szFilePath;
-}
-
 // @sourcefile .\DUNGEON\Dungeon.cpp
 // 1.14d mac: 00165b38
 void __stdcall AllocDrlgDelete(D2RoomStrc * pRoom, eD2UnitType eUnitType, int32_t nUnitGUID) {
@@ -860,34 +669,6 @@ D2DrlgDeleteStrc * __stdcall GetDrlgDeleteFromRoom(D2RoomStrc * pRoom) {
     return pRoom->pDrlgDelete;
 }
 
-// Gets the current ActMiscSubA0 data from a DrlgAct's Drlg pointer. Wrapper around DRLGROOMEX_GetCurrentSubA0 with null check.
-D2RoomStrc * __stdcall DRLGROOM_GetActMiscSubA0FromAct(D2DrlgActStrc * pDrlgAct) {
-    if (!pDrlgAct) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3c5);
-      exit(-1);
-    }
-
-    D2RoomStrc* pSubA0 = DRLGROOMEX_GetCurrentSubA0(pDrlgAct->pDrlg);
-    return pSubA0;
-}
-
-// Gets ActMiscSubA0 data for a specific room by extracting pRoomEx from pRoom and calling DRLGROOMEX_GetSubA0ForRoom.
-D2RoomStrc * __stdcall DRLGROOM_GetActMiscSubA0FromRoom(D2DrlgActStrc * pDrlgAct, D2RoomStrc * pRoom) {
-    if (!pDrlgAct) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3ce);
-      exit(-1);
-    } else {
-      D2RoomStrc* pSubA0;
-      if (!pRoom) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3d1);
-        exit(-1);
-      }
-
-      pSubA0 = DRLGROOMEX_GetSubA0ForRoom(pDrlgAct->pDrlg, pRoom->pRoomEx);
-      return pSubA0;
-    }
-}
-
 BOOL __stdcall DRLGROOM_TestRoomCanUntile(D2DrlgActStrc * pDrlgAct, D2RoomStrc * pRoom) {
     BOOL BVar1;
     if (!pDrlgAct) {
@@ -905,11 +686,6 @@ BOOL __stdcall DRLGROOM_TestRoomCanUntile(D2DrlgActStrc * pDrlgAct, D2RoomStrc *
       BVar1 = DRLGROOMEX_TestCanUntile(pRoom->pRoomEx);
       return BVar1;
     }
-}
-
-uint32_t __stdcall Is0x44Above2(D2RoomStrc * pRoom) {
-    uint8_t byVal = Get0x44FromRoomEx(pRoom->pRoomEx);
-    return (uint32_t)(byVal >= 3);
 }
 
 // Checks if all near rooms in pRoom's adjacency list have the active flag (0x1) set, and that the count matches the RoomEx near count. Used by SendPacketsToClients.
@@ -1093,12 +869,6 @@ void __stdcall DRLGROOM_RemoveClientFromRoom(D2RoomStrc * pRoom, D2ClientStrc * 
     DRLGROOM_SortClientList(pRoom);
 }
 
-// 1.14d mac: 00165fb1
-void __stdcall DRLGROOM_RemoveClientFromRoom_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
-}
-
 // 1.14d mac: 00166071
 int32_t __stdcall DRLGROOM_GetIdleTicks(D2RoomStrc * pRoom) {
     if (!pRoom) {
@@ -1112,23 +882,6 @@ int32_t __stdcall DRLGROOM_GetIdleTicks(D2RoomStrc * pRoom) {
     }
 
     return pRoom->nIdleTicks;
-}
-
-// Checks whether room2's client list contains any client ID not present in room1's list. Returns 1 if a unique client is found, 0 otherwise.
-BOOL __fastcall DRLGROOM_HasUniqueClient(D2RoomStrc * pRoom1, D2RoomStrc * pRoom2) {
-    for (int i = 0; i < pRoom2->nClientsCount; i++) {
-      int j;
-      for (j = 0; j < pRoom1->nClientsCount; j++) {
-        if (pRoom1->pClients[j] == pRoom2->pClients[i]) {
-          break;
-        }
-      }
-      if (j >= pRoom1->nClientsCount) {
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // The flag bit as the original's header getter returns it: a value of its own, tested in a register.
@@ -1162,17 +915,6 @@ void __fastcall FreeRoom(D2PoolManagerStrc * pMemory, D2RoomStrc * pRoom) {
 
     D2_FREE_POOL_AT(pMemory, pRoom->ppRoomList, ".\\DUNGEON\\Dungeon.cpp", 0x4e4);
     D2_FREE_POOL_AT(pMemory, pRoom, ".\\DUNGEON\\Dungeon.cpp", 0x4e5);
-}
-
-// Sets pRoom->pRoomTiles to NULL; halts (Dungeon.cpp line 1260) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __fastcall DUNGEON_ClearRoomTiles(D2RoomStrc * pRoom) {
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x4ec);
-      exit(-1);
-    }
-
-    pRoom->pRoomTiles = 0;
 }
 
 // Unlinks pRoom from pDrlgAct's room linked list and removes it from the adjacency lists of all neighboring rooms. After unlinking, frees the room's DrlgRoomEx data and the room itself via FreeRoom. Halts with an internal error if pRoom is null or not found in the act's list.
@@ -1379,10 +1121,6 @@ void __stdcall UpdatePops(D2RoomStrc * pRoom, int32_t nX, int32_t nY, BOOL bOthe
     }
 
     Drlg::Preset::UpdatePops(pRoom->pRoomEx, nX, nY, bOtherRoom);
-}
-
-void __stdcall GetTombStoneTileCoords(D2RoomStrc * pRoom, D2CoordStrc * * ppTombStoneTiles, int * pnTombStoneTiles) {
-    Drlg::Preset::GetTombStoneTileCoords(pRoom->pRoomEx, ppTombStoneTiles, pnTombStoneTiles);
 }
 
 // Gets the DrlgCoordList for a subtile position within a room. Thin wrapper that extracts pRoomEx and delegates to DRLGLOGIC_GetCoordListFromSubtilePos. Called by CreateMonster and AI functions.

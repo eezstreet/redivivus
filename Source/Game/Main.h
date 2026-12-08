@@ -35,15 +35,11 @@ namespace Game::Main {
 void * MISC_OperatorNewShim(uint32_t nSize);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Game)
-void __stdcall CloseDiablo();
-void __thiscall MISC_ParseCommandLineAndPutIntoD2IniData(char * szText, struct D2IniConfigStrc * pD2IniData);
-void __fastcall MISC_InitD2IniAndIgnorelist(struct D2IniConfigStrc * D2IniData, char * szCommandLine);
 // Dispatch current app mode via ApplicationBootstrapArray: init -> run -> shutdown for selected mode.
 int32_t __stdcall ApplicationRunCurrentMode(struct D2IniConfigStrc * pD2IniData);
 // Main app init. Client path loads MPQ data/media, sets renderer/window, optional keyhook, sound/gamma/vsync, then loops ApplicationRunCurrentMode until exit. On exit unloads MPQs and cleans up.
 int __fastcall ApplicationMain(HINSTANCE hInstance, struct D2IniConfigStrc * pD2IniData, eD2ApplicationMode eAppMode);
 BOOL __stdcall ReturnTrue();
-void MISC_InitD2IniBase(struct D2IniConfigStrc * pD2IniData);
 // Early app bootstrap: set log path, parse cmdline/registry for app mode, init INI, then ApplicationMain.
 void __fastcall PreInitApplication(int32_t argc, char * * argv);
 #endif // D2_MODULE_Game

@@ -55,30 +55,6 @@ void * MISC_OperatorNewShim(uint32_t nSize) {
     return pMemory;
 }
 
-void __stdcall CloseDiablo() {
-    exit(-1);
-}
-
-// The ini file and the ignore list: what a run starts from before the command line is applied.
-void MISC_InitD2IniBase(D2IniConfigStrc * pD2IniData) {
-    memset(pD2IniData, 0, sizeof(*pD2IniData));
-    Game::Config::LoadIni(pD2IniData);
-    D2Common::Chat::Ignorelist::MISC_InitIgnorelist();
-}
-
-// Applies a command line given as one string (the Mac Carbon shell has only that). Everything
-// else passes real arguments to Game::Config::ApplyArgs.
-void __thiscall MISC_ParseCommandLineAndPutIntoD2IniData(char * szText, D2IniConfigStrc * pD2IniData) {
-    D2Config::ArgList args;
-    Game::Config::SplitLine(szText, "d2", &args);
-    Game::Config::ApplyArgs(pD2IniData, args.argc, args.argv, 1, nullptr);
-}
-
-void __fastcall MISC_InitD2IniAndIgnorelist(D2IniConfigStrc * D2IniData, char * szCommandLine) {
-    MISC_InitD2IniBase(D2IniData);
-    MISC_ParseCommandLineAndPutIntoD2IniData(szCommandLine, D2IniData);
-}
-
 // Dispatch current app mode via ApplicationBootstrapArray: init -> run -> shutdown for selected mode.
 int32_t __stdcall ApplicationRunCurrentMode(D2IniConfigStrc * pD2IniData) {
     // Static local variables (originally global data)

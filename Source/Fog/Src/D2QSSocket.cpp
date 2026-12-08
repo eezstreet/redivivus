@@ -289,23 +289,6 @@ void __stdcall NET_MCP_CLIENT_CreateConnectionThread(D2QSSocketStrc * NET_MCP_CL
     }
 }
 
-// The Mac binary has one thread-starting function, QSSOCKET_StartConnectThread (002ed57c).
-HANDLE __stdcall QSSOCKET_Initialize(D2QSSocketStrc * pQSSocket) {
-    if (!pQSSocket) {
-      return (HANDLE)0x0;
-    }
-    if (pQSSocket->hThread) {
-      return (HANDLE)0x0;
-    }
-
-    /* LPCSTR lpName for CreateEventA */ /* BOOL bInitialState for CreateEventA */ /* BOOL bManualReset for CreateEventA */ /* LPSECURITY_ATTRIBUTES lpEventAttributes for CreateEventA */ pQSSocket->bStopRequested = 0;
-    HANDLE hHandle = CreateEventA((LPSECURITY_ATTRIBUTES)0x0, 0, 0, (LPCSTR)0x0);
-    pQSSocket->pEvent = hHandle;
-    /* LPDWORD lpThreadId for CreateThread */ /* DWORD dwCreationFlags for CreateThread */ /* LPVOID lpParameter for CreateThread */ /* LPTHREAD_START_ROUTINE lpStartAddress for CreateThread */ /* SIZE_T dwStackSize for CreateThread */ /* LPSECURITY_ATTRIBUTES lpThreadAttributes for CreateThread */ hHandle = CreateThread((LPSECURITY_ATTRIBUTES)0x0, 0, (LPTHREAD_START_ROUTINE)QSSOCKET_ThreadEntryPoint, pQSSocket, 0, &pQSSocket->dwThreadId);
-    pQSSocket->hThread = hHandle;
-    return hHandle;
-}
-
 // 1.14d mac: 002ed688
 void __stdcall D2QSSOCKET_BlockSocketIfValid(D2QSSocketStrc * pQSSocket) {
     if (!pQSSocket) {
@@ -372,15 +355,6 @@ void __stdcall FreeD2QSSocket(D2QSSocketStrc * pSocket) {
     D2_FREE_AT(pSocket, ".\\Src\\D2QSSocket.cpp", 0x27c);
 }
 
-DWORD __stdcall QSSOCKET_WaitForEvent(D2QSSocketStrc * pQSSocket, DWORD dwTimeout) {
-    if (!pQSSocket) {
-      return 0;
-    }
-
-    DWORD DVar1 = WaitForSingleObject(pQSSocket->pEvent, dwTimeout);
-    return DVar1;
-}
-
 // 1.14d mac: 002ed887
 D2NetDataStrc * __stdcall NET_D2QSocket_GetSafesock(D2QSSocketStrc * pQSSocket) {
     if (!pQSSocket) {
@@ -388,14 +362,6 @@ D2NetDataStrc * __stdcall NET_D2QSocket_GetSafesock(D2QSSocketStrc * pQSSocket) 
     }
 
     return pQSSocket->pSafesock;
-}
-
-void __stdcall QSSOCKET_SignalEvent(D2QSSocketStrc * pQSSocket) {
-    if (!pQSSocket) {
-      return;
-    }
-
-    /* HANDLE hEvent for SetEvent */ SetEvent(pQSSocket->pEvent);
 }
 
 int __stdcall NET_MCP_CLIENT_SendPacketToQSocket(D2QSSocketStrc * pQSocket, char * pBytes, uint16_t nSize) {

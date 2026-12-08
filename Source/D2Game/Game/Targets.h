@@ -51,7 +51,6 @@ void __fastcall UNIT_FreeUnitNodes(::SGAMEDATA * pGame, struct D2UnitStrc * pUni
 // Unlinks and frees the D2UnitNodeStrc entry for pUnit from the game's pUnitNodes target table. Walks the doubly-linked node list for the unit's current nNodeTableIndex, patches predecessor/successor pointers (and updates the list head for tail-anchored tables, index >= 8), frees the node via FogServerMemory, then sets nNodeTableIndex to 0xB (sentinel = not in table). No-ops if pGame/pUnit is null, the unit type is not PLAYER or MONSTER, or index is already 0xB.
 // @sourcefile .\GAME\Targets.cpp
 void __fastcall MONSTER_FreeUnitNodes(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-void __fastcall TARGETS_FreeAllUnitNodes(::SGAMEDATA * pGame);
 #endif // D2_MODULE_D2Game
 
 } // namespace D2Game::GAME::Targets

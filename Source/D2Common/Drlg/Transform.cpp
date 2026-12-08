@@ -22,14 +22,6 @@ void __stdcall DRLG_MapWorldToScreenCoords(int32_t * pX, int32_t * pY) {
     *pY = y + x >> 2;
 }
 
-// Converts world coordinates to screen tile coordinates using the isometric transform. Computes pX = (2*Y + X) / 0xA0 and pY = (2*Y - X) / 0xA0. The 0xA0 (160) divisor corresponds to the tile dimension. From Drlg.cpp transform utilities.
-void __stdcall DRLG_CoordsScreenToWorldTile(int32_t * pX, int32_t * pY) {
-    int nWorldX = *pX;
-    int x = *pY;
-    *pX = (x * 2 + nWorldX) / 0xa0;
-    *pY = (x * 2 - nWorldX) / 0xa0;
-}
-
 // 1.14d mac: 001667f6
 void __stdcall CoordsMiniMapToScreen(int32_t * pX, int32_t * pY) {
     int x = *pX;
@@ -63,53 +55,6 @@ void __stdcall SizeMiniMapToScreen(int32_t nWidth, int32_t nHeight, int32_t * pX
     *pY += 0x50;
 }
 
-// Converts orthogonal (width, height) to isometric tile coordinates divided by 32 (>>5). Formula: isoX = (h*2 + w) >> 5, isoY = (h*2 - w) >> 5. Used by rendering code.
-void __stdcall DRLG_OrthToIsoCoordsDiv32(int32_t nX, int32_t nY, int32_t * pX, int32_t * pY) {
-    *pX = nY * 2 + nX;
-    *pY = nY * 2 - nX;
-    int nTmp = *pX;
-    if (nTmp < 0) {
-      nTmp = nTmp / 32 - 1;
-    } else {
-      nTmp = nTmp / 32;
-    }
-
-    *pX = nTmp;
-    nTmp = *pY;
-    if (nTmp < 0) {
-      *pY = nTmp / 32 - 1;
-      return;
-    }
-
-    *pY = nTmp / 32;
-}
-
-void __stdcall SizeMapToScreen(int32_t nWidth, int32_t nHeight, int32_t * pX, int32_t * pY) {
-    *pX = (nWidth - nHeight) * 0x10;
-    *pY = (nHeight + nWidth) * 8;
-    *pX += -0x10;
-    *pY += 0x10;
-}
-
-void __stdcall SizeRoomToWorld(int32_t nWidth, int32_t nHeight, int32_t * pX, int32_t * pY) {
-    *pX = nWidth * 5;
-    *pY = nHeight * 5;
-}
-
-void __stdcall SizeWorldToRoom(int32_t nWidth, int32_t nHeight, int32_t * pX, int32_t * pY) {
-    *pX = nWidth / 5;
-    if (nWidth < 0) {
-      *pX = nWidth / 5 - 1;
-    }
-
-    *pY = nHeight / 5;
-    if (nHeight >= 0) {
-      return;
-    }
-
-    *pY = nHeight / 5 - 1;
-}
-
 // Isometric transform with >>5 shift (divide by 32).
 // Converts high-precision world coords (16-bit fixed-point) to screen pixels.
 // screenX = (worldX - worldY) >> 5, screenY = (worldX + worldY) >> 5.
@@ -120,14 +65,6 @@ void __stdcall DRLG_ScreenToWorldShift5(int32_t * pX, int32_t * pY) {
     int nY = *pY;
     *pX = nY * 2 + nX >> 5;
     *pY = nY * 2 - nX >> 5;
-}
-
-// Converts world coordinates to screen coordinates without division. Formula: outX = y*2 + x, outY = y*2 - x. Called by SetSP1Shifted. Raw isometric transform before any tile scaling.
-void __stdcall DRLG_ScreenToWorldNoShift(int32_t * pX, int32_t * pY) {
-    int nX = *pX;
-    int nY = *pY;
-    *pX = nY * 2 + nX;
-    *pY = nY * 2 - nX;
 }
 
 // 1.14d mac: 001668bd

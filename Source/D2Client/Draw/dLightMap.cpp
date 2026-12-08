@@ -173,10 +173,6 @@ int gnLightmapBufferState = 0; D2_GLOBAL_GUARD(gnLightmapBufferState, "D2Client:
 static int gnLightmapWorldMaxX = 0; D2_STATIC_GUARD(gnLightmapWorldMaxX, "gnLightmapWorldMaxX");
 static int gnLightmapWorldMaxY = 0; D2_STATIC_GUARD(gnLightmapWorldMaxY, "gnLightmapWorldMaxY");
 uint32_t gnLightmapInterpolationState[257] = {}; D2_GLOBAL_GUARD(gnLightmapInterpolationState, "gnLightmapInterpolationState");
-D2LightMapCellStrc gLightmapCellData[2304] = {}; D2_GLOBAL_GUARD(gLightmapCellData, "gLightmapCellData");
-D2LightMapCellStrc gLightmapCellDataRed[2304] = {}; D2_GLOBAL_GUARD(gLightmapCellDataRed, "gLightmapCellDataRed");
-D2LightMapCellStrc gLightmapCellDataGreen[2304] = {}; D2_GLOBAL_GUARD(gLightmapCellDataGreen, "gLightmapCellDataGreen");
-D2LightMapCellStrc gLightmapCellDataBlue[2304] = {}; D2_GLOBAL_GUARD(gLightmapCellDataBlue, "gLightmapCellDataBlue");
 
 namespace D2Client::Draw::LightMap {
 
@@ -212,10 +208,6 @@ static inline D2UnitStrc* LIGHTMAP_GetLightUnit(D2LightMapStrc * pLightMap) {
     }
 
     return pLightMap->bServerSideUnit ? UNIT::CUnit::UNITS_FindServerSideUnit(pLightMap->nUnitGUID, eUnitType) : UNIT::CUnit::UNITS_FindClientSideUnit(pLightMap->nUnitGUID, eUnitType);
-}
-
-void __stdcall LIGHTMAP_ToggleColorEnabled() {
-    gbLightmapColorEnabled = (uint32_t)!gbLightmapColorEnabled;
 }
 
 // The flag bit as the original's header getter returns it: a value of its own, tested in a register.
@@ -344,10 +336,6 @@ int32_t __fastcall GetRadiusX(D2LightMapStrc * pLightMap) {
     }
 
     return pLightMap->nRadiusX >> 3;
-}
-
-int Unreferenced_00474380() {
-    return 0x20;
 }
 
 // 1.14d mac: 00060ac7

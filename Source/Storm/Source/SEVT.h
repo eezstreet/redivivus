@@ -72,33 +72,11 @@ namespace Storm::Source::SEVT {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_0040f7c0(int * pList);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0040f7d0(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_004177c0(int * pList);
-uint32_t __fastcall Unreferenced_004177d0(int * pList);
-uint32_t __fastcall Unreferenced_004177e0(int * pList);
-uint32_t __fastcall Unreferenced_004177f0(int * pList);
-uint32_t __fastcall Unreferenced_00417800(int * pList);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00417810(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_0041c4e0(int * pList);
-uint32_t * __fastcall Unreferenced_0041c4f0(uint32_t * pData);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c500(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_0041eab0(int * pList);
-intptr_t __fastcall Unreferenced_0041eac0(void * pHandle);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_00420490(int * pList);
-uint32_t * __fastcall Unreferenced_004204a0(uint32_t * pData);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_004204b0(struct StormLinkStrc * pNode);
 // Calculates the next power of 2 greater than or equal to a given value passed in ECX. Used for sizing hash tables and event handler arrays. Returns the smallest power of 2 that can contain the input value times 2 plus 2.
 uint32_t __fastcall SEVT_NextPowerOf2(uint32_t nValue);
 // @sourcefile .\SOURCE\SEVT.CPP
 // @blizzard CopyIdHashTable (SEVT.CPP)
 void __stdcall SEVT_CopyIdHashTable(struct D2SevtHandlerTableStrc * pDstTable, struct D2SevtHandlerTableStrc * pSrcTable);
-// Destroys all registered event handlers and cleans up the global event hash table. Iterates through all hash buckets, frees handler tables for each event, deallocates event structures, and resets global state. Thread-safe via critical section.
-// @oracle SEvtDestroy
-// @oracle-source Storm export name list, and the PEF traceback-named body .SEvtDestroy @10018210 in Mac PPC 1.10b Storm
-// @rename-basis Behaviour, confirmed against the PPC body. The only SEvt function that tears the whole module down: walks every hash bucket, frees every handler table and every event record, then frees the bucket array itself and zeroes gpEventHashBuckets, gaEventRegistryHead and gnSevtRegisteredEventCount. Takes no arguments and returns 1. .SEvtDestroy likewise reads no PowerPC argument register at all before entering the critical section. Zero xrefs in Game.exe, consistent with an exported entry point that the statically linked game never calls.
-// @former-name SEVT_DestroyAllEvents (invented)
-BOOL SEvtDestroy();
 // Pushes a saved copy of an event type's handler table. Finds the (eventId, subId) event, allocates a new 0x10-byte table, duplicates the current one into it with SEVT_CopyEventHandlerTable, links the old table as its predecessor at [3], and installs the copy as the event's current table.
 // @oracle SEvtPushState
 // @oracle-source PEF traceback-table function name .SEvtPushState @10017ab0 in Mac PPC 1.10b Storm. Internal (not in the 337-name export table), but a first-party compiler-emitted symbol.
@@ -122,51 +100,14 @@ BOOL __stdcall SEvtUnregisterHandler(uint32_t nEventId, uintptr_t nSubId, uint32
 // @rename-basis Behaviour plus argument count, both confirmed against the PPC. Two arguments here, and .SEvtUnregisterType reads only r3 and r4 and then computes "xor r28, r26, r27" - the same eventId ^ subId bucket hash this function uses. With two arguments it cannot name a handler. It walks the event's whole stack of handler tables freeing each with SEVT_FreeEventHandlerTable, then unlinks and frees the event record from its hash bucket and decrements gnSevtRegisteredEventCount. Removing the (eventId, subId) entry itself is what "type" means here.
 // @former-name SEVT_UnregisterEvent (invented)
 BOOL __stdcall SEvtUnregisterType(uint32_t nEventId, uintptr_t nSubId);
-void * __fastcall Unreferenced_00426900(struct StormLinkStrc * pLink);
-uint32_t __fastcall LINKEDLIST_GetNextOffset(int * pList);
-// Calculates the offset position of a node within a linked list structure. Handles both forward and backward traversal using signed offset values. Returns the absolute position when given a node pointer and its offset metadata.
-uintptr_t __thiscall LINKEDLIST_GetNodeOffset(struct StormLinkStrc * pListInfo, intptr_t pNode);
-void __fastcall LINKEDLIST_UnlinkSelf(struct StormLinkStrc * pNode);
-void __fastcall Unreferenced_004269a0(struct StormLinkedListStrc * pList);
 // Pops the handler table most recently pushed for an event type. Finds the (eventId, subId) event, frees its current handler table and reinstates the predecessor stored at table[3]; when there is no predecessor it calls SEvtUnregisterType to remove the event entirely.
 // @oracle SEvtPopState
 // @oracle-source PEF traceback-table function name .SEvtPopState @10017bd0 in Mac PPC 1.10b Storm. Internal (not in the 337-name export table), but a first-party compiler-emitted symbol.
 // @rename-basis Behaviour. The exact inverse of SEvtPushState 00426370: it consumes the [3] predecessor link that only PushState writes. Two arguments (eventId, subId), so it names no handler. Not SEvtUnregisterType - it delegates to it in the no-predecessor case, so it cannot be it.
 // @former-name SEVT_UndoLastRegistration
 BOOL __stdcall SEvtPopState(uint32_t nEventId, uintptr_t nSubId);
-uint32_t __fastcall LINKEDLIST_GetCount(int * pList);
-uint32_t * __fastcall Unreferenced_00426a70(uint32_t * pData);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00426a80(struct StormLinkStrc * pNode);
-// Returns the next node in the linked list, or the head node if the input is NULL. Used for iteration where NULL represents the start position. Adds 4-byte offset to get to the next link field.
-int32_t __thiscall LINKEDLIST_GetNextOrHead(int32_t pThis, int32_t nNode);
-// @wasnamed LINKEDLIST_IsEmpty - WRONG in kind. It is not a predicate: it returns void and mutates
-// links.
-// @evidence The body unlinks the node from its current list (00426b12..00426b3a) and then relinks it
-// into a target list, at the head or the tail depending on nInsertMode != 1. Four arguments, confirmed
-// from register use: ECX is read at 00426b0f (LEA EAX,[ECX+0x4]) before any write, so it is a genuine
-// incoming register argument, and purge=12 accounts for the three stack arguments. A four-argument
-// void relinker cannot be an emptiness test.
-// @oracle The 1.10b PPC Storm .debug namespace gives TSList<T,TSGetLink<T>>::LinkNode(T*, unsigned long,
-// T*) - three arguments plus this = four - while the real IsEmpty(void) const takes zero.
-// @note The same relink body is instantiated at least seven more times in 1.14d and is named correctly
-// everywhere else (ARCHIVE_LinkNode @0045bbe0, SFILE_InsertFileRecordIntoList1..5). This was the only
-// false one.
-void __thiscall LINKEDLIST_LinkNode(int * * pList, int * * ppNodeSlot, int32_t nInsertMode, int * * ppTargetList);
-// Retrieves the count field from a linked list node with bitwise masking. Returns count masked with sign-extend logic to handle special count encodings. Used for size queries on list structures.
-uintptr_t __thiscall LINKEDLIST_GetCountMasked(struct StormLinkedListStrc * pThis, struct StormLinkStrc * nNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00426bd0(struct StormLinkStrc * pNode);
-void __thiscall LINKEDLIST_GetHead(struct StormLinkedListStrc * pThis, struct StormLinkStrc * pListHead);
-struct StormLinkedListStrc * __fastcall Unreferenced_00426c60(struct StormLinkedListStrc * pList);
 // Gets the value stored at a specific index within a linked list. Returns the value field at offset+4 from the node pointer. Handles NULL input by defaulting to the list head at this+8.
 intptr_t __thiscall LINKEDLIST_GetValueAtIndex(struct StormLinkedListStrc * pListHead, struct StormLinkStrc * nNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00426cb0(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_InsertHead(struct StormLinkedListStrc * pList);
-struct StormLinkStrc * __fastcall Unreferenced_00426d70(struct StormLinkStrc * pLink);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00426d80(struct StormLinkStrc * pNode);
-// Allocates a new linked list node via SMemAlloc with 12 bytes overhead plus data size. Initializes next/prev pointers to NULL. Optionally links the node into an existing list via LINKEDLIST_IsEmpty call.
-int * * __thiscall LINKEDLIST_AllocNode(int * * pListHead, int32_t pList, int32_t nDataSize, uint32_t dwAllocFlags);
-// Unlinks a node from its doubly-linked list by updating prev/next pointers of adjacent nodes. If bit 0 of bFreeMemory is set, also frees the node memory via SMemFree. Returns the unlinked node pointer.
-int * __thiscall LINKEDLIST_UnlinkAndFree(struct StormLinkStrc * pNode, uint8_t bFreeMemory);
 // Requests that the handler chain currently being dispatched for a given pData be abandoned. Under SEvt's critical section it allocates a 0xc-byte node tagged __AUBREAKCMD__, links it into the break-command list and stores the caller's pData at node[2].
 // @oracle SEvtBreakHandlerChain
 // @oracle-source PEF traceback-table function name .SEvtBreakHandlerChain @10018360 in Mac PPC 1.10b Storm. Internal (not in the 337-name export table), but a first-party compiler-emitted symbol.
@@ -183,31 +124,6 @@ struct BREAKCMD * __thiscall LINKEDLIST_UnlinkFreeAndGetCount(struct StormLinked
 // @rename-basis Behaviour. The only function in SEVT that invokes registered handler callbacks: SEVT_LookupEvent(arg1, arg2), then walks the event's handler table selecting nodes whose node[0] equals arg3 with a strictly decreasing node[1] priority, calling node[2] with arg4 as its single argument, and returning whether any handler ran. Nothing in the body is Windows-message specific - the old name's uMsg is the handler key that SEvtRegisterHandler stores at node[0], and the callback receives only arg4.
 // @former-name SEVT_DispatchWindowMessage (invented. Its caller WND_DispatchWindowMessage 00420b00 is the Windows-message layer; this is not.)
 BOOL __stdcall SEvtDispatch(uint32_t dwEventId, uintptr_t dwSubId, uint32_t dwKey, void * pData);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0044de90(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0044ecc0(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_0044ed00(int * pList);
-uint32_t __fastcall Unreferenced_0044ed10(int * pList);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0045b9f0(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0045ba30(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00601bf0(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00601d60(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_00601f00(int * pList);
-uint32_t * __fastcall Unreferenced_00601f10(uint32_t * pData);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00601f20(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00601f60(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_006020b0(int * pList);
-uint32_t __fastcall Unreferenced_006020c0(int * pList);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006020d0(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006024a0(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0060e3b0(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0060e400(struct StormLinkStrc * pNode);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_0060e440(int * pList);
-uint32_t __fastcall LINKEDLIST_GetCount_Unref_0060e5d0(int * pList);
-uint32_t * __fastcall Unreferenced_0060e5e0(uint32_t * pData);
-void __fastcall Unreferenced_0060e5f0(struct StormLinkedListStrc * pListHead);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0060e690(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0060e760(struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006c4070(struct StormLinkStrc * pNode);
 void StaticInit_gSevtBreakCmdList();
 void StaticInit_CriticalSection_0077930c();
 void StaticFini_CriticalSection_0077930c();

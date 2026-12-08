@@ -1142,26 +1142,6 @@ static int nD2PacketsClientBufferSize = 0; D2_STATIC_GUARD(nD2PacketsClientBuffe
 
 namespace D2Client::GAME::SCmd {
 
-void __fastcall SCMD_Rcv_IgnoreShared_Unref_0045b090(char * pBytes) {
-
-}
-
-void __fastcall SCMD_Rcv_IgnoreShared_Unref_0045b0a0(char * pBytes) {
-
-}
-
-void __fastcall SCMD_SetOrClearBitFlag(D2UnitStrc * pUnit, uint32_t dwFlagMask, int32_t bSet) {
-    if (!pUnit) {
-      return;
-    }
-    if (bSet) {
-      pUnit->eUnitFlagsEx |= dwFlagMask;
-      return;
-    }
-
-    pUnit->eUnitFlagsEx &= ~dwFlagMask;
-}
-
 int32_t __stdcall GetTxtMonStatsSize() {
     return D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize;
 }
@@ -1175,10 +1155,6 @@ void __fastcall SCMD_ClearPlayerTradeFields(D2UnitStrc * pUnit) {
     pUnit->pUnitData.pUnitDataPlayer->eQueuedSkillId = 0;
     pUnit->pUnitData.pUnitDataPlayer->eTargetUnitType = 0;
     pUnit->pUnitData.pUnitDataPlayer->nTargetUnitGUID = 0;
-}
-
-int Unreferenced_0045c4e0() {
-    return D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount;
 }
 
 // Writes the character save data to disk. Constructs the full .d2s file path from the save directory and character name, validates the save buffer signature (0xaa55aa55), extracts the player status byte from the appropriate offset based on version (offset 0x18 for version <92, 0x24 for version >=92), then writes the entire raw save buffer to the file.
@@ -1395,40 +1371,6 @@ void __fastcall SCMD_Rcv_IgnoreShared(char * pBytes) {
 // 1.14d mac: 000777bb
 void __stdcall NET_D2GS_CLIENT_Incoming0x02_LoadSuccess() {
     ::D2Client::GAME::Msg::NET_D2GS_CLIENT_Send_0x6B();
-}
-
-// Returns the act of the level containing the player's current room; halts (line 1319) when there is no current room.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 00076e4c
-int __stdcall CLIENT_GetCurrentRoomAct() {
-    eD2LevelId eLevel;
-    D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
-    if (pRoom) {
-      eAct eActNo;
-      eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-      eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-      return (uint32_t)eActNo;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x527);
-    exit(-1);
-}
-
-// Returns the act of the level containing pUnit's room; halts (line 1336) when the unit has no room.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 00076e9e
-int __fastcall CLIENT_GetUnitAct(D2UnitStrc * pUnit) {
-    eD2LevelId eLevel;
-    D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    if (pRoom) {
-      eAct eActNo;
-      eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-      eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-      return (uint32_t)eActNo;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x538);
-    exit(-1);
 }
 
 // 0x04 sets ServerLoadingComplete=1 / _gLevelLoadInProgress=0, calls

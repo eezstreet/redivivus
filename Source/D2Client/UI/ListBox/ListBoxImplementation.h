@@ -53,17 +53,10 @@ void __thiscall DrawTruncatedText(::ListBoxImplementation * pThis, uint16_t * ws
 BOOL __thiscall IsMouseOnScrollUp(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 BOOL __thiscall IsMouseOnScrollDown(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 BOOL __thiscall IsMouseOnScrollTrack(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-BOOL __thiscall IsMouseInBounds(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 void __thiscall EnsureSelectionVisible(::ListBoxImplementation * pThis);
 int __thiscall HitTestItem(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 int __thiscall HandleScrollTrackClick(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 ::ListBoxImplementation * __thiscall Constructor(::ListBoxImplementation * pThis, int nPosX, int nPosY, int nWidth, int nHeight, int nItemSpacing, int nDefaultColor, int nDefaultFont, fpListBoxItemActivated pfnOnItemActivated, bool bTallRows);
-int __thiscall OnRightArrow_Unref_0052e090(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-int __thiscall OnRightArrow_Unref_0063c4b0(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-int __thiscall OnRightArrow_Unref_0063e060(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-int __thiscall OnRightArrow_Unref_00645030(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-int __thiscall OnRightArrow_Unref_00645ff0(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-int __thiscall OnRightArrow_Unref_00646000(::ListBoxImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::UI::ListBox::ListBoxImplementation

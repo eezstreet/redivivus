@@ -22,7 +22,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgEnvironmentStrc) == 0x38, "D2
 #endif
 
 
-static char s_ENVIRONMENT_Env_cpp = '.'; D2_STATIC_GUARD(s_ENVIRONMENT_Env_cpp, "s_ENVIRONMENT_Env_cpp");
 static uint32_t aENVIRONMENTDATA1[18] = {
     0x140,
     0x3,
@@ -400,47 +399,6 @@ int32_t __stdcall DRLGENV_GetPeriodOfDayFromAct(D2DrlgActStrc * pDrlgAct, int32_
     return pEnv->nEnvironmentData;
 }
 
-int32_t __stdcall DRLGENV_GetUnusedMember(D2DrlgActStrc * pDrlgAct) {
-    D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
-    if (!pEnv) {
-      return 0;
-    }
-
-    return pEnv->nUnused;
-}
-
-void __stdcall DRLGENV_NextEnvCycle(D2DrlgActStrc * pDrlgAct, D2RoomStrc * pRoom) {
-    D2DrlgActEnvironmentData* pDVar1;
-    D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
-    pEnv->nTimeIndex++;
-    if (pEnv->nTimeIndex >= 6) {
-      pEnv->nTimeIndex = 0;
-    }
-    if (!pEnv->bEclipse) {
-      pDVar1 = (D2DrlgActEnvironmentData*)(aENVIRONMENTDATA1 + pEnv->nTimeIndex * 3);
-    } else {
-      pDVar1 = aENVIRONMENTDATA2 + pEnv->nTimeIndex;
-    }
-
-    pEnv->nEnvironmentData = pDVar1->nEnvData;
-    pEnv->nTicks = pEnv->nTimeRate * pDVar1->nLenght;
-    eD2LevelId nDrlgAct = (eD2LevelId)0x0;
-    if (pRoom) {
-      nDrlgAct = DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    }
-
-    eAct eActNo = Drlg::GetActNoFromLevelNumber(nDrlgAct);
-    DRLGENV_UpdateLightIntensity(pEnv, nDrlgAct, (uint32_t)eActNo);
-    DRLGENV_UpdateLightColor((uint32_t)eActNo, pEnv);
-    if (nDrlgAct != LEVEL_ArreatSummit) {
-      return;
-    }
-
-    pEnv->nGlobalLightRed = 0xf5;
-    pEnv->nGlobalLightGreen = 0xf0;
-    pEnv->nGlobalLightBlue = 0xff;
-}
-
 int32_t __stdcall DRLGENV_GetCycleIndexFromAct(D2DrlgActStrc * pDrlgAct) {
     D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
     return pEnv->nTimeIndex;
@@ -509,54 +467,6 @@ void __stdcall DRLGENV_GetCycleIndex_Ticks_EclipseFromAct(D2DrlgActStrc * pDrlgA
     *pTimeIndex = pEnv->nTimeIndex;
     *pTicks = pEnv->nTicks;
     *pEclipse = pEnv->bEclipse;
-}
-
-void __stdcall DRLGENV_GetStatistics(D2DrlgActStrc * pDrlgAct, float * pCos, float * pLast, float * pSin, int * a5) {
-    D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
-    *pCos = pEnv->fCos;
-    *pLast = pEnv->fLast;
-    *pSin = pEnv->fSin;
-    *a5 = 0;
-}
-
-int32_t __stdcall DRLGENV_GetTimeRateFromAct(D2DrlgActStrc * pDrlgAct) {
-    D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
-    return pEnv->nTimeRate;
-}
-
-void __stdcall DRLGENV_SetNextTimeRate(D2DrlgActStrc * pDrlgAct, D2RoomStrc * pRoom) {
-    D2DrlgActEnvironmentData* pDVar1;
-    D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
-    pEnv->nTimeRateIndex++;
-    if (pEnv->nTimeRateIndex >= 3) {
-      pEnv->nTimeRateIndex = 0;
-    }
-
-    uint32_t nTimeRate = gnTimeRates[pEnv->nTimeRateIndex];
-    pEnv->nTimeRate = nTimeRate;
-    if (!pEnv->bEclipse) {
-      pDVar1 = (D2DrlgActEnvironmentData*)(aENVIRONMENTDATA1 + pEnv->nTimeIndex * 3);
-    } else {
-      pDVar1 = aENVIRONMENTDATA2 + pEnv->nTimeIndex;
-    }
-
-    pEnv->nEnvironmentData = pDVar1->nEnvData;
-    pEnv->nTicks = pDVar1->nLenght * nTimeRate;
-    eD2LevelId nDrlgAct = (eD2LevelId)0x0;
-    if (pRoom) {
-      nDrlgAct = DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    }
-
-    eAct eActNo = Drlg::GetActNoFromLevelNumber(nDrlgAct);
-    DRLGENV_UpdateLightIntensity(pEnv, nDrlgAct, (uint32_t)eActNo);
-    DRLGENV_UpdateLightColor((uint32_t)eActNo, pEnv);
-    if (nDrlgAct != LEVEL_ArreatSummit) {
-      return;
-    }
-
-    pEnv->nGlobalLightRed = 0xf5;
-    pEnv->nGlobalLightGreen = 0xf0;
-    pEnv->nGlobalLightBlue = 0xff;
 }
 
 // 1.14d mac: 0016701d

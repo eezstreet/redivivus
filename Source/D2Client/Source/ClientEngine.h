@@ -88,15 +88,9 @@ void __stdcall CLIENT_ClearActiveUnitSlotArray();
 // - Special cases: Corpse seekers, idle wanderers, basic chase
 // Called from CUNIT_UpdateClientFramesAndAI
 void __fastcall CLIENT_DispatchMonsterAiBehavior(struct D2UnitStrc * pUnit);
-struct D2OverlayTxt * __fastcall Unreferenced_0046d9c0(int nIndex);
 eD2UnitType __fastcall CLIENT_GetEffectiveUnitType(struct D2UnitStrc * pUnit);
 int __fastcall CLIENT_GetEffectiveAnimMode(struct D2UnitStrc * pUnit);
 DWORD __fastcall CLIENT_GetEffectiveClassId(struct D2UnitStrc * pUnit);
-void RENDERING_TogglePerspective_Thunk();
-void RENDERING_ToggleBlendedShadows_Thunk();
-void RENDERING_ToggleLowQuality_Thunk();
-void __fastcall WARDEN_FreeModuleLibraries_Thunk_Unref_0047f940(struct D2WardenModuleStrc * pWardenModule);
-void __fastcall WARDEN_FreeModuleLibraries_Thunk_Unref_0047fbe0(struct D2WardenModuleStrc * pWardenModule);
 #endif // D2_MODULE_D2Client
 // 19 internal functions (defined in .cpp)
 

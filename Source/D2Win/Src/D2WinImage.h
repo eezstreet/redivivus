@@ -71,7 +71,6 @@ BOOL __stdcall Push(struct D2ControlMsg * pControlMsg);
 ::D2WinImage * __fastcall D2WinImage(int32_t nPosX, int32_t nPosY, int32_t nSizeX, int32_t nSizeY, struct DC6 * pDC6, OnPress pfnOnPress, struct D2WinImageHitArea * pHitAreas, ::Key pKey);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Win)
-BOOL __stdcall D2WINIMAGE_SetCellFileAndHitAreas(::D2WinImage * pImage, struct DC6 * pDC6, struct D2WinImageHitArea * pHitAreas);
 BOOL __fastcall FORMS_DestroyD2WinImage(::D2WinImage * pWinImage);
 BOOL __fastcall FORMS_DestroyD2WinImageEx(struct D2WinImageEx * pWinImageEx);
 // @sourcefile .\Src\D2WinImage.cpp

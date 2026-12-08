@@ -50,29 +50,12 @@ size_t __fastcall NET_D2GS_CLIENT_GetIncomingPacketSizeFromTableAndVariableSize(
 int32_t __fastcall HandleIncomingPacketBuffer(struct D2QServerStrc * pQServer, char * pBytes, uint32_t nSize);
 // Validates an incoming client packet before dispatch. Returns 3 if buffer empty or size indeterminate, 4 if opcode is out-of-range or packet too large (> 0x204). On success, fills pnPacketSize, pnPacketClass (0=game-phase, 1=pre-game, 2=QServer-token-gated opcodes >= 0x71), and pnTimeoutMs (100 ms). QServer-gated packets additionally checked against the game token via QServer::MatchesGameTokenFilter.
 int32_t __fastcall NET_D2GS_CLIENT_CheckIfPacketSizeIsCorrect(uint8_t * pbPacket, size_t nSize, uint32_t * pnPacketSize, int * pnUnknown, int * pnPacketClass, int * pnTimeoutMs, uint32_t dwArg1, uint32_t dwArg2, uint32_t dwClientIpAddress);
-void __stdcall WaitForEmptyEvent(DWORD dwTimeout);
-void __stdcall NET_Thunk_QServerSwapWorkerSlotValue(int nWorkerIndex, int nNewSlotValueOrZero);
-void __stdcall NET_Thunk_QServerAddGameTokenFilter(uint32_t nExpectedMaskedToken, uint32_t nMaskTableIndex);
-void __stdcall QSERVER_GetConnectedClients();
-uint32_t __stdcall GetIpFromToken(uint32_t nToken);
-void __stdcall SERVER_GetClientSocketByToken(uint32_t nToken);
-void __stdcall NET_HACK_CloseAndBanHackerIP(in_addr addr, char * szFile, int32_t nLine);
-void __stdcall NET_HACK_UnlistIP(in_addr addr, char * dwDuration, uint32_t dwFlags);
-void __stdcall NET_DisconnectIP(in_addr addr, char * szText, int32_t nFlags);
-void __stdcall NET_Thunk_QServerSetHacklistAddLineHook(fpD2QServerLineHook pfnHook);
-void __fastcall NET_EnqueueClientPacket(char * szText, uint16_t nSize, int32_t nClientId);
 uint32_t __fastcall NET_EnqueueLocalClientPacket(char * pPacket, uint16_t nSize);
-void __stdcall NET_WaitForEmptyEvent(DWORD dwTimeout);
 void __stdcall _NullSub();
-// @wasnamed _NullSub - one name on two different functions.
-// @evidence Forwards to QServer::_NullSubRet8(pQServer, dwParam). 0052b6f0 forwards to
-// _NullSubRet4(pQServer). Two distinct stubs.
-void __stdcall _NullSubRet8(uint32_t dwParam);
 int32_t __fastcall NET_D2GS_SERVER_Send_0xAF01(struct D2QServerStrc * pQServer, uint32_t nClientId, char * pszSourceFile, int nLine);
 int32_t __fastcall NET_D2GS_CLIENT_Send_0x70(struct D2QServerStrc * pQServer, uint32_t nClientId, char * pszSourceFile, int nLine);
 void __stdcall NET_D2GS_SERVER_Send_0xAF00();
 BOOL __stdcall NET_D2GS_CLIENT_CheckIfConnectionTypeIsSinglePlayer();
-int Unreferenced_0052b800();
 void __fastcall NET_D2GS_CLIENT_SetD2GSConnectionType(eD2GSConnectionType neD2GSConnectionType);
 // Computes the byte length of an outgoing client->server packet from its leading command byte in pBytes (nSize = bytes available). 0xFF returns fixed 16; opcodes >0x70 are invalid (0). Otherwise looks up NET_D2GS_CLIENT_OUTGOING_SIZE[opcode]: a positive entry is the fixed size, negative means variable-length, computed per-opcode (0x14/0x15 sum nested Storm string lengths; 0x66 word length+3 capped at 0x1fd; 0x6c byte length+7). Writes the size to *pSize and returns it (0 = unknown/incomplete/needs more data).
 int32_t __fastcall NET_D2GS_CLIENT_GetOutgoingPacketSizeFromTableAndVariableSize(char * pBytes, size_t nSize, int * pSize);

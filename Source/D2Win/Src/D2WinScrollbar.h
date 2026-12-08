@@ -53,8 +53,6 @@ BOOL __fastcall D2WINSCROLLBAR_SetChangeCallback(::D2WinScrollbar * pScrollbar, 
 BOOL __fastcall D2WINSCROLLBAR_HandleMouseWheel(struct D2UIMouseMsgStrc * pMsg, ::D2WinScrollbar * pScrollbar, int nWheelDelta);
 // Sets scrollbar style flags (field 0x14). Validates form type FORM_Scrollbar (5).
 void __fastcall D2WINSCROLLBAR_SetStyle(::D2WinScrollbar * pScrollbar, int32_t nStyle);
-// Returns scrollbar style flags (field 0x14). Validates form type FORM_Scrollbar (5).
-int32_t __fastcall D2WINSCROLLBAR_GetStyle(::D2WinScrollbar * pScrollbar);
 #endif // D2_MODULE_D2Win
 
 } // namespace D2Win::Src::D2WinScrollbar

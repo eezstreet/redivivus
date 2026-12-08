@@ -56,7 +56,6 @@ typedef BOOL (*fpRequiredUserAction)();
 #endif
 
 static char dwIntroFrameRate_24_36[8] = { "640x146" }; D2_STATIC_GUARD(dwIntroFrameRate_24_36, "dwIntroFrameRate_24_36");
-char gpCutscenesBlackBarTexture[8] = { "640x292" }; D2_GLOBAL_GUARD(gpCutscenesBlackBarTexture, "gpCutscenesBlackBarTexture");
 static char dwIntroFrameRate_29_32[8] = { "640x292" }; D2_STATIC_GUARD(dwIntroFrameRate_29_32, "dwIntroFrameRate_29_32");
 static uint8_t gaNewCharDefaultEquipTemplate[16] = {
     0x1,
@@ -82,7 +81,6 @@ int32_t gaMenuFormFontParamsFont4Ex1[2] = { 0x4, 0x1 }; D2_GLOBAL_GUARD(gaMenuFo
 int32_t gaMenuFormFontParamsFont5[2] = { 0x5, 0x0 }; D2_GLOBAL_GUARD(gaMenuFormFontParamsFont5, "gaMenuFormFontParamsFont5");
 int32_t gaMenuFormFontParamsFont4[2] = { 0x4, 0x0 }; D2_GLOBAL_GUARD(gaMenuFormFontParamsFont4, "gaMenuFormFontParamsFont4");
 int32_t gaMenuFormFontParamsFont8[2] = { 0x8, 0x0 }; D2_GLOBAL_GUARD(gaMenuFormFontParamsFont8, "gaMenuFormFontParamsFont8");
-int32_t gaMenuTextBoxScrollbarGeom0[3] = { 0x30, 0x1f5, 0x13f }; D2_GLOBAL_GUARD(gaMenuTextBoxScrollbarGeom0, "gaMenuTextBoxScrollbarGeom0");
 FORMS_AnimFrameStrc gaCharSelectAnimFramesAssassin[5] = {
     {
         /* .ppBaseImage = */ gaDC6CharCreateAssassin,
@@ -371,7 +369,6 @@ FORMS_AnimFrameStrc gaMainMenuLogoRightAnimFrames[5] = {
         /* .nFrameDelay = */ 0x1
     }
 }; D2_GLOBAL_GUARD(gaMainMenuLogoRightAnimFrames, "gaMainMenuLogoRightAnimFrames");
-int32_t gaMenuTextBoxScrollbarGeom1[3] = { 0x33, 0x1c8, 0x10e }; D2_GLOBAL_GUARD(gaMenuTextBoxScrollbarGeom1, "gaMenuTextBoxScrollbarGeom1");
 int32_t gaMenuTextBoxScrollbarGeom2[3] = { 0x2a9, 0x1d3, 0x143 }; D2_GLOBAL_GUARD(gaMenuTextBoxScrollbarGeom2, "gaMenuTextBoxScrollbarGeom2");
 int32_t gaMenuTextBoxScrollbarGeom3[3] = { 0x225, 0x1eb, 0x9a }; D2_GLOBAL_GUARD(gaMenuTextBoxScrollbarGeom3, "gaMenuTextBoxScrollbarGeom3");
 int32_t gaMenuTextBoxScrollbarGeom4[3] = { 0x1b7, 0x187, 0x9a }; D2_GLOBAL_GUARD(gaMenuTextBoxScrollbarGeom4, "gaMenuTextBoxScrollbarGeom4");
@@ -4229,55 +4226,11 @@ static D2ControlStrc * gpCtlBnetPasswordOkButton = 0; D2_STATIC_GUARD(gpCtlBnetP
 
 namespace D2Launch::MainMenus {
 
-void __fastcall FORMS_DestroyEncoderContext_Thunk_Unref_0041f930(uint32_t * pEncoder) {
-    Storm::Source::SComp::COMPRESS_DestroyEncoderContext((D2CompressEncoderStrc*)pEncoder);
-}
-
-void __fastcall FORMS_DestroyEncoderContext_Thunk_Unref_0041f940(uint32_t * pEncoder) {
-    Storm::Source::SComp::COMPRESS_DestroyEncoderContext((D2CompressEncoderStrc*)pEncoder);
-}
-
-uint16_t __fastcall Unreferenced_0042e5c0(uint16_t nValue) {
-    return _rotl16(nValue, 8);
-}
-
 void __fastcall CRYPTO_ByteSwap16Array(uint16_t * pArray, uint32_t nCount) {
     uint32_t nIndex;
     for (nIndex = 0; nIndex < nCount; nIndex++) {
       pArray[nIndex] = pArray[nIndex] << 8 | (uint16_t)pArray[nIndex] >> 8;
     }
-}
-
-uint16_t * __thiscall CRYPTO_ByteSwap32Array(uint16_t * pwOut, uint16_t wValue) {
-    *pwOut = wValue;
-    return pwOut;
-}
-
-uint16_t __fastcall Unreferenced_0042e610(uint16_t * pCharacter) {
-    return *pCharacter;
-}
-
-int __fastcall Unreferenced_0042e620(uint16_t * pChar) {
-    return (uint32_t)(*pChar == 10);
-}
-
-// 1.14d mac: 002cb38e
-int __fastcall Unreferenced_0042e630(uint16_t * pChar) {
-    if (*pChar < 0x80) {
-      int iVar1;
-      iVar1 = isalpha((int)(char)*pChar);
-      if (iVar1) {
-        return 1;
-      }
-    }
-
-    return 0;
-}
-
-uint16_t * __thiscall CRYPTO_ByteSwap64Array(uint16_t * pwIn, uint16_t * pwOut) {
-    uint16_t wValue = *pwIn;
-    *pwOut = wValue < 0x100 ? D2Lang::Unicode::UNISYS::CharacterLookupTable[wValue] : wValue;
-    return pwOut;
 }
 
 // 1.14d mac: 002c4086
@@ -4288,10 +4241,6 @@ void __fastcall MAINMENU_SetGlobalValue1(pfnUIMenuInstance pfnMenuInstance) {
 // 1.14d mac: 002c409a
 void __fastcall MAINMENU_SetGlobalFlag(int32_t nValue) {
     gbMainMenuUIActive = 1;
-}
-
-BOOL __stdcall MAINMENU_GetMainMenuUIActive() {
-    return gbMainMenuUIActive;
 }
 
 // Loads all predefined DC6 image resources for main menus and UI elements. Constructs file paths using wsprintfA into a stack buffer, then loads 40+ DC6 images (buttons, backgrounds, popups) via IMAGE_LoadDC6. Expansion detection switches between classic and expansion asset paths for 8 conditional images.
@@ -4597,15 +4546,6 @@ int __fastcall D2GFX_SetPaletteForDraw(char * szPaletteDat, char * szPalettePl2)
     gnIsFecharPalette = (uint32_t)bIsFecharPalette;
     D2Win::Src::D2WinPalette::LoadPalette(szDatPath, szPl2Path);
     return 1;
-}
-
-void __stdcall Unreferenced_0042f370() {
-    if (!gnPaletteLoadedFlag) {
-      return;
-    }
-
-    D2GFX_SetPaletteForDraw("palette\\fechar\\pal.dat", "palette\\fechar\\pal.pl2");
-    gnPaletteLoadedFlag = 0;
 }
 
 // 1.14d mac: 002c42a3
@@ -5252,10 +5192,6 @@ void __stdcall UIMENU_BackgroundAndExpansionText() {
     D2GFX_SetPaletteForDraw("palette\\sky\\pal.dat", "palette\\sky\\pal.pl2");
 }
 
-uint8_t __stdcall MAINMENU_FilterNewlineKey(int16_t wChar) {
-    return wChar == '\r' || wChar == '\n';
-}
-
 int __stdcall MAINMENU_PollRevisionCheckPump(int nFrameIndex) {
     int nDownloadProgress = Launcher::gpBNetCallbacks->pfnGetDownloadProgress();
     if (nDownloadProgress == 0x65 || gbTermsOfServiceCancelled) {
@@ -5615,17 +5551,6 @@ char * __fastcall MAINMENU_GetRealmName(int32_t nIndex) {
     return g_pBNetRealmList[nIndex]->szName;
 }
 
-// Returns the description string of realm entry nIndex (g_pBNetRealmList[nIndex][1], filled by MAINMENU_QueryAndBuildRealmList); halts (MainMenus.cpp line 4450) on an empty slot.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-char * __fastcall MAINMENU_GetRealmDescription(int nIndex) {
-    if (!g_pBNetRealmList[nIndex]) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1162);
-      exit(-1);
-    }
-
-    return g_pBNetRealmList[nIndex]->szDescription;
-}
-
 int __stdcall MAINMENU_ReturnTrue(int nControlIndex) {
     return 1;
 }
@@ -5771,15 +5696,6 @@ void __stdcall MAINMENU_SyncCreditsColumns() {
     D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpMainMenuCreditsLineTextBox, "");
     D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpMainMenuCreditsPairLeftTextBox, "");
     D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpMainMenuCreditsPairRightTextBox, "");
-}
-
-void __stdcall Unreferenced_00431020() {
-    D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpMainMenuCreditsPairLeftTextBox, "");
-    D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpMainMenuCreditsPairRightTextBox, "");
-}
-
-void Unreferenced_00431040() {
-    D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpMainMenuCreditsLineTextBox, "");
 }
 
 // @sourcefile .\Src\MainMenus.cpp
@@ -6255,21 +6171,6 @@ BOOL __stdcall MAINMENU_CleanupSoundAndClearMessageLoop(D2ControlMsg * pControlM
     return 1;
 }
 
-void __fastcall Unreferenced_00431c60(uint8_t * pPacket, int nSize) {
-    if (nSize == -1) {
-      return;
-    }
-
-    switch (*pPacket) {
-      case 0xaf:
-        gnBnetConnectionSuccessFlag = 1;
-        break;
-      case 0xb0:
-        gnBnetConnectionSuccessFlag = 0;
-        break;
-    }
-}
-
 // 1.14d mac: 002ca29b
 int __stdcall MAINMENU_HandleNetworkPacket(int nFrameIndex) {
     char szPacketBuffer[512];
@@ -6392,13 +6293,6 @@ static void MAINMENU_SetSelectedClassInINI(eD2PlayerClassID ePlayerClass) {
     D2IniData_launcher->bASSASSIN = true;
 }
 
-BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect_Unref_00431f50(D2ControlMsg * pControlMsg) {
-    D2Sound::Src::D2SoundFast::SOUND_FadeOutAllSoundEffects();
-    FORMS_DestroyLists();
-    CharSel::UIMENU_CharacterSelectAllGameTypes();
-    return 1;
-}
-
 BOOL __stdcall MAINMENU_CheckCharacterSaveFileExists() {
     char acStack_708[1024];
     char szCharNameUtf8[256];
@@ -6416,20 +6310,6 @@ BOOL __stdcall MAINMENU_CheckCharacterSaveFileExists() {
     }
 
     return 0;
-}
-
-BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect_Unref_00432020(D2ControlMsg * pControlMsg) {
-    D2Sound::Src::D2SoundFast::SOUND_FadeOutAllSoundEffects();
-    FORMS_DestroyLists();
-    CharSel::UIMENU_CharacterSelectAllGameTypes();
-    return 1;
-}
-
-BOOL __stdcall MAINMENU_OnPressGotoCharacterSelect_Unref_00432040(D2ControlMsg * pControlMsg) {
-    D2Sound::Src::D2SoundFast::SOUND_FadeOutAllSoundEffects();
-    FORMS_DestroyLists();
-    CharSel::UIMENU_CharacterSelectAllGameTypes();
-    return 1;
 }
 
 // 1.14d mac: 002c3a9f
@@ -6510,11 +6390,6 @@ void __stdcall UIMENU_ChangePassword() {
     D2Win::Src::D2WinEditBox::D2WINEDITBOX_LinkTabOrder(gpBnetPasswordConfirmEditBox, gpBnetAccountEditBox);
     FORMS_CreateAnyFormFromListExEx(0x5d);
     FORMS_CreateAnyFormFromListExEx(0x5e);
-}
-
-BOOL __stdcall MAINMENU_OnPressChangePassword_Unref_00432300(D2ControlMsg * pControlMsg) {
-    UIMENU_ChangePassword();
-    return 1;
 }
 
 // 1.14d mac: 002c1ee2
@@ -7013,10 +6888,6 @@ void __fastcall MAINMENU_ShowPopupDialog(uint16_t * wszText, pfnUIMenuInstance p
     D2Win::Src::D2WinMain::SetUnsetFlag0x08((D2ControlStrc*)pTextBox, 1);
     MAINMENU_SetMultilineText(wszText, pTextBox, 0, '\0');
     gpCurrentUIMenuInstance = pfnMenuInstance;
-}
-
-void __fastcall Unreferenced_00433440(uint16_t * wszText, pfnUIMenuInstance pfnMenu) {
-    MAINMENU_ShowPopupDialog(wszText, pfnMenu, 0);
 }
 
 // 1.14d mac: 002c4c8d
@@ -8765,19 +8636,6 @@ BOOL __stdcall MAINMENU_OnPressDestroyListAndReturnToMainMenuAgain(D2ControlMsg 
     return 1;
 }
 
-BOOL __stdcall MAINMENU_SetUIActiveAndMainMenuAgain(D2ControlMsg * pControlMsg) {
-    gbMainMenuUIActive = 1;
-    UIMENU_MainMenuAgain();
-    return 1;
-}
-
-int __stdcall Unreferenced_00436340(int param_1) {
-    gpCurrentUIMenuInstance = MAINMENU_SetConnectFlag;
-    FORMS_DestroyList();
-    UIMENU_MainMenuAgain();
-    return 1;
-}
-
 // 1.14d mac: 002c37a0
 BOOL __stdcall MAINMENU_OnPressCommitNewCharacterAndStartGame(D2ControlMsg * pControlMsg) {
     if (D2IniData_launcher->eCTEMP_eD2PlayerClassID == CLASS_ASSASSIN || D2IniData_launcher->eCTEMP_eD2PlayerClassID == CLASS_DRUID) {
@@ -9016,11 +8874,6 @@ BOOL __stdcall MAINMENU_OnPressCreateCharacterOk(D2ControlStrc * pControl) {
     D2Win::Src::D2WinMain::D2WINMAIN_SetControlVisible(bCharacterCreationInProgress, 0);
     UIMENU_ConfirmCreateCharacter();
     return 1;
-}
-
-void __stdcall MAINMENU_ClearBnetProgressBarAndTimer() {
-    gpCtlBnetProgressBar = 0;
-    gpCtlBnetProgressText = 0;
 }
 
 // 1.14d mac: 002bb3b7
@@ -9581,23 +9434,6 @@ BOOL __stdcall MAINMENU_OnSubmitResetPassword(int32_t bSubmit) {
 static __time32_t __stdcall MAINMENU_GetTime32(__time32_t * pTime) {
     __time32_t _Var1 = _time32(pTime);
     return _Var1;
-}
-
-// Returns dwFlags & 0x20.
-// Provenance: asm 004379d0..004379d5; unreferenced in 1.14d.
-uint32_t __fastcall MAINMENU_TestFlag0x20(uint32_t dwFlags) {
-    return dwFlags & 0x20;
-}
-
-// Returns (dwFlags >> 8) & 0x1f.
-// Provenance: asm 004379e0..004379e8; unreferenced in 1.14d.
-uint32_t __fastcall MAINMENU_GetFlagBits8To12(uint32_t dwFlags) {
-    return dwFlags >> 8 & 0x1f;
-}
-
-// Forwards to MAINMENU_QueryAndBuildRealmList. Unreferenced in 1.14d.
-void __stdcall Unreferenced_004379f0() {
-    MAINMENU_QueryAndBuildRealmList();
 }
 
 // 1.14d mac: 002ba5e9

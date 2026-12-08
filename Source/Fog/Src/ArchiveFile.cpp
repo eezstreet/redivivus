@@ -117,25 +117,6 @@ void __fastcall D2FILE_ReadFile(D2PoolManagerStrc * pMemory, D2MPQFileStrc * pFi
     }
 }
 
-void __stdcall D2FILE_ReadFile_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
-}
-
-uint32_t __fastcall D2FILE_OpenAndReadFile(D2PoolManagerStrc * pMemory, char * szText, void * pBuffer, uint32_t nBufSize) {
-    D2MPQFileStrc* pFile;
-    CheckIfFileExists(pMemory, szText, &pFile, 0);
-    DWORD dwFileSize = D2FILE_GetFileSize(pMemory, pFile, (LPDWORD)0x0);
-    if (nBufSize < dwFileSize) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa5);
-      exit(-1);
-    }
-
-    D2FILE_ReadFile(pMemory, pFile, pBuffer, nBufSize);
-    D2FILE_CloseFile(pMemory, pFile);
-    return nBufSize;
-}
-
 // @sourcefile .\SRC\Archive.cpp
 // 1.14d mac: 002b6888
 void * __fastcall D2FILE_AllocAndLoadD2File(D2PoolManagerStrc * pMemory, char * szFilename, uint32_t * pSize, char * szFile, int32_t nLine) {

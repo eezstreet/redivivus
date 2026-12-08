@@ -167,25 +167,6 @@ void __stdcall FreeCharTemplateTxt() {
     sgpTxtCharTemplate = 0;
 }
 
-// Returns sgpTxtCharTemplate[sgCharTemplateLevelIndex[nLevelIndex] + nTemplate - 1]; halts (Arena.cpp line 245, nTemplate > 0) when nTemplate < 1 and (line 248) past nTxtCharTemplateSize.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 0013b1d7
-D2CharTemplateTxt * __fastcall TXT_CharTemplate_GetLine(int nTemplate, int nLevelIndex) {
-    if (nTemplate <= 0) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf5);
-      exit(-1);
-    } else {
-      int nTemplateRow;
-      nTemplateRow = sgCharTemplateLevelIndex[nLevelIndex] - 1 + nTemplate;
-      if (!(nTemplateRow < nTxtCharTemplateSize)) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf8);
-        exit(-1);
-      }
-
-      return sgpTxtCharTemplate + nTemplateRow;
-    }
-}
-
 // 1.14d mac: 0013b255
 uint32_t __fastcall GetClassFromCharTemplateTxt(int32_t nTemplate, int32_t nLevel) {
     if (nTemplate <= 0) {

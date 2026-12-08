@@ -86,14 +86,6 @@ static uint32_t gbCharScreenOkPressed = 0; D2_STATIC_GUARD(gbCharScreenOkPressed
 
 namespace D2Client::Engine {
 
-void __fastcall LOADER_SetScreenResolutionTableIndex(BOOL bConnectionLost) {
-    gaScreenResolutionTableIndexArray = bConnectionLost;
-}
-
-void __fastcall LOADER_SetScreenResolutionMode(BOOL bConnectionLost) {
-    gaScreenResolutionModeArray = bConnectionLost;
-}
-
 // Loads the popup and OK/cancel button images and the act palette; LOADER_FreePopupImages undoes it.
 // 0045fb40 is the out-of-line copy, with no callers; the three popup loops expand it, and the Mac calls it.
 D2_INLINE void __stdcall LOADER_LoadPopupImages() {
@@ -158,10 +150,6 @@ void __stdcall LOADER_DrawInsertDiscMessage() {
     int32_t nPrevFont = D2Win::Src::D2WinFont::SetAndReturnLastFont(1);
     UI::ui::UI_DrawTextCentered(UI::Inv::gnPanelOffsetX + 0x110, 0x136 - UI::Inv::gnPanelOffsetY, UI::Inv::gnPanelOffsetX + 0x170, D2Lang::StrTable::strtable::GetLocaleString(0x13ee), 0);
     D2Win::Src::D2WinFont::SetAndReturnLastFont(nPrevFont);
-}
-
-uint32_t __stdcall DRAW_IsCharScreenOkPressed() {
-    return (uint32_t)(gbCharScreenOkPressed != 0);
 }
 
 // 1.14d mac: 000aa6e6
@@ -268,14 +256,6 @@ void __stdcall DRAW_UI_OkCancel() {
     UI::ui::UI_DrawTextCentered(UI::Inv::gnPanelOffsetX + 0xce, 0x136 - UI::Inv::gnPanelOffsetY, UI::Inv::gnPanelOffsetX + 0x12e, D2Lang::StrTable::strtable::GetLocaleString(0x13ee), 0);
     UI::ui::UI_DrawTextCentered(UI::Inv::gnPanelOffsetX + 0x152, 0x136 - UI::Inv::gnPanelOffsetY, UI::Inv::gnPanelOffsetX + 0x1b2, D2Lang::StrTable::strtable::GetLocaleString(0x13ef), 0);
     D2Win::Src::D2WinFont::SetAndReturnLastFont(nPrevFont);
-}
-
-int Unreferenced_00460170() {
-    if (!gbCharScreenOkButtonConfirmed && !gbCharScreenCancelPressed) {
-      return 0;
-    }
-
-    return 1;
 }
 
 // 1.14d mac: 000aad48
@@ -484,17 +464,6 @@ BOOL __stdcall UI_ShowPopupDialog() {
     return bResult;
 }
 
-// Sets draw function mode, registers event handlers, runs game loop with custom fpGameLoopFunction, then cleans up
-BOOL __fastcall ENGINE_RunDrawModeGameLoop(int32_t nDrawMode) {
-    GAME::Game::GAMEDATA_SetDrawFunction(nDrawMode);
-    _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gsUIEngineFlagInit, 4);
-    _Message::MessageGameLoop((::fpGameLoopFunction)fpGameLoopFunction);
-    _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gsUIEngineFlagInit, 4);
-    GAME::Game::GAMEDATA_SetDrawFunction(0);
-    LOADER_FreePopupImages();
-    return 1;
-}
-
 // Alternate draw mode game loop with different event handler table and loop function
 // 1.14d mac: 000aaffc
 static uint32_t ENGINE_RunDrawModeGameLoopAlt(int32_t nDrawMode, uint32_t dwRetVal) {
@@ -509,50 +478,6 @@ static uint32_t ENGINE_RunDrawModeGameLoopAlt(int32_t nDrawMode, uint32_t dwRetV
     GAME::Game::GAMEDATA_SetDrawFunction(0);
     LOADER_FreePopupImages();
     return dwRetVal;
-}
-
-void __fastcall CLIENT_SetUnitFlag(D2UnitStrc * pUnit, uint16_t wFlag, BOOL bSet) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
-      return;
-    }
-    if (bSet) {
-      pUnit->pUnitData.pUnitDataMonster->pAiGeneralOrClientFlags.wClientFlags |= wFlag;
-      return;
-    }
-
-    pUnit->pUnitData.pUnitDataMonster->pAiGeneralOrClientFlags.wClientFlags &= ~wFlag;
-}
-
-void __fastcall Unreferenced_00460760(D2UnitStrc * pUnit, int bPendingInteract) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer)) {
-      return;
-    }
-
-    pUnit->pUnitData.pUnitDataPlayer->bHasPendingInteract = bPendingInteract;
-}
-
-int __fastcall Unreferenced_004607d0(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer) {
-      return pUnit->pUnitData.pUnitDataPlayer->eQueuedSkillId;
-    }
-
-    return 0;
-}
-
-int __fastcall Unreferenced_004607f0(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer) {
-      return pUnit->pUnitData.pUnitDataPlayer->eTargetUnitType;
-    }
-
-    return 0;
-}
-
-int __fastcall Unreferenced_00460810(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer) {
-      return pUnit->pUnitData.pUnitDataPlayer->nTargetUnitGUID;
-    }
-
-    return 0;
 }
 
 using ::D2Common::Units::GetTypeInline;
@@ -643,10 +568,6 @@ void __fastcall CLIENT_SetUnitLightColor(D2UnitStrc * pUnit, int32_t dwRGB) {
     }
 
     Draw::LightMap::SetRGB(pLightMap, byRed, byGreen, byBlue);
-}
-
-void __fastcall CURSOR_SetInitialized(BOOL bConnectionLost) {
-    Cursor::gnCursorInitialized = bConnectionLost;
 }
 
 static void * keep_0045fb80 = (0 ? (UI_IsMouseInRect(*(int32_t *)0, *(int32_t *)0, *(int32_t *)0, *(int32_t *)0), (void *)0) : (void *)0);

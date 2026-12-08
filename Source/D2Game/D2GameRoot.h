@@ -34,13 +34,6 @@ struct D2UnitStrc * __stdcall QSERVER_FindUnitInFirstActiveGame(eD2UnitType eUni
 void __fastcall CLIENT_GetSaveCompleteClient(struct D2ClientStrc * pClient, struct D2ClientStrc * * ppClientOut);
 // Callback for iterating active clients: if *pnParam is 0 (not yet assigned), writes nParam into *pnParam. Used as a visitor to capture the first active client slot index.
 void __fastcall CLIENT_GetFirstActiveClient(int pClient, int * ppActiveClient);
-int __stdcall thunk_QSERVER_CountClientsWithStatusFlag0x20();
-struct D2DrlgActStrc * __stdcall QSERVER_GetActFromFirstActiveGame(int32_t nActIndex);
-// Counts the units in pUnitList[UNIT_MONSTER] (128 hash chains, GetNextUnit) of the first active game, then LeaveCriticalSectionLastGameServer; halts (line 123) when there is no game.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __stdcall QSERVER_CountMonstersInFirstActiveGame();
-struct D2RoomStrc * __stdcall QSERVER_FindRoomInFirstActiveGame(uint8_t byActIndex, int32_t nSubtileX, int32_t nSubtileY);
-void __stdcall GAME_ClearGlobalFlag_Thunk();
 void __fastcall nullsub(::SGAMEDATA * pGame, struct D2UnitStrc * pAttacker, struct D2UnitStrc * pDefender, int32_t nChance, int32_t nRoll);
 // @wasnamed nullsub - one name on two different functions.
 // @evidence RET 0x10 (c2 10 00) - four dword arguments.
@@ -56,11 +49,6 @@ void __fastcall nullsub_7Arg(::SGAMEDATA * pGame, struct D2UnitStrc * pAttacker,
 // (ECX and EDX loaded, three dwords pushed). The _B suffix is a disambiguator, not a claim
 // about behaviour.
 void __fastcall nullsub_B(::SGAMEDATA * pGame, struct D2UnitStrc * pAttacker, struct D2UnitStrc * pUnit, uint32_t dwParam2, char * dwParam3);
-int __stdcall QSERVER_CountClientsWithStatusFlag0x20();
-void __fastcall QUESTS_SetDebugPrint(BOOL bResult);
-// Clears the global gbQuestReconnectMode flag (sets to 0), disabling quest-reconnect mode. Called during game teardown or after reconnect handling is complete.
-void __stdcall GAME_ClearGlobalFlag();
-void __stdcall TASK_InitializeClock();
 // Task queue: calculates time until next scheduled task. Enters critical section for task slot (nParam & 0x1F), reads first task timestamp from priority queue, and returns delta from current timestamp.
 void __fastcall Q33_SetCompleteForPartyMember(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
 void __fastcall Q03_AutoCompleteIfHighLevel(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);

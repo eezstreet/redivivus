@@ -174,7 +174,6 @@ namespace D2Client::UNIT {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 // @sourcefile .\UNIT\Item.cpp
 void __fastcall ITEM_RemoveItemStatsFromOwner(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2, int32_t bRecalc, int32_t bUpdateResources);
-BOOL __fastcall Unreferenced_004c10c0(struct D2UnitStrc * pUnit, struct D2SkillStrc * pSkill);
 int32_t __fastcall ITEM_CheckItemEquipRequirements(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
 // Sets an item unit's animation mode and places it in the world. For mode Run (on-ground targetable), initialises a static path, blocks collision, and adds the unit to pRoom. For mode TownNeutral (dropped item), does the same and also plays the drop sound. Modes Death/Neutral/Walk/TownWalk/GetHit clear the targetable flag. When nParam is non-zero, marks the item identified, allocates a fresh stat list, and creates an inventory struct if the item type supports one.
 void __fastcall ITEM_SetAnimModeAndPlace(struct D2UnitStrc * pUnit, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nAnimMode, int32_t bInitItemData);
@@ -201,7 +200,6 @@ void __fastcall ITEM_HandleStatUpdatePacket(DWORD nUnitGUID, char bSetStat, eD2U
 void __fastcall ITEM_HandleItemFlagEditPacket(struct D2GSPacketSrv0x40 * pbPacket);
 void __fastcall ITEM_HandleCursorItemRemoval(struct D2GSPacketSrv0x42 * pbPacket);
 void __fastcall HandleItemToCursor(uint8_t * pBytes);
-int __fastcall Unreferenced_004c2150(int nInvType);
 // @sourcefile .\UNIT\Item.cpp
 void __fastcall ITEM_RemoveUninterruptableState(struct D2UnitStrc * pUnit);
 void __fastcall ITEM_ClearUnitState(struct D2UnitStrc * pUnit, eD2States eState, struct D2StatListExStrc * dwParam);

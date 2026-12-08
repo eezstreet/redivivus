@@ -315,13 +315,6 @@ void __fastcall ASYNCDATA_SetPriority(D2AsyncData_Line0x128 * pAsyncData, int nP
     }
 }
 
-// Shared halt tail of ASYNCDATA_SetPriority: ERROR_UnrecoverableInternalError_Halt("", GetInstructionPointer(), nLine) then exit(-1). nLine is the word the caller pushed last (AsyncData.cpp line 0x1da/0x1db/0x1dc).
-// Split out because the NULL path reaches it at ESP-4 but the other two after PUSH ESI at ESP-8; the two JMPs carry CALL_RETURN and nLine sits at Stack[0x0] (no return address). 1.14d: 0040a859
-void ASYNCDATA_HaltSetPriorityAtLine(int nLine) {
-    ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
-}
-
 // bDefer != 0: increments gnAsyncDataPriorityDeferDepth. bDefer == 0: halts if the depth is not > 0 (AsyncData.cpp line 0x211), decrements it, and at 0 walks
 // gpAsyncDataDeferredList: re-applies nPriority through SFILE_SetRequestPriorityByBuffer when it differs from nPriorityBeforeDefer, clears nFlags bit 8,
 // nPriorityBeforeDefer and pNextDeferred, then empties the list.
@@ -426,27 +419,6 @@ uint32_t __fastcall ASYNCDATA_GetReadSize(D2AsyncData_Line0x128 * pAsyncData) {
       }
 
       return pAsyncData->nReadSize;
-    }
-}
-
-// __thiscall shape (ECX=this, RET 8). Frees the old buffer at +0x3c then stores [EBP+8]->+0x3c (pReadBuffer, void*) and [EBP+0xc]->+0x40 (nReadSize, size_t).
-void __thiscall ASYNCDATA_SetResult(D2AsyncData_Line0x128 * pAsyncData, void * pNewBuffer, uint32_t nNewSize) {
-    if (!pAsyncData) {
-      ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x27e);
-      exit(-1);
-    } else if ((pAsyncData->nFlags & 0xfffffff0U) != 0x41737960) {
-      ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x27f);
-      exit(-1);
-    } else {
-      if (!(pAsyncData->nFlags & 1U)) {
-        ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x281);
-        exit(-1);
-      }
-
-      D2_FREE_POOL_AT(pAsyncData->pMemory, pAsyncData->pReadBuffer, ".\\Src\\AsyncData.cpp", 0x284);
-      pAsyncData->pReadBuffer = pNewBuffer;
-      pAsyncData->nReadSize = nNewSize;
-      return;
     }
 }
 

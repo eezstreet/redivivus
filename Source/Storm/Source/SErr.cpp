@@ -230,24 +230,6 @@ void __stdcall SErrSetLastError(DWORD dwErrCode) {
     SetLastError(dwErrCode);
 }
 
-uintptr_t __thiscall SSYSTEM_ListOffsetToPointer(StormLinkStrc * pNode, intptr_t pBase) {
-    uintptr_t nOffset = pNode->pNext;
-    if ((intptr_t)nOffset < 0) {
-      return ~nOffset;
-    }
-    if (pBase < 0) {
-      pBase = (intptr_t)pNode - pNode->pPrevLink->pNext;
-    }
-
-    return nOffset + pBase;
-}
-
-void __fastcall Unreferenced_0041c410(StormLinkedListStrc * pList) {
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = pSVar1;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-}
-
 // Looks the message-source module for (dwMessageId >> 16) & 0xfff out of gpErrorModuleList, then calls FormatMessageA with that module as lpSource. Returns nonzero on success.
 // @was FORMAT_FormatErrorMessage (pass 6, 2026.08.28)
 // @oracle Storm 1.10b PPC export SErrGetErrorStr, code vector 10015c50 (TVector 100cbe7c).
@@ -283,130 +265,6 @@ uint32_t __stdcall SErrGetErrorStr(DWORD dwMessageId, LPSTR szText, DWORD nBuffe
     return FormatMessageA(hModule ? 0x800 : 0x1000, (LPCVOID)hModule, dwMessageId, 0x400, szText, nBufferSize, nullptr) != 0;
 }
 
-int32_t __thiscall SSYSTEM_ListGetPointer(int32_t pList, int32_t pNode) {
-    if (pNode) {
-      return pNode;
-    }
-
-    pNode = pList + 4;
-    return pNode;
-}
-
-void __thiscall SSYSTEM_ListUnlinkAndInsert(int * * pList, int * * pNode, int32_t nInsertMode, int * * ppTarget) {
-    StormLinkStrc* pEffectiveNode = (StormLinkStrc*)pNode;
-    if (!pNode) {
-      pEffectiveNode = (StormLinkStrc*)(pList + 1);
-    }
-
-    StormLinkStrc* pLink = pEffectiveNode->pPrevLink;
-    if (pLink) {
-      StormLinkStrc** ppPrevLink;
-      ppPrevLink = (StormLinkStrc**)D2_StormNextLink(pEffectiveNode, -1);
-      *ppPrevLink = pLink;
-      pEffectiveNode->pPrevLink->pNext = pEffectiveNode->pNext;
-      pEffectiveNode->pPrevLink = 0;
-      pEffectiveNode->pNext = 0;
-    }
-    if (!ppTarget) {
-      ppTarget = pList + 1;
-    }
-
-    switch (nInsertMode) {
-      case 1:
-        {
-          pEffectiveNode->pPrevLink = (StormLinkStrc*)ppTarget;
-          pEffectiveNode->pNext = ((StormLinkStrc*)ppTarget)->pNext;
-          *(StormLinkStrc**)D2_StormNextLink((StormLinkStrc*)ppTarget, (intptr_t)*pList) = (StormLinkStrc*)pEffectiveNode;
-          ((StormLinkStrc*)ppTarget)->pNext = (intptr_t)pNode;
-          return;
-        }
-      default:
-        {
-          pLink = ((StormLinkStrc*)ppTarget)->pPrevLink;
-          pEffectiveNode->pPrevLink = pLink;
-          pEffectiveNode->pNext = pLink->pNext;
-          pLink->pNext = (intptr_t)pNode;
-          ((StormLinkStrc*)ppTarget)->pPrevLink = pEffectiveNode;
-          return;
-        }
-    }
-}
-
-uintptr_t __thiscall SSYSTEM_ListGetNext(StormLinkedListStrc * pList, StormLinkStrc * pNode) {
-    if (!pNode) {
-      pNode = &pList->head;
-    }
-
-    return pNode->pNext <= 0 ? 0 : pNode->pNext;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c650(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-void __thiscall SSYSTEM_ListUnlink(StormLinkedListStrc * pThis, StormLinkStrc * pNode) {
-    StormLinkStrc** pPrevLink;
-    if (!pNode) {
-      pNode = &pThis->head;
-    }
-
-    StormLinkStrc* pNext = pNode->pPrevLink;
-    if (!pNext) {
-      return;
-    }
-
-    pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *pPrevLink = pNext;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-StormLinkedListStrc * __fastcall Unreferenced_0041c6e0(StormLinkedListStrc * pList) {
-    TSLink_Construct(&pList->head);
-    pList->head.pPrevLink = &pList->head;
-    pList->nLinkOffset = 0;
-    pList->head.pNext = ~(uintptr_t)&pList->head;
-    return pList;
-}
-
-intptr_t __thiscall SSYSTEM_ListGetData(StormLinkedListStrc * pList, StormLinkStrc * pNode) {
-    if (pNode) {
-      return pNode->pNext;
-    }
-
-    return pList->head.pNext;
-}
-
-StormLinkStrc * __fastcall TSLink_Construct_0041c720(StormLinkStrc * pLink) {
-    TSLink_Construct(pLink);
-    return pLink;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c730(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
 } // namespace Storm::Source::SErr
 
 // TSList<HANDLER>::UnlinkAll on SErr's handler list: unlinks every node without freeing it.
@@ -434,153 +292,6 @@ template<> __attribute__((noinline)) inline void TSList<HANDLER, TSGetLink<HANDL
 
 namespace Storm::Source::SErr {
 
-// TSList<HANDLER>::~TSList: UnlinkAll, then unlinks the list's terminator link.
-// Named per redivivus issue #35; T from the UnlinkAll it calls (SErr's .?AUHANDLER@@ list).
-void __fastcall TSList_HANDLER_Destructor(StormLinkedListStrc * pList) {
-    StormLinkStrc** pPrevLink;
-    ((TSList<::HANDLER, TSGetLink<::HANDLER>>*)pList)->UnlinkAll();
-    StormLinkStrc* pSVar1 = &pList->head;
-    StormLinkStrc* pNext = pSVar1->pPrevLink;
-    if (!pNext) {
-      return;
-    }
-
-    pPrevLink = (StormLinkStrc**)D2_StormNextLink(pSVar1, -1);
-    *pPrevLink = pNext;
-    pSVar1->pPrevLink->pNext = pSVar1->pNext;
-    pSVar1->pPrevLink = 0;
-    pSVar1->pNext = 0;
-}
-
-StormLinkStrc * __fastcall Unreferenced_0041c7f0(StormLinkStrc * pLink) {
-    pLink->pPrevLink = 0;
-    pLink->pNext = 0;
-    return pLink;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c800(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-int * * __thiscall SSYSTEM_ListAllocNode(int * * pList, int32_t nInsertMode, int32_t nDataSize, uint32_t nAllocFlags) {
-    int** pNodeNew = (int**)SMem::SMemAlloc(nDataSize + (uint32_t)sizeof(::HANDLER), gszSSystemListAllocTag, -2, nAllocFlags | 8);
-    int** pNode;
-    if (pNodeNew) {
-      *pNodeNew = 0;
-      pNodeNew[1] = 0;
-      pNode = pNodeNew;
-    } else {
-      pNode = 0;
-    }
-    if (nInsertMode) {
-      SSYSTEM_ListUnlinkAndInsert(pList, pNode, nInsertMode, nullptr);
-    }
-
-    return pNode;
-}
-
-int * __thiscall SSYSTEM_ListFreeNode(StormLinkStrc * pNode, uint8_t bFreeMemory) {
-    StormLinkStrc** pPrevLink;
-    StormLinkStrc* pNext = pNode->pPrevLink;
-    if (pNext) {
-      pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-      *pPrevLink = pNext;
-      pNode->pPrevLink->pNext = pNode->pNext;
-      pNode->pPrevLink = 0;
-      pNode->pNext = 0;
-    }
-    if (bFreeMemory & 1) {
-      SMem::SMemFree(pNode, "delete", -1, 0);
-    }
-
-    return (int*)pNode;
-}
-
-// Under the error critical section, SMemAllocs a 12-byte list node, links it into gpStormErrorCallbackListHead and stores the caller's handler pointer at +8.
-// @was SSYSTEM_RegisterErrorCallback (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrRegisterHandler, code vector 10015960 (TVector 100cbea4).
-// @oracle-basis Callee set {EnterCriticalSection, SMemAlloc, LeaveCriticalSection} is the oracle's exactly and is unique in the module - SErrRegisterMessageSource uses HeapAlloc, not SMemAlloc, which is what separates the two registration APIs in both builds. Arity 1 = 1.
-// @pairs-with SErrUnregisterHandler 0041d110, which walks the same list and removes the node whose +8 equals its argument.
-void __stdcall SErrRegisterHandler(pfnSErrDisplayCallback pfnCallback) {
-    StormLinkStrc** pPrevLink;
-    StormLinkStrc** pPrevSlot;
-    StormLinkStrc* pNewCallback;
-    SERR_InternalEnterCriticalSection();
-    StormLinkStrc* pNode = (StormLinkStrc*)SMem::SMemAlloc(sizeof(::HANDLER), gszSSystemListAllocTag, -2, 0x8000008);
-    if (pNode) {
-      pNode->pPrevLink = 0;
-      pNode->pNext = 0;
-      pNewCallback = pNode;
-    } else {
-      pNewCallback = 0;
-      pNode = &gnStormErrorCallbackCount.head;
-    }
-
-    StormLinkStrc* pNextNode = pNode->pPrevLink;
-    if (pNextNode) {
-      pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-      *pPrevLink = pNextNode;
-      pNode->pPrevLink->pNext = pNode->pNext;
-      pNode->pPrevLink = 0;
-      pNode->pNext = 0;
-    }
-
-    pNode->pPrevLink = &gnStormErrorCallbackCount.head;
-    pNode->pNext = gnStormErrorCallbackCount.head.pNext;
-    int32_t t2_c0 = gnStormErrorCallbackCount.nLinkOffset;
-    if (gnStormErrorCallbackCount.head.pNext < 0) {
-      pPrevSlot = (StormLinkStrc**)~gnStormErrorCallbackCount.head.pNext;
-    } else {
-      intptr_t nListOffset;
-      nListOffset = t2_c0;
-      if (t2_c0 < 0) {
-        nListOffset = (intptr_t)&gnStormErrorCallbackCount.head - gnStormErrorCallbackCount.head.pPrevLink->pNext;
-      }
-
-      pPrevSlot = (StormLinkStrc**)(gnStormErrorCallbackCount.head.pNext + nListOffset);
-    }
-
-    *pPrevSlot = pNode;
-    gnStormErrorCallbackCount.head.pNext = (intptr_t)pNewCallback;
-    *(pfnSErrDisplayCallback*)(pNewCallback + 1) = (pfnSErrDisplayCallback)pfnCallback;
-    SERR_InternalLeaveCriticalSection();
-}
-
-// TSList<HANDLER>::Clear: unlinks and SMemFrees every node.
-// Named per redivivus issue #35; T from the delete tag .?AUHANDLER@@ (00708434).
-void __fastcall TSList_HANDLER_Clear(StormLinkedListStrc * pList) {
-    StormLinkStrc** pPrevLink;
-    StormLinkStrc* pNext;
-    while (true) {
-      ::HANDLER* pNode;
-      pNode = (intptr_t)(::HANDLER*)pList->head.pNext > 0 ? (::HANDLER*)pList->head.pNext : 0;
-      if (!pNode) {
-        break;
-      }
-
-      pNext = pNode->m_link.pPrevLink;
-      if (pNext) {
-        pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-        *pPrevLink = pNext;
-        pNode->m_link.pPrevLink->pNext = pNode->m_link.pNext;
-        pNode->m_link.pPrevLink = 0;
-        pNode->m_link.pNext = 0;
-      }
-
-      SMem::SMemFree(pNode, gszSSystemListAllocTag, -2, 0);
-    }
-}
-
 ::HANDLER * __thiscall SSYSTEM_ListRemoveAndFree(StormLinkedListStrc * pList, StormLinkStrc * pNode) {
     StormLinkStrc** pPrevLink;
     StormLinkStrc* pLink = pNode ? pNode : &pList->head;
@@ -597,26 +308,6 @@ void __fastcall TSList_HANDLER_Clear(StormLinkedListStrc * pList) {
 
     SMem::SMemFree(pNode, gszSSystemListAllocTag, -2, 0);
     return pNextHandler;
-}
-
-// Tears SErr down: frees the registered handlers and the message-source list and deletes the critical section. Returns 1.
-// @oracle Storm 1.10b PPC export SErrDestroy, code vector 10016a10: 0 args, callees {SMemFree, GetProcessHeap, HeapFree, DeleteCriticalSection}.
-// Nothing in 1.14d calls it.
-BOOL __stdcall SErrDestroy() {
-    TSList_HANDLER_Clear(&gnStormErrorCallbackCount);
-    gbFormatErrorModulesInitialized = 0;
-    while (gpErrorModuleList) {
-      D2SErrMessageSourceStrc* pNext = gpErrorModuleList->pNext;
-      HeapFree(GetProcessHeap(), 0, gpErrorModuleList);
-      gpErrorModuleList = pNext;
-    }
-
-    if (gnSErrCriticalSectionInitGuard != -1) {
-      DeleteCriticalSection(&lpCriticalSection_007790cc);
-      gnSErrCriticalSectionInitGuard = -1;
-    }
-
-    return 1;
 }
 
 // Displays an error dialog with optional stack trace and custom message. Formats error information, logs to debugger, and either shows MessageBox or calls registered error handler callback.
@@ -773,17 +464,6 @@ int __stdcall SErrDisplayError(uint32_t nErrorCode, char * pStackTrace, int32_t 
     return 0;
 }
 
-// @was SSYSTEM_DisplayErrorDialogFormatted (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrDisplayErrorFmt, code vector 10015ed0 (TVector 100cbe74).
-// @oracle-basis Callee set is exactly {vsprintf-family, SErrDisplayError} in both builds and nothing else - the PPC body is 176 B calling ._vsnprintf then .SErrDisplayError, this one is 90 B calling _vsprintf then SErrDisplayError. __cdecl with varargs in both. It is the vararg wrapper of 0041caf0.
-void SErrDisplayErrorFmt(uint32_t nErrorCode, char * pStackTrace, int32_t nTraceFlags, int32_t nMessageFlags, UINT nExitCode, char * szFormat, ...) {
-    va_list __va;
-    va_start(__va, szFormat);
-    char szFormatted[1024];
-    vsprintf(szFormatted, szFormat, __va);
-    SErrDisplayError(nErrorCode, pStackTrace, nTraceFlags, szFormatted, nMessageFlags, nExitCode);
-}
-
 // Reports a leaked resource. Formats "%s (%s)" from the description and the optional name, then either raises it through SErrDisplayError or, when the registry option is set, writes "Storm Error : handle never released -- %s" to the debugger.
 // @was SSYSTEM_DebugMemoryHandleError (pass 6, 2026.08.28)
 // @oracle Storm 1.10b PPC export SErrReportNamedResourceLeak, code vector 100156d0 (TVector 100cbebc).
@@ -819,46 +499,6 @@ void __stdcall SErrReportNamedResourceLeak(char * szMessage, char * szText) {
 // TSList<T>::Head(): the first node, or NULL when the next link is the terminator.
 static inline void* STORMLIST_Head(const StormLinkedListStrc* pList) {
     return pList->head.pNext > 0 ? (void*)pList->head.pNext : nullptr;
-}
-
-// Under the error critical section, walks gpStormErrorCallbackListHead and removes every node whose handler slot (+8) equals the argument.
-// @was SSYSTEM_UnregisterErrorCallback (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrUnregisterHandler, code vector 10015330 (TVector 100cbee4).
-// @oracle-basis Callee set {EnterCriticalSection, <free>, LeaveCriticalSection} with arity 1, operating on the same list SErrRegisterHandler 0041c900 builds. The oracle calls SMemFree directly; MSVC factored the unlink+free into SSYSTEM_ListRemoveAndFree 0041ca10, which calls SMemFree - the same operation one level down. SSYSTEM_ListRemoveAndFree has this function as its only caller.
-void __stdcall SErrUnregisterHandler(pfnSErrDisplayCallback nCallbackId) {
-    SERR_InternalEnterCriticalSection();
-    // ITERATELIST: the macro's second loop variable iterate_delete marks the node to delete before the step.
-    for (::HANDLER *piEntry = (::HANDLER*)STORMLIST_Head(&gnStormErrorCallbackCount), *iterate_delete = nullptr;
-         (intptr_t)piEntry > 0;
-         iterate_delete ? (piEntry = SSYSTEM_ListRemoveAndFree(&gnStormErrorCallbackCount, &piEntry->m_link), iterate_delete = nullptr, piEntry) : piEntry = (::HANDLER*)piEntry->m_link.pNext) {
-      if (piEntry->pfnHandler == nCallbackId) {
-        iterate_delete = piEntry;
-      }
-    }
-
-    SERR_InternalLeaveCriticalSection();
-}
-
-// @was SSYSTEM_FatalAssert (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrDisplayAppFatal, code vector 100168d0 (TVector 100cbe64).
-// @oracle-basis Callee set matches seven for seven, in order, and is unique in both builds: EnterErrorCriticalSection, GetCurrentThreadId, memset, LeaveErrorCriticalSection, vsnprintf/vsprintf, SErrDisplayError, ExitProcess. No other function in either module combines GetCurrentThreadId with memset and a vararg format. The old name FatalAssert was descriptively close but this is the SErr export, not an assert macro.
-void __stdcall SErrDisplayAppFatal(char * szText, ...) {
-    va_list __va;
-    va_start(__va, szText);
-    char szFormatted[1024];
-    uint32_t* pContextCallback = nullptr;
-    uint32_t nContextParam = 0;
-    SERR_InternalEnterCriticalSection();
-    if (gpSSystemThreadContextCallback.dwThreadId == GetCurrentThreadId()) {
-      pContextCallback = (uint32_t*)gpSSystemThreadContextCallback.pszContext;
-      nContextParam = gpSSystemThreadContextCallback.nTraceFlags;
-      SMem::SMemZero(&gpSSystemThreadContextCallback, sizeof(gpSSystemThreadContextCallback));
-    }
-
-    SERR_InternalLeaveCriticalSection();
-    vsprintf(szFormatted, szText, __va);
-    SErrDisplayError(0x85100084, (char*)pContextCallback, nContextParam, szFormatted, 0, 1);
-    /* UINT uExitCode for ExitProcess */ ExitProcess(1);
 }
 
 // The unnamed form: forwards to SErrReportNamedResourceLeak 0041d010 with a NULL name.

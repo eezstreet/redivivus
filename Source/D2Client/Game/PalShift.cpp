@@ -225,34 +225,6 @@ void __fastcall PALSHIFT_LoadMonsterPalShift(int32_t nMonsterId) {
     }
 }
 
-// @sourcefile .\GAME\PalShift.cpp
-void __stdcall PALSHIFT_InitPalShiftTable() {
-    int i;
-    while (gpPalShiftEntryListHead) {
-      D2PalShiftEntryStrc* pDVar1;
-      pDVar1 = gpPalShiftEntryListHead->pNext;
-      D2_FREE_AT(gpPalShiftEntryListHead, ".\\GAME\\PalShift.cpp", 0x117);
-      gpPalShiftEntryListHead = pDVar1;
-    }
-
-    const int nTxtMonStatsCount = D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize;
-    D2MonsterPalShiftSlotStrc* pPalShiftList = gpMonsterPalShiftList;
-    const size_t nPalShiftBytes = nTxtMonStatsCount * sizeof(*pPalShiftList);
-    if (!pPalShiftList) {
-      pPalShiftList = static_cast<D2MonsterPalShiftSlotStrc*>(D2_ALLOC_AT(nPalShiftBytes, ".\\GAME\\PalShift.cpp", 0x11f));
-      gpMonsterPalShiftList = pPalShiftList;
-    }
-    memset(pPalShiftList, 0, nPalShiftBytes);
-    for (i = 0; i < nTxtMonStatsCount; i++) {
-      pPalShiftList[i].nMonsterId = i;
-    }
-
-    PALSHIFT_LoadMonsterPalShift(0x16b);
-    PALSHIFT_LoadMonsterPalShift(0x16c);
-    PALSHIFT_LoadMonsterPalShift(0x1a4);
-    PALSHIFT_LoadMonsterPalShift(0x1a5);
-}
-
 // Returns a pointer into the monster's palette-shift transform table for the given unit's current pal-shift index. Returns null for non-monster units or those without a palette-shift entry. For random transforms (index 8-37) uses PalShift_RandTransform; for blood-palette indices (2-7) returns the green-blood sub-table offset if blood is enabled and the monster uses local blood; otherwise returns the base palette-shift offset. Halts if the random index is out of the 30-entry range.
 // 1.14d mac: 0007428f
 D2GamePalShiftRandTransformStrc * * __fastcall PALSHIFT_GetMonsterTransform(D2UnitStrc * pUnit) {

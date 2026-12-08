@@ -86,10 +86,6 @@ namespace D2Common::Drlg::DrlgRoom {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 // Find destination room via warp tile links: scan src room's tile grid for a tile whose shadow level id matches eLevel, then follow its room link and locate the reverse link tile to fetch orth pointer and destination RoomEx. Initializes destination room on demand.
 struct D2RoomStrc * __fastcall DRLGWARP_GetWarpDestinationRoom(struct D2RoomExStrc * pRoomEx, eD2LevelId eLevel, int * ppOrth, struct D2LvlWarpTxt * * ppRoomEx);
-// Iterates all warp tiles in a room (linked list at offset 0x4c)
-// and sets each tile's select value (offset 0x8) to nSelectValue.
-// Called by DRLGROOM_SetWarpTileSelect.
-void __fastcall DRLGWARP_SetAllWarpTilesSelectValue(struct D2RoomExStrc * pRoomEx, BOOL nSelectValue);
 void __fastcall DRLGWARP_UpdateWarpRoomExSelect(struct D2RoomExStrc * pRoomEx, eD2LevelId eLevel);
 void __fastcall DRLGWARP_UpdateWarpRoomExDeselect(struct D2RoomExStrc * pRoomEx, eD2LevelId eLevel);
 // Picks a random spawn point from the level's preset unit array.
@@ -98,18 +94,12 @@ void __fastcall DRLGWARP_UpdateWarpRoomExDeselect(struct D2RoomExStrc * pRoomEx,
 // Also initializes the room at those coordinates.
 // Called by DRLGSPAWN_FindSpawnLocationInLevel.
 struct D2RoomExStrc * __thiscall DRLGSPAWN_GetRandomPresetSpawnPoint(struct D2DrlgLevelStrc * pLevel, int32_t nSpawnType, int * pnOutX, int * pnOutY);
-// Gets the room at the level's center position offset by (nOffsetX, nOffsetY).
-// Computes center as (WorldPos + WorldSize/2 - 2) plus the offsets.
-struct D2RoomExStrc * __thiscall DRLGSPAWN_GetRoomAtLevelCenterOffset(struct D2DrlgLevelStrc * pLevel, int32_t nOffsetX, int32_t nOffsetY);
 // Returns warp-id array for a level. Prefer pDrlg->pWarpsInfo override list; otherwise use LevelDefs.txt Warp[]. Halts if warps list exists but lacks terminator.
 int * __fastcall DRLGACTMISC_GetWarpsIdIfExists(struct D2DrlgStrc * pDrlg, eD2LevelId eLevel);
 // Fetches warp-id array for level and calls TXT_LvlWarp_Setup(warpId, nDirection). Return value appears to be warpId (decompiler shows uninitialized temp).
 struct D2LvlWarpTxt * __fastcall DRLGLEVEL_GetWarpsIdIfExistsAndSetup(struct D2DrlgLevelStrc * pLevel, uint8_t nIdIndex, uint8_t nDirection);
 // Returns the D2LvlWarpTxt record of the warp node whose Id matches the warp unit's class id, or NULL if the node is disabled.
 struct D2LvlWarpTxt * __fastcall DRLGROOM_GetLvlWarpTxtForWarpUnit(struct D2RoomExStrc * pRoomEx, struct D2UnitStrc * pUnit);
-void __fastcall Unreferenced_0066b010(struct D2RoomExStrc * pRoomEx);
-// Ensure both levels are allocated+initialized. For each matching visibility-slot pair between eLevel and eLevelTarget, find a room in each level with the corresponding warp flag bit (slot+4), init both rooms, and locate UNIT_WARP preset units. Repeats up to 8 pairs; returns if no matching vis slots.
-void __fastcall DRLGWARP_InitWarpConnectionsBetweenLevels(struct D2DrlgStrc * pDrlg, uint8_t nActNo, eD2LevelId eLevel, eD2LevelId eLevelTarget);
 // Main entry point for finding a spawn location in a level.
 // Strategy depends on LevelDefs Position field:
 // - If Position != 0: uses waypoint room (type 0xD) or random preset spawn.
@@ -135,7 +125,6 @@ void __fastcall DRLGROOMEX_AllocNodesForBothRoomEx(struct D2RoomExStrc * pRoomEx
 // Finds and removes a D2DrlgOrthStrc node from pRoomEx->pOrth linked list that has nType==1 and points to pDrlgRoomExTarget. Frees the removed node.
 // @sourcefile .\DRLG\DrlgRoom.cpp
 void __fastcall DRLGROOMEX_FreeOrthToRoomEx(struct D2PoolManagerStrc * pMemory, struct D2RoomExStrc * pRoomEx, struct D2RoomExStrc * pDrlgRoomExTarget);
-void __fastcall DRLGROOMEX_FindReplaceAndFreeSub00ForBothRoomEx(struct D2PoolManagerStrc * pMemory, struct D2RoomExStrc * pRoomEx, struct D2RoomExStrc * pDrlgRoomExB);
 // Allocates a D2DrlgOrthStrc (nType=0, level link) connecting pRoomEx to another level. The orth node stores pLevel pointer, direction, and a pointer to the level's sCoordinatesAndSize. Inserts into pRoomEx->pOrth sorted linked list via DRLGROOMEX_ReplaceSub00.
 // @sourcefile .\DRLG\DrlgRoom.cpp
 void __fastcall AllocDrlgOrth(struct D2DrlgOrthStrc * * pRoomEx, struct D2DrlgLevelStrc * pLevel, eDrlgDirection neDrlgDirection, BOOL bIsDrlgTypePresetArea);
@@ -148,10 +137,6 @@ BOOL __fastcall DRLGROOM_IsRoomClearOfOthers(struct D2DrlgLevelStrc * pLevel, st
 void __fastcall AddRoomExToLevel(struct D2DrlgLevelStrc * pLevelData, struct D2RoomExStrc * pRoomEx);
 BOOL __fastcall AreXYInsideCoordinates(struct D2DrlgCoordsStrc * pDrlgCoords, int32_t nX, int32_t nY);
 uint32_t __fastcall DRLGCOORDS_IsPointInside(struct D2DrlgCoordsStrc * pDrlgCoords, int32_t nX, int32_t nY);
-// Checks if world coordinates (nWorldX, nWorldY) fall within a RoomEx's
-// bounds. Multiplies room coords by 5 and checks size*5 range.
-// Returns 1 if inside bounds, 0 otherwise.
-uint32_t __fastcall DRLGROOMEX_CheckWorldCoordsInRoomBounds(struct D2DrlgCoordsStrc * pRoomCoords, int32_t nWorldX, int32_t nWorldY);
 uint32_t __fastcall CheckLOSDraw(struct D2RoomExStrc * pRoomEx);
 // Returns whether a RoomEx is preset type 1 and has the outdoor border flag.
 // Delegates to DRLGOUTROOM_HasOutdoorBorderFlag if nPresetType == 1.
@@ -162,7 +147,6 @@ eD2LevelId __fastcall GetLevelId(struct D2RoomExStrc * pRoomEx);
 eD2LevelId __fastcall DRLGWARP_GetWarpDestinationLevel(struct D2RoomExStrc * pRoomEx, eD2LevelId eLevel);
 eD2LevelId __fastcall GetLevelIdFromPopulatedRoomEx(struct D2RoomExStrc * pRoomEx);
 BOOL __fastcall HasWaypoint(struct D2RoomExStrc * pRoomEx);
-char * __fastcall GetPickedLevelPrestFilePathFromRoomEx(struct D2RoomExStrc * pRoomEx);
 int32_t __fastcall GetRoomsNearCount(struct D2RoomExStrc * pRoomEx);
 int32_t __fastcall GetRealRoomsNearCount(struct D2RoomExStrc * pRoomEx, struct D2RoomStrc * * ppRoomList);
 // Allocates a D2PresetUnitStrc, initializes fields, and optionally links it into pRoomEx->pPresetUnit list.
@@ -171,10 +155,8 @@ struct D2PresetUnitStrc * __fastcall AllocPresetUnit(struct D2RoomExStrc * pRoom
 struct D2PresetUnitStrc * __fastcall GetPresetUnits(struct D2RoomExStrc * pRoomEx);
 void __fastcall SetRoom(struct D2RoomExStrc * pRoomEx, struct D2RoomStrc * pRoom);
 void __fastcall GetRGB_IntensityFromRoomEx(struct D2RoomExStrc * pRoomEx, char * nIntensity, char * nRed, char * nGreen, char * nBlue);
-int __fastcall Unreferenced_0066c020(struct D2RoomExStrc * pRoomEx);
 // Retrieves the Vis array from the level definitions for the given level ID. Returns pointer to 8-entry vis array.
 int * __fastcall DRLGWARP_GetVisArrayFromLevelId(struct D2DrlgStrc * pDrlg, eD2LevelId eLevelId);
-void __fastcall Unreferenced_0066c090(struct D2DrlgLevelStrc * pLevel);
 struct D2DrlgStrc * __fastcall GetDrlgFromRoomEx(struct D2RoomExStrc * pRoomEx);
 // Fully tears down a D2RoomExStrc: frees tile data, nearby-room pointer array, outdoor or preset area data (by nPresetType), all preset units, all orth links (bidirectionally removing cross-references for type-1 orths), detaches the room from the level's linked list (decrementing nRoomExCount), frees room tiles and coord list, then frees the RoomEx struct itself from the pool.
 // @sourcefile .\DRLG\DrlgRoom.cpp

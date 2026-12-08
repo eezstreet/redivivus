@@ -75,7 +75,6 @@ BOOL __fastcall D2WINEDITBOX_HandleMenuCommand(::D2WinEditBox * pEditBox, uint32
 // pEditBox is a non-null FORM_EditBox. It does not touch focus.
 void __fastcall D2WINEDITBOX_ClearSelection(::D2WinEditBox * pEditBox);
 BOOL __stdcall D2WINEDITBOX_PlaceCaretAtPoint(struct D2ControlMsg * pMsg, int nX, int nY);
-int __stdcall D2WINEDITBOX_FilterLetterChar(struct D2WinEditBox * pEditBox, int nTextLen, char * szText);
 BOOL __fastcall D2WINEDITBOX_HandleKeyPress(::D2WinEditBox * pEditBox, signed char byKeyChar);
 BOOL __fastcall D2WINEDITBOX_HandleKeyDown(::D2WinEditBox * pEditBox, char nVirtualKey);
 BOOL __stdcall PushFlag0x8(struct D2ControlMsg * pControlMsg);

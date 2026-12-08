@@ -134,10 +134,6 @@ uint32_t gnDialogCounter_b = 0; D2_GLOBAL_GUARD(gnDialogCounter_b, "D2Client::UI
 
 namespace D2Client::UI::Dialog {
 
-D2DialogStrc * __stdcall DIALOG_GetActualDialog() {
-    return gpDialogActual;
-}
-
 // 1.14d mac: 000a41f4
 static void UI_ScrollNpcMenuList(int32_t nScrollDelta, D2DialogStrc * pDialog) {
     if (pDialog->nClickableCount <= 1) {
@@ -1180,25 +1176,6 @@ int32_t __fastcall DIALOG_GetSelectedIndex(D2DialogStrc * pDialog) {
     return -1;
 }
 
-D2DialogStringData * __fastcall Unreferenced_004b8590(D2DialogStrc * pDialog, int nIndex) {
-    if (pDialog && nIndex >= 0 && nIndex < pDialog->nSubCounter) {
-      return pDialog->aStringData + nIndex;
-    }
-
-    return nullptr;
-}
-
-void __fastcall Unreferenced_004b85b0(D2DialogStrc * pDialog, RECT * pRect) {
-    if (!(pDialog && pRect)) {
-      return;
-    }
-
-    pRect->top = pDialog->pCoords2.y;
-    pRect->left = pDialog->pCoords2.x;
-    pRect->bottom = pDialog->nBackgroundHeight + pDialog->pCoords2.y;
-    pRect->right = pDialog->nBackgroundWidth + pDialog->pCoords2.x;
-}
-
 // 1.14d mac: 000a4121
 int __stdcall GetDialogCounter() {
     return gnDialogCounter_b;
@@ -1258,10 +1235,6 @@ void __fastcall AddStringData(D2DialogStrc * pDialog, uint16_t * szString, uint3
       DIALOG_SetSelectedLine(pDialog, nIndex);
       return;
     }
-}
-
-void __stdcall DIALOG_ClearReceivedQuestAvailabilityPacket() {
-    bReceivedQuestAvailabilityPacket = 0;
 }
 
 static void * keep_004b7150 = (0 ? (DIALOG_SelectFirstClickableLine(*(D2DialogStrc * *)0), (void *)0) : (void *)0);

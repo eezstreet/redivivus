@@ -206,8 +206,6 @@ uint32_t __stdcall GetReviveCost(struct D2UnitStrc * pUnit);
 BOOL __fastcall RollMercStats(int32_t nVersion, struct D2UnitStrc * pUnit, int32_t nMercSeed, int32_t nAct, int32_t nDifficulty, struct D2HirelingHireData * pHireData);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-// Deterministically rolls a hireling's combat stats from a seed. Inputs: nSeed (per-merc rng seed), pMercStats (in/out; nMercClass 0-3 selects merc type: Rogue/DesertMerc/IronWolf/Barbarian), nDifficulty (0-2). Seeds a D2SeedStrc and runs five RANDOM_RandomNumberSelector rolls indexing the merc data tables (secondary/tertiary/quaternary/quinary) to populate attack rating, defense, damage/armor bonuses, state(s) (nStateA for class<3 else nStateB), and quinary ability/secondary (sets nAbilityActiveFlag for ability ids 9-11). Finally applies the per-difficulty modifier table. Returns 1 on success, 0 if seed/ptr null, difficulty>=3, or merc class>=4.
-uint32_t __fastcall MERC_GenerateStatsFromSeed(int32_t nSeed, struct D2MercRolledStatsStrc * pMercStats, uint8_t nDifficulty);
 #endif // D2_MODULE_D2Common
 // 2 internal functions (defined in .cpp)
 

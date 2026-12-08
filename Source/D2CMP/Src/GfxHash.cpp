@@ -123,10 +123,6 @@ void __fastcall GFX_UnlinkCacheEntry(D2PoolManagerStrc * pMemory, D2GfxHashTable
     GFXHASH_UnlinkCacheEntry(pHashTable, pMemory, pEntry);
 }
 
-void __fastcall IGNORELIST_Initialize_Unref_0060ab70(D2GfxHashTableStrc * pHashTable) {
-
-}
-
 uint32_t __fastcall GFXHASH_CalcDirectionIndex(D2GfxDataStrc * pGfxData, uint32_t * pnDirectionDivisor, D2CelFileCacheEntryStrc * pCelEntry) {
     uint32_t nDirFrameIdx = 0;
     *pnDirectionDivisor = 0;

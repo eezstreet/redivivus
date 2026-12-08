@@ -364,59 +364,9 @@ eD2ArenaFlags __fastcall ARENA_GetFlags(::SGAMEDATA * pGame) {
     return pGame->pArenaCtrl->eArenaFlags;
 }
 
-// Returns pArenaCtrl->eArenaFlags & eMask; halts (Arena.cpp line 323) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// Forced inline: its callers (ARENA_ApplyScoreModifier, SERVER_ARENA_KillHandler) expand it, and VC8 refuses a plain inline into a function that calls exit.
-int __fastcall ARENA_TestFlags(::SGAMEDATA * pGame, eD2ArenaFlags eMask) {
-    if (!pGame->pArenaCtrl) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x143);
-      exit(-1);
-    }
-
-    return static_cast<int>(pGame->pArenaCtrl->eArenaFlags & eMask);
-}
-
-void __fastcall ARENA_SetOrClearFlags(::SGAMEDATA * pGame, uint32_t value, BOOL isOr) {
-    D2ArenaControlStrc* pArenaCtrl = pGame->pArenaCtrl;
-    if (!pArenaCtrl) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x14d);
-      exit(-1);
-    }
-    if (isOr) {
-      pArenaCtrl->eArenaFlags |= value;
-      return;
-    }
-
-    pArenaCtrl->eArenaFlags &= ~value;
-}
-
 // 1.14d mac: 001a773a D2Game::GAME::Arena::NullSub
 BOOL __fastcall NullSub(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     return 0;
-}
-
-// Returns bit 0x40 of pArenaCtrl->eArenaFlags (no enum name yet); halts (Arena.cpp line 39, ptArena) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// Forced inline: its callers (ARENA_ApplyScoreModifier, SERVER_ARENA_KillHandler) expand it, and VC8 refuses a plain inline into a function that calls exit.
-BOOL __fastcall ARENA_IsFlag0x40Set(::SGAMEDATA * pGame) {
-    if (!pGame->pArenaCtrl) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x27);
-      exit(-1);
-    }
-
-    return (uint8_t)(char)pGame->pArenaCtrl->eArenaFlags >> 6 & 1;
-}
-
-// Returns bit 0x80 of pArenaCtrl->eArenaFlags (no enum name yet); halts (Arena.cpp line 39, ptArena) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// Forced inline: its callers (ARENA_ApplyScoreModifier, SERVER_ARENA_KillHandler) expand it, and VC8 refuses a plain inline into a function that calls exit.
-BOOL __fastcall ARENA_IsFlag0x80Set(::SGAMEDATA * pGame) {
-    if (!pGame->pArenaCtrl) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x27);
-      exit(-1);
-    }
-
-    return (uint32_t)((uint8_t)(char)pGame->pArenaCtrl->eArenaFlags >> 7);
 }
 
 // 1.14d mac: 001a7741
@@ -432,13 +382,6 @@ uint32_t __fastcall ARENA_GetTemplate(::SGAMEDATA * pGame) {
     }
 
     return (uint32_t)(uint8_t)pGame->pArenaCtrl->nTemplateLevel;
-}
-
-// Returns bit 0x200 of pArenaCtrl->eArenaFlags (no enum name yet); halts (Arena.cpp line 39, ptArena) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// Forced inline: its callers (ARENA_ApplyScoreModifier, SERVER_ARENA_KillHandler) expand it, and VC8 refuses a plain inline into a function that calls exit.
-BOOL __fastcall ARENA_IsFlag0x200Set(::SGAMEDATA * pGame) {
-    return ARENA_TestFlag(pGame, 0x200);
 }
 
 static void * keep_0053f630 = (0 ? (ARENA_ApplyScoreModifier(*(::SGAMEDATA * *)0, *(D2UnitStrc * *)0, *(D2UnitStrc * *)0, *(int32_t *)0, *(DWORD *)0), (void *)0) : (void *)0);

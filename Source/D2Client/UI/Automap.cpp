@@ -622,18 +622,6 @@ void __stdcall AUTOMAP_RebalanceTreeLeft(D2AutomapCellStrc * * ppCell) {
     *ppCell = pCell;
 }
 
-int __fastcall Unreferenced_00457ac0(D2AutomapCellStrc * pCellA, D2AutomapCellStrc * pCellB) {
-    int iVar1 = (int)pCellA->yPixel - (int)pCellB->yPixel;
-    if (!iVar1) {
-      iVar1 = (int)pCellA->xPixel - (int)pCellB->xPixel;
-      if (!iVar1 && gnAutoMapCellPriority[pCellA->nCellNo] != -1 && gnAutoMapCellPriority[pCellA->nCellNo] != gnAutoMapCellPriority[pCellB->nCellNo]) {
-        iVar1 = (int)pCellA->nCellNo - (int)pCellB->nCellNo;
-      }
-    }
-
-    return iVar1;
-}
-
 // AUTOMAP_InsertCellIntoTree - Inserts an automap cell into an AVL tree.
 // Cells are sorted by (yPixel, xPixel, cellNo) with AVL self-balancing
 // using wWeight as the balance factor (-1, 0, +1).
@@ -793,15 +781,6 @@ static void __stdcall AUTOMAP_RevealTile(D2DrlgTileDataStrc * pTileData, D2RoomE
 
     Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x391);
     exit(-1);
-}
-
-void __stdcall AUTOMAP_AddCellByCoords(int16_t nCellNo, int16_t nPixelX, int16_t nPixelY, D2AutomapCellStrc * * pAutomapCell1, D2AutomapCellStrc * pAutomapCell2) {
-    D2AutomapCellStrc* pAutomapCellLocal = AUTOMAP_AllocCell();
-    *(D2AutomapCellStrc**)pAutomapCellLocal = (D2AutomapCellStrc*)pAutomapCell2;
-    pAutomapCellLocal->nCellNo = nCellNo;
-    pAutomapCellLocal->xPixel = nPixelX;
-    pAutomapCellLocal->yPixel = nPixelY;
-    AUTOMAP_InsertCellIntoTree(pAutomapCellLocal, pAutomapCell1);
 }
 
 // 1.14d mac: 0009c234
@@ -1325,23 +1304,6 @@ void __stdcall AUTOMAP_LoadLayerFromFile() {
     }
 
     Fog::Source::SFile::SFILE_Win32CloseHandle(hMapFile);
-}
-
-void __stdcall AUTOMAP_SwitchLayer(D2AutomapLayerStrc * pAutomapLayer) {
-    AUTOMAP_SaveCurrentLayer();
-    AUTOMAP_FreeCurrentLayerCells();
-    sgpAutomapLayerEx = pAutomapLayer;
-    AUTOMAP_LoadLayerFromFile();
-}
-
-// @sourcefile .\UI\automap.cpp
-void __stdcall AUTOMAP_AllocLayer(int32_t nLayer) {
-    D2AutomapLayerStrc* pLayer = D2_NEW_AT(D2AutomapLayerStrc, ".\\UI\\automap.cpp", 0x5ed);
-    D2AutomapLayerStrc* pNext = sgpAutomapLayer;
-    memset(pLayer, 0, sizeof(*pLayer));
-    pLayer->nLayer = nLayer;
-    pLayer->pNext = pNext;
-    sgpAutomapLayer = pLayer;
 }
 
 // @sourcefile .\UI\automap.cpp
@@ -2338,19 +2300,6 @@ void __stdcall AUTOMAP_DrawDifficulty() {
     D2Win::Src::D2WinFont::DRAW_text(wText, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wText) - 0x10, AUTOMAP_TextHeightOffset, 4, 0);
     AUTOMAP_TextHeightOffset += 0x10;
     return;
-}
-
-// 1.14d mac: 0009b048
-void Unreferenced_0045a280() {
-    DC6** ppDVar1 = pAutoMapDC6;
-    do {
-      if (*ppDVar1) {
-        Core::Archive::DC6_FreeAndDelete(*ppDVar1);
-      }
-
-      *ppDVar1 = 0;
-      ppDVar1++;
-    } while ((intptr_t)ppDVar1 < (intptr_t)((char*)&pAutoMapDC6 + sizeof(pAutoMapDC6)));
 }
 
 // 1.14d mac: 0009a64d

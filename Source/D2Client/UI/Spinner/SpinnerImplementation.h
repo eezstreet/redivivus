@@ -39,8 +39,6 @@ int __thiscall OnLeftArrow(::SpinnerImplementation * pThis, struct D2UIMouseMsgS
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __thiscall Destructor(::SpinnerImplementation * pThis);
-BOOL __thiscall IsMouseOnUpButton(::SpinnerImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
-BOOL __thiscall IsMouseOnDownButton(::SpinnerImplementation * pThis, struct D2UIMouseMsgStrc * pMsg);
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::UI::Spinner::SpinnerImplementation

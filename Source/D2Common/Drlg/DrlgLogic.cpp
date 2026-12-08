@@ -206,19 +206,6 @@ static inline void DRLGLOGIC_SetTileCoordListInline(D2RoomExStrc * pRoomEx, D2Dr
     }
 }
 
-// Gets the grid cell flags for a room at world coordinates. If the room has a valid coordinate list structure (offset 0x64), reads the grid flags at the relative position (worldX - roomX, worldY - roomY) and stores the result. From DrlgLogic.cpp area.
-void __fastcall DRLGLOGIC_GetGridFlagsAtWorldPos(D2RoomExStrc * pRoomEx, D2DrlgTileDataStrc * pTileData, int nWorldX, int nWorldY) {
-    DRLGLOGIC_SetTileCoordListInline(pRoomEx, pTileData, nWorldX, nWorldY);
-}
-
-// @sourcefile .\DRLG\DrlgLogic.cpp
-D2DrlgCoordListStrc * __thiscall AllocEmptyDrlgCoordList_Unused(D2PoolManagerStrc * pMemory, D2RoomExStrc * pRoomEx) {
-    D2DrlgCoordListStrc* _Dst = D2_NEW_POOL_AT(pMemory, D2DrlgCoordListStrc, ".\\DRLG\\DrlgLogic.cpp", 0xdf);
-    memset(_Dst, 0, sizeof(D2DrlgCoordListStrc));
-    pRoomEx->pDrlgCoordList = _Dst;
-    return _Dst;
-}
-
 // @sourcefile .\DRLG\DrlgLogic.cpp
 static void AllocEmptyRoomCoordList_Unused(D2PoolManagerStrc * pMemory, D2DrlgCoordListStrc * pDrlgCoordList, int32_t nSize) {
     pDrlgCoordList->nListSize = nSize;
@@ -313,10 +300,6 @@ static inline int DRLGLOGIC_IsPlainWallTileInline(D2DrlgTileDataStrc * pTileData
     }
 
     return ~((uint32_t)pTileData->nFlags >> 0xb) & 1;
-}
-
-int __fastcall Unreferenced_0066c840(D2DrlgTileDataStrc * pTileData) {
-    return DRLGLOGIC_IsPlainWallTileInline(pTileData);
 }
 
 // Two-pass wall flagging for DRLG layout grids. First pass: iterates pRoomEx's own wall tile array and calls AlterGridFlag for tiles that are standard left-side wall type (nFlags bits 0x1c000==0x4000, tileType!=15, non-special). Second pass: checks neighbouring rooms' map-link tile chains for matching wall tiles that project into pRoomEx bounds, flagging them with coordinate-transformed positions.

@@ -65,7 +65,6 @@ void __stdcall SetupRecording();
 BOOL __stdcall IsNotRecording();
 void __stdcall CallCloseRecordingFunction(LPCSTR szFile, int nLine, LPCSTR szExpression);
 void __stdcall SetCleanupFunction();
-BOOL __stdcall RECORD_GetSettedUp();
 void __stdcall RECORD_SetPlaybackActive();
 BOOL __stdcall IsRecording();
 BOOL __stdcall IsPlaybackActive();

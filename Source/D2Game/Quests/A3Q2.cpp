@@ -293,16 +293,6 @@ BOOL __fastcall OBJOP_UseStairDirect(D2ObjectOperateFnArg * pOperation) {
     return 0;
 }
 
-// Q19_IsKhalimsWillNotComplete (Khalim's Will). Predicate: returns true when the in-memory A3Q2 quest data exists, is active, and its GUID-tracked completion marker (aPlayerGUID[2]) != 2 (i.e. relic-pedestal sequence not finished). Reads quest data struct only.
-BOOL __fastcall Q19_IsKhalimsWillNotComplete(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_KhalimsWill);
-    if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
-      return (uint32_t)(pQuestData->pQuestSpecificData.pA3Q2->nSewerStairsUpdateMode != 2);
-    }
-
-    return 0;
-}
-
 // A3Q2 Kurast sewer lever operate fn (OperateFn 45). When triggered and the quest event flag is set, finds the sewer stairs object (GUID stored by Objects_InitFn41_SewerStairs), schedules its operate and death events, sets the stairs update mode to 2 and calls NotifyPlayersAboutEvent(9).
 // Slot from objects.txt OperateFn 45.
 // 1.14d mac: 0022df85
@@ -415,11 +405,6 @@ void __fastcall Q19_OnPlayerCubeKhalimsWill(::SGAMEDATA * pGame, D2UnitStrc * pU
     pDVar1->nKhalimsHeartCount--;
     pDVar1->nKhalimsWillCount--;
     pDVar1->nCubedWillCount++;
-}
-
-BOOL __fastcall Unreferenced_005b8750(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2UnitStrc* pDVar1 = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20326671);
-    return (uint32_t)!pDVar1;
 }
 
 // Q19_CheckPlayerHasKhalimsEye (Khalim's Will). Per-player iterator predicate: if player lacks Khalim's Eye (0x20796571) and lacks the assembled Will (0x20326671), increments the quest GUID eye-needed counter. Used by the Eye relic portal drop to decide how many to spawn.
@@ -609,18 +594,6 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop3(D2ObjectOperateFnArg * pOpera
 
     Objects::ObjectsMode::RollChestDrops(pOperation, QUALITY_MAGIC);
     return 0;
-}
-
-// Q19_UpdateOrbCount (Khalim's Will). Adds nParam to the quest's in-memory Khalim-relic/orb counter and flags it dirty. Bookkeeping only; no QuestRecord transitions.
-void __fastcall Q19_UpdateOrbCount(::SGAMEDATA * pGame, int nCountDelta) {
-    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_KhalimsWill);
-    if (!pKhalimsWillQuestData) {
-      return;
-    }
-
-    D2QuestDataA3Q2Strc* pQuestData = pKhalimsWillQuestData->pQuestSpecificData.pA3Q2;
-    pQuestData->nKhalimsWillCount += nCountDelta;
-    pQuestData->bOrbCountUpdated = true;
 }
 
 // A3Q2 (Khalim's Will) active-dialog filter for Meshif (NPC 0xf5). Returns true if Meshif should offer quest dialog: checks if any Khalim body-part item (eye/brain/heart/flail/assembled flail) is held and the corresponding step-flag has not yet been set, or if all 4 parts are held without Step0x05. Also returns true if quest is in progress (nStateFlag!=0) and Step0x02 is unset. Returns false for all other NPCs.
@@ -899,10 +872,6 @@ void __fastcall Q19_InitData(D2QuestDataStrc * pQuestData) {
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
     pQuestSpecificData->nSewerStairsUpdateMode = 0;
     QUESTGUID_SetPlayerCountToZero(&pQuestSpecificData->sQuestGUID);
-}
-
-void __fastcall Q19_Callback10_PlayerLeavesGame_Unref_005bdb10(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
-
 }
 
 } // namespace D2Game::Quests::QUESTS::A3Q2

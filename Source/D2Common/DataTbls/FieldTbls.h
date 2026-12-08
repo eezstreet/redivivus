@@ -40,8 +40,6 @@ int __stdcall FIELDTBLS_InitFieldData(uint8_t * pExpField, uint32_t nFileSize);
 // Source: .\\DATATBLS\\FieldTbls.cpp
 // @sourcefile .\DATATBLS\FieldTbls.cpp
 int __stdcall FIELDTBLS_FreeFieldData();
-// Returns the center offsets (half width, half height) of the loaded field data.
-void __stdcall FIELDTBLS_GetFieldCenterOffsets(uint32_t * pdwHalfWidth, uint32_t * pdwHalfHeight);
 // Allocates and zeroes an 8-byte POINT (x=0, y=0) from the server pool, used as the
 // field-path source object for FIELDTBLS_TracePathCheckCollision. Paired with
 // FIELDTBLS_FreePoint @ 0066a500. It is NOT a constructor: it takes no `this`, it
@@ -54,9 +52,6 @@ POINT * __stdcall FIELDTBLS_AllocPoint();
 // @sourcefile .\DATATBLS\FieldTbls.cpp
 void __stdcall FIELDTBLS_FreePoint(POINT * pPoint);
 void __stdcall SetXY(POINT * pPoint, LONG nX, LONG nY);
-// Reads a byte value from the field data at the given world coordinates.
-// Used for automap or collision field lookups. Halts on null input.
-uint32_t __stdcall FIELDTBLS_GetFieldValueAtCoords(int * pnFieldOrigin, int32_t nX, int32_t nY);
 // Steps one cell through the field towards a target point, adjusting pX/pY
 // using a directional offset table. Returns nonzero if the destination has
 // not been reached (field value != 8). Used by collision path tracing.

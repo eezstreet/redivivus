@@ -107,7 +107,6 @@ namespace Bnclient::BnSend {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-uint8_t gaBnSendRawBytesHeader[4] = {}; D2_GLOBAL_GUARD(gaBnSendRawBytesHeader, "Bnclient::BnSend::gaBnSendRawBytesHeader");
 
 D2BNetGatewayAccessStr ActualRealmInfo = {}; D2_GLOBAL_GUARD(ActualRealmInfo, "Bnclient::BnSend::ActualRealmInfo");
 

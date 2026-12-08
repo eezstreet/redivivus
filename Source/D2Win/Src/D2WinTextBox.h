@@ -86,18 +86,6 @@ void __fastcall D2WINTEXTBOX_SetTextFromAnsi(::D2WinTextBox * pTextBox, char * s
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Win)
 // @sourcefile .\Src\D2WinTextBox.cpp
 int __fastcall D2WINTEXTBOX_SetLineCellTextW(::D2WinTextBox * pnTextBox, uint16_t * wszText, int32_t nRow, int32_t nCol);
-// Sets the active state of a text box and of its scrollbar (+0x90) via D2WINMAIN_SetControlActive; halts (D2WinTextBox.cpp lines 800/801, hChild) on NULL or a non-FORM_TextBox control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __fastcall D2WINTEXTBOX_SetActive(::D2WinTextBox * pTextBox, BOOL bActive);
-// Body is only the halt at D2WinTextBox.cpp line 814.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall D2WINTEXTBOX_Unused_HaltLine814();
-// Returns D2WINSCROLLBAR_GetMaxValue of the text box's scrollbar; halts (lines 1400/1401) on NULL or a non-FORM_TextBox control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall D2WINTEXTBOX_GetScrollbarMaxValue(::D2WinTextBox * pTextBox);
-// Returns D2WINSCROLLBAR_GetStyle of the text box's scrollbar; halts (D2WinTextBox.cpp lines 1470/1471, hChild) on NULL or a non-FORM_TextBox control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall D2WINTEXTBOX_GetScrollbarStyle(::D2WinTextBox * pTextBox);
 BOOL __fastcall FORMS_DestroyD2WinTextBox(::D2WinTextBox * pWinTextBox);
 // @sourcefile .\Src\D2WinTextBox.cpp
 BOOL __fastcall D2WINTEXTBOX_WordWrapAndSetText(::D2WinTextBox * pTextBox, uint16_t * wszText, int32_t nLineStyle, int32_t nAlignment);

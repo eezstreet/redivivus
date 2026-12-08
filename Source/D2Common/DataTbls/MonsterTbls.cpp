@@ -26,8 +26,6 @@
 #endif
 
 
-static unsigned int gDelim_A_Act = 0x4341; D2_STATIC_GUARD(gDelim_A_Act, "gDelim_A_Act");
-static char gDelim_n_NpcClass[4] = { 'n', 'p', 'c', '\x00' }; D2_STATIC_GUARD(gDelim_n_NpcClass, "gDelim_n_NpcClass");
 static D2MonItemPercentTxt * pMonItemPercentTxt = 0; D2_STATIC_GUARD(pMonItemPercentTxt, "pMonItemPercentTxt");
 static D2UniqueNameTablesStrc gsTxtUniqueNameTables = {}; D2_STATIC_GUARD(gsTxtUniqueNameTables, "gsTxtUniqueNameTables");
 static unsigned int gnAutoItemTypeTCCount = {}; D2_STATIC_GUARD(gnAutoItemTypeTCCount, "gnAutoItemTypeTCCount");
@@ -591,41 +589,6 @@ BOOL __stdcall MONSTER_CalculateLevelScaledStats(int32_t nMonStatsId, int32_t bI
     return 1;
 }
 
-// 1.14d mac: 0014809e
-void Unreferenced_00653d30() {
-    if (sgtDataTable.pTxtMonStats) {
-      DataTbls::UnloadBin(sgtDataTable.pTxtMonStats);
-      Fog::Src::Excel::STRUCT_FreeTxtLink(sgtDataTable.pTxtMonStatsLink);
-    }
-
-    sgtDataTable.pTxtMonStats = 0;
-}
-
-void __stdcall MONSTER_SetVelocityByIndex(int32_t nMonStatsId, int16_t nVelocity) {
-    if (!sgtDataTable.pTxtMonStats) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2ef);
-      exit(-1);
-    }
-    if (!(nMonStatsId >= 0 && nMonStatsId < sgtDataTable.nTxtMonStatsSize)) {
-      return;
-    }
-
-    sgtDataTable.pTxtMonStats[nMonStatsId].Velocity = nVelocity;
-}
-
-void __fastcall DATATBLS_CompileUniqueTitleTxt(D2PoolManagerStrc * pMemory, char * szText, uint32_t nTitleIdx) {
-    D2BinFieldInputStrc aBinFields[2] = {
-      {"Name", FIELDTYPE_KEY_WORD, 0, 0, (void*)DataTbls::DATATBLS_LookupStringId},
-      {"end", FIELDTYPE_END, 0, 0, 0}
-    };
-    if (nTitleIdx > 3) {
-      return;
-    }
-
-    uint16_t* pCompiledTxt = (uint16_t*)DataTbls::CompileTxt(pMemory, szText, aBinFields, gsTxtUniqueNameTables.anSize + nTitleIdx, 2);
-    gsTxtUniqueNameTables.apTable[nTitleIdx] = pCompiledTxt;
-}
-
 // The walk steps a whole record view one table pointer at a time, so anSize[0] of the view is
 // anSize[i] only while a pointer and an int have one size: on 64-bit it would reach anSize[2]
 // and then 8 bytes past the record (the low half of pMonItemPercentTxt). There each table is
@@ -654,42 +617,6 @@ void __stdcall TXT_UnloadUniqueMonsterNameTables() {
 #else
 #error "MonsterTbls.cpp: no record layout for this architecture"
 #endif
-}
-
-uint16_t * __fastcall Unreferenced_00653e50(D2UnitStrc * pUnit, int nTableIndex) {
-    if (!(pUnit && gsTxtUniqueNameTables.anSize[nTableIndex] > 0)) {
-      return &gwMonsterTblsDefaultId;
-    }
-
-    uint32_t uVar1 = Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, gsTxtUniqueNameTables.anSize[nTableIndex]);
-    if (!gsTxtUniqueNameTables.apTable[nTableIndex][uVar1]) {
-      return &gwMonsterTblsDefaultId;
-    }
-
-    uint16_t* pWVar2 = D2Lang::StrTable::strtable::GetLocaleString(gsTxtUniqueNameTables.apTable[nTableIndex][uVar1]);
-    if (!pWVar2) {
-      return &gwMonsterTblsDefaultId;
-    }
-
-    return (uint16_t*)pWVar2;
-}
-
-uint16_t * __fastcall MONSTER_GetRandomUniquePrefix_Unref_00653e90(D2UnitStrc * pUnit) {
-    if (!(pUnit && gsTxtUniqueNameTables.anSize[0] > 0)) {
-      return (uint16_t*)&gwMonsterTblsDefaultId;
-    }
-
-    uint32_t uVar1 = Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, gsTxtUniqueNameTables.anSize[0]);
-    if (!gsTxtUniqueNameTables.apTable[0][uVar1]) {
-      return (uint16_t*)&gwMonsterTblsDefaultId;
-    }
-
-    uint16_t* pWVar2 = D2Lang::StrTable::strtable::GetLocaleString(gsTxtUniqueNameTables.apTable[0][uVar1]);
-    if (!pWVar2) {
-      return (uint16_t*)&gwMonsterTblsDefaultId;
-    }
-
-    return pWVar2;
 }
 
 // 1.14d mac: 001481a3
@@ -1172,15 +1099,6 @@ void __stdcall FreeParsedTC() {
     sgtDataTable.nParsedTreasureClassSize = 0;
 }
 
-D2ParsedTreasureClassStrc * __stdcall TC_LookupTreasureClassByName(char * szText) {
-    int32_t nLinkIdx = Fog::Src::Excel::GetLinkNodeIndex(sgtDataTable.pTxtMonsterTblsLink, szText, 0);
-    if (nLinkIdx >= 0) {
-      return sgtDataTable.pParsedTreasureClass + nLinkIdx;
-    }
-
-    return nullptr;
-}
-
 // TC level-variant selector. TCs with same nGroup form a chain, select best match where TC.nLevel <= nLevel. Linear scan through variants, returns highest applicable TC or base TC if no variants.
 // 1.14d mac: 001483de
 D2ParsedTreasureClassStrc * __stdcall TC_GetParsedTreasureClassByLevel(uint16_t nTreasureClassId, int32_t nLevel) {
@@ -1213,13 +1131,6 @@ D2ParsedTreasureClassStrc * __stdcall DATATBLS_GetChestTreasureClass(int32_t nDi
     return sgtDataTable.pParsedTreasureClassDiffActChestABC.Difficulty[nClampedDiff].Act[nClampedAct].Chest[nClampedChest];
 }
 
-// Body is only the halt at line 1710.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall MONSTERTBLS_Unused_HaltLine1710() {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6ae);
-    exit(-1);
-}
-
 // Compile body locations txt - monster hit location armor percentages
 // 1.14d mac: 0014915a
 void __fastcall DATATBLS_LoadMonItemPercentTxt(D2PoolManagerStrc * pMemory) {
@@ -1236,25 +1147,6 @@ void __fastcall DATATBLS_LoadMonItemPercentTxt(D2PoolManagerStrc * pMemory) {
 // 1.14d mac: 001491d7
 void __stdcall DATATBLS_UnloadMonItemPercentTxt() {
     DataTbls::UnloadBin(pMonItemPercentTxt);
-}
-
-D2MonItemPercentTxt * __stdcall DATATBLS_GetMonItemPercentTxtRecord(int32_t nRecordId) {
-    if (!(nRecordId < (int)gnMonItemPercentTxtRecordCount && nRecordId != -1)) {
-      return nullptr;
-    }
-    if (!pMonItemPercentTxt) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6dc);
-      exit(-1);
-    } else {
-      if (!(pMonItemPercentTxt + nRecordId)) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6dd);
-        exit(-1);
-      }
-
-      return pMonItemPercentTxt + nRecordId;
-    }
-
-    return nullptr;
 }
 
 // Defines and compiles the MonUMod.txt field schema into the global data table. Sets up 16 D2BinFieldInputStrc entries (uniquemod, version, enabled, xfer, champion, fpick, exclude1/2, cpick/upick per difficulty, constants), calls CompileTxt to parse the file, allocates the MonUMod link table, and caps nTxtMonUmodSize at 256.
@@ -1285,20 +1177,6 @@ void __fastcall TXT_AllocTxt_monumod(D2PoolManagerStrc * pMemory) {
     }
 
     sgtDataTable.nTxtMonUmodSize = 0x100;
-}
-
-// 1.14d mac: 001492bf
-void Unreferenced_006552a0() {
-    if (sgtDataTable.pTxtMonUmodLink) {
-      Fog::Src::Excel::STRUCT_FreeTxtLink(sgtDataTable.pTxtMonUmodLink);
-      sgtDataTable.pTxtMonUmodLink = 0;
-    }
-    if (sgtDataTable.pTxtMonUmod) {
-      DataTbls::UnloadBin(sgtDataTable.pTxtMonUmod);
-      sgtDataTable.pTxtMonUmod = 0;
-    }
-
-    sgtDataTable.nTxtMonUmodSize = 0;
 }
 
 // Loads and compiles superuniques.txt into sgtDataTable. Declares the column schema (Superunique key, Name string-id, Class->MonStats link, hcIdx, MonSound link, Mod1-3, Min/MaxGrp, AutoPos, EClass, Stacks, Replaceable, Utrans/(N)/(H), TC/(N)/(H)->MonsterTbls links) and a TxtLink, then compiles via CompileTxt into pTxtSuperUniques (cap 0x200 rows). Builds the aTxtSuperUniquesHardcoded[] reverse-lookup array (init -1) mapping each row's hcIdx (<66) to its first row index, then asserts every hardcoded slot was filled (unrecoverable-halt at line 0x782 if any is still -1). Side effect: populates global superunique data table and hardcoded index map. Server-side D2Common DataTbls (MonsterTbls).
@@ -1350,19 +1228,6 @@ void __fastcall TXT_AllocTxt_superuniques(D2PoolManagerStrc * pMemory) {
         exit(-1);
       }
     }
-}
-
-// 1.14d mac: 001494bf
-void Unreferenced_006556a0() {
-    if (sgtDataTable.pTxtSuperUniquesLink) {
-      Fog::Src::Excel::STRUCT_FreeTxtLink(sgtDataTable.pTxtSuperUniquesLink);
-    }
-    if (sgtDataTable.pTxtSuperUniques) {
-      DataTbls::UnloadBin(sgtDataTable.pTxtSuperUniques);
-      sgtDataTable.pTxtSuperUniques = 0;
-    }
-
-    sgtDataTable.nTxtSuperUniquesSize = 0;
 }
 
 // 1.14d mac: 0014950e
@@ -1642,10 +1507,6 @@ void __fastcall TXT_AllocTxt_npc(D2PoolManagerStrc * pMemory) {
     sgtDataTable.pTxtNpc = (D2NpcTxt*)DataTbls::CompileTxt(pMemory, "npc", aNpcFieldDefs, &sgtDataTable.nTxtNpcSize, 0x4c);
 }
 
-void __stdcall DATATBLS_UnloadNpcTxt() {
-    DataTbls::UnloadBin(sgtDataTable.pTxtNpc);
-}
-
 // 1.14d mac: 00149afd
 D2NpcTxt * __stdcall TXT_npc_GetLine(int32_t nNpc) {
     for (int nIndex = 0; nIndex < sgtDataTable.nTxtNpcSize; nIndex++) {
@@ -1704,17 +1565,6 @@ void __fastcall TXT_AllocTxt_monsounds(D2PoolManagerStrc * pMemory) {
     };
     sgtDataTable.pTxtMonSoundsLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\MonsterTbls.cpp", 0x96f);
     sgtDataTable.pTxtMonSounds = (D2MonSoundsTxt*)DataTbls::CompileTxt(pMemory, "monsounds", monsounds, &sgtDataTable.nTxtMonSoundsSize, 0x94);
-}
-
-// 1.14d mac: 00149b3a
-void __stdcall DATATBLS_UnloadMonSoundsTxt() {
-    if (!sgtDataTable.pTxtMonSounds) {
-      return;
-    }
-
-    DataTbls::UnloadBin(sgtDataTable.pTxtMonSounds);
-    Fog::Src::Excel::STRUCT_FreeTxtLink(sgtDataTable.pTxtMonSoundsLink);
-    sgtDataTable.nTxtMonSoundsSize = 0;
 }
 
 // 1.14d mac: 00149b7b
@@ -1935,16 +1785,6 @@ void __fastcall TXT_AllocTxt_monstats2(D2PoolManagerStrc * pMemory) {
     sgtDataTable.pTxtMonStatsEx = (D2MonStats2Txt*)DataTbls::CompileTxt(pMemory, "monstats2", monstats2, &sgtDataTable.nTxtMonStatsExSize, 0x134);
 }
 
-// 1.14d mac: 00149db7
-void Unreferenced_00658440() {
-    if (!sgtDataTable.pTxtMonStatsEx) {
-      return;
-    }
-
-    DataTbls::UnloadBin(sgtDataTable.pTxtMonStatsEx);
-    Fog::Src::Excel::STRUCT_FreeTxtLink(sgtDataTable.pTxtMonStats2Link);
-}
-
 // Breadth-first traversal of the monstypes.txt equiv1/equiv2/equiv3 parent-type hierarchy to test whether monster type nMonTypeId belongs to type nCheckTypeId. Returns 1 if found, 0 if not found, out-of-range, or stack depth exceeds 124. Despite its name, behaves as a monster-type membership test (analogous to ITEMTBLS_CheckItemTypeRecursive but for MonType with three equiv slots).
 BOOL __fastcall MONSTERTBLS_CheckNestedMonsterTypes(int32_t nMonTypeId, int32_t nCheckTypeId) {
     int32_t nTypeStack[128];
@@ -2125,16 +1965,6 @@ void __fastcall TXT_AllocTxt_monprop(D2PoolManagerStrc * pMemory) {
     sgtDataTable.pTxtMonProp = (D2MonPropTxt*)DataTbls::CompileTxt(pMemory, "monprop", monprop, &sgtDataTable.nTxtMonPropSize, 0x138);
 }
 
-// 1.14d mac: 0014a086
-void Unreferenced_006594d0() {
-    if (sgtDataTable.pTxtMonProp) {
-      DataTbls::UnloadBin(sgtDataTable.pTxtMonProp);
-      Fog::Src::Excel::STRUCT_FreeTxtLink(sgtDataTable.pTxtMonPropLink);
-    }
-
-    sgtDataTable.nTxtMonPropSize = 0;
-}
-
 // Builds the monlvl.txt field-binding table (AC/TH/HP/DM/XP normal+nightmare+hell columns and their per-level L- variants, each an INT field with a target struct offset) on the stack, then calls DataTbls::CompileTxt to parse data/global/excel/monlvl.txt into the sgtDataTable.pTxtMonLvl array (count in nTxtMonLvlSize). Holds per-area-level monster scaling stats used to compute monster AC/to-hit/HP/damage/experience by level. Uses the gTxtCompilationMemPool; takes the game memory pool via ECX.
 void __fastcall TXT_AllocTxt_monlvl(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc aMonLvlFieldTable[31] = {
@@ -2171,15 +2001,6 @@ void __fastcall TXT_AllocTxt_monlvl(D2PoolManagerStrc * pMemory) {
       {"end", FIELDTYPE_END, 0, 0, 0}
     };
     sgtDataTable.pTxtMonLvl = (D2MonLvlTxt*)DataTbls::CompileTxt(pMemory, "monlvl", aMonLvlFieldTable, &sgtDataTable.nTxtMonLvlSize, 0x78);
-}
-
-void Unreferenced_00659970() {
-    if (!sgtDataTable.pTxtMonLvl) {
-      return;
-    }
-
-    DataTbls::UnloadBin(sgtDataTable.pTxtMonLvl);
-    sgtDataTable.nTxtMonLvlSize = 0;
 }
 
 // 1.14d mac: 0014a0c7
@@ -2439,15 +2260,6 @@ void __fastcall TXT_AllocTxt_MonEquip(D2PoolManagerStrc * pMemory) {
     }
 }
 
-void Unreferenced_0065a170() {
-    if (!sgtDataTable.pTxtMonEquip) {
-      return;
-    }
-
-    DataTbls::UnloadBin(sgtDataTable.pTxtMonEquip);
-    sgtDataTable.nTxtMonEquipSize = 0;
-}
-
 // Frees all monster-related data tables from sgtDataTable. Unloads MonEquip, Npc, MonLvl, MonPreset, SuperUniques (+ txt link), MonUmod (+ txt link), MonStats (+ txt link), MonStats2 (+ txt link), MonProp (+ txt link), MonSounds (+ txt link), then delegates to MONSTERTBLS_FreeMonPropTxt, FreeParsedTC, and TXT_UnloadUniqueMonsterNameTables. Called during game shutdown or data table reload.
 // 1.14d mac: 0014aa94
 void __stdcall MONSTERTBLS_UnloadMonsterTxts() {
@@ -2540,10 +2352,6 @@ void __stdcall TXT_AllocItemDropData(D2PoolManagerStrc * pMemory) {
 
     Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x616);
     exit(-1);
-}
-
-void __fastcall TXT_AllocItemDropData_Thunk(D2PoolManagerStrc * bPartial) {
-    TXT_AllocItemDropData(bPartial);
 }
 
 // Allocates and compiles all monster-related TXT data tables into the given memory pool. Loads uniquetitle/uniqueprefix/uniquesuffix/uniqueappellation (each keyed on the 'Name' column via DATATBLS_LookupStringId), then delegates to per-table alloc helpers for monlvl, monstats/monstats2, monprop, monsounds, monseq, monumod, superuniques, monpreset, hireling, npc, and MonEquip. Called once at startup during data-table initialization.

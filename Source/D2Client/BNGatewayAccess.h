@@ -20,7 +20,6 @@ namespace D2Client::BNGatewayAccess {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-int32_t __stdcall NumGateways(struct D2BNetGatewayAccessStr * pGatewayAccess);
 int32_t __stdcall CurGateway(struct D2BNetGatewayAccessStr * pGatewayAccess);
 #endif // D2_MODULE_D2Client
 

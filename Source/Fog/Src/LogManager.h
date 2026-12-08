@@ -66,11 +66,7 @@ int64_t __stdcall GetTimestamp();
 uint32_t __stdcall BenchmarkCpuSpeed();
 uint32_t __stdcall GetCpuVersionInfo();
 uint32_t __stdcall GetCpuBrandId();
-uint32_t __fastcall DispatchCpuidCall(int32_t nLeaf);
 void __stdcall LogCpuInfo();
-uint32_t ReturnParam2_Stub(uint32_t dwParam1, uint32_t dwParam2);
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp();
-int __fastcall Unreferenced_0040eb40(int param_1);
 void __fastcall InitLogFilePathPointers(uint8_t * * pPathPtrArray, uint32_t nCount);
 FILE * __fastcall OpenLogFileWithTimestamp(char * szFilePrefix, LPSYSTEMTIME pSystemTime, char * szOpenMode, int * pbIsNewFile, char * szOutPath, int32_t nOutPathLen);
 // Writes the header of a newly opened log file: a rule, the computer name and the date from pTime, and a closing rule.
@@ -84,33 +80,20 @@ void __fastcall FILETOOLS_GetUserMyDocumentsDiabloIIGameLogsFolder(char * szGame
 void __fastcall WriteHexDumpLogEntry(struct D2LogRecordStrc * pLogRecord);
 void __stdcall CloseStaleLogFileHandles();
 void __fastcall DeleteOldLogFile(FILETIME * pRefFileTime, char * szFileName);
-void __fastcall CloseLogFileByName(uint8_t * szFileName);
-struct StormLinkStrc * __thiscall ComputeAbsoluteFromRelative(struct StormLinkStrc * pNode, intptr_t pBase);
-void * __fastcall Unreferenced_0040f520(struct StormLinkStrc * pLink);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0040f530(struct StormLinkStrc * pNode);
-intptr_t __fastcall Unreferenced_0040f580(struct StormLinkedListStrc * pList);
 void __fastcall FILETOOLS_SetLogFilePathWithoutDateAndExtension2(char * szSuffix);
-long __fastcall GetLogFileSize(uint8_t * szFileName);
-// @sourcefile .\Src\LogManager.cpp
-char * __fastcall ReadLogFileRange(uint8_t * szFileName, int32_t nStartOffset, int32_t nEndOffset);
 // Writes one log record to its log file, prefixed with the record's time of day.
 void __fastcall LogToFile(struct D2LogRecordStrc * pLogRecord);
-uint32_t * __fastcall Unreferenced_0040f810(uint32_t * pData);
-int32_t __thiscall NormalizeListNodePointer(int32_t pThis, int32_t pNodePtr);
 void __stdcall ExitOrCrashCleanup();
 void __stdcall ExitOrCrashCleanUpJmp();
 void __stdcall DeleteOldLogFiles();
 void __thiscall InsertListNode(intptr_t * * ppListHead, intptr_t * * pNode, int32_t bInsertAtHead, intptr_t * * ppTarget);
-void __thiscall RemoveListNode(struct StormLinkedListStrc * pListHead, struct StormLinkStrc * pNode);
 // Scalar deleting destructor: MOV ESI,ECX takes this; TEST byte [EBP+8],1 is the free flag; RET 4; returns this in EAX. Parameters were listed in STORAGE order (bFreeMemory first), which is the argument-swap shape that crashed IGNORELIST_DtorScalar; a vtable caller passes (this, bFreeMemory).
 void __stdcall StopLogWriterThread();
-void EnqueueLogMessage(char * szText1, char * szText2, void * pData, uint32_t nDataLen, void * pCategory, BOOL bSkipData, int32_t nVerbose);
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall LOGMANAGER_LogWriterThreadProc(void * lpThreadParam);
 void __fastcall EnqueueFormattedLogMessage(char * szText, int32_t nPriority, int32_t bAppendNewline, char * szFormat, va_list vaArgs);
 void __stdcall StartLogWriterThread();
 void LogWithCategory(char * szText1, char * szText2, ...);
-void LogSimple(char * szText, ...);
 void LogWithCategoryVarArgs(char * szText1, char * szText2, ...);
 // Deletes the high-res timer critical section at 0x0075e880. Takes no arguments: the body pushes that address as a hard-coded constant and ends in a bare RET (a __stdcall with one dword arg would RET 4); the only caller, EXIT_AtExit at 0x00407f43, pushes nothing.
 void LOGMGR_DeleteHighResTimerLock();
@@ -120,13 +103,8 @@ void __fastcall Atomic64Store(int64_t * pllTarget, int64_t * pllValue);
 // Atomic 64-bit read of *pllSource into *pllResult via LOCK CMPXCHG8B: the comparand EDX:EAX is the don't-care ECX:EBX, and either path leaves the current value in EDX:EAX (ECX=result, EDX=source). The EBX half is not a parameter: callers at 00410a1c and 00410a9a set only ECX and EDX.
 // @renamed-from AtomicExchange64 (it never changes *pllSource)
 void __fastcall Atomic64Load(int64_t * pllResult, int64_t * pllSource);
-ULONGLONG __stdcall GetFreeDiskSpaceForSavePath();
-void GetGlobalMemoryStatus(LPMEMORYSTATUS pMemoryStatus);
 int __stdcall IsWindowsNT();
 void InitHighResTimer();
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp_Unref_00413740();
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp_Unref_00416750();
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp_Unref_00416760();
 int SehHandler_6c9e6a(struct EHExceptionRecord * pExceptionRecord, struct EHRegistrationNode * pRegistrationNode, struct _CONTEXT * pContext, void * pDispatcherContext);
 void StaticInit_gLogMessageQueueCS();
 void StaticInit_gLogFileCS();

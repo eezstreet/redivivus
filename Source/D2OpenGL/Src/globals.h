@@ -61,26 +61,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2OGLColorRGBStrc {
 // Global data (referenced by multiple functions)
 // =============================================================================
 
-extern uint32_t DAT_00326eac;
-extern uint32_t DAT_0032718c;
-extern uint32_t DAT_00327b60;
-extern uint32_t DAT_00327b64;
-extern float gfConst128;
-extern uint32_t DAT_00334b68;
-extern uint32_t DAT_00334b6c;
-extern uint64_t DAT_00334b80;
-extern uint32_t DAT_00334bd0;
-extern uint32_t DAT_00334bd4;
-extern uint32_t DAT_00334bd8;
 extern float FLOAT_ARRAY_00334be0[2];
 extern int INT_ARRAY_ARRAY_00334be8[2][10];
-extern int INT_ARRAY_ARRAY_00334be8_0__1_[2][10];
-extern int INT_ARRAY_ARRAY_00334be8_1__0_[2][10];
-extern int INT_ARRAY_ARRAY_00334be8_1__1_[2][10];
-extern int INT_ARRAY_00334c40[6];
-extern int INT_ARRAY_00334c58[6];
-extern int INT_ARRAY_00334c70[6];
-extern uint64_t DAT_00335278;
 extern D2OGLCutsceneCapStrc D2OGLCutsceneCapStrc_ARRAY_003ce7d0[3];
 extern uint32_t DAT_003ce7e8;
 extern uint32_t DAT_003ce7ec;
@@ -148,15 +130,4 @@ extern void* PTR_LAB_003961ec;
 extern void* PTR_MACCURSOR_ShowDisplayCursor_003961f0;
 extern void* PTR_LAB_003961f4;
 extern void* PTR____stack_chk_guard_003961fc;
-extern uint16_t (*PTR_USHORT_ARRAY_0039636c)[256];
-extern uint32_t (*PTR_UINT_ARRAY_00396370)[256];
 extern BINKSNDSYSOPEN * PTR_BINK_OpenSoundManager_00396374;
-extern BOOL * PTR_BOOL_00396380;
-extern D2GfxSettingsStrc * * PTR_PTR_00396384;
-extern BOOL * PTR_BOOL_00396390;
-extern BOOL * PTR_BOOL_0039639c;
-extern BYTE * * * PTR_PTR_003963a0;
-extern int * PTR_INT_003963a4;
-extern int * PTR_INT_003963a8;
-extern int * PTR_INT_003963ac;
-extern CD2Textures * * PTR_PTR_003963b0;

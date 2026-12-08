@@ -64,23 +64,6 @@ int __fastcall RENDERER_D3D_InitializeTextureCachePool(D3DTextureCacheStrc * pCa
     return pCache->nMaxNodes * nBytesPerTexture + nBaseMemoryUsed;
 }
 
-void __fastcall D3DTEXCACHE_SetPalette(D3DTextureCacheStrc * pCache, void * pPalette) {
-    if (!pPalette) {
-      return;
-    }
-
-    for (int nNodeIndex = 0; nNodeIndex < pCache->nMaxNodes - 1; nNodeIndex++) {
-      D3DTextureCacheNodeStrc* pNode = &pCache->pNodeBuffer[nNodeIndex];
-      if (pNode->pSurface) {
-        DWORD nResult = pNode->pSurface->SetPalette((IDirectDrawPalette*)pPalette);
-        if (nResult) {
-          Renderer::DIRECTD3D_LogError("SetPalette (texture surface)", nResult);
-          return;
-        }
-      }
-    }
-}
-
 static void __fastcall D3DTEXCACHE_InsertNodeAtTail(D3DTextureCacheNodeStrc * pNode, D3DTextureCacheStrc * pCache) {
     if (!pCache->pUsedHead) {
       pCache->pUsedHead = pNode;

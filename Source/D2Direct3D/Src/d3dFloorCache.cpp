@@ -104,23 +104,6 @@ int __fastcall D3DFLOOR_Initialize(D3DFloorCacheStrc * pCache, int nBaseMemoryUs
     return pCache->nMaxNodes * dwTextureSize + nBaseMemoryUsed;
 }
 
-void __fastcall D3DFLOOR_SetPalette(D3DFloorCacheStrc * pCache, void * pPalette) {
-    if (!pPalette) {
-      return;
-    }
-
-    for (int nNodeIndex = 0; nNodeIndex < pCache->nMaxNodes - 1; nNodeIndex++) {
-      D3DFloorCacheNodeStrc* pNode = &pCache->pNodeBuffer[nNodeIndex];
-      if (pNode->pSurface) {
-        DWORD nResult = pNode->pSurface->SetPalette((IDirectDrawPalette*)pPalette);
-        if (nResult) {
-          Renderer::DIRECTD3D_LogError("SetPalette (floor surface)", nResult);
-          return;
-        }
-      }
-    }
-}
-
 static void __fastcall D3DFLOOR_InsertNodeAtTail(D3DFloorCacheNodeStrc * pNode, D3DFloorCacheStrc * pCache) {
     if (!pCache->pUsedHead) {
       pCache->pUsedHead = pNode;

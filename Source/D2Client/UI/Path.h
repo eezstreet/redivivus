@@ -31,8 +31,6 @@ namespace D2Client::UI::Path {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-uint32_t __stdcall LOADER_GetScreenResolutionTableIndex();
-uint32_t __stdcall LOADER_GetScreenResolutionMode();
 uint32_t __stdcall DRAW_GetTypeOfBorder();
 void __fastcall TypeOfUiOverlayOverWorld(uint32_t eBorderType);
 int __stdcall GetMouseXOffset();
@@ -40,15 +38,7 @@ int __stdcall GetMouseYOffset();
 int32_t __stdcall DRAW_GetWorldOffsetX();
 int32_t __stdcall DRAW_GetWorldOffsetY();
 void __fastcall ConvertCoordToPerspectiveView(int * pX, int * pY);
-void __fastcall DRAW_DrawRoomUnits(struct D2RoomStrc * pRoom);
-void __fastcall DEBUG_DrawRoomBoundsRect(int32_t nX, int32_t nY, BYTE bColor);
-void __stdcall DEBUG_DrawUnitShadowBounds(struct D2UnitStrc * pUnit);
-void __stdcall DEBUG_DrawWarpUnitBounds();
 void __stdcall DRAW_UpdateMouseWorldOffsets();
-void __stdcall DRAW_DrawRoomCollisionGrid(struct D2RoomStrc * pRoom);
-void __stdcall DRAW_DrawRoomWallTiles(struct D2RoomStrc * pRoom);
-// Debug overlay (non-DirectDraw renderers only): draws the player's logical room index as on-screen text ("Logical Room->%d") plus the current room's collision grid and wall-tile overlays. Dev visualization left in the retail binary.
-void __stdcall DEBUG_DrawLogicalRoomOverlay();
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::UI::Path

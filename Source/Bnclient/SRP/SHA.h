@@ -30,23 +30,10 @@ int32_t __fastcall SHA1_CompareBigInt(struct BigData * pBigA, struct BigData * p
 // Compares pBigInt with the unsigned dwValue: builds a temporary BigData from dwValue (SBigNew + SBigFromUnsigned), returns SBIG_CompareBigBuffers_ForSha1(pBigInt, tmp) and frees the temporary.
 // Provenance: 1.14d asm 0052a2f0.
 int32_t __fastcall SHA1_BigIntCompareValue(struct BigData * pBigInt, uint32_t dwValue);
-// Thin wrapper: SBigShl(pResult, pBigSrc, nShiftBits). No callers in 1.14d.
-// Provenance: 1.14d asm 0052a330 (single call to SBigShl).
-void __fastcall SHA1_BigIntShl(struct BigData * pResult, struct BigData * pBigSrc, uint32_t nShiftBits);
 void __fastcall SHA1_BigIntAdd(struct BigData * pResult, struct BigData * pBigA, struct BigData * pBigB);
-void __fastcall SHA1_BigIntAddValue(struct BigData * pResult, struct BigData * pBigA, uint32_t dwValue);
 void __fastcall SHA1_BigIntSub(struct BigData * pResult, struct BigData * pBigIntA, struct BigData * pBigIntB);
-void __fastcall SHA1_BigIntSubValue(struct BigData * pResult, struct BigData * pBigA, uint32_t dwValue);
-void __fastcall SHA1_BigIntMul(struct BigData * pResult, struct BigData * pBigA, struct BigData * pBigB);
 void __fastcall SHA1_BigIntMulValue(struct BigData * pResult, struct BigData * pBigA, uint32_t dwValue);
-// Divides pBigA by the unsigned dwDivisor into pResult (SBigFromUnsigned + SBigDiv at 0052a496); former name SHA1_BigIntSquare kept as a label.
-void __fastcall SHA1_BigIntDivValue(struct BigData * pResult, struct BigData * pBigA, uint32_t dwDivisor);
-void __fastcall SHA1_BigIntMod(struct BigData * pResult, struct BigData * pBigA, struct BigData * pModulus);
-uint32_t __fastcall SHA1_BigIntModToInt(struct BigData * pBigInt, uint32_t dwModulus);
-void __fastcall SHA1_BigIntMulMod(struct BigData * pResult, struct BigData * pBigA, struct BigData * pBigB, struct BigData * pModulus);
 void __fastcall SHA1_BigIntPowMod(struct BigData * pResult, struct BigData * pBase, struct BigData * pExponent, struct BigData * pModulus);
-void __fastcall SHA1_BigIntPowModValue(struct BigData * pResult, struct BigData * pBase, uint32_t dwExponent, struct BigData * pModulus);
-BOOL __fastcall Unreferenced_0052a5f0(void * pContext);
 void __fastcall SHA1_BigIntFree(struct BigData * pBigData);
 #endif // D2_MODULE_Bnclient
 

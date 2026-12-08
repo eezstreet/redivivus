@@ -39,11 +39,6 @@ typedef HRESULT (__stdcall *pfnSHGetKnownFolderPath)(GUID * rfid, DWORD dwFlags,
 
 namespace Fog::Engine::Application {
 
-int Unreferenced_004067c0() {
-    int32_t iVar1 = Storm::Source::SFile::SFileSetBasePath(".\\");
-    return iVar1;
-}
-
 #if defined(_WIN32)
 bool __stdcall PATH_GetKnownFolderPath(LPSTR szOutPath, int32_t nBufferSize) {
     // Static local variables (originally global data)

@@ -901,14 +901,6 @@ static void PLAYER_InteractWithUnit(D2UnderMouseStrc * pUnderMouse, int32_t nTar
     pDVar1->pUnitData.pUnitDataPlayer->nTargetUnitGUID = nTargetGUID;
 }
 
-void __fastcall PLAYER_InteractAtTarget(D2UnitStrc * pTargetUnit) {
-    D2UnderMouseStrc sInteractInfo;
-    sInteractInfo.pTarget = pTargetUnit;
-    sInteractInfo.pPlayer = GetPlayerUnit_UI();
-    sInteractInfo.nAttackActionType = 2;
-    PLAYER_InteractWithUnit(&sInteractInfo, !pTargetUnit ? -1 : pTargetUnit->nUnitGUID);
-}
-
 // 1.14d mac: 00122391
 uint32_t __fastcall SKILL_CheckAuraRange(D2SkillStrc * pSkill, D2UnitStrc * pUnit, int * pnMinX, int * pnMinY) {
     int32_t nCalcResult;
@@ -2070,36 +2062,6 @@ void __fastcall PLAYER_HandlePlayerDeath(D2GSPacketSrv0x74 * pDeathMsg) {
         CUnit::RemoveObjectFromServerObjectTable(nUnitGUID, eUnitType);
       }
     }
-}
-
-BOOL __fastcall PLAYER_GetAppearanceBytes(uint32_t * pAppearanceOut, uint32_t nBufSize) {
-    D2UnitStrc* pUnit = GetPlayerUnit_UI();
-    if (nBufSize >= 0x10 && pUnit) {
-      char szScratch[16];
-      *pAppearanceOut = -1;
-      pAppearanceOut[1] = -1;
-      pAppearanceOut[2] = -1;
-      pAppearanceOut[3] = -1;
-      D2Common::INVENTORY::Inventory::SaveCharAppearance(pUnit, (char*)pAppearanceOut, szScratch);
-      return 1;
-    }
-
-    return 0;
-}
-
-BOOL __fastcall PLAYER_GetMercAppearanceBytes(uint32_t * pAppearanceOut, uint32_t nBufSize) {
-    D2UnitStrc* pUnit = GetPlayerUnit_UI();
-    if (nBufSize >= 0x10 && pUnit) {
-      char szScratch[16];
-      *pAppearanceOut = -1;
-      pAppearanceOut[1] = -1;
-      pAppearanceOut[2] = -1;
-      pAppearanceOut[3] = -1;
-      D2Common::INVENTORY::Inventory::SaveCharAppearance(pUnit, szScratch, (char*)pAppearanceOut);
-      return 1;
-    }
-
-    return 0;
 }
 
 // Teleports a player unit to a new room/position (via PATH_CheckCollisionFlags) and, if the unit was in a movement mode, re-issues the appropriate walk/run PlayerMessage to resume movement toward the previous target unit or coordinates.

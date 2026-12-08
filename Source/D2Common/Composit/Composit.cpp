@@ -56,19 +56,6 @@ struct D2CofPathOverrideStrc {
 
 namespace D2Common::COMPOSIT::Composit {
 
-void __thiscall COMPOSIT_ReadCompositeFileRow(char * szText, int32_t nBodyIndex) {
-    if (nBodyIndex != 0xb) {
-      return;
-    }
-
-    uint32_t szWeaponClass = *(uint32_t*)szText;
-    if (!(szWeaponClass != 0x20736831 && szWeaponClass != 0x20746831 && szWeaponClass != 0x20736a31 && szWeaponClass != 0x20746a31 && szWeaponClass != 0x20737331 && szWeaponClass != 0x20747331)) {
-      return;
-    }
-
-    memcpy(szText, "hth ", sizeof("hth ") - 1);
-}
-
 int __stdcall COMPOSIT_GetItemTypeIndex(int32_t iItemType) {
     // Static local variables (originally global data)
     static D2CompositListStrc gaCompositItemTypeMap[13] = {

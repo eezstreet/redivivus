@@ -195,53 +195,12 @@ static _RTL_CRITICAL_SECTION lpCriticalSection_00779214 = {}; D2_STATIC_GUARD(lp
 
 namespace Storm::Source::SComp {
 
-void __fastcall LINKEDLIST_NodeDestructor_Unref_0041c3d0(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
 D2BitStreamReaderStrc * __thiscall LINKEDLIST_Unlink(D2BitStreamReaderStrc * pList, uint32_t * pNode) {
     pList->pCur = (uint16_t*)pNode;
     pList->dwBitBuffer = *pNode;
     pList->pCur = (uint16_t*)(pNode + 1);
     pList->nBitCount = 0x20;
     return pList;
-}
-
-int __fastcall Unreferenced_0041d8a0(D2BitStreamReader32Strc * pReader) {
-    int nBit = pReader->dwBitBuffer & 1;
-    pReader->dwBitBuffer >>= 1;
-    if (!--pReader->nBitCount) {
-      pReader->dwBitBuffer = *pReader->pCur;
-      pReader->pCur++;
-      pReader->nBitCount = 0x20;
-    }
-
-    return nBit;
-}
-
-uint32_t __thiscall BITBUFFER_PeekBits(D2BitStreamReaderStrc * pBitBuf, uint32_t nBits, uint32_t nMask) {
-    if (pBitBuf->nBitCount <= nBits) {
-      pBitBuf->dwBitBuffer |= (uint32_t)*pBitBuf->pCur << D2_SHIFT_COUNT(pBitBuf->nBitCount);
-      pBitBuf->nBitCount += 0x10;
-      pBitBuf->pCur++;
-    }
-
-    return pBitBuf->dwBitBuffer & nMask;
-}
-
-void __thiscall LINKEDLIST_Clear(uint8_t * pBitBuffer, int32_t nBits) {
-    ((D2BitStreamReaderStrc*)pBitBuffer)->dwBitBuffer >>= D2_SHIFT_COUNT(nBits);
-    ((D2BitStreamReaderStrc*)pBitBuffer)->nBitCount -= nBits;
 }
 
 D2BitStreamWriterStrc * __thiscall LINKEDLIST_InsertAfter(D2BitStreamWriterStrc * pList, uint8_t * pNode, int32_t pNewNode) {
@@ -993,161 +952,6 @@ BOOL __stdcall SCompDecompress(uint32_t * pDst, uint32_t * pnDstSize, uint32_t *
     return 1;
 }
 
-// @sourcefile .\SOURCE\SCOMP.CPP
-BOOL __stdcall SCOMP_CleanupTempBuffer() {
-    if (gpScompTempBuffer) {
-      SMem::SMemFree(gpScompTempBuffer, ".\\SOURCE\\SCOMP.CPP", 0x733, 0);
-      gpScompTempBuffer = 0;
-    }
-
-    return 1;
-}
-
-void __fastcall Unreferenced_0041e8f0(StormLinkStrc * pLink) {
-    pLink->pPrevLink = 0;
-    pLink->pNext = 0;
-}
-
-StormLinkStrc * __thiscall HUFFMAN_GetDecodedOffset(StormLinkStrc * pNode, intptr_t pBase) {
-    intptr_t nOffset = pNode->pNext;
-    if (nOffset < 0) {
-      return (StormLinkStrc*)~nOffset;
-    }
-    if (pBase < 0) {
-      pBase = (intptr_t)pNode - pNode->pPrevLink->pNext;
-    }
-
-    return (StormLinkStrc*)(nOffset + pBase);
-}
-
-intptr_t __fastcall Unreferenced_0041e930(StormLinkStrc * pLink) {
-    return pLink->pNext <= 0 ? 0 : pLink->pNext;
-}
-
-intptr_t __fastcall Unreferenced_0041e940(void * pHandle) {
-    StormLinkStrc* pLink = **(StormLinkStrc***)pHandle;
-    return pLink->pNext <= 0 ? 0 : pLink->pNext;
-}
-
-void __fastcall LINKEDLIST_NodeDestructor_Unref_0041e970(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-void __fastcall Unreferenced_0041e9b0(StormLinkedListStrc * pList) {
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = pSVar1;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-int __fastcall Unreferenced_0041e9d0(int * pValueA, int * pValueB) {
-    int iVar1 = *pValueA;
-    *pValueA = *pValueB;
-    *pValueB = iVar1;
-    return iVar1;
-}
-
-uint32_t __thiscall BITBUFFER_ReadBits(D2BitStreamReaderStrc * pBitBuf, uint32_t nBits, uint32_t nMask) {
-    if (pBitBuf->nBitCount <= nBits) {
-      pBitBuf->dwBitBuffer |= (uint32_t)*pBitBuf->pCur << D2_SHIFT_COUNT(pBitBuf->nBitCount);
-      pBitBuf->nBitCount += 0x10;
-      pBitBuf->pCur++;
-    }
-
-    uint32_t nValue = pBitBuf->dwBitBuffer & nMask;
-    pBitBuf->dwBitBuffer >>= D2_SHIFT_COUNT(nBits);
-    pBitBuf->nBitCount -= nBits;
-    return nValue;
-}
-
-void __stdcall SCOMP_DecompressSimple(uint32_t * pDst, uint32_t * pnDstSize, uint32_t * pSrc, uint32_t nSrcSize) {
-    SCompDecompress(pDst, pnDstSize, pSrc, nSrcSize, nullptr);
-}
-
-intptr_t __fastcall Unreferenced_0041ea40(StormLinkStrc * pLink) {
-    return pLink->pNext <= 0 ? 0 : pLink->pNext;
-}
-
-uintptr_t __fastcall Unreferenced_0041ea50(StormLinkStrc * pLink) {
-    return pLink->pNext;
-}
-
-StormLinkStrc * __fastcall Unreferenced_0041ea60(StormLinkStrc * pLink) {
-    pLink->pPrevLink = nullptr;
-    pLink->pNext = 0;
-    return pLink;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041ea70(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-void __fastcall LINKEDLIST_NodeDestructor_Unref_0041eae0(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-int32_t __thiscall HUFFMAN_GetNextNodeOrDefault(int32_t pThis, int32_t nChildOrDefault) {
-    if (nChildOrDefault) {
-      return nChildOrDefault;
-    }
-
-    nChildOrDefault = pThis + 4;
-    return nChildOrDefault;
-}
-
-void __thiscall LINKEDLIST_UnlinkNode(StormLinkedListStrc * pThis, int * pNode) {
-    StormLinkStrc** pPrevLink;
-    if (!pNode) {
-      pNode = (int*)&pThis->head;
-    }
-
-    StormLinkStrc* pNext = ((StormLinkStrc*)pNode)->pPrevLink;
-    if (!pNext) {
-      return;
-    }
-
-    pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *pPrevLink = pNext;
-    ((StormLinkStrc*)pNode)->pPrevLink->pNext = ((StormLinkStrc*)pNode)->pNext;
-    ((StormLinkStrc*)pNode)->pPrevLink = 0;
-    ((StormLinkStrc*)pNode)->pNext = 0;
-}
-
-uint32_t * __fastcall Unreferenced_0041ebb0(uint32_t * pData) {
-    *pData = 0;
-    pData[1] = 0;
-    return pData;
-}
-
 int32_t __thiscall HUFFMAN_DecodeSymbol(D2HuffmanContextStrc * pThis, D2BitStreamReaderStrc * pBitBuf) {
     if (pBitBuf->nBitCount <= 7) {
       pBitBuf->dwBitBuffer |= (uint32_t)*pBitBuf->pCur << pBitBuf->nBitCount;
@@ -1216,68 +1020,6 @@ int32_t __thiscall HUFFMAN_DecodeSymbol(D2HuffmanContextStrc * pThis, D2BitStrea
     return pTreeNode->nSymbol;
 }
 
-void __fastcall LINKEDLIST_NodeDestructor_Unref_0041ed30(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-StormLinkedListStrc * __fastcall Unreferenced_0041ed70(StormLinkedListStrc * pList) {
-    TSLink_Construct(&pList->head);
-    pList->head.pPrevLink = &pList->head;
-    pList->nLinkOffset = 0;
-    pList->head.pNext = ~(uintptr_t)&pList->head;
-    return pList;
-}
-
-void __thiscall LINKEDLIST_MoveNode(int * * pListHead, int * * pNode, int32_t nInsertAtHead, int * * pInsertRef) {
-    StormLinkStrc* pNodeCur = (StormLinkStrc*)pNode;
-    if (!pNode) {
-      pNodeCur = (StormLinkStrc*)(pListHead + 1);
-    }
-
-    StormLinkStrc* pNeighbor = pNodeCur->pPrevLink;
-    if (pNeighbor) {
-      StormLinkStrc** pLinkTarget;
-      pLinkTarget = (StormLinkStrc**)D2_StormNextLink(pNodeCur, -1);
-      *pLinkTarget = pNeighbor;
-      pNodeCur->pPrevLink->pNext = pNodeCur->pNext;
-      pNodeCur->pPrevLink = 0;
-      pNodeCur->pNext = 0;
-    }
-    if (!pInsertRef) {
-      pInsertRef = pListHead + 1;
-    }
-
-    switch (nInsertAtHead) {
-      case 1:
-        {
-          pNodeCur->pPrevLink = (StormLinkStrc*)pInsertRef;
-          pNodeCur->pNext = ((StormLinkStrc*)pInsertRef)->pNext;
-          *(StormLinkStrc**)D2_StormNextLink((StormLinkStrc*)pInsertRef, (intptr_t)*pListHead) = (StormLinkStrc*)pNodeCur;
-          ((StormLinkStrc*)pInsertRef)->pNext = (intptr_t)pNode;
-          return;
-        }
-      default:
-        {
-          pNeighbor = ((StormLinkStrc*)pInsertRef)->pPrevLink;
-          pNodeCur->pPrevLink = pNeighbor;
-          pNodeCur->pNext = pNeighbor->pNext;
-          pNeighbor->pNext = (intptr_t)pNode;
-          ((StormLinkStrc*)pInsertRef)->pPrevLink = pNodeCur;
-          return;
-        }
-    }
-}
-
 } // namespace Storm::Source::SComp
 
 struct HUFFNODE;
@@ -1327,19 +1069,6 @@ void __fastcall LINKEDLIST_NodeDestructor(StormLinkStrc * pNode) {
     pNode->pPrevLink->pNext = pNode->pNext;
     pNode->pPrevLink = nullptr;
     pNode->pNext = 0;
-}
-
-D2CompressHuffNodeStrc * __thiscall HUFFMAN_AllocateNode(D2HuffmanContextStrc * pThis, int32_t nInsertMode) {
-    D2CompressHuffNodeStrc* pNode = pThis->nFreeListBack;
-    if ((intptr_t)pNode <= 0 || !pNode) {
-      pNode = pThis->aNodes + pThis->nNodeCount;
-      pThis->nNodeCount++;
-    }
-
-    LINKEDLIST_MoveNode((int**)&pThis->nActiveCount, (int**)pNode, nInsertMode, nullptr);
-    pNode->pParent = 0;
-    pNode->pSibling = 0;
-    return pNode;
 }
 
 void __thiscall COMPRESS_InitEncoderContext(D2CompressEncoderStrc * pEncoder, uint32_t nTableSel) {
@@ -3791,22 +3520,6 @@ void __thiscall COMPRESS_UpdateFrequencies(D2CompressEncoderStrc * pEncoder, D2C
     }
 }
 
-void __fastcall COMPRESS_FlushEncoderState(StormLinkedListStrc * pEncoder) {
-    StormLinkStrc** pPrevLink;
-    ((TSList<HUFFNODE, TSGetLink<HUFFNODE>>*)pEncoder)->UnlinkAll();
-    StormLinkStrc* pSVar1 = &pEncoder->head;
-    StormLinkStrc* pNode = pSVar1->pPrevLink;
-    if (!pNode) {
-      return;
-    }
-
-    pPrevLink = (StormLinkStrc**)D2_StormNextLink(pSVar1, -1);
-    *pPrevLink = pNode;
-    pSVar1->pPrevLink->pNext = pSVar1->pNext;
-    pSVar1->pPrevLink = 0;
-    pSVar1->pNext = 0;
-}
-
 // TSLink<T> and TSList<T> constructors (Storm.h), inlined into the context's constructor: the
 // terminator link is cleared, then pointed at itself, then the link offset is cleared.
 static inline void StormLinkConstruct(StormLinkStrc * pLink) {
@@ -3969,11 +3682,6 @@ int __thiscall COMPRESS_EncodeBuffer(D2CompressEncoderStrc * pHuffCtx, D2BitStre
     return BITBUFFER_GetRemainingBits((int*)pBitStream);
 }
 
-D2CompressEncoderStrc * __fastcall HUFFMAN_Constructor(D2CompressEncoderStrc * pEncoder) {
-    HUFFMAN_InitContext(pEncoder);
-    return pEncoder;
-}
-
 D2HuffmanContextStrc * __fastcall HUFFMAN_ConstructorWithTable(D2HuffmanContextStrc * pHuffCtx) {
     HUFFMAN_InitContext((D2CompressEncoderStrc*)pHuffCtx);
     D2HuffQuickEntryStrc* pQuickEntry = pHuffCtx->aQuickTable;
@@ -4007,20 +3715,6 @@ void __fastcall SCOMP_HuffmanDecompress(uint8_t * pDst, int * pnDstSize, uint32_
     int pBytesWritten = HUFFMAN_DecompressBlock(&aHuffCtx, pDst, *pnDstSize, &sListHead);
     *pnDstSize = pBytesWritten;
     COMPRESS_DestroyEncoderContext((D2CompressEncoderStrc*)&aHuffCtx);
-}
-
-void __fastcall LINKEDLIST_NodeDestructor_Unref_00420430(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
 }
 
 void StaticInit_CriticalSection_00779214() {

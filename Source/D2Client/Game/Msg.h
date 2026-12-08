@@ -164,7 +164,6 @@ namespace D2Client::GAME::Msg {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __stdcall NET_SendPacket0x3f_0x1a();
-int __stdcall RENDERING_GetEngineMode();
 // Client-side sender for opcode 0x67 (game join/create handshake). Fills D2GSPacketClt0x67 with game name, game type (SP/open-bnet/LAN/open), char class (or arena default), language code, arena flags (initialising to ClientUpdate|Expansion if zero), difficulty, and saved character name, then dispatches via NET_D2GS_CLIENT_SendPacketAfterChecks.
 void __fastcall NET_D2GS_CLIENT_Send_0x67(char * szGameName, uint32_t nArenaFlags);
 void __stdcall NET_D2GS_CLIENT_Send_0x6B();
@@ -174,7 +173,6 @@ void __stdcall NET_D2GS_CLIENT_Send_0x6D_PING();
 // The prologue's PUSH ECX only reserves the 4-byte frame slot; ECX is not an argument.
 void __stdcall NET_D2GS_CLIENT_Send_0x69();
 void __fastcall NET_D2GS_CLIENT_Send_0x68(int16_t nGameToken, int32_t nGameHash);
-void __stdcall NET_D2GS_CLIENT_Send_0x6A();
 void __fastcall LOADING_SetProgressRatio(int32_t nProgress, int32_t nTotal);
 int __stdcall LOADING_GetProgressRatio();
 void __fastcall LOADING_AnimateProgressBar(int32_t nCurrentChunk, int32_t nTotalChunks);
@@ -185,7 +183,6 @@ void __fastcall NET_D2GS_CLIENT_Send_CMD(uint8_t nOpcode);
 void __fastcall NET_D2GS_CLIENT_Send_SHORT(uint8_t nPacketId, uint16_t nArg1);
 void __fastcall NET_D2GS_CLIENT_Send_SHORT_SHORT(uint8_t nPacketId, int16_t nTargetX, int16_t nTargetY);
 void __fastcall NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT(uint8_t nPacketId, int16_t nButtonId, int16_t nGoldHi, int16_t nGoldLow);
-void __fastcall NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT_SHORT(uint8_t nPacketId, int16_t nArg1, int16_t nArg2, int16_t nArg3, int16_t nArg4);
 void __fastcall NET_D2GS_CLIENT_Send_INT(uint8_t nId, int32_t nArg1);
 void __fastcall NET_D2GS_CLIENT_Send_INT_INT(uint8_t nPacketId, int32_t nArg1, int32_t nArg2);
 void __fastcall NET_D2GS_CLIENT_Send_INT_INT_INT(uint8_t nPacketId, int32_t nArg1, int32_t nArg2, int32_t nArg3);
@@ -194,7 +191,6 @@ void __fastcall NET_D2GS_CLIENT_Send_0x5D(int nActionType, uint32_t nPlayerGUID,
 void __fastcall NET_D2GS_CLIENT_Send_0x5E(int nActionType, int32_t nPlayerGUID);
 void __fastcall NET_D2GS_CLIENT_Send_Chat(struct D2ChatPacketBuildStrc * pChatPacket);
 void __fastcall NET_D2GS_CLIENT_Send_0x66(void * pData, uint32_t nLen);
-void __stdcall NET_D2GS_CLIENT_Send_0x66_HaltTail(int nLine);
 #endif // D2_MODULE_D2Client
 // 2 internal functions (defined in .cpp)
 

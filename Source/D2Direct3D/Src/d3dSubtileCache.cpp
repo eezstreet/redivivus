@@ -65,23 +65,6 @@ int __fastcall D3DSUBTILE_Initialize(D3DSubtileCacheStrc * pCache, int nBaseMemo
     return pCache->nMaxNodes * dwTextureSize + nBaseMemoryUsed;
 }
 
-void __fastcall D3DSUBTILE_SetPalette(D3DSubtileCacheStrc * pCache, void * pPalette) {
-    if (!pPalette) {
-      return;
-    }
-
-    for (int nNodeIndex = 0; nNodeIndex < pCache->nMaxNodes - 1; nNodeIndex++) {
-      D3DSubtileCacheNodeStrc* pNode = &pCache->pNodeBuffer[nNodeIndex];
-      if (pNode->pSurface) {
-        DWORD nResult = pNode->pSurface->SetPalette((IDirectDrawPalette*)pPalette);
-        if (nResult) {
-          Renderer::DIRECTD3D_LogError("SetPalette (subtile surface)", nResult);
-          return;
-        }
-      }
-    }
-}
-
 static void __fastcall D3DSUBTILE_InsertNodeAtTail(D3DSubtileCacheNodeStrc * pNode, D3DSubtileCacheStrc * pCache) {
     if (!pCache->pUsedHead) {
       pCache->pUsedHead = pNode;

@@ -572,14 +572,6 @@ _RTL_CRITICAL_SECTION lpCriticalSection_0096d610 = {}; D2_GLOBAL_GUARD(lpCritica
 
 namespace D2Common::Drlg::Preset {
 
-void PRESET_EnterCriticalSection_0096d610() {
-    EnterCriticalSection(&lpCriticalSection_0096d610);
-}
-
-void PRESET_LeaveCriticalSection_0096d610() {
-    LeaveCriticalSection(&lpCriticalSection_0096d610);
-}
-
 static inline void DRLGPRESET_PadItemCode(char * pCode, const char * szText) {
     if (!szText[0]) {
       pCode[0] = ' ';
@@ -1264,18 +1256,6 @@ static void DRLGROOMEX_AllocRoomExData_WorldPointsBurialGrounds(D2PoolManagerStr
     pRoomExData->nNavigationPointsCount = nIndex;
 }
 
-void __fastcall GetTombStoneTileCoords(D2RoomExStrc * pRoomEx, D2CoordStrc * * ppTombStoneTiles, int * pnTombStoneTiles) {
-    if (pRoomEx->nPresetType != 2) {
-      *ppTombStoneTiles = 0;
-      *pnTombStoneTiles = 0;
-      return;
-    }
-
-    D2DrlgPresetRoomStrc* pRoomExData = pRoomEx->pRoomExData.pRoomExDataPreset;
-    *ppTombStoneTiles = (D2CoordStrc*)pRoomExData->pNavigationPoints;
-    *pnTombStoneTiles = pRoomExData->nNavigationPointsCount;
-}
-
 // Initializes the tile data for a preset-area (LvlPrest) DRLG room. Allocates the room tile grid, reads Animate/FillBlanks/KillEdge flags from the LvlPrest txt row, and computes KillEdgeX/Y when the room sits on the map border. For Burial-Grounds-style presets (nLevelPrest 1 or 0x6c) builds two scratch grids. Two passes over the floor layers, wall layers and the cell grid: first DRLGROOMTILE_CountTilesFromGrid/CountWallTilesFromGrid (plus anim counts) to size the arrays, then AllocTileDataArrays, then InitRoomTiles to populate them. Allocates anim tiles if Animate set, fixes up the room's max wall/floor/roof tile counts, and builds the room coordinate list (BuildRoomCoordList if Logicals else AllocDrlgCoordList). Special-cases level 0x11 (Burial Grounds world points). Side effects: heavy server-pool allocation, fully populates pRoomEx tile/collision data. Server-side D2Common DRLG preset rooms.
 // 1.14d mac: 0015f7e6
 void __fastcall DRLGROOMEX_InitializePresetRoom(D2RoomExStrc * pRoomEx) {
@@ -1482,40 +1462,6 @@ int32_t __fastcall GetSizeY(int32_t nLvlPrestId) {
     return pLvlPrest->SizeY;
 }
 
-D2DrlgGridStrc * __fastcall Unreferenced_00666ff0(D2RoomExStrc * pRoomEx) {
-    return pRoomEx->pRoomExData.pRoomExDataPreset->pMazeGrid;
-}
-
-eD2GridCellFlags * __fastcall Unreferenced_00667000(D2RoomExStrc * pRoomEx) {
-    return pRoomEx->pRoomExData.pRoomExDataOutdoorRoom->pOrientationGrid.pCellsFlags;
-}
-
-// DRLGPRESET_GetPickedFilePathFromRoomEx
-// Returns the file path string for the randomly selected preset map file.
-// Accesses pRoomEx->pRoomExDataPreset->pMap->pTxtLevelPrest->File[nRandomMapFileSelector].
-// Called by GetPickedLevelPrestFilePathFromRoomEx.
-char * __fastcall DRLGPRESET_GetPickedFilePathFromRoomEx(D2RoomExStrc * pRoomEx) {
-    D2DrlgRoomExDataUnion t2_c2 = pRoomEx->pRoomExData;
-    D2DrlgMapStrc* pMap = t2_c2.pRoomExDataPreset->pMap;
-    return pMap->pTxtLevelPrest->File[pMap->nRandomMapFileSelector];
-}
-
-// DRLGPRESET_GetDrlgFileSize
-// Reads the width and height from a DrlgFile structure (at offset 0x20->0x08).
-// Outputs values to optional pWidth and pHeight out parameters.
-// Appears to be an unreferenced/unused accessor function.
-void __fastcall DRLGPRESET_GetDrlgFileSize(D2RoomExStrc * pDrlgMap, int32_t * pnWidth, int32_t * pnHeight) {
-    D2DrlgPresetRoomStrc* pVertices = pDrlgMap->pRoomExData.pRoomExDataPreset;
-    if (pnWidth) {
-      *pnWidth = pVertices->pMap->nNumber;
-    }
-    if (!pnHeight) {
-      return;
-    }
-
-    *pnHeight = pVertices->pMap->nRandomMapFileSelector;
-}
-
 // Whether a room's tile, at its world position, lies inside pCoords.
 static inline BOOL DRLGPRESET_IsTileInsideCoords(D2DrlgCoordsStrc * pCoords, D2RoomExStrc * pRoomEx, D2DrlgTileDataStrc * pTileData) {
     int nX = pRoomEx->sCoords.WorldPosition.x + pTileData->nPosX;
@@ -1637,10 +1583,6 @@ void __fastcall UpdatePops(D2RoomExStrc * pRoomEx, int32_t nX, int32_t nY, BOOL 
         }
       }
     }
-}
-
-D2DrlgVertexStrc * __fastcall Unreferenced_00667420(D2DrlgLevelStrc * pLevel) {
-    return pLevel->pDrlgLevelData.pDrlgLevelPresetData->pDrlgMap->pVertices;
 }
 
 // @sourcefile .\DRLG\Preset.cpp

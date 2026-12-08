@@ -34,22 +34,6 @@ void __stdcall AppModeLauncherShutdown() {
 
 }
 
-void thunk__strstr(char * szText1, char * szText2) {
-    strstr(szText1, szText2);
-}
-
-uint32_t MAINMENU_ShowBnetConnectionError() {
-    D2ControlStrc* pDVar1 = MainMenus::FORMS_CreateAnyFormFromList(0xde);
-    D2Win::Src::D2WinMain::FORMS_SetGlobalFormImage(pDVar1, 1);
-    D2Win::Src::D2WinMain::SetUnsetFlag0x08(pDVar1, 1);
-    pDVar1 = MainMenus::FORMS_CreateAnyFormFromList(0xfd);
-    D2Win::Src::D2WinMain::SetUnsetFlag0x08(pDVar1, 1);
-    ::D2WinTextBox* pTextBox = (::D2WinTextBox*)MainMenus::FORMS_CreateAnyFormFromList(0xfe);
-    D2Win::Src::D2WinMain::SetUnsetFlag0x08((D2ControlStrc*)pTextBox, 1);
-    D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(pTextBox, "Can\'t connect to Battle.Net. Try again later.");
-    return 1;
-}
-
 // 1.14d mac: 002c374a
 BOOL __stdcall UIMENU_ToggleHardcoreMode(D2ControlMsg * pControlMsg) {
     MainMenus::D2IniData_launcher->eCTEMP_eD2PlayerStatus ^= PLAYERSTATUS_Hardcore;

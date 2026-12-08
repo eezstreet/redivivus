@@ -104,25 +104,15 @@ namespace D2CMP::SRC::Tilecmp {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2CMP)
-// Allocates and zero-initializes a tile node via Fog::Memory::AllocClientMemory; the pointer stays in EAX through the init writes and RET, matching the caller's extraout variable pNewTileNode.
-struct D2TileCmpTileNodeStrc * __stdcall TILECMP_AllocTileNode();
 // @sourcefile .\SRC\Tilecmp.cpp
 struct D2TileCmpTileSetStrc * __stdcall TILECMP_AllocTileSet();
 // @sourcefile .\SRC\Tilecmp.cpp
-void __stdcall TILECMP_AllocTileLink(uint32_t dwTileRef, uint32_t dwLinkData);
-// @sourcefile .\SRC\Tilecmp.cpp
 void __stdcall TILECMP_FreeTileSetChain(struct D2TileCmpTileSetListStrc * pTileSetList);
 void __stdcall TILECMP_AddTileToSet(struct D2TileCmpTileSetListStrc * pTileSetList, uint16_t wFlags, uint16_t wRoofHeight, uint32_t nOrientation, uint32_t nMainIndex, uint32_t nSubIndex, uint32_t nRarity, uint32_t nDirection, uint32_t * pSubTileFlags);
-// @sourcefile .\SRC\Tilecmp.cpp
-void __stdcall TILECMP_CacheTileData(struct D2TileCmpTileSetStrc * pTileMeasures, uint32_t * pTilePixels, int32_t nPitch, int32_t nOffsetX, int32_t nOffsetY);
 void __stdcall TILECMP_InitTileSetFromDT1(struct D2TileCmpTileSetStrc * pTileSet, void * nDT1Data);
 // @sourcefile .\SRC\Tilecmp.cpp
 void __stdcall TILECMP_FreeTileCache(struct D2TileLibraryHeaderStrc * pTileLibrary, int32_t nUnused);
-// @sourcefile .\SRC\Tilecmp.cpp
-void __thiscall TILECMP_DeserializeAndFixup(int32_t pThis, struct D2TileLibraryHeaderStrc * pTileSetData, void * * ppDstBuffer, size_t * pSizeOut);
-void __stdcall TILECMP_FixupPointersInPlace(struct D2TileLibraryHeaderStrc * pTileCmpHdr, struct D2TileLibraryHeaderStrc * * ppTileCmpHdrOut, char * szText);
 void __stdcall TILECMP_FixupMinimalPointers(struct D2TileLibraryHeaderStrc * pTileCmpHdr, struct D2TileLibraryHeaderStrc * * ppTileCmpHdrOut, char * szText);
-void __stdcall TILECMP_FixupMinimalPointers_HaltTail(int nLine);
 // Allocates the 128-slot tile hash table (FINDTILE_AllocHashTable) and registers every tile of the loaded DT1 library, pTiles[0..nTiles) at a 0x60 stride, with FINDTILE_Register; halts on line 0x3b9 (no table) or 0x3ba (null header). Returns the table, which TileProjects Alloc stores as the project node's pHash.
 // Provenance: asm 0060a440..0060a4b6; ECX = header, [ESI+0x10c] count, [ESI+0x110] tile array.
 struct D2TileLibraryHashStrc * __fastcall TILECMP_RegisterTilesForLookup(struct D2TileLibraryHeaderStrc * pTileCmpHdr);
@@ -136,18 +126,6 @@ void __stdcall TILECMP_RelocateSubTilePixelData(struct D2TileLibraryEntryStrc * 
 uint32_t __stdcall TILECMP_GetSubTileCacheSize(struct D2TileLibraryEntryStrc * pTile);
 void * __stdcall TILECMP_GetSubTileBlock(struct D2TileLibraryEntryStrc * pTile);
 #endif
-// REFUSED 2026-08-29: parameter 2 is one stack slot with two live ranges. On entry it holds the
-// pfnTilecmpPixelCallback that is forwarded to TILECMP_ApplyFunctionToPixels; from the loop onward
-// MSVC reuses the same slot as the node byte iterator (assigned 0, then advanced by 0x14). Ghidra
-// holds one variable per frame offset, so neither type is expressible for both roles: typing the
-// HASH alias pPixelCallback produces "Unable to use type for symbol", and typing the parameter would
-// turn "pNodeByteIter = (void *)0x0" into a void*-to-function-pointer assignment. Costs one
-// conversion error at Tilecmp.cpp:1044. Do not retype either half without solving both roles.
-void __stdcall TILECMP_ProcessAllTilePixels(struct D2TileLibraryHeaderStrc * pTileCmpHdr, void * pNodeByteIter);
-// @sourcefile .\SRC\Tilecmp.cpp
-void __stdcall TILECMP_DeepCopyWithRecompression(struct D2TileLibraryHeaderStrc * pSrcTileCmpHdr, struct D2TileLibraryHeaderStrc * * ppDstTileCmpHdr, void * pPaletteContext);
-// @sourcefile .\SRC\Tilecmp.cpp
-void __stdcall TILECMP_ShallowCopyZeroPointers(struct D2TileLibraryHeaderStrc * pSrcDt1, void * * ppDt1Copy, size_t * pnSize);
 #endif // D2_MODULE_D2CMP
 // 12 internal functions (defined in .cpp)
 

@@ -124,21 +124,15 @@ BOOL __stdcall MessagePump(pfnFramePump pfnFrameCallback);
 void __stdcall TakeScreenshot();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Win)
-BOOL __stdcall D2WINMAIN_ClearCurrentRenderedFunctions();
 ::D2WinEditBox * __stdcall FORMS_GetFormTextAndEditBox();
 BOOL __stdcall FORMS_AddControlToGlobalList(struct D2ControlStrc * pControl);
 BOOL __fastcall FORMS_AppendFormToDestroyQueue(struct D2ControlStrc * pControl);
 // @sourcefile .\Src\D2WinMain.cpp
 BOOL __stdcall D2WINMAIN_FreeLeadingFormControls();
 BOOL __stdcall FORMS_DestroyControl(struct D2ControlStrc * pControl);
-// Returns pControl->dwState & gadwBitMasks[2], the active bit D2WINMAIN_SetControlActive sets; halts (line 858) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall D2WINMAIN_IsControlActive(struct D2ControlStrc * pControl);
-uint32_t __stdcall FORMS_GetFormTextAndEditBox_Unref_004f97d0();
 void __stdcall DrawCursorOOG();
 void __stdcall DRAW_UI_Sprites();
 LRESULT __stdcall WndProc(HWND hWnd, uint32_t uMsg, uint32_t nWParam, LPARAM lParam);
-int __fastcall Unreferenced_004f9b30(struct D2ControlStrc * pControl);
 void __stdcall INPUT_FormKeyHandler(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_FormKeyDownHandler(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_CtrlKeyDown(struct D2UIMouseMsgStrc * pMsg);

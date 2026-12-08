@@ -50,20 +50,11 @@ char * __fastcall UNICODE_WideToMultiByte(char * pszDst, uint16_t * pwszSrc, int
 void __fastcall UNICODE_FormatPossessiveName(uint16_t * wszText1, uint16_t * wszText2, uint16_t * wszSuffix, int32_t nMaxChars, int32_t nLang);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Lang)
-uint16_t * __fastcall UNICODE_FindSubstringNoCase(uint16_t * pwszHaystack, uint16_t * pwszNeedle);
-int __fastcall Unreferenced_00526d00(uint16_t * pChar);
 bool __thiscall UNICODE_CheckTrailingPunctuation(char * szSourceFile, uint16_t * pwChar);
-void UNICODE_FreeBuffer(void * pBuffer);
-void UNICODE_AllocBuffer(uint32_t nSize);
-void __thiscall UNICODE_ReadByteRange(void * pThis, uint8_t * pByteRange);
-uint32_t __thiscall UNICODE_CheckByteInRange(void * pThis, uint8_t byValue);
 void __stdcall UNICODE_FreeKamapTables();
 // @sourcefile .\Unicode\UNISYS.CPP
 BOOL __fastcall UNICODE_LoadKamapFile(struct D2PoolManagerStrc * pMemory, char * szFilename);
 int UNICODE_CompareKamapEntry(LPCVOID pKey, LPCVOID pEntry);
-uint16_t * __fastcall UNICODE_ConvertMultiByteToWide(uint16_t * wszText, uint8_t * szSource, int32_t nSize);
-char * __fastcall UNICODE_ConvertWideToMultiByte(char * szDest, uint16_t * wszSource, int32_t nSize);
-int32_t __fastcall UNICODE_GetMultiByteLength(uint16_t * wszText, int32_t nMaxChars);
 int32_t __fastcall UNICODE_GetWideCharCount(char * szText, int32_t szSourceFile);
 #endif // D2_MODULE_D2Lang
 // 4 internal functions (defined in .cpp)

@@ -51,12 +51,6 @@ BOOL __stdcall Key(struct D2ControlMsg * pControlMsg);
 BOOL __fastcall FORMS_DestroyD2WinList(::D2WinList * pList);
 // Adds item to D2WinList control. Allocates 0x224 byte entry, copies text (max 256 chars), calculates text width, updates max list width. Appends to linked list or prepends based on bPrepend flag. Updates item count and optional selection index.
 void __fastcall D2WINLIST_AddListItem(::D2WinList * pList, uint16_t * wszText, fpListEntryCallback nItemData, uint8_t bItemFlags, int32_t nUserData, int32_t bPrepend, int32_t bSelect);
-// Returns the position of pSelectedEntry in the entry chain (pNext), or -1 when nothing is selected; halts (D2WinList.cpp line 210, ptListData->eType == D2WIN_LIST) on a non-list control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall D2WINLIST_GetSelectedIndex(::D2WinList * pList);
-// Returns entry nIndex of the list (walks pNext from pFirstEntry), or NULL; halts (D2WinList.cpp line 229, eType == D2WIN_LIST) on a non-list control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-struct D2WinListEntry * __fastcall D2WINLIST_GetEntryByIndex(::D2WinList * pList, int nIndex);
 // Returns the list's item count (+0x50 sEntriesControl.nItemCount, incremented by D2WINLIST_AddListItem); halts (D2WinList.cpp line 248, eType == D2WIN_LIST) on a non-list control.
 // Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
 int __fastcall D2WINLIST_GetItemCount(::D2WinList * pList);

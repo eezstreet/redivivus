@@ -80,21 +80,12 @@ int32_t __stdcall D2COMP_TruncateStringToFitWidth(uint16_t * wszText, int32_t nM
 void __stdcall D2COMP_AddTextLineToLayout(uint16_t * wszText, uint8_t * pLayoutBase, int * pnLineCount, int * pnMaxWidth, int * pnTotalHeight);
 void * __fastcall D2COMP_ZeroBuffer512(void * pBuffer);
 void __fastcall D2COMP_UnlinkCompositeUnit(struct D2CharSelStrc * pCharSel);
-void __stdcall D2COMP_AllocSmallClientBlock();
-// Returns the code index (1..13) paired with the four-character weapon-class code nWeaponClassCode ('bow '..'ht2 ') in gaCompWeaponClassCodeMap, or 0 when the code is not in the map; the index selects gaCompWeaponClassByCodeIndex.
-// Provenance: 1.14d asm 00504370 (pair scan over gnCompWeaponClassCodeMapCount entries); no callers, the same scan is inlined in D2COMP_AllocTxt_EverythingItems.
-int __stdcall D2COMP_GetWeaponClassCodeIndex(int32_t nWeaponClassCode);
-void __stdcall D2COMP_FreeServerMemory(void * pMemory);
 void * __stdcall D2COMP_LoadExcelTxtFile(struct D2PoolManagerStrc * pMemory, char * szFileBaseName, char * szFileExt, uint32_t * pnSize);
 void * __stdcall LoadTxt(struct D2PoolManagerStrc * pMemory, char * szTxtName, struct D2BinFieldInputStrc * pBinFields, uint32_t * pSize, int32_t nLineLength);
 void __fastcall D2COMP_AllocTxt_Items(struct D2PoolManagerStrc * pMemory);
-void __fastcall D2COMP_LoadItemTypesTxt(struct D2PoolManagerStrc * pMemory);
-void __stdcall Unreferenced_005049d0();
 int32_t __stdcall D2COMP_IsItemTypeDescendant(int32_t nItemType, int32_t nAncestorType);
 struct D2CharSelCompStrc * __stdcall D2COMP_GetCompositeUnitListHead();
 struct D2CharSelCompStrc * __stdcall D2COMP_GetNextCompositeUnit(struct D2CharSelCompStrc * pCompUnit);
-uint8_t __stdcall D2COMP_GetNumDirections(struct D2CharSelCompStrc * pCompUnit);
-void __stdcall D2COMP_LoadGuildEmblemIcon(struct D2CharSelCompStrc * pCompUnit, uint8_t byEmblemIcon, uint8_t byPrimaryColor, uint8_t bySecondaryColor);
 void __stdcall D2COMP_LoadAllItemPalettes();
 void __stdcall D2COMP_InitEmblemColorTables();
 int __fastcall D2COMP_DrawUnitNameAndTitle(struct D2CharSelCompStrc * pCompUnit);

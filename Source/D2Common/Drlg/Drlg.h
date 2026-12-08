@@ -336,13 +336,11 @@ void __fastcall DRLGLEVEL_AdjustRoomCoordinates(struct D2DrlgLevelStrc * pLevel)
 struct D2RoomExStrc * __fastcall GetRoomOfCoord(struct D2DrlgLevelStrc * pLevel, int32_t nX, int32_t nY);
 BOOL __fastcall LEVEL_CheckIfLevelIsTown(eD2LevelId eLevel);
 BOOL __fastcall DRLG_ReturnZero(eD2LevelId eLevelId);
-int __fastcall Unreferenced_00642770(eD2LevelId eLevel);
 int __fastcall GetRoomByCoordsByLevel(struct D2DrlgStrc * pDrlg, int32_t nX, int32_t nY);
 // Allocates or returns existing D2DrlgActWarpsInfoStrc for a level. Copies Vis[8] and Warp[8] from LevelDefs.txt into nTargetArea[8] and nWarpId[8]. Linked list stored at pDrlg->pWarpsInfo (offset 0x90). Size: 0x48 bytes. Source: Drlg.cpp line 0x3E0.
 struct D2DrlgActWarpsInfoStrc * __fastcall DRLGACT_AllocWarpsInfo(struct D2DrlgStrc * pDrlg, eD2LevelId eLevel);
 // Sets a warp connection in the warps info structure. First searches for existing entry matching eLevel, then finds an empty slot if nWarpInfoIndex is -1. Empty slot = nTargetArea[i]==0 && nWarpId[i]==-1.
 struct D2DrlgActWarpsInfoStrc * __fastcall DRLGACT_SetWarpConnection(struct D2DrlgActWarpsInfoStrc * pDrlgActWarpsInfo, eD2LevelId eLevel, int32_t nWarpId, int32_t nWarpInfoIndex);
-eAct __stdcall TXT_LvlTypes_GetActFromLvlTypeId(int32_t nLvlTypeId);
 BOOL __fastcall DRLGACTMISC_CheckFlag0x1(struct D2DrlgStrc * pDrlg);
 // Initializes the per-act tile cache entry (D2DrlgTileDataStrc) for a given D2DrlgStrc by looking up the first matching tile from all tile projects using TILEPROJECT_LookupTilesInAllProjects, then populating pDrlgActSub18 via DRLGROOMTILE_FillTileData. Act 0 uses tile type 0/subtype 0, Act 1 uses subtype 1, Act 2 uses type 0x1d/subtype 0xC. Halts on null inputs or no tile found.
 void __fastcall InitCache(struct D2DrlgStrc * pDrlg, struct D2DrlgTileDataStrc * pDrlgActSub18);
@@ -365,7 +363,6 @@ void __fastcall ChangeActiveRoomBetweenLevels(struct D2RoomExStrc * pRoomEx, str
 // Frees room tile data and near-room arrays for neighboring level rooms.
 BOOL __stdcall DRLG_FreeAdjacentLevelRoomData(struct D2DrlgLevelStrc * pLevel);
 void __fastcall DRLG_FreeInactiveLevelData(struct D2DrlgStrc * pDrlg);
-BOOL __stdcall DRLG_ReturnZero_Unref_00643600();
 // Propagates tile animation data from one room's tile list to another. Copies animation frame data from the source room's tiles to the destination room's tiles. From DrlgAnim.cpp.
 void __fastcall DRLGANIM_PropagateAnimationData(struct D2RoomExStrc * pRoomExSrc, struct D2RoomExStrc * pRoomExDst);
 // Looks up tile library entry by type/index/subindex, randomly selects variant.
@@ -428,8 +425,6 @@ void __fastcall DRLGOUTJUNG_BuildKurastUpperBorders(struct D2DrlgLevelStrc * pLe
 void __fastcall DRLGOUTJUNG_BuildKurastCausewayBorders(struct D2DrlgLevelStrc * pLevel);
 // Finds an exit point at the half-width column of the outdoor level. Wrapper around FindExitPointOnColumn that passes X = (level width / 2) - 1. Called by DRLGOUTROOM_ComputeExitTargetPositions.
 void __fastcall DRLGOUTROOM_FindLeftExitPosition(struct D2DrlgLevelStrc * pLevel, int * pOutX, int * pOutY);
-// Finds an exit point at the near-full-width column of the outdoor level. Wrapper around FindExitPointOnColumn that passes X = level width - 2.
-void __fastcall DRLGOUTROOM_FindRightExitPosition(struct D2DrlgLevelStrc * pLevel, int * pOutX, int * pOutY);
 // Autotiling: computes 8-bit neighbor mask, looks up wall orientation from 256-entry table.
 void __stdcall DRLGOUTROOM_ComputeWallOrientations(struct D2RoomExStrc * pLevel);
 // Orchestrator: initializes grid, clips vertices, computes wall orientations for Act1 outdoor rooms.

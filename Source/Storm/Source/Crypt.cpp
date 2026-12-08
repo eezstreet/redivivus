@@ -181,22 +181,6 @@ void __thiscall Sha1_Append(D2Sha1ContextStrc * pCtx, uint8_t * pData, uint32_t 
     }
 }
 
-// Stores a 64-bit value big-endian into pbOut[0..7], low byte last, shifting the value right a byte per store. The 64-bit bit-length encoder that Sha1_Finalize / Sha1::Finalize emit inline; zero callers (MSVC out-of-line COMDAT copy).
-// Descriptive name; corroborated by the Mac PPC 1.10b Storm rlwimi/stb chain at 100a2b00.
-void __thiscall SSIG_StoreBigEndian64(uint8_t * pbOut, uint64_t qwValue) {
-    for (int i = 7; i >= 0; i--) {
-      pbOut[i] = (uint8_t)qwValue;
-      qwValue >>= 8;
-    }
-}
-
-void __fastcall Unreferenced_00425ee0(int nValue, uint8_t * pBytes) {
-    for (int i = 3; i >= 0; i--) {
-      pBytes[i] = (uint8_t)nValue;
-      nValue = (uint32_t)nValue >> 8;
-    }
-}
-
 // Storm SBig SHA-1 implementation - init, update, and finalize functions
 // @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
 // Was SBIG_SHA1Final. Oracle ".Finalize__4Sha1FPUc" @100a2ae0 = Finalize(unsigned char*). Basis: this+1 arg in both; sole callee is Sha1_Append / Sha1::Append in both; both emit the 8-byte big-endian bit length and then the 5 state words.
@@ -285,32 +269,6 @@ void __thiscall Sha1_Finalize(D2Sha1ContextStrc * pCtx, uint8_t * pDigest) {
         dwStateWord >>= 8;
       }
     }
-}
-
-// @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
-// Was SBIG_RSA_ModPowWrapper. DESCRIPTIVE, not an oracle name. Body = SBigPowMod(*p4, *p1, *p2, *p3) and nothing else - the middle of Crypt::RSA::Process, which the PPC emits inline. Zero callers: MSVC out-of-line COMDAT copy. Moved from SBig to SSignature.
-BigData * * __thiscall SSIGNATURE_RsaPowMod(BigData * * ppResult, BigData * * ppBase, BigData * * ppExponent, BigData * * ppModulus) {
-    SBig::SBigPowMod(*ppResult, *ppBase, *ppExponent, *ppModulus);
-    return ppResult;
-}
-
-// @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
-// Was SBIG_ExportBytesWithPadding. DESCRIPTIVE, not an oracle name. Body = SBigToBinaryBuffer into the caller's buffer, then zero-fill the remainder to the requested length - the exact tail of Crypt::RSA::Process. Zero callers: MSVC out-of-line COMDAT copy. Moved from SBig to SSignature.
-// 1.14d mac: 000099a0
-void * __thiscall SSIGNATURE_RsaExportZeroPadded(BigData * * ppBig, uint8_t * pOutBuf, uint32_t nBufLen) {
-    uint32_t nWritten;
-    SBig::SBigToBinaryBuffer(*ppBig, pOutBuf, nBufLen, &nWritten);
-    if (nWritten < nBufLen) {
-      SMem::SMemZero(pOutBuf + nWritten, nBufLen - nWritten);
-    }
-
-    return pOutBuf;
-}
-
-// @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
-// Was SBIG_RSA_LoadComponent. DESCRIPTIVE, not an oracle name - no PPC counterpart exists. Body is a single SBigFromBinary(this[0], bytes, len), i.e. one half of CryptRSA_Prepare. Zero callers in the whole program: an MSVC out-of-line COMDAT copy of a helper that was inlined at every use. Moved out of SBig into SSignature because that is the translation unit it belongs to.
-void __thiscall SSIGNATURE_RsaLoadComponent(BigData * * ppBig, void * pBytes, uint32_t nByteCount) {
-    SBig::SBigFromBinary(*ppBig, pBytes, nByteCount);
 }
 
 // @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.

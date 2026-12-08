@@ -133,7 +133,6 @@ namespace Bnclient {
 struct D2BNetClientCallbacksStrc * __fastcall BNCLIENT_GetCallbacks();
 // Returns a pointer to the global sgBNetClientCallbacks structure (lobby chat message queue) without initialization; use BNCLIENT_GetCallbacks on first access.
 struct D2BNetClientCallbacksStrc * __stdcall BNCLIENT_GetCallbackTable();
-void __stdcall thunk_BNMESSQUEUE_Shutdown();
 } // namespace Bnclient
 namespace Bnclient::_net_sid {
 // SHA-0 block transform (plain XOR schedule, no rotate). Every state rotate is SHL|SAR on a signed word, so for negative words it differs from both SHA-0 and SHA-1.

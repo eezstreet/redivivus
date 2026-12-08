@@ -132,35 +132,6 @@ static BOOL CheckRoomIfInRange(D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32
     return 0;
 }
 
-int32_t __stdcall GetTestedUnitsFromRoom(D2RoomStrc * pRoom, D2UnitStrc * * ppUnitList, UNITFINDTEST nfpUnitTest, D2UnitFindArgStrc * pUnitFindArg) {
-    D2UnitStrc* pUnit = pRoom->pUnitList;
-    int nCount = 0;
-    BOOL bBadPtr = IsBadCodePtr((FARPROC)nfpUnitTest);
-    if (bBadPtr) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x72);
-      exit(-1);
-    }
-
-    do {
-      int bPassed;
-      if (!pUnit) {
-        return nCount;
-      }
-
-      bPassed = (*nfpUnitTest)(pUnit, pUnitFindArg);
-      if (bPassed) {
-        ppUnitList[nCount] = pUnit;
-        nCount++;
-        if (nCount >= 0xf) {
-          Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x78);
-          exit(-1);
-        }
-      }
-
-      pUnit = pUnit->pRoomNext;
-    } while (true);
-}
-
 // Searches all rooms adjacent to pUnit's room for the nearest unit passing a caller-supplied predicate (fpUnitTest). Iterates each room's unit list, computes distance via GetDistanceToXY, and returns the closest unit within nRoomIdx tiles (0 = unlimited). Returns NULL if no candidate passes. Halts on bad function pointer.
 // 1.14d mac: 0018d8e1
 D2UnitStrc * __stdcall GetNearestTestedUnit(D2UnitStrc * pUnit, int32_t nX, int32_t nY, int32_t nRoomIdx, fpUnitTest nfpUnitTest) {

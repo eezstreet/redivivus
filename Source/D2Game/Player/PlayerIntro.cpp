@@ -63,8 +63,6 @@ static int gaNPCSpokenBitIndexMap[35][2] = {
     { 0x203, 0x21 },
     { 0x208, 0x22 }
 }; D2_STATIC_GUARD(gaNPCSpokenBitIndexMap, "gaNPCSpokenBitIndexMap");
-static int gaNPCSpokenBitIndexMap_0__1_[35][2] = { 0 }; D2_STATIC_GUARD(gaNPCSpokenBitIndexMap_0__1_, "gaNPCSpokenBitIndexMap_0__1_");
-static int gaNPCSpokenBitIndexMap_1__0_[35][2] = { 0 }; D2_STATIC_GUARD(gaNPCSpokenBitIndexMap_1__0_, "gaNPCSpokenBitIndexMap_1__0_");
 
 namespace D2Game::PLAYER::PlayerIntro {
 

@@ -46,9 +46,6 @@ int32_t __fastcall GetPalShiftIndex(struct D2UnitStrc * pUnit);
 // Tests whether screen point (nClickX, nClickY) falls within the clickable bounding box of a warp unit. Fetches the room's shadow/bounds data, transforms the warp's map position to screen coords, and returns 1 if the point is inside the bounds rectangle defined by pShadowBounds[1..4]. Halts fatally if called on a non-UNIT_WARP unit.
 BOOL __fastcall WARP_IsPointInClickArea(struct D2UnitStrc * pUnit, int32_t nClickX, int32_t nClickY);
 uint32_t __fastcall IsSelected(struct D2UnitStrc * pUnit);
-// TRUE when pUnit->eUnitType is UNIT_PLAYER or UNIT_MONSTER; halts (CUnit.cpp line 1939) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall CUNIT_IsPlayerOrMonster(struct D2UnitStrc * pUnit);
 void __fastcall SetTargetByTypeAndGUID(struct D2UnitStrc * pUnit, eD2UnitType eUnitType, int32_t nTargetGUID);
 void __fastcall FacePlayer(struct D2UnitStrc * pUnit);
 // Rotates the local player unit to face pUnit when the player is in Neutral or TownNeutral anim mode. Reads pUnit's position (static or dynamic path) and calls PATH_SetDirectionToTarget on the player's dynamic path. No-ops if the player is moving or has no dynamic path (halts fatally on null path).
@@ -75,9 +72,6 @@ uint16_t * __fastcall ROOM_GetWarpDestinationName(struct D2RoomStrc * pRoom, str
 uint16_t * __fastcall GetName(struct D2UnitStrc * pUnit);
 uint32_t __fastcall DecrementGfxTimer(struct D2UnitStrc * pUnit);
 void __fastcall CUNIT_SetUnitFlag3(struct D2UnitStrc * pUnit);
-// Returns the client-side dwStartLight (+0x68) of pUnit; halts (CUnit.cpp line 2623) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-uint32_t __fastcall CUNIT_GetStartLight(struct D2UnitStrc * pUnit);
 void __fastcall SetLightRadius(struct D2UnitStrc * pUnit, int32_t nLightRadiusX);
 // @wasnamed MonsterDiedTrigger
 // @basis behaviour-confirmed and caller-corroborated. The old name was wrong in both halves and was flagged by the preceding pass. Body: null-check, then GFX_AddOverlayToUnit(pUnit, eOverlay, type, 0, nDuration, 0,0,0) with type 1 when nDuration > 0 and type 2 (engine default duration) otherwise, plus a fixed sound for OVERLAY_steallife and OVERLAY_stealmana. Nothing counts, reports or reacts to a death, and the subject is a plain D2UnitStrc, not a monster - MonsterMessage passes non-monster units through five of the six call sites' shared path.

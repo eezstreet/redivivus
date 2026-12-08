@@ -120,10 +120,6 @@ D2_INLINE uint8_t __stdcall D2GFX_GetColorFromCurrentPallete(uint8_t nRed, uint8
     return D2CMP::Draw::D2GFX_FindNearestPaletteIndex(MostLikelyCurrentPalletePtr, 0x100, nRed, nGreen, nBlue);
 }
 
-void __stdcall Unreferenced_004fb1b0() {
-    D2gfx::D2GFX::D2GFX_SetPalette(MostLikelyCurrentPalletePtr);
-}
-
 // 1.14d mac: 0004c43a
 void __fastcall D2WINPAL_CopyPalette(void * pDest) {
     memcpy(pDest, gPaletteDataBase, 0x3100);

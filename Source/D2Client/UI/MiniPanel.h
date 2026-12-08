@@ -22,11 +22,9 @@ namespace D2Client::UI::MiniPanel {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __stdcall SetGlobalAlwaysRun();
 void __stdcall UpdateGlobalAlwaysRun();
-void __stdcall MINIPANEL_DrawButton(int32_t nFrameNumber, int32_t nPositionX, int32_t nPositionY);
 void __stdcall MINIPANEL_DrawAllButtons(int32_t bVisible);
 BOOL __stdcall IsLeftScreenOpen();
 BOOL __stdcall IsRightScreenOpen();
-int __fastcall Unreferenced_0047ec20(int param_1);
 void __stdcall INPUT_MiniPanelMouseUp(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_MiniPanelMouseDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall MINIPANEL_Init();

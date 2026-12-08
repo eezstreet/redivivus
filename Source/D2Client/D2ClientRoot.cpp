@@ -94,18 +94,6 @@ static uint32_t gdwWarpFadeExpireTime = 0; D2_STATIC_GUARD(gdwWarpFadeExpireTime
 
 namespace D2Client {
 
-void __stdcall CMD_AutomapCenterOnPlayer_Unref_0040d530() {
-    Fog::Debug::CleanupSymbolsWithRefcount(1);
-}
-
-// Triggers end-game congrats flow: set gShowEndGameCongrats, reset beta index, send exit packet, set ExitVar3.
-void TriggerEndGameCongratsExit() {
-    gShowEndGameCongrats = 1;
-    gBetaScreenIndex = 0;
-    GAME::Msg::NET_D2GS_CLIENT_Send_0x69();
-    D2CLIENT_ExitVar3 = 1;
-}
-
 // SelectProc=1 handler: target must be a selectable corpse (type 2). Thunk that pushes pTargetUnit and calls SKILLS_IsSelectableCorpse2. pUnit (ECX) is the caster and is not read; pTargetUnit (EDX) is the unit under the cursor, which SKILL_CheckActiveSkillSelectProc puts in EDX (00464335) and SKILL_ExecuteSelectProc passes through to the CALL at 004642f1.
 // 1.14d mac: 000fe88e
 int __fastcall SKILL_SelectProc_IsSelectableCorpse2(D2UnitStrc * pUnit, D2UnitStrc * pTargetUnit) {
@@ -764,12 +752,6 @@ void __stdcall ClientLight_UpdateRoomLightPulse() {
     }
 }
 
-int32_t __fastcall RNG_GetRandomInRangeWithMin(uint32_t * pSeed, int32_t nMin, int32_t nRange) {
-    int64_t nNextSeed = (uint64_t)*pSeed * 0x6ac690c5 + (uint64_t)pSeed[1];
-    *(int64_t*)pSeed = nNextSeed;
-    return (nRange - 1U & (uint32_t)nNextSeed) + nMin;
-}
-
 // Returns 1 if the current arena level flag (bit 1 of CLIENT_ArenaFlags) is set, indicating the active level is designated as an arena level.
 // 1.14d mac: 0006c23a
 int32_t __stdcall CLIENT_IsArenaLevel() {
@@ -799,25 +781,6 @@ void __fastcall CLIENT_ToggleDefaultActiveFlag(int32_t bSet) {
     CLIENT_ArenaFlags |= ARENAFLAG_DefaultActive;
 }
 
-uint32_t __stdcall ROSTER_GetArenaKillCountGlobal() {
-    // Static local variables (originally global data)
-    static uint32_t gaChattablePlayers = 0x3; D2_STATIC_GUARD(gaChattablePlayers, "D2Client::ROSTER_GetArenaKillCountGlobal::gaChattablePlayers");
-
-    return gaChattablePlayers;
-}
-
-int Unreferenced_0047a9e0() {
-    return CLIENT_ArenaFlags & 0x40;
-}
-
-int Unreferenced_0047a9f0() {
-    return CLIENT_ArenaFlags & 0x80;
-}
-
-int Unreferenced_0047aa00() {
-    return CLIENT_ArenaFlags & 0x200;
-}
-
 // Stores the default player class id (global 0x00712f00) that CLIENT_GetDefaultCharClass returns.
 // Provenance: only writer of 0x00712f00, paired with the getter's only read; sole caller ClientInit_PlayerClassId.
 // 1.14d mac: 0006c29b
@@ -835,16 +798,6 @@ eD2PlayerClassIDDWORD __stdcall CLIENT_GetDefaultCharClass() {
 // 1.14d mac: 0006c2c0
 uint32_t __stdcall CLIENT_IsArenaMode() {
     return CLIENT_ArenaFlags >> 8 & 1;
-}
-
-int __fastcall Unreferenced_0047aa40(uint16_t * pChar) {
-    if (*pChar < 0x100) {
-      int iVar1;
-      iVar1 = isspace((uint32_t)*pChar);
-      return iVar1;
-    }
-
-    return 0;
 }
 
 // Small callback/thunk that reads a party names field from ECX+0x124 and forwards it to AUTOMAP_SetPartyNames.
@@ -962,10 +915,6 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x5E_QUESTPICKS(char * pBytes) {
     bReceivedQuestAvailabilityPacket = 1;
 }
 
-int __stdcall Unreferenced_004b92d0(int param_1) {
-    return bReceivedQuestAvailabilityPacket;
-}
-
 // 1.14d mac: 0007eea6
 uint32_t __stdcall GetQuestAvailabilityByIndex(int32_t nUnused, int32_t nQuestIndex) {
     if (!bReceivedQuestAvailabilityPacket) {
@@ -988,16 +937,6 @@ void __fastcall thunk_ExitGamePlayCutScene(uint8_t * pPacket) {
 // Handles GS→client packet 0x89: forwards byte pBytes[1] (subcommand/type) to Storm::Source::ClientEngine::HandleIncoming0x89 for game-state update processing.
 void __fastcall NET_D2GS_CLIENT_Incoming0x89_QUESTEVENTTRIGGER(char * pBytes) {
     Source::ClientEngine::HandleIncoming0x89((uint32_t)(uint8_t)pBytes[1]);
-}
-
-// The item on the local player's cursor, or NULL without a player. Unreferenced in 1.14d.
-D2UnitStrc * __stdcall Unreferenced_004bf990() {
-    D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
-    if (pPlayer) {
-      return D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pPlayer->pInventory);
-    }
-
-    return nullptr;
 }
 
 int __stdcall TEXT_EmptyCallback() {
@@ -1034,10 +973,6 @@ void __stdcall TEXT_SetUnknownFlag(D2UIMouseMsgStrc * pMsg) {
     }
 
     UI::Inv::INV_HandleInventoryMouseMove(pMsg);
-}
-
-int __stdcall TEXT_EmptyCallback_Unref_004c2530() {
-    return 0;
 }
 
 // 1.14d mac: 001288b4

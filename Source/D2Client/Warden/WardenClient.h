@@ -76,14 +76,6 @@ namespace D2Client::Warden {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __thiscall WARDEN_RC4Decrypt(struct D2RC4StateStrc * pState, uint8_t * pData, uint32_t nLen);
-struct D2WardenModuleStrc * __fastcall Unreferenced_0047fbc0(struct D2WardenModuleStrc * pModule);
-// @sourcefile .\WARDEN\WardenClient.cpp
-void __fastcall WARDEN_CbAllocModuleStruct(uint32_t nSize);
-// @sourcefile .\WARDEN\WardenClient.cpp
-void __fastcall WARDEN_CbFreeModuleStruct(void * pModuleStruct);
-// @sourcefile .\WARDEN\WardenClient.cpp
-struct D2WardenModuleStrc * __thiscall WARDEN_DestroyModuleObject(struct D2WardenModuleStrc * ppModule, uint8_t bFreeStruct);
-BOOL __stdcall WARDEN_DownloadModule(char * szKey, void * pData, uint32_t nSize);
 // @sourcefile .\WARDEN\WardenClient.cpp
 void __stdcall WARDEN_UnloadActiveModule();
 // @sourcefile .\WARDEN\WardenClient.cpp

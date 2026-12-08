@@ -278,7 +278,6 @@ void __stdcall DATATBLS_UnloadQualityItemsTxt();
 // Compiles the gems.txt data table into the runtime pTxtGems array via CompileTxt with a 42-field schema (gem name/letter/code plus weapon/helm/shield mod triplets). For each row, resolves the 3-char gem letter code to a string-table index (STRTABLE_LookupString) stored at +0x2c, and links each gem to its owning item record: writes 0xFFFFFFFF placeholder gem-offset into the item's szCode area (+0x70) and sets sgpTxtItems[code].dwGemOffset to the gem's row index. Called once during item data-table init.
 void __fastcall TXT_AllocTxt_gems(struct D2PoolManagerStrc * pMemory);
 void __stdcall DATATBLS_UnloadGemsTxt();
-void * __stdcall DATATBLS_GetGemDataTables();
 // Defines the binary field schema for books.txt (name/KEY_WORD, scrollspellcode/RAW4, bookspellcode/RAW4, pSpell/INT, scrollskill/NAME_INT, bookskill/NAME_INT, spellicon/CHAR, basecost/INT, costpercharge/INT) and calls CompileTxt to parse it into pTxtBooks. In: pMemory pool.
 void __fastcall TXT_AllocTxt_books(struct D2PoolManagerStrc * pMemory);
 void __stdcall DATATBLS_UnloadBooksTxt();
@@ -287,7 +286,6 @@ void __stdcall DATATBLS_UnloadLowQualityItemsTxt();
 // Loads and compiles the ItemRatio.txt data table. Builds a D2BinFieldInputStrc field-definition array (Version, Uber, Class Specific, then Unique/Rare/Set/Magic/HiQuality/Normal drop-chance + Divisor + Min columns at their struct offsets) and passes it to DataTbls::CompileTxt with row size 0x44, storing the parsed table into the global pTxtItemRatio and its row count into nTxtItemRatioSize. Allocates from the supplied D2PoolManagerStrc. Called once during data-table init.
 void __fastcall TXT_AllocTxt_itemratio(struct D2PoolManagerStrc * pMemory);
 void __stdcall DATATBLS_UnloadItemRatioTxt();
-void * __stdcall DATATBLS_GetItemRatioDataTables();
 int SORT_ItemDescPriority(const struct D2ItemStatCostDescPriorityStrc * pEntry1, const struct D2ItemStatCostDescPriorityStrc * pEntry2);
 // Builds the itemstatcost.txt field-descriptor array (52 columns) and compiles it into the in-memory ItemStatCost table via DataTbls::CompileTxt (record size 0x144), enforcing a max of 0x1FF stats (fatal error otherwise). Then post-processes op-relationships: clears each stat's aOpBaseDependents arrays to -1, derives the charged-skill-level bit count (clamped 1..8, default 6) and its mask, and for every stat with an op walks its op-base/op-stat references to populate the dependency graph (aOpBaseDependents, aOpRelations, bHasOpBaseDependencies/bHasOp4Or5Dependency flags) plus special-case stat flag bits. Finally collects stats with a nonzero descpriority, qsorts them via SORT_ItemDescPriority, and allocates/stores the sorted pItemStatCostDescPriority list. __fastcall, pMemory in ECX.
 // @sourcefile .\DATATBLS\ItemTbls.cpp
@@ -316,11 +314,6 @@ void __stdcall ITEMTBLS_FreeItemTypes();
 void __fastcall TXT_AllocTxt_runes(struct D2PoolManagerStrc * pMemory);
 void __stdcall ITEMTBLS_FreeRunes();
 struct D2RunesTxtTableStrc * __stdcall TXT_GetRuneTableSize();
-struct D2RunesTxt * __stdcall ITEMTBLS_GetRunewordTxtRecord(int32_t nRunewordId);
-void * __stdcall DATATBLS_GetMonItemPercentDataTables();
-void * __stdcall DATATBLS_GetPlrTypeModeDataTables();
-void * __stdcall DATATBLS_GetMonModeDataTables();
-void * __stdcall DATATBLS_GetObjTypeModeDataTables();
 #endif // D2_MODULE_D2Common
 // 1 internal function (defined in .cpp)
 

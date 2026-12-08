@@ -510,49 +510,4 @@ void __fastcall PARTYSCREEN_SetHostileRelation(::SGAMEDATA * pGame, D2UnitStrc *
     UNIT::PlayerList::SendRelationshipStatus(pGame, pUnit, pTarget, 8, 1);
 }
 
-uint32_t __fastcall PLAYERSCREEN_CheckUnitsCanSeeEachOther(uint32_t dwUnused, D2UnitStrc * pUnit, D2UnitStrc * pOtherUnit) {
-    uint32_t bCanSeeEachOther;
-    uint32_t nFlags;
-    eD2UnitType eUnitTypeA = UNIT_COUNT;
-    if (pUnit) {
-      eUnitTypeA = pUnit->eUnitType;
-    }
-
-    D2UnitStrc* pUnitA = pUnit;
-    D2UnitStrc* pUnitB = pOtherUnit;
-    switch (eUnitTypeA) {
-      case UNIT_PLAYER:
-        {
-          nFlags = UNIT::PlayerList::PLAYERLIST_GetFlagsMasked(pUnitA, pUnitB, 8);
-          return (uint32_t)!nFlags;
-        }
-      case UNIT_MONSTER:
-        {
-          eUnitTypeA = UNIT_COUNT;
-          if (pOtherUnit) {
-            eUnitTypeA = pOtherUnit->eUnitType;
-          }
-
-          pUnitA = pOtherUnit;
-          pUnitB = pUnit;
-          switch (eUnitTypeA) {
-            case UNIT_PLAYER:
-              {
-                nFlags = UNIT::PlayerList::PLAYERLIST_GetFlagsMasked(pUnitA, pUnitB, 8);
-                return (uint32_t)!nFlags;
-              }
-            case UNIT_MONSTER:
-              {
-                bCanSeeEachOther = D2Common::PATH::Path::IsAllyOf(pUnit, pOtherUnit);
-                return bCanSeeEachOther;
-              }
-          }
-
-          break;
-        }
-    }
-
-    return 0;
-}
-
 } // namespace D2Game::PLAYER::PlayerScreen

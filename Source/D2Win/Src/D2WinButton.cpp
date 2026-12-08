@@ -86,19 +86,6 @@ void __fastcall D2WINBUTTON_SetTextWithFont(::D2WinButton * pButton, int32_t nFo
     D2Lang::Unicode::UNISYS::STRING_CopyWideString(pButton->wszLabel, wszText);
 }
 
-// Sets button text from string table ID, font ID (field 0x18), and text color (field 0x99). Wrapper around SetTextWithFont using GetLocaleString.
-void __fastcall D2WINBUTTON_SetLocalizedTextWithFont(::D2WinButton * pButton, int32_t nFontId, uint16_t wStringId, int32_t nTextColor) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x96);
-      exit(-1);
-    }
-
-    pButton->nFontId = nFontId;
-    pButton->nTextColor = nTextColor;
-    uint16_t* wSource = D2Lang::StrTable::strtable::GetLocaleString(wStringId);
-    D2Lang::Unicode::UNISYS::STRING_CopyWideString(pButton->wszLabel, wSource);
-}
-
 // Sets button bounding box: x, y, width, height (fields 3-6).
 // 1.14d mac: 0004393a
 void __fastcall D2WINBUTTON_SetBounds(::D2WinButton * pButton, int32_t nX, int32_t nY, int32_t nWidth, int32_t nHeight) {

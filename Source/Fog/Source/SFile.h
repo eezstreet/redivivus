@@ -117,16 +117,6 @@ void __fastcall FILETOOLS_SetLogFilePathWithoutDateAndExtension2(char * szSuffix
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 int __fastcall SFILE_EnsurePathEndsWithBackslash(char * szText1, uint32_t nMaxLen);
 int __fastcall SFILE_MoveDirectoryRecursive(LPCSTR szSrcRoot, LPCSTR szDstRoot);
-uint32_t * __fastcall Unreferenced_00407260(uint32_t * pData);
-char * __fastcall Unreferenced_00407270(char * pPathStorage);
-int __fastcall Unreferenced_00407280(int param_1);
-int __fastcall Unreferenced_00407290(intptr_t param_1);
-int32_t __thiscall SFILE_CalculateBufferOffset(int32_t pThis, int32_t nBufferOffset);
-char * ERRORMANAGER_SprintfToBuffer(char * szText1, char * szText2, ...);
-char * ERRORMANAGER_SnprintfTerminated(char * szText1, size_t nSize, char * szText2, ...);
-int32_t __fastcall SFILE_JulianDayNumber(int32_t nYear, int32_t nMonth, int32_t nDay);
-void __fastcall SFILE_GregorianCalendarFromJulian(int32_t nJulianDay, int * pYear, int * pMonth, int * pDay);
-void __fastcall SFILE_DeleteOldLogFiles(char * szLogPrefix);
 void __stdcall LOGFILE_StoreGameStartupInfo();
 #endif // D2_MODULE_Fog
 // 1 internal function (defined in .cpp)

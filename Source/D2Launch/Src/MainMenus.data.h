@@ -17,14 +17,12 @@
 struct DC6;
 struct FORMS_AnimFrameStrc;
 
-extern char gpCutscenesBlackBarTexture[8];
 extern int32_t gaMenuFormFontParamsFont1[2];
 extern int32_t gaMenuFormFontParamsFont0Ex4[2];
 extern int32_t gaMenuFormFontParamsFont4Ex1[2];
 extern int32_t gaMenuFormFontParamsFont5[2];
 extern int32_t gaMenuFormFontParamsFont4[2];
 extern int32_t gaMenuFormFontParamsFont8[2];
-extern int32_t gaMenuTextBoxScrollbarGeom0[3];
 extern FORMS_AnimFrameStrc gaCharSelectAnimFramesAssassin[5];
 extern FORMS_AnimFrameStrc gaCharSelectAnimFramesDruid[5];
 extern FORMS_AnimFrameStrc gaCharSelectAnimFramesAmazon[5];
@@ -34,7 +32,6 @@ extern FORMS_AnimFrameStrc gaCharSelectAnimFramesSorceress[5];
 extern FORMS_AnimFrameStrc gaCharSelectAnimFramesPaladin[5];
 extern FORMS_AnimFrameStrc gaMainMenuLogoLeftAnimFrames[5];
 extern FORMS_AnimFrameStrc gaMainMenuLogoRightAnimFrames[5];
-extern int32_t gaMenuTextBoxScrollbarGeom1[3];
 extern int32_t gaMenuTextBoxScrollbarGeom2[3];
 extern int32_t gaMenuTextBoxScrollbarGeom3[3];
 extern int32_t gaMenuTextBoxScrollbarGeom4[3];

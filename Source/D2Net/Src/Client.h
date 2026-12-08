@@ -1358,18 +1358,12 @@ uint32_t __stdcall NET_D2GS_CLIENT_ExtractPacketSize_from0xAE(char * pBytes, uin
 uint32_t __stdcall NET_D2GS_CLIENT_SendPacketAfterChecks(uint32_t nSize, int32_t Unused, char * pBytes);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Net)
-// Sets client connection timeout value in gnNetConnectionTimeoutMs. Thread-safe update via critical section. Only applies to non-singleplayer modes.
-void __fastcall NET_CLIENT_SetConnected(int32_t bConnected);
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall CLIENT_ServerConnectionThread_lpStartAddress(void * lpThreadParam);
 // @sourcefile .\SRC\Client.cpp
 int __stdcall NET_D2GS_CLIENT_ParseRecvBufferIntoPacketQueues();
-void Unreferenced_0052aaa0();
-void Unreferenced_0052aad0();
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall ThreadClientToServer(void * lpThreadParam);
-// Sends packet to server. Validates packet size <= 0x204 bytes, forwards to NET_SendPacketToClient (misnomer in callee name).
-void __fastcall NET_CLIENT_SendPacketToServer(void * pUnused, uint16_t nPacketSize, char * pPacket);
 // @sourcefile .\SRC\Client.cpp
 void __fastcall NET_D2GS_CLIENT_HandleIncomingBufferAndCreatePacket(char * pBytes, size_t pBytesSize);
 #endif // D2_MODULE_D2Net

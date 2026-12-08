@@ -129,9 +129,9 @@ void OGL_SetBlendMode(int nBlendMode); // 1.14d mac: 002dfcf5
 // Named from the Mac body: no Windows 1.14d twin (inlined there or Mac-only); description checked against this decompilation.
 void OGL_SetTextureFilter(int nFilter); // 1.14d mac: 002dfdb0
 struct D2RenderStatisticsStrc * OGL_GetRenderStatistics(); // 1.14d mac: 002dfe26
-void OGL_OpenWindowHook2() __attribute__((noinline)); // 1.14d mac: 002dfe2d
-void OGL_CloseWindowHook1() __attribute__((noinline)); // 1.14d mac: 002dfe32
-void OGL_OpenWindowHook1() __attribute__((noinline)); // 1.14d mac: 002dfe37
-void OGL_CloseWindowHook2() __attribute__((noinline)); // 1.14d mac: 002dfe3c
+__attribute__((noinline)) void OGL_OpenWindowHook2(); // 1.14d mac: 002dfe2d
+__attribute__((noinline)) void OGL_CloseWindowHook1(); // 1.14d mac: 002dfe32
+__attribute__((noinline)) void OGL_OpenWindowHook1(); // 1.14d mac: 002dfe37
+__attribute__((noinline)) void OGL_CloseWindowHook2(); // 1.14d mac: 002dfe3c
 
 } // namespace D2OpenGL::oglCore

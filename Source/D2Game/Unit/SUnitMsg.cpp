@@ -147,7 +147,6 @@ typedef void (__fastcall *fnUpdateGameInformation)(WORD nGameId, char * szCharNa
 #endif
 
 static uint32_t gaStartingLevelByAct[5] = { 0x1, 0xf, 0x14, 0x1a, 0x20 }; D2_STATIC_GUARD(gaStartingLevelByAct, "gaStartingLevelByAct");
-static uint32_t gaStartingLevelByAct_act5[5] = { 0 }; D2_STATIC_GUARD(gaStartingLevelByAct_act5, "gaStartingLevelByAct_act5");
 static int gnActCount = 0x5; D2_STATIC_GUARD(gnActCount, "gnActCount");
 
 namespace D2Game::UNIT::SUnitMsg {

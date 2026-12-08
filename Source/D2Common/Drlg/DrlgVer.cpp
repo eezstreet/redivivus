@@ -239,19 +239,6 @@ void __fastcall DRLGVER_FreeVertices(D2PoolManagerStrc * pMemory, D2DrlgVertexSt
     *ppVertices = 0;
 }
 
-void __fastcall Unreferenced_0067d250(D2DrlgVertexStrc * * ppVertices) {
-    D2DrlgVertexStrc* pDVar2;
-    D2DrlgVertexStrc* pDVar1 = *ppVertices;
-    D2DrlgVertexStrc* pDVar3 = 0;
-    while (pDVar2 = pDVar1) {
-      pDVar1 = pDVar2->pNext;
-      pDVar2->pNext = pDVar3;
-      pDVar3 = pDVar2;
-    }
-
-    *ppVertices = pDVar3;
-}
-
 // 1.14d mac: 00150e1c
 void __fastcall GetCoordDiff(D2DrlgVertexStrc * pDrlgVertex, int * pDiffX, int * pDiffY) {
     *pDiffX = pDrlgVertex->pNext->nPosX - pDrlgVertex->nPosX;

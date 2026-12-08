@@ -230,10 +230,6 @@ static BOOL BNDOWNLOAD_LaunchVerifiedExecutables(LPCSTR szFileList, LPCSTR szDir
     return *szFileList == 0;
 }
 
-void __fastcall BNDOWNLOAD_UpdateProgressPercent(uint32_t dwUnused, int32_t nBytesDone, uint32_t nTotalSize) {
-    gnNetworkSendState = (uint32_t)(nBytesDone * 100) / nTotalSize;
-}
-
 // 1.14d mac: 0005450f
 void __fastcall BNDOWNLOAD_ResetState(uint32_t nResetValue) {
     /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&lpCriticalSection_00881f64);

@@ -46,18 +46,6 @@ static uint32_t gnSmackerDecodeState = 0; D2_STATIC_GUARD(gnSmackerDecodeState, 
 
 namespace D2Gdi::Renderer::Windowed {
 
-void __fastcall AdjustPerspectivePosition_Unref_00646010(int nPosX, int nPosY, int nBais, int * pXAdjust, int * pYAdjust) {
-
-}
-
-void __fastcall AdjustPerspectivePosition_Unref_006460d0(int nPosX, int nPosY, int nBais, int * pXAdjust, int * pYAdjust) {
-
-}
-
-void __fastcall AdjustPerspectivePosition_Unref_006bf250(int nPosX, int nPosY, int nBais, int * pXAdjust, int * pYAdjust) {
-
-}
-
 BOOL __fastcall Initialize(HINSTANCE hInstance) {
     return 1;
 }
@@ -135,12 +123,6 @@ BOOL __fastcall CreateWindow(HWND hWnd, int nResolutionMode) {
     RENDERER_WINDOWED_CreateDebugFont();
     RENDERER_WINDOWED_UpdateScaleFactor(nResolutionMode);
     return 1;
-}
-
-void Unreferenced_006c7c90() {
-    DeleteObject(RENDERER_WINDOWED_hDIBitmap);
-    gpRenderBackBufferBits = 0;
-    D2GfxRendereInitFunctionsStrc->nfpFillYBufferTable(nullptr, 0, 0, 0);
 }
 
 BOOL __stdcall BeginCutScene() {
@@ -318,87 +300,8 @@ BOOL __fastcall SetOption(int nOption, intptr_t nValue) {
     return 0;
 }
 
-// Palette quantization via brute-force nearest-neighbor search. Iterates all 256 palette entries (prgbq_00989c40), calculates Manhattan distance (|R1-R2| + |G1-G2| + |B1-B2|) in RGB space, returns index of closest match. Classic indexed color dithering support for 8-bit framebuffer.
-uint8_t __fastcall RENDERER_WINDOWED_FindNearestPaletteIndex(int nRed, int nBlue, int nGreen) {
-    int nDist;
-    int nBlueDelta;
-    uint32_t uVar2 = 0;
-    int iVar1 = 10000;
-    uint32_t nPaletteIdx = 1;
-    do {
-      int nRedDelta;
-      nRedDelta = (uint32_t)prgbq_00989c40[nPaletteIdx].rgbRed - nRed;
-      if (nRedDelta < 0) {
-        nRedDelta = -nRedDelta;
-      }
-
-      nDist = (uint32_t)prgbq_00989c40[nPaletteIdx].rgbGreen - nGreen;
-      if (nDist < 0) {
-        nDist = -nDist;
-      }
-
-      nBlueDelta = (uint32_t)prgbq_00989c40[nPaletteIdx].rgbBlue - nBlue;
-      if (nBlueDelta < 0) {
-        nBlueDelta = -nBlueDelta;
-      }
-
-      nRedDelta = nBlueDelta + nDist + nRedDelta;
-      if (nRedDelta < iVar1) {
-        uVar2 = nPaletteIdx & 0xff;
-        iVar1 = nRedDelta;
-      }
-
-      nPaletteIdx++;
-    } while ((int)nPaletteIdx < 0x100);
-
-    return (uint8_t)uVar2;
-}
-
 int * __fastcall GetRendererStatistics() {
     return nullptr;
-}
-
-// Stores RENDERER_WINDOWED_hPalette in *phPalette and the RGBQUAD table at 0x989c40 in *ppRgbQuad; halts (lines 546/547) on a NULL out-pointer.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __fastcall RENDERER_WINDOWED_GetPalette(HPALETTE * phPalette, RGBQUAD * * ppRgbQuad) {
-    if (!phPalette) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x222);
-      exit(-1);
-    } else {
-      if (!ppRgbQuad) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x223);
-        exit(-1);
-      }
-
-      *phPalette = RENDERER_WINDOWED_hPalette;
-      *ppRgbQuad = prgbq_00989c40;
-      return;
-    }
-}
-
-// Windowed GDI renderer helper functions - DIB section allocation, palette conversion, line drawing (Bresenham), crop rect calculation, Smacker video blitting
-void __fastcall RENDERER_WINDOWED_GetFramebufferInfo(uint32_t * ppvBitsOut, uint32_t * pnHeightOut, uint32_t * pnWidthOut) {
-    if (!ppvBitsOut) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x230);
-      exit(-1);
-    } else if (!pnHeightOut) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x231);
-      exit(-1);
-    } else {
-      if (!pnWidthOut) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x232);
-        exit(-1);
-      }
-
-      *ppvBitsOut = (uint32_t)(uintptr_t)gpRenderBackBufferBits;
-      *pnHeightOut = RENDERER_nWindowHeight;
-      *pnWidthOut = RENDERER_nWindowWidth;
-      return;
-    }
-}
-
-HBITMAP __stdcall RENDERER_WINDOWED_GetInitFunctionsStrc() {
-    return (HBITMAP)D2GfxRendereInitFunctionsStrc;
 }
 
 BOOL __fastcall DrawShadowTile(D2TileLibraryEntryStrc * pTile, int32_t nPosX, int32_t nPosY, int32_t nDrawMode, int32_t nScreenPanels) {
@@ -500,10 +403,6 @@ BOOL __fastcall DrawWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPos
     }
 
     return bAnyDrawn;
-}
-
-void __fastcall SetDefaultPerspectiveFactor_Unref_006c95c0() {
-
 }
 
 BOOL __fastcall DrawGroundTile(D2TileLibraryEntryStrc * pTile, D2GfxLightExStrc * pLight, int nPosX, int nPosY, int nWorldXpos, int nWorldYpos, BYTE nAlpha, int nScreenPanels, void * pTileData) {

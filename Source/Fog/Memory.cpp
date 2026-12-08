@@ -917,10 +917,6 @@ void * __fastcall ReAlloc(D2PoolManagerStrc * pMemory, void * pMemoryToRealloc, 
     exit(-1);
 }
 
-void __fastcall FOG_SetServerMemHeap(pfnBlizzardError pfnFunc) {
-    gpServerMemHeap = (uint32_t)(uintptr_t)pfnFunc;
-}
-
 // 1.14d mac: 002f3336
 void * __fastcall AllocClientMemory(size_t nAllocSize, char * szFile, int32_t nLine, int32_t nNull) {
     void* pMemory = Memory::Alloc(nullptr, nAllocSize, szFile, nLine);
@@ -936,15 +932,6 @@ BOOL __fastcall FreeClientMemory(void * pMemoryToFree, char * szFile, int32_t nL
     void* pMemPtr = pMemoryToFree;
     Memory::Free(nullptr, &pMemPtr, szFile, nLine);
     return 1;
-}
-
-void * __fastcall ReAllocClientMemory(void * pMemory, size_t nSize, char * szFile, int32_t nLine, uint32_t nUnused) {
-    void* pNewMemory = ReAlloc(nullptr, pMemory, nSize, szFile, nLine);
-    if (!pNewMemory) {
-      Src::ErrorManager::FOG_ErrorHandler(ERROR_OutOfMemoryError, szFile, nLine, "");
-    }
-
-    return pNewMemory;
 }
 
 // Allocates server-side memory from the pool manager. Returns void* to allocated memory. Calls FOG_ErrorHandler on allocation failure.

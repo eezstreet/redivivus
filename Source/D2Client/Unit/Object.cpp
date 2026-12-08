@@ -205,26 +205,6 @@ D2ShrineDispatchEntryStrc aShrineDispatchTable[23] = {
     }
 }; D2_GLOBAL_GUARD(aShrineDispatchTable, "D2Client::UNIT::Object::aShrineDispatchTable");
 } // namespace D2Client::UNIT::Object
-static char cObjectDataPeriod[18] = {
-    '.',
-    '\\',
-    'U',
-    'N',
-    'I',
-    'T',
-    '\\',
-    'O',
-    'b',
-    'j',
-    'e',
-    'c',
-    't',
-    '.',
-    'c',
-    'p',
-    'p',
-    '\x00'
-}; D2_STATIC_GUARD(cObjectDataPeriod, "cObjectDataPeriod");
 namespace D2Client::UNIT::Object {
 int nShrineDispatchTableSize = 0x17; D2_GLOBAL_GUARD(nShrineDispatchTableSize, "D2Client::UNIT::Object::nShrineDispatchTableSize");
 } // namespace D2Client::UNIT::Object
@@ -251,15 +231,6 @@ static fnObjectClientFn gpObjectClientFunctionDispatchTable[19] = {
 }; D2_STATIC_GUARD(gpObjectClientFunctionDispatchTable, "gpObjectClientFunctionDispatchTable");
 
 namespace D2Client::UNIT::Object {
-
-void __stdcall DIALOG_FreeNpcInteractionDialog() {
-    if (!UI::npcmenu::gNpcMenuState.pInteractionDialog) {
-      return;
-    }
-
-    UI::Dialog::FreeDialogStrc(UI::npcmenu::gNpcMenuState.pInteractionDialog);
-    UI::npcmenu::gNpcMenuState.pInteractionDialog = 0;
-}
 
 // 1.14d mac: 0011eefb
 static void __stdcall OBJECT_SetLightRGB(D2UnitStrc * pUnit, uint16_t nRadius, uint8_t byRed, uint8_t byGreen, uint8_t byBlue) {

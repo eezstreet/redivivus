@@ -61,8 +61,6 @@ void __stdcall thunk_CMD_UseBeltSlot3();
 // Thunk to CMD_UseBeltSlot4 (00498d10). This is the address installed in the key-command
 // handler table.
 void __stdcall thunk_CMD_UseBeltSlot4();
-uint32_t __stdcall PANEL_GetMiniPanelClickedButtonFlag();
-uint32_t __stdcall INV_HasItemToDescribe();
 void __stdcall LoadPanelImages();
 void __stdcall FreePanelImages();
 void __stdcall PANEL_DrawHostileIndicator();
@@ -85,7 +83,6 @@ void __stdcall PANEL_DrawBeltSlots(int32_t nFrameNumber);
 void __stdcall DRAW_EquipmentNeedArrows();
 void __stdcall Draw_EquipmentNeedToRepairBody();
 void __stdcall PANEL_DrawPanelLayout();
-void Unreferenced_00498310();
 void __stdcall PANEL_DrawLife();
 void __stdcall DRAW_UI_BorderLeft();
 void __stdcall DRAW_UI_BorderRight();
@@ -111,9 +108,6 @@ void __stdcall CMD_UseBeltSlot3();
 void __stdcall CMD_UseBeltSlot4();
 void __fastcall PANEL_SetBeltSlotHasItem(uint32_t nIndex, int bHasItem);
 void __stdcall PANEL_ClearBeltSlotHover();
-// Stores nState in gnBeltPanelState; halts (panel.cpp line 2823) when nState is negative.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __fastcall PANEL_SetBeltPanelState(int nState);
 BOOL __fastcall PANEL_CalculateBeltSlotIndex(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall PANEL_SetBottomPanelGlobals1();
 void __stdcall PANEL_SetBottomPanelGlobals2();
@@ -125,7 +119,6 @@ void __stdcall INPUT_PanelLeftClickDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_PanelLeftClickUp(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall PANEL_UpdatePanelFromMode(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_PanelRightClick(struct D2UIMouseMsgStrc * pMsg);
-struct D2UiPartyStrc * __fastcall Unreferenced_00499de0(int32_t nRosterGUID);
 #endif // D2_MODULE_D2Client
 // 12 internal functions (defined in .cpp)
 

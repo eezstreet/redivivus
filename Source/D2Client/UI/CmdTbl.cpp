@@ -617,8 +617,6 @@ D2CmdBindingStrc gaCmdBindings[57] = {
         /* .nHasParam = */ 0x0
     }
 }; D2_GLOBAL_GUARD(gaCmdBindings, "gaCmdBindings");
-static D2CmdBindingStrc gaCmdHandlerTable[57] = { {} }; D2_STATIC_GUARD(gaCmdHandlerTable, "gaCmdHandlerTable");
-static D2CmdBindingStrc gnCmdTableMax[57] = { {} }; D2_STATIC_GUARD(gnCmdTableMax, "gnCmdTableMax");
 static D2UIFlagInitStrc gsUICmdTblFlagInit[4] = {
     {
         /* .eEventType = */ 0x0,
@@ -648,7 +646,6 @@ static pfnVoidNoArgCallback gpfnMouseMiddleButtonHandler = (pfnVoidNoArgCallback
 static D2KeyBindStrc g_KeyBindingsTable[114] = {}; D2_STATIC_GUARD(g_KeyBindingsTable, "g_KeyBindingsTable");
 static pfnVoidNoArgCallback gpfnScrollUpButtonHandler = (pfnVoidNoArgCallback)0; D2_STATIC_GUARD(gpfnScrollUpButtonHandler, "gpfnScrollUpButtonHandler");
 static pfnVoidNoArgCallback gpfnScrollDownButtonHandler = (pfnVoidNoArgCallback)0; D2_STATIC_GUARD(gpfnScrollDownButtonHandler, "gpfnScrollDownButtonHandler");
-static pfnVoidNoArgCallback gpKeyBindingsTableEnd = (pfnVoidNoArgCallback)0; D2_STATIC_GUARD(gpKeyBindingsTableEnd, "gpKeyBindingsTableEnd");
 static pfnVoidNoArgCallback gpfnMouseLeftButtonAltHandler = (pfnVoidNoArgCallback)0; D2_STATIC_GUARD(gpfnMouseLeftButtonAltHandler, "gpfnMouseLeftButtonAltHandler");
 static pfnVoidNoArgCallback gpfnMouseRightButtonAltHandler = (pfnVoidNoArgCallback)0; D2_STATIC_GUARD(gpfnMouseRightButtonAltHandler, "gpfnMouseRightButtonAltHandler");
 static pfnVoidNoArgCallback gpfnMouseMiddleButtonAltHandler = (pfnVoidNoArgCallback)0; D2_STATIC_GUARD(gpfnMouseMiddleButtonAltHandler, "gpfnMouseMiddleButtonAltHandler");
@@ -934,20 +931,6 @@ static inline BOOL CMD_ValidateMouseButtonBinding(int32_t nCmdIndex, uint16_t nM
     }
 
     return 1;
-}
-
-int32_t SORT_CompareInts(D2KeyBindStrc * pA, D2KeyBindStrc * pB) {
-    if (pA->nCmdIndex < pB->nCmdIndex) {
-      return -1;
-    }
-    if (pA->nCmdIndex > pB->nCmdIndex) {
-      return 1;
-    }
-    if (pA->nSlot) {
-      return pB->nSlot ? 0 : -1;
-    }
-
-    return pB->nSlot ? 1 : 0;
 }
 
 // Rebuilds derived mouse button bindings (0x100-0x104) from command table. Scans all key bindings and populates gKeyBindingTable slots for left/right/middle/scroll/forward mouse buttons. Invalidates bindings (sets 0xFFFF) if command has no handler or conflicts with mouse-specific restrictions.

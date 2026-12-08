@@ -14,19 +14,6 @@
 
 namespace Storm::Source::SSystem {
 
-int __stdcall SSYSTEM_Shutdown(uint32_t nShutdownCode) {
-    // Static local variables (originally global data)
-    static pfnSSystemShutdown fpSSystemShutdownCallback; D2_STATIC_GUARD_BSS(fpSSystemShutdownCallback, "Storm::Source::SSystem::SSYSTEM_Shutdown::fpSSystemShutdownCallback");
-
-    SSYSTEM_SetShutdownFlag(1);
-    SLog::SLogFlushAll();
-    if (fpSSystemShutdownCallback) {
-      (*fpSSystemShutdownCallback)(nShutdownCode);
-    }
-
-    return 0;
-}
-
 void __stdcall SSYSTEM_Initialize() {
     SMem::SMemInitialize();
     SLog::SLogInitialize();
@@ -37,53 +24,6 @@ void __stdcall SSYSTEM_Initialize() {
 HMODULE __stdcall StormGetInstance() {
     HMODULE pHVar1 = GetModuleHandleA((LPCSTR)0x0);
     return pHVar1;
-}
-
-BOOL __stdcall SSYSTEM_GetSystemOption(uint32_t nOptionId, uint32_t * pOutValue, uint32_t * pnBufferSize) {
-    D2_CHECKS_BEGIN;
-    D2_CHECK(pOutValue);
-    D2_CHECK(pnBufferSize);
-    D2_CHECKS_END(SErr::SErrSetLastError(0x57), 0);
-    SErr::SErrSetLastError(0x57);
-    switch (nOptionId) {
-      case 1:
-        if (*pnBufferSize < 4) {
-          return 0;
-        }
-        *pOutValue = gnSSystemOption1;
-        break;
-      case 2:
-        if (*pnBufferSize < 4) {
-          return 0;
-        }
-        *pOutValue = gnSSystemWaveBufferSize;
-        break;
-      case 3:
-        if (*pnBufferSize < 4) {
-          return 0;
-        }
-        *pOutValue = gnSSystemOption3;
-        break;
-      case 4:
-        if (*pnBufferSize < 4) {
-          return 0;
-        }
-        *pOutValue = gnSSystemAsyncReadSize;
-        break;
-      case 5:
-        if (*pnBufferSize < 4) {
-          return 0;
-        }
-        *pOutValue = gbCompressionDebugOutput;
-        break;
-      default:
-        SErr::SErrSetLastError(0);
-        return 1;
-    }
-
-    *pnBufferSize = 4;
-    SErr::SErrSetLastError(0);
-    return 1;
 }
 
 // 1.14d mac: 0000973c
@@ -140,30 +80,12 @@ BOOL __stdcall SSYSTEM_SetSystemOption(uint32_t nOptionId, uint32_t * pValue, in
     return 1;
 }
 
-uint32_t __fastcall SSYSTEM_InitializeAndReturn(uint32_t nFlags) {
-    SSYSTEM_Initialize();
-    return nFlags;
-}
-
-char * ILT_strpbrk(char * _Str, char * _Control) {
-    char* pResult = strpbrk(_Str, _Control);
-    return pResult;
-}
-
 void __stdcall __break() {
     __debugbreak();
 }
 
 void __stdcall SSYSTEM_SetShutdownFlag(BOOL bShutdown) {
     gbSSystemShutdownInProgress = bShutdown;
-}
-
-uintptr_t __fastcall TSLink_Next_0041c370(StormLinkStrc * pLink) {
-    return (intptr_t)pLink->pNext > 0 ? pLink->pNext : 0;
-}
-
-uintptr_t __fastcall Unreferenced_0041c380(StormLinkStrc * pLink) {
-    return pLink->pNext;
 }
 
 // JMP thunk

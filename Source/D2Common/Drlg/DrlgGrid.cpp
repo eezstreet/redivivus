@@ -23,86 +23,6 @@
 
 namespace D2Common::Drlg::DrlgGrid {
 
-void __fastcall ResetGrid_Unref_0040f570(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_00416810(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_00416890(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_004168b0(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_00416960(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_004169a0(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_0041c390(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_004203e0(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_0044be20(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_0044de50(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_0044dee0(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_0045ba70(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_00601bb0(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_00601d20(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_00601db0(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_0060e290(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
 
 // 1.14d mac: 0014e712
 void __fastcall OverwriteFlag(int * pFlag, int32_t nFlag) {
@@ -168,11 +88,6 @@ void __fastcall AlterGridFlag(D2DrlgGridStrc * pDrlgGrid, int32_t nX, int32_t nY
     AlterGridFlagInline(pDrlgGrid, nX, nY, nFlag, eOperation);
 }
 
-// Applies a flag operation (set, clear, or, and, etc.) to a specific grid cell. Uses the apFlagOperations function pointer table indexed by the operation type. The grid cell is located via the row pointer array.
-void __fastcall DRLGGRID_ApplyFlagOperation(D2DrlgGridStrc * pDrlgGrid, D2DrlgCoordStrc * pCoord, int nFlag, int eOperation) {
-    (*apFlagOperations[eOperation])((int*)DRLGGRID_GetCellAddress(pDrlgGrid, pCoord->nPosY, pCoord->nPosX), nFlag);
-}
-
 eD2GridCellFlags * __fastcall GetOffset(D2DrlgGridStrc * pGrid1, uint32_t nOffsetx, int32_t nOffset) {
     return pGrid1->pCellsFlags + pGrid1->pCellsRowOffsets[nOffset] + nOffsetx;
 }
@@ -220,20 +135,6 @@ void __fastcall FlagOperations(D2DrlgGridStrc * pGrid, int32_t nOpIndex, int32_t
     for (int nRowIdx = 1; nRowIdx < pGrid->nHeight; nRowIdx++) {
       (*apFlagOperations[nCount])((int*)(pGrid->pCellsFlags + pGrid->pCellsRowOffsets[nRowIdx]), nOpIndex);
       (*apFlagOperations[nCount])((int*)(DRLGGRID_GetCellAddress(pGrid, nRowIdx, pGrid->nWidth) - 1), nOpIndex);
-    }
-}
-
-// Applies a flag operation to all cells along the border edges of a DrlgGrid. First iterates the last row (bottom edge), then iterates the last column (right edge). Uses apFlagOperations function pointer table. Custom calling convention (ECX=grid, EDX=param).
-void __fastcall DRLGGRID_ApplyFlagToBorderCells(D2DrlgGridStrc * pDrlgGrid, int nFlag, int eOperation) {
-    int nIndex;
-    eD2GridCellFlags* pCell = pDrlgGrid->pCellsFlags + pDrlgGrid->pCellsRowOffsets[pDrlgGrid->nHeight - 1];
-    for (nIndex = 0; nIndex < pDrlgGrid->nWidth - 1; nIndex++) {
-      (*apFlagOperations[eOperation])((int*)pCell, nFlag);
-      pCell++;
-    }
-
-    for (nIndex = 0; nIndex < pDrlgGrid->nHeight; nIndex++) {
-      (*apFlagOperations[eOperation])((int*)(DRLGGRID_GetCellAddress(pDrlgGrid, nIndex, pDrlgGrid->nWidth) - 1), nFlag);
     }
 }
 
@@ -370,11 +271,6 @@ void __fastcall DRLGGRID_SetLineFlagsWithWidth(D2DrlgGridStrc * pDrlgGrid, D2Drl
     }
 }
 
-void * __fastcall Unreferenced_0067cb60(D2DrlgGridStrc * pDstGrid, D2DrlgGridStrc * pSrcGrid) {
-    void* pvVar1 = memcpy(pDstGrid->pCellsFlags, pSrcGrid->pCellsFlags, pSrcGrid->nHeight * pSrcGrid->nWidth * sizeof(uint32_t));
-    return pvVar1;
-}
-
 // @sourcefile .\DRLG\DrlgGrid.cpp
 // 1.14d mac: 0014e4bb
 void __fastcall DRLGGRID_InitGridCells(D2PoolManagerStrc * pMemory, D2DrlgGridStrc * pDrlgGrid, int32_t nWidth, int32_t nHeight) {
@@ -417,24 +313,6 @@ void __fastcall FillGrid(D2DrlgGridStrc * pDrlgGrid, int32_t nWidth, int32_t nHe
 
     pDrlgGrid->bIsSubGrid = 0;
     return;
-}
-
-// Allocates grid with row offset lookup table.
-// @sourcefile .\DRLG\DrlgGrid.cpp
-void __fastcall DRLGGRID_AllocGrid(D2PoolManagerStrc * pMemory, D2DrlgGridStrc * pDrlgGrid, eD2GridCellFlags * pCellsFlags, int nWidth, int nHeight) {
-    int nRow;
-    pDrlgGrid->nWidth = nWidth;
-    pDrlgGrid->nHeight = nHeight;
-    pDrlgGrid->pCellsFlags = pCellsFlags;
-    int* pRowOffsets = (int*)D2_ALLOC_POOL_AT(pMemory, nHeight * sizeof(int), ".\\DRLG\\DrlgGrid.cpp", 0x1d0);
-    pDrlgGrid->pCellsRowOffsets = pRowOffsets;
-    int nOffset = 0;
-    for (nRow = 0; nRow < nHeight; nRow++) {
-      pDrlgGrid->pCellsRowOffsets[nRow] = nOffset;
-      nOffset += nWidth;
-    }
-
-    pDrlgGrid->bIsSubGrid = 1;
 }
 
 // Initializes a sub-grid view into parent cell flags using the tile data window; allocates row offsets with the parent stride.
@@ -487,11 +365,6 @@ void __fastcall DRLGGRID_FreeGrid(D2PoolManagerStrc * pMemory, D2DrlgGridStrc * 
 // Clears grid metadata (flags/row offsets) and marks grid as unused.
 // 1.14d mac: 0014e6d6
 void __fastcall ResetGrid(D2DrlgGridStrc * pDrlgGrid) {
-    pDrlgGrid->pCellsFlags = 0;
-    pDrlgGrid->pCellsRowOffsets = 0;
-}
-
-void __fastcall ResetGrid_Unref_006c4030(D2DrlgGridStrc * pDrlgGrid) {
     pDrlgGrid->pCellsFlags = 0;
     pDrlgGrid->pCellsRowOffsets = 0;
 }

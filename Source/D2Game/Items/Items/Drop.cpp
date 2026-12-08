@@ -50,26 +50,6 @@ static D2UniqueCandidatePoolStrc gUniqueCandidatePool = {}; D2_STATIC_GUARD(gUni
 
 namespace D2Game::ITEMS::Items::Drop {
 
-int Unreferenced_00555cc0() {
-    D2ItemsTableStrc* pDVar1 = D2Common::DATATBLS::ItemTbls::TXT_Items_GetSize();
-    if (!pDVar1) {
-      return 0;
-    }
-
-    return pDVar1->nSize;
-}
-
-void __fastcall ITEMDROP_AddToDropList(int * pnDropCount, uint32_t * pDropListArr, uint32_t dwItemTxtEntry, uint32_t dwWeightOffset) {
-    int nDropCount = *pnDropCount;
-    if (nDropCount >= 0x3ff) {
-      return;
-    }
-
-    pDropListArr[nDropCount * 2 + 1] = dwItemTxtEntry;
-    pDropListArr[nDropCount * 2] = dwWeightOffset;
-    (*pnDropCount)++;
-}
-
 static int32_t __stdcall ITEMDROP_GetDropListEntry(int32_t pDropListBase, int32_t nEntryIdx, int32_t nMaxEntries) {
     if (nEntryIdx > nMaxEntries) {
       return 0;
@@ -1428,32 +1408,6 @@ BOOL __fastcall AlreadyHoldingItem(D2UnitStrc * punit, D2UnitStrc * pItem, D2Inv
     return 0;
 }
 
-// Returns the unique item with the given unique-file index that pUnit holds in its hand or carries outside the trade grid, or NULL.
-D2UnitStrc * __fastcall ITEM_FindUniqueItemByFileIndex(D2UnitStrc * pUnit, int nFileIndex) {
-    if (!pUnit) {
-      return nullptr;
-    }
-
-    D2InventoryStrc* pInventory = pUnit->pInventory;
-    if (!pInventory) {
-      return nullptr;
-    }
-
-    D2UnitStrc* pItem = D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pInventory);
-    if (pItem && pItem->eUnitType == UNIT_ITEM && D2Common::ITEMS::Items::GetItemQuality(pItem) == QUALITY_UNIQUE && D2Common::ITEMS::Items::ITEM_GetItemData_nFileIndex(pItem) == nFileIndex) {
-      return pItem;
-    }
-
-    for (D2UnitStrc* pNode = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pInventory); pNode; pNode = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pNode)) {
-      pItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pNode);
-      if (pItem && pItem->eUnitType == UNIT_ITEM && D2Common::ITEMS::Items::GetItemQuality(pItem) == QUALITY_UNIQUE && D2Common::ITEMS::Items::ITEM_GetItemData_nFileIndex(pItem) == nFileIndex && D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pItem) != INVPAGE_TRADEGRID1) {
-        return pItem;
-      }
-    }
-
-    return nullptr;
-}
-
 // Searches a player's inventory (cursor slot + all inventory pages, excluding corpse) for an item matching szItemCode. For quest items also validates that the item's questitemdifficulty stat is >= the current game difficulty, preventing quest items from a lower difficulty from counting. Returns the matching D2UnitStrc* or NULL.
 // 1.14d mac: 001c55ba
 D2UnitStrc * __fastcall HasQuestItem(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint32_t dwItemCode) {
@@ -2446,66 +2400,6 @@ D2UnitStrc * __fastcall DROP_SpawnWeaponItem(::SGAMEDATA * pGame, D2RoomStrc * p
       }
     }
 
-    return nullptr;
-}
-
-// Spawns a single elite/special drop item into the world near pCoords in pRoom. Derives an effective item level from the room's level id (clamped, monster-level-for-difficulty, or 1 in town/no level), then rolls an item class via ITEMDROP_RollEliteItemClass (using the room seed, treasure-class filter nTCFilter, monster level, and whether pUnit is a monster). Finds a nearby better room and a free collision-clear coordinate (GetFreeCoordinates_WithFieldCoords); if a valid spawn spot is found, fills a D2ItemGenContextStrc (mode 3, quality invalid/auto, the rolled class id and item level) and creates the item instance via ITEM_CreateItemInstance. Uses Fog GuardStack as the tail epilogue. No return; side effect is the new world item.
-D2UnitStrc * __fastcall DROP_SpawnMiscItem(::SGAMEDATA * pGame, D2RoomStrc * pRoom, POINT * pCoords, int32_t nItemTypeFilter, int32_t bSkipRarityRoll, D2UnitStrc * pUnit) {
-    BOOL _bIsTown;
-    bool bIsTown;
-    int32_t bIsMonsterFlag;
-    POINT ptCandidatePos;
-    POINT ptSpawnPos;
-    D2SeedStrc* pRoomSeed;
-    int32_t nEffectiveMonLevel;
-    D2UnitStrc* pSourceUnit;
-    pSourceUnit = pUnit;
-    eD2LevelId eLevel;
-    eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel != LEVEL_None) {
-      _bIsTown = D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom);
-      if (!_bIsTown) {
-        nEffectiveMonLevel = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetMonLvlForDifficulty(eLevel, static_cast<eD2Difficulty>(pGame->nDifficulty), pGame->bExpansion);
-        if (nEffectiveMonLevel > 1) {
-          nEffectiveMonLevel--;
-        }
-
-        goto roll_and_spawn_item;
-      }
-    }
-
-    nEffectiveMonLevel = 1;
-    roll_and_spawn_item:
-    bIsMonsterFlag = 0;
-    if (pRoom) {
-      pRoomSeed = &pRoom->sSeed;
-    } else {
-      pRoomSeed = 0;
-    }
-    if (pSourceUnit && pSourceUnit->eUnitType == UNIT_MONSTER) {
-      bIsMonsterFlag = 1;
-    }
-
-    int32_t nRolledClassId = ITEMDROP_RollMiscItemClass(pGame, pRoomSeed, nEffectiveMonLevel, nItemTypeFilter, bSkipRarityRoll, bIsMonsterFlag);
-    ptCandidatePos = *pCoords;
-    D2RoomStrc* pSpawnRoom = FindBestSpotToSpawnItem(pRoom, &ptCandidatePos, &ptSpawnPos, 1, 1);
-    if (pSpawnRoom) {
-      D2ItemGenContextStrc sItemGenCtx;
-      memset(&sItemGenCtx, 0, sizeof(sItemGenCtx));
-      sItemGenCtx.pUnit = pSourceUnit;
-      sItemGenCtx.pSeed = pRoomSeed;
-      sItemGenCtx.wItemFormat = pGame->wItemFormat;
-      sItemGenCtx.nItemClassid = nRolledClassId;
-      sItemGenCtx.nPosX = ptSpawnPos.x;
-      sItemGenCtx.nPosY = ptSpawnPos.y;
-      sItemGenCtx.pGame = pGame;
-      sItemGenCtx.dwMode = 3;
-      sItemGenCtx.pDrlgRoom = pSpawnRoom;
-      sItemGenCtx.usually_one = 1;
-      sItemGenCtx.eQuality = QUALITY_INVALID;
-      sItemGenCtx.nItemLevel = nEffectiveMonLevel;
-      return ITEM_CreateItemInstance(pGame, &sItemGenCtx, 0);
-    }
     return nullptr;
 }
 

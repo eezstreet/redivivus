@@ -67,7 +67,6 @@ struct D2UnitStrc * __fastcall CastAttackWithDistanceCheck(struct D2UnitStrc * p
 // Client-side check that the player has usable throwable/stackable ammo for the current skill. Returns 0 if no ammo, 1 if infinite (magic arrow stat, non-throwable weapon, or NPC), or the remaining quantity from ITEM_ValidateItemQuantity for the right-hand or left-hand belt/ammo slot. Skips non-player units.
 // @sourcefile .\SKILLS\Skills.cpp
 BOOL __fastcall SKILLS_CltCheckThrowableAmmo(struct D2UnitStrc * pUnit);
-void __stdcall MISSILE_SetSpeedByDistance(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
 void __fastcall AssignProperLight(struct D2UnitStrc * pUnit, int32_t nMissileId);
 // MISSILE SPAWN: Creates D2UnitStrc (UNIT_MISSILE).
 // Fills D2SkillArgStrc with owner, skill, level, position, target
@@ -110,12 +109,10 @@ void __fastcall SKILL_SpawnMissilesAtTarget(struct D2UnitStrc * pUnit, struct D2
 void __fastcall SKILLS_CreateMissileSpiralGrid(int32_t nSkillLevel, struct D2SkillArgStrc * pSkillArg);
 // Client-side tick: iterates all states flagged in pAllStatesDataTblFlag0x05, and for each that is active on pUnit and has a valid cltactivefunc, dispatches the corresponding SKILLCLTDOFUNCS handler. Reads the state's stat list to pass the originating skill ID and level to the handler. Called each client frame to sustain aura/state visual/missile effects.
 void __fastcall SKILL_ProcessActiveStateEffects(struct D2UnitStrc * pUnit);
-void __fastcall SKILL_CreateMissileAtCoords(struct D2UnitStrc * pUnit, eMissilesId pMissileId, eD2Skills eSkill, int32_t nToHit, uint32_t nX, uint32_t nY);
 void __fastcall SKILLS_SetMissileDirectionCallback(struct D2UnitStrc * pUnit, intptr_t nDirection);
 // Spawns nCount missiles scattered randomly within a square of half-side nRadius around the skill target (pSkillArg->nX/nY). Advances the caster unit's RNG seed to pick a starting quadrant, then for each missile picks independent random X/Y offsets in [0, 2*nRadius), sets nUnitX/nUnitY to a quadrant-biased aim point (±16 tiles), assigns SKILLS_SetMissileDirectionCallback, and calls MakeMissile. Restores nX/nY in pSkillArg after all missiles are created.
 void __fastcall SKILLS_CreateMissileScatter(struct D2UnitStrc * pUnit, struct D2SkillArgStrc * pSkillArg, int32_t nRadius, int32_t nCount);
 BOOL __fastcall CLIENT_HandleUnitMessage0x16(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit);
-uint32_t __fastcall SKILL_GetWeaponClassMask(struct D2UnitStrc * pUnit);
 void __fastcall SKILLS_ApplyDamageReduction(struct D2UnitStrc * pUnit, int32_t nReductionPercent);
 // Spawns nCount missiles at random positions within nRadius of the casting unit. Seeds the unit's RNG from its current map coordinates, then for each spawn picks a random (X,Y) offset within the diameter, rejects positions within 3 distance units of the caster, and calls MISSILE_CreateFromUnitWithOffset with the given missile ID array, skill, and skill level. Returns 1 on success, 0 if coordinates could not be retrieved.
 uint32_t __fastcall SKILL_SpawnRandomMissilesInArea(struct D2UnitStrc * pUnit, eMissilesId pMissileId, int32_t nCount, int32_t nRadius, eD2Skills eSkill, int32_t nSkillLevel);

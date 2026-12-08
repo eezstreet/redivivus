@@ -506,10 +506,6 @@ int __thiscall OnDownArrow(::EditBoxImplementation * pThis, D2UIMouseMsgStrc * p
     return 0;
 }
 
-void __thiscall SetCharFilter(::EditBoxImplementation * pThis, fpUIWidgetCharFilter pfnCharFilter) {
-    pThis->pfnCharFilter = pfnCharFilter;
-}
-
 void __thiscall SetWidth(::EditBoxImplementation * pThis, int nWidth) {
     pThis->nWidth = nWidth;
 }
@@ -637,10 +633,6 @@ void __thiscall SetText(::EditBoxWrapper * pThis, char * szText) {
 
 void __thiscall GetText(::EditBoxWrapper * pThis, char * szBuffer) {
     pThis->pImplementation->pVtable->GetText(pThis->pImplementation, szBuffer);
-}
-
-void __thiscall SetCharFilter(::EditBoxWrapper * pThis, fpUIWidgetCharFilter pfnCharFilter) {
-    pThis->pImplementation->pfnCharFilter = pfnCharFilter;
 }
 
 void __thiscall SetWidth(::EditBoxWrapper * pThis, int nWidth) {

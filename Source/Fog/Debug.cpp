@@ -272,7 +272,6 @@ typedef DWORD (__stdcall *pfnUnDecorateSymbolName)(char * DecoratedName, char * 
 
 // The crash handler, stack walker and dump writer are Windows machinery (SEH, dbghelp, ToolHelp, the PE image): the 1.14d Mac binary has none of it, its crash handler is a Mach exception server. That code is under `#if defined(_WIN32)`.
 static _RTL_CRITICAL_SECTION lpCriticalSection_0075cfbc = {}; D2_STATIC_GUARD(lpCriticalSection_0075cfbc, "lpCriticalSection_0075cfbc");
-static uint32_t gnDbgSymInitRefcount = 0; D2_STATIC_GUARD(gnDbgSymInitRefcount, "gnDbgSymInitRefcount");
 namespace Fog::Debug {
 HMODULE pDbgHelpOrImageHlp = 0; D2_GLOBAL_GUARD(pDbgHelpOrImageHlp, "Fog::Debug::pDbgHelpOrImageHlp");
 pfnSymCleanup pSymCleanup = (pfnSymCleanup)0; D2_GLOBAL_GUARD(pSymCleanup, "Fog::Debug::pSymCleanup");
@@ -305,16 +304,6 @@ int __stdcall DEBUG_UnloadStackCrawlDbgHelp() {
 }
 
 #if defined(_WIN32)
-void __fastcall DumpThreadContext(HANDLE hHandle) {
-    CONTEXT sContext;
-    memset(&sContext, 0, sizeof(sContext));
-    /* LPCONTEXT lpContext for GetThreadContext */ /* HANDLE hThread for GetThreadContext */ sContext.ContextFlags = FOG_CONTEXT_FULL; // steer-ok: per-arch CONTEXT flags macro defined above
-    GetThreadContext(hHandle, &sContext);
-    Src::LogManager::LogWithCategoryVarArgs("", "Stack bytes:\n");
-    Src::LogManager::EnqueueLogMessage("ERR", "", (void*)D2_CONTEXT_FIELD(sContext, Esp), 0x1000, nullptr, 1, 0);
-    Src::LogManager::LogWithCategoryVarArgs("", "Code bytes:\n");
-    Src::LogManager::EnqueueLogMessage("ERR", "", (void*)D2_CONTEXT_FIELD(sContext, Eip), 0x20, nullptr, 1, 0);
-}
 #endif
 
 static BOOL __stdcall GetSourceLineWithRetry(HANDLE hProcess, DWORD_PTR nAddress, void * pdwDisplacement, void * pLine) {
@@ -806,82 +795,7 @@ static void __stdcall GetLogicalAddress(void * pAddress, char * szModulePath, in
 #endif
 
 #if defined(_WIN32)
-// @sourcefile .\Src\Exceptions.cpp
-int __stdcall InitializeSymbolsWithRefcount() {
-    // Static local variables (originally global data)
-    static char szDbgSymbolSearchPath[4096] = {0}; D2_STATIC_GUARD(szDbgSymbolSearchPath, "Fog::Debug::InitializeSymbolsWithRefcount::szDbgSymbolSearchPath");
-
-    HANDLE hProcess;
-    BOOL BVar1;
-    DWORD dwProcessId;
-    D2FogModuleNodeStrc* pModuleNode;
-    D2FogModuleNodeStrc* pNextModule;
-    int bResult = 0;
-    EnterCriticalSection(&lpCriticalSection_0075cfbc);
-    if (bBetterStackCrawls) {
-      bResult = 1;
-      if (static_cast<int32_t>(gnDbgSymInitRefcount++) <= 0) {
-        if (szDbgSymbolSearchPath[0] == '\0') {
-          BuildSymbolSearchPath(szDbgSymbolSearchPath);
-        }
-
-        hProcess = GetCurrentProcess();
-        BVar1 = (*pSymInitialize)(hProcess, szDbgSymbolSearchPath, 0);
-        if (!BVar1) {
-          dwProcessId = GetLastError();
-          Src::LogManager::LOGMANAGER_TraceToModuleLog("", "s_DoSymInitialize(): err = %lu", dwProcessId);
-          (*pSymCleanup)(hProcess);
-          /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ bResult = 0;
-          gnDbgSymInitRefcount = bResult;
-          goto done;
-        }
-
-        gnDbgSymInitRefcount++;
-        dwProcessId = (*pSymGetOptions)();
-        dwProcessId |= 0x10;
-        (*pSymSetOptions)(dwProcessId);
-        dwProcessId = GetCurrentProcessId();
-        pModuleNode = LoadSymbolsForAllModules(hProcess, dwProcessId);
-        while (pModuleNode) {
-          pNextModule = pModuleNode->pNext;
-          D2_FREE_AT(pModuleNode, ".\\Src\\Exceptions.cpp", 0x1f7);
-          pModuleNode = pNextModule;
-        }
-      }
-    }
-
-  done:
-    LeaveCriticalSection(&lpCriticalSection_0075cfbc);
-    return bResult;
-}
 #endif
-
-int __fastcall CleanupSymbolsWithRefcount(int32_t bForceCleanup) {
-    int bResult = 0;
-    if (!bBetterStackCrawls) {
-      return 0;
-    }
-
-    EnterCriticalSection(&lpCriticalSection_0075cfbc);
-    do {
-      if (!gnDbgSymInitRefcount) {
-        break;
-      }
-
-      if (--gnDbgSymInitRefcount) {
-        bResult = 1;
-        break;
-      }
-
-      pSymCleanup(GetCurrentProcess());
-      if (!bForceCleanup) {
-        break;
-      }
-    } while (gnDbgSymInitRefcount);
-
-    LeaveCriticalSection(&lpCriticalSection_0075cfbc);
-    return bResult;
-}
 
 #if defined(_WIN32)
 #if !(defined(_WIN64) || defined(__LP64__))
@@ -898,98 +812,6 @@ struct IMAGEHLP_LINE {
 typedef IMAGEHLP_LINE64 IMAGEHLP_LINE;
 #endif
 
-BOOL __fastcall QuickStackWalkWithSymbols(char * szLogPrefix, HANDLE hThread, CONTEXT * pContext) {
-    static uint32_t gnStackWalkInProgress; D2_STATIC_GUARD_BSS(gnStackWalkInProgress, "Fog::Debug::QuickStackWalkWithSymbols::gnStackWalkInProgress");
-    if (gnStackWalkInProgress > 0) {
-      return FALSE;
-    }
-
-    gnStackWalkInProgress++;
-    // Cycle counts per phase: the stack walk, the symbol lookup, the module lookup and the setup.
-    int64_t aCycleTotals[4] = {};
-    int64_t aCycleStart[4] = {};
-    int64_t aCycleEnd[4] = {};
-    HANDLE hCurrentProcess = GetCurrentProcess();
-    if (!InitializeSymbolsWithRefcount()) {
-      gnStackWalkInProgress--;
-      return FALSE;
-    }
-    aCycleTotals[3] += aCycleEnd[3] - aCycleStart[3];
-
-    STACKFRAME tStackFrame;
-    memset(&tStackFrame, 0, sizeof(tStackFrame));
-    tStackFrame.AddrPC.Offset = D2_CONTEXT_FIELD(*pContext, Eip);
-    tStackFrame.AddrPC.Mode = AddrModeFlat;
-    tStackFrame.AddrStack.Offset = D2_CONTEXT_FIELD(*pContext, Esp);
-    tStackFrame.AddrStack.Mode = AddrModeFlat;
-    tStackFrame.AddrFrame.Offset = D2_CONTEXT_FIELD(*pContext, Ebp);
-    tStackFrame.AddrFrame.Mode = AddrModeFlat;
-
-    D2ImagehlpSymbolBufStrc sSymbol;
-    sSymbol.SizeOfStruct = FOG_IMAGEHLP_SYMBOL_SIZE;
-    sSymbol.MaxNameLength = 0x100;
-
-    DWORD aStackTrace[64];
-    int nSymLookupFails = 0;
-    int nFrameIdx;
-    for (nFrameIdx = 0; nFrameIdx < 16; nFrameIdx++) {
-      if (nSymLookupFails >= 3) {
-        break;
-      }
-
-      if (!pStackWalk(FOG_DBGHELP_MACHINE, hCurrentProcess, hThread, &tStackFrame, pContext, nullptr, pSymFunctionTableAccess, pSymGetModuleBase, nullptr)) {
-        aCycleTotals[0] += aCycleEnd[0] - aCycleStart[0];
-        break;
-      }
-      aCycleTotals[0] += aCycleEnd[0] - aCycleStart[0];
-
-      if (nFrameIdx >= 1) {
-        aStackTrace[nFrameIdx] = tStackFrame.AddrPC.Offset;
-        char* szSymbolName;
-        DWORD_PTR nSymDisplacement = 0;
-        IMAGEHLP_LINE tLine;
-        memset(&tLine, 0, sizeof(tLine));
-        tLine.SizeOfStruct = sizeof(tLine);
-        if (pSymGetSymFromAddr(hCurrentProcess, tStackFrame.AddrPC.Offset, &nSymDisplacement, &sSymbol)) {
-          szSymbolName = sSymbol.Name;
-          DWORD nLineDisplacement = (DWORD)nSymDisplacement;
-          if (!GetSourceLineWithRetry(hCurrentProcess, tStackFrame.AddrPC.Offset, &nLineDisplacement, &tLine)) {
-            tLine.LineNumber = 0;
-          }
-        } else {
-          nSymLookupFails++;
-          szSymbolName = "unknown";
-        }
-        aCycleTotals[1] += aCycleEnd[1] - aCycleStart[1];
-
-        IMAGEHLP_MODULE tModuleInfo;
-        memset(&tModuleInfo, 0, sizeof(tModuleInfo));
-        tModuleInfo.SizeOfStruct = sizeof(tModuleInfo);
-        if (!pSymGetModuleInfo(hCurrentProcess, tStackFrame.AddrPC.Offset, &tModuleInfo)) {
-          GetLastError();
-          tModuleInfo.ModuleName[0] = '\0';
-        }
-        aCycleTotals[2] += aCycleEnd[2] - aCycleStart[2];
-
-        if (tLine.LineNumber) {
-          char* szFileName = Src::ErrorManager::StripPathPrefixToRelative(tLine.FileName);
-          int nPad = 40 - Storm::Source::SSTR::SStrLen(tModuleInfo.ModuleName) - Storm::Source::SSTR::SStrLen(szSymbolName);
-          if (nPad < 1) {
-            nPad = 1;
-          }
-
-          Src::LogManager::LOGMANAGER_TraceToModuleLog(szLogPrefix, "    %08X  %s!%s+%04X  %*s%s,%d", tStackFrame.AddrPC.Offset, tModuleInfo.ModuleName, szSymbolName, nSymDisplacement, nPad, " ", szFileName, tLine.LineNumber);
-        } else {
-          Src::LogManager::LOGMANAGER_TraceToModuleLog(szLogPrefix, "    %08X  %s!%s+%04X", tStackFrame.AddrPC.Offset, tModuleInfo.ModuleName, szSymbolName, nSymDisplacement);
-        }
-      }
-    }
-
-    CleanupSymbolsWithRefcount(0);
-    Src::LogManager::LOGMANAGER_TraceToModuleLog(szLogPrefix, "QuickStackWalk: %d entries, %I64d+%I64d+%I64d+%I64d cycles, %I64d avg", nFrameIdx, aCycleTotals[0], aCycleTotals[1], aCycleTotals[2], aCycleTotals[3], (aCycleTotals[0] + aCycleTotals[1] + aCycleTotals[2] + aCycleTotals[3]) / nFrameIdx);
-    gnStackWalkInProgress--;
-    return TRUE;
-}
 #endif
 
 #if defined(_WIN32)
@@ -1132,22 +954,6 @@ BOOL __fastcall FullStackWalkWithAnnotations(HANDLE hThread, CONTEXT * pContext)
 #endif
 
 #if defined(_WIN32)
-void __fastcall WriteCrashDump(uint32_t dwHeader0, uint32_t dwHeader1, uint32_t dwRecordType, int32_t nDwordCount, void * pData) {
-    D2CrashDumpRecordStrc sRecord;
-    char szDumpPath[260];
-    Src::LogManager::FILETOOLS_GetUserMyDocumentsDiabloIIGameLogsFolder(szDumpPath, 0x104);
-    Storm::Source::SSTR::SStrPack(szDumpPath, "Crashdump", 0x104);
-    FILE* _File = fopen(szDumpPath, "ab");
-    if (_File) {
-      sRecord.dwHeader1 = dwHeader1;
-      sRecord.dwRecordType = dwRecordType;
-      sRecord.dwHeader0 = dwHeader0;
-      sRecord.nDwordCount = nDwordCount;
-      Storm::Source::SMem::SMemCopy(sRecord.aData, pData, nDwordCount * sizeof(sRecord.aData[0]));
-      fwrite(&sRecord, nDwordCount * sizeof(sRecord.aData[0]) + offsetof(D2CrashDumpRecordStrc, aData), 1, _File);
-      fclose(_File);
-    }
-}
 #endif
 
 #if defined(_WIN32)
@@ -1308,30 +1114,6 @@ BOOL __stdcall DEBUG_LoadStackCrawlDbgHelp() {
 #endif
 
 #if defined(_WIN32)
-void __fastcall TriggerManualStackDump(char * szCategory) {
-    // Frame slots -748..-16 are ONE object: &szCategorySpill is passed out and the callee reaches the rest by byte offset.
-    // Separate locals let the compiler reorder them, so the run is one struct.
-    struct __frame0_t {
-      char* szCategorySpill;
-      uint8_t* pContextEsp;
-      uint32_t dwContextEip;
-      uint8_t* pContextEbp;
-      CONTEXT context;
-    };
-    static_assert(sizeof(void*) != 4 || sizeof(__frame0_t) == 732, "frame group __frame0_t must reproduce the Ghidra frame layout");
-    __frame0_t __frame0;
-    __frame0.szCategorySpill = szCategory;
-    memset(&__frame0.context, 0, sizeof(__frame0.context));
-    __frame0.pContextEsp = (uint8_t*)&__frame0.szCategorySpill;
-    D2_CONTEXT_FIELD(__frame0.context, Esp) = (uintptr_t)&__frame0.szCategorySpill;
-    __frame0.context.ContextFlags = CONTEXT_FULL;
-    __frame0.dwContextEip = 0x40d80e;
-    D2_CONTEXT_FIELD(__frame0.context, Eip) = 0x40d80e;
-    __frame0.pContextEbp = (uint8_t*)__builtin_frame_address(0);
-    D2_CONTEXT_FIELD(__frame0.context, Ebp) = (uintptr_t)__builtin_frame_address(0);
-    HANDLE hThread = GetCurrentThread();
-    QuickStackWalkWithSymbols(__frame0.szCategorySpill, hThread, &__frame0.context);
-}
 #endif
 
 

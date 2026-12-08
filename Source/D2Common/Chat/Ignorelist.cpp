@@ -42,34 +42,6 @@ static ::IgnoreList * gpIgnoreList = 0; D2_STATIC_GUARD(gpIgnoreList, "gpIgnoreL
 
 namespace D2Common::Chat::Ignorelist {
 
-void __stdcall IGNORELIST_Initialize_Unref_005fe0e0() {
-
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_005fe0f0() {
-
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_005fe110() {
-
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_005ff390() {
-
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_00601b50() {
-
-}
-
-uintptr_t __fastcall Unreferenced_00601b70(StormLinkStrc * pLink) {
-    return pLink->pNext;
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_0060ac50() {
-
-}
-
 // 1.14d mac: 00197904
 void __stdcall IGNORELIST_Shutdown() {
     if (gpIgnoreList) {
@@ -82,10 +54,6 @@ void __stdcall IGNORELIST_Shutdown() {
 } // namespace D2Common::Chat::Ignorelist
 
 namespace D2Common::Chat::Ignorelist::IgnoreList {
-
-void __thiscall CloseAppendFile(::IgnoreList * pThis) {
-    fclose(pThis->pAppendFile);
-}
 
 } // namespace D2Common::Chat::Ignorelist::IgnoreList
 
@@ -2056,14 +2024,6 @@ void __stdcall MISC_InitIgnorelist() {
 
 // Null stub for ignore list initialization - called during client mode init
 void __stdcall IGNORELIST_Initialize() {
-
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_0063a800() {
-
-}
-
-void __stdcall IGNORELIST_Initialize_Unref_0063b9c0() {
 
 }
 

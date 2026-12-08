@@ -623,7 +623,13 @@ if(REDIVIVUS_SERVER)
         # link.exe has no partial link: d2host links the library's units and the modules
         # directly, and the library itself is a GNU-toolchain product.
         file(GLOB D2_SERVER_LIB_UNITS CONFIGURE_DEPENDS LIST_DIRECTORIES false "${D2_SUPPORT}/Server/*.cpp")
-        add_executable(d2host ${D2_SERVER_LIB_UNITS} ${D2_SERVER_SUPPORT_SOURCES} "${D2_SUPPORT}/Server/d2host/d2host.c")
+        # d2host.c is C and uses only the public header. Its own object library keeps it out of
+        # d2_flags, whose forced platform header is C++ (extern "C", intrinsics) and cannot
+        # compile as C.
+        add_library(d2host_main OBJECT "${D2_SUPPORT}/Server/d2host/d2host.c")
+        target_compile_definitions(d2host_main PRIVATE RD_SERVER_STATIC=1)
+        target_include_directories(d2host_main PRIVATE "${D2_SUPPORT}/Server/include")
+        add_executable(d2host ${D2_SERVER_LIB_UNITS} ${D2_SERVER_SUPPORT_SOURCES} $<TARGET_OBJECTS:d2host_main>)
         d2_server_lib_setup(d2host)
         target_compile_definitions(d2host PRIVATE RD_SERVER_STATIC=1)
         target_include_directories(d2host PRIVATE "${D2_SUPPORT}/Server/include")

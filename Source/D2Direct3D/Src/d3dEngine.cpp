@@ -140,23 +140,6 @@ void __stdcall RENDERER_D3D_CreateFontTextures() {
     DeleteDC(hDC);
 }
 
-void __fastcall Unreferenced_006b74f0(void * pPalette) {
-    if (!pPalette) {
-      return;
-    }
-
-    for (int i = 0; i < (int)_countof(g_pFontTextureSurface); i++) {
-      IDirectDrawSurface7* pSurface = (IDirectDrawSurface7*)g_pFontTextureSurface[i];
-      if (pSurface) {
-        DWORD nResult = pSurface->SetPalette((IDirectDrawPalette*)pPalette);
-        if (nResult) {
-          DIRECTD3D_LogError("SetPalette (debug font surface)", nResult);
-          return;
-        }
-      }
-    }
-}
-
 static int __stdcall RENDERER_D3D_DrawGlyph(char cGlyph, int nPosX, int nPosY) {
     if (nPosX > 0x280) {
       return 0;

@@ -590,22 +590,22 @@ D2RenderStatisticsStrc * OGL_GetRenderStatistics() {
 
 // 1.14d mac: 002dfe2d
 void OGL_OpenWindowHook2() {
-    __asm__ volatile("");
+    D2_EMPTY_ASM();
 }
 
 // 1.14d mac: 002dfe32
 void OGL_CloseWindowHook1() {
-    __asm__ volatile("");
+    D2_EMPTY_ASM();
 }
 
 // 1.14d mac: 002dfe37
 void OGL_OpenWindowHook1() {
-    __asm__ volatile("");
+    D2_EMPTY_ASM();
 }
 
 // 1.14d mac: 002dfe3c
 void OGL_CloseWindowHook2() {
-    __asm__ volatile("");
+    D2_EMPTY_ASM();
 }
 
 } // namespace D2OpenGL::oglCore

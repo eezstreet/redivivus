@@ -29,26 +29,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2SoundListNodeStrc) == 0x8, "D2_NE
 // callee outside the caller's object. They keep their D2SoundSmp names.
 namespace D2Sound::Src::D2SoundSmp {
 
-float __stdcall SOUNDSMP_LogVolumeToLinear(float fVolume) {
-    long double fVar1 = log((double)fVolume);
-    return (float)fVar1;
-}
-
-float __stdcall SOUNDSMP_LinearToLogVolume(float fLinearValue, float fScale) {
-    long double fVar1 = pow((double)fLinearValue, (double)fScale);
-    return (float)fVar1;
-}
-
-float SOUNDSMP_LogToLinearNoParam(float fValue) {
-    long double fVar1 = log((double)fValue);
-    return (float)fVar1;
-}
-
-float SOUNDSMP_LinearToLogNoParam(float fValue, float fValue2) {
-    long double fVar1 = pow((double)fValue, (double)fValue2);
-    return (float)fVar1;
-}
-
 // No register arguments: EAX is first written by FNSTSW AX at 00516607 and only carries the x87 status word (1.14d asm).
 // 1.14d mac: 002e9cdf
 float __stdcall SOUNDSMP_ClampVolume(float fValue, float fMax, float fInput) {
@@ -240,15 +220,6 @@ BOOL __fastcall SOUNDUTIL_FindInLinkedList(D2SoundListNodeStrc * pNode, intptr_t
     }
 
     return 1;
-}
-
-int __fastcall Unreferenced_005169f0(D2SoundListNodeStrc * pList) {
-    int iVar1 = 0;
-    for (; pList; pList = pList->pNext) {
-      iVar1++;
-    }
-
-    return iVar1;
 }
 
 // 1.14d mac: 002ea0da

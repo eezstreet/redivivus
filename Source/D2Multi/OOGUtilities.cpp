@@ -226,12 +226,6 @@ int __stdcall OOGUTIL_SendChatMessageWide(uint16_t * wszText) {
     return ChatDlg::OOGUTIL_SendChatMessage(szMultiByte, 0);
 }
 
-int __fastcall Unreferenced_00442a70(uint32_t * pFlags, int nValue) {
-    uint32_t uVar1 = *pFlags & -28673 | nValue << 0xc;
-    *pFlags = uVar1;
-    return uVar1;
-}
-
 // 1.14d mac: 002d7894
 D2_INLINE char * __fastcall OOGUTIL_GetStringEnd(char * szText) {
     if (!szText) {
@@ -520,22 +514,6 @@ void __stdcall OOGUTIL_UpdateGameListFilter() {
     D2Win::Src::D2WinMain::FORMS_DestroyAnyForm(&gUIGameListMaxPlayersInactiveArrowButton);
     D2Win::Src::D2WinMain::CONTROL_SetEscapeButton(gpLobbyForm0.pCtlLobbyGameModePanel);
     ChatDlg::LAUNCHER_RestoreFocusToControl();
-}
-
-// 1.14d mac: 002da225
-void __stdcall OOGUTIL_ParseMaxPlayersEditBox() {
-    char szAscii[8];
-    uint16_t* pwszValue = D2Win::Src::D2WinEditBox::FORMS_TextInput_GetValue(&gUIGameListMaxPlayersEditBox->sControl);
-    D2Lang::WideCharToUTF8(szAscii, (const UnicodeChar*)pwszValue, 5);
-    atoi(szAscii);
-}
-
-// 1.14d mac: 002da315
-void __stdcall OOGUTIL_Unused4() {
-    char szAscii[8];
-    uint16_t* pwszValue = D2Win::Src::D2WinEditBox::FORMS_TextInput_GetValue(&gUILevelRestrictionEditBox->sControl);
-    D2Lang::WideCharToUTF8(szAscii, (const UnicodeChar*)pwszValue, 5);
-    atoi(szAscii);
 }
 
 // OnPress of the create-game max-players up button gUIGameListMaxPlayersUpButton: reads gUIGameListMaxPlayersEditBox, adds 1 while below 8 and writes it back through gszOogMaxPlayersText; returns 1.
@@ -2369,11 +2347,6 @@ void __stdcall OOGUTIL_OpenCreateGameDialog() {
     OOGUTIL_OnPressLevelRestrictionCheckbox(nullptr);
 }
 
-char * OOGUTIL_StrChr(uint32_t * szString, int nChar) {
-    char* pszFound = strchr((char*)szString, nChar);
-    return pszFound;
-}
-
 // Returns the account part of a Battle.net user string "Character*Account": the text after '*', or szUserName itself when there is no '*' or nothing follows it.
 // Provenance: SStrChr(szUserName,'*') at 00446820; OOGUTIL_SendChatMessage whispers "/whisper *%s" with its result (00442905).
 // 1.14d mac: 002d47d3
@@ -2466,28 +2439,6 @@ int __stdcall OOGUTIL_ValidateUsername3(D2ControlMsg * pControlMsg) {
     return 1;
 }
 
-int __stdcall OOGUTIL_ValidateUsername4(DWORD dwParam) {
-    uint8_t szMessage[256];
-    DWORD dwTickNow = GetTickCount();
-    if (!(dwTickNow >= gdwLastChatSendTick + 1000)) {
-      return 1;
-    }
-
-    gdwLastChatSendTick = dwTickNow;
-    sprintf((char*)szMessage, "/away Away from the keyboard.");
-    BOOL bNetReady = pNetworkUnknown->pfnIsSocketConnected();
-    if (!bNetReady) {
-      uint16_t* wszTitle;
-      wszTitle = D2Lang::StrTable::strtable::GetLocaleString(0x14e7);
-      ChatDlg::UIMENU_DrawTitleOnCenterSmaller(wszTitle, OOG::OOGUTIL_DrawCallback_SetModeAndClearMsgLoop);
-      return 0;
-    }
-
-    pNetworkUnknown->pfnSendChatCommand(szMessage);
-    D2Win::Src::D2WinEditBox::D2WINEDITBOX_SetTextWide(gpChatDlgInputEditBox, nullptr);
-    return 1;
-}
-
 // 1.14d mac: 002d6dc3
 void __stdcall OOGUTIL_AppendChatText(uint16_t * wszText) {
     uint16_t* pwszMatch;
@@ -2511,19 +2462,6 @@ void __stdcall OOGUTIL_AppendChatText(uint16_t * wszText) {
 
       return;
     }
-}
-
-int __fastcall OOGUTIL_ValidateStringFilter(DWORD dwUnused, char * szText) {
-    int nClearCount;
-    uint16_t* pwszClear;
-    uint16_t wszNewsText[576];
-    for (nClearCount = 0; nClearCount < (int)_countof(wszNewsText); nClearCount++) {
-      wszNewsText[nClearCount] = L'\0';
-    }
-
-    D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszNewsText, szText, 0x240);
-    ChatDlg::FORMS_DisplayBattleNetNews(wszNewsText);
-    return 1;
 }
 
 #if !defined(_WIN32) && D2_OS_MAC

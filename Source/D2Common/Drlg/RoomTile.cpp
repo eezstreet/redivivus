@@ -396,47 +396,6 @@ void __fastcall DRLGROOMTILE_CreateShadowTileFromGrid(D2RoomExStrc * pRoomEx, in
     DRLGROOMTILE_CreateShadowTileData(pRoomEx, nullptr, nPosX, nPosY, nGridFlags, nTileLibEntry);
 }
 
-// Shrinks/reallocs tile data array.
-// @sourcefile .\DRLG\RoomTile.cpp
-void __fastcall DRLGROOMTILE_CompactTileDataArray(D2RoomExStrc * pRoomEx) {
-    D2DrlgTileDataStrc* pReallocated;
-    D2PoolManagerStrc* pMemory = pRoomEx->pLevel->pDrlg->pMemoryPool;
-    D2DrlgTileGridStrc* pTileGrid = pRoomEx->pRoomTiles;
-    int nRoofCount = pTileGrid->nShadows;
-    if (!nRoofCount) {
-      pReallocated = pTileGrid->sRoomTiles.pRoofTiles;
-      if (pReallocated) {
-        D2_FREE_POOL_AT(pMemory, pReallocated, ".\\DRLG\\RoomTile.cpp", 599);
-      }
-
-      pTileGrid->sRoomTiles.pRoofTiles = 0;
-      return;
-    }
-
-    if (pTileGrid->sRoomTiles.nRoofTilesCount <= nRoofCount) {
-      return;
-    }
-
-    pTileGrid->sRoomTiles.pRoofTiles = (D2DrlgTileDataStrc*)D2_REALLOC_POOL_AT(pMemory, pTileGrid->sRoomTiles.pRoofTiles, nRoofCount * sizeof(D2DrlgTileDataStrc), ".\\DRLG\\RoomTile.cpp", 0x25f);
-    const int& nShadows = pTileGrid->nShadows;
-    for (nRoofCount = 0; nRoofCount < nShadows - 1; nRoofCount++) {
-      pTileGrid->sRoomTiles.pRoofTiles[nRoofCount].pNext = &pTileGrid->sRoomTiles.pRoofTiles[nRoofCount + 1];
-    }
-
-    pTileGrid->sRoomTiles.pRoofTiles[nRoofCount].pNext = 0;
-    pTileGrid->sRoomTiles.nRoofTilesCount = pTileGrid->nShadows;
-    return;
-}
-
-// Returns the warp direction byte based on the tile orientation. Returns 0x72 for orientation 0xb (special case), or 0x6c otherwise. From RoomTile.cpp.
-char __stdcall DRLGROOMTILE_GetWarpDirectionByte(int nTileType) {
-    if (nTileType == 0xb) {
-      return 0x72;
-    }
-
-    return 0x6c;
-}
-
 // Sets the warp tile direction by looking up the correct LvlWarp entry based on the destination direction, updating the tile link's warp data pointer.
 // 1.14d mac: 00162f99
 static void __stdcall DRLGROOMTILE_SetWarpTileDirection(D2DrlgRoomExRoomTileNodeStrc * pTileLink, int nTileType) {
@@ -1083,15 +1042,6 @@ void __fastcall DRLGROOMTILE_GrowTileDataArray(D2PoolManagerStrc * pMemory, D2Dr
 
     pRoomTiles->pRoofTiles[nIndex].pNext = 0;
     pRoomTiles->nRoofTilesCount += nAdditionalTiles;
-}
-
-int __fastcall Unreferenced_0066f030(D2RoomStrc * pRoom) {
-    if (!pRoom) {
-      return 0;
-    }
-
-    D2RoomExStrc* pDVar1 = DUNGEON::Dungeon::GetRoomExFromRoom(pRoom);
-    return pDVar1->pRoomTiles->nShadows;
 }
 
 // NOTE: Callee-saved register params inferred (medium confidence): pPoolManagerStrc (EDI): D2PoolManagerStrc*

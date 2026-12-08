@@ -298,7 +298,6 @@ void __thiscall SetNumericOnly(::EditBoxWrapper * pThis, BOOL bNumericOnly);
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 // Wrapper destructor for EditBoxWrapper; resets vtable, destroys owned implementation, then falls back to ButtonWrapper base cleanup.
 void __thiscall Destructor(::EditBoxWrapper * pThis);
-void __thiscall SetCharFilter(::EditBoxWrapper * pThis, fpUIWidgetCharFilter pfnCharFilter);
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::UI::Editbox::EditBoxWrapper

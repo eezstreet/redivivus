@@ -34,14 +34,9 @@ bool GetString(const char* szSection, const char* szKey, const char* szDefault, 
 // The value as a malloc'd string of any length (free() it); null when it is missing.
 char* GetAlloc(const char* szSection, const char* szKey, const char* szFile = nullptr);
 
-// A whole number, decimal or 0x hex; the default when the key is missing or not a number.
-int32_t GetInt(const char* szSection, const char* szKey, int32_t nDefault, const char* szFile = nullptr);
-bool GetBool(const char* szSection, const char* szKey, bool bDefault, const char* szFile = nullptr);
 
 // False when the file cannot be written.
 bool SetString(const char* szSection, const char* szKey, const char* szValue, const char* szFile = nullptr);
-bool SetInt(const char* szSection, const char* szKey, int32_t nValue, const char* szFile = nullptr);
-bool SetBool(const char* szSection, const char* szKey, bool bValue, const char* szFile = nullptr);
 // Removes the key; true when it was there.
 bool Remove(const char* szSection, const char* szKey, const char* szFile = nullptr);
 

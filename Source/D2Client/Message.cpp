@@ -13,53 +13,8 @@
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 
-static D2UIFlagInitStrc gaUIFlagInitMessageHandlers[4] = {
-    {
-        /* .eEventType = */ 0x0,
-        /* .nMessageOrKeyCode = */ 0x2,
-        /* .pfHandler = */ &D2Client::_Message::MESSAGE_OnQuitMessage
-    },
-    {
-        /* .eEventType = */ 0x0,
-        /* .nMessageOrKeyCode = */ 0x1c,
-        /* .pfHandler = */ &D2Client::_Message::MESSAGE_OnActivate
-    },
-    {
-        /* .eEventType = */ 0x0,
-        /* .nMessageOrKeyCode = */ 0x84,
-        /* .pfHandler = */ &D2Client::_Message::WndProcD
-    },
-    {
-        /* .eEventType = */ 0x1,
-        /* .nMessageOrKeyCode = */ 0x9ca4,
-        /* .pfHandler = */ &D2Client::_Message::MESSAGE_OnClose
-    }
-}; D2_STATIC_GUARD(gaUIFlagInitMessageHandlers, "gaUIFlagInitMessageHandlers");
 
 namespace D2Client::_Message {
-
-void __stdcall MESSAGE_OnQuitMessage(D2UIMouseMsgStrc * pMsg) {
-    /* int nExitCode for PostQuitMessage */ PostQuitMessage(0);
-    pMsg->bHandled = 1;
-    pMsg->dwResult = 0;
-}
-
-void __stdcall MESSAGE_OnActivate(D2UIMouseMsgStrc * pMsg) {
-    gnLastMouseButtonEventType = (uint32_t)(pMsg->nWParam != 0);
-    pMsg->bHandled = 0;
-}
-
-void __stdcall WndProcD(D2UIMouseMsgStrc * phWnd) {
-    /* LPARAM lParam for DefWindowProcA */ /* WPARAM wParam for DefWindowProcA */ /* UINT Msg for DefWindowProcA */ /* HWND hWnd for DefWindowProcA */ phWnd->bHandled = 1;
-    LRESULT lResult = DefWindowProcA(phWnd->hWnd, phWnd->uMsg, phWnd->nWParam, phWnd->uLParam.nLParam);
-    phWnd->dwResult = lResult;
-}
-
-void __stdcall MESSAGE_OnClose(D2UIMouseMsgStrc * pMsg) {
-    SendMessageA(pMsg->hWnd, WM_CLOSE, 0, 0); // steer-ok: windows.h WM_CLOSE
-    pMsg->bHandled = 1;
-    pMsg->dwResult = 0;
-}
 
 LRESULT __stdcall WndProcB(HWND hWnd, uint32_t uMsg, WPARAM wParam, LPARAM lParam) {
     BOOL bHandled = 0;
@@ -240,32 +195,6 @@ void __fastcall MESSAGE_UnregisterEventHandlerBatch(HWND hWnd, D2UIFlagInitStrc 
 
       return;
     }
-}
-
-BOOL __fastcall MESSAGE_RegisterWindowMessageHandlers(HWND hWnd) {
-    if (!hWnd) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x178);
-      exit(-1);
-    }
-
-    MESSAGE_RegisterEventHandlerBatch(hWnd, gaUIFlagInitMessageHandlers, 4);
-    Storm::WindowHandle::SMsgPushRegisterState(hWnd);
-    return 1;
-}
-
-void __fastcall MESSAGE_UnregisterWindowMessageHandlers(HWND hWnd) {
-    if (!hWnd) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x166);
-      exit(-1);
-    }
-
-    uint32_t nByteOffset = 0;
-    do {
-      MESSAGE_UnregisterEventHandler(hWnd, gaUIFlagInitMessageHandlers[nByteOffset].eEventType, gaUIFlagInitMessageHandlers[nByteOffset].nMessageOrKeyCode, (pfnSEvtHandler)gaUIFlagInitMessageHandlers[nByteOffset].pfHandler);
-      nByteOffset++;
-    } while (nByteOffset < 4);
-
-    Storm::WindowHandle::SMsgPopRegisterState(hWnd);
 }
 
 // Gets the current HWND and snapshots all registered event handlers. Used for save/restore state during modal dialogs.

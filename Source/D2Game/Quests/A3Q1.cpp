@@ -63,22 +63,6 @@ void __fastcall Objects_InitFn49_HratliStart(D2ObjectInitFnArg * pInitArg) {
     pA1Q3Data->bHratliSpawned = true;
 }
 
-// Q17_GetHratliCoords — (QUEST_SpokeToHratli helper, not Lam Esen). Reads SpokeToHratli quest-specific data and, if the reward was given and the quest accepted, exports two values (notify-completion flag + cached monster/Blood-Raven GUID) through the out param. Returns 1 on success, 0 otherwise. Pure read; no quest-state mutation.
-BOOL __fastcall Q17_GetHratliCoords(::SGAMEDATA * pGame, int32_t * pnCoords) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_SpokeToHratli);
-    if (pQuestData) {
-      D2QuestDataA3Q0Strc* pA1Q2Data;
-      pA1Q2Data = pQuestData->pQuestSpecificData.pA3Q0;
-      if (pA1Q2Data->bHratliCoordsValid == '\x01' && pA1Q2Data->bHasHratliCoords) {
-        *pnCoords = pA1Q2Data->nHratliX;
-        pnCoords[1] = pA1Q2Data->nHratliY;
-        return 1;
-      }
-    }
-
-    return 0;
-}
-
 using ::D2Common::Units::GetGUIDInline;
 
 // Objects_InitFn50 — (QUEST_SpokeToHratli helper, not Lam Esen). Second-stage init for the Q17 monster: records Charsi-notified flag + monster GUIDs, then — only if record state 0xd (JustCompleted) IS set and the monster was not yet taken — spawns the unique monster (monstats 0xfd), flags it ISRESURRECT|ISINIT, and transplants the DRLG preset map-AI file onto it. Reads SpokeToHratli record state; writes only the quest-specific struct, not the player quest record.
@@ -122,29 +106,6 @@ void __fastcall Objects_InitFn50_HratliEnd(D2ObjectInitFnArg * pInitArg) {
     ppMonsterMapAi = Ai::AiGeneral::GetMonsterMapAi(pMonster);
     D2Common::Drlg::Preset::DRLGPRESET_TransferMapAI(&pA1Q3Data->pDrlgMap, ppMonsterMapAi);
     pA1Q3Data->bDrlgMapTaken = true;
-}
-
-// Q17_SetupHratliMapAi — (QUEST_SpokeToHratli helper, not Lam Esen). Stores a DRLG map pointer into the SpokeToHratli quest-specific data and, if Hratli's map-AI is flagged and his unit + map file are valid and not yet transplanted, moves the DRLG preset file onto Hratli's monster map-AI (one-shot via bDrlgMapTaken). No player quest-record state touched.
-void __thiscall Q17_SetupHratliMapAi(void * pThis, D2MapAIStrc * pMapAI) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal((::SGAMEDATA*)pThis, QUESTINT_SpokeToHratli);
-    if (!pQuestData) {
-      return;
-    }
-
-    D2QuestDataA3Q0Strc* pA3Q0Data = pQuestData->pQuestSpecificData.pA3Q0;
-    pA3Q0Data->pDrlgMap = pMapAI;
-    if (!pA3Q0Data->bHratliMapAiSet) {
-      return;
-    }
-
-    D2UnitStrc* pMonster = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_MONSTER, pA3Q0Data->nHratliGUID);
-    if (!(pMonster && pA3Q0Data->pDrlgMap && pA3Q0Data->pDrlgMap->pPosition && !pA3Q0Data->bDrlgMapTaken)) {
-      return;
-    }
-
-    D2MapAIStrc** ppDstMapAI = Ai::AiGeneral::GetMonsterMapAi(pMonster);
-    D2Common::Drlg::Preset::DRLGPRESET_TransferMapAI(&pA3Q0Data->pDrlgMap, ppDstMapAI);
-    pA3Q0Data->bDrlgMapTaken = true;
 }
 
 // Q18_ActiveFilter — Lam Esen's Tome (QUEST_LamEsensTome). Decides whether the quest is "active" for gossip on Alkor (target monstats 0xfe = Alkor). Returns true if: quest in-progress (nStateFlag==1) and the player's record shows the quest NOT Completed and NOT FinishedInPreviousGame; OR the player currently carries Lam Esen's Tome item (code 0x20626262). Read-only.

@@ -31,13 +31,10 @@ uint32_t __stdcall fpGameLoopFunction(uint32_t dwUnused);
 BOOL fpRequiredUserAction();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-void __fastcall LOADER_SetScreenResolutionTableIndex(BOOL bConnectionLost);
-void __fastcall LOADER_SetScreenResolutionMode(BOOL bConnectionLost);
 void __stdcall DrawPopupOk(int32_t bDiscPrompt);
 void __stdcall LOADER_CheckForInsertedDiscs();
 void __stdcall DrawOkCancel(int32_t nFrameNumber);
 void __stdcall LOADER_DrawInsertDiscMessage();
-uint32_t __stdcall DRAW_IsCharScreenOkPressed();
 void __fastcall LOADER_DrawInsertDiscScreen(int32_t nUnused);
 void __stdcall INPUT_CharScreenOkDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_CharScreenOkUp(struct D2UIMouseMsgStrc * pMsg);
@@ -47,7 +44,6 @@ void __stdcall INPUT_CharScreenOkCancel(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall LOADER_DrawConnectionLostMessage();
 void __stdcall LOADER_DrawOkCancelButtons(int32_t nOkFrame, int32_t nCancelFrame);
 void __stdcall DRAW_UI_OkCancel();
-int Unreferenced_00460170();
 void __fastcall LOADER_DrawConnectionLostScreen(int32_t nUnused);
 void __stdcall INPUT_CharScreenDualButtonDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_CharScreenDualButtonUp(struct D2UIMouseMsgStrc * pMsg);
@@ -59,17 +55,9 @@ void __fastcall LOADER_SetConnectionLostFlag(BOOL bConnectionLost);
 BOOL __stdcall LOADER_RunInsertDiscPopup();
 uint32_t __stdcall LOADER_PopupGameLoopCallback(uint32_t dwArg1);
 BOOL __stdcall UI_ShowPopupDialog();
-// Sets draw function mode, registers event handlers, runs game loop with custom fpGameLoopFunction, then cleans up
-BOOL __fastcall ENGINE_RunDrawModeGameLoop(int32_t nDrawMode);
-void __fastcall CLIENT_SetUnitFlag(struct D2UnitStrc * pUnit, uint16_t wFlag, BOOL bSet);
-void __fastcall Unreferenced_00460760(struct D2UnitStrc * pUnit, int bPendingInteract);
-int __fastcall Unreferenced_004607d0(struct D2UnitStrc * pUnit);
-int __fastcall Unreferenced_004607f0(struct D2UnitStrc * pUnit);
-int __fastcall Unreferenced_00460810(struct D2UnitStrc * pUnit);
 void __stdcall CLIENT_PreloadMonsterCofsInAdjacentRooms();
 void __fastcall CLIENT_UpdateUnitLightRadius(struct D2UnitStrc * pUnit, int32_t nRadiusBonus);
 void __fastcall CLIENT_SetUnitLightColor(struct D2UnitStrc * pUnit, int32_t dwRGB);
-void __fastcall CURSOR_SetInitialized(BOOL bConnectionLost);
 #endif // D2_MODULE_D2Client
 // 2 internal functions (defined in .cpp)
 

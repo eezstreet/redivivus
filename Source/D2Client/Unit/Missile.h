@@ -181,7 +181,6 @@ int32_t __fastcall MISSILE_CltHitFn57_BaalSpawnMonsters(struct D2UnitStrc * pUni
 int32_t __fastcall MISSILE_CltHitFn60_Nihlithak(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget);
 // Client hit handler for ice-break missiles (031). Only fires when pTarget is NULL (terrain hit). Selects a melt sub-missile (Icebreaksmallmelt or Icebreaklargemelt) based on the missile's class ID (0x110/0x111/0x112/0x1a1), spawns it via CastAttack at the impact position, then copies the parent's direction and sets animation speed 0x80.
 int32_t __fastcall MISSILE_CltHitFn31_IceBreak(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget);
-struct D2UnitStrc * __fastcall MISSILE_CreateFootprint(struct D2UnitStrc * pUnit, int32_t nStartFrame);
 // Creates a client-side tracking missile (MISSILE_Hfspirit1) aimed from pUnit toward a world object looked up by nObjectId. Resolves both units' positions (static or dynamic path), computes the offset vector, allocates a particle, and sets its velocity direction. Called for Holy Freeze/spirit visual effects.
 void __thiscall MISSILE_CreateTowardObject(int32_t nObjectId, struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
 int32_t __fastcall MISSILE_CltHitFn42_HfFragment1(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget);

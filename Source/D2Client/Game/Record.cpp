@@ -290,10 +290,6 @@ void __stdcall SetCleanupFunction() {
     CleanUpFn = Fog::Src::Fault::RegisterExitFunction(CallCloseRecordingFunction);
 }
 
-BOOL __stdcall RECORD_GetSettedUp() {
-    return SettedUp;
-}
-
 void __stdcall RECORD_SetPlaybackActive() {
     gbIsPlaybackActive = 1;
 }

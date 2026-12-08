@@ -70,7 +70,6 @@ namespace D2Multi::ComCallback {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Multi)
 int __stdcall EDITBOX_Cb_COMCALLBACK_ClearChannelUserList(void * pUnused);
-int Unreferenced_00446ca0();
 // Returns gszCurrentChannelName, the name of the chat channel last joined (copied there by the "You have joined channel: %s" handler COMCALLBACK_HandleChannelError).
 // Provenance: asm 00446cf0 (MOV EAX,0x798d30); its one caller prefills the Create/Join Channels name edit box with it.
 char * __stdcall COMCALLBACK_GetCurrentChannelName();
@@ -89,7 +88,6 @@ void __stdcall COMCALLBACK_UpdateChannelUserList();
 void __stdcall COMCALLBACK_ClearChannelListView();
 // Handles BNet channel join event. Finds matching user in gpChannelUserListHead by username, then calls AddUserToChannelList to build the visual composite. Returns 1 on match, 0 if not found.
 BOOL __fastcall COMCALLBACK_HandleChannelJoin(uint32_t dwUnused, uint32_t dwCbArg2, char * szUsername, uint8_t * pbRawData);
-BOOL __stdcall COMCALLBACK_AppendServerMessage(uint32_t dwParam, char * szText);
 // Broadcasts chat message from local player to Battle.net channel. Retrieves current username from network interface, finds matching user in channel list to determine status flags (operator/speaker/moderator), formats message with username and clan tag prefix, then dispatches to chat system with appropriate color based on user status (0=operator red, 3=speaker/moderator yellow, 4=normal white).
 void __fastcall COMCALLBACK_BroadcastChatMessage(char * szMessageBody);
 // Handles incoming BNet whisper message. Checks ignore list, finds sender in channel user list for status flags, formats sender/message and appends to chat with appropriate color.

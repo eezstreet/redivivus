@@ -64,8 +64,6 @@ uint8_t __fastcall Q06_QuestUpdate(::SGAMEDATA * pGame, struct D2QuestDataStrc *
 void __fastcall Q06_Callback08_MonsterKilled(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
 // A1Q6 (Sisters to the Slaughter) fpActiveFilter — read-only gate deciding whether a given NPC currently has quest dialogue for this player. Cain (0x109): active if player GUID is in the quest GUID list, or quest not Completed/RewardAwaits and stateFlag==1. Warriv (0x9b): active iff RewardAwaits and not Completed (Act II travel reward). Akara (0x94) / Kashya (0x96): active iff player GUID is in their respective completion lists. Returns false for all other targets.
 bool __fastcall Q06_ActiveFilter(struct D2QuestDataStrc * pQuestData, int32_t nTargetClassId, struct D2UnitStrc * pUnit, struct D2BitBufferStrc * pBitBuffer, struct D2UnitStrc * pUnitEx);
-// A1Q6 small accessor: returns a quest-specific flag byte ([pQuestSpecific+0x194]) when the quest's active byte (+9) is set, else returns 1 (default). No quest-record state access.
-uint32_t __fastcall Q06_GetQuestSpecificFlag(struct D2QuestDataStrc * pQuestData);
 // A1Q6 fpSequenceFilter: if stateFlag==0 and quest is live (bIsNotIntroduction), schedules Q06_QuestUpdate on a 0x14-tick timer to introduce the quest. No quest-record access.
 bool __fastcall Q06_SequenceFilter(struct D2QuestDataStrc * pQuestData);
 // A1Q6 load/restore callback (state slot 0xd) — reconstructs server stateFlag/stateFlagPrev from the persisted player quest record on game (re)load. If not Completed/FinishedInPreviousGame: Step0x04 -> flag 3/prev 2; Step0x03 -> flag 3/prev 1; Step0x02 -> flag 2/prev 1. Pure read of record bits to rebuild in-memory progress.

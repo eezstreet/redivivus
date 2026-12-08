@@ -51,8 +51,6 @@ namespace D2Game::Monster::MonsterMode {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 struct D2MonsterPathParamStrc * __fastcall GetAiParamFromUnit(struct D2UnitStrc * pUnit);
 void __fastcall ResetEngagedCombatAndStats(struct D2UnitStrc * pUnit);
-void __fastcall MONSTERMODE_GetStoredPosition(struct D2MonsterPathParamStrc * pMonData, int32_t * pOutStoredX, int32_t * pOutStoredY, uint8_t * pOutStoredFlags);
-int __fastcall Unreferenced_005a6250(int param_1);
 void __fastcall MONSTERMODE_SetPathOverrides(struct D2MonsterPathParamStrc * pPathParam, int32_t nPathType, int32_t nVelocity, uint8_t nSteps);
 // @sourcefile .\MONSTER\MonsterMode.cpp
 struct D2MonsterPathParamStrc * __fastcall AllocAiParam(::SGAMEDATA * pGame);

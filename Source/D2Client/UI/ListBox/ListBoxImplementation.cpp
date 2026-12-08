@@ -299,11 +299,6 @@ static inline BOOL IsMouseInBoundsInline(::ListBoxImplementation * pThis, D2UIMo
     return 0;
 }
 
-// 1.14d mac: 000c1484
-BOOL __thiscall IsMouseInBounds(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return IsMouseInBoundsInline(pThis, pMsg);
-}
-
 // 1.14d mac: 000c14ca
 int __thiscall OnMouseWheel(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
     short int nWheelDelta = *(short int*)((intptr_t)&pMsg->nWParam + 2);
@@ -790,30 +785,6 @@ namespace D2Client::UI::ListBox::ListBoxImplementation {
     }
 
     return pThis;
-}
-
-int __thiscall OnRightArrow_Unref_0052e090(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
-}
-
-int __thiscall OnRightArrow_Unref_0063c4b0(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
-}
-
-int __thiscall OnRightArrow_Unref_0063e060(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
-}
-
-int __thiscall OnRightArrow_Unref_00645030(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
-}
-
-int __thiscall OnRightArrow_Unref_00645ff0(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
-}
-
-int __thiscall OnRightArrow_Unref_00646000(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
 }
 
 } // namespace D2Client::UI::ListBox::ListBoxImplementation

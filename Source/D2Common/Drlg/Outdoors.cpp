@@ -825,10 +825,6 @@ static void DRLGOUTDOOR_CreateOutdoorRoomExGrid(D2DrlgLevelStrc * pLevel) {
     }
 }
 
-D2DrlgVertexStrc * __fastcall Unreferenced_00675290(D2DrlgLevelStrc * pLevel, int nIndex) {
-    return pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData->pAdjacentVertices[nIndex];
-}
-
 // 1.14d mac: 00155717
 void __fastcall AddAct124SecondaryBorder(D2DrlgLevelStrc * pLevel, int32_t nLvlSubId, int32_t nLevelPrestId) {
     D2UnkOutdoorStrc sBorderParams;

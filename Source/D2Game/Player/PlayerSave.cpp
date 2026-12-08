@@ -682,99 +682,10 @@ struct D2SaveCorpseStrc {
 };
 static_assert(sizeof(D2SaveCorpseStrc) == 0xc, "a save corpse record is 12 bytes");
 
-// Serializes a player's corpse into the save buffer. Writes magic word 0x4D4A then a has-corpse flag (uint16). If no live corpse unit exists, returns 4 (header-only bytes). Otherwise writes the corpse's world position (X/Y) and delegates to SAVE_SerializeInventoryItems to append the corpse inventory. Returns total bytes written (inventory size + 16) or halts with fatal error 0x97a/0x984 on buffer-overflow or inventory serialization failure.
-int32_t __fastcall PLRSAVE_SerializeCorpseData(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * pData, uint32_t nSize, int32_t nParam) {
-    D2InventoryStrc* pInventory = pUnit->pInventory;
-    D2UnitStrc* pCorpseUnit = nullptr;
-    uint16_t wCorpseCount = 0;
-    D2CorpseStrc* pRoomCorpse = D2Common::INVENTORY::Inventory::INVENTORY_GetCorpse(pInventory);
-    if (pRoomCorpse) {
-      pCorpseUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, D2Common::INVENTORY::Inventory::ROOMCORPSE_GetGUID(pRoomCorpse));
-      if (pCorpseUnit) {
-        wCorpseCount = 1;
-      }
-    }
-
-    *(uint16_t*)pData = 0x4d4a;
-    pData += 2;
-    nSize -= 4;
-    *(uint16_t*)pData = wCorpseCount;
-    pData += 2;
-
-    if (!pCorpseUnit) {
-      return 4;
-    }
-
-    D2SaveCorpseStrc sCorpse;
-    const int nX = D2Common::Units::GetXPosFromDynamicPathUnitInline(pCorpseUnit);
-    const int nY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pCorpseUnit);
-    if (nSize < sizeof(sCorpse)) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x97a);
-      exit(-1);
-    }
-
-    sCorpse.nPosX = nX;
-    sCorpse.nPosY = nY;
-    memcpy(pData, &sCorpse, sizeof(sCorpse));
-    pData += sizeof(sCorpse);
-    nSize -= sizeof(sCorpse);
-
-    const int nWritten = SAVE_SerializeInventoryItems(pGame, pCorpseUnit, pCorpseUnit->pInventory, pData, nSize, 0, nParam, 0);
-    if (nWritten <= 0) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x984);
-      exit(-1);
-    }
-
-    return nWritten + 0x10;
-}
-
 static D2SaveFileHeaderStrc * __stdcall PLRSAVE_MakeSaveFileReturnBuffer(int32_t nPlayerId, int32_t nExperiencePoints, ::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2SaveFileHeaderStrc * pSaveFileHeader, int32_t nParam) {
     D2SaveFileHeaderStrc* pSaveFileResult = 0;
     PlayerSave2::MakeSaveFile(pGame, pUnit, (uint8_t*)pSaveFileHeader, (int*)&pSaveFileResult, nExperiencePoints, nPlayerId, nParam);
     return pSaveFileResult;
-}
-
-void __fastcall PLAYERSAVE_ByteToHexChar(char * pszHexOut, uint8_t nByteValue) {
-    int nGuardResult;
-    uint8_t aHexDigits[16];
-    uint32_t dwStackCookie;
-    aHexDigits[0] = 0x30;
-    aHexDigits[1] = 0x31;
-    aHexDigits[2] = 0x32;
-    aHexDigits[3] = 0x33;
-    aHexDigits[4] = 0x34;
-    aHexDigits[5] = 0x35;
-    aHexDigits[6] = 0x36;
-    aHexDigits[7] = 0x37;
-    aHexDigits[8] = 0x38;
-    aHexDigits[9] = 0x39;
-    aHexDigits[10] = 0x61;
-    aHexDigits[0xb] = 0x62;
-    aHexDigits[0xc] = 99;
-    aHexDigits[0xd] = 100;
-    aHexDigits[0xe] = 0x65;
-    aHexDigits[0xf] = 0x66;
-    uint8_t byLowHexDigit = aHexDigits[nByteValue & 0xf];
-    *pszHexOut = aHexDigits[nByteValue >> 4];
-    pszHexOut[1] = byLowHexDigit;
-}
-
-char * __fastcall PLAYERSAVE_ByteArrayToHexString(char * szOut, uint8_t * pbyData, int32_t nLength) {
-    if (nLength <= 0) {
-      return nullptr;
-    }
-
-    *szOut++ = '0';
-    *szOut++ = 'x';
-    do {
-      PLAYERSAVE_ByteToHexChar(szOut, *pbyData);
-      szOut += 2;
-      pbyData++;
-      nLength--;
-    } while (nLength);
-
-    *szOut = '\0';
-    return szOut;
 }
 
 // Computes a CRC32 over a D2MissilesTxt row for save-file integrity. For rows with packed flags > 0x5B, temporarily zeros out server-side function IDs (pSrvDoFunc/pSrvHitFunc), sub-missiles, sounds, and extra hit flags before hashing, then restores them — ensuring the CRC covers only data that is stable across patches.
@@ -1351,14 +1262,6 @@ int __fastcall _oldSaveGameLoadingPart5(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
     return 0;
 }
 
-void __stdcall PLAYERSAVE_RestoreSkillLevel(D2UnitStrc * pUnit, eD2Skills eSkill, uint8_t byLevel) {
-    if (!byLevel) {
-      return;
-    }
-
-    SKILLS::SkillsServer::SetSkill(pUnit, eSkill, (uint32_t)byLevel, 1);
-}
-
 // Body continues at 00532eb7, the JZ target of 00532eaa - a branch, not a call. Ghidra had a CALL_RETURN flow override there and a separate function named '_oldSaveGameLoadingPart6_part1'; that made EBP look like a parameter and turned this frame's locals into wild pointers.
 // Retired notes from '_oldSaveGameLoadingPart6_part1':
 // 1.14d mac: 002088b3
@@ -1856,10 +1759,6 @@ int32_t __fastcall _oldSaveGameLoadingPart7(::SGAMEDATA * pGame, D2UnitStrc * pU
 
     *pnBytesConsumed = nBytesConsumed;
     return 0;
-}
-
-int __fastcall Unreferenced_00533a60(int param_1, int param_2) {
-    return (param_1 + 1) * param_1 * param_2 * 3;
 }
 
 // Lookup table function: given a character class index (wParam, 0x00–0x1b) and a character level (nParam), returns the base experience-point threshold (or similar save-load scalar) for that class/level bracket. All paths return a constant or one of two bracket constants selected by level comparison. Part of the old save-game loading path (PlayerSave), used when reconstructing character progression data from .d2s files.
@@ -2391,10 +2290,6 @@ BOOL __fastcall CLIENT_LoadOrCreatePlayerUnit(::SGAMEDATA * pGame, D2ClientStrc 
 
     SKILLS::SkillsServer::SKILLS_UpdatePassivesAndPets(*ppUnitOut);
     return 0;
-}
-
-void __stdcall WapperSaveGameAllGameTypes(::SGAMEDATA * pGame, D2UnitStrc * pUnit, char * szText) {
-    SaveGameAllGameTypes(pGame, pUnit, szText, 0);
 }
 
 static void * keep_00531d30 = (0 ? (PLRSAVE_MakeSaveFileReturnBuffer(*(int32_t *)0, *(int32_t *)0, *(::SGAMEDATA * *)0, *(D2UnitStrc * *)0, *(D2SaveFileHeaderStrc * *)0, *(int32_t *)0), (void *)0) : (void *)0);

@@ -78,26 +78,6 @@ void __stdcall AddNewGossipText(D2GSPacketSrv0x27_TextStrc * pGossipText, int32_
     pGossipText->pMessage = pNewEntry;
 }
 
-// @sourcefile .\Text\Text.cpp
-void __stdcall TEXT_RemoveMessageById(D2GSPacketSrv0x27_TextStrc * ppPoolManager, int16_t nMessageId) {
-    D2GSPacketSrv0x27_EntryStrc* pPrev = 0;
-    for (D2GSPacketSrv0x27_EntryStrc* pEntry = ppPoolManager->pMessage; pEntry; pEntry = pEntry->pPrev) {
-      if (pEntry->nMessage == nMessageId) {
-        if (pPrev) {
-          pPrev->pPrev = pEntry->pPrev;
-        } else {
-          ppPoolManager->pMessage = pEntry->pPrev;
-        }
-
-        D2_FREE_POOL_AT(ppPoolManager->pMemory, pEntry, ".\\Text\\Text.cpp", 0x7b);
-        ppPoolManager->nCount--;
-        return;
-      }
-
-      pPrev = pEntry;
-    }
-}
-
 // 1.14d mac: 0018abb2
 int32_t __stdcall TEXT_CountMessagesOfType2(D2GSPacketSrv0x27_TextStrc * pMsgList) {
     D2GSPacketSrv0x27_EntryStrc* pCurEntry;

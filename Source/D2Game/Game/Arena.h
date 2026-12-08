@@ -58,22 +58,9 @@ uint32_t __fastcall ARENA_GetClientUpdateFlag(::SGAMEDATA * pGame);
 uint32_t __fastcall ARENA_IsArenaLevel(::SGAMEDATA * pGame);
 uint32_t __fastcall ARENA_IsNoCubeRecipes(::SGAMEDATA * pGame);
 eD2ArenaFlags __fastcall ARENA_GetFlags(::SGAMEDATA * pGame);
-// Returns pArenaCtrl->eArenaFlags & eMask; halts (Arena.cpp line 323) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall ARENA_TestFlags(::SGAMEDATA * pGame, eD2ArenaFlags eMask);
-void __fastcall ARENA_SetOrClearFlags(::SGAMEDATA * pGame, uint32_t value, BOOL isOr);
 BOOL __fastcall NullSub(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-// Returns bit 0x40 of pArenaCtrl->eArenaFlags (no enum name yet); halts (Arena.cpp line 39, ptArena) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall ARENA_IsFlag0x40Set(::SGAMEDATA * pGame);
-// Returns bit 0x80 of pArenaCtrl->eArenaFlags (no enum name yet); halts (Arena.cpp line 39, ptArena) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall ARENA_IsFlag0x80Set(::SGAMEDATA * pGame);
 uint32_t __fastcall ARENA_IsArenaMode(::SGAMEDATA * pGame);
 uint32_t __fastcall ARENA_GetTemplate(::SGAMEDATA * pGame);
-// Returns bit 0x200 of pArenaCtrl->eArenaFlags (no enum name yet); halts (Arena.cpp line 39, ptArena) when there is no arena control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall ARENA_IsFlag0x200Set(::SGAMEDATA * pGame);
 #endif // D2_MODULE_D2Game
 // 6 internal functions (defined in .cpp)
 

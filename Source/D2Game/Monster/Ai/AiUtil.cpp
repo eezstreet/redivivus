@@ -470,10 +470,6 @@ static D2_FORCEINLINE BOOL MONSTERAI_IsLiveTargetInline(D2UnitStrc * pTarget) {
     return FALSE;
 }
 
-int __fastcall Unreferenced_005dc840(D2UnitStrc * pUnit) {
-    return MONSTERAI_IsLiveTargetInline(pUnit);
-}
-
 // 1.14d mac: 001a58e5
 D2UnitStrc * __fastcall MONSTERAI_FindNearestAllyCallback(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pOther, D2AiNearbyAllyScanStrc * pScan) {
     BOOL _bIsDead;
@@ -1066,52 +1062,6 @@ D2UnitStrc * __fastcall ForEach(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Monst
     }
 }
 
-// ForEach callback: for each living monster pOther within pCountBuf[3] distance of pUnit, increments a bucket in pCountBuf based on classId. Buckets 0-7 track specific Pandemonium-era minion classes (0x2C0, 0x2C1, 0x2C5, 0x2C7, 0x2C8, 0x2DB/DC/DD, plus a generic overflow bucket). Used to tally nearby minion composition for AI decisions.
-uint32_t __fastcall AI_CountNearbyMinionsByClass(uint32_t nUnused, D2UnitStrc * pUnit, D2UnitStrc * pOther, int * pCountBuf) {
-    if (!(GetTypeInline(pOther) == UNIT_MONSTER)) {
-      return 0;
-    }
-
-    BOOL bIsDead = UNIT::SUnit::CheckForModeZeroDeath(pOther);
-    if (bIsDead) {
-      return 0;
-    }
-
-    int32_t nDist = AI::GetDistance(pUnit, pOther);
-    if (nDist > pCountBuf[3]) {
-      return 0;
-    }
-
-    int nClassId = pOther->nClassId;
-    if (nClassId == 0x2c0) {
-      (*pCountBuf)++;
-      return 0;
-    }
-    if (nClassId == 0x2c1) {
-      pCountBuf[1]++;
-      return 0;
-    }
-    if (nClassId == 0x2c5) {
-      pCountBuf[2]++;
-      return 0;
-    }
-    if (nClassId == 0x2c7) {
-      pCountBuf[5]++;
-      return 0;
-    }
-    if (nClassId == 0x2c8) {
-      pCountBuf[7]++;
-      return 0;
-    }
-    if (nClassId != 0x2dc && nClassId != 0x2db && nClassId != 0x2dd) {
-      pCountBuf[4]++;
-      return 0;
-    }
-
-    pCountBuf[6]++;
-    return 0;
-}
-
 // 1.14d mac: 001a63c6
 uint32_t __fastcall GetFlagBit(D2AiGeneralStrc * pAiGeneral, uint16_t nFlags) {
     return (uint32_t)(((uint16_t)pAiGeneral->nAiFlags & nFlags) != 0);
@@ -1213,36 +1163,6 @@ void __fastcall MONSTERAI_SetOwnerGUIDAndType(D2UnitStrc * pUnit, D2UnitStrc * p
 
     pAiData->nOwnerGUID = -1;
     pAiData->eOwnerType = UNIT_MONSTER;
-}
-
-// Searches the room nearest to (nTargetX, nTargetY) for the first monster whose MonStats BaseId equals nBaseIdFilter and whose dynamic path position matches exactly. Returns the matching D2UnitStrc* or halts with an internal error if pRoom is null or no suitable room is found.
-D2UnitStrc * __fastcall AI_FindUnitAtPositionByBaseId(uint32_t nUnused, D2RoomStrc * pRoom, int32_t nTargetX, int32_t nTargetY, int32_t nBaseIdFilter) {
-    if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7a2);
-      exit(-1);
-    }
-
-    D2RoomStrc* pBestRoom = D2Common::Collision::DRLGROOM_FindBetterNearbyRoom(pRoom, nTargetX, nTargetY);
-    if (!pBestRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7a4);
-      exit(-1);
-    }
-
-    for (D2UnitStrc* pUnitIter = pBestRoom->pUnitList; pUnitIter; pUnitIter = pUnitIter->pRoomNext) {
-      if (D2Common::Units::GetTypeInline(pUnitIter) != UNIT_MONSTER) {
-        continue;
-      }
-      D2MonStatsTxt* pMonStatsTxt = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(pUnitIter->nClassId);
-      const int nBaseId = pMonStatsTxt ? pMonStatsTxt->BaseId : pUnitIter->nClassId;
-      if (nBaseId != nBaseIdFilter) {
-        continue;
-      }
-      if (D2Common::Units::GetXPosFromDynamicPathUnitInline(pUnitIter) == nTargetX && D2Common::Units::GetYPosFromDynamicPathUnitInline(pUnitIter) == nTargetY) {
-        return pUnitIter;
-      }
-    }
-
-    return nullptr;
 }
 
 // Returns TRUE if eState can be applied to pUnit as a debuff. Guards: pUnit is a living monster, eState &lt; 0x14, unit is not already STATE_uninterruptable, CanSwitchAI is true, unit is attackable or alive, monster type != 10 (cold-immune-like flag), and AI_CanApplyColdState approves (unless eState is STATE_weaken). Used to gate AI debuff skill usage.

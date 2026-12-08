@@ -473,11 +473,6 @@ static int SKILLCLTDOFUNCS_SIZE = 0x82; D2_STATIC_GUARD(SKILLCLTDOFUNCS_SIZE, "S
 
 namespace D2Client::SKILLS::Skills {
 
-// The number of States.txt records. Unreferenced in 1.14d.
-int Unreferenced_004c51d0() {
-    return D2Common::ITEMS::Items::sgptDataTable->nTxtStatesSize;
-}
-
 // Computes a world-tile coordinate one step in front of pUnit based on its facing direction. Reads the 3-bit direction (GetDirection >> 3), applies precomputed cos/sin offset tables (8 directions), and writes result to *pX/*pY. Handles both dynamic-path and static-path units (objects/missiles). Falls back to (0, offsetY) if pDynamicPath is null.
 // 1.14d mac: 00080e20
 void __fastcall GetPositionNextToPlayerDirection(D2UnitStrc * pUnit, int32_t * pX, int32_t * pY) {
@@ -672,25 +667,6 @@ BOOL __fastcall SKILLS_CltCheckThrowableAmmo(D2UnitStrc * pUnit) {
 
     nMagicArrowStat = D2Common::ITEMS::Items::ITEM_ValidateItemQuantity(pAmmoItem);
     return nMagicArrowStat;
-}
-
-void __stdcall MISSILE_SetSpeedByDistance(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    int32_t nTargetX;
-    int32_t nUnit2;
-    D2UnitStrc* pTarget = pUnit2;
-    BOOL bGotCoords = GetCooordinates(pUnit2, &nTargetX, (int32_t*)&nUnit2);
-    if (!bGotCoords) {
-      return;
-    }
-
-    int32_t nDistance = D2Common::Collision::GetDistanceToXY(pTarget, nTargetX, nUnit2);
-    if (nDistance < 1) {
-      nDistance = 1;
-    }
-
-    D2Common::Units::SetAnimationSpeed(pUnit, (int32_t)(0xa00 / nDistance));
-    D2Common::Units::Missile::SetCurrentFrame(pUnit, nDistance + 2);
-    pUnit->nGfxCurrentFrame = 0x200;
 }
 
 // 1.14d mac: 000812d9
@@ -2156,27 +2132,6 @@ void __fastcall SKILL_ProcessActiveStateEffects(D2UnitStrc * pUnit) {
     }
 }
 
-void __fastcall SKILL_CreateMissileAtCoords(D2UnitStrc * pUnit, eMissilesId pMissileId, eD2Skills eSkill, int32_t nToHit, uint32_t nX, uint32_t nY) {
-    BOOL nSkillLevel;
-    D2SkillArgStrc sSkillArg;
-    if (!nX || !nY) {
-      nSkillLevel = GetCooordinates(pUnit, (int32_t*)&nX, (int32_t*)&nY);
-      if (!nSkillLevel) {
-        return;
-      }
-    }
-
-    memset(&sSkillArg, 0, sizeof(sSkillArg));
-    sSkillArg.nX = nX;
-    sSkillArg.nFlags = 1;
-    sSkillArg.pOwner = pUnit;
-    sSkillArg.nY = nY;
-    sSkillArg.eSkillNo = eSkill;
-    sSkillArg.nSkillLevel = nToHit;
-    sSkillArg.nMissileTxtNo = pMissileId;
-    UNIT::Missile::MakeMissile(&sSkillArg);
-}
-
 // 1.14d mac: 00083d2f
 void __fastcall SKILLS_SetMissileDirectionCallback(D2UnitStrc * pUnit, intptr_t nDirection) {
     D2Common::PATH::DynamicPath::SetDirectionAndNewDirection(pUnit->pPath.pDynamicPath, (uint8_t)nDirection);
@@ -2254,12 +2209,6 @@ BOOL __fastcall CLIENT_HandleUnitMessage0x16(D2UnitStrc * pUnit, D2UnitStrc * pT
     nMsgHandle.nSkillLvl = 1;
     UNIT::UnitMode::HandleMessage(0x16, pUnit, &nMsgHandle, 1);
     return 1;
-}
-
-uint32_t __fastcall SKILL_GetWeaponClassMask(D2UnitStrc * pUnit) {
-    int nWeaponClass = 0;
-    D2Common::COMPOSIT::Composit::COMPOSIT_GetWeaponClassWithTransform(pUnit, pUnit->pInventory, (uint32_t*)&nWeaponClass, -1, 1);
-    return nWeaponClass == 7 ? 0x1f : 0;
 }
 
 // 1.14d mac: 00083dca
@@ -2451,11 +2400,6 @@ D2CUnitEventStrc * __fastcall AttachClientStateHandler(D2UnitStrc * pUnit, int n
     }
 
     return nullptr;
-}
-
-// The number of Missiles.txt records. Unreferenced in 1.14d.
-int Unreferenced_004c7c80() {
-    return D2Common::ITEMS::Items::sgptDataTable->nTxtMissilesSize;
 }
 
 } // namespace D2Client::SKILLS::Skills

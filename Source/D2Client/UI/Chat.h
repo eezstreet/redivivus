@@ -111,7 +111,6 @@ namespace D2Client::UI::Chat {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-void __stdcall CHAT_InitEmpty_Unref_00477970();
 // @sourcefile .\UI\chat.cpp
 void __stdcall INPUT_HandleIMENotify(struct D2UIMouseMsgStrc * pMsg);
 uint8_t __stdcall CHAT_CheckIMELanguage();

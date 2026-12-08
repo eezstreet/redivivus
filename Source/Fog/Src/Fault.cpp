@@ -68,18 +68,9 @@ pfnFaultError __fastcall RegisterExitFunction(pfnFaultError pfnNewCallback) {
 }
 
 #if defined(_WIN32) || !D2_MAC_CARBON
-void __stdcall FAULT_TerminateCurrentProcess() {
-    UINT uExitCode = -1;
-    HANDLE hProcess = GetCurrentProcess();
-    /* HANDLE hProcess for TerminateProcess */ TerminateProcess(hProcess, uExitCode);
-}
 #endif
 
 #if defined(_WIN32) || !D2_MAC_CARBON
-void __fastcall FAULT_ShowErrorAndTerminate(LPCSTR szText) {
-    /* UINT uType for MessageBoxA */ /* LPCSTR lpCaption for MessageBoxA */ /* LPCSTR lpText for MessageBoxA */ /* HWND hWnd for MessageBoxA */ MessageBoxA((HWND)0x0, szText, "Diablo 2.EXE", 0x2010);
-    FAULT_TerminateCurrentProcess();
-}
 #endif
 
 #if defined(_WIN32) || !D2_MAC_CARBON
@@ -90,18 +81,6 @@ int __fastcall FAULT_ShowErrorMessageBox(LPCSTR szText) {
 #endif
 
 #if defined(_WIN32) || !D2_MAC_CARBON
-void __fastcall FAULT_FormatAndShowError(LPCSTR szFile, int nLine, LPCSTR szExpression) {
-    char szBuffer[512];
-    if (g_pfnFaultErrorCallback) {
-      (*g_pfnFaultErrorCallback)(szFile, nLine, szExpression);
-    }
-
-    /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szBuffer, "An assertion has failed.\n\nFile:\t\t%s\nLine:\t\t%d\nExpression:\t%s\n\nAbort to exit, Retry to break, Ignore to continue", szFile, nLine, szExpression);
-    int nMsgBoxResult = MessageBoxA((HWND)0x0, szBuffer, "Diablo 2.EXE", 0x52212);
-    if (nMsgBoxResult == 3) {
-      FAULT_TerminateCurrentProcess();
-    }
-}
 #endif
 
 StormLinkStrc * __thiscall LINKEDLIST_GetNodePointer(StormLinkStrc * pLink, intptr_t nLinkOffset) {
@@ -139,13 +118,6 @@ D2_INLINE StormLinkStrc * __thiscall LINKEDLIST_GetOffset(StormLinkedListStrc * 
     return pItem ? (StormLinkStrc*)(pList->nLinkOffset + (char*)pItem) : &pList->head;
 }
 
-void __thiscall LINKEDLIST_SetNodeValue(StormLinkedListStrc * pNode, int32_t dwValue) {
-    pNode->nLinkOffset = dwValue;
-    StormLinkStrc* pSVar1 = &pNode->head;
-    pSVar1->pPrevLink = pSVar1;
-    pNode->head.pNext = ~(uintptr_t)pSVar1;
-}
-
 void __thiscall LINKEDLIST_InsertNode(StormLinkedListStrc * pList, void * pNewItem, int32_t nInsertMode, void * pRefItem) {
     StormLinkStrc* pAnchorLink;
     StormLinkStrc* pPrevLinkField;
@@ -180,29 +152,9 @@ void __thiscall LINKEDLIST_InsertNode(StormLinkedListStrc * pList, void * pNewIt
     }
 }
 
-intptr_t __thiscall LINKEDLIST_GetNodeAt(int * pList, void * nOffset) {
-    StormLinkStrc* pListNode = LINKEDLIST_GetOffset((StormLinkedListStrc*)pList, nOffset);
-    intptr_t nNodeValue = pListNode->pNext;
-    if (nNodeValue > 0) {
-      return nNodeValue;
-    }
-
-    nNodeValue = 0;
-    return nNodeValue;
-}
-
 void __thiscall LINKEDLIST_RemoveNode(int * pList, StormFaultHandlerNodeStrc * pItem) {
     StormLinkStrc* pNodeLink = LINKEDLIST_GetOffset((StormLinkedListStrc*)pList, pItem);
     TSLink_TMESSAGESOURCE_Unlink(pNodeLink);
-}
-
-// @wasnamed LINKEDLIST_GetCount - one name on two different functions.
-// @evidence Calls LINKEDLIST_GetOffset(nOffset,p) then returns node[+4].
-// It counts nothing. 00426a60 is the real count (returns max(pList[+8],0)).
-// @caveat no xrefs - an inlined Storm TS-list template instance. Name is body-derived, not recovered.
-intptr_t __thiscall LINKEDLIST_GetNodeLinkAtOffset(int * pList, void * nOffset) {
-    StormLinkStrc* pListNode = LINKEDLIST_GetOffset((StormLinkedListStrc*)pList, nOffset);
-    return pListNode->pNext;
 }
 
 // TSList<TMESSAGESOURCE>::UnlinkAll: unlinks every node without freeing it.
@@ -221,13 +173,6 @@ void __fastcall TSList_TMESSAGESOURCE_UnlinkAll(StormLinkedListStrc * pList) {
 
       LINKEDLIST_RemoveNode(&pList->nLinkOffset, pItem);
     }
-}
-
-// TSList<TMESSAGESOURCE>::~TSList: UnlinkAll, then unlinks the terminator link. No direct callers; byte-identical to 005176d3.
-// Named per redivivus issue #35; T from the UnlinkAll it calls.
-void __fastcall TSList_TMESSAGESOURCE_Destructor(StormLinkedListStrc * pList) {
-    TSList_TMESSAGESOURCE_UnlinkAll(pList);
-    TSLink_TMESSAGESOURCE_Unlink(&pList->head);
 }
 
 void * __thiscall LINKEDLIST_AllocAndInsertNode(StormLinkedListStrc * pList, int32_t nInsertMode, int32_t nExtraSize, uint32_t dwFlags) {
@@ -256,13 +201,6 @@ FILE * __thiscall LINKEDLIST_DetachNode(FILE * pFile, uint8_t bFree) {
     return pFile;
 }
 
-// Second out-of-line copy of TSList<TMESSAGESOURCE>::~TSList, byte-identical to 00517658. No direct callers; the address suffix keeps the two apart.
-// Named per redivivus issue #35; T from the UnlinkAll it calls.
-void __fastcall TSList_TMESSAGESOURCE_Destructor_5176d3(StormLinkedListStrc * pList) {
-    TSList_TMESSAGESOURCE_UnlinkAll(pList);
-    TSLink_TMESSAGESOURCE_Unlink(&pList->head);
-}
-
 // TSList<TMESSAGESOURCE>::Clear: unlinks and SMemFrees every node.
 // Named per redivivus issue #35; T from the delete tag .?AUTMESSAGESOURCE@@ (0072f9fc).
 void __fastcall TSList_TMESSAGESOURCE_Clear(StormLinkedListStrc * pListHead) {
@@ -275,13 +213,6 @@ void __fastcall TSList_TMESSAGESOURCE_Clear(StormLinkedListStrc * pListHead) {
       LINKEDLIST_DetachNode(pObject, 0);
       Storm::Source::SMem::SMemFree(pObject, s___AUTMESSAGESOURCE___0072f9fc, -2, 0);
     }
-}
-
-intptr_t __thiscall LINKEDLIST_FindNode(int * pList, void * pNode) {
-    intptr_t nNodeValue = LINKEDLIST_GetNodeAt(pList, pNode);
-    LINKEDLIST_DetachNode((FILE*)pNode, 0);
-    Storm::Source::SMem::SMemFree(pNode, s___AUTMESSAGESOURCE___0072f9fc, -2, 0);
-    return nNodeValue;
 }
 
 void AtexitCleanup_FreeLinkedListAndCritSec() {
@@ -323,30 +254,9 @@ void __fastcall FAULT_LookupErrorString(uint32_t nErrorCode, char * szText, int3
 }
 
 #if defined(_WIN32) || !D2_MAC_CARBON
-void FAULT_ShowFormattedError(uint32_t nErrorCode, ...) {
-    va_list __va;
-    va_start(__va, nErrorCode);
-    char szFormattedMsg[512];
-    char szErrorMsg[512];
-    FAULT_LookupErrorString(nErrorCode, szErrorMsg, 0x200);
-    /* va_list arglist for wvsprintfA */ /* LPCSTR param_2 for wvsprintfA */ /* LPSTR param_1 for wvsprintfA */ wvsprintfA(szFormattedMsg, szErrorMsg, __va);
-    int nMsgBoxResult = MessageBoxA((HWND)0x0, szFormattedMsg, "Diablo 2.EXE", 0x2215);
-    if (nMsgBoxResult != 4) {
-      FAULT_TerminateCurrentProcess();
-    }
-}
 #endif
 
 #if defined(_WIN32) || !D2_MAC_CARBON
-void FAULT_ShowFormattedErrorAndTerminate(uint32_t nErrorCode, ...) {
-    va_list __va;
-    va_start(__va, nErrorCode);
-    char szFormattedMsg[512];
-    char szErrorMsg[512];
-    FAULT_LookupErrorString(nErrorCode, szErrorMsg, 0x200);
-    /* va_list arglist for wvsprintfA */ /* LPCSTR param_2 for wvsprintfA */ /* LPSTR param_1 for wvsprintfA */ wvsprintfA(szFormattedMsg, szErrorMsg, __va);
-    FAULT_ShowErrorAndTerminate(szFormattedMsg);
-}
 #endif
 
 // 1.14d mac: 002b7030

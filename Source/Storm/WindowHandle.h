@@ -58,48 +58,12 @@ void __stdcall SMsgUnregisterKeyUp(HWND hWnd, uint32_t dwKey, pfnSEvtHandler pfn
 void __stdcall SMsgUnregisterMessage(HWND hWnd, uint32_t dwKey, pfnSEvtHandler pfnHandler);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
-DWORD __stdcall SERR_GetLastError();
-uint32_t __stdcall SERR_IsErrorDialogActive();
-// @blizzard SMsgDoMessageLoop (SMSG.CPP)
-WPARAM __stdcall SMsgDoMessageLoop(pfnStormMsgIdleCallback pfnIdleCallback, uint32_t dwUnused);
 HWND __stdcall WND_GetActiveWindow();
-BOOL __stdcall WND_SetActiveWindow(HWND pWindow);
-intptr_t __fastcall Unreferenced_004203c0(struct StormLinkStrc * pLink);
-uintptr_t __fastcall Unreferenced_004203d0(struct StormLinkStrc * pLink);
-struct StormLinkStrc * __thiscall WND_ResolveListOffset(struct StormLinkStrc * pNode, intptr_t pBase);
-void __fastcall Unreferenced_00420470(struct StormLinkedListStrc * pList);
-intptr_t __fastcall Unreferenced_004204f0(struct StormLinkStrc * pLink);
-void __fastcall Unreferenced_00420500(struct StormLinkedListStrc * pListHead);
-int32_t __thiscall WND_GetNodeOrDefault(int32_t pThis, int32_t pNode);
-void __thiscall WND_InsertListNode(int * * ppList, int * * pNode, int32_t nMode, int * * ppAnchor);
-uintptr_t __thiscall WND_GetNodeMaskedOffset(struct StormLinkedListStrc * pThis, struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00420610(struct StormLinkStrc * pNode);
-void __thiscall WND_UnlinkListNode(struct StormLinkedListStrc * pThis, struct StormLinkStrc * pNode);
-struct StormLinkedListStrc * __fastcall Unreferenced_004206a0(struct StormLinkedListStrc * pList);
-int __fastcall Unreferenced_004206c0(struct StormLinkedListStrc * pList);
-intptr_t __thiscall WND_GetNodeData(struct StormLinkedListStrc * pThis, struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_00420710(struct StormLinkStrc * pNode);
-void __fastcall WND_DetachAndClearChildren(struct StormLinkedListStrc * pWindow);
-struct StormLinkStrc * __fastcall Unreferenced_004207d0(struct StormLinkStrc * pLink);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_004207e0(struct StormLinkStrc * pNode);
-int * * __thiscall WND_AllocRecord(int * * ppList, int32_t nMode, int32_t nSize, uint32_t dwFlags);
-StormWndRecStrc * __thiscall WND_UnlinkAndFreeRecord(StormWndRecStrc * pRecord, uint8_t byFreeFlags);
 // @blizzard AddWindow (SMSG.CPP)
 void __stdcall SMSG_AddWindow(HWND hWnd);
 uintptr_t __thiscall WND_RemoveAndFreeRecord(struct StormLinkedListStrc * pListHead, struct StormWndRecStrc * pRecord);
 // @blizzard FindWindow (SMSG.CPP)
 struct StormWndRecStrc * __fastcall SMSG_FindWindow(HWND nHandle);
-int Unreferenced_00420ae0();
-// Storm's registered window procedure; dispatches through SMsgDispatchMessage.
-// Name from the PowerPC 1.13c Storm traceback table (GenericWndProc @10026f30).
-LRESULT __stdcall GenericWndProc(HWND hWnd, uint32_t nMsg, uint32_t nWParam, LPARAM lParam);
-uint8_t * __stdcall WND_GetWndProc(int32_t nResourceId);
-int __fastcall Unreferenced_00420d80(uint32_t * pData);
-int __fastcall Unreferenced_00420da0(struct BigBuffer * pBigBuffer);
-uint32_t __thiscall WND_ByteBuffer_HasRoom(uint8_t * pThis, int32_t nAddBytes);
-struct BigBuffer * __thiscall WND_EntryArray_AllocNext(struct BigStack * pThis, int * pnCount);
-void __thiscall WND_EntryArray_FreeEntries(struct BigStack * pThis, int32_t nFreeCount);
-struct BigBuffer * __thiscall WND_EntryArray_AllocOrReuse(struct BigStack * pThis, struct BigBuffer * pReuseEntry, int32_t bAllocNew);
 void StaticInit_gWndTrackingList();
 // Runs at exit: removes every element from the tracked window list, then unlinks the list head itself.
 void StaticFini_gWndTrackingList();

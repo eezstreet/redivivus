@@ -188,16 +188,6 @@ void __fastcall ResetEngagedCombatAndStats(D2UnitStrc * pUnit) {
     pAiParam->nStepsOverride = '\0';
 }
 
-void __fastcall MONSTERMODE_GetStoredPosition(D2MonsterPathParamStrc * pMonData, int32_t * pOutStoredX, int32_t * pOutStoredY, uint8_t * pOutStoredFlags) {
-    *pOutStoredX = pMonData->nPathTypeOverride;
-    *pOutStoredY = pMonData->nVelocityOverride;
-    *pOutStoredFlags = pMonData->nStepsOverride;
-}
-
-int __fastcall Unreferenced_005a6250(int param_1) {
-    return param_1 + 0x14;
-}
-
 // 1.14d mac: 001da77f
 void __fastcall MONSTERMODE_SetPathOverrides(D2MonsterPathParamStrc * pPathParam, int32_t nPathType, int32_t nVelocity, uint8_t nSteps) {
     if (nPathType) {

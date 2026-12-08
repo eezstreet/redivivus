@@ -25,14 +25,10 @@ D2_PACKED_BEGIN struct __attribute__((packed)) BnMessQueue {
 #endif // D2_DEFINED_BnMessQueue
 namespace Bnclient {
 
-// Function declarations
-void __stdcall thunk_BNMESSQUEUE_Shutdown();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Bnclient)
 // Initializes Battle.net message queue. Resets global queue pointers (nLobbyChatCurrentMessage, nLobbyChatQueueMessages), connection state flag, and critical section for thread-safe queue access.
 void __stdcall BNMESSQUEUE_Initialize();
-// Shuts down Battle.net message queue. Deletes critical section at lpCriticalSection_00882004.
-void __stdcall BNMESSQUEUE_Shutdown();
 int __fastcall BNMESSQUEUE_EnqueueBytes(int32_t nEventType, char * pBytes, uint32_t nSize);
 BOOL __fastcall BNMESSQUEUE_EnqueueString(int32_t nEventType, char * szMessage);
 // Dequeues next Battle.net lobby chat message. Thread-safe dequeue from global linked list (nLobbyChatCurrentMessage). Copies message buffer to output, returns data size. Returns 0 if queue empty.

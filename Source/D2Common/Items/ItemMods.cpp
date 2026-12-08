@@ -254,19 +254,11 @@ int32_t __stdcall ITEMMODS_GetByTimeAdjustment(int nPackedByTime, uint32_t nPeri
     return nMaxValue - (nMaxValue - nMinValue) * nAngle / 180;
 }
 
-int32_t __stdcall ITEMMODS_PackSkillAndLevel(int32_t nParam1, int32_t nParam2) {
-    return nParam2 * 0x200 + nParam1;
-}
-
 // 1.14d mac: 0016aef3
 void __stdcall ITEMMODS_UnpackSkillLevelChance(uint32_t nPackedValue, uint32_t * pnSkillId, uint32_t * pnSkillLevel, uint32_t * pnChance) {
     *pnSkillId = nPackedValue & 0x1ff;
     *pnSkillLevel = (int)nPackedValue >> 9 & 0x1f;
     *pnChance = (int)nPackedValue >> 0xe & 0x7f;
-}
-
-int32_t __stdcall ITEMMODS_PackSkillLevelChance(int32_t nParam1, int32_t nParam2, int32_t nParam3) {
-    return (nParam3 * 0x20 + nParam2) * 0x200 + nParam1;
 }
 
 // 1.14d mac: 0016af22
@@ -282,10 +274,6 @@ void __stdcall ITEMMODS_UnpackSkillTab(int32_t nPackedValue, uint32_t * pnPlayer
 
     Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1aa);
     exit(-1);
-}
-
-int32_t __stdcall ITEMMODS_GetQualityField3(int32_t nPlayerClass, int32_t nSkillTab, int32_t nSkillLevels) {
-    return nSkillLevels * 0x20 + nPlayerClass * 3 + nSkillTab;
 }
 
 // Returns an existing stat list on pUnit (or pUnitUnknown if non-null) matching nState+nFlags, creating and attaching one if absent. Allocates via AllocStatList using the unit's memory pool and GUID, sets the state, then halts unrecoverably if allocation fails.
@@ -1379,10 +1367,6 @@ static inline int ITEMMOD_CountEquippedSetPieces(uint32_t nEquipMask) {
     }
 
     return gnSetPieceCountByMask[nEquipMask];
-}
-
-void __stdcall Unreferenced_0065e610(int32_t nUnused1, int32_t nUnused2, int32_t nUnused3) {
-
 }
 
 // Returns 1 if the given automod entry (nParam points to an AutomagicTxt record) can be applied to pUnit. Rejects stackable items, throwables, items without inventory slots, and items whose type matches the automod's exclusion list; passes only if the item type matches at least one inclusion entry.
@@ -3551,11 +3535,6 @@ void __stdcall ITEMMOD_ApplyRunewordProperties(D2UnitStrc * pUnit, D2SetsTxtFStr
     }
 
     ITEMMOD_ApplyEtherealBonus(pUnit);
-}
-
-// The number of Properties.txt records. 0065c5d0 has no callers.
-int Unreferenced_0065c5d0() {
-    return Items::sgptDataTable->nTxtPropertiesSize;
 }
 
 static void * keep_0065c5e0 = (0 ? (ITEMMODS_RollPropertyValueInline(*(D2UnitStrc * *)0, *(int32_t *)0, *(int32_t *)0), (void *)0) : (void *)0);

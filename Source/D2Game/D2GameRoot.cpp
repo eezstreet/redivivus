@@ -36,11 +36,6 @@ void __fastcall CLIENT_GetFirstActiveClient(int pClient, int * ppActiveClient) {
     *ppActiveClient = pClient;
 }
 
-// JMP thunk
-int __stdcall thunk_QSERVER_CountClientsWithStatusFlag0x20() {
-    return ::D2Game::QSERVER_CountClientsWithStatusFlag0x20();
-}
-
 // Sets the global DontNoSafeGameBool flag. When true, suppresses game-save on exit; used to mark games that should not persist (e.g. aborted/error states).
 // 1.14d mac: 00206a7c
 void __fastcall PLAYERSAVE_EnableSaveFileWriting(BOOL bEnable) {
@@ -57,67 +52,6 @@ D2UnitStrc * __stdcall QSERVER_FindUnitInFirstActiveGame(eD2UnitType eUnitType, 
     D2UnitStrc* pFoundUnit = UNIT::SUnit::FindUnitFromTable(pFirstGame, eUnitType, dwUnitId);
     GAME::Server::LeaveCriticalSectionLastGameServer();
     return pFoundUnit;
-}
-
-D2DrlgActStrc * __stdcall QSERVER_GetActFromFirstActiveGame(int32_t nActIndex) {
-    ::SGAMEDATA* pFirstGame = GAME::Server::QSERVER_GetFirstActiveGame();
-    if (!pFirstGame) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x69);
-      exit(-1);
-    }
-
-    D2DrlgActStrc* pAct = pFirstGame->pAct[nActIndex];
-    GAME::Server::LeaveCriticalSectionLastGameServer();
-    return pAct;
-}
-
-// Counts the units in pUnitList[UNIT_MONSTER] (128 hash chains, GetNextUnit) of the first active game, then LeaveCriticalSectionLastGameServer; halts (line 123) when there is no game.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __stdcall QSERVER_CountMonstersInFirstActiveGame() {
-    D2UnitStrc* pUnit;
-    ::SGAMEDATA* pGame = GAME::Server::QSERVER_GetFirstActiveGame();
-    if (!pGame) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7b);
-      exit(-1);
-    }
-
-    int nMonsterCount = 0;
-    D2UnitStrc* (*papDVar1)[128] = pGame->pUnitList + 1;
-    int nBucketsLeft = 0x80;
-    do {
-      for (pUnit = (*papDVar1)[0]; pUnit; pUnit = UNIT::SUnit::GetNextUnit(pUnit)) {
-        nMonsterCount++;
-      }
-
-      papDVar1 = (D2UnitStrc* (*)[128])(*papDVar1 + 1);
-      nBucketsLeft--;
-    } while (nBucketsLeft);
-
-    GAME::Server::LeaveCriticalSectionLastGameServer();
-    return nMonsterCount;
-}
-
-D2RoomStrc * __stdcall QSERVER_FindRoomInFirstActiveGame(uint8_t byActIndex, int32_t nSubtileX, int32_t nSubtileY) {
-    ::SGAMEDATA* pFirstGame = GAME::Server::QSERVER_GetFirstActiveGame();
-    if (byActIndex >= 5) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8d);
-      exit(-1);
-    }
-
-    D2RoomStrc* pFoundRoom = D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(pFirstGame->pAct[byActIndex], nSubtileX, nSubtileY);
-    GAME::Server::LeaveCriticalSectionLastGameServer();
-    return pFoundRoom;
-}
-
-void __stdcall GAME_ClearGlobalFlag_Thunk() {
-    GAME_ClearGlobalFlag();
-}
-
-// Empties the string at szText and returns it; the first register argument is not read.
-// Unreferenced in 1.14d.
-char * __fastcall Unreferenced_005347a0(void * pUnused, char * szText) {
-    *szText = 0;
-    return szText;
 }
 
 void __fastcall nullsub(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2UnitStrc * pDefender, int32_t nChance, int32_t nRoll) {
@@ -146,42 +80,6 @@ void __fastcall nullsub_7Arg(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2Unit
 // about behaviour.
 void __fastcall nullsub_B(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2UnitStrc * pUnit, uint32_t dwParam2, char * dwParam3) {
 
-}
-
-int __stdcall QSERVER_CountClientsWithStatusFlag0x20() {
-    D2ClientStrc* pClient;
-    int nMatchCount = 0;
-    if (!GAME::Clients::gQServerClientTablesInitialized) {
-      return 0;
-    }
-
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gQServerClientByIdCs);
-    D2ClientStrc** ppClientBucket = QServerClientBucketById;
-    do {
-      for (pClient = *ppClientBucket; pClient; pClient = pClient->pServerNext) {
-        if (pClient->nCharacterStatus & 0x20) {
-          nMatchCount++;
-        }
-      }
-
-      ppClientBucket++;
-    } while ((intptr_t)ppClientBucket < (intptr_t)((char*)&QServerClientBucketById + sizeof(QServerClientBucketById)));
-
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&gQServerClientByIdCs);
-    return nMatchCount;
-}
-
-void __fastcall QUESTS_SetDebugPrint(BOOL bResult) {
-    Quests::QUESTS::DEBUGPRINT = bResult;
-}
-
-// Clears the global gbQuestReconnectMode flag (sets to 0), disabling quest-reconnect mode. Called during game teardown or after reconnect handling is complete.
-void __stdcall GAME_ClearGlobalFlag() {
-    gbQuestReconnectMode = 0;
-}
-
-void __stdcall TASK_InitializeClock() {
-    /* LARGE_INTEGER * lpFrequency for QueryPerformanceFrequency */ gbPerformanceCounterAvailable = QueryPerformanceFrequency(&gnPerformanceFrequency);
 }
 
 // 1.14d mac: 00218f12

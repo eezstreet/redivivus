@@ -174,14 +174,6 @@ static void __stdcall GOLD_HandleStashGoldTransaction(int32_t nGoldAmount, ::SGA
     }
 }
 
-uint32_t PLAYERTRADE_CompareUint32(uint32_t * pnLeft, uint32_t * pnRight) {
-    if (*pnLeft > *pnRight) {
-      return -1;
-    }
-
-    return (uint32_t)(*pnLeft != *pnRight);
-}
-
 // Removes all items from the cube before transmutation. Iterates through the player's inventory, extracts items from INVPAGE_CUBE, sets their page to None, and frees them from the server unit system. Returns the inventory pointer.
 static int32_t __stdcall CUBE_RemoveAllCubeItems(::SGAMEDATA * pGame, D2ClientStrc * pClient, D2UnitStrc * pUnit) {
     eInventoryPage invPage;
@@ -1055,15 +1047,6 @@ D2UnitStrc * __fastcall CUBE_GenerateOutput(::SGAMEDATA * pGame, D2UnitStrc * pU
     }
 
     return nullptr;
-}
-
-void __stdcall GetDateUnused(int * pnDate) {
-    _SYSTEMTIME sSystemTime;
-    /* LPSYSTEMTIME lpSystemTime for GetLocalTime */ GetLocalTime(&sSystemTime);
-    *pnDate = sSystemTime.wDayOfWeek + 1;
-    pnDate[1] = (uint32_t)sSystemTime.wMonth;
-    pnDate[2] = (uint32_t)sSystemTime.wDay;
-    pnDate[3] = (uint32_t)sSystemTime.wYear;
 }
 
 // Server-side Horadric Cube recipe engine. Counts items currently in the player's cube, then scans every CubMain.txt recipe checking gating conditions: enabled (or debug-allow-disabled), expansion/version, ladder-only vs SP, min difficulty, required class, exact input count. Recipes with nOp 1-2 add calendar gates (day-of-month range, day-of-week); nOp 3-14 add a player-stat threshold compared (</>/==) against nValue right-shifted by the stat's valshift, where the stat is read three different ways (3-6 GetStatUnsignedValue, 7-10 SERVER_GetUnitStat, 11-14 STATLIST_GetStatBonusFromLists). On the first recipe whose gates pass AND whose item inputs validate (CUBE_ValidateRecipeInputs), calls CUBE_GenerateOutput to consume inputs and produce the result, then returns. No-op if player null or cube empty.
@@ -2544,18 +2527,6 @@ void __fastcall PLRTRADE_ProcessTradeStateTick(::SGAMEDATA * pGame, D2UnitStrc *
         }
         return;
     }
-}
-
-// Copies pUnit's inventory for a trade, refreshes it, runs RemoveTradeItemMabye, frees the
-// copy again, rebuilds the book and scroll quantities and schedules a vendor refresh for the
-// next frame. Unreferenced in 1.14d.
-void __fastcall Unreferenced_00568d10(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    InitCopyInventoryForTrade(pGame, pUnit);
-    D2Common::Units::RefreshInventory(pUnit, 1);
-    RemoveTradeItemMabye(pGame, pUnit, 1);
-    PLRTRADE_FreeTradeCopyInventory(pGame, pUnit);
-    ITEMS::ItemMode::ITEMMODE_RebuildBookScrollSkillQuantities(pGame, pUnit);
-    GAME::Event::SetEvent(pGame, pUnit, static_cast<int>(UNITEVENTCALLBACK_REFRESHVENDOR), pGame->dwGameFrame + 1, 0, 0);
 }
 
 static void * keep_005673a0 = (0 ? (PLAYERTRADE_WalkUidPairs(*(D2UnitStrc * *)0), (void *)0) : (void *)0);

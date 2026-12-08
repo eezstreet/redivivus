@@ -97,7 +97,6 @@ int __stdcall OOGUTIL_JoinChannelFromInput(struct D2ControlStrc * dwUnused);
 int __stdcall OOGUTIL_JoinDefaultChannel(struct D2ControlMsg * pControlMsg);
 int __stdcall OOGUTIL_HandleChannelListDoubleClick(struct D2ControlMsg * pControlMsg);
 void __stdcall AbleToJoinGameOrBanned(int32_t bBanned);
-void Unreferenced_004414c0();
 int __stdcall JoinOrCreateGame(DWORD dwUnused);
 // Attempts to restore MCP connection: displays connection message, creates thread if peer data exists, sends CharLogon packet. Returns 1 on success, 0 on failure.
 uint32_t __stdcall OOGMENU_RestoreMCPConnection();
@@ -107,7 +106,6 @@ int __stdcall CHAT_SendOutOfGameMessage();
 // Provenance: asm 004428b0..004428bf (RET 4); popup built by UIMENU_DrawTitleAndSubtitleOnCenterScreen, called only from OOGUTIL_SendChatMessage.
 BOOL __stdcall OOGUTIL_OnPressChatWarningOk(struct D2ControlMsg * pControlMsg);
 int __stdcall OOGUTIL_SendChatMessageWide(uint16_t * wszText);
-int __fastcall Unreferenced_00442a70(uint32_t * pFlags, int nValue);
 char * __fastcall OOGUTIL_GetStringEnd(char * szText);
 uint32_t __fastcall OOGUTIL_CheckCharacterLevel(uint8_t * pszLevelChars);
 // OOGMENU_AddGameToCache(pGameInfo = g_CharSelectBuffer): append one realm game to the JOIN-screen
@@ -125,8 +123,6 @@ void __stdcall UIMENU_DestroyLobbyAndJoinGameForms();
 // Provenance: asm 004431b0..0044321f; called at 0044642b right after OOGUTIL_LoadLevelRestrictionSetting.
 void __stdcall OOGUTIL_LoadMaxPlayersSetting();
 void __stdcall OOGUTIL_UpdateGameListFilter();
-void __stdcall OOGUTIL_ParseMaxPlayersEditBox();
-void __stdcall OOGUTIL_Unused4();
 // OnPress of the create-game max-players up button gUIGameListMaxPlayersUpButton: reads gUIGameListMaxPlayersEditBox, adds 1 while below 8 and writes it back through gszOogMaxPlayersText; returns 1.
 // Provenance: asm 004433c0 (RET 4); fpOnPressCallback of form record 0070de70.
 BOOL __stdcall OOGUTIL_OnPressMaxPlayersUp(struct D2ControlMsg * pControlMsg);
@@ -221,7 +217,6 @@ void __stdcall UIMENU_JoinGame();
 // Opens the Battle.net CREATE GAME dialog (title string 0x141e): if isServerDown() returns -1 shows "Server Down" (0x1413) instead; if an MCP join is in progress runs UIMENU_WaitInLine instead. Otherwise creates the dialog forms (game name edit box, max players when HasPeerName(), level restriction, difficulty) and loads LVL_REST and MAX_PLAYER via OOGUTIL_LoadLevelRestrictionSetting and OOGUTIL_LoadMaxPlayersSetting.
 // Provenance: asm 00445ff0; called from CHATDLG_DestroyFormsAndOpenCreateGameDialog, the OnPress of the lobby CREATE button (gaPredefinedForms_b[6], string 0x14c0).
 void __stdcall OOGUTIL_OpenCreateGameDialog();
-char * OOGUTIL_StrChr(uint32_t * szString, int nChar);
 // Returns the account part of a Battle.net user string "Character*Account": the text after '*', or szUserName itself when there is no '*' or nothing follows it.
 // Provenance: SStrChr(szUserName,'*') at 00446820; OOGUTIL_SendChatMessage whispers "/whisper *%s" with its result (00442905).
 char * __fastcall OOGUTIL_GetAccountName(char * szUserName);
@@ -229,9 +224,7 @@ void __fastcall OOGUTIL_CopyChannelName(char * szText1, char * szText2);
 int __stdcall OOGUTIL_ValidateUsername1(struct D2ControlMsg * pControlMsg);
 int __stdcall OOGUTIL_ValidateUsername2(struct D2ControlMsg * pControlMsg);
 int __stdcall OOGUTIL_ValidateUsername3(struct D2ControlMsg * pControlMsg);
-int __stdcall OOGUTIL_ValidateUsername4(DWORD dwParam);
 void __stdcall OOGUTIL_AppendChatText(uint16_t * wszText);
-int __fastcall OOGUTIL_ValidateStringFilter(DWORD dwUnused, char * szText);
 #endif // D2_MODULE_D2Multi
 // 3 internal functions (defined in .cpp)
 

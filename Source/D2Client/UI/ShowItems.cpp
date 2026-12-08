@@ -446,14 +446,6 @@ void __stdcall DRAW_AltItems() {
     D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(nullptr, 0, 0, 0, 0);
 }
 
-D2GroundItemLabelStrc * __fastcall Unreferenced_004c0ce0(D2GroundItemLabelStrc * pLabel) {
-    for (int nCharacter = 0; nCharacter < 128; ++nCharacter) {
-      pLabel->wszName[nCharacter] = 0;
-    }
-
-    return pLabel;
-}
-
 void StaticInit_gaGroundItemLabels() {
     D2GroundItemLabelStrc* pLabel = gaGroundItemLabels;
     int nRemaining = 0x1f;

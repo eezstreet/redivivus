@@ -29,30 +29,6 @@ void __fastcall WriteValueBySize(D2BitBufferStrc * pBitBuffer, uint32_t nValue) 
     Fog::BitBuffer::WriteValueToBitBuffer(pBitBuffer, nValue, 0x20);
 }
 
-void __fastcall Unreferenced_0053b140(D2BitBufferStrc * pBitBuffer, uint16_t nValue) {
-    if (nValue < 0x100) {
-      Fog::BitBuffer::WriteValueToBitBuffer(pBitBuffer, 0, 1);
-      Fog::BitBuffer::WriteValueToBitBuffer(pBitBuffer, (uint32_t)nValue, 8);
-      return;
-    }
-
-    Fog::BitBuffer::WriteValueToBitBuffer(pBitBuffer, 1, 1);
-    Fog::BitBuffer::WriteValueToBitBuffer(pBitBuffer, (uint32_t)nValue, 0x10);
-}
-
-int * __fastcall Unreferenced_0053b180(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
-      return &pUnit->pUnitData.pUnitDataMonster->nOwnerGUID;
-    }
-
-    return 0;
-}
-
-void thunk_NET_D2GS_SERVER_SendPacketToClient(char * szText, uint32_t nSize) {
-    int32_t dwRetAddr;
-    D2Net::Game::Server::NET_D2GS_SERVER_SendPacketToClient('\0', dwRetAddr, szText, nSize);
-}
-
 // 1.14d mac: 001b033e
 int __fastcall SERVERCMD_SendBufferToClient(int32_t nClientId, uint16_t wGuildFlags, uint16_t wUniqueCode, char * szPlayerName) {
     D2GSPacketSrv0xB2 sPacket;

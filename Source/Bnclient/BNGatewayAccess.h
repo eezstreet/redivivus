@@ -64,9 +64,7 @@ int32_t __stdcall GMT(struct D2BNetGatewayAccessStr * pGatewayAccess, int nIndex
 // An "Override.." value name sets bIsOverride=1 @0x51827f.
 // @sourcefile .\BNetGW.cpp
 void __thiscall GetGatewayList(struct D2BNetGatewayAccessStr * pThis, char * szText);
-void __fastcall GetBattlenetGatewayList(struct D2BNetGatewayAccessStr * nGatewayAccess);
 void __fastcall GetBattlenetRealmsList(struct D2BNetGatewayAccessStr * nGatewayAccess);
-void __fastcall WriteDefaultGatewayList(char * szText);
 // Registers: pGatewayAccess in ECX (__thiscall) is passed by the callers but not read.
 char * __thiscall SkipToEOL(struct D2BNetGatewayAccessStr * pGatewayAccess, char * szText1, char * szText2);
 // Registers: pGatewayAccess in ECX (__thiscall) is passed by the callers but not read.

@@ -247,11 +247,6 @@ D2RosterStrc * __stdcall ROSTER_SortByName(D2RosterStrc * pRoster) {
     return pSortedHead;
 }
 
-D2RosterStrc * Unreferenced_004796b0() {
-    gpRosterPlayers = ROSTER_SortByName(gpRosterPlayers);
-    return gpRosterPlayers;
-}
-
 // Insertion-sorts a D2RosterStrc singly-linked list descending by nArenaScore (used as level proxy). Takes the head of an unsorted list via EAX, returns the head of the sorted list. Operates in-place by relinking pNext pointers; does not allocate.
 // 1.14d mac: 00075490
 static D2RosterStrc * ROSTER_SortByLevel(D2RosterStrc * pRoster) {
@@ -280,27 +275,6 @@ static D2RosterStrc * ROSTER_SortByLevel(D2RosterStrc * pRoster) {
     }
 
     return pSorted;
-}
-
-D2RosterStrc * Unreferenced_00479740() {
-    gpRosterPlayers = ROSTER_SortByLevel(gpRosterPlayers);
-    return gpRosterPlayers;
-}
-
-D2RosterPartyListStrc * __fastcall Unreferenced_00479750(uint16_t nPartyId) {
-    D2RosterPartyListStrc* pDVar1 = pRosterPartyList;
-    while (true) {
-      if (!pDVar1) {
-        return nullptr;
-      }
-      if (pDVar1->nPartyId == nPartyId) {
-        break;
-      }
-
-      pDVar1 = pDVar1->pNext;
-    }
-
-    return pDVar1;
 }
 
 // @sourcefile .\GAME\Roster.cpp
@@ -550,30 +524,6 @@ void __fastcall ROSTER_SetArenaScore(int32_t nRosterGUID, uint16_t nArenaScore) 
 
     ROSTER_RebuildPlayerParty();
     UI::Party::ResetPartyUi();
-}
-
-uint16_t __fastcall Unreferenced_00479b50(D2RosterStrc * pRoster) {
-    if (!pRoster) {
-      return 0;
-    }
-
-    return pRoster->nGuildFlags;
-}
-
-int __fastcall Unreferenced_00479b60(int param_1) {
-    if (!param_1) {
-      return 0;
-    }
-
-    return param_1 + 0x46;
-}
-
-int __fastcall Unreferenced_00479b70(int param_1) {
-    if (!param_1) {
-      return 0;
-    }
-
-    return param_1 + 0x4a;
 }
 
 // Returns arena score from roster entry field 0x18. Returns 0 if roster is null.
@@ -946,18 +896,6 @@ void __fastcall SetRosterPosition(int32_t nRosterGUID, int32_t nX, int32_t nY) {
 
     pRoster->nX = nX;
     pRoster->nY = nY;
-}
-
-BOOL __fastcall ROSTER_CheckPlayerInSameParty(D2RosterStrc * pRoster) {
-    D2UnitStrc* pUnit;
-    if (pRoster && pRoster->nPartyId != 0xffff) {
-      pUnit = UNIT::Player::GetPlayerUnit_UI();
-      if ((uint16_t)UNIT::CUnit::GetPlayerUnitPartyId(pUnit) == pRoster->nPartyId) {
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 00075c4b

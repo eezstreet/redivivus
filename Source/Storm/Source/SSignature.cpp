@@ -27,31 +27,6 @@ typedef _EXCEPTION_DISPOSITION (*pfnEHHandlerRoutine)(EHExceptionRecord * pExcep
 
 namespace Storm::Source::SSignature {
 
-BigData * * __fastcall SSIG_InitBigNum(BigData * * pBigNum) {
-    SBig::SBigNew(pBigNum);
-    return pBigNum;
-}
-
-void __fastcall SSIG_FreeBigNum(void * * pBigNum) {
-    SBig::SBigDel((BigData*)*pBigNum);
-}
-
-static BOOL __stdcall Signature_HasMagic(uint32_t nTotalSize, int32_t nOffset, uint8_t * pBuffer, int * pnFoundOffset) {
-    *pnFoundOffset = nTotalSize - nOffset - 4;
-    if (nTotalSize >= nOffset + 4U && *(int*)(pBuffer + *pnFoundOffset) == 0x5349474e) {
-      return 1;
-    }
-
-    return 0;
-}
-
-static void __stdcall SSIG_HashData(uint32_t nDataLen, uint8_t * pData, uint8_t * pDigestOut) {
-    D2Sha1ContextStrc shaContext;
-    Sha1_Initialize(&shaContext);
-    Sha1_Append(&shaContext, pData, nDataLen);
-    Sha1_Finalize(&shaContext, pDigestOut);
-}
-
 // @sourcefile .\SOURCE\SSignature.cpp
 // @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
 // Was SSIG_AllocContext. Storm export, exact string "SSignatureVerifyStream_Begin" (PPC export vector 100cdfc4 -> code 100a3c90). Basis: callee set {operator new / SMemAlloc, Sha1::Initialize} == 1.14d {SMemAlloc, Sha1_Initialize}, and PPC reads exactly r3,r4,r5 = 3 args, matching this function's 3 params. Allocates the 0x78-byte verify-stream context and a nModulusLen+4 data buffer, and inits the embedded Sha1 at ctx+0x18.
@@ -127,78 +102,6 @@ void __fastcall SSIG_FreeRSAPair(BigData * * pRSAPair) {
     SBig::SBigDel(pRSAPair[1]);
 }
 
-// @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
-// Was SSIG_SignData. Storm export (PPC vector 100cdff4 -> 100a3570). Basis: PPC reads r3..r10 = 8 args == 8 params here (no other SSignature function takes 8). Callee set: PPC {Sha1::Initialize, Sha1::Append, Sha1::Finalize, BlockMoveData, SBigNew, Crypt::RSA::Prepare, Crypt::RSA::Process, SBigDel} == 1.14d {SSIG_HashData (= Init/Append/Finalize factored out), STORM_Memcpy, SSIG_InitRSAPair, CryptRSA_Prepare, CryptRSA_Process, SSIG_FreeRSAPair}. Both search for the "SIGN" magic 0x5349474e in the buffer first.
-// [override: replace]
-int __fastcall SSignatureGenerate(uint8_t * pData, uint32_t * pnDataLen, void * pModulusBytes, int32_t nKeySize, void * pPrivateExponent, uint32_t nPrivateExponentLen, void * pPublicExponent, uint32_t nPublicExponentLen) {
-    // Hand-supplied body. Ghidra address 0041d590.
-    //
-    // Same cause as SSignatureVerifyStream_Finish: three _alloca regions
-    // (__alloca_probe_16 @006869d0) make the stack spacebase untrackable, so the
-    // outgoing-argument PUSHes and the CALL return-address pushes leak into the
-    // body as stores to &stack0xffffffcc + <runtime>. Here Ghidra DOES track all
-    // three shifts correctly (-nKeySize, -2*nKeySize, -3*nKeySize), so the
-    // generated body is spatially right - it is only unspellable. The body below
-    // therefore reproduces Ghidra's own relative layout, and nothing more is
-    // claimed for it than that.
-    //
-    // The three allocations, each nKeySize bytes:
-    //
-    //   0041d5c2  CALL __alloca_probe_16 ; 0041d5c7  MOV EDI,ESP  -> pHash
-    //   0041d5e8  CALL __alloca_probe_16 ; 0041d5ed  MOV ESI,ESP  -> pSig1
-    //   0041d620  CALL __alloca_probe_16 ; 0041d625  MOV EAX,ESP  -> pSig2 ([EBP-0x10])
-    //
-    // The return value is EAX - 1 at 0041d6b1 on a matching round-trip, 0 at
-    // 0041d67b otherwise, both falling into the common epilogue at 0041d6b6, which
-    // touches only ESP/EDI/ESI/EBX/ECX. The Ghidra prototype used to say void, so
-    // the result could not be spelled; it now says int and the two returns are
-    // written below. No caller of this exported function exists in Game.exe.
-    //
-    // The /GS cookie (0041d596, 0041d6bc) is compiler-emitted and omitted.
-    BigData*  rsaPair1[2];   // SSIG_InitRSAPair's two SBigNew handles: rsaPair1[0], rsaPair1[1]
-    BigData*  rsaPair2[2];   // SSIG_InitRSAPair's two SBigNew handles: rsaPair2[0], rsaPair2[1]
-    int       nMarkerOffset;
-
-    uint8_t*  pDataBytes = (uint8_t*)pData;                      // 0041d5a6  MOV [EBP-0xc],ECX
-    uint32_t  nDataLen   = *pnDataLen;                           // 0041d5ad  MOV EDX,[EDX]
-
-    // Signature_HasMagic (0041d340) never writes EDX - it is a leaf that
-    // touches only EAX, ECX and [ESI] - so EDX still holds *pnDataLen at 0041d5bd.
-    // Ghidra's `extraout_EDX` there is an artifact of not modelling that.
-    if (!Signature_HasMagic(nDataLen, nKeySize, pData, &nMarkerOffset)) // 0041d5b2-0041d5bb
-      nMarkerOffset = (int)nDataLen;                             // 0041d5bd  MOV [EBP-0x8],EDX
-
-    uint8_t* pHash = (uint8_t*)__builtin_alloca(nKeySize);       // 0041d5c0-0041d5c7
-    SMem::SMemFill(pHash, nKeySize, 0xbb);              // 0041d5c9-0041d5d0
-    pHash[nKeySize - 1] = 0x0b;                                  // 0041d5dc
-    SSIG_HashData((uint32_t)nMarkerOffset, pDataBytes, pHash); // 0041d5d5-0041d5e1
-
-    uint8_t* pSig1 = (uint8_t*)__builtin_alloca(nKeySize);       // 0041d5e6-0041d5ed
-    SMem::SMemCopy(pSig1, pHash, nKeySize);               // 0041d5ef-0041d5f2
-    SSIG_InitRSAPair(rsaPair1);                                  // 0041d5f7 / 0041d5fa
-    CryptRSA_Prepare(rsaPair1, pModulusBytes, nKeySize, pPrivateExponent, nPrivateExponentLen); // 0041d5ff-0041d60f
-    CryptRSA_Process(rsaPair1, pSig1, nKeySize);                 // 0041d614-0041d619
-
-    uint8_t* pSig2 = (uint8_t*)__builtin_alloca(nKeySize);       // 0041d61e-0041d625
-    SMem::SMemCopy(pSig2, pSig1, nKeySize);               // 0041d627-0041d62d
-    SSIG_InitRSAPair(rsaPair2);                                  // 0041d632 / 0041d635
-    CryptRSA_Prepare(rsaPair2, pModulusBytes, nKeySize, pPublicExponent, nPublicExponentLen); // 0041d63a-0041d64a
-    CryptRSA_Process(rsaPair2, pSig2, nKeySize);                 // 0041d64f-0041d657
-
-    if (SMem::SMemCmp(pSig2, pHash, nKeySize)) {                // 0041d65c-0041d669
-      SSIG_FreeRSAPair(rsaPair2);                                // 0041d66b / 0041d66e
-      SSIG_FreeRSAPair(rsaPair1);                                // 0041d673 / 0041d676
-      return 0;                                                  // 0041d67b  XOR EAX,EAX
-    }
-
-    *(uint32_t*)(pDataBytes + nMarkerOffset) = 0x5349474e;       // 0041d686  'SIGN'
-    SMem::SMemCopy(pDataBytes + nMarkerOffset + 4, pSig1, nKeySize); // 0041d685-0041d693
-    *pnDataLen = (uint32_t)(nMarkerOffset + nKeySize + 4);       // 0041d69b / 0041d69f
-    SSIG_FreeRSAPair(rsaPair2);                                  // 0041d6a1 / 0041d6a4
-    SSIG_FreeRSAPair(rsaPair1);                                  // 0041d6a9 / 0041d6ac
-    return 1;                                                    // 0041d6b1  MOV EAX,0x1
-}
-
 // @sourcefile .\SOURCE\SSignature.cpp
 // @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
 // Was SSIG_VerifySignature. Storm export (PPC vector 100cdfdc -> 100a3960). Basis: exact callee-set fingerprint. PPC {Sha1::Finalize, BlockMoveData, SBigNew, Crypt::RSA::Prepare, Crypt::RSA::Process, SBigDel, SMemFree} == 1.14d {Sha1_Finalize, STORM_Memcpy, SSIG_InitRSAPair(SBigNew), CryptRSA_Prepare, CryptRSA_Process, SSIG_FreeRSAPair(SBigDel), SMemFree}. PPC reads r3,r4,r5 = 3 args == 3 params here. Both builds also test the little-endian "SIGN" magic 0x5349474e before verifying. It is the only SSignature function that frees the context, which is what makes it Finish rather than the one-shot Verify.
@@ -263,18 +166,6 @@ int __fastcall SSignatureVerifyStream_Finish(D2SsigContextStrc * pContext, void 
     SMem::SMemFree(pContext->pDataBuffer, ".\\SOURCE\\SSignature.cpp", 0xd0, 0); // 0041d78b-0041d79b
     SMem::SMemFree(pContext, "delete", -1, 0);                   // 0041d7a0-0041d7aa
     return (int)bVerified;                                       // 0041d7af  MOV EAX,EDI
-}
-
-// @oracle 2026-08-28 pass 5. Oracle: Mac PPC 1.10b Storm.
-// Was SSIG_SignDataBlock. Storm export (PPC vector 100cdfe4 -> 100a3890). It is a VERIFY, not a sign. Basis: PPC body = inline Begin (operator new + SMemAlloc + Sha1::Initialize) then bl SSignatureVerifyStream_ProvideData then bl SSignatureVerifyStream_Finish; this function = SSignatureVerifyStream_Begin -> ...ProvideData -> ...Finish, the same three steps with MSVC keeping Begin out of line. PPC reads r3..r8 = 6 args == 6 params here.
-// Returns Finish's result in EAX (tail at 0041d7fe..0041d806 leaves it untouched): nonzero if the signature verifies. The nExponentLen stack slot is reused as the Begin context out-parameter.
-int __fastcall SSignatureVerify(uint8_t * pData, uint32_t nDataLen, void * pModulusBytes, uint32_t nModulusLen, void * pExponentBytes, uint32_t nExponentLen) {
-    D2SsigContextStrc* pSsigContext;
-    SSignatureVerifyStream_Begin((D2SsigContextStrc**)&pSsigContext, nModulusLen, nExponentLen);
-    D2SsigContextStrc* pSsigContext2 = pSsigContext;
-    SSignatureVerifyStream_ProvideData(pSsigContext, pData, nDataLen);
-    int bVerified = SSignatureVerifyStream_Finish(pSsigContext2, pModulusBytes, pExponentBytes);
-    return bVerified;
 }
 
 } // namespace Storm::Source::SSignature
@@ -572,10 +463,6 @@ void __fastcall CrcBuffer(uint8_t * pbData, int32_t nLength, uint32_t * pdwCrc, 
 } // namespace Storm::Source::SFile
 
 namespace Storm::Source::SSignature {
-
-void __fastcall SSIG_FreeBigNum_Unref_00518b80(uint32_t * pBigNum) {
-    SLog::SLogClose(*pBigNum);
-}
 
 // compiler-generated C++ EH handler; its frame is never registered with the OS
 _EXCEPTION_DISPOSITION __GSHandlerCheck_EH_6c9ef8(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext) {

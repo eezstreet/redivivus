@@ -14,23 +14,9 @@ void __fastcall UTILS_OnUnitModeChange_NoOp(D2UnitStrc * pUnit) {
 
 }
 
-void __stdcall UTILS_OnUnitModeChange_NoOp_Unref_004e4030() {
-
-}
-
 // 1.14d mac: 00100899
 void __fastcall ANIM_OnSkillCastStub(D2UnitStrc * pUnit, D2UnitStrc * pTargetUnit) {
 
-}
-
-float __stdcall UTILS_SqrtFloat(float fInput) {
-    long double fVar1 = sqrt((double)fInput);
-    return (float)fVar1;
-}
-
-float thunk___CIsqrt(float fValue) {
-    long double fVar1 = sqrt((double)fValue);
-    return (float)fVar1;
 }
 
 // 1.14d mac: 000977c5
@@ -58,14 +44,6 @@ float __stdcall CalculateHypotenuse(float a, float b) {
 
 float __stdcall CalculateHypotenusePowered(float fX, float fY) {
     return fY * fY + fX * fX;
-}
-
-void __stdcall ANIM_OnSkillCastStub_Unref_004f52c0() {
-
-}
-
-void __stdcall ANIM_OnSkillCastStub_Unref_004f52d0() {
-
 }
 
 } // namespace D2Client::_Utils

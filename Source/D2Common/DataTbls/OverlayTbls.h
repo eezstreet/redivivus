@@ -31,14 +31,6 @@ uint32_t __stdcall OVERLAYTBLS_GetMonsterComponentOverlay(int32_t nMonStatId, ui
 // Compiles Overlay.txt into the in-memory overlay table during data-table init. Declares the column schema (overlay name, filename, version, Frames, PreDraw, 1ofN, Dir, animrate, Beta, X/Yoffset, height/range/light fields, Trans, RGB color, NumDirections, LocalBlood) with field types and struct offsets, creates the overlay TxtLink lookup (STRUCT_CreateTxtLinkStrc) into sgtDataTable.pTxtOverlayLink, then calls DataTbls::CompileTxt (record size 0x84) storing the result in sgtDataTable.pTxtOverlay / nTxtOverlaySize. Allocates from pMemory. (Several column-name string literals decompile as raw global addresses; they are the in-binary .rdata column names.)
 void __fastcall TXT_AllocTxt_overlay(struct D2PoolManagerStrc * pMemory);
 void __stdcall OVERLAYTBLS_FreeOverlayTables();
-int32_t __stdcall OVERLAYTBLS_GetFrames(int32_t nOverlayId);
-uint32_t __stdcall OVERLAYTBLS_GetPreDraw(int32_t nOverlayId);
-int32_t __stdcall OVERLAYTBLS_GetXOffset(int32_t nOverlayId);
-int32_t __stdcall OVERLAYTBLS_GetYOffset(int32_t nOverlayId);
-uint32_t __stdcall OVERLAYTBLS_GetTrans(int32_t nOverlayId);
-uint32_t __stdcall OVERLAYTBLS_GetLightRadiusAndRGB(int32_t nOverlayId, int * pnInitRadius, int * pnRadius, char * pbyRed, char * pbyGreen, char * pbyBlue);
-uint32_t __stdcall OVERLAYTBLS_GetDir(int32_t nOverlayId);
-int __fastcall Unreferenced_00664800(int nMonStatsId, int nIndex);
 #endif // D2_MODULE_D2Common
 
 } // namespace D2Common::DATATBLS::OverlayTbls

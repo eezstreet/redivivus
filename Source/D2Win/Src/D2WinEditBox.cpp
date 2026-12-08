@@ -697,14 +697,6 @@ int __stdcall D2WINEDITBOX_FilterDigitChar(::D2WinEditBox * pEditBox, int nTextL
     return 0;
 }
 
-int __stdcall D2WINEDITBOX_FilterLetterChar(::D2WinEditBox * pEditBox, int nTextLen, char * szText) {
-    if (!((*szText < 'a' || *szText > 'z') && (*szText < 'A' || *szText > 'Z'))) {
-      return 1;
-    }
-
-    return 0;
-}
-
 // 1.14d mac: 00045b77
 static void D2WINEDITBOX_UpdateCursorPosition(::D2WinEditBox * pEditBox) {
     D2WinFont::SetAndReturnLastFont(pEditBox->nFontId);

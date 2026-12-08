@@ -311,14 +311,6 @@ int32_t __stdcall GetActivateFrame(D2UnitStrc * pUnit) {
     return 0;
 }
 
-int32_t __stdcall GetAnimSpeed(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MISSILE) {
-      return (int)pUnit->nAnimSpeed;
-    }
-
-    return 0;
-}
-
 // 1.14d mac: 0018b464
 void __stdcall SetAnimSpeed(D2UnitStrc * pUnit, int32_t nAnimSpeed) {
     if (!(pUnit && pUnit->eUnitType == UNIT_MISSILE)) {
@@ -326,14 +318,6 @@ void __stdcall SetAnimSpeed(D2UnitStrc * pUnit, int32_t nAnimSpeed) {
     }
 
     pUnit->nAnimSpeed = (short int)min(max(nAnimSpeed, -0x8000), 0x7fff); // steer-ok: windef.h min/max macros
-}
-
-void __fastcall SetStream(D2UnitStrc * pUnit, D2MissileStreamStrc * pStream) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MISSILE && pUnit->pUnitData.pUnitDataMissile)) {
-      return;
-    }
-
-    pUnit->pUnitData.pUnitDataMissile->pStream = pStream;
 }
 
 // 1.14d mac: 0018b49a
@@ -379,44 +363,6 @@ int32_t __stdcall GetTargetY(D2UnitStrc * pUnit) {
     }
 
     return 0;
-}
-
-void __stdcall SetHomeType(D2UnitStrc * pUnit, D2UnitStrc * pTarget) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MISSILE)) {
-      return;
-    }
-
-    D2UnitDataMissileStrc* pUnitDataMissile = pUnit->pUnitData.pUnitDataMissile;
-    if (!pUnitDataMissile) {
-      return;
-    }
-    if (pTarget) {
-      pUnitDataMissile->eTargetType = pTarget->eUnitType;
-      pUnitDataMissile->nTargetGUID = pTarget->nUnitGUID;
-      return;
-    }
-
-    pUnitDataMissile->eTargetType = UNIT_PLAYER;
-    pUnitDataMissile->nTargetGUID = -1;
-}
-
-void __stdcall GetHomeType(D2UnitStrc * pUnit, int * nHomeType, int * nHomeGUID) {
-    if (pUnit && pUnit->eUnitType == UNIT_MISSILE) {
-      D2UnitDataMissileStrc* pUnitDataMissile;
-      pUnitDataMissile = pUnit->pUnitData.pUnitDataMissile;
-      if (!pUnitDataMissile) {
-        *nHomeType = 0;
-        *nHomeGUID = -1;
-        return;
-      }
-
-      *nHomeType = static_cast<int>(pUnitDataMissile->eTargetType);
-      *nHomeGUID = pUnitDataMissile->nTargetGUID;
-      return;
-    }
-
-    *nHomeType = 0;
-    *nHomeGUID = -1;
 }
 
 // 1.14d mac: 0018c744

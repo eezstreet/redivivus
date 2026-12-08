@@ -108,15 +108,12 @@ namespace D2Client::UI::npcmenu {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-int __stdcall NPCMENU_EmptyDialogDrawHandler_Unref_00486e00();
-int32_t __stdcall NPCMENU_GetMonsterSpecialType();
 struct D2UnitStrc * __stdcall GetInteractedUnit();
 int32_t __stdcall GetInteractedUnitClassId();
 void __stdcall NPCMENU_SelectRandomDialogOption(struct D2NPCSpeechStrc * pSpeech);
 void __stdcall NPCMENU_RandomizeAllNpcDialogs();
 uint16_t __fastcall NPCMENU_FindNextUnhandledMessage(int16_t nMsgTypeToFind);
 int __fastcall NPCMENU_ScrollCompleteShowNextMessage(void * pUserParam, uint32_t nReason, int bDismissed);
-void Unreferenced_004b1970();
 void __fastcall NPCMENU_AddHandledMessageId(short wMsgId);
 int __stdcall NPCMENU_ShowSelectedDialogOption();
 int __stdcall NPCMENU_ShowGossipDialog();
@@ -125,7 +122,6 @@ BOOL __stdcall CheckSpeachVersusInteractedUnit();
 int __stdcall NPCMENU_EmptyDialogDrawHandler();
 int __stdcall NPCMENU_RequestMercResurrect();
 void __stdcall NPCMENU_HireMerc();
-int __stdcall NPCMENU_EmptyDialogDrawHandler_Unref_004b2010();
 // Cain's "Identify Items" (4020 NPCIdentify1) option callback: slot 1 of the Cain rows 16, 17, 18, 19 and 38 (cain2, cain5, cain3, cain4, cain6); installed by NPCMENU_InitializeMenuOptions and NPCMENU_EnableCainIdentifyOption.
 // Halts if the transaction-wait dialog (gpNpcHireMercDialog) is already open. Otherwise opens it with 3353 "Waiting for confirmation of transaction...", sets a 60 s deadline, NPC UI state 10, gnNpcMenuTransactionType = 4, and sends C->S 0x34 (NPC GUID) = identify all items. Returns 1.
 int __stdcall NPCMENU_CainIdentifyOptionCallback();
@@ -167,7 +163,6 @@ int __stdcall NPCMENU_GetCurrentShopMode();
 // Packet S->C 0x91 body, called by NET_D2GS_CLIENT_Incoming0x91_WELCOME_BACK.
 // Reads 12 word NPC class ids from the packet at +2. For each id below the MonStats count, sets bUpdated = 1 on every D2NPCSpeech entry with that nNpcID. Nothing in it is about trade or money.
 void __fastcall NPCMENU_MarkNpcSpeechesUpdated(struct D2GSPacketSrv0x91 * pBytes);
-uint8_t * __fastcall Unreferenced_004b3560(uint8_t * pData);
 // Shared callback of the Imbue (Charsi, string 4017), Add Sockets (Larzuk, 22748) and Personalize (Anya, 22749) menu options: frees the NPC dialog, closes UI_NPCMENU, resets the cursor and hover state, sets the NPC UI state to 7 and gnNpcMenuTransactionType to 0, then opens the cube-style item panel for the current NPC (UI_OpenHoradricCubeWithNpcInteraction(nCurrentInteractedNpcGUID)). Returns 1.
 // Evidence: the only 3 references are the NPCMENU_Enable{CharsiImbue,LarzukSocket,AnyaPersonalize}Option stores; which service runs is chosen by the NPC, not here.
 int __stdcall NPCMENU_ItemServiceOptionCallback();
@@ -256,9 +251,6 @@ void __stdcall NPCMENU_ShowTalkDialog(uint16_t nTitleStringId, int32_t nSpeechId
 void __stdcall NPCMENU_ShowNpcActionConfirmDialog(uint16_t nTitleStringId);
 // Sets the NPC UI state to menu, re-points the trade menu at the interacted NPC's D2NPCSpeech entry and reopens the talk dialog (string 3381). Same tail as NPCMENU_TalkOptionCallback; sends nothing.
 int __stdcall NPCMENU_ReopenTalkDialog();
-// Unreferenced copy of the Akara respec opener (NPCMENU_AkaraRespecOptionCallback) without its interaction check.
-// Sets the NPC UI state to 1, calls CheckSpeachVersusInteractedUnit (result unused) and opens the confirm dialog with 11168 "Reset Stat/Skill Points" (NPCMENU_ShowNpcActionConfirmDialog). Returns 1. No code or data refers to it.
-int __stdcall NPCMENU_ShowAkaraRespecConfirm_Unused();
 int __stdcall NPCMENU_MercListDrawCallback();
 int __stdcall NPCMENU_BuildMercHireMenu();
 void __fastcall NPCMENU_HandleTradePacket(struct D2GSPacketSrv0x2A * pPacket);

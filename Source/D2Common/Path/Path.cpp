@@ -658,36 +658,6 @@ static int32_t PATH_GetMoveTestCollisionMaskFromMonStats(D2UnitStrc * pUnit) {
     return pMonStatsTxt->aFlagBytes[0] & (uint8_t)Fog::BitBuffer::gadwBitMasks[3] ? 0x3401 : 0x3c01;
 }
 
-int32_t __stdcall PATH_GetDynamicPathField(int32_t nMonStatsIdx) {
-    D2MonStats2Txt* pMonStatsEx;
-    uint32_t dwMonStats2Flags;
-    int nMonStatsExId;
-    pMonStatsEx = 0;
-    if (nMonStatsIdx >= 0 && nMonStatsIdx < ITEMS::Items::sgptDataTable->nTxtMonStatsSize) {
-      nMonStatsExId = (int)ITEMS::Items::sgptDataTable->pTxtMonStats[nMonStatsIdx].MonStatsEx;
-      pMonStatsEx = nMonStatsExId >= 0 && nMonStatsExId < ITEMS::Items::sgptDataTable->nTxtMonStatsExSize ? ITEMS::Items::sgptDataTable->pTxtMonStatsEx + nMonStatsExId : nullptr;
-    }
-    int nSizeX;
-    if (pMonStatsEx && (nSizeX = pMonStatsEx->SizeX, (uint32_t)nSizeX <= 3)) {
-      int nSize = gaUnitTypeInteractSizes[nSizeX];
-      dwMonStats2Flags = (uint32_t)pMonStatsEx->aFlagBytes[1];
-      if ((Fog::BitBuffer::gadwBitMasks[0] & dwMonStats2Flags || Fog::BitBuffer::gadwBitMasks[2] & dwMonStats2Flags) && !(Fog::BitBuffer::gadwBitMasks[1] & dwMonStats2Flags)) {
-        switch (nSize) {
-          case 1:
-            nSize = 3;
-            break;
-          case 2:
-            nSize = 4;
-            break;
-        }
-      }
-
-      return nSize;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 0018032b
 int32_t __stdcall GetInteractSize(D2UnitStrc * pUnit, int32_t nSizeX) {
     int nSize;
@@ -785,17 +755,9 @@ void __stdcall SetMaxVelocity(D2DynamicPathStrc * pDynamicPath, int32_t nMaxVelo
     pDynamicPath->nMaxVelocity = nMaxVelocity;
 }
 
-int32_t __stdcall GetMaxVelocity(D2DynamicPathStrc * pDynamicPath) {
-    return pDynamicPath->nMaxVelocity;
-}
-
 // 1.14d mac: 00180c03
 void __stdcall SetAcceleration(D2DynamicPathStrc * pDynamicPath, int32_t nAcceleration) {
     pDynamicPath->nAcceleration = nAcceleration;
-}
-
-int32_t __stdcall GetAcceleration(D2DynamicPathStrc * pDynamicPath) {
-    return pDynamicPath->nAcceleration;
 }
 
 // 1.14d mac: 00180c14
@@ -827,10 +789,6 @@ int32_t __stdcall GetPathPointsSize(D2DynamicPathStrc * pDynamicPath) {
 // 1.14d mac: 00180c40
 void __stdcall SetPathPointsSize(D2DynamicPathStrc * pDynamicPath, int32_t nSize) {
     pDynamicPath->dwPathPoints = nSize > 0x4d ? 0x4d : nSize;
-}
-
-int32_t __stdcall PATH_GetPathPointIndex(D2DynamicPathStrc * pDynamicPath) {
-    return pDynamicPath->nPathPointIndex;
 }
 
 // 1.14d mac: 00180c59
@@ -960,14 +918,6 @@ int32_t __stdcall GetScreenY(D2DynamicPathStrc * pDynamicPath) {
     return pDynamicPath->ScreenPos.y;
 }
 
-void __fastcall SetScreenX(D2DynamicPathStrc * pDynamicPath, LONG nScreenX) {
-    pDynamicPath->ScreenPos.x = nScreenX;
-}
-
-void __fastcall SetScreenY(D2DynamicPathStrc * pDynamicPath, LONG nScreenY) {
-    pDynamicPath->ScreenPos.y = nScreenY;
-}
-
 // 1.14d mac: 00180df8
 uint32_t __stdcall GetXSP1(D2DynamicPathStrc * pDynamicPath) {
     return (uint32_t)(uint16_t)pDynamicPath->tTargetCoord.nX;
@@ -1036,14 +986,6 @@ void __stdcall SetSP1(D2DynamicPathStrc * pDynamicPath, int nX, int nY) {
     pDynamicPath->pTargetUnit = 0;
 }
 
-void __stdcall SetSP1Shifted(D2DynamicPathStrc * pDynamicPath, int32_t nX, int32_t nY) {
-    Drlg::Transform::DRLG_ScreenToWorldNoShift(&nX, &nY);
-    nX >>= 0xb;
-    nY >>= 0xb;
-    pDynamicPath->tTargetCoord.nX = (short int)nX;
-    pDynamicPath->tTargetCoord.nY = (short int)nY;
-}
-
 uint32_t __stdcall Get0x02Flag(D2DynamicPathStrc * pDynamicPath) {
     return pDynamicPath->nFlags & 2;
 }
@@ -1055,19 +997,6 @@ void __stdcall SetUnset0x02Flag(D2DynamicPathStrc * pDynamicPath, BOOL bSetUnset
     }
 
     pDynamicPath->nFlags &= -3;
-}
-
-void __stdcall SetUnset0x04Flag(D2DynamicPathStrc * pDynamicPath, BOOL bSetUnset) {
-    if (bSetUnset) {
-      pDynamicPath->nFlags |= 4;
-      return;
-    }
-
-    pDynamicPath->nFlags &= -5;
-}
-
-uint32_t __stdcall Get0x04Flag(D2DynamicPathStrc * pDynamicPath) {
-    return pDynamicPath->nFlags & 4;
 }
 
 // 1.14d mac: 00180edd
@@ -1296,19 +1225,6 @@ eCollisionFlags __stdcall CheckAndGetCollisionFlag(D2DynamicPathStrc * pDynamicP
     return static_cast<eCollisionFlags>(pDynamicPath->eCollisionFlag);
 }
 
-eCollisionFlags __stdcall GetCollisionFlag(D2DynamicPathStrc * pDynamicPath) {
-    return static_cast<eCollisionFlags>(pDynamicPath->eCollisionFlag);
-}
-
-void __stdcall SetIdaStarVariable(D2DynamicPathStrc * pDynamicPath, uint8_t bIdaStarVal) {
-    if (pDynamicPath->ePathType) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8e8);
-      exit(-1);
-    }
-
-    pDynamicPath->nIdaStarVariable = bIdaStarVal;
-}
-
 // Hands back the ADDRESS of the caller's saved init-coordinate array, not a copy of a point:
 // 00648f71 'lea ecx,[eax+0x1d8]' / 'mov [edx],ecx' writes &pDynamicPath->SaveCoords into
 // *ppPathPoints. Parameter 2 is D2PathPointStrc ** for that reason; as D2PathPointStrc *
@@ -1323,30 +1239,6 @@ int32_t __stdcall GetInitCoords(D2DynamicPathStrc * pDynamicPath, D2PathPointStr
 
     *ppPathPoints = pDynamicPath->SaveCoords;
     return pDynamicPath->nSaveCoordsSize;
-}
-
-int32_t __stdcall GetLastInitCoordX(D2DynamicPathStrc * pDynamicPath) {
-    if (!(pDynamicPath->nFlags & 0x20000U)) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x902);
-      exit(-1);
-    }
-    if (pDynamicPath->nSaveCoordsSize) {
-      return (uint32_t)pDynamicPath->SaveCoords[pDynamicPath->nSaveCoordsSize - 1].nX;
-    }
-
-    return 0;
-}
-
-int32_t __stdcall GetLastInitCoordY(D2DynamicPathStrc * pDynamicPath) {
-    if (!(pDynamicPath->nFlags & 0x20000U)) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x911);
-      exit(-1);
-    }
-    if (pDynamicPath->nSaveCoordsSize) {
-      return (uint32_t)pDynamicPath->SaveCoords[pDynamicPath->nSaveCoordsSize - 1].nY;
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 001810eb
@@ -1488,19 +1380,6 @@ void __stdcall PATH_PeriodicPathRecalc(D2UnitStrc * pUnit) {
 // 1.14d mac: 001812fc
 int32_t __stdcall GetDistanceSquaredXY(int32_t x1, int32_t y1, int32_t x2, int32_t y2) {
     return (y2 - y1) * (y2 - y1) + (x2 - x1) * (x2 - x1);
-}
-
-uint32_t __stdcall PATH_HasRemainingDistance(D2DynamicPathStrc * pDynamicPath) {
-    if (!pDynamicPath) {
-      return 0;
-    }
-
-    D2DynamicPathStrc* pServerPath = pDynamicPath->pServerPath;
-    if (!pServerPath) {
-      return 0;
-    }
-
-    return (uint32_t)(pServerPath->nPathPointIndex < pServerPath->dwPathPoints);
 }
 
 // Attempts to build a single-step direct path from pDynamicPath's current position to its target unit. Snapshots the target's current X/Y into pDynamicPath-&gt;nTargetX/Y, validates both axes are within 99 units and non-zero, then writes a one-point path and advances along it. Sets flag bit 1 if the target falls outside the current room bounds. Returns dwPathPoints (1 on success, 0 on rejection).

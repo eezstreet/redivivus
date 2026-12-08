@@ -362,16 +362,6 @@ int32_t __fastcall CountPartyControlSubSize(::SGAMEDATA * pGame, int16_t nPartyI
     return nCount;
 }
 
-BOOL __fastcall CountAliveUnitsLevelSum(int32_t nContext, D2UnitStrc * pUnit, int * pLevelSum) {
-    BOOL bIsDead = SUnit::CheckForModeZeroDeath(pUnit);
-    if (!bIsDead) {
-      bIsDead = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
-      *pLevelSum += bIsDead;
-    }
-
-    return bIsDead;
-}
-
 // 1.14d mac: 00276f8c
 void __fastcall PARTY_CountLivingUnitsCallback(int32_t * pContext, D2UnitStrc * pUnit, int * pCount) {
     if (!pUnit) {
@@ -571,19 +561,6 @@ void __fastcall PARTY_RemoveUnitFromParty(::SGAMEDATA * pGame, D2UnitStrc * pUni
     }
 
     PARTY_DisbandParty(pGame, nPartyId);
-}
-
-uint32_t __fastcall GetPartiedUnitsLevelSum(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    uint32_t nLevelSum = 0;
-    uint16_t nPartyId = SUnit::GetPartyId(pUnit);
-    if (nPartyId == 0xffff) {
-      uint32_t nLevel;
-      nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
-      return nLevel;
-    }
-
-    PARTY_IteratePartyMembersInSameLevel(pGame, pUnit, (pfnPartyMemberFilter)CountAliveUnitsLevelSum, &nLevelSum);
-    return nLevelSum;
 }
 
 // 1.14d mac: 00276f4e

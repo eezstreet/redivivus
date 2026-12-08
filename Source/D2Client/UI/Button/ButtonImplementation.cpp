@@ -32,10 +32,6 @@ uint16_t gaButtonDescriptors[4] = { 0x10, 0xd49, 0xa, 0x102e }; D2_GLOBAL_GUARD(
 
 namespace D2Client::UI::Button::ButtonImplementation {
 
-int __thiscall OnMouseMove_Unref_00446880(::ButtonImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    return 0;
-}
-
 } // namespace D2Client::UI::Button::ButtonImplementation
 
 ButtonImplementationClass::~ButtonImplementationClass() {
@@ -43,16 +39,6 @@ ButtonImplementationClass::~ButtonImplementationClass() {
 }
 
 namespace D2Client::UI::Button::ButtonImplementation {
-
-BOOL __thiscall IsMouseInBounds(::ButtonImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
-    if ((int)nMouseX >= pThis->nPosX && (int)nMouseX <= pThis->nWidth + pThis->nPosX && (int)nMouseY >= pThis->nPosY - pThis->nHeight && (int)nMouseY <= pThis->nPosY) {
-      return 1;
-    }
-
-    return 0;
-}
 
 // 1.14d mac: 0009c63a D2Client::UI::Button::ButtonImplementation::GetValue
 int __thiscall GetValue(::ButtonImplementation * pThis) {

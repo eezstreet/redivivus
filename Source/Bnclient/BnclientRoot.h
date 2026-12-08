@@ -25,11 +25,7 @@ struct D2BNetClientCallbacksStrc * __fastcall BNCLIENT_GetCallbacks();
 struct D2BNetClientCallbacksStrc * __stdcall BNCLIENT_GetCallbackTable();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Bnclient)
-int * __thiscall BNCLIENT_InitFilestream(int * pStream, char * szFilePath);
-void * __thiscall BNCLIENT_DestroyCompressor(void * pCompressor, uint8_t bFreeMemory);
 void * __stdcall BNCLIENT_GetBnetLogFilestream();
-// @sourcefile .\BnSend.cpp
-void BNSEND_FreeUserProfileData();
 // IDEA cipher encrypt/decrypt dispatch: selects the key schedule at index nKeyScheduleIdx from g_IDEAKeySchedules (stride 0x68) and calls NET_SID_CLIENT_IDEACrypt on pPlaintext→pCiphertext. Used for SID/BNCS session encryption.
 void __fastcall NET_SID_CLIENT_IDEAEncryptDecrypt(int32_t nKeyScheduleIdx, uint16_t * pPlaintext, short * pCiphertext);
 // Initializes an IDEA key schedule from a 128-bit key (4 dwords at pdwKeyMaterial) into slot nKeyScheduleIdx of g_IDEAKeySchedules. bEncryptMode!=0: expand key directly (encrypt schedule); ==0: expand then invert (decrypt schedule). Stack-cookie guarded.

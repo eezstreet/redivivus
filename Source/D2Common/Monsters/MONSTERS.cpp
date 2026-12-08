@@ -32,14 +32,6 @@ typedef int32_t (__fastcall *pfnMonsterSpawnClassIdCb)(D2UnitStrc * pUnit);
 
 namespace D2Common::Monsters::MONSTERS {
 
-void __stdcall MONSTERS_OnInitMonster_NoOp_Unref_0063db80(D2UnitStrc * pUnit, uint32_t dwParam2) {
-
-}
-
-void __stdcall MONSTERS_OnInitMonster_NoOp_Unref_0063e050(D2UnitStrc * pUnit, uint32_t dwParam2) {
-
-}
-
 // Returns the missile id that a monster should fire at its current animation event frame. If pCurrentFrame is nonzero, scans forward through GetEventFrameInfo to find a throw/shoot event (type 1 or 2) within the delta since the last frame; returns MISSILE_None (-1) if none found. Then indexes gaMonStatsMissileFieldOffsets by anim mode and monster class to get the missile id.
 eMissilesId __stdcall MONSTER_GetMissileForAnimEvent(D2UnitStrc * pUnit, int32_t pCurrentFrame) {
     // Static local variables (originally global data)
@@ -107,78 +99,6 @@ eMissilesId __stdcall MONSTER_GetMissileForAnimEvent(D2UnitStrc * pUnit, int32_t
     }
 
     return static_cast<eMissilesId>(*(short int*)((char*)pMonStatsTxt + nMissileFieldOffset));
-}
-
-uint8_t __stdcall MONSTERS_GetGfxOffsetTable1(uint8_t bParam) {
-    // Static local variables (originally global data)
-    static uint8_t gaMonsterGfxOffsetTable3[64] = {
-    '\x00',
-    '\x00',
-    '\x01',
-    '\x01',
-    '\x01',
-    '\x01',
-    '\x02',
-    '\x02',
-    '\x02',
-    '\x02',
-    '\x03',
-    '\x03',
-    '\x03',
-    '\x03',
-    '\x04',
-    '\x04',
-    '\x04',
-    '\x04',
-    '\x05',
-    '\x05',
-    '\x05',
-    '\x05',
-    '\x06',
-    '\x06',
-    '\x06',
-    '\x06',
-    '\x07',
-    '\x07',
-    '\x07',
-    '\x07',
-    '\x08',
-    '\x08',
-    '\x08',
-    '\x08',
-    '\x09',
-    '\x09',
-    '\x09',
-    '\x09',
-    '\x0a',
-    '\x0a',
-    '\x0a',
-    '\x0a',
-    '\x0b',
-    '\x0b',
-    '\x0b',
-    '\x0b',
-    '\x0c',
-    '\x0c',
-    '\x0c',
-    '\x0c',
-    '\x0d',
-    '\x0d',
-    '\x0d',
-    '\x0d',
-    '\x0e',
-    '\x0e',
-    '\x0e',
-    '\x0e',
-    '\x0f',
-    '\x0f',
-    '\x0f',
-    '\x0f',
-    '\x00',
-    '\x00'
-}; D2_STATIC_GUARD(gaMonsterGfxOffsetTable3, "D2Common::Monsters::MONSTERS::MONSTERS_GetGfxOffsetTable1::gaMonsterGfxOffsetTable3");
-
-    return gaMonsterGfxOffsetTable3[bParam];
 }
 
 // 1.14d mac: 0017c234
@@ -252,14 +172,6 @@ uint8_t __stdcall MONSTERS_GetGfxOffsetTable2(uint8_t byDirection) {
 }; D2_STATIC_GUARD(gaMonsterGfxOffsetTable2, "D2Common::Monsters::MONSTERS::MONSTERS_GetGfxOffsetTable2::gaMonsterGfxOffsetTable2");
 
     return gaMonsterGfxOffsetTable2[byDirection];
-}
-
-// Returns the byte value at index bParam in gaMonsterGfxOffsetTable1 (the third monster graphics direction-offset table). Used to map an animation direction index to a table-specific graphics offset byte.
-uint8_t __stdcall MONSTERS_GetGfxOffsetTable3(uint8_t bParam) {
-    // Static local variables (originally global data)
-    static uint8_t gaMonsterGfxOffsetTable1[8] = { 0x4, 0xc, 0x14, 0x1c, 0x24, 0x2c, 0x34, 0x3c }; D2_STATIC_GUARD(gaMonsterGfxOffsetTable1, "D2Common::Monsters::MONSTERS::MONSTERS_GetGfxOffsetTable3::gaMonsterGfxOffsetTable1");
-
-    return gaMonsterGfxOffsetTable1[bParam];
 }
 
 // 1.14d mac: 0017c24b

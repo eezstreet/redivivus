@@ -132,15 +132,10 @@ void __stdcall STATLIST_RemoveFromOwnerAndRecalc(struct D2UnitStrc * pOwner, str
 void __stdcall STATLIST_SetItemStatActive(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem, int32_t bActive);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-int32_t __stdcall STATLIST_GetStatCountFromStatList(struct D2StatListExStrc * pStatList);
 int32_t __stdcall STATLIST_GetStatFromBaseArray(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint16_t nLayer);
 int32_t __stdcall STATLIST_GetStatValueByIdAndLayer(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, uint16_t nLayer);
 int32_t __stdcall thunk_STATLIST_GetStatFromBaseArray(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
-int32_t __stdcall thunk_STATLIST_GetMinimalStatValueShifted(struct D2StatListExStrc * pStatListEx, eD2UnitStat eUnitStat, uint32_t nLayer);
 int __stdcall STATLIST_GetStatBonusFromList(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
-int32_t __stdcall STATLIST_CalcStatWithPercentBonus(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, eD2UnitStat eStat, int32_t bIncludeBonus);
-int32_t __stdcall UNITS_CalcUnitStatWithPercentBonus(struct D2UnitStrc * pUnit, eD2UnitStat eUnitStat, eD2UnitStat ePercentStat, int32_t nValue);
-int32_t __stdcall STATLIST_GetStatValueByIndex(struct D2StatListExStrc * pStatList, int32_t nIndex);
 struct D2StatListExStrc * __stdcall GetStatListByState(struct D2StatListExStrc * pStatsEx, eD2States eState);
 struct D2StatListExStrc * __stdcall GetStatListByFlags(struct D2StatListExStrc * pStatsEx, uint32_t nStatListFlags);
 void __stdcall STATLIST_SetOverlayPending(struct D2UnitStrc * pUnit);
@@ -150,8 +145,6 @@ eD2States __stdcall GetStateBitFlag(struct D2UnitStrc * pUnit, eD2States eState)
 int * __stdcall GetStateFlags(struct D2UnitStrc * pUnit);
 int * __stdcall STATLIST_GetUnitGfxFlags(struct D2UnitStrc * pUnit);
 int32_t __stdcall STATLIST_CopyStatsToBuffer(struct D2UnitStrc * pUnit, struct D2StatStrc * pStatBuf, int32_t nMaxCount);
-int32_t __stdcall STATLIST_GetMaxThrowDamageFromUnit(struct D2UnitStrc * pUnit);
-int32_t __stdcall STATLIST_GetMinThrowDamageFromUnit(struct D2UnitStrc * pUnit);
 // Calculates the combined value of a stat for a D2StatListExStrc, including all ItemStatCost formula operations (op types 1-13). Reads base value from CalcFullStatFromChildren, then applies complex stat formulas involving other stats, character class bonuses, and time-of-day modifiers.
 int32_t __fastcall STATLIST_CalcCombinedStatValue(struct D2StatListExStrc * pStatList, int32_t nStatShifted);
 // Recursively computes and stores an item-stat-cost stat value that has dependent/related stats (op formula). pStatList=stat list, nParam=stat id packed in high word, pItemStatCostStat=pointer into the ItemStatCost record for this stat, pUnitOwner=owner. First computes the combined base value; if the stat has no related-stats flag (offset+0x51==0) it just stores and returns. Otherwise it recurses over up to 3 related stats, and per the itemstatcost.txt "op" column (byte at +0x2a, enum eD2ItemStatOp) decides whether the owner/attached unit qualifies; if all related contributions are zero it then propagates the value to a secondary list of up to 0x40 stats. Returns the stat value. Mutates stat-list entries via STATLIST_SetFullStatValue.
@@ -162,21 +155,16 @@ void __fastcall STATLIST_PropagateStatChange(struct D2StatListExStrc * pStatsEx,
 void __stdcall STATLIST_DetachAndRecalc(struct D2StatListExStrc * pStatListEx);
 // Detaches pStatsEx from its parent (STATLIST_DetachAndRecalc), then frees all associated memory: base stat array, full-stat array, changed-stat ID array, state flags, and recursively frees non-root child stat lists. Finally frees the D2StatListExStrc itself.
 void __fastcall FreeAnyStatList(struct D2StatListExStrc * pPlayerStatsEx);
-void __fastcall Unreferenced_00626cf0(struct D2StatListExStrc * pStatListEx);
 void __stdcall STATLIST_FreeStatListMemory(struct D2UnitStrc * pUnit);
 // Sets a stat value in the unit's base stat array by binary search on the packed (statId<<16|layer) key. Inserts a new entry if missing and value != 0; removes entry if value == 0; propagates the delta to all dependent stat lists via STATLIST_PropagateStatChange. Also enqueues a change notification for player-owned stat lists (flag 0x80000000). Returns 1 on change, 0 on no-op.
 BOOL __stdcall STATLIST_SetStatValueInBaseArray(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer, struct D2UnitStrc * pUnit);
-void __stdcall thunk_STATLIST_SetStatValue(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint32_t nLayer);
-void __stdcall thunk_STATLIST_AddStatValue(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nSubIndex);
 void __stdcall STATLIST_SetStatValueSimple(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, int32_t nUnused);
-int32_t __stdcall UNITS_CalcCombinedStatValue(struct D2UnitStrc * pUnit, eD2UnitStat eUnitStat);
 // Activates an item's stat contributions on pUnit. If the item's StatsEx is attached to pUnit and currently inactive (NOCALCBONUS flag set), clears the flag and propagates all damage-related stats upward. Otherwise delegates to STATLIST_SetItemStatActive. Returns 1 on success, 0 if already active or not attached.
 BOOL __stdcall STATLIST_ActivateItemStats(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem);
 BOOL __stdcall STATLIST_ToggleStateDisabled(struct D2UnitStrc * pUnit, eD2States eState, int32_t bDisabled);
 // Deactivates an item's stat contributions on pUnit. If the item's StatsEx is attached to pUnit and currently active (NOCALCBONUS flag clear), sets the flag and propagates all damage-related stats with negated deltas to remove their effect. Otherwise delegates to STATLIST_SetItemStatActive(0). Returns 1 on success, 0 if already inactive or not attached.
 BOOL __stdcall STATLIST_DeactivateItemStats(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem);
 BOOL __fastcall SKILLS_ValidateSkillDescIndex(int32_t nSkillId);
-int Unreferenced_00627b30();
 // Always-zero stub used as the fnSkillCalcMethod callback where a formula context has no
 // stat source.
 // @abi __fastcall int(int32_t nCalcCode @ECX, void *pContext @EDX). Body is XOR EAX,EAX / RET.

@@ -31,12 +31,9 @@ void __stdcall CloseProfCore();
 void __stdcall D2ProfileDump();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-void __fastcall PROFCORE_RegisterSlot(uint32_t nSlotId, uint8_t * pSlotData, uint32_t dwFlags);
-int Unreferenced_00611650();
 // Adds the QueryPerformanceCounter ticks elapsed since liStart to gaProfilingDumpFrequency[nIndex].liTime and counts the call.
 // Provenance: 1.14d asm 00611660-006116a3 (SUB/SBB [EBP+8]/[EBP+0xc], RET 8).
 void __fastcall PROFCORE_AccumulateTime(int nIndex, LARGE_INTEGER liStart);
-void __stdcall TXT_FreeParsedTC_Thunk();
 #endif // D2_MODULE_D2Common
 
 } // namespace D2Common::Logging::ProfCore

@@ -66,13 +66,6 @@ BOOL __stdcall SRegSaveString(char * pszSubKey, LPCSTR szValueName, int32_t nFla
 BOOL __stdcall SRegSaveValue(char * szRegistry, LPCSTR szRegistryKey, int32_t nFlags, int32_t nValue);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
-// @oracle Storm PPC export table, Mac PPC 1.10b Storm: "SRegGetBaseKey"
-// @wasnamed SSTR_GetRegistryBasePath
-// @basis behaviour-confirmed. (flags, buf, size); writes "Software\\Battle.net\\" when flag bit 1 set, else "Software\\Blizzard Entertainment\\". Every other SReg entry point calls it to build the key path.
-// @namespace-fix moved from Storm::Source::SSTR to Storm::Source::SReg. SReg is a separate
-// Storm module with its own nine exported symbols; nothing in this family belongs to the string module.
-// The SReg block occupies 00414930-0041513f, contiguous, between SStr and SFile.
-BOOL __stdcall SRegGetBaseKey(uint8_t byFlags, char * szText, int32_t nBufSize);
 // @wasnamed SSTR_RegistryDeleteValue
 // @basis internal. NOT an exported Storm symbol: no such name on the 337-entry Storm 1.10b export table. Renamed only to correct the module prefix - this is SReg code, not SStr code. Worker for SRegDeleteValue: builds the key path via SRegGetBaseKey, then RegDeleteValueA on HKCU (0x80000001) and/or HKLM (0x80000002) as the flag bits select.
 // @namespace-fix moved from Storm::Source::SSTR to Storm::Source::SReg. SReg is a separate

@@ -81,7 +81,6 @@ namespace D2Multi::OOGUtilities {
 int32_t gaMultiFormFontParamsFont4[2] = { 0x4, 0x0 }; D2_GLOBAL_GUARD(gaMultiFormFontParamsFont4, "D2Multi::OOGUtilities::gaMultiFormFontParamsFont4");
 } // namespace D2Multi::OOGUtilities
 namespace D2Multi::ChatDlg {
-int32_t gaMultiFormFontParamsFont3[2] = { 0x3, 0x0 }; D2_GLOBAL_GUARD(gaMultiFormFontParamsFont3, "D2Multi::ChatDlg::gaMultiFormFontParamsFont3");
 } // namespace D2Multi::ChatDlg
 namespace D2Multi::OOGUtilities {
 int32_t gaMultiFormFontParamsFont2[2] = { 0x2, 0x0 }; D2_GLOBAL_GUARD(gaMultiFormFontParamsFont2, "D2Multi::OOGUtilities::gaMultiFormFontParamsFont2");
@@ -94,7 +93,6 @@ int32_t gaMultiTextBoxScrollbarGeom1[3] = { 0x250, 0x189, 0xad }; D2_GLOBAL_GUAR
 int32_t gaMultiTextBoxScrollbarGeom2[3] = { 0x2f1, 0x18a, 0xc4 }; D2_GLOBAL_GUARD(gaMultiTextBoxScrollbarGeom2, "D2Multi::ChatDlg::gaMultiTextBoxScrollbarGeom2");
 int32_t gaMultiTextBoxScrollbarGeom3[3] = { 0x2f1, 0x189, 0xc5 }; D2_GLOBAL_GUARD(gaMultiTextBoxScrollbarGeom3, "D2Multi::ChatDlg::gaMultiTextBoxScrollbarGeom3");
 int32_t gaMultiTextBoxScrollbarGeom4[3] = { 0x2f4, 0x187, 0xee }; D2_GLOBAL_GUARD(gaMultiTextBoxScrollbarGeom4, "D2Multi::ChatDlg::gaMultiTextBoxScrollbarGeom4");
-int32_t gaMultiTextBoxScrollbarGeom5[3] = { 0x2f4, 0x187, 0x10a }; D2_GLOBAL_GUARD(gaMultiTextBoxScrollbarGeom5, "D2Multi::ChatDlg::gaMultiTextBoxScrollbarGeom5");
 } // namespace D2Multi::ChatDlg
 namespace D2Multi::OOGUtilities {
 int32_t gaMultiTextBoxScrollbarGeom6[3] = { 0x2f1, 0x187, 0x10a }; D2_GLOBAL_GUARD(gaMultiTextBoxScrollbarGeom6, "D2Multi::OOGUtilities::gaMultiTextBoxScrollbarGeom6");
@@ -1579,7 +1577,6 @@ uint32_t ghBannerAdProcess = 0; D2_GLOBAL_GUARD(ghBannerAdProcess, "ghBannerAdPr
 static char * gapszProfileReadBuffers[3] = {}; D2_STATIC_GUARD(gapszProfileReadBuffers, "gapszProfileReadBuffers");
 char gszOogReplyCommandBuffer[256] = {}; D2_GLOBAL_GUARD(gszOogReplyCommandBuffer, "gszOogReplyCommandBuffer");
 static char gaChatDlgHistoryBuffer[10][256] = {}; D2_STATIC_GUARD(gaChatDlgHistoryBuffer, "gaChatDlgHistoryBuffer");
-static char gaChatDlgHistoryBuffer_1__0_[10][256] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }; D2_STATIC_GUARD(gaChatDlgHistoryBuffer_1__0_, "gaChatDlgHistoryBuffer_1__0_");
 static int FORMS_nListExCount = 0; D2_STATIC_GUARD(FORMS_nListExCount, "FORMS_nListExCount");
 static uint32_t gbLadderNewsExpanded = 0; D2_STATIC_GUARD(gbLadderNewsExpanded, "gbLadderNewsExpanded");
 uint32_t gdwGameJoinRequestTick = 0; D2_GLOBAL_GUARD(gdwGameJoinRequestTick, "gdwGameJoinRequestTick");
@@ -1704,19 +1701,6 @@ fnAppModeRun * (__fastcall AppModeMultiplayerInit)(HMODULE hModule) {
 // Multiplayer app mode shutdown (no-op).
 void __stdcall AppModeMultiplayerShutdown() {
 
-}
-
-void __fastcall LAUNCHER_StringManipUtility(char * szText, char cSeparator, int32_t bFindLast) {
-    if (bFindLast) {
-      Storm::Source::SSTR::SStrChrR(szText, cSeparator);
-      return;
-    }
-
-    Storm::Source::SSTR::SStrChr(szText, cSeparator);
-}
-
-int __fastcall Unreferenced_0043cc20(int param_1) {
-    return param_1 & 4;
 }
 
 // Loads all predefined DC6 image resources for the Battle.net launcher UI. Constructs resource paths using sprintf into a reusable buffer, then loads each DC6 file via IMAGE_LoadDC6 and stores the pointers in global variables (PTR_0077bc*). Resources include popup backgrounds, buttons, tabs for each character class, scrollbars, and selection/squelch auras.
@@ -2079,15 +2063,6 @@ int __stdcall OOGUTIL_PrintCallback_SetFlag(D2ControlMsg * pControlMsg) {
 
 namespace D2Multi::ChatDlg {
 
-BOOL __stdcall LAUNCHER_GenerateJoinGameRequestId(D2ControlMsg * pControlMsg) {
-    do {
-      CreateJoinGameRequestId++;
-    } while (!CreateJoinGameRequestId);
-
-    (*gpfnChatDlgCallback)(pControlMsg);
-    return 1;
-}
-
 // OnPress of the chat-lobby user-list page-back button gpCtlLobbyUserListPrevPageButton: COMCALLBACK_ScrollChannelUserList(-10); returns 1.
 // Provenance: asm 0043d9e0 (RET 4); fpOnPressCallback of form record 0070d060 (FORM_Button), created in CHATDLG_CreateAllForms at 0043fce8.
 // 1.14d mac: 002cdcf3
@@ -2265,14 +2240,6 @@ static void LAUNCHER_AllocCharSelectComponent(uint8_t * pCharInfo) {
     D2Win::Src::D2Comp::D2COMP_SetScreenY(gpChatDlgCharSelCompositeUnit, 0x23b);
     D2Win::Src::D2Comp::D2COMP_SetAnimationSpeed(gpChatDlgCharSelCompositeUnit, 0);
     D2Win::Src::D2Comp::D2COMP_SetCurrentFrame(gpChatDlgCharSelCompositeUnit, 0);
-}
-
-void Unreferenced_0043dce0() {
-    if (gpChatDlgCharSelCompositeUnit) {
-      D2Win::Src::D2Comp::D2COMP_DestroyCompositeUnit(gpChatDlgCharSelCompositeUnit, 1);
-    }
-
-    gpChatDlgCharSelCompositeUnit = 0;
 }
 
 static void LAUNCHER_GetDifficultyNameStringId(int32_t nDifficulty, uint16_t * wszText) {
@@ -2513,14 +2480,6 @@ static void __stdcall CHATDLG_AddMultiLineText(::D2WinTextBox * pTextBox, int32_
     }
 }
 
-void __stdcall CHATDLG_InitializeCriticalSection() {
-    InitializeCriticalSection(&lpCriticalSection_0077ae28);
-}
-
-void __stdcall CHATDLG_DeleteCriticalSection() {
-    DeleteCriticalSection(&lpCriticalSection_0077ae28);
-}
-
 // @sourcefile .\Src\ChatDlg.cpp
 static D2ChatDlgUnknown_0x10 * __stdcall StoreChatMsg(int32_t nColor, int32_t nLength, char * pString) {
     D2ChatDlgUnknown_0x10* pNode = D2_NEW_AT(D2ChatDlgUnknown_0x10, ".\\Src\\ChatDlg.cpp", 0xc1d);
@@ -2572,18 +2531,6 @@ static void StoreData(char * szText, int32_t nColor, int32_t nLength) {
 
     gpChatMessageQueueTail = pChatNode;
     LeaveCriticalSection(&lpCriticalSection_0077ae28);
-}
-
-D2ChatDlgUnknown_0x10 * Unreferenced_0043e370() {
-    D2ChatDlgUnknown_0x10* pDVar1 = 0;
-    EnterCriticalSection(&lpCriticalSection_0077ae28);
-    if (gpChatMessageQueueHead) {
-      pDVar1 = gpChatMessageQueueHead;
-      gpChatMessageQueueHead = gpChatMessageQueueHead->pNext;
-    }
-
-    LeaveCriticalSection(&lpCriticalSection_0077ae28);
-    return pDVar1;
 }
 
 // @sourcefile .\Src\ChatDlg.cpp
@@ -2970,13 +2917,6 @@ int __stdcall CHATDLG_UpdateButtonVisibility() {
 
     D2Win::Src::D2WinMain::D2WINMAIN_SetControlVisible(&gpLobbyForm0.pCtlLobbyLadderButton->sControl, (uint32_t)!gbIsChannelScreen);
     return 1;
-}
-
-// Stores the ladder filter byte (0070cd62) = nFilterMode and the selected rank (0070cd7c) = nRank.
-// Provenance: asm 0043ec50..0043ec5c; unreferenced in 1.14d.
-void __fastcall CHATDLG_SetLadderFilterAndRank(uint8_t nFilterMode, int nRank) {
-    g_nLadderFilterMode = nFilterMode;
-    gnLadderBoardSelectedRank = nRank;
 }
 
 // 1.14d mac: 002d3030
@@ -4493,23 +4433,6 @@ void __stdcall AbleToJoinGameOrBanned(int32_t bBanned) {
         D2Win::Src::D2WinMain::D2WINMAIN_SetControlActive(&pGameListCache->sControl, 1);
       }
     }
-}
-
-void Unreferenced_004414c0() {
-    if (!(!(D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Died) || !(D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore))) {
-      return;
-    }
-
-    int32_t bBanned = 0;
-    if (D2IniData_multiplayer->szCharacterRealm[0] != '\0') {
-      int32_t iVar1;
-      iVar1 = D2MCPClient::McpConnect::HasPeerName();
-      if (!iVar1) {
-        bBanned = 1;
-      }
-    }
-
-    AbleToJoinGameOrBanned(bBanned);
 }
 
 // 1.14d mac: 002d0056

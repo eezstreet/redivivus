@@ -7,19 +7,8 @@
 
 namespace D2Client::BNGatewayAccess {
 
-int32_t __stdcall NumGateways(D2BNetGatewayAccessStr * pGatewayAccess) {
-    /* 0x2e680  14  ?NumGateways@BNGatewayAccess@@QAGHXZ */ return pGatewayAccess->nGatewayCount;
-}
-
 int32_t __stdcall CurGateway(D2BNetGatewayAccessStr * pGatewayAccess) {
     /* 0x2e690  2  ?CurGateway@BNGatewayAccess@@QAGHXZ */ return pGatewayAccess->nCurGatewayIdx;
-}
-
-D2BNetGatewayAccessStr * __thiscall operator_(D2BNetGatewayAccessStr * pDst, D2BNetGatewayAccessStr * pSrc) {
-    int nCopyCount;
-    D2BNetGatewayAccessStr* pDstCursor = pDst;
-    *pDstCursor = *pSrc;
-    return pDst;
 }
 
 } // namespace D2Client::BNGatewayAccess

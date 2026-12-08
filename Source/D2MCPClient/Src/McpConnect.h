@@ -142,21 +142,11 @@ void __fastcall MCPCONNECT_SetGameListCallbacks(pfnMCPGameListEntry pfnEntryCall
 void __fastcall MCPCONNECT_SetMessageCallback(pfnMCPMessage pfnCallback);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2MCPClient)
-int16_t __stdcall SFILE_GetSearchLocale();
-BOOL __fastcall NET_MCP_CLIENT_IncomingReturn_Unref_0043f840(char * pBytes, uint32_t nSize);
-BOOL __fastcall NET_MCP_CLIENT_IncomingReturn_Unref_004473f0(char * pBytes, uint32_t nSize);
-BOOL __fastcall NET_MCP_CLIENT_IncomingReturn_Unref_004476f0(char * pBytes, uint32_t nSize);
 void __stdcall MCPSTATE_SetListGameSuccess(BOOL bSuccess);
-BOOL __stdcall MCPSTATE_GetListGameSuccess();
-BOOL __stdcall MCPSTATE_GetCharDeleteSuccess();
 void __stdcall MCPSTATE_SetCharDeleteSuccess(BOOL bSuccess);
-int32_t __stdcall MCPCONNECT_GetGameNameAndPassword(char * pGameNameOut, char * pPasswordOut);
 void __stdcall MCPCONNECT_SetGameNameAndPassword(int32_t nDifficulty, char * szGameName, char * szPassword);
-uint32_t __stdcall MCPSTATE_GetCharUpgradeSuccess();
 void __stdcall MCPSTATE_SetCharUpgradeSuccess(BOOL bSuccess);
-uint32_t __stdcall MCPSTATE_GetCharCreateSuccess();
 void __stdcall MCPSTATE_SetCharCreateSuccess(BOOL bSuccess);
-uint32_t __stdcall MCPCONNECT_GetD2GSConnectReady();
 void __stdcall MCPSTATE_SetD2GSConnectReady(BOOL bReady);
 void __stdcall MCPSTATE_SetJoinTimestamp(uint32_t nJoinTimestamp);
 void __stdcall McpConnectionLoop(int * pnParam);
@@ -165,13 +155,6 @@ uint32_t __stdcall ThreadHandler();
 int32_t __fastcall NET_MCP_CLIENT_Send_0x01_StartUp(int * pnStartupInfo);
 void __fastcall NET_MCP_CLIENT_Send_0x02_CharCreate(char * szCharName, DWORD dwCharClassFlags, WORD dwUnused);
 void __fastcall NET_MCP_CLIENT_Send_0x07_CharLogon(char * szText);
-void __fastcall NET_MCP_CLIENT_Send_0x08(char * szText, uint16_t wRequestIdArg);
-void __fastcall NET_MCP_CLIENT_Send_0x09(char * szText, uint16_t wRequestIdArg);
-void __fastcall NET_MCP_CLIENT_Send_0x0B(char * szText1, char * szText2);
-void __fastcall NET_MCP_CLIENT_Send_0x0C(char * szText);
-void __stdcall NET_MCP_CLIENT_Send_0x0D();
-void __stdcall NET_MCP_CLIENT_Send_0x0F();
-void __stdcall NET_MCP_CLIENT_Send_0x10();
 BOOL __fastcall NET_MCP_CLIENT_IncomingReturn(char * pBytes, uint32_t nSize);
 BOOL __fastcall MCP_INCOMING_SetD2GSJoinResultAndSignal(char * pPacket);
 BOOL __fastcall NET_MCP_CLIENT_Incoming0x02(char * pBytes, uint32_t nSize);

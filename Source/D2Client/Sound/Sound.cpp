@@ -60,14 +60,6 @@ void __fastcall SOUND_CycleSoundMixerMode_ForEaxItem(D2EscMenuItemStrc * pItem, 
     SOUND_CycleSoundMixerMode();
 }
 
-float __stdcall SOUND_CalculateAngle1(float fParam1, float fParam2) {
-    return fParam1 > fParam2 ? fParam1 : fParam2;
-}
-
-float __stdcall SOUND_CalculateAngle2(float fParam1, float fParam2) {
-    return fParam1 < fParam2 ? fParam1 : fParam2;
-}
-
 float __stdcall SOUND_CalculatePanning(float fParam1, float fParam2, float fParam3) {
     float fLow = max(fParam1, fParam2); // steer-ok: windef.h min/max macros
     return min(fLow, fParam3); // steer-ok: windef.h min/max macros
@@ -377,30 +369,6 @@ int32_t __fastcall SOUND_PlayFootstepSound(uint32_t nFrame, uint32_t nFootstepFr
     nDist = nMod1 - nMod2 - nModulus;
     int nWrapDist = nDist < 0 ? -nDist : nDist;
     return min(min(nForwardDist, nBackDist), nWrapDist);
-}
-
-int Unreferenced_004e41e0() {
-    int32_t iVar1 = D2Common::Environment::DRLGENV_GetCycleIndexFromAct(GAME::Game::sgpDrlgAct);
-    return (uint32_t)(iVar1 < 1 || iVar1 > 3);
-}
-
-// 1.14d mac: 00094c52
-float __stdcall Unreferenced_004e4200() {
-    uint32_t uVar1 = Draw::Weather::WEATHER_CanHaveRain();
-    if (!uVar1) {
-      return 0.0;
-    }
-
-    float fVar2 = Draw::Weather::WEATHER_FloatPassthrough();
-    return fVar2;
-}
-
-void __stdcall Unreferenced_004e4220() {
-    eD2Sounds eSound = SOUND_ALKOR_ACT3_Q5_EARLY_VA;
-    do {
-      SoundHdr::SOUNDHDR_ClearReferenceCounts(eSound);
-      eSound = static_cast<eD2Sounds>(static_cast<uint32_t>(eSound) + static_cast<uint32_t>(SOUND_CURSOR_BUTTON_CLICK));
-    } while ((int)eSound < 0xb3d);
 }
 
 // 1.14d mac: 00094c78

@@ -25,31 +25,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(::D2TileProjectStrc) == 0x110, "D2_NEW_AT(D2TileProjectStrc): the 32-bit layout must be the 0x110 bytes 1.14d allocates");
 
 
-static char gszSrcFileTileProjects[23] = {
-    '.',
-    '\\',
-    'S',
-    'R',
-    'C',
-    '\\',
-    'T',
-    'i',
-    'l',
-    'e',
-    'P',
-    'r',
-    'o',
-    'j',
-    'e',
-    'c',
-    't',
-    's',
-    '.',
-    'c',
-    'p',
-    'p',
-    '\x00'
-}; D2_STATIC_GUARD(gszSrcFileTileProjects, "gszSrcFileTileProjects");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TileProjectStrc) == 0x110, "memset(sizeof(D2TileProjectStrc)): the 32-bit layout must be the 0x110 bytes 1.14d clears");
 
@@ -84,15 +59,6 @@ static D2TileProjectStrc * TILEPROJECT_FindByFilename(char * szFilename) {
     }
 
     return nullptr;
-}
-
-D2TileLibraryHashStrc * __stdcall TILEPROJECT_GetProjectId(char * szText) {
-    D2TileProjectStrc* pTileProjectNode = TILEPROJECT_FindByFilename(szText);
-    if (pTileProjectNode) {
-      return pTileProjectNode->pHash;
-    }
-
-    return 0;
 }
 
 // @sourcefile .\SRC\TileProjects.cpp
@@ -138,53 +104,5 @@ D2TileLibraryHeaderStrc * __stdcall Alloc(D2TileLibraryHashStrc * * ppHash, char
 } // namespace D2CMP::SRC::TileProjects
 
 namespace D2CMP::Pallete {
-
-// Calls pfnCallback(pTileEntry, pContext) for every tile entry of every loaded tile project (gpTileProjectListHead); returns the call count.
-int32_t __stdcall TILEPROJECT_ForEachTileEntry(pfnTileEntryEnum pfnCallback, void * pContext) {
-    D2TileProjectStrc* pProject = SRC::TileProjects::gpTileProjectListHead;
-    int nInvokeCount = 0;
-    if (!pfnCallback) {
-      return 0;
-    }
-
-    for (; pProject; pProject = pProject->pNext) {
-      D2TileLibraryHeaderStrc* pLibrary = pProject->pTileLibrary;
-      for (int iTileEntry = 0; iTileEntry < pLibrary->nTiles; ++iTileEntry) {
-        (*pfnCallback)(&pLibrary->pTiles[iTileEntry], pContext);
-        ++nInvokeCount;
-      }
-    }
-
-    return nInvokeCount;
-}
-
-// Returns the tile library whose pTiles array holds pTargetEntry, or NULL.
-D2TileLibraryHeaderStrc * __stdcall TILEPROJECT_FindLibraryOfTile(D2TileLibraryEntryStrc * pTargetEntry) {
-    D2TileLibraryEntryStrc* pTileEntry;
-    D2TileLibraryHeaderStrc* pTileBuffer;
-    D2TileProjectStrc* pCacheIter = SRC::TileProjects::gpTileProjectListHead;
-    do {
-      int iTileEntry;
-      if (!pCacheIter) {
-        return nullptr;
-      }
-
-      pTileBuffer = pCacheIter->pTileLibrary;
-      iTileEntry = 0;
-      if (pTileBuffer->nTiles > 0) {
-        pTileEntry = pTileBuffer->pTiles;
-        do {
-          if (pTargetEntry == pTileEntry) {
-            return pTileBuffer;
-          }
-
-          iTileEntry++;
-          pTileEntry++;
-        } while (iTileEntry < pTileBuffer->nTiles);
-      }
-
-      pCacheIter = pCacheIter->pNext;
-    } while (true);
-}
 
 } // namespace D2CMP::Pallete

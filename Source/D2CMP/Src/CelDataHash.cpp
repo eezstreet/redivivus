@@ -28,50 +28,9 @@ static inline uint32_t CELDATAHASH_GetBucketIndex(char * szFileName) {
     return ((nRawHash >> 8 ^ nRawHash) >> 0x10 ^ nRawHash >> 8 ^ nRawHash) & 0x1ff;
 }
 
-// @sourcefile .\SRC\CelDataHash.cpp
-// 1.14d mac: 0012c99d
-void __fastcall CELDATAHASH_UnlinkEntry(D2CelDataHashTableStrc * pHashTable, D2CelDataHashEntryStrc * pEntry, D2PoolManagerStrc * pMemory) {
-    if (pHashTable->apBuckets[pEntry->nBucket] == pEntry) {
-      pHashTable->apBuckets[pEntry->nBucket] = pEntry->pNext;
-    }
-
-    D2_FREE_POOL_AT(pMemory, pEntry, ".\\SRC\\CelDataHash.cpp", 0x3a);
-}
-
 // 1.14d mac: 0012c97f
 void __fastcall CELDATAHASH_InitHashTable(D2CelDataHashTableStrc * pHashTable) {
     memset(pHashTable, 0, sizeof(*pHashTable));
-}
-
-// @sourcefile .\SRC\CelDataHash.cpp
-void __fastcall GFX_FreeAllCacheEntries(D2PoolManagerStrc * pMemory, D2CelDataHashTableStrc * pHashTable) {
-    D2CelDataHashEntryStrc* pNextEntry;
-    uint32_t nBucketIdx = 0;
-    while (true) {
-      D2CelDataHashEntryStrc* pMemoryToFree;
-      pMemoryToFree = pHashTable->apBuckets[nBucketIdx];
-      while (pMemoryToFree) {
-        pNextEntry = pMemoryToFree->pNext;
-        if (pHashTable->apBuckets[pMemoryToFree->nBucket] == pMemoryToFree) {
-          pHashTable->apBuckets[pMemoryToFree->nBucket] = pNextEntry;
-        }
-
-        D2_FREE_POOL_AT(pMemory, pMemoryToFree, ".\\SRC\\CelDataHash.cpp", 0x3a);
-        pMemoryToFree = pNextEntry;
-      }
-
-      if (pHashTable->adwBucketState[nBucketIdx]) {
-        break;
-      }
-
-      nBucketIdx++;
-      if (nBucketIdx >= 0x200) {
-        return;
-      }
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5b);
-    exit(-1);
 }
 
 // 1.14d mac: 0012c9f2
@@ -135,10 +94,6 @@ void __fastcall GFX_RemoveCacheEntry(D2PoolManagerStrc * pMemory, D2CelDataHashT
     }
 
     D2_FREE_POOL_AT(pMemory, pEntry, ".\\SRC\\CelDataHash.cpp", 0x3a);
-}
-
-void __fastcall IGNORELIST_Initialize_Unref_0060b130(D2CelDataHashTableStrc * pHashTable) {
-
 }
 
 static void * keep_0060ae80 = (0 ? (CELDATAHASH_GetBucketIndex(*(char * *)0), (void *)0) : (void *)0);

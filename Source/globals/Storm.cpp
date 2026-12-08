@@ -52,7 +52,6 @@ namespace Storm::Source::SLog {
 // Initialized scalars
 // =============================================================================
 
-char szOOGPasswordDialogTimeFmt = '\x0d'; D2_GLOBAL_GUARD(szOOGPasswordDialogTimeFmt, "Storm::Source::SLog::szOOGPasswordDialogTimeFmt");
 
 } // namespace Storm::Source::SLog
 

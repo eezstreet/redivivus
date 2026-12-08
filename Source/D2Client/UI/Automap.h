@@ -145,7 +145,6 @@ void __fastcall AUTOMAP_RotateCellLeft(uint32_t dwUnused, struct D2AutomapCellSt
 void __stdcall AUTOMAP_RebalanceTreeRight(struct D2AutomapCellStrc * * ppRootNode);
 // AVL tree left rebalance: handles single left rotation (right-right case) and double left-right rotation based on grandchild balance factor. Halts on unexpected balance states.
 void __stdcall AUTOMAP_RebalanceTreeLeft(struct D2AutomapCellStrc * * ppCell);
-int __fastcall Unreferenced_00457ac0(struct D2AutomapCellStrc * pCellA, struct D2AutomapCellStrc * pCellB);
 // AUTOMAP_InsertCellIntoTree - Inserts an automap cell into an AVL tree.
 // Cells are sorted by (yPixel, xPixel, cellNo) with AVL self-balancing
 // using wWeight as the balance factor (-1, 0, +1).
@@ -154,7 +153,6 @@ int __fastcall Unreferenced_00457ac0(struct D2AutomapCellStrc * pCellA, struct D
 int32_t __fastcall AUTOMAP_InsertCellIntoTree(struct D2AutomapCellStrc * pAutomapCell1, struct D2AutomapCellStrc * * pAutomapCell2);
 // @sourcefile .\UI\automap.cpp
 struct D2AutomapCellStrc * __stdcall AUTOMAP_AllocCell();
-void __stdcall AUTOMAP_AddCellByCoords(int16_t nCellNo, int16_t nPixelX, int16_t nPixelY, struct D2AutomapCellStrc * * pAutomapCell1, struct D2AutomapCellStrc * pAutomapCell2);
 HANDLE __stdcall AUTOMAP_GetMapFileHandle();
 void __fastcall AUTOMAP_CalcCellTreeSize(struct D2AutomapCellStrc * pAutomapCell, uint32_t * nSize);
 void __fastcall AUTOMAP_SerializeCellTree(struct D2AutomapCellStrc * pAutomapCell);
@@ -164,9 +162,6 @@ void __stdcall AUTOMAP_SaveCurrentLayer();
 void __stdcall AUTOMAP_FreeCurrentLayerCells();
 // @sourcefile .\UI\automap.cpp
 void __stdcall AUTOMAP_LoadLayerFromFile();
-void __stdcall AUTOMAP_SwitchLayer(struct D2AutomapLayerStrc * pAutomapLayer);
-// @sourcefile .\UI\automap.cpp
-void __stdcall AUTOMAP_AllocLayer(int32_t nLayer);
 void __stdcall AUTOMAP_RevealUnitsInRoom(struct D2RoomStrc * pRoom, struct D2AutomapCellStrc * * pAutomapCell);
 // AUTOMAP_RevealRoom - Reveals all tiles and units in a room on the automap.
 // Iterates floor tiles and wall tiles, checking visibility flags (0x20000).
@@ -202,7 +197,6 @@ void __stdcall AUTOMAP_DrawLevelName();
 void __stdcall AUTOMAP_DrawVersion();
 void __stdcall AUTOMAP_DrawServerIP();
 void __stdcall AUTOMAP_DrawDifficulty();
-void Unreferenced_0045a280();
 void __stdcall AUTOMAP_LoadDC6Sprites();
 // AUTOMAP_Init - Initializes the automap subsystem.
 // Loads DC6 sprite assets for all 4 act map tilesets

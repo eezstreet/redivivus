@@ -23,8 +23,6 @@ static D2FogHeapDescStrc * g_SMemHeapBuckets[256] = {}; D2_STATIC_GUARD(g_SMemHe
 static uint32_t g_SMemPageSize = 0; D2_STATIC_GUARD(g_SMemPageSize, "g_SMemPageSize");
 static int32_t ProtectMemory = 0; D2_STATIC_GUARD(ProtectMemory, "ProtectMemory");
 static CRITICAL_SECTION DebugMemoryCriticalSection[256] = {}; D2_STATIC_GUARD(DebugMemoryCriticalSection, "DebugMemoryCriticalSection");
-CRITICAL_SECTION gUICtrlSkillColumnState[256] = {}; D2_GLOBAL_GUARD(gUICtrlSkillColumnState, "gUICtrlSkillColumnState");
-CRITICAL_SECTION gUICtrlPanelArrowState[256] = {}; D2_GLOBAL_GUARD(gUICtrlPanelArrowState, "gUICtrlPanelArrowState");
 static uint32_t g_SMemUnknownFlag = 0; D2_STATIC_GUARD(g_SMemUnknownFlag, "g_SMemUnknownFlag");
 static int32_t DebugMemory = 0; D2_STATIC_GUARD(DebugMemory, "DebugMemory");
 static BOOL g_SMemHeapCleanupFlags[256] = {}; D2_STATIC_GUARD(g_SMemHeapCleanupFlags, "g_SMemHeapCleanupFlags");
@@ -117,10 +115,6 @@ inline void * __fastcall Unreferenced_004116e0(D2FogHeapBlockHdrStrc * pBlockHdr
     }
 
     return pDVar1;
-}
-
-uint32_t __stdcall SMemExtractBucketIndex(uint32_t nHeapId) {
-    return nHeapId & 0xff;
 }
 
 #if D2_ARCH_X64 || D2_ARCH_ARM64
@@ -554,14 +548,6 @@ void __stdcall SMemSetDebugFlags(uint32_t dwFlags, uint8_t byMask) {
     g_SMemUnknownFlag = dwFlags >> 1 & 1;
 }
 
-BOOL Unreferenced_00411da0() {
-    if (!g_SMemInitialized) {
-      SMemInitialize();
-    }
-
-    return g_SMemInitialized;
-}
-
 // @blizzard CombineFreeBlocks (SMEM.CPP)
 static void SMEM_CombineFreeBlocks(D2FogHeapDescStrc * pHeap) {
     D2SMemLink* ppBinTails[9];
@@ -979,19 +965,6 @@ BOOL __stdcall SMemFree(void * pObject, char * szFile, int32_t nLine, DWORD dwFl
     }
 
     return 1;
-}
-
-HSHEAP __stdcall SMemGetHeapByCaller(char * pszName, uint32_t dwHashSeed) {
-    if (!g_SMemInitialized) {
-      SMemInitialize();
-      if (!g_SMemInitialized) {
-        SMEM_Warning((char*)"SMemGetHeapByCaller()", -1, 0x8510007d);
-        return 0;
-      }
-    }
-
-    uint32_t nHeapId = SMEM_GetHandleByCaller(pszName, dwHashSeed);
-    return nHeapId;
 }
 
 HSHEAP __stdcall SMemGetHeapByPtr(uint8_t * pObject) {
@@ -1491,32 +1464,6 @@ void * __stdcall SMemAlloc(uint32_t nSize, char * szFile, uint32_t nLine, uint32
     }
 
     return pMemory;
-}
-
-BOOL __stdcall SMemDumpState(pfnSMemDumpCallback pfnCallback, uint32_t dwCallbackArg) {
-    SMemHeapDetailsStrc heapStats;
-    char szLineBuffer[256];
-    if (!g_SMemInitialized) {
-      SMemInitialize();
-      if (!g_SMemInitialized) {
-        SMEM_Warning((char*)"SMemDumpState()", -1, 0x8510007d);
-        return 0;
-      }
-    }
-
-    D2_CHECKS_BEGIN;
-    D2_CHECK(pfnCallback);
-    D2_CHECKS_END(SErr::SErrSetLastError(0x57), 0);
-    heapStats.dwSize = 0x128;
-    uint32_t nHeapId = 0;
-    int bHasNextHeap = SMemFindNextHeap(0, &nHeapId, &heapStats);
-    while (bHasNextHeap) {
-      /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szLineBuffer, "%s:%d  blocks=%u  %uk/%uk/%uk", heapStats.szFilename, heapStats.nLineNumber, heapStats.nAllocatedBlocks, heapStats.dwAllocatedBytes + 0x200 >> 10, heapStats.dwCommittedBytes + 0x200 >> 10, heapStats.dwReservedBytes + 0x200 >> 10);
-      (*pfnCallback)(dwCallbackArg, szLineBuffer);
-      bHasNextHeap = SMemFindNextHeap(nHeapId, &nHeapId, &heapStats);
-    }
-
-    return 1;
 }
 
 // @blizzard SMemHeapAlloc (SMEM.CPP)

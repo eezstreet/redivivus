@@ -108,14 +108,12 @@ void __thiscall SRP_ComputeScramblingParam(struct D2Srp * pThis, struct BigData 
 // Registers: pSrp in ECX (__thiscall) is passed by the callers but not read.
 void __thiscall SRP_HashBigNumToU32(struct D2Srp * pSrp, struct BigData * * ppBigNum, uint32_t * pdwOut);
 int __thiscall SRP_ClientComputeSharedSecret(struct D2Srp * pSrp, struct BigData * * pPrivateKey, struct BigData * * ppServerPublic, struct BigData * * ppPasswordHash, struct BigData * * ppSharedSecret);
-int __thiscall SRP_ServerComputeSharedSecret(struct D2Srp * pThis, struct BigData * * ppClientPublic, int * ppServerPublic, struct BigData * * ppPrivateKey, struct BigData * * ppVerifier, struct BigData * * ppSharedSecret);
 void __thiscall SRP_ComputeClientProof(struct D2Srp * pThis, char * szUsername, void * pSalt, void * pClientPublic, void * pServerPublic, void * pSessionKey, uint8_t * pClientProofOut);
 // Registers: pSrp in ECX (__thiscall) is passed by the callers but not read.
 void __thiscall SRP_ComputeServerProof(struct D2Srp * pSrp, void * pClientPublic, void * pClientProof, void * pSessionKey, uint8_t * pHashOut);
 BOOL __fastcall SRP_IsContextInitialized(struct D2Srp * pSrp);
 // @sourcefile .\SRP.cpp
 struct D2Srp * * __fastcall SRP_CreateContext(struct D2Srp * * ppSrp);
-BOOL __thiscall SRP_ExportPublicValues(struct D2Srp * * ppSrp, uint32_t * pnGeneratorLen, void * pGeneratorOut, uint32_t * pnModulusLen, void * pModulusOut);
 BOOL __thiscall SRP_SetParameters(struct D2Srp * * ppSrp, uint32_t nGeneratorLen, uint8_t * pGeneratorBytes, uint32_t nModulusLen, uint8_t * pModulusBytes);
 // Seeds the SRP context's random state: loads *ppSrp and tail-jumps to SRP_InitializeRandomState(pSrp, dwSeed).
 // Provenance: 1.14d asm 00528620 MOV ECX,[ECX]; JMP 00527dd0.
@@ -125,11 +123,6 @@ void __thiscall SRP_ClientGenerateVerifier(void * pThis, char * szUsername, uint
 void __thiscall SRP_GenerateAccountCredentials(struct D2Srp * * pThis, struct D2SrpCredentialsStrc * pCreds, char * szUsername, char * szPassword);
 BOOL __thiscall SRP_ClientKeyExchange(struct D2Srp * * pThis, struct D2SrpCredentialsStrc * pContext, void * pSaltBytes, void * pServerPublicBytes);
 BOOL __thiscall SRP_ClientVerifyServerProof(struct D2Srp * * pThis, struct D2SrpCredentialsStrc * pSrpContext, uint8_t * pServerProof);
-uint32_t __stdcall SRP_ParseChallenge(uint32_t * pContext, char * szText, uint32_t * pModulusN, uint32_t * pGenerator, uint32_t * pServerPublicBBytes);
-void __thiscall SRP_ServerComputePublicB(struct D2Srp * * pThis, uint8_t * nContextBase);
-BOOL __thiscall SRP_ClientVerifyAndComputeKey(struct D2Srp * * pThis, struct D2SrpServerSessionStrc * pContext, uint32_t * pServerProof);
-// Registers: ppSrp in ECX (__thiscall); *ppSrp is forwarded to SRP_ComputeServerProof.
-void __thiscall SRP_ComputeFinalProof(struct D2Srp * * ppSrp, struct D2SrpServerSessionStrc * pContext);
 void __stdcall SRP_GlobalInit();
 void SRP_AtexitCleanup();
 #endif // D2_MODULE_Bnclient

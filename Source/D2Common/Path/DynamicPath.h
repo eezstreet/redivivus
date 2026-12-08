@@ -121,32 +121,18 @@ void __stdcall PATH_RestoreMonsterCollision(struct D2UnitStrc * pUnit, int32_t b
 void __stdcall thunk_PATH_AddUnitCollision(struct D2UnitStrc * pUnit);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-int32_t __stdcall PATH_GetDynamicPathField(int32_t nMonStatsIdx);
 int32_t __stdcall GetInteractSize(struct D2UnitStrc * pUnit, int32_t nSizeX);
 void __fastcall PATH_SetDirection(struct D2DynamicPathStrc * pDynamicPath, uint8_t bRawDirection);
-int32_t __stdcall GetMaxVelocity(struct D2DynamicPathStrc * pDynamicPath);
-int32_t __stdcall GetAcceleration(struct D2DynamicPathStrc * pDynamicPath);
-int32_t __stdcall PATH_GetPathPointIndex(struct D2DynamicPathStrc * pDynamicPath);
 int32_t __stdcall GetPrecisionX(struct D2DynamicPathStrc * pDynamicPath);
 int32_t __stdcall GetPrecisionY(struct D2DynamicPathStrc * pDynamicPath);
 LONG __stdcall GetScreenX(struct D2DynamicPathStrc * pDynamicPath);
 int32_t __stdcall GetScreenY(struct D2DynamicPathStrc * pDynamicPath);
-void __fastcall SetScreenX(struct D2DynamicPathStrc * pDynamicPath, LONG nScreenX);
-void __fastcall SetScreenY(struct D2DynamicPathStrc * pDynamicPath, LONG nScreenY);
 struct D2RoomStrc * __stdcall GetRoom(struct D2DynamicPathStrc * pDynamicPath);
 void __stdcall SetRoom(struct D2DynamicPathStrc * pDynamicPath, struct D2RoomStrc * pRoom);
-void __stdcall SetSP1Shifted(struct D2DynamicPathStrc * pDynamicPath, int32_t nX, int32_t nY);
 uint32_t __stdcall Get0x02Flag(struct D2DynamicPathStrc * pDynamicPath);
-void __stdcall SetUnset0x04Flag(struct D2DynamicPathStrc * pDynamicPath, BOOL bSetUnset);
-uint32_t __stdcall Get0x04Flag(struct D2DynamicPathStrc * pDynamicPath);
-eCollisionFlags __stdcall GetCollisionFlag(struct D2DynamicPathStrc * pDynamicPath);
-void __stdcall SetIdaStarVariable(struct D2DynamicPathStrc * pDynamicPath, uint8_t bIdaStarVal);
-int32_t __stdcall GetLastInitCoordX(struct D2DynamicPathStrc * pDynamicPath);
-int32_t __stdcall GetLastInitCoordY(struct D2DynamicPathStrc * pDynamicPath);
 void __stdcall PATH_SetMissileOffsets(struct D2DynamicPathStrc * pDynamicPath, uint8_t bSubOffset, uint8_t bOffset);
 uint32_t __stdcall GetDistanceCastedToInt(struct D2DynamicPathStrc * pDynamicPath);
 void __stdcall AddToDistance(struct D2DynamicPathStrc * pDynamicPath, int32_t nValue);
-uint32_t __stdcall PATH_HasRemainingDistance(struct D2DynamicPathStrc * pDynamicPath);
 #endif // D2_MODULE_D2Common
 // 6 internal functions (defined in .cpp)
 

@@ -148,82 +148,6 @@ int32_t __fastcall NET_SID_CLIENT_DecodeCDKeyHash(int * pnData, uint32_t nDataSi
     return nDataSize;
 }
 
-int32_t __fastcall NET_SID_CLIENT_CalculateAlignedBufferSize(uint32_t nDataSize) {
-    if (!nDataSize) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf2);
-      exit(-1);
-    }
-    if (nDataSize & 0x3f) {
-      nDataSize += 0x40 - (nDataSize & 0x3f);
-    }
-
-    return nDataSize + 8;
-}
-
-void __fastcall NET_SID_CLIENT_EncodeBuffer(uint32_t * pdwData, uint32_t nDataSize, int32_t nBufferAlignment, char * szCDKey) {
-    uint8_t abDigest[20];
-    uint8_t abBlocks[2][64];
-    uint32_t adwFinalDigest[5];
-    if (!pdwData) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x105);
-      exit(-1);
-    }
-    if (!szCDKey) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x106);
-      exit(-1);
-    }
-    if (nBufferAlignment != NET_SID_CLIENT_CalculateAlignedBufferSize(nDataSize)) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x108);
-      exit(-1);
-    }
-
-    NET_SID_CLIENT_EncodeCDKeyHash(szCDKey, 1);
-    uint32_t nBlock = 0;
-    uint32_t nChunkSize = 0;
-    while (nDataSize) {
-      nChunkSize = nDataSize;
-      if (nChunkSize >= 0x40) {
-        nChunkSize = 0x40;
-      }
-
-      memcpy(abBlocks[0], pdwData, nChunkSize);
-      if (nChunkSize < 0x40) {
-        memset(abBlocks[0] + nChunkSize, 0, 0x40 - nChunkSize);
-      }
-
-      NET_SID_CLIENT_GetSHAState(0, (uint32_t*)abDigest);
-      if (!(nBlock & 0xf)) {
-        NET_SID_CLIENT_SHA1Compress(0, (uint32_t*)abBlocks[0], nullptr);
-      }
-
-      for (int i = 0; i < 0x40; i++) {
-        abBlocks[1][i] = abDigest[(0x3fU - i) % sizeof(abDigest)] + abBlocks[0][i];
-      }
-
-      if (!(nBlock & 7)) {
-        for (int i = 0; i < 0x40; i += 8) {
-          NET_SID_CLIENT_IDEAEncryptDecrypt(0, (uint16_t*)&abBlocks[1][i], (short*)&abBlocks[0][i]);
-        }
-      } else {
-        memcpy(abBlocks[0], abBlocks[1], 0x40);
-      }
-
-      memcpy(pdwData, abBlocks[0], 0x40);
-      nDataSize -= nChunkSize;
-      pdwData += 0x10;
-      nBlock++;
-    }
-
-    NET_SID_CLIENT_GetSHAState(0, adwFinalDigest);
-    D2BnEncodedTrailerStrc* pTrailer = (D2BnEncodedTrailerStrc*)pdwData;
-    pTrailer->dwDigest = adwFinalDigest[0];
-    pTrailer->nReserved = 0;
-    pTrailer->nLastBlockSize = (uint8_t)nChunkSize;
-    pTrailer->wReserved = 0;
-    NET_SID_CLIENT_ClearIDEAContexts();
-    NET_SID_CLIENT_ClearSHAContexts();
-}
-
 // Length of the NUL-terminated string at szText including its terminator, scanning at most
 // nSize bytes and never more than nMax; 0 when no terminator is found in that range.
 static inline uint32_t NET_SID_CLIENT_GetTerminatedLength(const char* szText, uint32_t nSize, uint32_t nMax) {
@@ -443,19 +367,6 @@ void __stdcall FreeKeys() {
 
     Storm::Source::SFile::SFileUnloadFile(KeyOwner);
     KeyOwner = 0;
-}
-
-uint32_t __stdcall NET_SID_CLIENT_GetProductId() {
-    return g_dwProductId;
-}
-
-// Hashes a decoded copy of the classic key, then wipes and frees the copy. 00523a10, with no callers.
-uint32_t __stdcall NET_SID_CLIENT_HashKeyClassic() {
-    char* szKeyClassic;
-    NET_SID_CLIENT_CopyKeys(&szKeyClassic, nullptr);
-    uint32_t nHash = Storm::Source::SSTR::SStrHash(szKeyClassic, 0, 0);
-    NET_SID_CLIENT_FreeKeyStrings(szKeyClassic, nullptr);
-    return nHash;
 }
 
 // 1.14d mac: 0005b455

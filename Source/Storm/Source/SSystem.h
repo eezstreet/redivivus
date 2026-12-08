@@ -21,16 +21,11 @@ namespace Storm::Source::SSystem {
 BOOL __stdcall SSYSTEM_SetSystemOption(uint32_t nOptionId, uint32_t * pValue, int32_t nValueSize);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
-int __stdcall SSYSTEM_Shutdown(uint32_t nShutdownCode);
 void __stdcall SSYSTEM_Initialize();
 // @blizzard StormGetInstance (STORM.CPP)
 HMODULE __stdcall StormGetInstance();
-BOOL __stdcall SSYSTEM_GetSystemOption(uint32_t nOptionId, uint32_t * pOutValue, uint32_t * pnBufferSize);
-uint32_t __fastcall SSYSTEM_InitializeAndReturn(uint32_t nFlags);
-char * ILT_strpbrk(char * _Str, char * _Control);
 void __stdcall __break();
 void __stdcall SSYSTEM_SetShutdownFlag(BOOL bShutdown);
-uintptr_t __fastcall Unreferenced_0041c380(struct StormLinkStrc * pLink);
 void __stdcall StaticInit_6ca890();
 #endif // D2_MODULE_Storm
 

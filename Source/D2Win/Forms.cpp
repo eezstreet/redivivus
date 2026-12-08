@@ -114,28 +114,4 @@ void __fastcall D2WIN_UnregisterWindowHandlerArray(HWND hHandle, D2WinWndHandler
     }
 }
 
-// Adds list item from narrow character string. Converts szCharName to wide string (max 256 chars), forwards to AddListItem.
-void __fastcall D2WINLIST_AddListItemFromCharName(::D2WinList * pList, char * szCharName, fpListEntryCallback nItemData, uint8_t bItemFlags, int32_t nUserData, int32_t bPrepend, int32_t bSelect) {
-    int nStrLen;
-    uint16_t* pWideStrBuf;
-    uint16_t wszCharName[256];
-    for (nStrLen = 0; nStrLen < (int)_countof(wszCharName); nStrLen++) {
-      wszCharName[nStrLen] = L'\0';
-    }
-
-    D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszCharName, szCharName, 0x100);
-    Src::D2WinList::D2WINLIST_AddListItem(pList, wszCharName, nItemData, bItemFlags, nUserData, bPrepend, bSelect);
-}
-
-// Sets custom user data field 0x10 on D2WinTextBox. Validates form type FORM_TextBox (10).
-BOOL __stdcall PROGRESSBAR_SetProgress(::D2WinProgressBar * pProgressBar, float fProgress) {
-    if (pProgressBar->sControl.neD2FormType != FORM_ProgressBar) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3a);
-      exit(-1);
-    }
-
-    pProgressBar->fCurrentProgress = fProgress;
-    return 1;
-}
-
 } // namespace D2Win::Forms

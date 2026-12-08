@@ -98,37 +98,6 @@ void __fastcall AllocPlayerListSub(int32_t nUnitGUID, int32_t nRosterGUID) {
     pPlayerList->pEntry = pNewEntry;
 }
 
-// @sourcefile .\UNIT\PlayerList.cpp
-void __fastcall FreePlayerListSub(int32_t nUnitGUID, int32_t nRosterGUID) {
-    D2PlayerListStrc* pPlayerList = GAME::Roster::GetPlayerList(nUnitGUID);
-    D2PlayerListSubStrc* pPrevEntry = nullptr;
-    if (!pPlayerList) {
-      return;
-    }
-
-    D2PlayerListSubStrc* pEntry = pPlayerList->pEntry;
-    while (pEntry) {
-      if (pEntry->nRosterGUID == nRosterGUID) {
-        break;
-      }
-
-      pPrevEntry = pEntry;
-      pEntry = pEntry->pNext;
-    }
-
-    if (!pEntry) {
-      return;
-    }
-
-    if (pPrevEntry) {
-      pPrevEntry->pNext = pEntry->pNext;
-    } else {
-      pPlayerList->pEntry = pEntry->pNext;
-    }
-
-    D2_FREE_AT(pEntry, ".\\UNIT\\PlayerList.cpp", 0x97);
-}
-
 // 1.14d mac: 0012478c
 void __fastcall SetUnsetFlags(int32_t nUnitGUID, int32_t nRosterGUID, uint32_t nFlag, BOOL bSetUnset) {
     D2PlayerListSubStrc* pEntry = PLAYERLIST_FindEntry(nUnitGUID, nRosterGUID);
@@ -151,15 +120,6 @@ uint32_t __fastcall GetFlag(int32_t nUnitGUID, int32_t nRosterGUID, uint32_t nFl
     }
 
     return pEntry->nFlags & nFlag;
-}
-
-uint16_t __fastcall Unreferenced_004dc480(int nUnitGUID, int nRosterGUID) {
-    D2PlayerListSubStrc* pEntry = PLAYERLIST_FindEntry(nUnitGUID, nRosterGUID);
-    if (!pEntry) {
-      return 0;
-    }
-
-    return (uint16_t)pEntry->nFlags;
 }
 
 // 1.14d mac: 001247e0

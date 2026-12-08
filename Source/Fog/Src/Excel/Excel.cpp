@@ -48,36 +48,7 @@ typedef uint16_t (__fastcall *PFN_TxtKeyToWord)(char * szKey);
 #endif
 
 namespace Fog::Src::Excel {
-uint8_t TXT_ParseFieldTypeCaseIndex[26] = {
-    0x0,
-    0x1,
-    0x1,
-    0x1,
-    0x1,
-    0x1,
-    0x0,
-    0x1,
-    0x2,
-    0x3,
-    0x4,
-    0x3,
-    0x4,
-    0x3,
-    0x4,
-    0x3,
-    0x3,
-    0x3,
-    0x5,
-    0x5,
-    0x5,
-    0x6,
-    0x7,
-    0x7,
-    0x7,
-    0x1
-}; D2_GLOBAL_GUARD(TXT_ParseFieldTypeCaseIndex, "Fog::Src::Excel::TXT_ParseFieldTypeCaseIndex");
 } // namespace Fog::Src::Excel
-static char * gnExcelRecordFieldNotFound = (char*)"\?\?\?"; D2_STATIC_GUARD(gnExcelRecordFieldNotFound, "gnExcelRecordFieldNotFound");
 
 namespace Fog::Src::Excel {
 
@@ -324,47 +295,6 @@ uint32_t __stdcall FOG_AddTxtLinkRecord(D2TxtLinkStrc * pTxtLink, uint32_t nItem
 
       nItemCode++;
     }
-}
-
-char * __fastcall FOG_GetRecordField(D2TxtLinkNodeStrc * pClientSideData, int nLinkIndex) {
-    char* nSearchResult;
-    if (!pClientSideData) {
-      return gnExcelRecordFieldNotFound;
-    }
-    if (pClientSideData->nLinkIndex == nLinkIndex) {
-      return pClientSideData->szText;
-    }
-    if (pClientSideData->pPrevious) {
-      nSearchResult = FOG_GetRecordField(pClientSideData->pPrevious, nLinkIndex);
-      if (nSearchResult != gnExcelRecordFieldNotFound) {
-        return nSearchResult;
-      }
-    }
-    if (!pClientSideData->pNext) {
-      return gnExcelRecordFieldNotFound;
-    }
-
-    nSearchResult = FOG_GetRecordField(pClientSideData->pNext, nLinkIndex);
-    if (nSearchResult == gnExcelRecordFieldNotFound) {
-      return gnExcelRecordFieldNotFound;
-    }
-
-    return nSearchResult;
-}
-
-char * __stdcall FOG_ParseIntField(D2TxtLinkStrc * pTxtLink, int nLinkIndex, int nParam2) {
-    char* pRecord = gnExcelRecordFieldNotFound;
-    if (!(pTxtLink && nLinkIndex >= 0 && nLinkIndex < pTxtLink->nRecords)) {
-      return pRecord;
-    }
-
-    {
-      pRecord = FOG_GetRecordField(pTxtLink->pTxtLinkNode, nLinkIndex);
-      if ((!pRecord || pRecord == gnExcelRecordFieldNotFound) && nParam2) {
-        return gnExcelRecordFieldNotFound;
-      }
-    }
-    return pRecord;
 }
 
 // 1.14d mac: 002f25b2

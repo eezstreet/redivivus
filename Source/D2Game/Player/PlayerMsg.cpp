@@ -1072,19 +1072,6 @@ static eD2ServerIncomingStatus __stdcall IsOtherAct(D2UnitStrc * pUnit, D2UnitSt
                          SERVERSTATUS_BAD_DATA. */ return static_cast<eD2ServerIncomingStatus>(eActThis != eActOther ? 2 : 0);
 }
 
-static inline int GetActMismatchInline(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    eAct eActUnit = D2Common::Drlg::GetActNoFromLevelNumber(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pUnit)));
-    if (eActUnit == D2Common::Drlg::GetActNoFromLevelNumber(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pUnit2)))) {
-      return 0;
-    }
-
-    return 2;
-}
-
-uint32_t __fastcall PLAYER_AreInDifferentActs(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    return GetActMismatchInline(pUnit, pUnit2) != 0;
-}
-
 // Server-side interact/pickup dispatcher: given a source player pUnit, a target eUnitType and its uuid, resolves the target via FindUnitFromTable and acts based on type and distance. PLAYER: pickup corpse if dead+not-trading else open trade (or walk if >8). MONSTER: trigger NPC AI think/interact if interact+npc, begin NPC interaction when close, else walk. OBJECT: validate range/LOS then Interact(mode 2) or walk. ITEM: SERVER_PickToCursor/SERVER_PickToInventory (per bSetting) when adjacent and unobstructed, else walk. WARP: TakeStairs when adjacent. Beyond ~0x33 tiles it bails. Returns eD2ServerIncomingStatus (OK / BAD_PARAMS / BAD_TARGET).
 // 1.14d mac: 001ff682
 eD2ServerIncomingStatus __fastcall SERVER_InteractOrPick(D2UnitStrc * pUnit, eD2UnitType eUnitType, uint32_t uuid, BOOL bSetting, ::SGAMEDATA * pGame) {
@@ -1237,10 +1224,6 @@ eD2ServerIncomingStatus __fastcall SERVER_InteractOrPick(D2UnitStrc * pUnit, eD2
 
 static inline uint8_t __stdcall PLAYERMSG_GetMessageType(int32_t nParam1, int32_t nParam2) {
     return nParam2 != nParam1 ? 3 : 0;
-}
-
-int32_t __stdcall PLAYERMSG_GetMessagePriority(uint32_t nParam) {
-    return nParam < 6 ? 0 : 2;
 }
 
 // Validates that tile coordinates (nX, nY) are within a Chebyshev (max-norm) distance of nRange from the unit's current position. Returns a non-zero eD2ServerIncomingStatus if both axis deltas are within range. Used by movement packet handlers to guard against teleport/warp exploits.
@@ -2533,21 +2516,6 @@ void __fastcall PrepareClientMessage(::SGAMEDATA * pGame, char * szMessage, uint
     aPacketBuf.szName[0] = '\0';
     aPacketBuf.nLanguage = '\0';
     memcpy(aPacketBuf.szMessage, szMessage, sizeof(aPacketBuf.szMessage));
-    GAME::Server::ForEachClient(pGame, (fpForEachClientFn)NET_D2GS_SERVER_Send_0x26_Chat, &aPacketBuf);
-}
-
-// Broadcasts a pre-built 0x26 chat packet (pointed to by pdwParam as uint32_t array) to all clients in the game. dwParam is packed into the packet color/locale byte. Wraps ForEachClient with NET_D2GS_SERVER_Send_0x26_Chat callback.
-void __fastcall CHAT_BroadcastMessageToAllClients(::SGAMEDATA * pGame, uint32_t * pdwMessage, uint32_t nColor) {
-    int nMsgWordIdx;
-    D2GSPacketSrv0x26 aPacketBuf;
-    aPacketBuf.nMessageColor = (uint8_t)nColor;
-    aPacketBuf.nPacketId = '&';
-    aPacketBuf.nMessageType = '\x04';
-    aPacketBuf.nUnitGUID = 0;
-    aPacketBuf.nMsgSubType = '\0';
-    char* pMsgBufDst = aPacketBuf.szMessage;
-    memcpy(pMsgBufDst, pdwMessage, sizeof(aPacketBuf.szMessage));
-    aPacketBuf.nLanguage = '\0';
     GAME::Server::ForEachClient(pGame, (fpForEachClientFn)NET_D2GS_SERVER_Send_0x26_Chat, &aPacketBuf);
 }
 

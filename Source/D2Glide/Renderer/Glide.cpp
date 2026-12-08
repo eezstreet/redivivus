@@ -233,8 +233,6 @@ typedef void (__fastcall *pfnLruFreeEntry)(void * pEntry);
 typedef void (__stdcall *fnBinkFrameCallback)();
 #endif
 
-static uint8_t gnFontKerningTracking = 0x0; D2_STATIC_GUARD(gnFontKerningTracking, "gnFontKerningTracking");
-uint64_t gaEnvironmentConstantData1 = 0x4060000000000000; D2_GLOBAL_GUARD(gaEnvironmentConstantData1, "gaEnvironmentConstantData1");
 uint32_t gnGlideTextureMode = -0x1; D2_GLOBAL_GUARD(gnGlideTextureMode, "gnGlideTextureMode");
 D2GlideAspectDimStrc gaPerspectiveImageSizeTable[7] = {
     { 0x20, 0x100 },
@@ -974,11 +972,6 @@ BOOL __stdcall RENDERER_GLIDE_LoadLibrarySymbols() {
     return 1;
 }
 
-void __stdcall RENDERER_GLIDE_LoadLibrarySymbols_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
-}
-
 BOOL __fastcall Initialize(HINSTANCE hInstance) {
     BOOL nLoadResult = RENDERER_GLIDE_LoadLibrarySymbols();
     if (!nLoadResult) {
@@ -1003,10 +996,6 @@ BOOL __fastcall CheckCutScene() {
 
 void __fastcall UpdateScaleFactor(int32_t nScaleFactor) {
     gnScaleFactor = nScaleFactor;
-}
-
-void __fastcall GLIDE_SetPerspectiveMode(uint32_t bCompactLineSpacingMode) {
-    gbGlidePerspectiveMode = bCompactLineSpacingMode;
 }
 
 static int32_t __stdcall RENDERER_GLIDE_DrawDebugChar(int32_t nPosX, int32_t nPosY, char byChar) {
@@ -1070,57 +1059,6 @@ static void RENDERER_GLIDE_DrawLightRadialPoints(int32_t nPosX, GrColor_t nColor
       (*GLIDEDLL_grDrawPoint_4)(&fPointX);
       nByteOffset++;
     } while (nByteOffset < 8);
-}
-
-void __stdcall RENDERER_GLIDE_DrawLightGradient() {
-    // Static local variables (originally global data)
-    static uint32_t gColorDebugGradientGlide[18] = {
-    0x0,
-    0x11111100,
-    0x22222200,
-    0x33333300,
-    0x44444400,
-    0x55555500,
-    0x66666600,
-    0x77777700,
-    0x88888800,
-    0x99999900,
-    0xaaaaaa00,
-    0xbbbbbb00,
-    0xcccccc00,
-    0xdddddd00,
-    0xeeeeee00,
-    0xffffff00,
-    0xffffff00,
-    0x0
-}; D2_STATIC_GUARD(gColorDebugGradientGlide, "D2Glide::Renderer::Glide::RENDERER_GLIDE_DrawLightGradient::gColorDebugGradientGlide");
-
-    int nCurX;
-    int nColCount;
-    (*GLIDEDLL_grColorCombine_20)(1, 0, 1, 2, 0);
-    (*GLIDEDLL_grChromakeyMode_4)(0);
-    int nBandY = 0;
-    uint32_t* pGradientIdx = gaGlideColorDebugGradientIndices;
-    int nBandX = 100;
-    do {
-      int nBaseX;
-      nColCount = 0x20;
-      nBaseX = (0x113 - nBandY) * 2;
-      nCurX = nBandX;
-      do {
-        RENDERER_GLIDE_DrawLightRadialPoints(nBaseX, gColorDebugGradientGlide[*pGradientIdx], nCurX);
-        pGradientIdx++;
-        nCurX += 2;
-        nBaseX += 2;
-        nColCount--;
-      } while (nColCount);
-
-      nBandY++;
-      nBandX += 2;
-    } while (nBandX < 0xa4);
-
-    (*GLIDEDLL_grColorCombine_20)(3, 1, 0, 1, 0);
-    (*GLIDEDLL_grChromakeyMode_4)(1);
 }
 
 void __stdcall RENDERER_GLIDE_DrawLightMap() {

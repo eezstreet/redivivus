@@ -141,14 +141,6 @@ uint8_t * __stdcall VIEW_AllocByteTable(uint32_t nDim, int32_t nSteps) {
     return pTable;
 }
 
-void __fastcall Unreferenced_00475c30(LPVOID pMemory) {
-    if (!pMemory) {
-      return;
-    }
-
-    Fog::Src::MiscUtil::D2MEM_VirtualFree(pMemory);
-}
-
 // Allocates a (nDim × nDim × (nSteps+1)) pointer table via D2MEM_VirtualAlloc and fills it with pointers into gPaletteTransitionTable for each interpolated palette entry. Used to build lighting/palette blend lookup tables for the game view renderer. Returns the base pointer of the allocated table.
 uint8_t * * __stdcall VIEW_AllocPalettePointerTable(uint32_t nDim, uint32_t nSteps) {
     uint8_t** pTable = (uint8_t**)Fog::Src::MiscUtil::D2MEM_VirtualAlloc((nSteps + 1) * nDim * nDim * sizeof(uint8_t*));
@@ -171,14 +163,6 @@ uint8_t * * __stdcall VIEW_AllocPalettePointerTable(uint32_t nDim, uint32_t nSte
     return pTable;
 }
 
-void __fastcall Unreferenced_00475d20(LPVOID pMemory) {
-    if (!pMemory) {
-      return;
-    }
-
-    Fog::Src::MiscUtil::D2MEM_VirtualFree(pMemory);
-}
-
 uint8_t * * __stdcall VIEW_AllocPalettePointerTable2(uint32_t nDim, int32_t nSteps) {
     uint8_t** pTable = (uint8_t**)Fog::Src::MiscUtil::D2MEM_VirtualAlloc(nDim * nDim * nSteps * sizeof(uint8_t*));
     uint8_t** pWrite = pTable;
@@ -195,14 +179,6 @@ uint8_t * * __stdcall VIEW_AllocPalettePointerTable2(uint32_t nDim, int32_t nSte
     }
 
     return pTable;
-}
-
-void __fastcall Unreferenced_00475de0(LPVOID pMemory) {
-    if (!pMemory) {
-      return;
-    }
-
-    Fog::Src::MiscUtil::D2MEM_VirtualFree(pMemory);
 }
 
 // 1.14d mac: 0007c2b1
@@ -349,25 +325,6 @@ void __fastcall SetCenterXY(D2GameViewStrc * pGameView, uint32_t x, uint32_t y) 
 void __fastcall GetCenterXY(D2GameViewStrc * pGameView, int * nCenterX, int * nCenterY) {
     *nCenterX = pGameView->nCenterX;
     *nCenterY = pGameView->nCenterY;
-}
-
-void __fastcall VIEW_ConvertViewCoordsToIsometric(D2GameViewStrc * pGameView, int32_t nOffsetX, int32_t nOffsetY, int * pOutX, int * pOutY) {
-    if (!pGameView) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1cd);
-      exit(-1);
-    }
-    if (!pOutX) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1ce);
-      exit(-1);
-    } else {
-      if (!pOutY) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1cf);
-        exit(-1);
-      }
-
-      D2Common::Drlg::Transform::DRLG_OrthToIsoCoordsDiv32(pGameView->nCenterX + nOffsetX, pGameView->nCenterY + nOffsetY, pOutX, pOutY);
-      return;
-    }
 }
 
 // 1.14d mac: 0007ca52
@@ -600,10 +557,6 @@ static void DRAW_Background_Ancients(D2UnitStrc * pPlayerUnit) {
       D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nCloudIdx + 0x100, *(int32_t*)((char*)gaAncientsCloudYPos + nScrollOffset), -0x22222223, DRAW_LIGHTTRANSPARENT, nullptr);
       nScrollOffset += 4;
     } while (nScrollOffset < 0x28);
-}
-
-void __stdcall VIEW_ToggleFrameDrawCounter() {
-    gnFrameDrawCounter = (uint32_t)!gnFrameDrawCounter;
 }
 
 // Adjusts the looping screen-shake rumble sound (SOUND_BABOONDEMON_HIT_4) to match the current shake intensity. Converts nShakeIntensity (0–20) to a 0–255 target volume, starts the channel if not already playing, stops it if volume reaches 0, otherwise ramps the current volume toward the target by ±6 per call via SOUND_SetChannelPriority.

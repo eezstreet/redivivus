@@ -432,7 +432,6 @@ namespace Fog::Debug {
 
 // Function declarations
 void __stdcall InitializeDebugSubsystem();
-int __fastcall CleanupSymbolsWithRefcount(int32_t bForceCleanup);
 // @sourcefile .\Src\Exceptions.cpp
 BOOL __fastcall LoadPreviousCrashDump(uint8_t * pOutBuffer, int * pnBufferSize);
 // Module-private: no other module references these
@@ -466,7 +465,6 @@ void __fastcall CRASH_DumpThreadContext(DWORD dwThreadId, void * pContext, fnCra
 // Format stack trace for crash dump. Captures thread context if bIncludeThreadName set, iterates frames and calls callback for each formatted address line. If bIncludeStackInfo set, includes stack space usage info.
 void __fastcall CRASH_FormatStackTrace(DWORD dwThreadId, struct D2CrashFrameStrc * aFrameAddrs, int32_t nNumFrames, fnCrashOutputLine pOutputCallback, ::Report * pReport, char bIncludeThreadName, char bIncludeStackInfo);
 int __stdcall DEBUG_UnloadStackCrawlDbgHelp();
-void __fastcall DumpThreadContext(HANDLE hHandle);
 // @sourcefile .\Src\Exceptions.cpp
 // Frees a D2FogModuleNodeStrc list (next at +0x20c); both callers pass the module list from LoadSymbolsForAllModules/EnumerateModulesPsapi.
 void __fastcall FOG_FreeModuleList(struct D2FogModuleNodeStrc * pModuleList);
@@ -479,14 +477,9 @@ struct D2FogModuleNodeStrc * __fastcall FindModuleContainingAddress(uintptr_t nA
 // Dumps stack memory with symbol annotations. Formats raw stack bytes as hex, identifies pointer values, and looks up module/symbol information for each dword.
 void __fastcall DumpAnnotatedStackMemory(HANDLE hSymHandle, CONTEXT * pContext, struct D2FogModuleNodeStrc * pModuleListHead);
 BOOL __fastcall FILETOOLS_GetExecutableFolderPath(LPSTR lpFilename, DWORD nSize);
-// @sourcefile .\Src\Exceptions.cpp
-int __stdcall InitializeSymbolsWithRefcount();
-BOOL __fastcall QuickStackWalkWithSymbols(char * szLogPrefix, HANDLE hThread, CONTEXT * pContext);
 BOOL __fastcall FullStackWalkWithAnnotations(HANDLE hThread, CONTEXT * pContext);
-void __fastcall WriteCrashDump(uint32_t dwHeader0, uint32_t dwHeader1, uint32_t dwRecordType, int32_t nDwordCount, void * pData);
 void HandleExceptionWithStackDump(uint32_t dwUnused, struct _EXCEPTION_POINTERS * pExceptionPointers);
 BOOL __stdcall DEBUG_LoadStackCrawlDbgHelp();
-void __fastcall TriggerManualStackDump(char * szCategory);
 #endif // D2_MODULE_Fog
 // 9 internal functions (defined in .cpp)
 

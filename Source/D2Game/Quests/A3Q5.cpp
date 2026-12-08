@@ -939,36 +939,6 @@ void __fastcall Q22_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
     }
 }
 
-// Q22_StatusFilter (BLACKENED TEMPLE) — fpStatusFilter: computes the quest-log status icon/string byte for this quest. If the player cannot yet reach Act III (QUEST_AbleGoToAct3 not Completed) writes 0 (hidden). Else starts from a base byte; if the quest is Completed, writes 0xb (or 0xd when JustCompleted just fired); else if at Step0x04 writes 0xd or 0x4 by the council-tracking flag. (NB: Q22_InitData actually assigns fpStatusFilter=null, so this is the historical/Mac status handler.) Read-only quest-record probes.
-bool __thiscall Q22_StatusFilter(D2QuestDataStrc * pThis, uint32_t param_1, D2BitBufferStrc * pBitBuffer, char * szText) {
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_AbleGoToAct3, QUESTSTATE_Completed);
-    if (!bQuestState) {
-      *szText = '\0';
-      return true;
-    }
-
-    *szText = pThis->nStateFlagPrev;
-    /* GetQuestState(Blackened Temple=0x15, Completed=0): completed -> status byte
-                         0xb (or 0xd if just completed) */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheBlackenedTemple, QUESTSTATE_Completed);
-    if (bQuestState) {
-      /* GetQuestState(Blackened Temple=0x15, JustCompleted=0xd): bumps completed
-                         status byte 0xb -> 0xd */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheBlackenedTemple, QUESTSTATE_JustCompleted);
-      *szText = !bQuestState ? 0xb : 0xd;
-      return true;
-    }
-
-    /* GetQuestState(Blackened Temple=0x15, Step0x04=4): in-progress -> status byte
-                         0x4 or 0xd by council-tracking flag */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheBlackenedTemple, QUESTSTATE_Step0x04);
-    if (bQuestState) {
-      *szText = pThis->pQuestSpecificData.pA2Q4->bJerhynAiActive != '\0' ? 0xd : 0x4;
-    }
-    if (pThis->bIsNotIntroduction == '\0') {
-      *szText = '\0';
-    }
-
-    return true;
-}
-
 // Q22_InitData (BLACKENED TEMPLE) — quest constructor. Allocates 0x50-byte quest-specific data, installs the NPC gossip table (Ormus msg 0x252, menu), and wires the state-handler vtable: [0]=Q22_Callback_00 (gossip), [2]=set later by cb3, [3]=Q22_Callback_03, [8]=Q22_Callback_08 (council-kill drops), [0xb]=Q22_Callback_11 (Ormus dialog/complete), [0xd]=Q22_Callback_13 (load/resume), [10]=Q22_Callback_10 (participation). Sets fpSequenceFilter=Q22_SequenceFilter, nSequenceQuestId=QUEST_TheGoldenBird, fpActiveFilter=Q22_ActiveFilter, fpStatusFilter=null, nInitNo=6, and crucially nQuestIdReal=QUEST_TheBlackenedTemple (0x15) — confirming this file = quest "The Blackened Temple" (Travincal council kill). No quest-record state calls.
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a3q5.cpp
 // 1.14d mac: 00231add

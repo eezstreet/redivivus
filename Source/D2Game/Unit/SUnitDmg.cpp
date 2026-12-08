@@ -1303,19 +1303,6 @@ static inline D2UnitDataMonsterStrc * GetMonsterDataInline(D2UnitStrc * pUnit) {
     return nullptr;
 }
 
-uint32_t __thiscall DAMAGE_GetMonsterDrainEffectiveness(D2UnitStrc * pMonster, ::SGAMEDATA * pGame) {
-    if (GetTypeInline(pMonster) != UNIT_MONSTER) {
-      return 100;
-    }
-
-    D2MonStatsTxt* nMonsterIndex = GetMonsterDataInline(pMonster) ? GetMonsterDataInline(pMonster)->pMonStatsTxt : nullptr;
-    if (!nMonsterIndex) {
-      return 0;
-    }
-
-    return (uint32_t)nMonsterIndex->aDrain[pGame->nDifficulty];
-}
-
 // LEECH CALCULATION: % of physical damage dealt, AFTER DR.
 // Life/Mana leech = (physical_damage_dealt * leech%) / 64
 // Applied AFTER defensive reduction (DR, resist).
@@ -2362,38 +2349,6 @@ D2DamageStrc * __fastcall DAMAGE_FindCombatEntry(D2UnitStrc * pUnit, D2UnitStrc 
     return nullptr;
 }
 
-// The low byte of the result flags of pUnit's queued combat entry against pUnit2, or 0 when
-// there is none. Unreferenced in 1.14d.
-uint16_t __fastcall Unreferenced_0057d700(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    if (!pUnit2 || !pUnit) {
-      return 0;
-    }
-
-    D2CombatEntryStrc* pEntry = (D2CombatEntryStrc*)pUnit->pCombat;
-    if (!pEntry) {
-      return 0;
-    }
-
-    do {
-      if (pEntry->eAttackerType == pUnit->eUnitType && pEntry->nAttackerGUID == pUnit->nUnitGUID && pEntry->eDefenderType == pUnit2->eUnitType && pEntry->nDefenderGUID == pUnit2->nUnitGUID) {
-        return (uint8_t)pEntry->sDamage.wResultFlags;
-      }
-      pEntry = pEntry->pNext;
-    } while (pEntry);
-
-    return 0;
-}
-
-uint32_t __stdcall DAMAGE_RollMinMaxDamageRange(D2UnitStrc * pUnit, uint32_t * pnMinDamage, uint32_t * pnMaxDamage) {
-    uint32_t nRangeRoll = *pnMinDamage;
-    nRangeRoll = D2_SeedRollLimited(&pUnit->sSeed, nRangeRoll);
-    *pnMinDamage = nRangeRoll;
-    nRangeRoll = *pnMaxDamage;
-    nRangeRoll = D2_SeedRollLimited(&pUnit->sSeed, nRangeRoll);
-    *pnMaxDamage = nRangeRoll;
-    return (uint32_t)((int)*pnMinDamage >= (int)nRangeRoll);
-}
-
 // Gives a monster defender the prevent-heal state when a player attacker has item_preventheal (stat 0x75): STATE 0x34 for 120000 frames on armorclass, through SKILLS_SetStateWithExpiryTime with no expire callback. Classes 0x2C0-0x2C5 are exempt. Register arguments: pDefender in ESI, pAttacker in EDI; nothing is returned.
 static void DAMAGE_CheckPreventHealAndSetState(D2UnitStrc * pDefender, D2UnitStrc * pAttacker) {
     if (!(pAttacker && pAttacker->eUnitType == UNIT_PLAYER && (pDefender ? pDefender->eUnitType : UNIT_COUNT) == UNIT_MONSTER)) {
@@ -2917,20 +2872,6 @@ static int32_t EXPERIENCE_ApplyLevelDiffPenaulty(int32_t nDefenderLevel, int32_t
       return D2Common::DATATBLS::DataTbls::D2ApplyPercent(nExperience, nPercent, 0x100);
     }
     return nExperience;
-}
-
-int32_t __fastcall DAMAGE_SafeShiftMultiply(int32_t nMultiplicand, int32_t nMultiplier, int32_t nShiftBits) {
-    if (!(nShiftBits - 1U <= 0x1e)) {
-      return nMultiplicand;
-    }
-
-    int32_t byShift = nShiftBits;
-    if (nMultiplicand > 0x7fffffff >> D2_SHIFT_COUNT((char)(nMultiplier >> D2_SHIFT_COUNT(byShift)) + byShift)) {
-      return (nMultiplicand >> D2_SHIFT_COUNT(byShift)) * nMultiplier;
-    }
-
-    nMultiplicand = nMultiplicand * nMultiplier >> D2_SHIFT_COUNT(byShift);
-    return nMultiplicand;
 }
 
 static int32_t __stdcall XP_ApplyLevelExpRatio(int32_t nLevel, int32_t nExperience) {

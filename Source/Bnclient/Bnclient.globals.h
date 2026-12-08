@@ -45,7 +45,6 @@ extern int gnBnetLogFileHandle;
 extern unsigned int gbBnetLogInitialized;
 } // namespace Bnclient::Bnet
 namespace Bnclient::BnSend {
-extern uint8_t gaBnSendRawBytesHeader[4];
 extern D2BNetGatewayAccessStr ActualRealmInfo;
 } // namespace Bnclient::BnSend
 #endif // D2_MODULE_Bnclient

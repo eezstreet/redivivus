@@ -78,14 +78,6 @@ static uint32_t g_bBinkDDrawVideoQuitRequested = 0; D2_STATIC_GUARD(g_bBinkDDraw
 
 namespace D2DDraw::Renderer::DirectDraw {
 
-void __fastcall DrawImageFast_Unref_0045f7a0(D2GfxDataStrc * pData, int32_t nPosX, int32_t nPosY, BYTE nPaletteIndex) {
-
-}
-
-void __fastcall PerspectiveScalePosition_Unref_005043d0(int32_t nPosX, int32_t nPosY, int32_t nAngle, int * pXAdjust, int * pYAdjust, BOOL bOrder) {
-
-}
-
 BOOL __fastcall Initialize(HINSTANCE hInstance) {
     // Static local variables (originally global data)
     static char gszRendererDeviceName[256] = {}; D2_STATIC_GUARD(gszRendererDeviceName, "D2DDraw::Renderer::DirectDraw::Initialize::gszRendererDeviceName");
@@ -1249,18 +1241,6 @@ void __fastcall BINK_PlayVideoFile(char * szFileName, int32_t nParam, fnBinkFram
 
     BinkClose(gpBinkVideoDirectDraw);
     gpBinkVideoDirectDraw = 0;
-}
-
-BOOL __fastcall ActivateWindow_Unref_00513b80() {
-    return 0;
-}
-
-void __fastcall SetDefaultPerspectiveFactor_Unref_00514040() {
-
-}
-
-void __fastcall SetDefaultPerspectiveFactor_Unref_00514050() {
-
 }
 
 } // namespace D2DDraw::Renderer::DirectDraw

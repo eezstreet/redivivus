@@ -1014,33 +1014,6 @@ int32_t __fastcall MONSTERAI_CommandRunAwayFromUnit(::SGAMEDATA * pGame, D2UnitS
     return StartMonsterMove(pGame, pUnit, nullptr, eD2MonsterAnimMode_ns::Run, nPosX, nPosY, '\x01', nParam ? 4 : 0);
 }
 
-// Commands a monster to walk one step directly away from pFleeTarget. Reads both units' X/Y positions via path accessors, computes the flee direction sign in each axis, adds nFleeDistance in each axis to get a flee destination tile, sets the path step count to 1, then calls MONSTERAI_ExecuteLifecycleTransition with the Walk skill and the computed target coords to trigger the move animation and pathfinding.
-void __fastcall MONSTERAI_CommandWalkAwayFromUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pFleeTarget, uint8_t nFleeDistance) {
-    int32_t nPosX = GetXPosFromDynamicPathUnitInline(pUnit);
-    int32_t nPosY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pUnit);
-    uint32_t nFleeTargetPosX = GetXPosFromDynamicPathUnitInline(pFleeTarget);
-    uint32_t nFleeTargetPosY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pFleeTarget);
-    D2Common::PATH::DynamicPath::UpdateDirection(pFleeTarget->pPath.pDynamicPath);
-    int nDeltaY = 0;
-    int nDeltaX = 0;
-    if (nFleeTargetPosX > nPosX) {
-      nDeltaX = -1;
-    }
-    if (nFleeTargetPosX < nPosX) {
-      nDeltaX = 1;
-    }
-    if (nFleeTargetPosY > nPosY) {
-      nDeltaY = -1;
-    }
-    if (nFleeTargetPosY < nPosY) {
-      nDeltaY = 1;
-    }
-
-    nPosX += nFleeDistance * nDeltaX;
-    nPosY += nFleeDistance * nDeltaY;
-    StartMonsterMove(pGame, pUnit, nullptr, Walk, nPosX, nPosY, 1, 0);
-}
-
 // Tail-calls MONSTERAI_ExecuteLifecycleTransition (already fixed to return int32_t) as its final statement, dropping the result.
 // 1.14d mac: 001a34dd
 int32_t __fastcall MONSTERAI_CommandWalkRandomOffset(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pCenterUnit, uint8_t nRadius) {

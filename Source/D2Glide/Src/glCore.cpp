@@ -595,16 +595,6 @@ BOOL __stdcall RENDERER_GLIDE_InitTextureMemory() {
     return 1;
 }
 
-void Unreferenced_00509a70() {
-    (*GLIDEDLL_grBufferClear_12)(0, '\0', 0);
-    if (pD2GFXRenderedDataStrc->bVSync) {
-      (*GLIDEDLL_grBufferSwap_4)(1);
-      return;
-    }
-
-    (*GLIDEDLL_grBufferSwap_4)(0);
-}
-
 BOOL __stdcall RENDERER_GLIDE_DestroyWindow() {
     int nCloseAttempt;
     if (!ghGlideWindow) {

@@ -37,10 +37,6 @@ static __time32_t __stdcall PLRSAVE_GetTime32(__time32_t * pTime) {
     return _Var1;
 }
 
-int Unreferenced_00568d70() {
-    return D2Common::ITEMS::Items::sgptDataTable->nSkillCountMaxPerClass;
-}
-
 int32_t __fastcall FindEndOfString(char * szString, int32_t nMaxSize) {
     char* pStart = szString;
     char* pBufEnd = szString + nMaxSize;
@@ -968,14 +964,6 @@ int __fastcall ReadStats(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, short * * 
 
     *ppReadPos = (short*)(pData + 4 * nPresentStats);
     return 0;
-}
-
-void __fastcall PLRSAVE_SetSkillIfNonZero(uint32_t dwParam, D2UnitStrc * pUnit, eD2Skills eSkill, uint8_t nSkillLevel) {
-    if (!nSkillLevel) {
-      return;
-    }
-
-    SKILLS::SkillsServer::SetSkill(pUnit, eSkill, (uint32_t)nSkillLevel, 1);
 }
 
 // Deserialises hard skill allocations (magic 0x6669) from the save buffer and applies them to the unit via SetSkill for each non-zero entry. After loading, sends the 0x94 skills-list packet to the client and recomputes all passive and pet bonuses. Returns 0x13 on header mismatch or missing client.

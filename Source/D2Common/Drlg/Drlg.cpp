@@ -715,11 +715,6 @@ int32_t __stdcall TXT_LevelDefs_GetLevelType(eD2LevelId eLevel) {
     return pLevelDefs->LevelType;
 }
 
-int __fastcall Unreferenced_00642770(eD2LevelId eLevel) {
-    D2LevelDefsTxt* pDVar1 = DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(eLevel);
-    return static_cast<int>(pDVar1->DrlgType);
-}
-
 // Walks the drlg's level list to its end. Unreferenced in 1.14d.
 static void Unreferenced_00642780(D2DrlgStrc * pDrlg) {
     for (D2DrlgLevelStrc* pLevel = pDrlg->pLevel; pLevel; pLevel = pLevel->pLevelNext) {
@@ -836,11 +831,6 @@ D2DrlgActWarpsInfoStrc * __fastcall DRLGACT_SetWarpConnection(D2DrlgActWarpsInfo
     pDrlgActWarpsInfo->nTargetArea[nWarpInfoIndex] = eLevel;
     pDrlgActWarpsInfo->nWarpId[nWarpInfoIndex] = nWarpId;
     return pDrlgActWarpsInfo;
-}
-
-eAct __stdcall TXT_LvlTypes_GetActFromLvlTypeId(int32_t nLvlTypeId) {
-    D2LvlTypesTxt* pLvlTypes = DATATBLS::LvlTbls::TXT_LvlTypes_GetLine(nLvlTypeId);
-    return static_cast<eAct>(pLvlTypes->Act);
 }
 
 // 1.14d mac: 0014cee7
@@ -1227,10 +1217,6 @@ void __fastcall DRLG_FreeInactiveLevelData(D2DrlgStrc * pDrlg) {
     }
 }
 
-BOOL __stdcall DRLG_ReturnZero_Unref_00643600() {
-    return 0;
-}
-
 // Frees all grid and file data from a maze room's preset data.
 // 1.14d mac: 001645a6
 void __fastcall DRLGTILESUB_FreeDrlgFile(D2LvlSubTxt * pLvlSubTxtRecord) {
@@ -1480,11 +1466,6 @@ static void __stdcall DRLGOUTROOM_FindWarpExitInColumn(D2DrlgLevelStrc * pLevel,
 // 1.14d mac: 0015d1d0
 void __fastcall DRLGOUTROOM_FindLeftExitPosition(D2DrlgLevelStrc * pLevel, int * pOutX, int * pOutY) {
     DRLGOUTROOM_FindWarpExitInColumn(pLevel, pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData->nGridCoordsWidth / 2 - 1, pOutX, pOutY);
-}
-
-// Finds an exit point at the near-full-width column of the outdoor level. Wrapper around FindExitPointOnColumn that passes X = level width - 2.
-void __fastcall DRLGOUTROOM_FindRightExitPosition(D2DrlgLevelStrc * pLevel, int * pOutX, int * pOutY) {
-    DRLGOUTROOM_FindWarpExitInColumn(pLevel, pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData->nGridCoordsWidth - 2, pOutX, pOutY);
 }
 
 // The 8-bit mask of the set cells around the centre of a 3x3 neighbour buffer, 0 when the centre

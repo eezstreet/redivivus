@@ -435,14 +435,6 @@ eD2UnitType __stdcall GetOwnerType(D2StatListExStrc * pStatList) {
     return pStatList->sStatList.eOwnerType;
 }
 
-int32_t __stdcall STATLIST_GetStatCountFromStatList(D2StatListExStrc * pStatList) {
-    if (!pStatList) {
-      return 0;
-    }
-
-    return (int)pStatList->sStatList.sBaseStats.wStatCount;
-}
-
 int32_t __stdcall STATLIST_GetUnitTotalStats(D2UnitStrc * pUnit) {
     if (!pUnit) {
       return 0;
@@ -541,11 +533,6 @@ int32_t __stdcall thunk_STATLIST_GetStatFromBaseArray(D2StatListExStrc * pStatLi
     return nStatValue;
 }
 
-int32_t __stdcall thunk_STATLIST_GetMinimalStatValueShifted(D2StatListExStrc * pStatListEx, eD2UnitStat eUnitStat, uint32_t nLayer) {
-    int32_t nResult = STATLIST_GetStatValueByIdAndLayer(pStatListEx, eUnitStat, (uint16_t)nLayer);
-    return nResult;
-}
-
 // 1.14d mac: 001964bd
 int32_t __stdcall STATLIST_UnitGetStatValueUnchecked(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, uint32_t nLayer) {
     int32_t nStatValue = STATLIST_GetStatValueByIdAndLayer(pUnit->pStatsEx, eUnitStat, (uint16_t)nLayer);
@@ -566,40 +553,6 @@ D2_INLINE int __stdcall STATLIST_GetStatBonusFromList(D2StatListExStrc * pStatLi
 // 1.14d mac: 00196534
 int32_t __stdcall STATLIST_GetStatBonusFromLists(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, uint32_t nLayer) {
     return STATLIST_GetStatBonusFromList(pUnit->pStatsEx, eUnitStat, nLayer);
-}
-
-int32_t __stdcall STATLIST_CalcStatWithPercentBonus(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, eD2UnitStat eStat, int32_t bIncludeBonus) {
-    if (!pStatList) {
-      return 0;
-    }
-
-    int32_t nPercentStatValue = STATLIST_GetStatValueByIdAndLayer(pStatList, eStat, 0);
-    int32_t nValue = STATLIST_GetStatFromBaseArray(pStatList, eUnitStat, 0);
-    int nBonusPart = 0;
-    if (bIncludeBonus) {
-      int32_t nFullStatValue;
-      nBonusPart = STATLIST_GetStatValueByIdAndLayer(pStatList, eUnitStat, 0);
-      nBonusPart -= nValue;
-    }
-
-    nPercentStatValue = DATATBLS::DataTbls::D2ApplyPercent(nValue, nPercentStatValue, 100);
-    return nPercentStatValue + nBonusPart + nValue;
-}
-
-int32_t __stdcall UNITS_CalcUnitStatWithPercentBonus(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, eD2UnitStat ePercentStat, int32_t nValue) {
-    int32_t nResult = STATLIST_CalcStatWithPercentBonus(pUnit->pStatsEx, eUnitStat, ePercentStat, nValue);
-    return nResult;
-}
-
-int32_t __stdcall STATLIST_GetStatValueByIndex(D2StatListExStrc * pStatList, int32_t nIndex) {
-    if (!pStatList) {
-      return 0;
-    }
-    if (!(nIndex < pStatList->sStatList.sBaseStats.wStatCount)) {
-      return 0;
-    }
-
-    return pStatList->sStatList.sBaseStats.pStatInfo[nIndex].nStatValue;
 }
 
 // 1.14d mac: 0019661e
@@ -1150,30 +1103,6 @@ int32_t __stdcall STATLIST_GetMinDamageFromUnit(D2UnitStrc * pUnit, BOOL bCheckS
       return 0;
     }
     return STATLIST_GetStatValueByKey(pUnit->pStatsEx, 0x150000, pCostLine);
-}
-
-int32_t __stdcall STATLIST_GetMaxThrowDamageFromUnit(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      return 0;
-    }
-    D2ItemStatCostTxt* pCostLine = pUnit->pStatsEx && ITEMS::Items::sgptDataTable->nTxtItemStatCostSize > 0xa0 ? ITEMS::Items::sgptDataTable->pTxtItemStatCost + 0xa0 : nullptr;
-    if (!pCostLine) {
-      return 0;
-    }
-
-    return STATLIST_GetStatValueByKey(pUnit->pStatsEx, 0xa00000, pCostLine);
-}
-
-int32_t __stdcall STATLIST_GetMinThrowDamageFromUnit(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      return 0;
-    }
-    D2ItemStatCostTxt* pCostLine = pUnit->pStatsEx && ITEMS::Items::sgptDataTable->nTxtItemStatCostSize > 0x9f ? ITEMS::Items::sgptDataTable->pTxtItemStatCost + 0x9f : nullptr;
-    if (!pCostLine) {
-      return 0;
-    }
-
-    return STATLIST_GetStatValueByKey(pUnit->pStatsEx, 0x9f0000, pCostLine);
 }
 
 // 1.14d mac: 00197676
@@ -1814,14 +1743,6 @@ void __stdcall FreeStatList(D2StatListStrc * pStatList) {
     FreeAnyStatList((D2StatListExStrc*)pStatList);
 }
 
-void __fastcall Unreferenced_00626cf0(D2StatListExStrc * pStatListEx) {
-    if (!(pStatListEx && pStatListEx->sStatList.nFlags & 0x80000000U)) {
-      return;
-    }
-
-    FreeAnyStatList(pStatListEx);
-}
-
 // 1.14d mac: 00195770
 void __stdcall STATLIST_FreeStatListMemory(D2UnitStrc * pUnit) {
     D2StatListExStrc* pPlayerStatsEx = pUnit->pStatsEx;
@@ -2083,10 +2004,6 @@ void __stdcall STATLIST_SetStatValueInBaseArraySafe(D2StatListExStrc * pStatList
     STATLIST_SetStatValueInBaseArray(pStatList, eUnitStat, nValue, (uint16_t)nLayer, pUnit);
 }
 
-void __stdcall thunk_STATLIST_SetStatValue(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint32_t nLayer) {
-    STATLIST_SetStatValue(pStatList, eUnitStat, nValue, (uint16_t)nLayer);
-}
-
 // 1.14d mac: 0019621d
 void __stdcall STATLIST_SetUnitStat(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer) {
     BOOL bChanged = STATLIST_SetStatValue(pUnit->pStatsEx, eUnitStat, nValue, nLayer);
@@ -2095,10 +2012,6 @@ void __stdcall STATLIST_SetUnitStat(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, i
     }
 
     STATLIST_TrackChangedStat((eUnitStat << 0x10) + (uint32_t)nLayer, pUnit->pStatsEx);
-}
-
-void __stdcall thunk_STATLIST_AddStatValue(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nSubIndex) {
-    STATLIST_AddStatValue(pStatList, eUnitStat, nValue, nSubIndex);
 }
 
 // 1.14d mac: 00196273
@@ -2357,19 +2270,6 @@ void __stdcall STATLIST_SetStatValueSimple(D2StatListExStrc * pStatList, eD2Unit
     STATLIST_SetStatValue(pStatList, eUnitStat, nValue, 0);
 }
 
-int32_t __stdcall UNITS_CalcCombinedStatValue(D2UnitStrc * pUnit, eD2UnitStat eUnitStat) {
-    D2StatListExStrc* pStatsEx = pUnit->pStatsEx;
-    if (!pStatsEx) {
-      return 0;
-    }
-    if (!(pStatsEx->sStatList.nFlags & 0x80000000U)) {
-      return 0;
-    }
-
-    int32_t nResult = STATLIST_CalcCombinedStatValue(pStatsEx, eUnitStat << 0x10);
-    return nResult;
-}
-
 // Activates an item's stat contributions on pUnit. If the item's StatsEx is attached to pUnit and currently inactive (NOCALCBONUS flag set), clears the flag and propagates all damage-related stats upward. Otherwise delegates to STATLIST_SetItemStatActive. Returns 1 on success, 0 if already active or not attached.
 // 1.14d mac: 0019682f
 BOOL __stdcall STATLIST_ActivateItemStats(D2UnitStrc * pUnit, D2UnitStrc * pItem) {
@@ -2528,10 +2428,6 @@ BOOL __stdcall STATLIST_DeactivateItemStats(D2UnitStrc * pUnit, D2UnitStrc * pIt
     }
 
     return 0;
-}
-
-int Unreferenced_00627b30() {
-    return ITEMS::Items::sgptDataTable->nTxtItemTypesSize;
 }
 
 // Always-zero stub used as the fnSkillCalcMethod callback where a formula context has no

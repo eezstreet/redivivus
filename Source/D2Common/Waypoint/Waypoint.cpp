@@ -141,7 +141,6 @@ uint16_t aaWaypointsBitMasks[112][2] = {
     { 0x7, 0x8000 }
 }; D2_GLOBAL_GUARD(aaWaypointsBitMasks, "D2Common::Waypoints::aaWaypointsBitMasks");
 } // namespace D2Common::Waypoints
-static uint16_t aaWaypointsBitMasks_0__1_[112][2] = { 0 }; D2_STATIC_GUARD(aaWaypointsBitMasks_0__1_, "aaWaypointsBitMasks_0__1_");
 
 namespace D2Common::Waypoints {
 
@@ -231,24 +230,6 @@ D2WaypointStrc * __stdcall Alloc(D2PoolManagerStrc * pMemory) {
     pWaypoint->nSignature = 0x102;
     /* Always have access to 1st waypoint */ pWaypoint->aWaypointBits[aaWaypointsBitMasks[0][0] - 1] |= aaWaypointsBitMasks[0][1];
     return pWaypoint;
-}
-
-// TRUE when the waypoint history already carries signature 0x102. Otherwise it requires 0 or 0x101 (halt, Waypoint.cpp line 275, pHistory[0] == 0 OR pHistory[0] == 0x101), then stores 0x102 and returns FALSE.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 00193d4c
-BOOL __fastcall WAYPOINT_UpgradeSignature(D2WaypointStrc * pWaypoint) {
-    uint16_t wSignature = pWaypoint->nSignature;
-    if (wSignature != 0x102) {
-      if (wSignature && wSignature != 0x101) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x113);
-        exit(-1);
-      }
-
-      pWaypoint->nSignature = 0x102;
-      return 0;
-    }
-
-    return 1;
 }
 
 // @sourcefile .\WayPoint\Waypoint.cpp

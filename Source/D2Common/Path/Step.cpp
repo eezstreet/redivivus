@@ -683,32 +683,6 @@ static uint32_t PATH_CheckIfTargetReached(D2DynamicPathStrc * pDynamicPath) {
     return PATH_RecalculatePath(pUnit, 1);
 }
 
-BOOL __fastcall PATH_CheckPathCollision(D2UnitStrc * pUnit, D2DynamicPathStrc * pDynamicPath) {
-    eD2UnitType eOwnerType = UNIT_COUNT;
-    if (pUnit) {
-      eOwnerType = pUnit->eUnitType;
-    }
-
-    switch (eOwnerType) {
-      case UNIT_MONSTER:
-        {
-          if (pDynamicPath->nFlags & 0x10 && (!pUnit || !FlagBit_D2UnitStrc_eUnitFlags_21(pUnit))) {
-            return 0;
-          }
-        }
-      break;
-      case UNIT_PLAYER:
-        {
-          if (!(pDynamicPath->nFlags & 0x10)) {
-            return 0;
-          }
-        }
-      break;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 001842fb
 BOOL __stdcall PATH_HasReachedTarget(D2UnitStrc * pUnit) {
     D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
@@ -841,24 +815,6 @@ static void PATH_ResetPathState(D2DynamicPathStrc * pDynamicPath) {
     pDynamicPath->nPathPointIndex = 0;
     pDynamicPath->nVelocityX = gnPathCalcDirectionVectorX_Pad0;
     pDynamicPath->nVelocityY = gnPathCalcDirectionVectorY_Pad0;
-}
-
-D2DynamicPathStrc * __fastcall Unreferenced_00650800(D2UnitStrc * pUnit) {
-    D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
-    if (!pDynamicPath) {
-      return nullptr;
-    }
-
-    pDynamicPath->nFlags &= -9;
-    if (pDynamicPath->nFlags & 0x40000U) {
-      pDynamicPath->eCollisionFlag = 0;
-    }
-    if (pDynamicPath->nFlags & 0x20U && pDynamicPath->dwPathPoints > 0 && pDynamicPath->dwVelocity) {
-      return pDynamicPath;
-    }
-
-    PATH_ResetPathState(pDynamicPath);
-    return nullptr;
 }
 
 // 1.14d mac: 00183964
@@ -1009,37 +965,6 @@ BOOL __stdcall PATH_MoveUnitToRoomPosition(D2DynamicPathStrc * pDynamicPath, D2U
     }
 
     pDynamicPath->nSavedPathPoints = 0xf;
-    return 1;
-}
-
-BOOL __stdcall PATH_TestLineOfSight(D2DynamicPathStrc * pDynamicPath, D2UnitStrc * pUnit, D2RoomStrc * pRoom, int32_t nTargetX, int32_t nTargetY) {
-    D2RoomStrc* pBetterRoom;
-    const eD2UnitType eUnitType = pUnit ? pUnit->eUnitType : UNIT_COUNT;
-    if (!(eUnitType == UNIT_PLAYER || eUnitType == UNIT_MONSTER)) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x50d);
-      exit(-1);
-    }
-
-    int eCollisionResult2;
-    eCollisionResult2 = Collision::UpdateGetCollision_Type(pDynamicPath->pRoom, (uint32_t)(uint16_t)pDynamicPath->Coords.tSubtile.nPosX, (uint32_t)pDynamicPath->Coords.tSubtile.nPosY, pRoom, nTargetX, nTargetY, static_cast<int32_t>(pDynamicPath->nCollisionPattern), pDynamicPath->nCollisionFlag, pDynamicPath->nMoveTestCollisionMask);
-    if (eCollisionResult2) {
-      return 0;
-    }
-    if (pDynamicPath->pRoom != pRoom) {
-      pDynamicPath->nFlags |= 1;
-    }
-
-    POINT tPos;
-    tPos.x = nTargetX * 0x10000 + 0x8000;
-    tPos.y = nTargetY * 0x10000 + 0x8000;
-    DRLGPATH_SetPathPosition(tPos, pRoom, pDynamicPath);
-    pBetterRoom = Collision::DRLGROOM_FindBetterNearbyRoom(pRoom, nTargetX, nTargetY);
-    if (!pBetterRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x524);
-      exit(-1);
-    }
-
-    PATH_ResetPathState(pDynamicPath);
     return 1;
 }
 

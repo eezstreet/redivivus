@@ -40,7 +40,6 @@ BOOL __fastcall Skills_CltDoFunc_Nec_PoisonExplosion(struct D2UnitStrc * pUnit, 
 BOOL __fastcall Skills_CltStFunc_CheckCasterRoomNotInTownNec(struct D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl);
 // @sourcefile .\SKILLS\SkillsNec.cpp
 BOOL __fastcall Skills_CltStFunc_CheckTargetIsUnclaimedGroundItem(struct D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl);
-struct D2UnitStrc * __fastcall Unreferenced_004f3fb0(struct D2UnitStrc * pUnit);
 // Client start-function for Necromancer Revive. Validates that the confirmed target is a revivable, consumable, convertible monster, then selects a missile type from the skill txt (cltmissilea/b/c) based on the monster's overlayHeight size class (1=medium, 3=large). Launches the selected missile with the corpse as target. Returns 1 on success, 0 if any check fails.
 BOOL __fastcall Skills_CltStFunc_SelectReviveMissileByMonsterSize(struct D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl);
 #endif // D2_MODULE_D2Client

@@ -582,16 +582,10 @@ int32_t __stdcall SerializeItem(struct D2UnitStrc * pUnit, uint8_t * pBitStream,
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2ItemTypesTxt * __fastcall ItemTypes_GetLine(int32_t nItemType);
-eD2ItemCmd __stdcall ITEM_GetItemData_eD2ItemCmd(struct D2UnitStrc * pUnit);
-uint8_t __stdcall ITEM_GetItemData_eExchangePage(struct D2UnitStrc * pUnit);
-int32_t __stdcall ITEMS_GetAmmoTypeFromItemType(int32_t nItemType);
-BOOL __stdcall ITEMTYPE_IsAutostack(int32_t nItemType);
 int32_t __stdcall ITEM_GetItemsTxt_dwWClass(struct D2UnitStrc * pUnit);
 int32_t __stdcall ITEM_GetItemsTxt_dw2HandedWClass(struct D2UnitStrc * pUnit);
 int32_t __stdcall IITEM_GetItemsTxt_dwNormCode(struct D2UnitStrc * pUnit);
 uint8_t __stdcall ITEM_GetItemsTxt_nRangeAdder(struct D2UnitStrc * pUnit);
-BOOL __stdcall TXT_Items_ConfirmWClass(uint32_t nClassId, int32_t dwWClass);
-BOOL __stdcall HasWeaponClass(struct D2UnitStrc * pUnit, int32_t dwWClass);
 BOOL __stdcall TXT_Items_Getb2Handed(uint32_t nClassId);
 // Tests whether two item units are the "same kind" of potion for stacking/auto-fill purposes. Returns 1 immediately if the two items share a class id; otherwise looks up each item's ItemsTxt line and checks whether BOTH item codes appear together within the same potion-code group. Scans three configured code-group tables (health, mana, and a third group) held in UINT_ARRAY_00744660 (each preceded by a count); returns 1 if both items fall into any one group, else 0. Returns 0 if either unit pointer is null.
 BOOL __stdcall ITEM_CheckIfBothItemsAreSameTypeOfPotions(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItemEx);
@@ -603,12 +597,7 @@ void __fastcall ITEM_AddStatCostsToPrices(struct D2UnitStrc * pItem, int * pnSel
 int32_t __stdcall TXT_Items_GetMaxStack(uint32_t nItemClassId);
 int32_t __stdcall TXT_Items_GetSpawnStack(uint32_t nItemClassId);
 int32_t __stdcall TXT_Items_GetMinStack(uint32_t nItemClassId);
-uint32_t __stdcall TXT_Items_GetBitFieldAnd0x08(struct D2UnitStrc * pUnit);
-bool __stdcall ITEM_GetItemsTxt_bDurWarning(struct D2UnitStrc * pUnit);
-BOOL __stdcall TXT_Items_GetHavInv(uint32_t nItemClassId);
-uint8_t __stdcall TXT_Items_GetGemSockets(uint32_t nItemClassId);
 uint32_t __stdcall TXT_Items_GetGemApplyType(uint32_t nItemClassId);
-uint32_t __stdcall TXT_Items_GetBitFieldAnd0x04(uint32_t nItemClassId);
 uint32_t __stdcall TXT_Items_IsNotQuestOrHammerType(uint32_t nItemClassId);
 void __stdcall ITEM_GetItemData_0x1Cand0x20(struct D2UnitStrc * pUnit, int * pnParam1, int * pnParam2);
 void __stdcall ITEM_SetItemData_0x1Cand0x20(struct D2UnitStrc * pUnit, int32_t pWaypoint0, int32_t pWaypoint1);
@@ -617,7 +606,6 @@ BOOL __stdcall TXT_Items_CheckTransmogrify(uint32_t nItemClassId);
 uint8_t __stdcall ITEM_GetItemsTxt_bHitClass(struct D2UnitStrc * pUnit);
 void __fastcall ITEMS_WriteClampedValueToBitBuffer(int32_t nBits, uint32_t nValue, struct D2BitBufferStrc * pBitBuffer);
 uint32_t __stdcall ITEMS_CheckIfUpgradeable(uint32_t nItemClassId);
-uint32_t __stdcall ITEM_ValidateAndGetClass(struct D2UnitStrc * pUnit);
 // Computes the effective required character level to use an item (pUnit), optionally relative to a player (pUnit2) for class-specific affix requirements. Takes the max over: the item-quality contribution (magic prefix/suffix/automagic, set/unique/crafted lvlReq, rare affix level requirements using classlevelreq when the affix is class-restricted and matches the player class), the base Items.txt level requirement, the requirements of all socketed/contained items (recursive), the reqlevel of any +skill stats on the item (stat 0x6b) and +skilltab stats (stat 0x61, +6 unless the tab matches the player's class), plus the item_levelreq stat bonus. Returns the clamped (>=0) result. __fastcall, recursive over inventory contents.
 uint32_t __fastcall ITEM_CalcRequiredLevel(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
 // Sets the socket count on an item, clamping to [1, min(6, itemArea, ITEM_GetMaxSockCount)]. Only acts on UNIT_ITEM with nonzero grid area (width*height). Sets ITEMFLAG_SOCKETED on item flags and writes UNITSTAT_item_numsockets via STATLIST_SetUnitStat.
@@ -631,10 +619,6 @@ int32_t __fastcall ITEMS_CalcTransactionCost(struct D2UnitStrc * pUnit, struct D
 void __stdcall SerializeComplexItem(struct D2UnitStrc * pItemUnit, struct D2BitBufferStrc * pBitBuffer, struct D2StatListExStrc * pStatListEx, uint32_t bIncludeNorm);
 // Serializes a single item unit to a bit buffer for network/save transmission. Writes the 0x4d4a item header (if pStatListEx present), item flags word, then delegates to SerializeComplexItem or SerializeSimpleItem based on COMPACT flag. Recursively serializes socketed child items when bAllItems is set. bIsCrude forces the CRUDE flag.
 void __fastcall SerializeItemToBitBuffer(struct D2UnitStrc * pUnit, struct D2BitBufferStrc * pBitBuffer, struct D2StatListExStrc * pStatListEx, BOOL bAllItems, BOOL bIsCrude);
-BOOL __stdcall ReturnFalse_Unref_00648390(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem);
-BOOL __stdcall ReturnFalse_Unref_00654e70(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem);
-BOOL __stdcall ReturnFalse_Unref_0066a230(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem);
-BOOL __stdcall ReturnFalse_Unref_0066a240(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem);
 #endif // D2_MODULE_D2Common
 // 15 internal functions (defined in .cpp)
 

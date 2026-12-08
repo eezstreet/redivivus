@@ -38,7 +38,6 @@ int gnWeatherRngRangeMaxAct5 = 0; D2_GLOBAL_GUARD(gnWeatherRngRangeMaxAct5, "D2C
 static float gnWeatherTransitionInitialized = 0; D2_STATIC_GUARD(gnWeatherTransitionInitialized, "gnWeatherTransitionInitialized");
 static char gWeatherPaletteMudDuskColors[12] = {}; D2_STATIC_GUARD(gWeatherPaletteMudDuskColors, "gWeatherPaletteMudDuskColors");
 static DC6 * DC6_UncompOverlays_Rain[4] = {}; D2_STATIC_GUARD(DC6_UncompOverlays_Rain, "DC6_UncompOverlays_Rain");
-static DC6 * DC6_UncompOverlays_Rain2[4] = { 0 }; D2_STATIC_GUARD(DC6_UncompOverlays_Rain2, "DC6_UncompOverlays_Rain2");
 namespace D2Client::Draw::Weather {
 int gnWeatherOffsetXModulo = 0; D2_GLOBAL_GUARD(gnWeatherOffsetXModulo, "D2Client::Draw::Weather::gnWeatherOffsetXModulo");
 int gnWeatherParticleOffsetYModulo = 0; D2_GLOBAL_GUARD(gnWeatherParticleOffsetYModulo, "D2Client::Draw::Weather::gnWeatherParticleOffsetYModulo");
@@ -67,14 +66,6 @@ static int gnWeatherTransitionLock = 0; D2_STATIC_GUARD(gnWeatherTransitionLock,
 int gnWeatherCurrentTransitionState = 0; D2_GLOBAL_GUARD(gnWeatherCurrentTransitionState, "gnWeatherCurrentTransitionState");
 
 namespace D2Client::Draw::Weather {
-
-float __stdcall Abs(float fValue) {
-    return std::fabs(fValue);
-}
-
-float Abs2(float fValue) {
-    return std::fabs(fValue);
-}
 
 // 1.14d mac: 0006c2d8
 void __stdcall WEATHER_Init() {
@@ -158,18 +149,6 @@ static inline void WEATHER_SetBlizzardState(int bBlizzard) {
     if (bBlizzard) {
       WEATHER_TransitionState(2);
     }
-}
-
-// Re-initialises the pEnvironmentParticles data array and halts (Env.cpp line 347, spParticleData->nTotalCount == 0) if entries remain in use.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall WEATHER_ResetEnvironmentParticles() {
-    Fog::Src::DataArrays::FOG_InitDataArray(pEnvironmentParticles);
-    if (!pEnvironmentParticles->nUsedCount) {
-      return;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x15b);
-    exit(-1);
 }
 
 // 1.14d mac: 0006e4c4
@@ -1053,18 +1032,6 @@ void __fastcall ENV_Rcv0x54_NoOp(char * pBytes) {
 
 }
 
-void __fastcall ENV_Rcv0x54_NoOp_Unref_00473cb0(char * pBytes) {
-
-}
-
-void __fastcall ENV_Rcv0x54_NoOp_Unref_00473cc0(char * pBytes) {
-
-}
-
-void __stdcall ENV_InitClientSide_NoOp_Unref_00473cd0() {
-
-}
-
 // 1.14d mac: 0006e0c4
 void __stdcall ENV_InitClientSide_NoOp() {
 
@@ -1113,33 +1080,6 @@ void __fastcall WEATHER_TransitionState(uint32_t nState) {
 
     Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x12a);
     exit(-1);
-}
-
-// Flips gnWeatherTransitionLock. Unlocking calls WEATHER_UpdateStateAct5(1). Locking zeroes the Act 5 and transition weather states, requires the player unit (halt, Env.cpp line 311), clears gnWeatherParticleState and resets the particle array (halt, line 347, if entries remain).
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall WEATHER_ToggleTransitionLock() {
-    gnWeatherTransitionLock = (int)!gnWeatherTransitionLock;
-    if (gnWeatherTransitionLock) {
-      gnWeatherStateAct5 = 0;
-      gnWeatherCurrentTransitionState = 0;
-      D2UnitStrc* pDVar1 = UNIT::Player::GetPlayerUnit_UI();
-      if (!pDVar1) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x137);
-        exit(-1);
-      } else {
-        gnWeatherParticleState = 0;
-        Fog::Src::DataArrays::FOG_InitDataArray(pEnvironmentParticles);
-        if (pEnvironmentParticles->nUsedCount) {
-          Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x15b);
-          exit(-1);
-        }
-
-        return;
-      }
-    }
-
-    WEATHER_UpdateStateAct5(1);
-    return;
 }
 
 void __stdcall WEATHER_UpdateTransition(D2SeedStrc * pSeed) {

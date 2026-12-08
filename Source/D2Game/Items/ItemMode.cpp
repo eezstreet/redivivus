@@ -179,10 +179,6 @@ void __fastcall SetSaveChecksum(D2ClientStrc * pClient, int32_t nSaveChecksum) {
     pClient->nSaveChecksum = nSaveChecksum;
 }
 
-void __fastcall ITEMMODE_NullSub_Unref_00558990(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-
-}
-
 D2MonStatsTxt * __fastcall GetMonsterData(D2UnitStrc * pUnit) {
     if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       return pUnit->pUnitData.pUnitDataMonster->pMonStatsTxt;
@@ -453,10 +449,6 @@ void __fastcall SERVER_ITEM_SendStackableUsagePackets(D2UnitStrc * pUnit, char *
         }
       }
     }
-}
-
-void __fastcall Unreferenced_0055bfe0(D2UnitStrc * pUnit) {
-    SERVER_ITEM_SendStackableUsagePackets(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x1e5);
 }
 
 // Returns the skill ID associated with a scroll or book item unit. Checks if pUnit is a scroll (returns scrollskill) or book (returns bookskill) via the books.txt lookup using the item's magic suffix; returns -1 if not a scroll/book or if no books.txt record found. In: pUnit (ESI). Out: eD2Skills or 0xFFFFFFFF.
@@ -1594,10 +1586,6 @@ BOOL __fastcall ITEMMODE_FindBestBodyLocForItem(D2UnitStrc * pUnit, D2UnitStrc *
     return 0;
 }
 
-void __fastcall ITEMMODE_NullSub_Unref_0055d920(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-
-}
-
 // 1.14d mac: 001b9a0d
 void __fastcall ITEMMODE_ReturnOne(D2UnitStrc * pUnit, D2UnitStrc * pItem, int32_t nUnused) {
 
@@ -1742,23 +1730,6 @@ int32_t __fastcall ITEMMODE_CheckItemRequirements(D2UnitStrc * pUnit, D2UnitStrc
     }
 
     return bMeetsEquipReqs;
-}
-
-// 1.14d mac: 001b9abb
-D2ClientStrc * __fastcall Unreferenced_0055db80(D2UnitStrc * pUnit) {
-    D2ClientStrc* pDVar1;
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER) {
-      pDVar1 = UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\ITEMS\\ItemMode.cpp", 0xa44);
-      return pDVar1;
-    }
-
-    D2UnitStrc* pOwner = Ai::AiGeneral::GetOwnerUnit(pUnit);
-    if (pOwner && pOwner->eUnitType == UNIT_PLAYER) {
-      pDVar1 = UNIT::SUnit::SUNIT_GetClient(pOwner, ".\\ITEMS\\ItemMode.cpp", 0xa49);
-      return pDVar1;
-    }
-
-    return nullptr;
 }
 
 // The flag bit as the original's header getter returns it: a value of its own, tested in a register.
@@ -2769,10 +2740,6 @@ static inline D2UnitStrc* ITEMMODE_GetAlternateBodyLocItemInline(D2InventoryStrc
     return D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, nAltBodyLoc);
 }
 
-D2UnitStrc * __fastcall ITEMMODE_CanEquipOnBodyLoc(D2InventoryStrc * pInventory, D2UnitStrc * pDefault, eD2BodyLocDWORD eBodyLoc) {
-    return ITEMMODE_GetAlternateBodyLocItemInline(pInventory, pDefault, eBodyLoc);
-}
-
 // Decides whether item pUnit2 can be equipped to body-loc *pdwParam on unit pUnit given up-to-two items (*ppConflict1/*ppConflict2) already occupying the slot/alt-slot. Normalizes which conflict is "the other hand" (swapping to the alternate body-loc via ITEMMODE_GetAlternateBodyLoc when needed). For arm slots (R/L/swapped R/L) it enforces missile-weapon rules: bow/xbow ("shoots") needs a matching-ammo conflict, quiver/arrows must match the other hand's shoots type, and two one-handed weapons may coexist only for dual-wield-capable units (monster, class 4 = Barbarian, or class 6 with two hand-to-hand weapons), rejecting illegal two-handed combos via IsTwoHanded/BARBARIAN_CheckItemData. Returns 1 if the equip is allowed, 0 otherwise. Note: pSwappedConflict is read before assignment (likely intended NULL) — minor decompiler artifact.
 // 1.14d mac: 001c016d
 uint32_t __fastcall ITEMMODE_ResolveEquipConflict(D2UnitStrc * pUnit, D2UnitStrc * pUnit2, D2UnitStrc * * ppConflict1, D2UnitStrc * * ppConflict2, eD2BodyLocDWORD * peBodyLoc) {
@@ -2987,38 +2954,6 @@ void __fastcall ITEMMODE_AddItemQuantity(::SGAMEDATA * pGameStrc, D2UnitStrc * p
     ITEMMODE_UpdateBookSkillQuantity(nAmount, pUnit, pItem);
 }
 
-// Attempts to add a scroll (pScroll) into a matching book (ITEMTYPE_Book) in the unit's inventory. Validates item type, socket match via ITEMMODE_GetSocketCount, and that combined quantity does not exceed max stack. If bDryRun==0, sets the new book quantity, sends 0x3E stat-update packet, and updates book skill quantity. Returns the book unit or NULL.
-// @sourcefile .\ITEMS\ItemMode.cpp
-D2UnitStrc * __fastcall ITEMMODE_HandleItemDurability(uint32_t dwParam, D2UnitStrc * pUnit, D2UnitStrc * pScroll, int32_t bDryRun) {
-    if (!D2Common::ITEMS::Items::ITEMS_IsA(pScroll, ITEMTYPE_Scroll)) {
-      return nullptr;
-    }
-
-    D2UnitStrc* pInvItem = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pUnit->pInventory);
-    while (pInvItem) {
-      D2UnitStrc* pNextItem = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pInvItem);
-      D2UnitStrc* pBookItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pInvItem);
-      if (D2Common::ITEMS::Items::ITEM_GetItemData_wType(pBookItem) == ITEMTYPE_Book && D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pBookItem) == INVPAGE_INVENTORY && ITEMMODE_GetSocketCount(pBookItem, pScroll)) {
-        int nScrollQty = max(1, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pScroll, UNITSTAT_quantity, 0)); // steer-ok: windef.h min/max macros
-        int nBookQty = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pBookItem, UNITSTAT_quantity, 0);
-        if (nBookQty + nScrollQty <= D2Common::ITEMS::Items::ITEM_GetMaxStack(pBookItem)) {
-          if (!bDryRun) {
-            int nNewBookQty = nBookQty + nScrollQty;
-            D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pBookItem, UNITSTAT_quantity, nNewBookQty, 0);
-            GAME::SCmd::NET_D2GS_SERVER_Send_0x3E_UpdateItemStats(UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x1905), pBookItem, true, static_cast<int32_t>(UNITSTAT_quantity), nNewBookQty, 0);
-            ITEMMODE_UpdateBookSkillQuantity(nScrollQty, pUnit, pBookItem);
-          }
-
-          return pBookItem;
-        }
-      }
-
-      pInvItem = pNextItem;
-    }
-
-    return nullptr;
-}
-
 // @sourcefile .\ITEMS\ItemMode.cpp
 // 1.14d mac: 001c0d36
 void __fastcall ITEMMODE_BreakItem(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pItem) {
@@ -3163,43 +3098,6 @@ BOOL __fastcall ITEMMODE_PutItemOnCursor(::SGAMEDATA * pGameStrc, D2UnitStrc * p
       D2Common::Units::RefreshInventory(pUnit, 1);
       return 1;
     }
-}
-
-// Randomly selects an item code from a weighted pickup table (pbParam encodes two pools: normal and good), using the unit's seed RNG. For the selected item, checks difficulty-based upgrade odds (UberCode / UltraCode from DifficultyLevels.txt) and potentially promotes the code to its uber or ultra variant. Returns the final item code string pointer.
-uint32_t __fastcall ITEMMODE_HandleItemPickup(::SGAMEDATA * nParam, uint8_t * pItemCodeTable, D2UnitStrc * pUnit, int32_t bPreferGood) {
-    D2SeedStrc* pSeed = &pUnit->sSeed;
-    int nIndex = D2_SeedRollLimited(pSeed, pItemCodeTable[0] + pItemCodeTable[0x7c]);
-    uint32_t dwItemCode;
-    if (nIndex < pItemCodeTable[0]) {
-      dwItemCode = ((uint32_t*)(pItemCodeTable + 4))[nIndex];
-    } else {
-      dwItemCode = ((uint32_t*)(pItemCodeTable + 0x80))[nIndex - pItemCodeTable[0]];
-    }
-
-    int nClassId;
-    D2ItemsTxt* pItemTxtLine = D2Common::DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(dwItemCode, &nClassId);
-    if (!pItemTxtLine) {
-      return dwItemCode;
-    }
-
-    if ((uint16_t)pItemTxtLine->wVersion > nParam->wItemFormat) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x19c9);
-      exit(-1);
-    }
-
-    if (pItemTxtLine->dwUberCode == 0x20202030 || !pItemTxtLine->dwUberCode) {
-      return dwItemCode;
-    }
-
-    D2DifficultyLevelsTxt* pDiffLevels = D2Common::DATATBLS::DataTbls::GetDifficultyLevels((uint32_t)nParam->nDifficulty);
-    if ((int)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < (bPreferGood ? pDiffLevels->UberCodeOddsGood : pDiffLevels->UberCodeOddsNormal)) {
-      dwItemCode = pItemTxtLine->dwUberCode;
-      if ((int)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < (bPreferGood ? pDiffLevels->UltraCodeOddsGood : pDiffLevels->UltraCodeOddsNormal)) {
-        dwItemCode = pItemTxtLine->dwUltraCode;
-      }
-    }
-
-    return dwItemCode;
 }
 
 // Iterates all items in a player's inventory; for each item in a body-location grid slot (type 3) or an active-charm slot (type 1), unequips its stats (ITEMMODE_UnequipItemStats), swaps the primary weapon slot if needed, recalculates equipped item states, then frees all recursive inventory children after the loop. Halts with an internal error if the item pointer is inconsistent.
@@ -5998,15 +5896,6 @@ BOOL __fastcall Transmorgify(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc
     return 0;
 }
 
-void __fastcall Unreferenced_005641c0(void * pListHead) {
-    ((D2LinkNodeStrc*)pListHead)->pNext = (D2LinkNodeStrc*)pListHead;
-    ((D2LinkNodeStrc*)pListHead)->pPrev = (D2LinkNodeStrc*)pListHead;
-}
-
-void __fastcall ITEMMODE_ReturnZero3_Unref_00570690(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint32_t dwParam) {
-
-}
-
 static BOOL ITEMMODE_IsSkillUsableCheck_Unref_00580260(D2UnitStrc * pUnit, D2SkillStrc * pSkill) {
     int32_t iVar1 = D2Common::Skills::SKILLS_CanUseSkill(pUnit, pSkill);
     switch (iVar1) {
@@ -6020,10 +5909,6 @@ static BOOL ITEMMODE_IsSkillUsableCheck_Unref_00580260(D2UnitStrc * pUnit, D2Ski
           return 1;
         }
     }
-}
-
-BOOL __stdcall RemoveStackItem_Unref_005e5270(uint32_t dwParam1, uint32_t dwParam2) {
-    return 0;
 }
 
 static void * keep_0055d940 = (0 ? (ITEMMODE_GetItemGoldValue(*(::SGAMEDATA * *)0, *(D2UnitStrc * *)0, *(D2UnitStrc * *)0), (void *)0) : (void *)0);

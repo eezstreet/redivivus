@@ -65,7 +65,6 @@ static uint32_t g_nSoundNpcSpeech = 0; D2_STATIC_GUARD(g_nSoundNpcSpeech, "g_nSo
 static uint32_t g_nSoundOptionsMusic = 0; D2_STATIC_GUARD(g_nSoundOptionsMusic, "g_nSoundOptionsMusic");
 static _RTL_CRITICAL_SECTION lpCriticalSection_008817c4 = {}; D2_STATIC_GUARD(lpCriticalSection_008817c4, "lpCriticalSection_008817c4");
 static D2SoundSmpStrc * gpaSoundEffectBuffers[8] = {}; D2_STATIC_GUARD(gpaSoundEffectBuffers, "gpaSoundEffectBuffers");
-static D2SoundSmpStrc * nSoundEffectIndexValue[8] = { 0 }; D2_STATIC_GUARD(nSoundEffectIndexValue, "nSoundEffectIndexValue");
 static uint32_t gnSoundEffectSampleCount = 0; D2_STATIC_GUARD(gnSoundEffectSampleCount, "gnSoundEffectSampleCount");
 static D2SoundWavCacheEntryStrc * gpWavFileCacheListHead = 0; D2_STATIC_GUARD(gpWavFileCacheListHead, "gpWavFileCacheListHead");
 
@@ -619,18 +618,6 @@ BOOL __stdcall SOUND_IsAnySoundEffectPlaying() {
     return 0;
 }
 
-void Unreferenced_00514ff0() {
-    if (!gnSoundEffectSampleCount) {
-      return;
-    }
-
-    D2SoundSmpStrc** ppDVar1 = gpaSoundEffectBuffers;
-    do {
-      D2SoundSmp::SOUNDSMP_Stop(*ppDVar1);
-      ppDVar1++;
-    } while ((intptr_t)ppDVar1 < (intptr_t)&gpaSoundEffectBuffers + 32);
-}
-
 // 1.14d mac: 002e80b6
 void __stdcall SOUND_FadeOutAllSoundEffects() {
     if (!gnSoundEffectSampleCount) {
@@ -686,10 +673,6 @@ void __stdcall SOUND_FreeSoundEffectBuffers() {
 
     /* LPCRITICAL_SECTION lpCriticalSection for DeleteCriticalSection */ gnSoundEffectSampleCount = 0;
     DeleteCriticalSection(&lpCriticalSection_008817c4);
-}
-
-void Unreferenced_00515110() {
-
 }
 
 #if defined(_WIN32) || !D2_OS_MAC

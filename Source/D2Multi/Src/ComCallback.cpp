@@ -376,19 +376,6 @@ static int COMCALLBACK_HandleBannerAdFile(D2BnBannerAdMsgStrc * pBannerAdData) {
     return 1;
 }
 
-int Unreferenced_00446ca0() {
-    if (lpFileName_00798e30[0] == '\0') {
-      return 0;
-    }
-    if (GetFileAttributesA(lpFileName_00798e30) != -1) {
-      char* pExtension = strrchr(lpFileName_00798e30, 0x2e) + 1;
-      D2Win::Src::D2WinSmack::D2WINSMACK_LoadAndDecodeSmacker(gpLobbyForm0.pCtlLobbyLadderMode, lpFileName_00798e30, tolower((int)*pExtension));
-      return 1;
-    }
-
-    return 0;
-}
-
 // Returns gszCurrentChannelName, the name of the chat channel last joined (copied there by the "You have joined channel: %s" handler COMCALLBACK_HandleChannelError).
 // Provenance: asm 00446cf0 (MOV EAX,0x798d30); its one caller prefills the Create/Join Channels name edit box with it.
 // 1.14d mac: 002d5842
@@ -1375,20 +1362,6 @@ BOOL __fastcall COMCALLBACK_HandleChannelJoin(uint32_t dwUnused, uint32_t dwCbAr
     }
 
     return 0;
-}
-
-BOOL __stdcall COMCALLBACK_AppendServerMessage(uint32_t dwParam, char * szText) {
-    int i;
-    uint16_t* pStr;
-    uint16_t wszText[576];
-    for (i = 0; i < (int)_countof(wszText); i++) {
-      wszText[i] = L'\0';
-    }
-
-    D2Lang::Unicode::UNISYS::STRING_ConvertCharToWchar(wszText, szText, 0x240);
-    OOGUtilities::OOGUTIL_AppendChatText(wszText);
-    ChatDlg::CHATDLG_AppendTextToTextBox_ForComCallback(wszText, 0);
-    return 1;
 }
 
 // Formats and displays a Battle.net channel chat message with the username prefix in angle brackets, then forwards to the chat text display function.

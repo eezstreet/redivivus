@@ -39,13 +39,6 @@ void __fastcall Free(D2QSQueueStrc * pPoolManager) {
     DeleteCriticalSection(&pPoolManager->csLock);
 }
 
-uint32_t __fastcall GetAddress(uint32_t * pQueue) {
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection((LPCRITICAL_SECTION)(pQueue + 1));
-    uint32_t dwHead = *pQueue;
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection((LPCRITICAL_SECTION)(pQueue + 1));
-    return dwHead;
-}
-
 // 1.14d mac: 002ed0e7
 void __fastcall FOG_EnqueueMessage(D2QSQueueStrc * pClientSideData, void * pMessage, uint16_t wMsgSize) {
     if (wMsgSize <= 0) {

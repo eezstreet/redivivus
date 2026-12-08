@@ -553,34 +553,6 @@ int32_t __fastcall D2WINTEXTBOX_GetLastLineIndex(::D2WinTextBox * pTextBox) {
     }
 }
 
-// Sets the active state of a text box and of its scrollbar (+0x90) via D2WINMAIN_SetControlActive; halts (D2WinTextBox.cpp lines 800/801, hChild) on NULL or a non-FORM_TextBox control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __fastcall D2WINTEXTBOX_SetActive(::D2WinTextBox * pTextBox, BOOL bActive) {
-    D2WinMain::D2WINMAIN_SetControlActive(&pTextBox->sControl, bActive);
-    if (!pTextBox) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 800);
-      exit(-1);
-    } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x321);
-        exit(-1);
-      }
-      if (!pTextBox->pScrollbar) {
-        return;
-      }
-
-      D2WinMain::D2WINMAIN_SetControlActive(&pTextBox->pScrollbar->sControl, bActive);
-      return;
-    }
-}
-
-// Body is only the halt at D2WinTextBox.cpp line 814.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall D2WINTEXTBOX_Unused_HaltLine814() {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x32e);
-    exit(-1);
-}
-
 // 1.14d mac: 0004f3e0
 BOOL __fastcall D2WINTEXTBOX_SetLineColor(::D2WinTextBox * pTextBox, int32_t nRow, int32_t dwColor) {
     D2WinTextBoxLineStrc* pCurLineNode;
@@ -955,24 +927,6 @@ BOOL __stdcall Key(D2ControlMsg * pControlMsg) {
     return 0;
 }
 
-// Returns D2WINSCROLLBAR_GetMaxValue of the text box's scrollbar; halts (lines 1400/1401) on NULL or a non-FORM_TextBox control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall D2WINTEXTBOX_GetScrollbarMaxValue(::D2WinTextBox * pTextBox) {
-    int32_t iVar1;
-    if (!pTextBox) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x578);
-      exit(-1);
-    } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x579);
-        exit(-1);
-      }
-
-      iVar1 = D2WinScrollbar::D2WINSCROLLBAR_GetMaxValue(pTextBox->pScrollbar);
-      return iVar1;
-    }
-}
-
 // 1.14d mac: 0004f4fb
 void __fastcall D2WINTEXTBOX_SetScrollbarMaxRange(::D2WinTextBox * pTextBox, uint32_t nMaxValue) {
     if (!pTextBox) {
@@ -1066,24 +1020,6 @@ void __fastcall D2WINTEXTBOX_SetScrollbarStyle(::D2WinTextBox * pTextBox, int32_
 
       D2WinScrollbar::D2WINSCROLLBAR_SetStyle(pTextBox->pScrollbar, nStyle);
       return;
-    }
-}
-
-// Returns D2WINSCROLLBAR_GetStyle of the text box's scrollbar; halts (D2WinTextBox.cpp lines 1470/1471, hChild) on NULL or a non-FORM_TextBox control.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall D2WINTEXTBOX_GetScrollbarStyle(::D2WinTextBox * pTextBox) {
-    int32_t iVar1;
-    if (!pTextBox) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5be);
-      exit(-1);
-    } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5bf);
-        exit(-1);
-      }
-
-      iVar1 = D2WinScrollbar::D2WINSCROLLBAR_GetStyle(pTextBox->pScrollbar);
-      return iVar1;
     }
 }
 

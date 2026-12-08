@@ -232,25 +232,6 @@ void __fastcall WALL2_InitUnitGfx(D2UnitStrc * pUnit) {
     }
 }
 
-// Debug visualisation: draws a screen-space diamond (4 lines, colour 0xFF blue) centred on pUnit's last-click screen coordinates, then renders a small solid rectangle at the unit's current world target position. Converts map coordinates to screen via CoordsMapToScreen and adjusts by world offsets. Halts with an internal error if pUnit is null.
-void __fastcall WALL2_DrawDebugUnitDiamond(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x61);
-      exit(-1);
-    }
-
-    int nScreenX = pUnit->uSideData.pClientSide.nLastClickX;
-    int nScreenY = pUnit->uSideData.pClientSide.nLastClickY;
-    D2Common::Drlg::Transform::CoordsMapToScreen(&nScreenX, &nScreenY);
-    D2gfx::D2GFX::D2GFX_DrawLine(nScreenX - UI::Path::DRAW_GetWorldOffsetX(), nScreenY - UI::Path::DRAW_GetWorldOffsetY(), nScreenX - UI::Path::DRAW_GetWorldOffsetX() + 0x10, nScreenY - UI::Path::DRAW_GetWorldOffsetY() + 8, 0xff, 0xff);
-    D2gfx::D2GFX::D2GFX_DrawLine(nScreenX - UI::Path::DRAW_GetWorldOffsetX(), nScreenY - UI::Path::DRAW_GetWorldOffsetY(), nScreenX - UI::Path::DRAW_GetWorldOffsetX() - 0x10, nScreenY - UI::Path::DRAW_GetWorldOffsetY() + 8, 0xff, 0xff);
-    D2gfx::D2GFX::D2GFX_DrawLine(nScreenX - UI::Path::DRAW_GetWorldOffsetX() - 0x10, nScreenY - UI::Path::DRAW_GetWorldOffsetY() + 8, nScreenX - UI::Path::DRAW_GetWorldOffsetX(), nScreenY - UI::Path::DRAW_GetWorldOffsetY() + 0x10, 0xff, 0xff);
-    D2gfx::D2GFX::D2GFX_DrawLine(nScreenX - UI::Path::DRAW_GetWorldOffsetX() + 0x10, nScreenY - UI::Path::DRAW_GetWorldOffsetY() + 8, nScreenX - UI::Path::DRAW_GetWorldOffsetX(), nScreenY - UI::Path::DRAW_GetWorldOffsetY() + 0x10, 0xff, 0xff);
-    int nBoxX = D2Common::Units::GetScreenX(pUnit) - UI::Path::DRAW_GetWorldOffsetX();
-    int nBoxY = D2Common::Units::GetScreenY(pUnit) - UI::Path::DRAW_GetWorldOffsetY();
-    D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nBoxX, nBoxY, nBoxX + 4, nBoxY + 4, 0xff, DRAW_SOLID);
-}
-
 // Client-side LOS check for world rendering. pOtherUnit arrives in ESI: its only caller, DRAW_WORLD_Unit at 004dc7b0, takes the unit in ECX and moves it to ESI at 004dc7c0, so Ghidra modelled it as a local and the reconstruction read it uninitialised.
 static uint32_t __stdcall DRAW_WORLD_IsUnitInLineOfSight(D2UnitStrc * pOtherUnit) {
     D2UnitStrc* pUnit;
@@ -1305,25 +1286,7 @@ void __fastcall WALL2_BuildSceneDrawList(D2GameViewStrc * pGameView, uint32_t nT
     D2Common::DUNGEON::Dungeon::CallRoomCallback(sContext.pRoom, (ROOMCALLBACKFN)WALL2_CollectRoomTilesAndUnits, &sContext);
 }
 
-intptr_t __fastcall Unreferenced_004dddd0(intptr_t param_1) {
-    *(uint32_t*)(param_1 + 0x14) = 0;
-    *(uint32_t*)(param_1 + 0x18) = 0;
-    return param_1;
-}
-
-void __stdcall WALL2_OnAllocGameView_NoOp_Unref_004ddde0() {
-
-}
-
 void __fastcall WALL2_OnAllocGameView_NoOp(uint8_t * * pPalPointerTable, uint8_t * pPalByteTable32x16) {
-
-}
-
-void __stdcall WALL2_OnAllocGameView_NoOp_Unref_004df920() {
-
-}
-
-void __stdcall WALL2_OnAllocGameView_NoOp_Unref_004df930() {
 
 }
 

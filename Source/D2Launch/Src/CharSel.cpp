@@ -122,33 +122,6 @@ static BOOL CHARSEL_FindRealmByName(char * szText) {
     }
 }
 
-// Forwards to MAINMENU_FreeRealmList. 00437a60 is a lone jump to it with no callers; the Mac has
-// no counterpart.
-void Unreferenced_00437a60() {
-    MainMenus::MAINMENU_FreeRealmList();
-}
-
-// Looks up SStrHash(szName, 0, 0) in the gpRealmCharListCache list (entry +0 hash, +4 value, +8 expiry tick, +0xc next) and returns the cached data copy (entry +4, as stored by CHARSEL_CacheRealmData) of the first entry whose hash matches and whose expiry tick is >= GetTickCount(); 0 if none.
-// Provenance: asm 00437a70..00437aa8; unreferenced in 1.14d.
-// 1.14d mac: 002bc7d4
-void * __fastcall CHARSEL_GetCachedRealmData(char * szName) {
-    uint32_t nHash = Storm::Source::SSTR::SStrHash(szName, 0, 0);
-    DWORD dwNowTick = GetTickCount();
-    D2RealmCharListCacheEntryStrc* pEntry = gpRealmCharListCache;
-    while (true) {
-      if (!pEntry) {
-        return nullptr;
-      }
-      if (pEntry->nHash == nHash && (int)dwNowTick <= pEntry->nExpireTick) {
-        break;
-      }
-
-      pEntry = pEntry->pNext;
-    }
-
-    return pEntry->pData;
-}
-
 // @sourcefile .\Src\CharSel.cpp
 // 1.14d mac: 002bc82c
 void __fastcall CHARSEL_CacheRealmData(char * szRealmName, void * pData, uint32_t nDataSize) {
@@ -283,19 +256,6 @@ static uint32_t CHARSEL_IsBetaRealm(uint16_t * wszText) {
     } while ((intptr_t)ppwszRealmName < (intptr_t)((char*)&pBetaRealmNames + sizeof(pBetaRealmNames)));
 
     return 0;
-}
-
-void __fastcall Unreferenced_00437f30(char * pszFilename) {
-    char* pcVar2 = gszLocalSaveFilenameBuffer;
-    char cVar1 = *pszFilename;
-    while (cVar1 != '\0' && cVar1 != '.') {
-      pszFilename++;
-      *pcVar2 = cVar1;
-      pcVar2++;
-      cVar1 = *pszFilename;
-    }
-
-    *pcVar2 = '\0';
 }
 
 // 1.14d mac: 002c137d
@@ -827,16 +787,6 @@ void __stdcall CHARSEL_DestroyAllCharEntries() {
 
     D2_FREE_AT(gpCharSelPendingEntry, ".\\Src\\CharSel.cpp", 0x2a1);
     gpCharSelPendingEntry = 0;
-}
-
-// 1.14d mac: 002bd1c3
-int __fastcall Unreferenced_00438f40(char * szName) {
-    int nLen = (int)strlen(szName);
-    if (nLen >= 2 && nLen <= 15 && szName[nLen - 1] != '-' && *szName != '_') {
-      return 1;
-    }
-
-    return 0;
 }
 
 BOOL __stdcall CHARSEL_EnumerateLocalSaves() {
@@ -1674,15 +1624,6 @@ void __stdcall CHARSEL_ResetCharListUI() {
 
     nSelectedCharIndex = 0;
     CHARSEL_UpdateSelectedCharDisplay();
-}
-
-void Unreferenced_0043a7e0() {
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
-      MainMenus::FORMS_DestroyList();
-      CHARSEL_ResetCharListUI();
-    }
-
-    gnCharSelSelectedIndex = 0;
 }
 
 void __stdcall UIMENU_ChangeHavingMultipleRealmsAsia123() {

@@ -2704,8 +2704,6 @@ void __fastcall EVENT_DispatchAllTimers(::SGAMEDATA * pGame);
 uint32_t __fastcall EVENT_GetTimerFrame(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2TimerTypeDWORD eTimerType);
 // Triggers a timer for immediate execution without going through the scheduler. Calls EVENT_TriggerTimerInternal with NULL fpFunction (use default callback), nTimerType < 15 enforced. Used when animation ends or mode changes need instant callback invocation.
 void __fastcall EVENT_TriggerImmediate(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2TimerTypeDWORD nTimerType, int32_t nArg1, int32_t nArg2);
-// Triggers an immediate timer with a custom callback function. Calls EVENT_TriggerTimerInternal with the supplied fpTimerFunction. Unused in the codebase (0 call sites), but provided as API symmetry with EVENT_TriggerImmediate.
-void __fastcall EVENT_TriggerWithCallback(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2TimerTypeDWORD nTimerType, fpTimerFunctionUnit pfnTimer, int32_t nArg1, int32_t nArg2);
 // Specialized variant of SetEvent that accepts a custom fpTimerFunction callback. Used for map reveal timer which needs a specific callback (PLAYER_CancelMapReveal). Calls SetEventInternal with non-NULL fpFunction, overriding the default type dispatcher.
 void __fastcall SetEventMapReveal(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2TimerTypeDWORD eTimerType, int32_t nFrame, fpTimerFunctionUnit fpFunction, int32_t nArg1, int32_t nArg2);
 #endif // D2_MODULE_D2Game

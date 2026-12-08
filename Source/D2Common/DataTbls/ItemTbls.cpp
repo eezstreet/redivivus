@@ -40,25 +40,20 @@ static_assert(offsetof(D2SetsTxt, pTxtSetItems) == 0x110, "D2SetsTxt: the data f
 typedef int (__fastcall *CalcGetLinkerIndex_t)(char * szText, int * pOutHasResolvedToConstant, int nAST, int nKeywordNumber);
 #endif
 
-static unsigned int gItemCommon_i_ItemTypeId = 0x646461; D2_STATIC_GUARD(gItemCommon_i_ItemTypeId, "gItemCommon_i_ItemTypeId");
 static D2ItemsTableStrc gsItemsTable = {}; D2_STATIC_GUARD(gsItemsTable, "gsItemsTable");
-static D2ItemsTableStrc sgpTxtItems = {}; D2_STATIC_GUARD(sgpTxtItems, "sgpTxtItems");
 uint16_t * gpItemIndexOldToCurrent = 0; D2_GLOBAL_GUARD(gpItemIndexOldToCurrent, "gpItemIndexOldToCurrent");
 namespace D2Common::DATATBLS::ItemTbls {
 D2MagicAffixTableStrc gsMagicAffixTable = {}; D2_GLOBAL_GUARD(gsMagicAffixTable, "D2Common::DATATBLS::ItemTbls::gsMagicAffixTable");
-D2MagicAffixTableStrc pTxtMagicAffixes = {}; D2_GLOBAL_GUARD(pTxtMagicAffixes, "D2Common::DATATBLS::ItemTbls::pTxtMagicAffixes");
 D2GemsTableStrc nTxtGemsSize = {}; D2_GLOBAL_GUARD(nTxtGemsSize, "D2Common::DATATBLS::ItemTbls::nTxtGemsSize");
 D2RunesTxtTableStrc nTxtRunesSize = {}; D2_GLOBAL_GUARD(nTxtRunesSize, "D2Common::DATATBLS::ItemTbls::nTxtRunesSize");
 } // namespace D2Common::DATATBLS::ItemTbls
 static D2RareAffixTableStrc gsRareAffixTable = {}; D2_STATIC_GUARD(gsRareAffixTable, "gsRareAffixTable");
-static D2RareAffixTableStrc pTxtRareAffixes = {}; D2_STATIC_GUARD(pTxtRareAffixes, "pTxtRareAffixes");
 static D2GambleTableStrc nTxtGambleSize = {}; D2_STATIC_GUARD(nTxtGambleSize, "nTxtGambleSize");
 static int nTxtItemRatioSize = 0; D2_STATIC_GUARD(nTxtItemRatioSize, "nTxtItemRatioSize");
 static D2ItemRatioTxt * pTxtItemRatio = 0; D2_STATIC_GUARD(pTxtItemRatio, "pTxtItemRatio");
 static D2QualityItemsTableStrc nTxtQualityItemsSize = {}; D2_STATIC_GUARD(nTxtQualityItemsSize, "nTxtQualityItemsSize");
 static D2LowQualityItemsTableStrc nTxtLowQualityItemsSize = {}; D2_STATIC_GUARD(nTxtLowQualityItemsSize, "nTxtLowQualityItemsSize");
 static D2BooksTableStrc gsBooksTable = {}; D2_STATIC_GUARD(gsBooksTable, "gsBooksTable");
-static D2BooksTableStrc pTxtBooks = {}; D2_STATIC_GUARD(pTxtBooks, "pTxtBooks");
 
 namespace D2Common::DATATBLS::ItemTbls {
 
@@ -1160,10 +1155,6 @@ void __stdcall DATATBLS_UnloadGemsTxt() {
     DataTbls::UnloadBin(nTxtGemsSize.pTable);
 }
 
-void * __stdcall DATATBLS_GetGemDataTables() {
-    return &nTxtGemsSize;
-}
-
 // Returns gem/rune table line for given index (192 bytes/entry). Used for socketed item property application.
 // 1.14d mac: 00143a02
 D2GemsTxt * __stdcall TXT_Gems_GetLine(int32_t nIndex) {
@@ -1318,10 +1309,6 @@ void __fastcall TXT_AllocTxt_itemratio(D2PoolManagerStrc * pMemory) {
 // 1.14d mac: 00143de4
 void __stdcall DATATBLS_UnloadItemRatioTxt() {
     DataTbls::UnloadBin(pTxtItemRatio);
-}
-
-void * __stdcall DATATBLS_GetItemRatioDataTables() {
-    return &nTxtItemRatioSize;
 }
 
 // QualityRatio.txt row lookup. Returns quality upgrade chance ratios for treasure class calculations. Used by ITEM_RollItemQuality to apply TC quality bonuses during quality cascade.
@@ -1916,31 +1903,6 @@ void __stdcall ITEMTBLS_CopyRunewordRecord(int32_t nRunewordId, char * pSourceRe
     }
 
     memcpy(&nTxtRunesSize.pTable[nRunewordId], pSourceRecord, sizeof(D2RunesTxt));
-}
-
-D2RunesTxt * __stdcall ITEMTBLS_GetRunewordTxtRecord(int32_t nRunewordId) {
-    if (nRunewordId > 0 && nRunewordId < nTxtRunesSize.nSize) {
-      return nTxtRunesSize.pTable + nRunewordId;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x972);
-    exit(-1);
-}
-
-void * __stdcall DATATBLS_GetMonItemPercentDataTables() {
-    return &MonsterTbls::gnMonItemPercentTxtRecordCount;
-}
-
-void * __stdcall DATATBLS_GetPlrTypeModeDataTables() {
-    return &nTxtPlrTypeModeSize;
-}
-
-void * __stdcall DATATBLS_GetMonModeDataTables() {
-    return &TokTbls::nTxtMonModeSize;
-}
-
-void * __stdcall DATATBLS_GetObjTypeModeDataTables() {
-    return &nTxtObjTypeModeSize;
 }
 
 } // namespace D2Common::DATATBLS::ItemTbls

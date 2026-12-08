@@ -11,61 +11,11 @@
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 
-static uint8_t gaCubeRecipeItemTypeFlags_25 = 0x65; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_25, "gaCubeRecipeItemTypeFlags_25");
-static uint8_t gaCubeRecipeItemTypeFlags_24 = 0x65; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_24, "gaCubeRecipeItemTypeFlags_24");
-static uint8_t gaCubeRecipeItemTypeFlags_21 = 0x65; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_21, "gaCubeRecipeItemTypeFlags_21");
-static uint8_t gaCubeRecipeItemTypeFlags_18 = 0x74; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_18, "gaCubeRecipeItemTypeFlags_18");
-static uint8_t gaCubeRecipeItemTypeFlags_17 = 0x63; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_17, "gaCubeRecipeItemTypeFlags_17");
-static uint8_t gaCubeRecipeItemTypeFlags_16 = 0x75; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_16, "gaCubeRecipeItemTypeFlags_16");
-static uint8_t gaCubeRecipeItemTypeFlags_15 = 0x72; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_15, "gaCubeRecipeItemTypeFlags_15");
-static uint8_t gaCubeRecipeItemTypeFlags_14 = 0x6d; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_14, "gaCubeRecipeItemTypeFlags_14");
-static uint8_t gaCubeRecipeItemTypeFlags_13 = 0x68; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_13, "gaCubeRecipeItemTypeFlags_13");
-static uint8_t gaCubeRecipeItemTypeFlags_12 = 0x6e; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_12, "gaCubeRecipeItemTypeFlags_12");
-static uint8_t gaCubeRecipeItemTypeFlags_11 = 0x6c; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_11, "gaCubeRecipeItemTypeFlags_11");
-static uint8_t gaCubeRecipeItemTypeFlags_10 = 0x71; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_10, "gaCubeRecipeItemTypeFlags_10");
-static char gaCubeRecipeItemTypeFlags_9[3] = { '=', ',', '\x00' }; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_9, "gaCubeRecipeItemTypeFlags_9");
-static char gaCubeRecipeItemTypeFlags_7[2] = { ',', '\x00' }; D2_STATIC_GUARD(gaCubeRecipeItemTypeFlags_7, "gaCubeRecipeItemTypeFlags_7");
 namespace D2Common::Txt::Cube {
 int nTxtCubeMainSize = 0; D2_GLOBAL_GUARD(nTxtCubeMainSize, "D2Common::Txt::Cube::nTxtCubeMainSize");
 } // namespace D2Common::Txt::Cube
 
 namespace D2Common::Txt::Cube {
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_006429d0(D2UnitStrc * pUnit) {
-
-}
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_00648370(D2UnitStrc * pUnit) {
-
-}
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_00648380(D2UnitStrc * pUnit) {
-
-}
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_00648430(D2UnitStrc * pUnit) {
-
-}
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_00648440(D2UnitStrc * pUnit) {
-
-}
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_00648450(D2UnitStrc * pUnit) {
-
-}
-
-void __fastcall FIELDTBLS_FreePlayerData_STUB_Unref_00650ea0(D2UnitStrc * pUnit) {
-
-}
-
-void __stdcall FIELDTBLS_AllocPlayerData_NoOp_Unref_00663740(D2UnitStrc * dwUnused) {
-
-}
-
-int32_t __stdcall TXT_GetCharTemplateTxtRecordCount() {
-    return nTxtCharTemplateSize;
-}
 
 // Pads item code strings with spaces to 4 characters. Copies input string to output buffer and fills remaining characters with spaces (0x20). Used when parsing cube recipe item codes from CubMain.txt to normalize them for comparison.
 static void CUBE_PadItemCodeString(char * szText1, char * szText2) {
@@ -684,10 +634,6 @@ int32_t __stdcall CUBE_GetRecipeCount() {
     return nTxtCubeMainSize;
 }
 
-void __stdcall nullsub_Unref_0066a210(D2UnitStrc * pUnit, uint32_t dwParam2) {
-
-}
-
 // 1.14d mac: 0017bef2 D2Common::Txt::Cube::nullsub
 void __stdcall nullsub(D2UnitStrc * pUnit, uint32_t dwParam2) {
 
@@ -709,25 +655,6 @@ void __fastcall FIELDTBLS_InitTxtFiles_NoOp(D2PoolManagerStrc * pMemory) {
 }
 
 void __stdcall FIELDTBLS_FreeTables_NoOp() {
-
-}
-
-// Body is only the halt at line 101.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall FIELDTBLS_Unused_HaltLine101() {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x65);
-    exit(-1);
-}
-
-int32_t __stdcall FIELDTBLS_GetFieldDataTableWidth() {
-    return gnFieldDataTableWidth;
-}
-
-int32_t __stdcall FIELDTBLS_GetFieldDataTableHeight() {
-    return gnFieldDataTableHeight;
-}
-
-void __stdcall FIELDTBLS_FreeTables_NoOp_Unref_0066b7f0() {
 
 }
 

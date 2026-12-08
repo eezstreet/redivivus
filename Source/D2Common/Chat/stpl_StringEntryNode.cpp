@@ -11,16 +11,6 @@ template<> TSExplicitList<::StringEntryNode, -572662307>* TSGrowableArray<TSExpl
     return this->m_data + nIndex;
 }
 
-// Returns 4; same code as TSGrowableArray<TSExplicitList<SGAMEDATA>>::Unreferenced_0044de40.
-// 0060e0d0 and 0060e100 are out-of-line COMDAT copies with no callers.
-int __fastcall Unreferenced_0060e0d0() {
-    return 4;
-}
-
-int __fastcall Unreferenced_0060e100() {
-    return 4;
-}
-
 // 1.14d mac: 0019983a TSLink<StringEntryNode>::NextLink
 template<> TSLink<::StringEntryNode>* TSLink<StringEntryNode>::NextLink(intptr_t nLinkOffset) {
     intptr_t nNextOffset = this->m_next;
@@ -70,12 +60,6 @@ intptr_t __fastcall Unreferenced_0060e270(TSExplicitList<::StringEntryNode, -572
     pLink->m_prevlink = pLink;
     pList->m_terminator.m_next = ~(uintptr_t)pLink;
     return ~(uintptr_t)pLink;
-}
-
-// A base pointer plus a byte offset, as the list templates address a node's link.
-// 0060e280 is an out-of-line COMDAT copy with no callers.
-uint8_t * __fastcall Unreferenced_0060e280(uint8_t * pBase, intptr_t nOffset) {
-    return pBase + nOffset;
 }
 
 // Static data members

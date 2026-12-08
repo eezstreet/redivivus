@@ -704,31 +704,6 @@ int32_t __fastcall SetHotkey(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nH
     return 1;
 }
 
-// IterateAllUnits callback: increments pArgs->nCount when the player's room is in level
-// pArgs->eLevelId and the player is not in mode Death/Dead. Only user: PLAYER_CountLivingPlayersInLevel.
-void __fastcall PLAYER_CountLivingPlayerInLevelCallback(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2LevelPlayerCountArgStrc * pArgs) {
-    D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    eD2LevelId eRoomLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (!(eRoomLevelId == pArgs->eLevelId && pUnit && pUnit->eAnimMode.ePlayerMode != Death && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Dead)) {
-      return;
-    }
-
-    pArgs->nCount++;
-}
-
-// Counts the players in level eLevelId that are not in Death/Dead mode (IterateAllUnits walks
-// only pGame->pUnitList[0], the player buckets, skipping STATE_playerbody units): builds a
-// D2LevelPlayerCountArgStrc {eLevelId, 0} on the stack, runs IterateAllUnits with
-// PLAYER_CountLivingPlayerInLevelCallback and returns nCount.
-// No references in 1.14d. It counts; it finds no unit.
-int32_t __fastcall PLAYER_CountLivingPlayersInLevel(::SGAMEDATA * pGame, eD2LevelId eLevelId) {
-    D2LevelPlayerCountArgStrc sArgs;
-    memset(&sArgs, 0, sizeof(sArgs));
-    sArgs.eLevelId = eLevelId;
-    UNIT::SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)PLAYER_CountLivingPlayerInLevelCallback, &sArgs);
-    return sArgs.nCount;
-}
-
 // 1.14d mac: 001f8327
 void __fastcall PLAYER_CountLivingPlayersCallback(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWORD * pnAlivePlayerCount) {
     BOOL _hasModeZero;
@@ -942,28 +917,6 @@ BOOL __fastcall PLAYER_HasHostilePlayer(::SGAMEDATA * pGame, D2UnitStrc * pPlaye
       sHostileArgs.bHostile = 0;
       sHostileArgs.pPlayer = pPlayer;
       UNIT::SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)PLAYER_CheckIsHostileToPlayer, &sHostileArgs);
-      return sHostileArgs.bHostile;
-    }
-
-    return 0;
-}
-
-void __fastcall PLAYER_CheckPlayerIsHostileToThis(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2PlayerHostileCheckArgStrc * pbHostile) {
-    uint32_t dwHostileFlags = UNIT::PlayerList::PLAYERLIST_GetFlagsMasked(pUnit, pbHostile->pPlayer, 8);
-    if (!dwHostileFlags) {
-      return;
-    }
-
-    pbHostile->bHostile = 1;
-}
-
-DWORD __fastcall PLAYER_CountPlayersWithFilter2(::SGAMEDATA * pGame, D2UnitStrc * pnFilter) {
-    if (pGame && pnFilter && pnFilter->eUnitType == UNIT_PLAYER) {
-      D2PlayerHostileCheckArgStrc sHostileArgs;
-      memset(&sHostileArgs, 0, sizeof(sHostileArgs));
-      sHostileArgs.bHostile = 0;
-      sHostileArgs.pPlayer = pnFilter;
-      UNIT::SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)PLAYER_CheckPlayerIsHostileToThis, &sHostileArgs);
       return sHostileArgs.bHostile;
     }
 

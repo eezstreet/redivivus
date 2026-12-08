@@ -24,11 +24,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::BnMessQueue) == 0x12c, "D2_NEW_AT(B
 
 namespace Bnclient {
 
-// JMP thunk
-void __stdcall thunk_BNMESSQUEUE_Shutdown() {
-    ::Bnclient::BNMESSQUEUE_Shutdown();
-}
-
 // Initializes Battle.net message queue. Resets global queue pointers (nLobbyChatCurrentMessage, nLobbyChatQueueMessages), connection state flag, and critical section for thread-safe queue access.
 // 1.14d mac: 000557ec
 void __stdcall BNMESSQUEUE_Initialize() {
@@ -36,11 +31,6 @@ void __stdcall BNMESSQUEUE_Initialize() {
     nLobbyChatQueueMessages = 0;
     g_nBattleNetConnectionState = 0;
     InitializeCriticalSection(&lpCriticalSection_00882004);
-}
-
-// Shuts down Battle.net message queue. Deletes critical section at lpCriticalSection_00882004.
-void __stdcall BNMESSQUEUE_Shutdown() {
-    /* LPCRITICAL_SECTION lpCriticalSection for DeleteCriticalSection */ DeleteCriticalSection(&lpCriticalSection_00882004);
 }
 
 // 1.14d mac: 00055848

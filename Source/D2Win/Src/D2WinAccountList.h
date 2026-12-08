@@ -37,11 +37,6 @@ BOOL __fastcall Draw(::D2WinAccountList * pAccountList);
 void __fastcall D2WINACCOUNTLIST_FreeAllEntries(::D2WinAccountList * pAccountList);
 // Adds account name to account list. Allocates 0x38 byte entry, copies account name (max 50 chars), prepends to linked list at field 0x10. Validates form type FORM_AccountList (12).
 void __fastcall D2WINACCOUNTLIST_AddAccount(::D2WinAccountList * pAccountList, char * szAccountName);
-// Removes account from list by name. Linear search through linked list, strcmp comparison, unlinks and frees matching entry. Clears selected account field 0x11 if it was removed. Returns 1 if found, 0 otherwise.
-BOOL __fastcall D2WINACCOUNTLIST_RemoveAccount(::D2WinAccountList * pAccountList, char * szAccountName);
-// Copies the name of the selected entry (+0x44, the one Draw highlights) into szDest; FALSE when none is selected. Halts (D2WinAccountList.cpp line 185, eType == D2WIN_ACCOUNTLIST) on a wrong control type.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-BOOL __fastcall D2WINACCOUNTLIST_GetSelectedAccountName(::D2WinAccountList * pAccountList, char * szDest);
 BOOL __fastcall FORMS_DestroyD2WinAccountList(::D2WinAccountList * pAccountList);
 #endif // D2_MODULE_D2Win
 

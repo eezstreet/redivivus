@@ -248,21 +248,6 @@ void __fastcall RENDERER_D3D_ConvertPalettedTo16Bit(uint8_t * pSrc8Bit, uint16_t
     }
 }
 
-void __fastcall RENDERER_D3D_ConvertPalettedTo32Bit(uint8_t * pSrc8Bit, uint32_t * pDest32Bit, int nWidth, int nHeight, int nDestPitchInPixels, uint32_t dwParam6) {
-    uint32_t* pDstRow = pDest32Bit;
-    const uint8_t* pSrcRow = pSrc8Bit;
-    for (int y = 0; y < nHeight; ++y) {
-      uint32_t* pDstPixel = pDstRow;
-      const uint8_t* pSrcPixel = pSrcRow;
-      for (int x = 0; x < nWidth; ++x) {
-        *pDstPixel++ = g_Palette32Bit[*pSrcPixel++];
-      }
-
-      pSrcRow += nWidth;
-      pDstRow += nDestPitchInPixels;
-    }
-}
-
 void __fastcall RENDERER_D3D_SetBlendMode(int nBlendMode) {
     if (g_nCurrentTextureOpMode && nBlendMode == g_nCurrentTextureOpMode) {
       return;
@@ -466,14 +451,6 @@ void __fastcall DIRECTD3D_LogError(char * szErrorMessage, DWORD nResult) {
       default: pszName = "< unknown >"; break;
     }
     Fog::Src::LogManager::LOGFILE_WriteStringToFile("***** DirectDraw error: %s - %s (0x%x)", szErrorMessage, pszName, nResult);
-}
-
-uint32_t __stdcall DIRECT3D_GetPerspectiveMode() {
-    return g_bPerspectiveMode;
-}
-
-void __fastcall DIRECT3D_SetPerspectiveMode(uint32_t bPerspective) {
-    g_bPerspectiveMode = bPerspective;
 }
 
 // Remembers the Direct3D device the first run settled on. SReg keeps it in the settings ini, in

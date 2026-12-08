@@ -513,18 +513,6 @@ fail:
     return 0;
 }
 
-int Unreferenced_006b5520() {
-    HRESULT HVar2;
-    RENDERER_D3D_ClearBackbuffer();
-    if (pD2GFXRenderedDataStrc->bVSync) {
-      HVar2 = g_pD3DSurfaceBackbuffer->Flip(nullptr, 1);
-      return HVar2;
-    }
-
-    HVar2 = g_pD3DSurfaceBackbuffer->Flip(nullptr, 9);
-    return HVar2;
-}
-
 // @sourcefile .\Src\d3dCore.cpp
 BOOL Release() {
     if (g_bD3DCoreInitialized) {

@@ -495,10 +495,6 @@ static int32_t SELECT_GetDistanceSquared(D2UnitStrc * pUnit, D2UnitStrc * pUnit2
     return nDiffY * nDiffY + nDiffX * nDiffX;
 }
 
-int __stdcall SELECT_HasSelectedUnit() {
-    return _Selection::bHasSelectedUnit;
-}
-
 // 1.14d mac: 0007ba49
 void __fastcall SELECT_SetPetSeedTimestamp(D2UnitStrc * bEnabled, D2UnitStrc * pUnit, int32_t nTimestamp) {
     if (!(bEnabled && pUnit)) {

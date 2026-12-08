@@ -1039,16 +1039,6 @@ BOOL __fastcall OBJOP_A4Q2_DiabloSealActivateKillChaos(D2ObjectOperateFnArg * pO
     return 0;
 }
 
-// [A4Q3 Terror's End] Getter: returns the "Diablo currently spawned" flag (field_0x14) from the A4Q2 quest-specific struct.
-uint8_t __fastcall Q27_IsDiabloSpawned(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TerrorsEnd);
-    if (pQuestData) {
-      return pQuestData->pQuestSpecificData.pA4Q2->bDiabloKilledBroadcast;
-    }
-
-    return '\0';
-}
-
 } // namespace D2Game::Quests::QUESTS::A4Q2
 
 namespace D2Game::Quests::QUESTS::A4Q3 {

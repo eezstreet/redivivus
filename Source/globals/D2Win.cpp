@@ -640,7 +640,6 @@ D2FogArchiveStrc * MPQ_d2char = 0; D2_GLOBAL_GUARD(MPQ_d2char, "D2Win::Src::D2Wi
 D2FogArchiveStrc * MPQ_d2video = 0; D2_GLOBAL_GUARD(MPQ_d2video, "D2Win::Src::D2WinArchive::MPQ_d2video");
 D2FogArchiveStrc * MPQ_d2Xtalk = 0; D2_GLOBAL_GUARD(MPQ_d2Xtalk, "D2Win::Src::D2WinArchive::MPQ_d2Xtalk");
 D2FogArchiveStrc * MPQ_d2data = 0; D2_GLOBAL_GUARD(MPQ_d2data, "D2Win::Src::D2WinArchive::MPQ_d2data");
-D2FogArchiveStrc * MPQ_d2kfixup_mpq = 0; D2_GLOBAL_GUARD(MPQ_d2kfixup_mpq, "D2Win::Src::D2WinArchive::MPQ_d2kfixup_mpq");
 D2FogArchiveStrc * MPQ_d2kfixup = 0; D2_GLOBAL_GUARD(MPQ_d2kfixup, "D2Win::Src::D2WinArchive::MPQ_d2kfixup");
 D2FogArchiveStrc * MPQ_d2speech = 0; D2_GLOBAL_GUARD(MPQ_d2speech, "D2Win::Src::D2WinArchive::MPQ_d2speech");
 D2FogArchiveStrc * MPQ_d2music = 0; D2_GLOBAL_GUARD(MPQ_d2music, "D2Win::Src::D2WinArchive::MPQ_d2music");

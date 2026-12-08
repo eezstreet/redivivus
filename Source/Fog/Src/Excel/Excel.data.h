@@ -14,5 +14,4 @@
 #include "Source/D2Headers/d2_platform.h"
 
 namespace Fog::Src::Excel {
-extern uint8_t TXT_ParseFieldTypeCaseIndex[26];
 } // namespace Fog::Src::Excel

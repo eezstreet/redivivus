@@ -53,8 +53,6 @@ struct D2UnitStrc * __stdcall CLIENTS_GetControlUnit(struct D2ClientStrc * pClie
 void __fastcall SERVER_LinkServerPlayerUnitToClient(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
 void __fastcall SetCientFlag0x01(struct D2ClientStrc * pClient);
 void __fastcall SetGameDataHook(::SGAMEDATA * pGame);
-void __fastcall AppearenceItems(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, uint32_t * pAppearanceBuf, uint32_t nBufSize);
-void __fastcall AppearenceItems2(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, uint32_t * pAppearanceBuf, uint32_t nBufSize);
 // @sourcefile .\GAME\Clients.cpp
 void __fastcall FreeClientList(::SGAMEDATA * pGame);
 // Builds a proximity-sorted list of up to nParam units from all adjacent rooms around the client's current room and serialises them into the client's packet buffer. Gets the player unit's world position, iterates every unit in adjacent rooms via CLIENT_AddUnitToProximitySortedList, then calls CLIENT_PopulateVisibilityPacketBuffer. Halts fatally if pClient->pRoom is null or the adjacent-room list is unavailable.
@@ -63,9 +61,6 @@ void __fastcall GAME_CollectNearbyUnitPositions(struct D2ClientStrc * pClient, u
 void __fastcall UpdateSingleClient(::SGAMEDATA * pGame, struct D2ClientStrc * pClient);
 BOOL __fastcall IsClientInGame(::SGAMEDATA * pGame, int32_t nClientid);
 void __fastcall CLIENT_SetRoom(struct D2ClientStrc * pClient, struct D2RoomStrc * pRoom);
-// Returns pClient->pRoom (the field CLIENT_SetRoom writes); halts (Clients.cpp line 1966, ptClient) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-struct D2RoomStrc * __fastcall CLIENT_GetRoom(struct D2ClientStrc * pClient);
 void __fastcall AttachUnitType(struct D2ClientStrc * pClient, uint32_t * pUnitDesc);
 uint8_t __fastcall GetAct(struct D2ClientStrc * pClient);
 // Sets the current act (0-4) for a client connection. Called during game join flow and act transitions. Validates act range (must be 0-4) before updating client structure, halts on invalid act.
@@ -79,8 +74,6 @@ uint8_t __fastcall CLIENT_GetUnk0x1AD(struct D2ClientStrc * pClient);
 void __fastcall CLIENT_SetUnk0x1AD(struct D2ClientStrc * pClient, uint8_t nValue);
 // Sends an init-unit packet to pClient for a non-player unit that has just entered the client's visibility. Verifies pUnit is not the client's own player, resolves the unit's room, then checks whether that room appears in the client's adjacent-room list. If the unit's room is not adjacent the packet is skipped; if it is in the list but the check passes, SERVER_SendInitUnitPacket is called. Halts fatally on a null room or null adjacent-room entry.
 void __fastcall InitUnitForClient(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
-// Sends a remove-object packet to pClient for a unit that is leaving its visibility. Resolves the unit's current room, then scans the client's adjacent-room list; if the unit's room is still adjacent the packet is suppressed (unit still visible). If the room is not in the list, SendRemoveObject is called. Halts fatally if pClient is null, pClient->pRoom is null, or an adjacent-room slot is null.
-void __fastcall RemoveUnitForClient(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
 int32_t __fastcall GetClientNo(struct D2ClientStrc * pClient);
 int __fastcall ReturnFFFFFFFF(struct D2ClientStrc * pClient);
 void __fastcall ReturnVoid(struct D2ClientStrc * pClient, int nUnused, int nParam);
@@ -94,19 +87,12 @@ void __fastcall SetClientStatus(struct D2ClientStrc * pClient, int32_t nQuestPro
 // Sets client connection state (0=Initial, 1=GameCreated, 2=LoadingAct, 3=WaitingRooms, 4=FullyPlaying, 5/6=ChangingAct teardown). Simple state machine transition with validation. Part of 6-state join flow from Initial through FullyPlaying.
 void __fastcall CLIENT_SetConnectionState(struct D2ClientStrc * pClient, int32_t nConnectionState);
 void __fastcall SetGolem(struct D2ClientStrc * pClient, int32_t nGolemGUID);
-// Returns pClient->dwGolemGUID (the field SetGolem writes); halts (Clients.cpp line 2441, ptClient) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall CLIENT_GetGolemGUID(struct D2ClientStrc * pClient);
 void __fastcall SetCreateTime(struct D2ClientStrc * pClient, __time32_t nCreateTime);
 int32_t __fastcall GetCreateTime(struct D2ClientStrc * pClient);
 ::SGAMEDATA * __fastcall CLIENT_GetGame(struct D2ClientStrc * pClient);
 BOOL __fastcall IsUnitNearClient(struct D2UnitStrc * pUnit, struct D2ClientStrc * pClient);
 char * __fastcall GetCharName(struct D2ClientStrc * pClient);
-void __fastcall ARENA_SetClientDead(struct D2ClientStrc * pClient, int32_t isDeadMaybe);
 uint32_t __fastcall ARENA_IsClientDead(struct D2ClientStrc * pClient);
-// Returns pClient->nCharTemplate; halts (line 2577) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-uint8_t __fastcall CLIENT_GetCharTemplate(struct D2ClientStrc * pClient);
 uint32_t __fastcall QSERVER_IsClientAllowedToJoin(uint32_t nClientId, uint32_t nExpectedState);
 // Handles a heartbeat pong response for a client identified by nClientId. Computes round-trip ping as (now - dwSendTick) - dwClientTick. In-game path: stores the sample in a 16-slot ring buffer and recomputes the rolling average across up to 16 samples. Pre-game (QServer) path: accumulates an average over up to 10 samples using 64-bit arithmetic. In both cases sends the 0x8F Pong packet back to the client and resets its timeout watchdog timestamp.
 void __fastcall SendPongByClientId(uint32_t nClientId, int32_t dwSendTick, int32_t dwClientTick, uint32_t dwUnused);
@@ -156,9 +142,6 @@ struct D2PlayerBasicsData * __fastcall CLIENT_GetPlayerBasicsData(struct D2Clien
 void __fastcall RecordSyncWarpTimestamp(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 // @sourcefile .\GAME\Clients.cpp
 BOOL __fastcall CheckSyncWarpRateExceeded(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-// Returns pClient->dwLangId; halts (line 3392) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall CLIENT_GetLangId(struct D2ClientStrc * pClient);
 // Places player unit into the game world (state 3→waiting rooms). Spawns unit at town coordinates (or provided room), sends ReassignPlayer packet, loads corpses from inventory (resurrects mercs or places corpse objects), restores iron golem from save if present. Core of server-side join flow after character load.
 void __fastcall CLIENT_PlacePlayerInRoom(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, ::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY);
 // Main client join handler: validates expansion/hardcore compatibility, loads or creates player unit, sends handshake packet (0x0B), portal flags (0x5F), stats, items, hotkeys, selected skills (left/right), life/mana/stamina. Computes A5Q3 resist bonuses if expansion. Returns error code on validation failure (kicks client). State 1→loading character data.
@@ -171,17 +154,7 @@ void __fastcall CLIENTS_FillCharacterPreviewInfo(struct D2ClientStrc * pClient, 
 // Removes client from game and cleans up all resources. Optionally saves player (bSavePlayer), removes from hash tables (by ID and name), broadcasts 0x5A PlayerLeave event, frees player unit and pets, notifies quests, frees memory pools. Called on disconnect, timeout, or kick.
 // @sourcefile .\GAME\Clients.cpp
 void __fastcall CleanUpClient(::SGAMEDATA * pGame, uint32_t nClientId, int32_t bSavePlayer);
-// When fClientFlags bit 1 is set, looks up the unit (nAttachedUnitType, dwAttachedUnitGUID). Returns it if IsUnitNearClient, otherwise clears the bit and returns NULL. Halts (line 1977) on a NULL client.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-struct D2UnitStrc * __fastcall CLIENT_GetAttachedUnit(::SGAMEDATA * pGame, struct D2ClientStrc * pClient);
-// Dead code / unused client join path. Sets pClient->nClass to bParam, resolves the player unit and its spawn coords, then deletes the existing unit from the room (AllocDrlgDelete + FreeServerUnit) and reloads it from scratch via CLIENT_LoadCharacterAndSendGameData + CLIENT_PlacePlayerInRoom. Clears the lowest fClientFlags bit and fires GAME_OnClientRoomChange if the room changed. Halts with an internal error if pClient is null. Not referenced by any active join flow.
-void __fastcall UnusedClientJoinGame(struct D2ClientStrc * pClient, int nClass);
-void __fastcall UnusedClientJoinGame2(::SGAMEDATA * pGame, struct D2ClientStrc * pClient, uint8_t bActNo);
-void __fastcall UnusedUpdateFunctionForUnits(struct D2RoomStrc * pRoom, struct D2ClientStrc * pClient);
 void __fastcall FreePendingDrlgDeletes(::SGAMEDATA * pGame);
-void __fastcall MovementUpdateForClient(::SGAMEDATA * pGame, struct D2RoomStrc * * ppRoom, struct D2UnitStrc * pUnit);
-void __fastcall CLIENT_BroadcastMovementToAdjacentRooms(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, struct D2UnitStrc * pUnit);
-void __stdcall ReturnVoid_Unref_0053c740(uint32_t dwParam);
 #endif // D2_MODULE_D2Game
 // 7 internal functions (defined in .cpp)
 

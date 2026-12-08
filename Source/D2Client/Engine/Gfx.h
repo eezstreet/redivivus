@@ -7292,10 +7292,8 @@ void * __stdcall GFX_FindTextureInCache(struct D2CofCacheStrc * pTextureCache, c
 // @sourcefile .\ENGINE\Gfx.cpp
 void __stdcall GFX_RemoveOverlayFromUnit(struct D2UnitStrc * pUnit, struct D2GfxUnknown_0xa8 * pOverlay);
 BOOL __fastcall GFX_HasOverlayOfType(struct D2UnitStrc * pUnit, int32_t nOverlayType);
-void __fastcall GFX_SetOverlayFrame(struct D2UnitStrc * pUnit, int32_t nOverlayId, int32_t nFrame);
 void __fastcall GFX_DrawOverlayOnUnit(struct D2UnitStrc * pUnit, int32_t nOverlayId, int32_t nScreenX, int32_t nScreenY);
 void __stdcall DRAW_UNIT_States(struct D2UnitStrc * pUnit, int32_t nBlendMode, int32_t bSecondPass, int32_t nScreenX, int32_t nScreenY, int32_t bRaiseY);
-void __stdcall DRAW_UNIT_States_HaltTail(int nLine);
 uint8_t * __fastcall GFX_GetGfxInfoCofData(struct D2UnitStrc * pUnit, int32_t pAnimMode);
 struct D2GfxInfoUnkStrc * __fastcall GFX_FindGfxInfoByModeAndWeapon(struct D2UnitStrc * pUnit, int32_t nWeaponParam, int nAnimMode);
 // @sourcefile .\ENGINE\Gfx.cpp
@@ -7323,8 +7321,6 @@ int32_t __fastcall GFX_GetPalShiftIndex(struct D2GfxInfoStrc * pGfxInfo);
 void __fastcall GFX_ClearAllModeFlags(struct D2UnitStrc * pUnit, int32_t nMaxMode);
 // Builds the COF archive path for a monster COF name index and loads it. The index is a single byte: the prologue does MOVZX EAX, CL before indexing the name table at 0x6d6c30, so the upper 24 bits of ECX are dead.
 void __fastcall GFX_LoadMonsterCofArchive(uint8_t nCofNameIndex);
-// @sourcefile .\ENGINE\Gfx.cpp
-void __fastcall GFX_FreePlayerCofCache(int32_t nParam);
 // @sourcefile .\ENGINE\Gfx.cpp
 void GFX_FreeMonsterCofCache();
 void __fastcall GFX_PrecacheMonsterAllModes(int32_t nMonsterClassId, int32_t nFlags);
@@ -7374,7 +7370,6 @@ BOOL __fastcall GFX_DrawUnitColoredShape(struct D2UnitStrc * pUnit);
 BOOL __fastcall GFX_DrawUnitSelectionShape(struct D2UnitStrc * pUnit);
 // @sourcefile .\ENGINE\Gfx.cpp
 BOOL __fastcall DRAW_WORLD_Unit_1(struct D2UnitStrc * pUnit, uint32_t nGamma, uint32_t bIsSelected, DRAWMODE nScreenY, int32_t pPalShift, int32_t bDrawStates);
-int __stdcall GFX_GetWeatherCurrentTransitionState();
 #endif // D2_MODULE_D2Client
 // 25 internal functions (defined in .cpp)
 

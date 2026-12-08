@@ -21,17 +21,12 @@ namespace D2Client::_Utils {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __fastcall UTILS_OnUnitModeChange_NoOp(struct D2UnitStrc * pUnit);
-void __stdcall UTILS_OnUnitModeChange_NoOp_Unref_004e4030();
 void __fastcall ANIM_OnSkillCastStub(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit);
-float __stdcall UTILS_SqrtFloat(float fInput);
-float thunk___CIsqrt(float fValue);
 int32_t __fastcall RollRandomNumerUpToArgument(int32_t nNumber);
 int32_t __fastcall RollRandomNumber(int32_t nMin, int32_t nMax);
 int32_t __fastcall RollRandomNumberTimesTwo(int32_t nRange);
 float __stdcall CalculateHypotenuse(float a, float b);
 float __stdcall CalculateHypotenusePowered(float fX, float fY);
-void __stdcall ANIM_OnSkillCastStub_Unref_004f52c0();
-void __stdcall ANIM_OnSkillCastStub_Unref_004f52d0();
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::_Utils

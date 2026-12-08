@@ -54,10 +54,6 @@ void __fastcall D2WIN_UnregisterWindowHandler(HWND hHandle, int32_t nHandlerType
 void __fastcall D2WIN_RegisterWindowHandlerArray(HWND hHandle, struct D2WinWndHandlerStrc * pHandlerArray, int32_t nHandlerCount);
 // Unregisters multiple window handlers from array. Iterates array and calls UnregisterWindowHandler for each {type, message, callback} triplet.
 void __fastcall D2WIN_UnregisterWindowHandlerArray(HWND hHandle, struct D2WinWndHandlerStrc * pHandlerArray, int32_t nHandlerCount);
-// Adds list item from narrow character string. Converts szCharName to wide string (max 256 chars), forwards to AddListItem.
-void __fastcall D2WINLIST_AddListItemFromCharName(::D2WinList * pList, char * szCharName, fpListEntryCallback nItemData, uint8_t bItemFlags, int32_t nUserData, int32_t bPrepend, int32_t bSelect);
-// Sets custom user data field 0x10 on D2WinTextBox. Validates form type FORM_TextBox (10).
-BOOL __stdcall PROGRESSBAR_SetProgress(::D2WinProgressBar * pProgressBar, float fProgress);
 #endif // D2_MODULE_D2Win
 
 } // namespace D2Win::Forms

@@ -114,17 +114,12 @@ namespace D2Launch::CharSel {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Launch)
-void Unreferenced_00437a60();
-// Looks up SStrHash(szName, 0, 0) in the gpRealmCharListCache list (entry +0 hash, +4 value, +8 expiry tick, +0xc next) and returns the cached data copy (entry +4, as stored by CHARSEL_CacheRealmData) of the first entry whose hash matches and whose expiry tick is >= GetTickCount(); 0 if none.
-// Provenance: asm 00437a70..00437aa8; unreferenced in 1.14d.
-void * __fastcall CHARSEL_GetCachedRealmData(char * szName);
 // @sourcefile .\Src\CharSel.cpp
 void __fastcall CHARSEL_CacheRealmData(char * szRealmName, void * pData, uint32_t nDataSize);
 // @sourcefile .\Src\CharSel.cpp
 void __stdcall CHARSEL_FreeCachedRealmData();
 void __stdcall UIMENU_ItsLikeRealmSelectionMenuButOffsetToRightSide();
 char * __stdcall GetPreferedRealm();
-void __fastcall Unreferenced_00437f30(char * pszFilename);
 // @sourcefile .\Src\CharSel.cpp
 void __stdcall CHARSEL_DestroySelectedChar();
 // Draws local character slots in selection screen. Iterates gaCharSelScreenSlotControls[0-7] to render each slot's character name, level, class, and hardcore/expansion flags. Highlights selected slot, draws character preview sprite, and handles expired characters.
@@ -132,7 +127,6 @@ void __stdcall DRAW_LocalCharsInSelectionScreen();
 void __stdcall DRAW_LocalCharsInSelectionScreen0();
 // @sourcefile .\Src\CharSel.cpp
 void __stdcall CHARSEL_DestroyAllCharEntries();
-int __fastcall Unreferenced_00438f40(char * szName);
 BOOL __stdcall CHARSEL_EnumerateLocalSaves();
 int __stdcall CHARSEL_UpdateSelectionExpansion();
 // @sourcefile .\Src\CharSel.cpp
@@ -163,7 +157,6 @@ void __stdcall CHARSEL_AddRetrievingEntry();
 // @sourcefile .\Src\CharSel.cpp
 void __stdcall CHARSEL_ClearCharDetailUI();
 void __stdcall CHARSEL_ResetCharListUI();
-void Unreferenced_0043a7e0();
 void __stdcall UIMENU_ChangeHavingMultipleRealmsAsia123();
 BOOL __stdcall ChangeClosedRealmChoice(struct D2ControlMsg * pControlMsg);
 BOOL __stdcall CHARSEL_OpenRealmChangeDialog(struct D2ControlMsg * pControlMsg);

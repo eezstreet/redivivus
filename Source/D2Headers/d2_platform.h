@@ -41,6 +41,12 @@ extern "C" void* _AddressOfReturnAddress(void);
 #  define __builtin_frame_address(level) ((void*)((char*)_AddressOfReturnAddress() - sizeof(void*)))
 #  define __builtin_alloca _alloca
 #endif
+// An empty asm statement: keeps an otherwise empty function from being folded or elided.
+#if defined(_MSC_VER) && !defined(__clang__)
+#  define D2_EMPTY_ASM() __nop()
+#else
+#  define D2_EMPTY_ASM() __asm__ volatile("")
+#endif
 // The tree declares `typedef int _EXCEPTION_DISPOSITION` (d2_enums.h); the CRT's excpt.h
 // declares an enum of that tag. The CRT's is renamed while the system headers are read.
 #if defined(_MSC_VER) && _MSC_VER >= 1900

@@ -65,11 +65,6 @@ int __fastcall LAUNCHER_InitNetworkLobbyQueue(D2IniConfigStrc * pIniConfig) {
     return 1;
 }
 
-void __stdcall LAUNCHER_ClearBNetCallbacksAndShutdown() {
-    gpBNetCallbacks = 0;
-    Bnclient::thunk_BNMESSQUEUE_Shutdown();
-}
-
 // 1.14d mac: 002ba568
 void __stdcall LAUNCHER_SetBusyFlag() {
     gnBusyFlag = 1;

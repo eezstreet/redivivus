@@ -54,7 +54,6 @@ int __thiscall OnLeftArrow(::EditBoxImplementation * pThis, struct D2UIMouseMsgS
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __thiscall Destructor(::EditBoxImplementation * pThis);
-void __thiscall SetCharFilter(::EditBoxImplementation * pThis, fpUIWidgetCharFilter pfnCharFilter);
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::UI::Editbox::EditBoxImplementation

@@ -335,8 +335,6 @@ static char s___AUMessage_LogManager___00708124[28] = {
 int gLogMessageQueueCount = 0; D2_GLOBAL_GUARD(gLogMessageQueueCount, "gLogMessageQueueCount");
 static int gLogMessageQueueTotalBytes = 0; D2_STATIC_GUARD(gLogMessageQueueTotalBytes, "gLogMessageQueueTotalBytes");
 static char gLogFileNameArray[20][16] = {}; D2_STATIC_GUARD(gLogFileNameArray, "gLogFileNameArray");
-static char gLogFileNameArray_0__1_[20][16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }; D2_STATIC_GUARD(gLogFileNameArray_0__1_, "gLogFileNameArray_0__1_");
-static char gLogFileNameArray_0__2_[20][16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }; D2_STATIC_GUARD(gLogFileNameArray_0__2_, "gLogFileNameArray_0__2_");
 static _SYSTEMTIME gLogRealmStartupLocalTime = {}; D2_STATIC_GUARD(gLogRealmStartupLocalTime, "gLogRealmStartupLocalTime");
 static int gLogFileSlotMutex[20] = {}; D2_STATIC_GUARD(gLogFileSlotMutex, "gLogFileSlotMutex");
 static HANDLE gLogWriterThreadHandle = 0; D2_STATIC_GUARD(gLogWriterThreadHandle, "gLogWriterThreadHandle");
@@ -561,20 +559,6 @@ uint32_t __stdcall GetCpuBrandId() {
     return nBrandId;
 }
 
-uint32_t __fastcall DispatchCpuidCall(int32_t nLeaf) {
-    uint32_t nEdx;
-#if defined(_MSC_VER) && defined(_M_IX86)
-    __asm {
-      mov eax, nLeaf
-      cpuid
-      mov nEdx, edx
-    }
-#else
-    nEdx = D2_Cpuid(nLeaf)[2];
-#endif
-    return nEdx;
-}
-
 #if defined(_WIN32)
 void __stdcall LogCpuInfo() {
     // Static local variables (originally global data)
@@ -608,18 +592,6 @@ void __stdcall LogCpuInfo() {
 
 BOOL __stdcall GetLoggerState_Stub() {
     return 0;
-}
-
-uint32_t ReturnParam2_Stub(uint32_t dwParam1, uint32_t dwParam2) {
-    return dwParam2;
-}
-
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp() {
-
-}
-
-int __fastcall Unreferenced_0040eb40(int param_1) {
-    return param_1 + 8;
 }
 
 // Element ctor/dtor for the eh-vector iterator over aTaskQueueCriticalSections.
@@ -929,118 +901,11 @@ void __fastcall DeleteOldLogFile(FILETIME * pRefFileTime, char * szFileName) {
     }
 }
 
-void __fastcall CloseLogFileByName(uint8_t * szFileName) {
-    int nCmpResult;
-    uint8_t* pSearchChar;
-    int nSlot = 0;
-    char (*pSlotName)[16] = gLogFileNameArray;
-    do {
-      char* pStoredChar;
-      pStoredChar = *pSlotName;
-      pSearchChar = szFileName;
-      if (globalOpenFileHandleArray[nSlot]) {
-        nCmpResult = strcmp(pStoredChar, (char*)pSearchChar);
-        if (!nCmpResult) {
-          if (!globalOpenFileHandleArray[nSlot]) {
-            return;
-          }
-
-          fclose(globalOpenFileHandleArray[nSlot]);
-          globalOpenFileHandleArray[nSlot] = 0;
-          return;
-        }
-      }
-
-      nSlot++;
-      pSlotName++;
-      if (nSlot >= 0x14) {
-        return;
-      }
-    } while (true);
-}
-
-StormLinkStrc * __thiscall ComputeAbsoluteFromRelative(StormLinkStrc * pNode, intptr_t pBase) {
-    intptr_t nOffset = pNode->pNext;
-    if (nOffset < 0) {
-      return (StormLinkStrc*)~nOffset;
-    }
-    if (pBase < 0) {
-      pBase = (intptr_t)pNode - pNode->pPrevLink->pNext;
-    }
-
-    return (StormLinkStrc*)(nOffset + pBase);
-}
-
-void * __fastcall Unreferenced_0040f520(StormLinkStrc * pLink) {
-    return (void*)(pLink->pNext <= 0 ? 0 : pLink->pNext);
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0040f530(StormLinkStrc * pNode) {
-    StormLinkStrc** piVar3;
-    StormLinkStrc* pSVar1 = pNode->pPrevLink;
-    if (!pSVar1) {
-      return;
-    }
-
-    piVar3 = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *piVar3 = pSVar1;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-intptr_t __fastcall Unreferenced_0040f580(StormLinkedListStrc * pList) {
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = pSVar1;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-    return ~(uintptr_t)pSVar1;
-}
-
 // 1.14d mac: 002efd72
 void __fastcall FILETOOLS_SetLogFilePathWithoutDateAndExtension2(char * szSuffix) {
     char szLogsFolder[260];
     FILETOOLS_GetUserMyDocumentsDiabloIIGameLogsFolder(szLogsFolder, 0x104);
     Storm::Source::SSTR::SStrPrintf(gszLogFilePath, 0x104, "%s%s", szLogsFolder, szSuffix);
-}
-
-long __fastcall GetLogFileSize(uint8_t * szFileName) {
-    _SYSTEMTIME localTime;
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gLogFileCS);
-    CloseLogFileByName(szFileName);
-    long int nFileSize = 0;
-    FILE* pFile = OpenLogFileWithTimestamp((char*)szFileName, &localTime, "r", nullptr, nullptr, 0);
-    if (pFile) {
-      fseek(pFile, 0, 2);
-      nFileSize = ftell(pFile);
-      fclose(pFile);
-    }
-
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&gLogFileCS);
-    return nFileSize;
-}
-
-// @sourcefile .\Src\LogManager.cpp
-char * __fastcall ReadLogFileRange(uint8_t * szFileName, int32_t nStartOffset, int32_t nEndOffset) {
-    _SYSTEMTIME localTime;
-    size_t nAllocSize = nEndOffset - nStartOffset + 1;
-    int32_t nSavedStart = nStartOffset;
-    char* pBuffer = (char*)D2_ALLOC_AT(nAllocSize, ".\\Src\\LogManager.cpp", 0x10a);
-    memset(pBuffer, 0, nAllocSize);
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gLogFileCS);
-    CloseLogFileByName(szFileName);
-    FILE* pFile = OpenLogFileWithTimestamp((char*)szFileName, &localTime, "r", nullptr, nullptr, 0);
-    if (pFile) {
-      int nSeekResult;
-      nSeekResult = fseek(pFile, nSavedStart, 0);
-      if (!nSeekResult) {
-        fread(pBuffer, 1, nEndOffset - nStartOffset, pFile);
-      }
-
-      fclose(pFile);
-    }
-
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&gLogFileCS);
-    return pBuffer;
 }
 
 // Writes one log record to its log file, prefixed with the record's time of day.
@@ -1066,21 +931,6 @@ void __fastcall LogToFile(D2LogRecordStrc * pLogRecord) {
     fwrite(szText, Storm::Source::SSTR::SStrLen((char*)szText), 1, pFile);
     DWORD dwNow = GetTickCount();
     gLogFileLastAccessTimeArray[nSlot] = dwNow;
-}
-
-uint32_t * __fastcall Unreferenced_0040f810(uint32_t * pData) {
-    *pData = 0;
-    pData[1] = 0;
-    return pData;
-}
-
-int32_t __thiscall NormalizeListNodePointer(int32_t pThis, int32_t pNodePtr) {
-    if (pNodePtr) {
-      return pNodePtr;
-    }
-
-    pNodePtr = pThis + 4;
-    return pNodePtr;
 }
 
 // 1.14d mac: 002f02ad
@@ -1293,24 +1143,6 @@ void __thiscall InsertListNode(intptr_t * * ppListHead, intptr_t * * pNode, int3
     }
 }
 
-void __thiscall RemoveListNode(StormLinkedListStrc * pListHead, StormLinkStrc * pNode) {
-    StormLinkStrc** pPrevLink;
-    if (!pNode) {
-      pNode = &pListHead->head;
-    }
-
-    StormLinkStrc* pNext = pNode->pPrevLink;
-    if (!pNext) {
-      return;
-    }
-
-    pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *pPrevLink = pNext;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
 // 1.14d mac: 002f10de
 template<class T>
 void LogList<T>::UnlinkAll() {
@@ -1368,67 +1200,6 @@ void __stdcall StopLogWriterThread() {
     gLogManagerInitialized = 0;
     gLogWriterThreadStopFlag = 0;
     LeaveCriticalSection(&gLogMessageQueueCS);
-}
-
-void EnqueueLogMessage(char * szText1, char * szText2, void * pData, uint32_t nDataLen, void * pCategory, BOOL bSkipData, int32_t nVerbose) {
-    BOOL bIsBadPtr;
-    StormLinkStrc** pPrevLink;
-    if (!(!gLogWriterThreadStopFlag && gLogManagerInitialized)) {
-      return;
-    }
-    if (!bSkipData) {
-      /* UINT_PTR ucb for IsBadReadPtr */ /* void * lp for IsBadReadPtr */ bIsBadPtr = IsBadReadPtr(pData, nDataLen);
-      if (bIsBadPtr) {
-        bSkipData = 1;
-      }
-    }
-
-    int nPayloadSize = Storm::Source::SSTR::SStrLen(szText1) + (int)sizeof(D2LogDumpHeaderStrc) + 1;
-    nPayloadSize += Storm::Source::SSTR::SStrLen(szText2) + 1;
-    uint32_t nLen1;
-    if (!bSkipData) {
-      nPayloadSize += nDataLen;
-    }
-
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gLogMessageQueueCS);
-    D2LogRecordStrc* pNode = (D2LogRecordStrc*)((LogList<LogMessage>*)&gLogMessageQueueHead)->NewNode(0, nPayloadSize, 0);
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&gLogMessageQueueCS);
-    /* LPSYSTEMTIME lpSystemTime for GetLocalTime */ pNode->nSize = nPayloadSize + (int32_t)sizeof(D2LogRecordStrc);
-    pNode->nType = 2;
-    pNode->bTimestamp = 1;
-    GetLocalTime(&pNode->tTime);
-    char* pText = (char*)(pNode + 1);
-    nLen1 = Storm::Source::SSTR::SStrCopy(pText, szText1, 0x7fffffff);
-    D2LogDumpHeaderStrc* pMessageFields = (D2LogDumpHeaderStrc*)(pText + nLen1 + 1);
-    pMessageFields->pData = pData;
-    pMessageFields->nDataLen = nDataLen;
-    pMessageFields->pCategory = pCategory;
-    pMessageFields->bSkipData = bSkipData;
-    pMessageFields->bAsciiColumn = (uint32_t)!nVerbose;
-    pText = (char*)(pMessageFields + 1);
-    pText += Storm::Source::SSTR::SStrCopy(pText, szText2, 0x7fffffff) + 1;
-    if (!bSkipData) {
-      memcpy(pText, pData, nDataLen);
-    }
-
-    /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gLogMessageQueueCS);
-    StormLinkStrc* pNext = pNode->tLink.pPrevLink;
-    if (pNext) {
-      pPrevLink = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-      *pPrevLink = pNext;
-      pNode->tLink.pPrevLink->pNext = pNode->tLink.pNext;
-      pNode->tLink.pPrevLink = 0;
-      pNode->tLink.pNext = 0;
-    }
-
-    StormLinkStrc* pTail = gLogMessageQueueHead.head.pPrevLink;
-    pNode->tLink.pPrevLink = pTail;
-    pNode->tLink.pNext = pTail->pNext;
-    pTail->pNext = (intptr_t)pNode;
-    gLogMessageQueueCount++;
-    gLogMessageQueueHead.head.pPrevLink = &pNode->tLink;
-    gLogMessageQueueTotalBytes += pNode->nSize;
-    /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&gLogMessageQueueCS);
 }
 
 // lpStartAddress parameter of CreateThread
@@ -1597,17 +1368,6 @@ void LogWithCategory(char * szText1, char * szText2, ...) {
     EnqueueFormattedLogMessage(szText1, 1, 0, szText2, __va);
 }
 
-void LogSimple(char * szText, ...) {
-    va_list __va;
-    va_start(__va, szText);
-    if (!szText) {
-      ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x162);
-      exit(-1);
-    }
-
-    EnqueueFormattedLogMessage("", 0, 0, szText, __va);
-}
-
 // 1.14d mac: 002f0238
 void LogWithCategoryVarArgs(char * szText1, char * szText2, ...) {
     va_list __va;
@@ -1683,44 +1443,9 @@ void __fastcall Atomic64Load(int64_t * pllResult, int64_t * pllSource) {
 #endif
 
 #if defined(_WIN32)
-ULONGLONG __stdcall GetFreeDiskSpaceForSavePath() {
-    char szSavePath[1024];
-    Source::SFile::GetAndCreateSavePath(szSavePath, 0x400);
-    HMODULE hModule = LoadLibraryA("kernel32.dll");
-    if (hModule) {
-      pfnGetDiskFreeSpaceEx npfnGetDiskFreeSpaceEx = (pfnGetDiskFreeSpaceEx)GetProcAddress(hModule, "GetDiskFreeSpaceExA");
-      if (npfnGetDiskFreeSpaceEx) {
-        ULONGLONG uTotalFreeBytes = 0;
-        ULONGLONG uTotalBytes = 0;
-        ULONGLONG uFreeBytesAvailable = 0;
-        npfnGetDiskFreeSpaceEx(szSavePath, &uFreeBytesAvailable, &uTotalBytes, &uTotalFreeBytes);
-        FreeLibrary(hModule);
-        return uFreeBytesAvailable;
-      }
-    }
-
-    for (uint32_t nCharIndex = 0; nCharIndex < sizeof(szSavePath); nCharIndex++) {
-      if (szSavePath[nCharIndex] == '\\') {
-        szSavePath[nCharIndex + 1] = '\0';
-        break;
-      }
-    }
-
-    DWORD dwSectorsPerCluster = 0;
-    DWORD dwBytesPerSector = 0;
-    DWORD dwNumberOfFreeClusters = 0;
-    DWORD dwTotalNumberOfClusters = 0;
-    GetDiskFreeSpaceA(szSavePath, &dwSectorsPerCluster, &dwBytesPerSector, &dwNumberOfFreeClusters, &dwTotalNumberOfClusters);
-    return dwNumberOfFreeClusters * dwBytesPerSector * dwSectorsPerCluster;
-}
 #endif
 
 #if defined(_WIN32)
-void GetGlobalMemoryStatus(LPMEMORYSTATUS pMemoryStatus) {
-    memset(pMemoryStatus, 0, sizeof(*pMemoryStatus));
-    /* LPMEMORYSTATUS lpBuffer for GlobalMemoryStatus */ pMemoryStatus->dwLength = sizeof(*pMemoryStatus);
-    GlobalMemoryStatus(pMemoryStatus);
-}
 #endif
 
 #if defined(_WIN32)
@@ -1745,18 +1470,6 @@ int __stdcall IsWindowsNT() {
     return 0;
 }
 #endif
-
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp_Unref_00413740() {
-
-}
-
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp_Unref_00416750() {
-
-}
-
-void __stdcall LOGMANAGER_UnwindDestructor_NoOp_Unref_00416760() {
-
-}
 
 // compiler-generated C++ EH handler; its frame is never registered with the OS
 int SehHandler_6c9e6a(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext) {

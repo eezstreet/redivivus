@@ -547,33 +547,9 @@ BOOL __stdcall D2CheckExpansionGame() {
     return MPQ_d2expMpq_Exists;
 }
 
-void __stdcall Return_Unref_00409c70() {
-
-}
-
-void __stdcall Return_Unref_0040a030() {
-
-}
-
-int32_t __stdcall FOG_GetAsyncFileCount_ReturnZero_Unref_0040a070() {
-    return 0;
-}
-
 // 1.14d mac: 002eab34
 int32_t __stdcall FOG_GetAsyncFileCount_ReturnZero() {
     return 0;
-}
-
-void __stdcall Return_Unref_0040ada0() {
-
-}
-
-void __stdcall Return_Unref_0040b110() {
-
-}
-
-void __stdcall Return_Unref_0040b120() {
-
 }
 
 // 1.14d mac: 002f32f7
@@ -596,19 +572,6 @@ float __stdcall MATH_sinTable_f32_Lookup(uint32_t findex) {
 // so the parameter is void* - the specific type cannot be carried through the generic helper.
 void __fastcall THREADING_DeleteCriticalSection_Thunk(void * pElement) {
     /* LPCRITICAL_SECTION lpCriticalSection for DeleteCriticalSection */ DeleteCriticalSection((LPCRITICAL_SECTION)pElement);
-}
-
-void __fastcall THREADING_EnterCriticalSection_Thunk(void * pElement) {
-    EnterCriticalSection((LPCRITICAL_SECTION)pElement);
-}
-
-void __fastcall THREADING_LeaveCriticalSection_Thunk(void * pElement) {
-    LeaveCriticalSection((LPCRITICAL_SECTION)pElement);
-}
-
-// compiler-generated C++ EH handler; its frame is never registered with the OS
-_EXCEPTION_DISPOSITION __GSHandlerCheck_EH_6ca548(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext) {
-    return ExceptionContinueSearch;
 }
 
 } // namespace Fog

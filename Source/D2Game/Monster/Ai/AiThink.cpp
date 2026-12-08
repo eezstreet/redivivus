@@ -247,10 +247,6 @@ using ::D2Common::Units::GetXPosFromDynamicPathUnitInline;
 using ::D2Common::Units::GetYPosFromDynamicPathUnitInline;
 using ::D2Common::Units::GetAnimModeInline;
 
-uint32_t __fastcall ReturnFirstArgument_Unref_00518b90(uint32_t * pdwParam) {
-    return *pdwParam;
-}
-
 // Returns the squared Euclidean distance between two units' world positions. Reads static path coords for objects/items (unit types 2, 4-5) and dynamic path coords for monsters/players. Used by monster AI range checks.
 // 1.14d mac: 001a6e42
 int32_t __fastcall GetDistanceBetween(D2UnitStrc * pUnit, D2UnitStrc * pOther) {
@@ -1819,14 +1815,6 @@ void __fastcall MONSTERAI_ExecuteAiFunction(::SGAMEDATA * pGame, D2UnitStrc * pU
     }
 
     aiParam.pMonsterAiGeneral->fpFunction(pGame, pUnit, &aiParam);
-}
-
-void __fastcall AI_Fn1_None_Unref_005b72a0(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-
-}
-
-void __fastcall AI_Fn1_None_Unref_005b8740(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-
 }
 
 } // namespace D2Game::Monster::AI

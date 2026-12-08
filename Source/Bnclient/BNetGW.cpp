@@ -262,18 +262,6 @@ void __thiscall GetGatewayList(D2BNetGatewayAccessStr * pThis, char * szText) {
     pThis->nFormatVersion = 0;
 }
 
-// 1.14d mac: 00054afa
-void __fastcall GetBattlenetGatewayList(D2BNetGatewayAccessStr * nGatewayAccess) {
-    /* 0x118270  7  ?GetBattlenetGatewayList@BNGatewayAccess@@AAEXXZ */ nGatewayAccess->bIsOverride = 0;
-    GetGatewayList(nGatewayAccess, "Override Battle.net gateways");
-    if (nGatewayAccess->pGatewayData) {
-      nGatewayAccess->bIsOverride = 1;
-      return;
-    }
-
-    GetGatewayList(nGatewayAccess, "Diablo II Battle.net gateways");
-}
-
 // 1.14d mac: 00054a8e
 void __fastcall GetBattlenetRealmsList(D2BNetGatewayAccessStr * nGatewayAccess) {
     uint32_t _bFileLoaded;
@@ -301,18 +289,6 @@ static uint32_t * __stdcall WritingDefaultGatewayList(DWORD * pdwFileSize) {
 
     *pdwFileSize = dwFileSize;
     return pFileData;
-}
-
-// 1.14d mac: 00054cac
-void __fastcall WriteDefaultGatewayList(char * szText) {
-    char* szTextCopy;
-    /* 0x118360  23  ?WriteDefaultGatewayList@BNGatewayAccess@@AAEXXZ */ Bnet::BnetLog_WriteLine("Writing default gateway list");
-    uint32_t* pFileData = WritingDefaultGatewayList((DWORD*)&szTextCopy);
-    if (!pFileData) {
-      return;
-    }
-
-    UpdateGatewaysFromIni((D2BNetGatewayAccessStr*)szText, (char*)pFileData);
 }
 
 // Registers: pGatewayAccess in ECX (__thiscall) is passed by the callers but not read.
@@ -632,20 +608,6 @@ void __stdcall UpdateGatewaysFromIni(D2BNetGatewayAccessStr * pClientSideData, c
 } // namespace Bnclient::BNGatewayAccess
 
 namespace Bnclient {
-
-int * __thiscall BNCLIENT_InitFilestream(int * pStream, char * szFilePath) {
-    Storm::Source::SLog::SLogCreate(szFilePath, 0, pStream);
-    return pStream;
-}
-
-void * __thiscall BNCLIENT_DestroyCompressor(void * pCompressor, uint8_t bFreeMemory) {
-    Storm::Source::SLog::SLogClose(*(uint32_t*)pCompressor);
-    if (bFreeMemory & 1) {
-      Storm::Source::SMem::SMemFree(pCompressor, "delete", -1, 0);
-    }
-
-    return pCompressor;
-}
 
 // Initializes the BNet lobby chat message queue via BNMESSQUEUE_Initialize, then returns a pointer to the global sgBNetClientCallbacks structure used for lobby chat callbacks.
 D2BNetClientCallbacksStrc * __fastcall BNCLIENT_GetCallbacks() {

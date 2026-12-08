@@ -614,12 +614,8 @@ namespace D2Client::GAME::SCmd {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-void __fastcall SCMD_Rcv_IgnoreShared_Unref_0045b090(char * pBytes);
-void __fastcall SCMD_Rcv_IgnoreShared_Unref_0045b0a0(char * pBytes);
-void __fastcall SCMD_SetOrClearBitFlag(struct D2UnitStrc * pUnit, uint32_t dwFlagMask, int32_t bSet);
 int32_t __stdcall GetTxtMonStatsSize();
 void __fastcall SCMD_ClearPlayerTradeFields(struct D2UnitStrc * pUnit);
-int Unreferenced_0045c4e0();
 // Writes the character save data to disk. Constructs the full .d2s file path from the save directory and character name, validates the save buffer signature (0xaa55aa55), extracts the player status byte from the appropriate offset based on version (offset 0x18 for version <92, 0x24 for version >=92), then writes the entire raw save buffer to the file.
 void __stdcall SaveCharacter();
 // CLIENT CONNECTION PACKET HANDLER (0xAF-0xB4)
@@ -634,12 +630,6 @@ void __fastcall SCMD_Rcv_IgnoreShared(char * pBytes);
 // A 5-byte thunk whose entire body is a tail call to
 // D2Game::Game::Msg::NET_D2GS_CLIENT_Send_0x6B(pBytes).
 void __stdcall NET_D2GS_CLIENT_Incoming0x02_LoadSuccess();
-// Returns the act of the level containing the player's current room; halts (line 1319) when there is no current room.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __stdcall CLIENT_GetCurrentRoomAct();
-// Returns the act of the level containing pUnit's room; halts (line 1336) when the unit has no room.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-int __fastcall CLIENT_GetUnitAct(struct D2UnitStrc * pUnit);
 // 0x04 sets ServerLoadingComplete=1 / _gLevelLoadInProgress=0, calls
 // GetActNoFromLevelNumber (result discarded), and clears the player's pending interact / queued skill
 // / target. 0x05 @0045ca30 tears down: frees weather DC6s, reinitialises the memory pools, sets

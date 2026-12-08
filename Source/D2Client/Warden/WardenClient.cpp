@@ -158,35 +158,6 @@ static BOOL __stdcall WARDEN_VerifyModuleSignature(uint32_t nTotalLen, char * sz
     return bValid;
 }
 
-D2WardenModuleStrc * __fastcall Unreferenced_0047fbc0(D2WardenModuleStrc * pModule) {
-    pModule->pLibrary = 0;
-    pModule->nImageSize = 0;
-    pModule->nLoadedLibraryCount = 0;
-    pModule->pModuleObject = 0;
-    pModule->pfnCreateInterface = 0;
-    return pModule;
-}
-
-// @sourcefile .\WARDEN\WardenClient.cpp
-void __fastcall WARDEN_CbAllocModuleStruct(uint32_t nSize) {
-    Storm::Source::SMem::SMemAlloc(nSize, ".\\WARDEN\\WardenClient.cpp", 0x10d, 0);
-}
-
-// @sourcefile .\WARDEN\WardenClient.cpp
-void __fastcall WARDEN_CbFreeModuleStruct(void * pModuleStruct) {
-    Storm::Source::SMem::SMemFree(pModuleStruct, ".\\WARDEN\\WardenClient.cpp", 0x117, 0);
-}
-
-// @sourcefile .\WARDEN\WardenClient.cpp
-D2WardenModuleStrc * __thiscall WARDEN_DestroyModuleObject(D2WardenModuleStrc * ppModule, uint8_t bFreeStruct) {
-    WARDEN_FreeModuleLibraries(ppModule);
-    if (bFreeStruct & 1) {
-      Storm::Source::SMem::SMemFree(ppModule, ".\\WARDEN\\WardenClient.cpp", 0x117, 0);
-    }
-
-    return ppModule;
-}
-
 // @sourcefile .\WARDEN\WardenClient.cpp
 static BOOL __stdcall WARDEN_DecryptAndLoadModule(void * pSrcData, void * pRc4Key, uint32_t nSize) {
     // Static local variables (originally global data)
@@ -787,16 +758,6 @@ static BOOL __stdcall WARDEN_ResolveAndLoadModule(void * pRc4Key, uint8_t * pMod
 #if !defined(_WIN32)
 // Windows-only: the Mac build loads no Warden module.
 #else
-BOOL __stdcall WARDEN_DownloadModule(char * szKey, void * pData, uint32_t nSize) {
-    _FILETIME fileTime;
-    if (!sgpUnknownSequence) {
-      return 0;
-    }
-
-    /* LPFILETIME lpSystemTimeAsFileTime for GetSystemTimeAsFileTime */ GetSystemTimeAsFileTime(&fileTime);
-    BOOL bResult = sgpUnknownSequence->pfnCacheWriteData(szKey, pData, nSize, &fileTime, -1, -1);
-    return bResult;
-}
 #endif
 
 } // namespace D2Client::Warden

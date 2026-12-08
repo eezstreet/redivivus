@@ -57,7 +57,6 @@ D2GfxSettingsStrc D2GFXRenderedData = {
     /* .bVSync = */ 0x1,
     /* .bBlendedShadows = */ 0x1
 }; D2_GLOBAL_GUARD(D2GFXRenderedData, "D2GFXRenderedData");
-static D2GfxSettingsStrc dwD2GFX_Gamma = {}; D2_STATIC_GUARD(dwD2GFX_Gamma, "dwD2GFX_Gamma");
 static BOOL bAspect = 0x1; D2_STATIC_GUARD(bAspect, "bAspect");
 #if D2_OS_MAC
 // 00548a8c: the Mac build keeps the flag the other way round, set while the cursor is hidden.
@@ -121,13 +120,6 @@ static int gnTileClipRight = 0; D2_STATIC_GUARD(gnTileClipRight, "D2gfx::gnTileC
 } // namespace D2gfx
 namespace D2gfx::D2GFX {
 
-void __stdcall RENDERING_ToggleCurrentEngineFlags() {
-    // Static local variables (originally global data)
-    static uint32_t gnCurrentEngineFlags; D2_STATIC_GUARD_BSS(gnCurrentEngineFlags, "D2gfx::D2GFX::RENDERING_ToggleCurrentEngineFlags::gnCurrentEngineFlags");
-
-    gnCurrentEngineFlags = (uint32_t)!gnCurrentEngineFlags;
-}
-
 // JMP thunk
 // 1.14d mac: 000dc320
 BOOL __stdcall D2GFX_GetPerspectiveCapable_ForPerspectiveItem() {
@@ -143,10 +135,6 @@ BOOL __stdcall D2GFX_CheckGamma_ForGammaItem() {
 // JMP thunk
 void thunk_D2GFX_ResetViewport() {
     ::D2gfx::D2GFX::D2GFX_ResetViewport();
-}
-
-int __stdcall Unreferenced_004f5040(int param_1, int param_2, int param_3) {
-    return 0;
 }
 
 BOOL __stdcall D2GFX_Release() {
@@ -172,10 +160,6 @@ BOOL __stdcall D2GFX_Release() {
 
 eD2RendererMode __stdcall D2GFX_GetRendererMode() {
     return eRendererMode;
-}
-
-BOOL __stdcall D2GFX_GetWindowed() {
-    return bD2GFX_Windowed;
 }
 
 // 1.14d mac: 002b4d71
@@ -215,10 +199,6 @@ uint32_t __stdcall D2GFX_IsPerspectiveActive() {
 // 1.14d mac: 002b4cf8
 void __stdcall D2GFX_SetPerspective(BOOL bPerspective) {
     D2GFXRenderedData.bPerspectiveEnabled = bPerspective;
-}
-
-BOOL __stdcall D2GFX_GetBlendedShadows() {
-    return D2GFXRenderedData.bBlendedShadows;
 }
 
 // 1.14d mac: 002b4dc8
@@ -341,14 +321,6 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     }
 
     return bResult;
-}
-
-void __stdcall RENDERER_TogglePerspective() {
-    D2GFXRenderedData.bPerspectiveEnabled = (uint32_t)!D2GFXRenderedData.bPerspectiveEnabled;
-}
-
-void __stdcall RENDERER_ToggleBlendedShadows() {
-    D2GFXRenderedData.bBlendedShadows = (uint32_t)!D2GFXRenderedData.bBlendedShadows;
 }
 
 BOOL __stdcall D2GFX_ToggleLowQuality() {
@@ -611,17 +583,6 @@ uint32_t __stdcall IsFullscreen() {
 
     bIsFullscreen = (uint32_t)!bD2GFX_Windowed;
     return bIsFullscreen;
-}
-
-BOOL __stdcall D2GFX_ActivateWindow(BOOL bActive) {
-    if (!RENDERER_CurrentRenderedFunctions) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1d7);
-      exit(-1);
-    }
-
-    bD2GFX_Windowed = (BOOL)!bActive;
-    BOOL bResult = RENDERER_CurrentRenderedFunctions->nfpActivateWindow(bActive);
-    return bResult;
 }
 
 #if D2_OS_MAC
@@ -920,12 +881,6 @@ BOOL __stdcall D2GFX_BeginScene(BOOL bClear, DWORD nRed, DWORD nGreen, DWORD nBl
     return bResult;
 }
 
-double __stdcall D2GFX_GetPerformanceFrequency() {
-    LARGE_INTEGER liFrequency;
-    /* LARGE_INTEGER * lpFrequency for QueryPerformanceFrequency */ QueryPerformanceFrequency(&liFrequency);
-    return (double)liFrequency.QuadPart;
-}
-
 // 1.14d mac: 002b4fe1
 double D2GFX_CalculateGammaRamp() {
     // Static local variables (originally global data)
@@ -994,20 +949,8 @@ uint32_t __stdcall D2GFX_IsWindowActive() {
     return (uint32_t)D2gfx::Registry::HasCap(eRendererMode, D2gfx::Registry::CAP_ACCELERATED);
 }
 
-void __stdcall D2GFX_DrawRect(RECT * pRect, BYTE nPaletteIndex) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawRect(pRect, nPaletteIndex);
-}
-
 void __stdcall D2GFX_DrawRectEx(RECT * pRect, BYTE nPaletteIndex) {
     RENDERER_CurrentRenderedFunctions->nfpDrawRectEx(pRect, nPaletteIndex);
-}
-
-void __stdcall D2GFX_DrawSolidRect(RECT * pRect, BYTE nPaletteIndex) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawSolidRect(pRect, nPaletteIndex);
-}
-
-void __stdcall D2GFX_DrawSolidSquare(POINT * pPoint, BYTE nSize, BYTE nPaletteIndex) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawSolidSquare(pPoint, nSize, nPaletteIndex);
 }
 
 // 1.14d mac: 002b50c2
@@ -1097,10 +1040,6 @@ void __stdcall D2GFX_DrawImageColoredShape(D2GfxDataStrc * pDC6Context, int32_t 
     RENDERER_CurrentRenderedFunctions->nfpDrawImageFast(pDC6Context, nPositionX, nPositionY, nPaletteIndex);
 }
 
-void __stdcall D2GFX_DebugFillBackBuffer(int32_t nXpos, int32_t nYpos) {
-    RENDERER_CurrentRenderedFunctions->nfpDebugFillBackBuffer(nXpos, nYpos);
-}
-
 void __stdcall D2GFX_UpdateScaleFactor() {
     gnD2GFX_ActiveScaleFactor = gnD2GFX_RequestedScaleFactor;
     RENDERER_CurrentRenderedFunctions->nfpUpdateScaleFactor(gnD2GFX_RequestedScaleFactor);
@@ -1113,31 +1052,6 @@ int32_t __stdcall D2GFX_GetScaleFactor() {
 void __stdcall D2GFX_SetDefaultScaleFactor() {
     gnD2GFX_ActiveScaleFactor = 0x100;
     RENDERER_CurrentRenderedFunctions->nfpUpdateScaleFactor(0x100);
-}
-
-int Unreferenced_004f6610() {
-    int iVar1 = gnD2GFX_RequestedScaleFactor;
-    if (gnD2GFX_RequestedScaleFactor < 0x200) {
-      iVar1 = gnD2GFX_RequestedScaleFactor + 0x20;
-      gnD2GFX_RequestedScaleFactor = iVar1;
-      if (iVar1 > 0x200) {
-        gnD2GFX_RequestedScaleFactor = 0x200;
-      }
-    }
-
-    return iVar1;
-}
-
-int Unreferenced_004f6640() {
-    if (gnD2GFX_RequestedScaleFactor > 0x100) {
-      int nScale = gnD2GFX_RequestedScaleFactor -= 0x20;
-      if (nScale < 0x100) {
-        gnD2GFX_RequestedScaleFactor = 0x100;
-      }
-      return nScale;
-    }
-
-    return gnD2GFX_RequestedScaleFactor;
 }
 
 // 1.14d mac: 002b52cd
@@ -2418,10 +2332,6 @@ void __stdcall D2GFX_SetupRenderFunctions() {
     pRenderSurfaceBuffer = 0;
 }
 
-void Unreferenced_004f8dd0() {
-
-}
-
 void __fastcall fpFillYBufferTable(void * ppvBits, int32_t nWidth, int32_t nHeight, int32_t a4) {
     // Static local variables (originally global data)
     static uint32_t fnFillYTableCookie = -0x1; D2_STATIC_GUARD(fnFillYTableCookie, "D2gfx::fpFillYBufferTable::fnFillYTableCookie");
@@ -2456,10 +2366,6 @@ void __fastcall PALETTE_InitColorLookupTables(BYTE * * ppPaletteTable) {
     for (int i = 0; i < (int)_countof(gaPaletteColorLUT); i++) {
       memcpy(gaPaletteColorLUT[i], gaPaletteBlendEntries[i + 3], sizeof(gaPaletteColorLUT[i]));
     }
-}
-
-void Unreferenced_004f8e90() {
-    D2GFX_SetPaletteTable(gaPaletteBlendEntries);
 }
 
 void __stdcall D2GFX_InitializeWindowSize() {

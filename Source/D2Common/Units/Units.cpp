@@ -320,10 +320,6 @@ static int gaAnimTableExpansion[80] = {
 
 namespace D2Common::Units {
 
-void __stdcall Return_Unref_005fe100(D2UnitStrc * pUnit, int32_t nParam) {
-
-}
-
 // 1.14d mac: 0018e710 D2Common::Units::Units::GetDirection
 uint8_t __stdcall GetDirection(D2UnitStrc * pUnit) {
     uint8_t byDirection;
@@ -440,26 +436,6 @@ void __stdcall Free(D2UnitStrc * pUnit) {
     pUnit->eUnitType = UNIT_COUNT;
     pUnit->nUnitGUID = -1;
     D2_FREE_POOL_AT(pUnit->pMemory, pUnit, ".\\UNITS\\Units.cpp", 0x6a4);
-}
-
-void __fastcall UNITS_SetWarpStaticPathCoords(D2UnitStrc * pUnit, int32_t nPosX, int32_t nPosY, int32_t nUnkX, int32_t nUnkY) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6af);
-      exit(-1);
-    } else {
-      D2StaticPathStrc* pStaticPath;
-      if (pUnit->eUnitType != UNIT_WARP) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6b1);
-        exit(-1);
-      }
-
-      pStaticPath = pUnit->pPath.pStaticPath;
-      pStaticPath->nPosX = nPosX;
-      pStaticPath->nPosY = nPosY;
-      pStaticPath->nUnkX = nUnkX;
-      pStaticPath->nUnkY = nUnkY;
-      return;
-    }
 }
 
 // 1.14d mac: 0018eaad
@@ -640,82 +616,6 @@ int32_t __stdcall GetScreenY(D2UnitStrc * pUnit) {
     return pUnit->pPath.pStaticPath->nScreenY;
 }
 
-int32_t __stdcall GetAbsoluteXDistance(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    int nX1;
-    int nX2;
-    eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      nX1 = pUnit->pPath.pStaticPath->nPosX;
-    } else if (pUnit->pPath.pDynamicPath) {
-      nX1 = PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
-    } else {
-      nX1 = 0;
-    }
-
-    eUnitType = pUnit2->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      nX2 = pUnit2->pPath.pStaticPath->nPosX;
-    } else if (pUnit2->pPath.pDynamicPath) {
-      nX2 = PATH::DynamicPath::GetXPos(pUnit2->pPath.pDynamicPath);
-    } else {
-      nX2 = 0;
-    }
-
-    int32_t nAbsDiff = nX1 - nX2;
-    if (nAbsDiff < 0) {
-      nAbsDiff = -nAbsDiff;
-    }
-
-    return nAbsDiff;
-}
-
-int32_t __stdcall GetAbsoluteYDistance(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    int nY1;
-    int nY2;
-    eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      nY1 = pUnit->pPath.pStaticPath->nPosY;
-    } else if (pUnit->pPath.pDynamicPath) {
-      nY1 = PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
-    } else {
-      nY1 = 0;
-    }
-
-    eUnitType = pUnit2->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      nY2 = pUnit2->pPath.pStaticPath->nPosY;
-    } else if (pUnit2->pPath.pDynamicPath) {
-      nY2 = PATH::DynamicPath::GetYPos(pUnit2->pPath.pDynamicPath);
-    } else {
-      nY2 = 0;
-    }
-
-    int32_t nAbsDiff = nY1 - nY2;
-    if (nAbsDiff < 0) {
-      nAbsDiff = -nAbsDiff;
-    }
-
-    return nAbsDiff;
-}
-
-void __stdcall SetScreenX(D2UnitStrc * pUnit, int32_t nTargetX) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7b2);
-      exit(-1);
-    }
-
-    PATH::DynamicPath::SetScreenX(pUnit->pPath.pDynamicPath, nTargetX);
-}
-
-void __stdcall SetScreenY(D2UnitStrc * pUnit, int32_t nTargetY) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7be);
-      exit(-1);
-    }
-
-    PATH::DynamicPath::SetScreenY(pUnit->pPath.pDynamicPath, nTargetY);
-}
-
 // NOTE: Return type changed void→short int (1 callers, MEDIUM confidence)
 // 1.14d mac: 0018ef1c
 void __stdcall GetCoords(D2UnitStrc * pUnit, POINT * pPoint) {
@@ -765,24 +665,6 @@ void __stdcall GetScreenCoords(D2UnitStrc * pUnit, POINT * pPoint) {
     D2StaticPathStrc* pDVar1 = pUnit->pPath.pStaticPath;
     pPoint->x = pDVar1->nScreenX;
     pPoint->y = pDVar1->nScreenY;
-}
-
-void __fastcall SetTargetXYForWarp(D2UnitStrc * pUnit, int32_t nTargetX, int32_t nTargetY) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7ff);
-      exit(-1);
-    } else {
-      D2StaticPathStrc* pStaticPath;
-      if (pUnit->eUnitType != UNIT_WARP) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x801);
-        exit(-1);
-      }
-
-      pStaticPath = pUnit->pPath.pStaticPath;
-      pStaticPath->nScreenX = nTargetX;
-      pStaticPath->nScreenY = nTargetY;
-      return;
-    }
 }
 
 // 1.14d mac: 0018f03b D2Common::Units::Units::GetCollisionType
@@ -919,96 +801,6 @@ void __stdcall SetTargetUnitForDynamicUnit(D2UnitStrc * pUnit, D2UnitStrc * pTar
 
       PATH::DynamicPath::SetTarget(pUnit->pPath.pDynamicPath, pTargetUnit);
       return;
-    }
-}
-
-eD2UnitType __stdcall GetTargetTypeFromDynamicUnit(D2UnitStrc * pUnit) {
-    eD2UnitType eUnitType;
-    eD2UnitType nUnit;
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8b9);
-      exit(-1);
-    } else {
-      int nTargetId;
-      eUnitType = pUnit->eUnitType;
-      if (!(eUnitType == UNIT_PLAYER || eUnitType == UNIT_MONSTER || eUnitType == UNIT_MISSILE)) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8bb);
-        exit(-1);
-      }
-
-      /* pUnit is reused here for return */ PATH::DynamicPath::GetTargetTypeAndGUID(pUnit->pPath.pDynamicPath, (eD2UnitType*)&nUnit, &nTargetId);
-      return nUnit;
-    }
-}
-
-int32_t __stdcall GetTargetGUIDFromDynamicUnit(D2UnitStrc * pUnit) {
-    eD2UnitType eOwnUnitType;
-    int32_t nUnit;
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x8ca);
-      exit(-1);
-    } else {
-      eD2UnitType eUnitType;
-      eOwnUnitType = pUnit->eUnitType;
-      if (!(eOwnUnitType == UNIT_PLAYER || eOwnUnitType == UNIT_MONSTER || eOwnUnitType == UNIT_MISSILE)) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x8cc);
-        exit(-1);
-      }
-
-      PATH::DynamicPath::GetTargetTypeAndGUID(pUnit->pPath.pDynamicPath, &eUnitType, (int*)&nUnit);
-      return nUnit;
-    }
-}
-
-void __stdcall SetTargetUnitForPlayerOrMonster(D2UnitStrc * pUnit, D2UnitStrc * pTargetUnit) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x8dc);
-      exit(-1);
-    } else {
-      if (!(pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER)) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x8de);
-        exit(-1);
-      }
-
-      PATH::DynamicPath::SetTarget(pUnit->pPath.pDynamicPath, pTargetUnit);
-      return;
-    }
-}
-
-void __stdcall SetAnimSpeedForMonster(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      return;
-    }
-
-    switch (pUnit->eUnitType) {
-      case UNIT_MONSTER:
-        {
-          int nClassId = pUnit->nClassId;
-          D2MonStatsTxt* pMonStatsTxt = nullptr;
-          if (nClassId >= 0 && nClassId < ITEMS::Items::sgptDataTable->nTxtMonStatsSize) {
-            pMonStatsTxt = &ITEMS::Items::sgptDataTable->pTxtMonStats[nClassId];
-          }
-          if (!pMonStatsTxt) {
-            pUnit->nAnimSpeed = 0;
-            return;
-          }
-          if (!pUnit->pStatsEx) {
-            pUnit->nAnimSpeed = pMonStatsTxt->wWalkAnimSpeed;
-            return;
-          }
-
-          int nVelocityPct = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_velocitypercent, 0);
-          short int nBaseAnimSpeed;
-          if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Skill3) {
-            nBaseAnimSpeed = pMonStatsTxt->wRunAnimSpeed;
-          } else {
-            nBaseAnimSpeed = pMonStatsTxt->wWalkAnimSpeed;
-          }
-
-          int nAnimSpeed = nBaseAnimSpeed * nVelocityPct / 100; // steer-ok: the windef.h min/max macros evaluate their argument more than once
-          pUnit->nAnimSpeed = (short int)min(max(nAnimSpeed, 0), 0x7fff); // steer-ok: windef.h min/max macros
-          break;
-        }
     }
 }
 
@@ -1198,19 +990,6 @@ int32_t __stdcall GetAnimOrSeqMode(D2UnitStrc * pUnit) {
     }
 
     return static_cast<int32_t>(pUnit->eAnimMode.ePlayerMode);
-}
-
-void __stdcall SetAnimOrSeqMode(D2UnitStrc * pUnit, int32_t nAnimMode) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0xa92);
-      exit(-1);
-    }
-    if ((pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER) && pUnit->pAnimSeq) {
-      pUnit->nSeqMode = nAnimMode;
-      return;
-    }
-
-    pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(nAnimMode);
 }
 
 // 1.14d mac: 0019034f
@@ -1569,32 +1348,6 @@ void __stdcall GetFrameMetrics(D2UnitStrc * pUnit, int * pCurrentFrame, int * pF
     *pFrameCount = pUnit->nFrameCount;
 }
 
-// 1.14d mac: 001904df
-void __stdcall SetAnimActionFrame(D2UnitStrc * pUnit, int32_t nFrame) {
-    if (!pUnit) {
-      return;
-    }
-
-    D2AnimDataRecordStrc* pAnimData = pUnit->pAnimData;
-    if (!(pAnimData && nFrame < 0x90)) {
-      return;
-    }
-    if (pAnimData->pFrameFlags[nFrame] == 1) {
-      pUnit->nActionFrame = 1;
-    }
-    if (pAnimData->pFrameFlags[nFrame] == 2) {
-      pUnit->nActionFrame = 2;
-    }
-    if (pAnimData->pFrameFlags[nFrame] == 3) {
-      pUnit->nActionFrame = 3;
-    }
-    if (pAnimData->pFrameFlags[nFrame] != 4) {
-      return;
-    }
-
-    pUnit->nActionFrame = 4;
-}
-
 // 1.14d mac: 0019087e
 int32_t __stdcall GetEventFrameInfo(D2UnitStrc * pUnit, int32_t nFrame) {
     if (!pUnit) {
@@ -1637,26 +1390,6 @@ BOOL __stdcall HasCollision(D2UnitStrc * pUnit) {
     }
 
     return 1;
-}
-
-D2SkillStrc * __stdcall GetSkillFromSkillId(D2UnitStrc * pUnit, eD2Skills eSkill) {
-    D2SkillsTxt* pSkillsTxtRecord = (int)eSkill >= 0 && (int)eSkill < ITEMS::Items::sgptDataTable->nTxtSkillsCount ? &ITEMS::Items::sgptDataTable->pTxtSkills[static_cast<uint32_t>(eSkill)] : nullptr;
-    if (!pSkillsTxtRecord) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdfb);
-      exit(-1);
-    }
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x638);
-      exit(-1);
-    }
-
-    for (D2SkillStrc* pSkill = Skills::GetFirstSkill(pUnit->pSkillsList); pSkill; pSkill = pSkill->pNext) {
-      if (pSkill->pRecord == pSkillsTxtRecord) {
-        return pSkill;
-      }
-    }
-
-    return nullptr;
 }
 
 // 1.14d mac: 00190958
@@ -2103,20 +1836,6 @@ void __stdcall SetObjectPortalFlags(D2UnitStrc * pUnit, uint8_t nPortalFlag) {
 
       pUnit->pUnitData.pUnitDataObject->nPortalFlags = nPortalFlag;
       return;
-    }
-}
-
-BOOL __stdcall CheckObjectPortalFlag(D2UnitStrc * pUnit, uint8_t nPortalFlag) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xffa);
-      exit(-1);
-    } else {
-      if (pUnit->eUnitType != UNIT_OBJECT) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xffb);
-        exit(-1);
-      }
-
-      return (uint32_t)((pUnit->pUnitData.pUnitDataObject->nPortalFlags & nPortalFlag) != 0);
     }
 }
 

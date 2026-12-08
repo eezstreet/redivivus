@@ -442,41 +442,6 @@ int32_t gaPathDirectionLookupTable[9] = {
 
 namespace D2Common::Drlg::Path {
 
-// Computes an approximate isometric distance between two points (x1,y1) and (x2,y2).
-// Uses a fast heuristic: min(|dx|,|dy|) + max(|dx|,|dy|) * 2.
-// Takes 4 separate coordinate parameters via fastcall (ECX=x1, EDX=y1, stack=x2, stack=y2).
-int32_t __fastcall DRLGPATH_GetApproxDistance(int32_t nY1, int32_t nY2, int32_t nX2, int32_t nX1) {
-    int nDx = nY1 - nX2;
-    if (nDx < 0) {
-      nDx = -nDx;
-    }
-
-    int nDy = nY2 - nX1;
-    if (nDy < 0) {
-      nDy = -nDy;
-    }
-    return (nDx < nDy ? nDx : nDy) + (nDx > nDy ? nDx : nDy) * 2;
-}
-
-// Computes an approximate isometric distance between two packed coordinate points.
-// Each uint32 encodes x in low 16 bits and y in high 16 bits.
-// Same heuristic as DRLGPATH_GetApproxDistance: min(|dx|,|dy|) + max(|dx|,|dy|) * 2.
-int32_t __stdcall DRLGPATH_GetApproxDistancePacked(uint32_t nPackedCoord1, uint32_t nPackedCoord2) {
-    int nDx = (uint16_t)nPackedCoord2 - (uint16_t)nPackedCoord1;
-    if (nDx < 0) {
-      nDx = -nDx;
-    }
-
-    int nDy = (nPackedCoord2 >> 0x10) - (nPackedCoord1 >> 0x10);
-    if (nDy < 0) {
-      nDy = -nDy;
-    }
-
-    int nMin = nDx < nDy ? nDx : nDy; // steer-ok: MIN then MAX of the two axis deltas, weighted distance min + 2*max
-    int nMax = nDx > nDy ? nDx : nDy;
-    return nMin + nMax * 2;
-}
-
 // Core direction index computation from two points given as separate coordinates.
 // Clamps the ratio of dx/dy into a 5x5 grid producing an index 0-24.
 // The index is used to look up direction bytes and path vectors from static tables
@@ -574,21 +539,6 @@ clamp_y:
     return nDeltaX * 5 + 0xc + nDeltaY;
 }
 
-// Returns a single direction byte (0-7) between two points (separate coords).
-// Uses DRLGPATH_GetDirectionIndex to get the 5x5 table index, then looks up
-// the first byte of the 3-byte entry at table 0x6f1648.
-uint32_t __fastcall DRLGPATH_GetDirection(int32_t nX1, int32_t nY1, int32_t nX2, int32_t nY2) {
-    int32_t nDirIndex = DRLGPATH_GetDirectionIndex(nY2, nX1, nY1, nX2);
-    return (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3];
-}
-
-// Returns a single direction byte (0-7) between two packed coordinate points.
-// Packed variant of DRLGPATH_GetDirection, using DRLGPATH_GetDirectionIndexPacked.
-uint32_t __stdcall DRLGPATH_GetDirectionPacked(uint32_t nPackedFrom, uint32_t nPackedTo) {
-    int32_t nDirIndex = DRLGPATH_GetDirectionIndexPacked(nPackedFrom, nPackedTo);
-    return (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3];
-}
-
 // Returns the primary path direction vector (first dword of 12-byte entry) between
 // two points given as separate coordinates. Used by DRLGOUTROOM_FindPathBetweenExits
 // and DRLGOUTROOM_PathSearchStep for outdoor pathfinding.
@@ -605,17 +555,6 @@ int __stdcall DRLGPATH_GetPathDirectionPacked(uint32_t nPackedFrom, uint32_t nPa
 }
 
 // Returns all 3 path direction vectors (3 dwords from 12-byte table entry at 0x6f1518)
-// between two points given as separate coordinates. Writes the primary direction and
-// two alternate directions to the output array (paDirOut).
-// Separate-coords variant; fastcall with ECX=y2, EDX=x1, stack=y1, stack=x2, stack=pOut.
-void __fastcall DRLGPATH_GetPathDirectionTriplet(int32_t nX1, int32_t nY1, int32_t nX2, int32_t nY2, int * paDirOut) {
-    int32_t nDirIndex = DRLGPATH_GetDirectionIndex(nY2, nX1, nY1, nX2);
-    *paDirOut = gPathDirectionTable[nDirIndex * 3];
-    paDirOut[1] = gPathDirectionTable[nDirIndex * 3 + 1];
-    paDirOut[2] = gPathDirectionTable[nDirIndex * 3 + 2];
-}
-
-// Returns all 3 path direction vectors (3 dwords from 12-byte table entry at 0x6f1518)
 // between two packed coordinate points. Writes primary + 2 alternates to output array.
 // Called by PathTypeFunc_02 and outdoor room linking functions.
 // 1.14d mac: 001824e1
@@ -626,16 +565,6 @@ void __thiscall DRLGPATH_GetPathDirectionTripletPacked(int * paDirOut, uint32_t 
     paDirOut[2] = gPathDirectionTable[nDirIndex * 3 + 2];
 }
 
-// Returns all 3 direction bytes (from 3-byte table at 0x6f1648) between two points
-// given as separate coordinates. Writes primary direction + 2 alternates to output
-// array as expanded uint values. Separate-coords variant of GetDirectionTripletPacked.
-void __fastcall DRLGPATH_GetDirectionTriplet(int32_t nX1, int32_t nY1, int32_t nX2, int32_t nY2, uint32_t * pnDirOut) {
-    int32_t nDirIndex = DRLGPATH_GetDirectionIndex(nY2, nX1, nY1, nX2);
-    *pnDirOut = (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3];
-    pnDirOut[1] = (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3 + 1];
-    pnDirOut[2] = (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3 + 2];
-}
-
 // Returns all 3 direction bytes (from 3-byte table at 0x6f1648) between two packed
 // coordinate points. Writes primary direction + 2 alternates to output array as
 // expanded uint values. Called by collision/pathing code at 0x00648120.
@@ -644,40 +573,6 @@ void __thiscall DRLGPATH_GetDirectionTripletPacked(uint32_t * pnDirOut, uint32_t
     *pnDirOut = (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3];
     pnDirOut[1] = (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3 + 1];
     pnDirOut[2] = (uint32_t)gaDrlgPathDirectionTable[nDirIndex * 3 + 2];
-}
-
-// Updates path velocity vector and facing direction for a path structure.
-// If source equals target, zeroes velocity and returns 1 (arrived).
-// Otherwise computes angle via atan2-like table lookup, scales unit vector by speed,
-// and checks for overshoot (velocity > remaining distance). Returns 0 if overshooting
-// (meaning the path would skip past the target), 1 otherwise.
-// Handles 0x200 flag for 6-bit direction wrapping (isometric adjustment).
-uint32_t __fastcall DRLGPATH_UpdatePathVelocityAndDirection(D2PathSegmentStrc * pPath) {
-    if (pPath->tStart.nX == pPath->tTarget.nX && pPath->tStart.nY == pPath->tTarget.nY) {
-      pPath->tDirection.x = 0;
-      pPath->tDirection.y = 0;
-      pPath->nVelocityX = 0;
-      pPath->nVelocityY = 0;
-      pPath->nSpeed = 0;
-      return 1;
-    }
-
-    uint32_t nDirection;
-    PATH::Path::DRLGPATH_CalcPathDirection(&pPath->tDirection, &nDirection, pPath->tStart, pPath->tTarget);
-    pPath->nDirection = (uint8_t)nDirection;
-    if (pPath->dwFlags & 0x200) {
-      pPath->nDirection = (pPath->nDirection - 0x20) & 0x3f;
-    }
-
-    pPath->nVelocityX = (pPath->tDirection.x * pPath->nSpeed) >> 8;
-    pPath->nVelocityY = (pPath->tDirection.y * pPath->nSpeed) >> 8;
-    const int nAbsVelX = pPath->nVelocityX < 0 ? -pPath->nVelocityX : pPath->nVelocityX;
-    const int nDistX = pPath->tStart.nX - pPath->tTarget.nX;
-    const int nRangeX = (nDistX < 0 ? -nDistX : nDistX) << 16;
-    const int nAbsVelY = pPath->nVelocityY < 0 ? -pPath->nVelocityY : pPath->nVelocityY;
-    const int nDistY = pPath->tStart.nY - pPath->tTarget.nY;
-    const int nAbsDistY = nDistY < 0 ? -nDistY : nDistY;
-    return nAbsVelX <= nRangeX || nAbsVelY <= nAbsDistY << 16;
 }
 
 // Normalizes a pair of fixed-point values to prevent overflow in subsequent math.

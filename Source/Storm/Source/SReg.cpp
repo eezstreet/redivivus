@@ -12,28 +12,6 @@
 
 namespace Storm::Source::SReg {
 
-// @oracle Storm PPC export table, Mac PPC 1.10b Storm: "SRegGetBaseKey"
-// @wasnamed SSTR_GetRegistryBasePath
-// @basis behaviour-confirmed. (flags, buf, size); writes "Software\\Battle.net\\" when flag bit 1 set, else "Software\\Blizzard Entertainment\\". Every other SReg entry point calls it to build the key path.
-// @namespace-fix moved from Storm::Source::SSTR to Storm::Source::SReg. SReg is a separate
-// Storm module with its own nine exported symbols; nothing in this family belongs to the string module.
-// The SReg block occupies 00414930-0041513f, contiguous, between SStr and SFile.
-BOOL __stdcall SRegGetBaseKey(uint8_t byFlags, char * szText, int32_t nBufSize) {
-    D2_CHECKS_BEGIN;
-    D2_CHECK(szText);
-    D2_CHECKS_ASSUME_(szText);
-    D2_CHECK(nBufSize);
-    D2_CHECKS_ASSUME_(nBufSize);
-    D2_CHECKS_END(SErr::SErrSetLastError(0x57), 0);
-    if (byFlags & 2) {
-      SSTR::SStrCopy(szText, "Software\\Battle.net\\", nBufSize);
-    } else {
-      SSTR::SStrCopy(szText, "Software\\Blizzard Entertainment\\", nBufSize);
-    }
-
-    return 1;
-}
-
 // The registry is gone. What SReg stored there is kept in the settings ini (SIni::File),
 // one section per old key path, one key per old value:
 //     [Diablo II]            was  ...\Blizzard Entertainment\Diablo II

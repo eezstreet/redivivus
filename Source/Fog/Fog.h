@@ -669,7 +669,6 @@ void __stdcall BitBufferEndCurrentByte(struct D2BitBufferStrc * pBitBuffer);
 } // namespace Fog::BitBuffer
 namespace Fog::Debug {
 void __stdcall InitializeDebugSubsystem();
-int __fastcall CleanupSymbolsWithRefcount(int32_t bForceCleanup);
 // @sourcefile .\Src\Exceptions.cpp
 BOOL __fastcall LoadPreviousCrashDump(uint8_t * pOutBuffer, int * pnBufferSize);
 } // namespace Fog::Debug
@@ -763,23 +762,9 @@ namespace Fog::Source::SSComp {
 BOOL __fastcall COMPRESS_BuildHuffmanDecodeTable(uint8_t * pCodeLengths);
 } // namespace Fog::Source::SSComp
 namespace Fog::Src {
-int __stdcall SwapWorkerSlotValue(struct D2QServerStrc * pQServer, int nWorkerIndex, int nNewSlotValueOrZero);
-int __stdcall GetConnectedClients(struct D2QServerStrc * pQServer);
 void __stdcall SetPerIpConnectionLimit(struct D2QServerStrc * pQServer, int nPerIpConnectionLimit);
-DWORD __stdcall WaitForEmptyEvent(struct D2QServerStrc * pQServer, DWORD dwTimeoutMs);
 int __stdcall DequeueModePacket(struct D2QServerStrc * pQServer, int nMode, char * pBytes, uint32_t nSize);
-// Variant of WaitForEmptyEvent 006be4e0 with the same parameter list (D2QServerStrc*, DWORD). It handles pQServer->bUseNtLocalMode by calling
-// QServerNT::PumpIoCompletionQueues(pQServer, dwParam) instead of bailing out, and it narrows
-// the result to BOOL - (WaitForSingleObject(hEmptyEvent, dwParam) == WAIT_OBJECT_0).
-// Sole caller is D2Game::Game::Server::NET_WaitForEmptyEvent @0052b6d0.
-// 006be4e0 returns 0 outright in NT-local mode and passes the raw DWORD wait result through;
-// its caller is D2Game::Game::Server::WaitForEmptyEvent @0052b1f0.
-uint32_t __stdcall WaitForEmptyEventOrPumpIo(struct D2QServerStrc * pQServer, DWORD dwTimeoutMs);
 void __stdcall GetClientIpStringByClientId(struct D2QServerStrc * pQServer, int nClientId, char * szIpAddress, int nBufferSize);
-uint32_t __stdcall GetClientIpByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-SOCKET __stdcall GetClientSocketByToken(struct D2QServerStrc * pQServer, uint32_t nClientToken);
-void __stdcall QSHackUnlistIP(struct D2QServerStrc * pQServer, in_addr pIp, char * szFile2, uint32_t nLine);
-void __stdcall SetHacklistLineHook(struct D2QServerStrc * pQServer, fpD2QServerLineHook pfnHook);
 void __stdcall SetReservedHook(struct D2QServerStrc * pQServer, void * pfnHook);
 void __stdcall SetClientServerTokenByClientId(struct D2QServerStrc * pQServer, int nClientId, uint32_t nServerToken);
 uint32_t __stdcall GetClientServerTokenByClientId(struct D2QServerStrc * pQServer, uint32_t nClientId);
@@ -790,13 +775,6 @@ void __stdcall SetHackMode(struct D2QServerStrc * pQServer, BOOL bUseQServerHack
 // no-op that pops one dword of arguments. Sole caller is D2Game::Game::Server::_NullSub
 // @0052b6f0. The name states the stack cleanup, which is the only recoverable fact.
 void __stdcall _NullSubRet4(struct D2QServerStrc * dwArg1);
-// The body here is RET 0x8 (bytes c2 08 00) - a __stdcall
-// no-op that pops two dwords of arguments. Sole caller is D2Game::Game::Server::_NullSub
-// @0052b700, itself the two-argument member of that (legal, arity-distinct) overload pair.
-// The name states the stack cleanup, which is the only recoverable fact.
-void __stdcall _NullSubRet8(struct D2QServerStrc * dwArg1, uint32_t dwArg2);
-// Adds a token-filter entry (expected masked token + mask-table index) to QServer's game-token filter table.
-void __fastcall AddGameTokenFilter(struct D2QServerStrc * pQServer, uint32_t nMaskTableIndex, uint32_t nExpectedMaskedToken);
 int __fastcall MatchesGameTokenFilter_Thunk(struct D2QServerStrc * pQServer, uint32_t nValue);
 // Allocates and initializes QServer structure with hash-map game storage, client connection tables, per-IP rate limiting, and hacklist tracking. Creates 32 worker threads for BNet mode or uses cooperative single-player loop. Initializes Winsock, allocates TokenHashMapBucketSize (1024) hash buckets with individual critical sections, and sets up three packet-mode queues for setup/in-game/system dispatch.
 // @sourcefile .\Src\QServer\QServer.cpp
@@ -806,11 +784,9 @@ struct D2QServerStrc * __stdcall NET_QServer_Init(eD2GSConnectionType neD2GSConn
 int __stdcall Shutdown(struct D2QServerStrc * pQServer, char * pBytes, int nSize);
 int __stdcall SendPacketByClientId(struct D2QServerStrc * pQServer, int nClientId, char * pBytes, uint32_t nSize);
 void __stdcall BanClient(struct D2QServerStrc * pQServer, int nClientId, char * szFile, int nLine);
-void __stdcall DisconnectAndBanIp(struct D2QServerStrc * pQServer, uint32_t nIpAddress, char * szFile, int nLine);
 // @wasnamed CloseRemoteConnection - one name on two different functions.
 // @evidence __stdcall shim whose whole body forwards its four arguments to 006c0420.
 void __stdcall thunk_CloseRemoteConnection(struct D2QServerStrc * pQServer, int nClientId, char * szText, int nLine);
-void __stdcall QSDisconnectIP(struct D2QServerStrc * pQServer, in_addr addr, char * szText, int nLine);
 } // namespace Fog::Src
 namespace Fog::Src::AsyncData {
 // Registers: nEnable in ECX; nReserved (EDX) is 0 at the only call site and not read.

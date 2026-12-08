@@ -618,32 +618,6 @@ BOOL __fastcall GFX_HasOverlayOfType(D2UnitStrc * pUnit, int32_t nOverlayType) {
     return 1;
 }
 
-void __fastcall GFX_SetOverlayFrame(D2UnitStrc * pUnit, int32_t nOverlayId, int32_t nFrame) {
-    D2GfxUnknown_0xa8* pCur;
-    D2GfxInfoStrc* pGfxInfo = UNIT::CUnit::GetGfxInfo(pUnit);
-    if (!pGfxInfo) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1fe);
-      exit(-1);
-    }
-
-    D2GfxUnknown_0xa8* pDVar1 = pGfxInfo->pOverlayList;
-    do {
-      if (!pDVar1) {
-        return;
-      }
-      if (pDVar1->neOverlayId == nOverlayId) {
-        if (pDVar1->nOverlayType != 1) {
-          Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x205);
-          exit(-1);
-        }
-
-        pDVar1->nValue0 = nFrame;
-      }
-
-      pDVar1 = pDVar1->pNext;
-    } while (true);
-}
-
 // 1.14d mac: 00063df5
 void __fastcall GFX_DrawOverlayOnUnit(D2UnitStrc * pUnit, int32_t nOverlayId, int32_t nScreenX, int32_t nScreenY) {
     D2GfxDataStrc sGfxData;
@@ -782,11 +756,6 @@ void __stdcall DRAW_UNIT_States(D2UnitStrc * pUnit, int32_t nBlendMode, int32_t 
         D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, pCur->nOffsetX + nDrawX, pCur->nOffsetY + nDrawY, nBlendMode, (DRAWMODE)pOverlayTxt->Trans, nullptr);
       }
     }
-}
-
-void __stdcall DRAW_UNIT_States_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
 }
 
 // 1.14d mac: 000649f0
@@ -1509,18 +1478,6 @@ static void GFX_FreeUnusedCofEntries(D2CofCacheStrc * pCacheTable) {
       ppBucketHead++;
       nBucketsLeft--;
     } while (nBucketsLeft);
-}
-
-// @sourcefile .\ENGINE\Gfx.cpp
-// 1.14d mac: 00064f8d
-void __fastcall GFX_FreePlayerCofCache(int32_t nParam) {
-    GFX_FreeUnusedCofEntries(&gPlayerCofCache);
-    gnCofCacheMemUsage -= gPlayerCofCache.nCacheEntryCount;
-    if (gPlayerCofCache.pCacheMemory) {
-      D2_FREE_AT(gPlayerCofCache.pCacheMemory, ".\\ENGINE\\Gfx.cpp", 0xe50);
-    }
-
-    memset(&gPlayerCofCache, 0, sizeof(gPlayerCofCache));
 }
 
 // @sourcefile .\ENGINE\Gfx.cpp
@@ -3325,10 +3282,6 @@ BOOL __fastcall DRAW_WORLD_Unit_1(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t 
     }
 
     return 1;
-}
-
-int __stdcall GFX_GetWeatherCurrentTransitionState() {
-    return gnWeatherCurrentTransitionState;
 }
 
 static void * keep_0046ea50 = (0 ? (GFX_LoadGenericModeCof(*(D2UnitStrc * *)0, *(uint32_t *)0), (void *)0) : (void *)0);

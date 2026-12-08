@@ -68,20 +68,11 @@ void __stdcall STRTABLE_FormatUInt64WithAbbrev(uint16_t * wszText, uint64_t nVal
 int __fastcall TABLES_LoadStrings(struct D2PoolManagerStrc * pPoolManager, char * szText, int32_t isXpac);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Lang)
-BOOL __stdcall ARCHIVE_LoadMPQFiles();
-void __stdcall Unreferenced_005248e0();
-// @sourcefile .\StrTable\strtable.cpp
-void __fastcall STRTABLE_FreeMemory(void * pMemory);
 uint32_t __stdcall STRTABLE_HashString(char * szText, uint32_t nBucketCount);
 // @sourcefile .\StrTable\strtable.cpp
 uint16_t * __fastcall STRTABLE_GetTranslatedString(uint8_t * pbKey);
-void STRTABLE_InitCRC(uint16_t * pwCRC);
-void STRTABLE_UpdateCRC(uint16_t * pwCRC, uint8_t byData);
-uint16_t __fastcall Unreferenced_00525010(uint16_t wValue);
 void __stdcall STRTABLE_CalculateCRC(uint16_t * pwCRC, uint8_t * pBuffer, uint32_t nOffset, uint32_t nEndOffset);
-void __fastcall STRTABLE_NormalizeLanguageCode(char * szText);
 uint32_t __fastcall STRTABLE_GetLanguageId(char * szText);
-void __stdcall STRTABLE_FormatInt64(uint16_t * wszText, int64_t nValue, int32_t nMaxLen);
 #endif // D2_MODULE_D2Lang
 // 4 internal functions (defined in .cpp)
 

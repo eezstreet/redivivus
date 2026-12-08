@@ -49,23 +49,6 @@ typedef void (__fastcall *fpUnknownMissileStream)(int);
 
 namespace D2Common::Units::MissileStream {
 
-void __stdcall AllocMissileStream(D2UnitStrc * pUnit) {
-    D2PoolManagerStrc* pMemory;
-    D2MissileStreamStrc* pStream = Missile::GetStream(pUnit);
-    if (pStream) {
-      return;
-    }
-    if (!pUnit) {
-      pMemory = 0;
-    } else {
-      pMemory = pUnit->pMemory;
-    }
-
-    pStream = D2_NEW_POOL_AT(pMemory, D2MissileStreamStrc, ".\\UNITS\\MisStream.cpp", 0x2e);
-    memset(pStream, 0, sizeof(*pStream));
-    Missile::SetStream(pUnit, pStream);
-}
-
 // 1.14d mac: 0018d714
 void __stdcall FreeMissileStream(D2UnitStrc * pUnit) {
     D2PoolManagerStrc* pMemoryPool;
@@ -89,43 +72,6 @@ void __stdcall FreeMissileStream(D2UnitStrc * pUnit) {
     }
 
     D2_FREE_POOL_AT(pMemoryPool, pMemoryToFree, ".\\UNITS\\MisStream.cpp", 0x3c);
-}
-
-int32_t __fastcall Return1(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    return 1;
-}
-
-// Advances a missile along its computed path and calls a hit callback for each blocked tile that contains a hittable unit. Sets path type 0x10, recalculates the path, iterates each path point: checks tile collision width via CheckCollision_BlockAll_Width, finds a unit at that tile via CallCollisionFunction, validates the callback pointer via IsBadCodePtr (halts on bad ptr), then invokes fpHit(pUnit, pHitUnit). Used by MissileStream to deliver damage along a projectile's trajectory.
-void __stdcall ExecuteHit(D2UnitStrc * pUnit, int32_t eCollisionFlag, uint32_t nWidth, fpHit nfpHit) {
-    D2UnitStrc* pHitUnit;
-    BOOL bBadPtr;
-    int nPathIdx;
-    D2PathPointStrc* pPathPoints;
-    uint32_t wY;
-    uint32_t wX;
-    D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
-    PATH::DynamicPath::PATH_SetPathType(pDynamicPath, 0x10);
-    PATH::DynamicPath::PATH_CalculatePath(pDynamicPath, pUnit, 0);
-    int32_t nPathCount = PATH::DynamicPath::GetPathPoint(pDynamicPath, &pPathPoints);
-    D2RoomStrc* pRoom = UNITS_GetRoom(pUnit);
-    for (nPathIdx = 0; nPathIdx < nPathCount; nPathIdx++) {
-      eCollisionFlags eCollision;
-      wX = pPathPoints[nPathIdx].nX;
-      wY = pPathPoints[nPathIdx].nY;
-      eCollision = Collision::CheckCollision_BlockAll_Width(pRoom, wX, wY, static_cast<eD2CollisionUnitSize>(nWidth), eCollisionFlag);
-      if (eCollision != COLBIT_NONE) {
-        pHitUnit = Collision::CallCollisionFunction(pRoom, wX, wY, (fpMissileSrvDoFuncData)Return1, nullptr, nWidth);
-        if (pHitUnit) {
-          /* FARPROC lpfn for IsBadCodePtr */ bBadPtr = IsBadCodePtr((FARPROC)nfpHit);
-          if (bBadPtr) {
-            Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x71);
-            exit(-1);
-          }
-
-          (*nfpHit)(pUnit, pHitUnit);
-        }
-      }
-    }
 }
 
 // Server-side per-frame update for a missile "stream" (e.g. lightning/firewall-like spread). Computes the dynamic path for pMissile, then walks path segments creating child missiles via the fpCreate callback into the unit's persistent D2MissileStreamStrc array (allocated/grown from the game-pool). Distributes nParam1 damage across segments in steps of nParam2 and spreads extra missiles using a spacing remainder so the stream covers the gap evenly. Recycles unused stream slots via fpUnknown. Halts with Fog error 0x8a if the stream struct is missing, 0xa9 if fpCreate is a bad code ptr.

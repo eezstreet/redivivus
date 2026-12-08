@@ -492,14 +492,10 @@ void __fastcall NET_D2GS_SERVER_Send_0x23_SetSkill(struct D2ClientStrc * pClient
 // Sends opcode 0x94 skills-list packet to pClient for pUnit. Walks the unit's skill list twice: first to count skills, then to serialise each entry as 3 bytes (skill ID + level) into a game-pool-allocated buffer. Halts if pUnit/skills null or skill count >= 256.
 // @sourcefile .\GAME\SCmd.cpp
 void __fastcall NET_D2GS_SERVER_Send_0x94_SETALLSKILLS(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
-// Builds and sends S2C packet 0x93 (8 bytes) to adjust skill level bonuses filtered by element type and skill tree page. Used for item mods like "+1 to Fire Skills" or "+2 to [class] Skill Tab". If bAllPages is 0, nSkillPage is overridden to 4 (all pages). Appears to be dead code in 1.14d — zero callers, superseded by packet 0x94 bulk skill sync.
-void __fastcall NET_D2GS_SERVER_SendSkillTabBonusDelta(struct D2ClientStrc * pClient, uint32_t dwPlayerGUID, int8_t nBonusDelta, uint8_t neSkillEType, int32_t bAllPages, uint8_t nSkillPage);
-void __stdcall Unreferenced_0053c730(int32_t nUnused1, int32_t nUnused2, int32_t nUnused3);
 void __fastcall NET_D2GS_SERVER_Send_0x26_CHATSTART(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x26 * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x5A_SYSTEMMSG(struct D2ClientStrc * pClient, struct D2Packet0x5aEventStructure * pEventPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x27_NpcInfo(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x27 * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x53_ACTTIMEOFDAY(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x53 * pPacketData);
-void __fastcall SCMD_QueueThreeBytePacket(struct D2ClientStrc * pClient, uint8_t * pPacket);
 // Sends opcode 0x5B player-join packet to pClient describing pUnit. Fills D2GSPacketSrv0x5B with GUID, class, level, party ID, guild flags, character name, guild tag, and guild name from pOtherClient. After the join packet, also sends the pet list if pUnit is a player unit.
 void __fastcall NET_D2GS_SERVER_Send_0x5B_PlayerJoin(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, struct D2ClientStrc * pOtherClient);
 void __fastcall NET_D2GS_SERVER_Send_0x5C_REMOVECLIENT(struct D2ClientStrc * pClient, uint32_t dwLeavingPlayerGUID);
@@ -527,10 +523,8 @@ void __fastcall Send0x9DItemWeaponSwitch(struct D2ClientStrc * pClient, struct D
 // Sends opcode 0x3E item-stat-update packet to pClient. Encodes unit GUID, equipped flag, stat ID (9 bits), stat value (variable size), and stat layer/count (8 or 16 bits) into a bit-buffer inside a 34-byte stack packet, then sends it.
 void __fastcall NET_D2GS_SERVER_Send_0x3E_UpdateItemStats(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, char bIsEquipped, int32_t nStatId, uint32_t nStatValue, uint16_t nStatLayerOrCount);
 void __fastcall NET_D2GS_SERVER_Send_0x3F_SETSPELLICON(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, uint8_t nItemSlot, BOOL bUseUnitGUID, int32_t nParam, uint16_t nSkillId);
-void __fastcall NET_D2GS_SERVER_Send_0x40_ITEMSETFLAG(struct D2ClientStrc * pClient, struct D2UnitStrc * pTargetUnit, eD2ItemFlag eItemFlag, BOOL bSet);
 void __fastcall Send0x9DItemAutoUnequip(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem, eD2ItemFlag eItemFlag);
 void __fastcall NET_D2GS_SERVER_Send_0x42_DESTROYHANDITEM(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
-void __fastcall Send0x9DItemInSocket(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem, eD2ItemFlag eItemFlag);
 void __fastcall Send0x9DItemMoveToBodyLoc(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem, eD2ItemFlag eItemFlag);
 // S2C packet 0x47 (11 bytes): [opcode:1][unitType:1][unused:1][unitGUID:u32][pad:4]. Tells the client to recalculate all equipped item states for the specified unit. Checks item requirements (str/dex/level) against current stats — disables items that no longer qualify, re-enables items that now qualify. Triggers charm validation and set bonus recalculation. Sent on level-up and periodic unit updates.
 void __fastcall NET_D2GS_SERVER_Send_0x47_ITEMUPDATEMODIFIERS(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
@@ -569,9 +563,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x60_SETWARPDEST(struct D2ClientStrc * pCli
 void __fastcall NET_D2GS_SERVER_Send_0x61_CanGoToAct(struct D2ClientStrc * pClient, uint8_t nAct);
 void __fastcall NET_D2GS_SERVER_Send_0x63_WAYPOINTLIST(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x63 * pWaypointData);
 void __fastcall NET_D2GS_SERVER_Send_0x65_SCORE_UPDATE(struct D2ClientStrc * pClient, uint32_t nUnitGUID, uint16_t wKillCountArg);
-// Body is only the halt at line 2740.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall SCMD_Unused_HaltLine2740();
 void __fastcall NET_D2GS_SERVER_Send_0x73_MissileData(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x73 * pMissileData);
 void __fastcall NET_D2GS_SERVER_Send_0x74_SYNCHDEADBODY(struct D2ClientStrc * pClient, struct D2UnitStrc * pOwnerUnit, struct D2UnitStrc * pCorpseUnit, uint8_t byCorpseFlagArg);
 // @sourcefile .\GAME\SCmd.cpp
@@ -579,9 +570,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x75_UPDATEROSTER(struct D2UnitStrc * pUnit
 void __fastcall NET_D2GS_SERVER_Send_0x7B_SYNCHOTKEYS(struct D2ClientStrc * pClient, uint8_t nHotkeySlot, int32_t nSkillId, int32_t bIsLeftSkill, uint32_t dwHotkeyArg);
 void __fastcall NET_D2GS_SERVER_Send_0x7E_LoadMonsterCof(struct D2ClientStrc * pClient, uint32_t dwMonSeed);
 void __fastcall NET_D2GS_SERVER_Send_0x82_PortalOwnership(::SGAMEDATA * pGame, struct D2ClientStrc * pClient, uint32_t dwPortalObjGUID, uint32_t dwPortalGUIDArg);
-void __fastcall NET_D2GS_SERVER_Send_0x83_Unused(struct D2ClientStrc * pClient, char * szText, uint16_t wDataLen, uint16_t wExtraFlag, uint16_t wParam, void * pData);
-void __fastcall NET_D2GS_SERVER_Send_0x84_Unused(struct D2ClientStrc * pClient, uint8_t byFlag, uint16_t wDataLen, void * pData);
-void __fastcall NET_D2GS_SERVER_Send_0x88_Unused(struct D2ClientStrc * pClient, char * szText, uint16_t wDataLen, uint16_t wExtraFlag, uint16_t wParam, void * pData);
 void __fastcall NET_D2GS_SERVER_Send_0x8B_PlayerRelationship(struct D2ClientStrc * pClient, uint32_t dwTargetArg, uint8_t byTypeArg);
 // @sourcefile .\GAME\SCmd.cpp
 void __fastcall NET_D2GS_SERVER_Send_0x8C_PLAYERFLAGS_Argument(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2GSPacketSrv0x8C * pPacket);
@@ -606,19 +594,10 @@ void __fastcall NET_D2GS_SERVER_Send_0x9B_MercReviveCost(struct D2ClientStrc * p
 void __fastcall NET_D2GS_SERVER_Send_0x97_WeaponSwitch(struct D2ClientStrc * pClient);
 void __fastcall GAME_SendNearbyUnitPositionPacket(struct D2ClientStrc * pClient);
 void __fastcall NET_D2GS_SERVER_Send_0xA4_PRELOAD_MONSTER(struct D2ClientStrc * pClient, int16_t nClassId);
-void __fastcall NET_D2GS_SERVER_Send_0xA6_DATATABLEUPDATE(struct D2ClientStrc * pClient, bool bUnknown, int16_t nTxtRunesSize, size_t nStreamSize, void * nStream);
 void __fastcall NET_D2GS_SERVER_Send_0xA7_UNITSTATE_ON_EX(struct D2ClientStrc * pClient, uint8_t byUnitType, uint32_t nUnitGUID, uint32_t dwStateId);
 void __fastcall NET_D2GS_SERVER_Send_0xA9_UNITSTATE_OFF_EX(struct D2ClientStrc * pClient, uint8_t byUnitType, uint32_t nUnitGUID, uint32_t dwStateId);
-void __thiscall SCMD_WriteBooleanToBitBuffer(void * pThis, int32_t nBoolValue);
 // Server-to-client packet builder/sender for D2GS message 0xAC (spawn/add a monster on the client). For a UNIT_MONSTER, bit-packs into a temp BitBuffer: animation mode (clamped to Attack2/Block/Kick/Death/Neutral), component/equipment indices, boss/champion/unique/superunique/minion/ghostly type flags, superunique boss number, the UMod list, the monster name seed, pet ownership (owner GUID when the owner is a player whose pet type==7), an optional owner GUID for player-owned units, and the network-visible stat list (only stats flagged ITEMSTATCOSTFLAG_SEND_OTHER, written using each stat's sendBits/sendParamBits). Prepends the 0xAC header (id, GUID, classId, X/Y, hp%, total size) and dispatches via NET_D2GS_SERVER_SendPacket_Helper to the given client. No-op for null/non-monster units. Stack-guarded.
 void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(struct D2ClientStrc * pClient, struct D2UnitStrc * pUnit);
-// Server-to-client Warden anti-cheat module packet. Opcode 0xAE, variable size (max 510 bytes).
-// Sends encrypted Warden challenge/response data to client for anti-cheat verification.
-// CURRENTLY UNUSED: This packet is never called in 1.14d. Client has full Warden infrastructure
-// (29 functions in D2Client::Warden::WardenClient namespace), but server-side dispatch is stubbed
-// (SCMD_0x66_WardenStub @ 0x0054d740 returns PROCEED_NEXT without processing).
-// Likely disabled/removed in later patches after Warden was integrated into Battle.net realm.
-int __fastcall NET_D2GS_SERVER_Send_0xAE_WARDENDATA(struct D2ClientStrc * pClient, void * pData, uint32_t nDataSize);
 // Generic wrapper for sending state-related packets (0xA8 SetState or 0xAA AddUnit).
 // Actual opcode selection handled by caller (PLAYER_SendStateListToClient or PLAYER_SendStateDeltaToClient).
 // This is just a thin shim around NET_D2GS_SERVER_SendPacket_Helper.

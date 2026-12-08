@@ -357,8 +357,6 @@ DWORD * __stdcall D2GFX_GetRenderStatistics();
 void __fastcall D2GFX_SetOverlayMode(DWORD dwMode);
 BOOL __fastcall D2GFX_SetOption(int32_t nOption, intptr_t nValue);
 BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2RendererMode eRenderedMode, BOOL bWindowed);
-void __stdcall RENDERER_TogglePerspective();
-void __stdcall RENDERER_ToggleBlendedShadows();
 BOOL __stdcall D2GFX_ToggleLowQuality();
 void __stdcall D2GFX_GetWindowSizeByResolutionMode(int32_t nResolutionMode, int * nWidth, int * nHeight);
 BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution);
@@ -389,7 +387,6 @@ BOOL __stdcall D2GFX_BeginScene(BOOL bClear, DWORD nRed, DWORD nGreen, DWORD nBl
 BOOL __stdcall D2GFX_EndScene();
 BOOL __stdcall D2GFX_GetBackBuffer(BYTE * pBuffer);
 uint32_t __stdcall D2GFX_IsWindowActive();
-void __stdcall D2GFX_DrawRect(RECT * pRect, BYTE nPaletteIndex);
 void __stdcall D2GFX_DrawRectEx(RECT * pRect, BYTE nPaletteIndex);
 void __stdcall D2GFX_DrawSolidRectEx(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, BYTE nColor, DRAWMODE nDrawMode);
 void __stdcall D2GFX_DrawSolidRectAlpha(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, DWORD dwColor, DWORD nAlpha);
@@ -421,22 +418,11 @@ BOOL __stdcall D2GFX_DrawTransWallTile(struct D2TileLibraryEntryStrc * pTile, in
 BOOL __stdcall D2GFX_DrawShadowTile(struct D2TileLibraryEntryStrc * pTile, int32_t nPosX, int32_t nPosY, int32_t nDrawMode, int32_t nScreenPanels);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2gfx)
-void __stdcall RENDERING_ToggleCurrentEngineFlags();
 void thunk_D2GFX_ResetViewport();
-int __stdcall Unreferenced_004f5040(int param_1, int param_2, int param_3);
-BOOL __stdcall D2GFX_GetWindowed();
-BOOL __stdcall D2GFX_GetBlendedShadows();
 void __stdcall HideOSCursor();
 void __stdcall ShowOSCursor();
-BOOL __stdcall D2GFX_ActivateWindow(BOOL bActive);
 void __stdcall DRAW_HideTaskbarAppBars();
-double __stdcall D2GFX_GetPerformanceFrequency();
 double D2GFX_CalculateGammaRamp();
-void __stdcall D2GFX_DrawSolidRect(RECT * pRect, BYTE nPaletteIndex);
-void __stdcall D2GFX_DrawSolidSquare(POINT * pPoint, BYTE nSize, BYTE nPaletteIndex);
-void __stdcall D2GFX_DebugFillBackBuffer(int32_t nXpos, int32_t nYpos);
-int Unreferenced_004f6610();
-int Unreferenced_004f6640();
 void __fastcall D2GFX_DrawTileSimple(uint8_t * pbSrcBase, uint8_t * pbDstBase, uint8_t * pbPaletteRow);
 void __fastcall D2GFX_DrawTileAdvanced(uint8_t * pbSrcBase, uint8_t * pbDstBase, int32_t nLightAccumX, int32_t nLightStepX, int32_t nLightAccumY, int32_t nLightStepY);
 void __fastcall D2GFX_DrawWallTileBasic(uint8_t * pbTileData, uint8_t * pbDstRow, uint8_t * pbPaletteRow, int32_t nRowsLeft);
@@ -447,7 +433,6 @@ void __stdcall D2GFX_InitializeLineBuffer();
 void __fastcall D2GFX_FillYBufferFast(int32_t nScreenWidth, int32_t nScreenHeight);
 // Initializes color lookup tables for palette blending. Populates gPaletteBlendLookupTable (256x256 entries) by blending all combinations of source and destination palette indices. Used by rendering functions for alpha blending and color effects.
 void __fastcall PALETTE_InitColorLookupTables(BYTE * * ppPaletteTable);
-void Unreferenced_004f8e90();
 void __stdcall D2GFX_InitializeWindowSize();
 void StaticInit_gpszWindowClassName();
 void StaticInit_szWindowClassName();

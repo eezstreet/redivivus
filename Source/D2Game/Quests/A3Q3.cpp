@@ -811,17 +811,6 @@ static void Q20_SpawnUniqueSerpent(::SGAMEDATA * pGame, D2RoomStrc * pRoom, D2Qu
     pA3Q3Data->nBladeGivenFlag = '\0';
 }
 
-// A3Q3 "Khalim's Will" — accessor: returns the quest's "blade has been given/dropped" flag
-// (bTaintedSunStartedFailed field of the A3Q3 state struct) from the global quest data. Read-only.
-uint8_t __fastcall Q20_GetBladeHasBeenGiven(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BladeOfTheOldReligion);
-    if (pQuestData) {
-      return pQuestData->pQuestSpecificData.pA3Q3->nBladeGivenFlag;
-    }
-
-    return '\0';
-}
-
 // A3Q3 "Khalim's Will" — quest-state callback #8: on-monster-death drop handler. If the quest can
 // still drop the Will (bCanDropBlade) during real play and the dead target is a boss/marked-boss,
 // forces its drop code to the quest item (0x20333367) and drops it. On success marks
@@ -965,36 +954,6 @@ BOOL __fastcall OBJOP_A3Q3_ActivateGidbinn(D2ObjectOperateFnArg * pOperation) {
 
     UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
     return 0;
-}
-
-// A3Q3 "Khalim's Will" — accessor: returns the recorded serpent-killer/spawn GUID into *pnParam
-// (and true) when the quest is in real play and the relevant flag is set; else false. Read-only.
-bool __fastcall Q20_GetSerpentKillerGUID(::SGAMEDATA * pGame, int * pnPlayerGUID) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BladeOfTheOldReligion);
-    if (pQuestData && pQuestData->bIsNotIntroduction != '\0' && pQuestData->pQuestSpecificData.pA3Q3->bCanDropBlade) {
-      *pnPlayerGUID = pQuestData->pQuestSpecificData.pA3Q3->nSerpentUnitGUID;
-      return true;
-    }
-
-    return false;
-}
-
-void __fastcall Unreferenced_005b9c80(D2QuestDataStrc * pQuestData, D2UnitStrc * pUnit) {
-    int iVar2;
-    D2QuestDataA1Q3Strc* pDVar1 = pQuestData->pQuestSpecificData.pA1Q3;
-    if (pDVar1->bCharsiNotified != 1) {
-      return;
-    }
-    if (!pUnit) {
-      iVar2 = -1;
-    } else {
-      iVar2 = pUnit->nUnitGUID;
-    }
-    if (pDVar1->sQuestGUID.aPlayerGUID[4] != iVar2) {
-      return;
-    }
-
-    pDVar1->bCharsiNotified = 0;
 }
 
 // A3Q3 "Khalim's Will" — accessor: when the serpent/orb-object "pending" flag (field_0x06) is set,

@@ -83,8 +83,6 @@ int32_t __fastcall WSASocket2_SendOrCloseOnTimeout(struct D2NetDataStrc * pNetDa
 void __fastcall SAFESOCK_EnterCriticalSection(struct D2NetDataStrc * pNetData);
 // Leaves the critical section embedded at offset 0xC within the safesock structure. Thin wrapper around Win32 LeaveCriticalSection.
 void __fastcall LeaveCriticalSection_Safesock(struct D2NetDataStrc * pSafesockStrc);
-void __fastcall SAFESOCK_EnableNonBlocking(struct D2NetDataStrc * pNetData);
-void __fastcall SAFESOCK_DisableNonBlocking(struct D2NetDataStrc * pNetData);
 struct D2NetDataStrc * __fastcall SAFESOCK_CreateBlocking(char * szText1, int nPort, LPTHREAD_START_ROUTINE pThreadProc, LPVOID pThreadParam, char * szText2);
 #endif // D2_MODULE_Fog
 

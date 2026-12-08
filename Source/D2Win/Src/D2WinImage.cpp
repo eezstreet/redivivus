@@ -47,17 +47,6 @@ void __fastcall D2WINTEXTBOX_SetTextW(::D2WinTextBox * pTextBox, uint16_t * wszT
     D2WinTextBox::SetText(pTextBox, wszText, 4, false, 0);
 }
 
-BOOL __stdcall D2WINIMAGE_SetCellFileAndHitAreas(::D2WinImage * pImage, DC6 * pDC6, D2WinImageHitArea * pHitAreas) {
-    if (pImage->sControl.neD2FormType != FORM_Image) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5f);
-      exit(-1);
-    }
-
-    pImage->sControl.pDC6 = pDC6;
-    pImage->pHitAreas = pHitAreas;
-    return 1;
-}
-
 // Sets the image control's position: writes nPosX/nPosY to sControl +0xc/+0x10; halts unless the control type is 2 (image); returns TRUE.
 // The asm stores both arguments to [EAX+0xc]/[EAX+0x10] (004fd0dd/004fd0e0).
 BOOL __stdcall D2WINIMAGE_SetPosition(::D2WinImage * pImage, int32_t nPosX, int32_t nPosY) {

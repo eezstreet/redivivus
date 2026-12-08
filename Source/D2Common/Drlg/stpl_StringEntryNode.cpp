@@ -187,18 +187,6 @@ template<> __attribute__((noinline)) inline void TSExplicitList<StringEntryNode,
     }
 }
 
-// The list constructor: an empty list with link offset 0.
-// 0060e870 is an out-of-line COMDAT copy with no callers.
-StormLinkedListStrc * __fastcall Unreferenced_0060e870(StormLinkedListStrc * pList) {
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = 0;
-    pSVar1->pNext = 0;
-    pList->head.pPrevLink = pSVar1;
-    pList->nLinkOffset = 0;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-    return pList;
-}
-
 template<> TSExplicitList<::StringEntryNode, -572662307>* TSExplicitList<StringEntryNode, -572662307>::CopyConstructor(TSExplicitList<::StringEntryNode, -572662307>* pSource) {
     TSLink<::StringEntryNode>* pSentinelHead = &this->m_terminator;
     pSentinelHead->m_prevlink = 0;

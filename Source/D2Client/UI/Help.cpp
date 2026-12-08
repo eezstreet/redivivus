@@ -129,16 +129,6 @@ void __stdcall DrawBorderXpac() {
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, 0x30c, 0x200, -1, DRAW_SOLID, nullptr);
 }
 
-// Same as HELP_DrawDarkOverlay 00494eb0: the two bodies are byte-identical apart
-// from the two relative CALL displacements, which resolve to the same absolute targets
-// (00499e30 SetRedToBlack, 0046efd0 D2GFX_DrawSolidRectExBySize) - one source function
-// emitted twice, not two behaviours. This copy has zero references of any kind; 00494eb0 is
-// the copy DRAW_UI calls. The _B suffix is a disambiguator, not a claim about behaviour.
-void __stdcall HELP_DrawDarkOverlay_B() {
-    Party::SetRedToBlack();
-    Engine::Gfx::D2GFX_DrawSolidRectExBySize(0, 0, ui::ScreenSizeX, Inv::ScreenSizeY - 0x31, (uint32_t)nColor.rgbBlue, DRAW_TRANSPARENT);
-}
-
 void __stdcall DrawYellowBullet() {
     D2GfxDataStrc sGfxData;
     memset(&sGfxData, 0, sizeof(sGfxData));
@@ -420,20 +410,6 @@ void __stdcall INPUT_HelpScrollButtonUp(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
-}
-
-// 1.14d mac: 000a5d2d
-int32_t __fastcall HELP_CenterTextAndGetX(uint16_t nStringId, int32_t nCenterX) {
-    int i;
-    uint16_t wszText[100];
-    for (i = 0; i < 0x64; i++) {
-      wszText[i] = L'\0';
-    }
-
-    uint16_t* pStr = D2Lang::StrTable::strtable::GetLocaleString(nStringId);
-    D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszText, pStr);
-    int32_t nTextWidth = D2Win::Src::D2WinFont::DRAW_text0(wszText) / 2;
-    return nCenterX - nTextWidth;
 }
 
 void __stdcall DRAW_UI_HelpXpac() {
@@ -937,22 +913,6 @@ void __stdcall HELP_OnEscapeOrSpace(D2UIMouseMsgStrc * pMsg) {
 
     ui::SetUIFlag(UI_MINIPANEL, UI_RESET, 0);
     gbMiniPanel = 0;
-}
-
-// 1.14d mac: 000a8680
-void __fastcall HELP_SetUIVarW(eD2UIvars eUIVar, eD2UIvarsSetType eUIVarSetType, uint32_t dwArg1) {
-    DWORD dwUnused;
-    ui::SetUIFlag(eUIVar, eUIVarSetType, dwUnused);
-    if (!gbMiniPanel) {
-      return;
-    }
-
-    ui::SetUIFlag(UI_MINIPANEL, UI_RESET, 0);
-    gbMiniPanel = 0;
-}
-
-void __stdcall HELP_MiniPanelKeyNoOp_Unref_004e4040(D2UIMouseMsgStrc * pMsg) {
-
 }
 
 static void * keep_00494300 = (0 ? (SetSeenHelpMenu(*(BOOL *)0), (void *)0) : (void *)0);

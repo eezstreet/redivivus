@@ -194,40 +194,6 @@ void __fastcall NET_MCP_CLIENT_Send_0x06_GameInfo(char * szText, uint16_t wReque
     Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, (char*)&byPacketId, (short int)pStrLen);
 }
 
-void __fastcall NET_MCP_CLIENT_Send_0x08(char * szText, uint16_t wRequestIdArg) {
-    MCPPacketCltStr byPacketId;
-    SetD2GSJoinResult(0);
-    uint32_t pStrLen = 0;
-    byPacketId.nPacketId = 8;
-    byPacketId.wRequestId = wRequestIdArg;
-    STRING_GetStringLength(byPacketId.szData, szText, &pStrLen, 0x400);
-    uint32_t nPacketSize = pStrLen + 3;
-    if (nPacketSize >= 0xffff) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x148);
-      exit(-1);
-    }
-
-    nMcpPacketSequence = wRequestIdArg;
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, (char*)&byPacketId, (uint16_t)nPacketSize);
-}
-
-void __fastcall NET_MCP_CLIENT_Send_0x09(char * szText, uint16_t wRequestIdArg) {
-    MCPPacketCltStr byPacketId;
-    SetD2GSJoinResult(0);
-    uint32_t pStrLen = 0;
-    byPacketId.nPacketId = 9;
-    byPacketId.wRequestId = wRequestIdArg;
-    STRING_GetStringLength(byPacketId.szData, szText, &pStrLen, 0x400);
-    uint32_t nPacketSize = pStrLen + 3;
-    if (nPacketSize >= 0xffff) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x169);
-      exit(-1);
-    }
-
-    nMcpPacketSequence = wRequestIdArg;
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, (char*)&byPacketId, (uint16_t)nPacketSize);
-}
-
 void __fastcall NET_MCP_CLIENT_Send_0x0A_CharDelete(char * szCharName, uint16_t wRequestIdArg) {
     MCPPacketCltStr byPacketId;
     SetD2GSJoinResult(0);
@@ -246,66 +212,6 @@ void __fastcall NET_MCP_CLIENT_Send_0x18_CharUpgrade(char * szCharName) {
     Storm::Source::SSTR::SStrCopy(byPacketId + 1, szCharName, 0x400);
     uint32_t pStrLen = Storm::Source::SSTR::SStrLen(byPacketId + 1);
     Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, byPacketId, (short int)pStrLen + 2);
-}
-
-void __fastcall NET_MCP_CLIENT_Send_0x0B(char * szText1, char * szText2) {
-    char byPacketId[1028];
-    SetD2GSJoinResult(0);
-    uint32_t pStrLen = 0;
-    byPacketId[0] = '\v';
-    char* pszBufCursor = STRING_GetStringLength(byPacketId + 1, szText1, &pStrLen, 0x400);
-    STRING_GetStringLength(pszBufCursor, szText2, &pStrLen, 0x400);
-    uint32_t nPacketSize = pStrLen + 1;
-    if (nPacketSize >= 0xffff) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1c2);
-      exit(-1);
-    }
-
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, byPacketId, (uint16_t)nPacketSize);
-}
-
-void __fastcall NET_MCP_CLIENT_Send_0x0C(char * szText) {
-    // Frame slots -1036..-4 are ONE object: &byPacketId is passed out and the callee reaches the rest by byte offset.
-    // Separate locals let the compiler reorder them, so the run is one struct.
-    struct __frame0_t {
-      char byPacketId;
-      char payloadBuffer[1027];
-      uint32_t pStrLen;
-    };
-    static_assert(sizeof(void*) != 4 || sizeof(__frame0_t) == 1032, "frame group __frame0_t must reproduce the Ghidra frame layout");
-    __frame0_t __frame0;
-    SetD2GSJoinResult(0);
-    __frame0.pStrLen = 0;
-    __frame0.byPacketId = '\f';
-    STRING_GetStringLength(__frame0.payloadBuffer, szText, &__frame0.pStrLen, 0x400);
-    uint32_t nPacketSize = __frame0.pStrLen + 1;
-    if (nPacketSize >= 0xffff) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1de);
-      exit(-1);
-    }
-
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, &__frame0.byPacketId, (uint16_t)nPacketSize);
-}
-
-void __stdcall NET_MCP_CLIENT_Send_0x0D() {
-    uint8_t dwPacketBuf[4];
-    SetD2GSJoinResult(0);
-    dwPacketBuf[3] = 0xd;
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, (char*)(dwPacketBuf + 3), 1);
-}
-
-void __stdcall NET_MCP_CLIENT_Send_0x0F() {
-    uint8_t dwPacketBuf[4];
-    SetD2GSJoinResult(0);
-    dwPacketBuf[3] = 0xf;
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, (char*)(dwPacketBuf + 3), 1);
-}
-
-void __stdcall NET_MCP_CLIENT_Send_0x10() {
-    uint8_t dwPacketBuf[4];
-    SetD2GSJoinResult(0);
-    dwPacketBuf[3] = 0x10;
-    Fog::Src::D2QSSocket::NET_MCP_CLIENT_Send(MCPD2QSSocket, (char*)(dwPacketBuf + 3), 1);
 }
 
 // 1.14d mac: 002cd7b1

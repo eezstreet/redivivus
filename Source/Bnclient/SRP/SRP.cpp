@@ -170,35 +170,6 @@ int __thiscall SRP_ClientComputeSharedSecret(D2Srp * pSrp, BigData * * pPrivateK
 }
 
 #if !D2_OS_MAC
-int __thiscall SRP_ServerComputeSharedSecret(D2Srp * pThis, BigData * * ppClientPublic, int * ppServerPublic, BigData * * ppPrivateKey, BigData * * ppVerifier, BigData * * ppSharedSecret) {
-    uint32_t nScramblingHash;
-    SRP_HashBigNumToU32(pThis, (BigData**)ppServerPublic, &nScramblingHash);
-    if (!nScramblingHash) {
-      return 0;
-    }
-
-    BigData* pSharedBase = SHA::SHA1_BigIntFromUnsigned(0);
-    SHA::SHA1_BigIntPowModValue(pSharedBase, *ppVerifier, nScramblingHash, pThis->pModulusN);
-    SHA::SHA1_BigIntMulMod(pSharedBase, *ppClientPublic, pSharedBase, pThis->pModulusN);
-    int32_t nCmpResult = SHA::SHA1_BigIntCompareValue(pSharedBase, 1);
-    if (nCmpResult > 0) {
-      BigData* pModCheck;
-      pModCheck = SHA::SHA1_BigIntFromUnsigned(0);
-      SHA::SHA1_BigIntAddValue(pModCheck, pSharedBase, 1);
-      nCmpResult = SHA::SHA1_CompareBigInt(pModCheck, pThis->pModulusN);
-      if (!nCmpResult) {
-        SHA::SHA1_BigIntFree(pModCheck);
-      } else {
-        SHA::SHA1_BigIntFree(pModCheck);
-        SHA::SHA1_BigIntPowMod(*ppSharedSecret, pSharedBase, *ppPrivateKey, pThis->pModulusN);
-        SHA::SHA1_BigIntFree(pSharedBase);
-        return 1;
-      }
-    }
-
-    SHA::SHA1_BigIntFree(pSharedBase);
-    return 0;
-}
 #endif
 
 void __thiscall SRP_ComputeClientProof(D2Srp * pThis, char * szUsername, void * pSalt, void * pClientPublic, void * pServerPublic, void * pSessionKey, uint8_t * pClientProofOut) {
@@ -253,18 +224,6 @@ D2Srp * * __fastcall SRP_CreateContext(D2Srp * * ppSrp) {
     D2Srp* pAllocated = (D2Srp*)Storm::Source::SMem::SMemAlloc(sizeof(D2Srp), ".\\SRP.cpp", 0x157, 0);
     *ppSrp = pAllocated ? SRP_ConstructContext(pAllocated) : 0;
     return ppSrp;
-}
-
-BOOL __thiscall SRP_ExportPublicValues(D2Srp * * ppSrp, uint32_t * pnGeneratorLen, void * pGeneratorOut, uint32_t * pnModulusLen, void * pModulusOut) {
-    if (!(*ppSrp)->bInitialized) {
-      return 0;
-    }
-
-    uint32_t nByteLen = SHA::SHA1_ToBigIntBytes((*ppSrp)->pGenerator, (uint8_t*)pGeneratorOut, 0x20);
-    *pnGeneratorLen = nByteLen;
-    nByteLen = SHA::SHA1_ToBigIntBytes((*ppSrp)->pModulusN, (uint8_t*)pModulusOut, 0x20);
-    *pnModulusLen = nByteLen;
-    return 1;
 }
 
 BOOL __thiscall SRP_SetParameters(D2Srp * * ppSrp, uint32_t nGeneratorLen, uint8_t * pGeneratorBytes, uint32_t nModulusLen, uint8_t * pModulusBytes) {
@@ -375,61 +334,8 @@ BOOL __thiscall SRP_ClientVerifyServerProof(D2Srp * * pThis, D2SrpCredentialsStr
     return !memcmp(computedProofBuf, pServerProof, sizeof(computedProofBuf));
 }
 
-uint32_t __stdcall SRP_ParseChallenge(uint32_t * pContext, char * szText, uint32_t * pModulusN, uint32_t * pGenerator, uint32_t * pServerPublicBBytes) {
-    Storm::Source::SSTR::SStrCopy((char*)(pContext + 0x10), szText, 0x7fffffff);
-    memcpy(pContext, pModulusN, 0x20);
-    memcpy(pContext + 8, pGenerator, 0x20);
-    memcpy(pContext + 0x18, pServerPublicBBytes, 0x20);
-    BigData* pServerPublicB = SHA::SHA1_FromBigIntBytes(pServerPublicBBytes, 0x20);
-    int32_t nCompareResult = SHA::SHA1_BigIntCompareValue(pServerPublicB, 0);
-    SHA::SHA1_BigIntFree(pServerPublicB);
-    return (uint32_t)(nCompareResult == 1);
-}
-
-void __thiscall SRP_ServerComputePublicB(D2Srp * * pThis, uint8_t * nContextBase) {
-    BigData* pSmallKeyBigInt = SHA::SHA1_FromBigIntBytes(nContextBase + 0x20, 0x20);
-    SRP_ExtractSessionKeyBytes(pThis, nContextBase + 0x80, 0x20);
-    BigData* pRandomKeyBigInt = SHA::SHA1_FromBigIntBytes(nContextBase + 0x80, 0x20);
-    BigData* pPublicB = SHA::SHA1_BigIntFromUnsigned(0);
-    SHA::SHA1_BigIntPowMod(pPublicB, (*pThis)->pGenerator, pRandomKeyBigInt, (*pThis)->pModulusN);
-    SHA::SHA1_BigIntAdd(pPublicB, pPublicB, pSmallKeyBigInt);
-    int nCmpResult = SHA::SHA1_CompareBigInt(pPublicB, (*pThis)->pModulusN);
-    while (nCmpResult > 0) {
-      SHA::SHA1_BigIntSub(pPublicB, pPublicB, (*pThis)->pModulusN);
-      nCmpResult = SHA::SHA1_CompareBigInt(pPublicB, (*pThis)->pModulusN);
-    }
-
-    SHA::SHA1_BigIntFree(pRandomKeyBigInt);
-    SHA::SHA1_BigIntFree(pSmallKeyBigInt);
-    SHA::SHA1_ToBigIntBytes(pPublicB, nContextBase + 0xa0, 0x20);
-    SHA::SHA1_BigIntFree(pPublicB);
-}
-
 #if !D2_OS_MAC
-BOOL __thiscall SRP_ClientVerifyAndComputeKey(D2Srp * * pThis, D2SrpServerSessionStrc * pContext, uint32_t * pServerProof) {
-    uint8_t abSessionKey[32];
-    BigData* pSharedSecret = SHA::SHA1_BigIntFromUnsigned(0);
-    BigData* pVerifier = SHA::SHA1_FromBigIntBytes(pContext->aVerifier_v, 0x20);
-    BigData* pPrivateKey = SHA::SHA1_FromBigIntBytes(pContext->aServerPrivateKey_b, 0x20);
-    BigData* pServerPublic = SHA::SHA1_FromBigIntBytes(pContext->aServerPublicKey_B, 0x20);
-    BigData* pClientPublic = SHA::SHA1_FromBigIntBytes(pContext->aClientPublicKey_A, 0x20);
-    SRP_ServerComputeSharedSecret(*pThis, &pClientPublic, (int*)&pServerPublic, &pPrivateKey, &pVerifier, &pSharedSecret);
-    SHA::SHA1_BigIntFree(pClientPublic);
-    SHA::SHA1_BigIntFree(pServerPublic);
-    SHA::SHA1_BigIntFree(pPrivateKey);
-    SHA::SHA1_BigIntFree(pVerifier);
-    uint32_t nSessionKeySize = SHA::SHA1_ToBigIntBytes(pSharedSecret, abSessionKey, sizeof(abSessionKey));
-    SHA::SHA1_BigIntFree(pSharedSecret);
-    SHA::SHA1_HashWideString(pContext->aSessionKey_K, (char*)abSessionKey, nSessionKeySize);
-    SRP_ComputeClientProof(*pThis, pContext->szUsername, pContext->aSalt_s, pContext->aClientPublicKey_A, pContext->aServerPublicKey_B, pContext->aSessionKey_K, pContext->aClientProof_M1);
-    return memcmp(pContext->aClientProof_M1, pServerProof, sizeof(pContext->aClientProof_M1)) == 0;
-}
 #endif
-
-// Registers: ppSrp in ECX (__thiscall); *ppSrp is forwarded to SRP_ComputeServerProof.
-void __thiscall SRP_ComputeFinalProof(D2Srp * * ppSrp, D2SrpServerSessionStrc * pContext) {
-    SRP_ComputeServerProof(*ppSrp, pContext->aClientPublicKey_A, pContext->aClientProof_M1, pContext->aSessionKey_K, pContext->aServerProof_M2);
-}
 
 // 1.14d mac: 002f9330
 void __stdcall SRP_GlobalInit() {

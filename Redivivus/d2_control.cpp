@@ -10,7 +10,6 @@
 #include "Redivivus/d2_control.h"
 #include "Redivivus/d2_trace.h"
 #include "Redivivus/d2_patch.h"
-#include "Source/D2Client/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/globals/globals.h"

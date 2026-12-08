@@ -65,44 +65,8 @@ static uint32_t gbFogErrorManagerInitialized = 0; D2_STATIC_GUARD(gbFogErrorMana
 
 namespace Fog::Src::ErrorManager {
 
-void __fastcall StubHook1_Unref_004016b0(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
 BOOL __stdcall FOG_ReturnZeroCallback(char * szFileName, void * pContext) {
     return 0;
-}
-
-void __fastcall StubHook1_Unref_00403f50(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_00405a50(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_00405a60(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_004072c0(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_004072d0(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_004072e0(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_004072f0(uint32_t dwThreadId, HANDLE hThread) {
-
-}
-
-void __fastcall StubHook1_Unref_00407300(uint32_t dwThreadId, HANDLE hThread) {
-
 }
 
 // 1.14d mac: 002ee3ad
@@ -309,10 +273,6 @@ void __fastcall WriteCrashReportProcessInfo(::Report * pReport) {
 }
 #endif
 
-uint8_t Unreferenced_00407dd0() {
-    return '\0';
-}
-
 #if defined(_WIN32)
 void __stdcall InitializeSystemInfo() {
 #if D2_ARCH_X86
@@ -379,11 +339,6 @@ void EXIT_AtExit() {
     /* LPCRITICAL_SECTION lpCriticalSection for DeleteCriticalSection */ DeleteCriticalSection(&lpCriticalSection_0074d848);
 }
 
-// A crash-report line sink that writes the line to the module trace log. Nothing in 1.14d calls it.
-void __fastcall ERRORMANAGER_TraceOutputLine(::Report * pReport, char * szLine) {
-    LogManager::LOGMANAGER_TraceToModuleLog("", szLine);
-}
-
 // Registers: dwThreadId (ECX) and hThread (EDX) are passed by the callers but not read.
 // 1.14d mac: 002ef0f2
 void __fastcall StubHook1(uint32_t dwThreadId, HANDLE hThread) {
@@ -393,14 +348,6 @@ void __fastcall StubHook1(uint32_t dwThreadId, HANDLE hThread) {
 // Registers: nReserved (ECX) is 0 at every call site and not read.
 // 1.14d mac: 002ef0f7
 void __fastcall StubHook2(int32_t nReserved) {
-
-}
-
-void __fastcall StubHook2_Unref_00407fa0(int32_t nReserved) {
-
-}
-
-void __fastcall StubHook2_Unref_00407fb0(int32_t nReserved) {
 
 }
 
@@ -448,22 +395,6 @@ char * __fastcall StripPathPrefixToRelative(char * szText) {
     return pszResult;
 }
 
-void __fastcall StubHook2_Unref_00408050(int32_t nReserved) {
-
-}
-
-void __fastcall StubHook2_Unref_00408060(int32_t nReserved) {
-
-}
-
-void __fastcall StubHook2_Unref_00408070(int32_t nReserved) {
-
-}
-
-void __fastcall StubHook2_Unref_00408080(int32_t nReserved) {
-
-}
-
 // Returns the caller's return address, i.e. the instruction pointer of the call site. Body is MOV EAX,[ESP]; RET - it reads the return address off the stack and returns it. Takes NO arguments: the RET (not RET 4) leaves the caller's stack untouched, and the DWORD after the call is the __LINE__ value the caller pushed for the assert/halt call that follows. Fog ordinal #10265 @ RVA 0x8090.
 // [override: replace]
 //
@@ -486,70 +417,6 @@ void * __stdcall GetInstructionPointer() {
 #else
     return __builtin_return_address(0);
 #endif
-}
-
-// Formats debug output with optional timestamp and outputs to debugger/log. Supports flags: 0x04=prepend timestamp (HH:MM:SS.mmm format via GetLocalTime), 0x02=skip OutputDebugStringA, 0x01=write to LOG category via LogManager, 0x18=check CapsLock state. Uses a 4096-byte buffer for vsnprintf formatting with varargs, appending formatted text after timestamp if present.
-static void __stdcall FormatDebugOutput(int bFlags, char * szText, va_list vaArgs) {
-    char szOutputBuffer[4096];
-    char cCurrent;
-    szOutputBuffer[0] = '\0';
-    if (bFlags & 4) {
-      SYSTEMTIME sLocalTime;
-      /* LPSYSTEMTIME lpSystemTime for GetLocalTime */ GetLocalTime(&sLocalTime);
-      snprintf(szOutputBuffer, 0x1000, "%02d:%02d:%02d.%03d    ", (uint32_t)sLocalTime.wHour, (uint32_t)sLocalTime.wMinute, (uint32_t)sLocalTime.wSecond, (uint32_t)sLocalTime.wMilliseconds);
-    }
-
-    int nLen = (int)strlen(szOutputBuffer);
-    vsnprintf(szOutputBuffer + nLen, 0x1000 - nLen, szText, vaArgs);
-    szOutputBuffer[0xfff] = '\0';
-    if (!(bFlags & 2)) {
-      /* LPCSTR lpOutputString for OutputDebugStringA */ OutputDebugStringA(szOutputBuffer);
-    }
-    if (bFlags & 1) {
-      LogManager::LogWithCategoryVarArgs("LOG", "%s", szOutputBuffer);
-    }
-    if (bFlags & 0x18) {
-      /* int nVirtKey for GetKeyState */ GetKeyState(0x14);
-    }
-}
-
-void OutputDebugStringSimple(char * szText, ...) {
-    va_list __va;
-    va_start(__va, szText);
-    char szBuffer[4096];
-    szBuffer[0] = '\0';
-    const size_t nSize = strlen(szBuffer);
-    vsnprintf(szBuffer + nSize, sizeof(szBuffer) - nSize, szText, __va);
-    /* LPCSTR lpOutputString for OutputDebugStringA */ szBuffer[0xfff] = '\0';
-    OutputDebugStringA(szBuffer);
-    va_end(__va);
-}
-
-void OutputDebugStringIfCapsLock(char * szText, ...) {
-    va_list __va;
-    va_start(__va, szText);
-    char szBuffer[4096];
-    uint16_t wKeyState = GetAsyncKeyState(0x14);
-    if (wKeyState & 1) {
-      szBuffer[0] = '\0';
-      const size_t nSize = strlen(szBuffer);
-      vsnprintf(szBuffer + nSize, sizeof(szBuffer) - nSize, szText, __va);
-      /* LPCSTR lpOutputString for OutputDebugStringA */ szBuffer[0xfff] = '\0';
-      OutputDebugStringA(szBuffer);
-    }
-    va_end(__va);
-}
-
-void FormatDebugOutputVariadic(int bFlags, char * szText, ...) {
-    va_list __va;
-    va_start(__va, szText);
-    FormatDebugOutput(bFlags, szText, __va);
-}
-
-void FormatDebugOutputLogOnly(char * szText, ...) {
-    va_list __va;
-    va_start(__va, szText);
-    FormatDebugOutput(1, szText, __va);
 }
 
 #if defined(_WIN32)
@@ -819,12 +686,6 @@ void FOG_ErrorHandler(eFOG_ErrorType eErrorType, char * szFile, int32_t nLine, c
     }
 }
 
-void ERROR_UnrecoverableInternalError_AssertionFailure(char * szUnused, int32_t nAddress, int32_t nLine) {
-    Safesock::WSACleanup();
-    FOG_ErrorHandler(ERROR_AssertionFailure, "", nLine, "Unrecoverable internal error %08x", nAddress);
-    LogManager::ExitOrCrashCleanUpJmp();
-}
-
 // Tail-calls FOG_ErrorHandler(ERROR_Halt=6, "", nLine, "Unrecoverable internal error %08x", nAddress). Byte-identical to ERROR_UnrecoverableInternalError_AssertionFailure (00408a30, type 5) and _Warning (00408a90, type 7) apart from the error-type immediate, so the three share one parameter layout. Arg 2 is the call-site instruction pointer produced by GetInstructionPointer (00408090), NOT a line number; arg 3 is __LINE__. Arg 1 is the assertion message, stripped to "" (0x6cc837) in this release build and ignored by the body, which substitutes that same empty string for FOG_ErrorHandler's szFile. __cdecl: call sites clean 12 bytes with ADD ESP,0xC. Fog ordinal #10024 @ RVA 0x8A60.
 void ERROR_UnrecoverableInternalError_Halt(char * szMessage, void * nAddress, int32_t nLine) {
     // Crash report for the halt (support/d2_crash.cpp).
@@ -832,60 +693,6 @@ void ERROR_UnrecoverableInternalError_Halt(char * szMessage, void * nAddress, in
     Safesock::WSACleanup();
     FOG_ErrorHandler(ERROR_Halt, "", nLine, "Unrecoverable internal error %08x", nAddress);
     LogManager::ExitOrCrashCleanUpJmp();
-}
-
-void ERROR_UnrecoverableInternalError_Warning(char * szUnused, int32_t nAddress, int32_t nLine) {
-    Safesock::WSACleanup();
-    FOG_ErrorHandler(ERROR_Warning, "", nLine, "Unrecoverable internal error %08x", nAddress);
-    LogManager::ExitOrCrashCleanUpJmp();
-}
-
-void ERROR_DeadlockedThread(DWORD pThread, int32_t nTicks) {
-    Safesock::WSACleanup();
-    // The thread id rides in the szFile slot (the 1.14d push); FOG_ErrorHandler replaces szFile for ERROR_Deadlock.
-    FOG_ErrorHandler(ERROR_Deadlock, (char*)(uintptr_t)pThread, 0x87f, "Deadlocked in thread %X for %d ticks", pThread, nTicks);
-    LogManager::ExitOrCrashCleanUpJmp();
-}
-
-void ERROR_UnrecoverableInternalError_Any(eFOG_ErrorType eErrorType, uint32_t dwParam, int32_t nAddress, int32_t nLine) {
-    Safesock::WSACleanup();
-    FOG_ErrorHandler(eErrorType, "", nLine, "Unrecoverable internal error %08x", nAddress);
-    LogManager::ExitOrCrashCleanUpJmp();
-}
-
-// Displays an unrecoverable error message box and logs to file. Formats the error message via vsnprintf with varargs, optionally prepends file/line info if provided, constructs a "Diablo II Error" title, and shows MessageBoxA with MB_ICONEXCLAMATION. Logs the full error message to the error log before displaying. Uses three buffers: 4096 bytes for vsnprintf formatting, 4096 bytes for final message (with file/line), and 256 bytes for the title string.
-// EDI is not an argument: saved at 00408b40 PUSH EDI, then loaded from [EBP+0xc].
-void __fastcall ShowUnrecoverableErrorDialog(int32_t eErrorType, char * szText, int nLine, char * szSourceFile, va_list vaArgs) {
-    char szMessageBoxBuffer[4096];
-    char szFinalErrorMessage[4096];
-    char szFormattedMessageBuffer[4096];
-    char szTitleBuffer[256];
-    if (szText) {
-      Storm::Source::SSTR::SStrPrintf(szFormattedMessageBuffer, sizeof(szFormattedMessageBuffer), "--------  FILE: %s    LINE: %d  --------\n\n", StripPathPrefixToRelative(szText), nLine);
-      LogManager::LogWithCategory("", "%s", szFormattedMessageBuffer);
-    }
-    if (!szSourceFile) {
-      void* pAddress = GetInstructionPointer();
-      Safesock::WSACleanup();
-      FOG_ErrorHandler(ERROR_Halt, "", 0x8de, "Unrecoverable internal error %08x", pAddress);
-      LogManager::ExitOrCrashCleanUpJmp();
-      exit(-1);
-    }
-
-    vsnprintf(szFormattedMessageBuffer, sizeof(szFormattedMessageBuffer), szSourceFile, vaArgs);
-    szFormattedMessageBuffer[sizeof(szFormattedMessageBuffer) - 1] = '\0';
-    if (szText) {
-      Storm::Source::SSTR::SStrPrintf(szFinalErrorMessage, sizeof(szFinalErrorMessage), "%s\nLocation : %s, line #%d\nExpression : %s", gaErrorTypeNames[eErrorType], StripPathPrefixToRelative(szText), nLine, szFormattedMessageBuffer);
-    } else {
-      strcpy(szFinalErrorMessage, szFormattedMessageBuffer);
-    }
-
-    Storm::Source::SSTR::SStrPrintf(szTitleBuffer, sizeof(szTitleBuffer), "%s Error", "Diablo II");
-    strcpy(szMessageBoxBuffer, szFinalErrorMessage);
-    strcat(szFinalErrorMessage, "\n");
-    LogManager::LogWithCategoryVarArgs("", "%s", szFinalErrorMessage);
-    LogManager::ExitOrCrashCleanUpJmp();
-    MessageBoxA(NULL, szMessageBoxBuffer, szTitleBuffer, 0x30);
 }
 
 #if defined(_WIN32)
@@ -5075,10 +4882,6 @@ void __fastcall ERRORMANAGER_InitErrorManager(char * dwUnused1, char * szText, B
     }
 }
 #endif
-
-void __fastcall StubHook2_Unref_004095d0(int32_t nReserved) {
-
-}
 
 
 #if !defined(_WIN32)

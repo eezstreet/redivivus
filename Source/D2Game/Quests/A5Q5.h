@@ -80,10 +80,6 @@ int __fastcall Q35_GetAncientsState(::SGAMEDATA * pGame);
 void __fastcall Q35_Noop(::SGAMEDATA * pGame, D2UnitStrc * pUnit);
 // [A5Q5 = Rite of Passage] Q35_IsAncientsActive: returns 1 if the Ancients fight is currently engaged (field_0x11). No quest-state writes.
 BOOL __fastcall Q35_IsAncientsActive(::SGAMEDATA * pGame);
-// [A5Q5 = Rite of Passage] Q35_AreAncientsReadyToFight: returns 1 if Ancients were spawned but none remain alive (i.e. all defeated). No quest-state writes.
-BOOL __fastcall Q35_AreAncientsReadyToFight(::SGAMEDATA * pGame);
-// [A5Q5 = Rite of Passage] Q35_FindAncientByClassId: looks up a live spawned Ancient unit by classId among the tracked GUIDs. No quest-state writes.
-struct D2UnitStrc * __fastcall Q35_FindAncientByClassId(::SGAMEDATA * pGame, int32_t nClassId);
 // [A5Q5 = Rite of Passage] Q35_CheckQuestNotStarted: predicate (returns BOOL in EAX) — true if quest is active but the Ancients fight hasn't been started yet. No quest-state writes.
 BOOL __fastcall Q35_CheckQuestNotStarted(::SGAMEDATA * pGame, struct D2UnitStrc * pUnitStrc, uint32_t dwParam);
 // [A5Q5 = Rite of Passage] Objects_InitFn65: object init for one Ancient altar statue — records its GUID (slot 5) and applies its anim mode. No quest-state writes.
@@ -104,8 +100,6 @@ void __fastcall Objects_InitFn72_AncientsAltar(struct D2ObjectInitFnArg * pInitA
 void __fastcall Objects_InitFn73_AncientsDoor(struct D2ObjectInitFnArg * pInitArg);
 // [A5Q5 = Rite of Passage] Q35_BootPlayerFromSummit: per-player callback — if the player is on the Arreat Summit, destroys their town-portal pair (kicks them out so they can't cheese the Ancients fight). No quest-state writes.
 BOOL __fastcall Q35_BootPlayerFromSummit(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
-// [A5Q5 = Rite of Passage] Q35_BootAllPlayersFromSummit: iterates all players running Q35_BootPlayerFromSummit (clears everyone's portals to the summit). No quest-state writes.
-void __fastcall Q35_BootAllPlayersFromSummit(::SGAMEDATA * pGame);
 // [A5Q5 = Rite of Passage] OBJOP_A5Q5_AncientsAltarActivate: player activates the Ancients altar. Boots TP'd players off the summit, sends the altar prompt (npc msg 0x4e22), and if quest not yet at the fight stage advances nStateFlag to 2 and broadcasts state 3 (the "Ancients challenge accepted" step). No quest-record writes (broadcast only).
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a5q5.cpp
 BOOL __fastcall OBJOP_A5Q5_AncientsAltarActivate(struct D2ObjectOperateFnArg * pOperation);

@@ -305,35 +305,14 @@ void __stdcall GetCurrentItemOnBodyLocation(struct D2UnitStrc * pUnit, struct D2
 void __stdcall SaveCharAppearance(struct D2UnitStrc * pUnit, char * pArray1, char * pArray2);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-void __stdcall NullSub_Unref_00611610(struct D2InventoryStrc * pInventory);
-void __stdcall NullSub_Unref_00611640(struct D2InventoryStrc * pInventory);
-int __fastcall Unreferenced_0063aad0(struct D2UnitStrc * pUnit);
 // Removes an item unit from its owning D2InventoryStrc. Validates inventory signature (0x1020304), removes the item from its grid slot, clears the cursor-item pointer or unlinks it from the item list, zeroes the item's inventory/grid references, clears the owner's stat bonuses via STATLIST_RemoveFromOwnerAndRecalc, and clears dwPrimaryWeaponGUID if it matched. Returns 1 on success, 0 on any validation failure.
 BOOL __fastcall INVENTORY_RemoveItemFromInventory(struct D2UnitStrc * pItem);
-struct D2UnitStrc * __stdcall INVENTORY_GetLastItem(struct D2InventoryStrc * pInventory);
-int __stdcall Unreferenced_0063bcb0(int param_1, int param_2, int param_3, int param_4);
-// Returns 1 if pInventory has a non-broken, non-disabled item matching weapon class ConfirmWClass equipped in either the primary right-arm slot (grid cell 5) or primary left-arm slot (grid cell 4). Checks both slots independently via ITEM_CheckIfItemIsNotBrokenAndNotDisabled and HasWeaponClass. Returns 0 if no match or inventory is invalid.
-BOOL __stdcall INVENTORY_HasEquippedWeaponClass(struct D2InventoryStrc * pInventory, int32_t ConfirmWClass);
 BOOL __stdcall INVENTORY_CanAutoBeltItem(struct D2InventoryStrc * pInventory, struct D2UnitStrc * pItem);
-BOOL __stdcall INVENTORY_CheckHasArmorEquipped(struct D2InventoryStrc * pInventory);
 BOOL __stdcall SERVER_IsInToBeUpdatedList(struct D2InventoryStrc * pInventory, int32_t nUnitGuid);
-// Iterates the main inventory grid linked list to find the first item of the given eD2ItemTypes, optionally starting after pAfterItem. Returns the matching D2UnitStrc* or NULL. Only searches items with X position &lt; 11 (main grid) and validates the page signature (0x1020304) first.
-struct D2UnitStrc * __stdcall INVENTORY_GetEquippedItemByType(struct D2InventoryStrc * pInventory, eD2ItemTypes nItemTypeToFind, struct D2UnitStrc * pAfterItem);
-// Searches the player's main inventory grid (page 0, grid index 0x4F) for an item matching nItemCode (4-char item code). Converts the code to a class id via ConvertItemCodeToClassIdAndGetItemsTxtLine, then walks the item linked list starting after pAfterItem (NULL = from the beginning). Returns the first matching D2UnitStrc* whose nClassId matches and whose X position is below column 11, or NULL if not found.
-struct D2UnitStrc * __stdcall INVENTORY_FindItemByCodeInMain(struct D2InventoryStrc * pInventory, uint32_t nItemCode, struct D2UnitStrc * pAfterItem);
-// Same logic as INVENTORY_FindItemByCodeInMain but targets the stash grid (page index 2, grid 0x4F). Searches the stash item linked list for the first item whose class id matches nItemCode and X position is below column 11, optionally starting after pAfterItem. Returns the matching D2UnitStrc* or NULL.
-struct D2UnitStrc * __stdcall INVENTORY_FindItemByCodeInStash(struct D2InventoryStrc * pInventory, uint32_t nItemCode, struct D2UnitStrc * pAfterItem);
-// Counts how many items belonging to a specific set (nSetIndex) are present in the player's main inventory grid (not belt/cube). Iterates the inventory's first-item linked list, checking item quality == 5 (set) and nFileIndex == nSetIndex; only counts items whose X position is ≤ 10 (main grid columns). Returns 0 if the inventory is null or has an invalid signature.
-int32_t __stdcall INVENTORY_CountEquippedSetItems(struct D2InventoryStrc * pInventory, int32_t nItemFileIndex);
 void __fastcall INVENTORY_SetOrClearCursorItem(struct D2InventoryStrc * pInventory, struct D2UnitStrc * pUnit, BOOL bSet);
-// @sourcefile .\INVENTORY\Inventory.cpp
-void __stdcall INVENTORY_FreeNotifications(struct D2InventoryStrc * pInventory);
 // One-time initializer (guarded by gbItemTypeTableInitialized) that builds gaItemTypeBaseIdTable and gwItemTypeEquivByIndex — a compact lookup table mapping item base-type IDs to their item-type equivalence index. Iterates all Items.txt rows, filters out non-equippable types (no weapons/armor/shields/helms/circlets), deduplicates by base-type ID, and assigns slots by weapon/armor category match. Also seeds gaItemTypeStringBuffer literals ("lit", "med", "hvy") and gnItemTypeAltGfxSentinel=0xFF.
 void __stdcall INVENTORY_InitializeItemTypeTable();
 struct D2UnitStrc * __stdcall INVENTORY_IsItemOwnedBy(struct D2InventoryStrc * pInventory, struct D2UnitStrc * pUnit);
-void __stdcall NullSub_Unref_00643610(struct D2InventoryStrc * pInventory);
-void __stdcall NullSub_Unref_006460c0(struct D2InventoryStrc * pInventory);
-void __stdcall NullSub_Unref_006460e0(struct D2InventoryStrc * pInventory);
 #endif // D2_MODULE_D2Common
 // 30 internal functions (defined in .cpp)
 

@@ -821,10 +821,6 @@ bool __fastcall SUNITNPC_CheckNpcCanSellItem(::SGAMEDATA * pGame, D2UnitStrc * p
     return false;
 }
 
-void __fastcall SUNITNPC_GiveGoldOrDrop(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nGoldAmount) {
-    ITEMS::Items::Drop::ITEM_GiveGoldOrDrop(pGame, pUnit, nGoldAmount);
-}
-
 // Handles post-purchase NPC item refresh. For gamble mode (nBuyMode==2) with a personal NPC inventory, scans the player's carried items and refreshes the matching gamble item via SUNITNPC_RefreshNpcItem. Otherwise checks if the NPC can still sell the item; if not, refills the NPC's inventory slot via SUNITNPC_FillNpcInventory.
 // 1.14d mac: 002872d7
 void __fastcall SUNITNPC_RemovePurchasedItemFromStore(::SGAMEDATA * pGame, D2UnitStrc * pNpc, D2UnitStrc * pItem, D2UnitStrc * pPlayer, int32_t nTransactionType) {
@@ -1092,25 +1088,6 @@ static D2_FORCEINLINE uint32_t FlagBit_D2UnitStrc_eUnitFlagsEx_4(D2UnitStrc * p)
         return 0;
     }
     return p->eUnitFlagsEx >> 4 & 1;
-}
-
-D2UnitStrc * __fastcall SUNITNPC_GetBuyableStackSize(D2UnitStrc * pNpcUnit, int32_t nTargetClassId) {
-    if (pNpcUnit->pInventory) {
-      D2UnitStrc* pNextItem;
-      for (D2UnitStrc* pCurItem = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pNpcUnit->pInventory); pCurItem; pCurItem = pNextItem) {
-        D2UnitStrc* pCarriedItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pCurItem);
-        pNextItem = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pCurItem);
-        if ((!pCarriedItem ? -1 : pCarriedItem->nClassId) == nTargetClassId && (!pCarriedItem || !FlagBit_D2UnitStrc_eUnitFlagsEx_4(pCarriedItem))) {
-          return pCarriedItem;
-        }
-      }
-    }
-
-    return nullptr;
-}
-
-void __fastcall SUNITNPC_CloneItemFromSerialized(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pSourceItem) {
-    ITEMS::Items::Drop::ITEM_CloneFromSerializedData(pGame, pUnit, pSourceItem, 1);
 }
 
 // For a stackable auto-stack item being purchased from an NPC, searches the player's main inventory then stash for an existing partial stack of the same type (via INVENTORY_FindSocketableItemInMain/Stash + IsItemSocketable). Returns the matching item and sets *pnStackOut to the remaining capacity, or NULL with *pnStackOut=maxStack if no partial stack exists. Returns NULL immediately for non-stackable or non-auto-stack items.
@@ -1927,51 +1904,6 @@ void __fastcall SUNITNPC_OnInteractHeal(::SGAMEDATA * pGame, D2UnitStrc * pPlaye
     if (nNpcClassId == 0x94 || nNpcClassId == 0x201 || nNpcClassId == 0xb0 || nNpcClassId == 0xb2 || nNpcClassId == 0x195 || nNpcClassId == 0xff) {
       HealByPlayerByNPC(pGame, pPlayer, pNpc);
     }
-}
-
-// Dead-code NPC 'Pray' trade handler (original D2 feature, never shipped). Verifies the player is interacting with the correct NPC, computes a heal cost via CalcRecoveryPriority, and either heals the player (deducting gold via HealByPlayerByNPC) or sends a 0x2A NpcTransaction failure code (0xc=can't afford, 0xe=already full, 0x9=balance check failed). Sends a 0x2A response packet in all cases.
-// @sourcefile .\UNIT\SUNITNPC.CPP
-void __fastcall ExecutePrayUnused(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWORD nNpcGUID) {
-    D2UnitStrc* pNpc = SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, nNpcGUID);
-    D2UnitStrc* pInteractedNpc = SUnit::GetInteractedNpc(pGame, pUnit); // steer-ok: the original asks for the interacted npc before testing pNpc
-    if (!pNpc || pInteractedNpc != pNpc) {
-      return;
-    }
-
-    BOOL bNeedsHealing = FALSE;
-    int nMaxLife = D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit); // steer-ok: the original reads the max life before the current hit points
-    if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0) != nMaxLife) {
-      bNeedsHealing = TRUE;
-    }
-
-    uint32_t nPrayCost = D2Common::Units::UNITS_GetHealingCost(pUnit);
-    if (!nPrayCost) {
-      nPrayCost = 1;
-    }
-
-    int nMaxMana = D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pUnit); // steer-ok: the original reads the max mana before the current mana
-    if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_mana, 0) != nMaxMana) {
-      bNeedsHealing = TRUE;
-    }
-
-    int nMaxStamina = D2Common::Stats::StatsEx::STATLIST_GetMaxStaminaFromUnit(pUnit); // steer-ok: the original reads the max stamina before the current stamina
-    if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_stamina, 0) == nMaxStamina && !bNeedsHealing) {
-      GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0xf08), 0x2a, 0xe, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0), -1, 0);
-      return;
-    }
-
-    if ((uint32_t)(D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_goldbank, 0) + D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0)) >= nPrayCost) {
-      if (!CheckIfPlayerCanAffordCost(pGame, pUnit, nPrayCost)) {
-        GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0xf15), 0x2a, 9, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0), -1, 0);
-        return;
-      }
-
-      HealByPlayerByNPC(pGame, pUnit, pNpc);
-      GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0xf22), 0x2a, 6, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0), -1, 0);
-      return;
-    }
-
-    GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0xf1c), 0x2a, 0xc, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0), -1, 0);
 }
 
 // Rolls up to 5 item codes from the NPC's trade list 1 with SUNITNPC_RollTradeListItemCode, using the NPC-control seed (SUNITPROXY_GetNpcControl) and SUNITNPC_GetActCappedLevel(pGame, pUnit, pPlayer) as the unused level argument, stopping at the first roll that returns 0. Every rolled code is discarded and the function always returns 0, so its only effect is advancing that seed; the caller's free-the-queue-node branch on a nonzero result never runs.

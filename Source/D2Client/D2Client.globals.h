@@ -163,8 +163,6 @@ extern int gnLightmapBufferState;
 extern D2LightMapStrc * gpLightMap;
 } // namespace D2Client::Draw::LightMap
 namespace D2Client::Engine {
-extern uint32_t gaScreenResolutionTableIndexArray;
-extern uint32_t gaScreenResolutionModeArray;
 extern uint32_t gbCharScreenOkButtonConfirmed;
 extern uint32_t gbCharScreenCancelPressed;
 } // namespace D2Client::Engine

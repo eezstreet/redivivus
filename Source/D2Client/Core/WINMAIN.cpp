@@ -295,15 +295,6 @@ BOOL __stdcall LoadDataForGameAndSetupServer(D2IniConfigStrc * D2IniData) {
     return 1;
 }
 
-void Unreferenced_0044b780() {
-    HWND hWnd = D2gfx::D2GFX::GetHwnd();
-    if (hWnd) {
-      SendMessageA(hWnd, 0x1c, 0, 0);
-    }
-
-    D2gfx::D2GFX::D2GFX_ResetViewport();
-}
-
 // 1.14d mac: 0005db6b
 D2IniConfigStrc * __stdcall D2IniData_Getter() {
     return D2IniData_client;
@@ -366,11 +357,6 @@ void __stdcall CLIENTMODE_SetCharacterDied() {
 // 1.14d mac: 0005dc3c
 void __fastcall D2CLIENT_SetExitVar1(BOOL bResult) {
     gbQuitGame = bResult;
-}
-
-// 1.14d mac: 0005dc50
-BOOL __stdcall GAME_GetQuitGame() {
-    return gbQuitGame;
 }
 
 // Client app-mode entry. Init memory/UI, load language + string tables, init TXT tables, then run pfModes[] loop. Returns to launcher based on quit/game type.

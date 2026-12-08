@@ -402,7 +402,6 @@ namespace D2Game::Monster::AI {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
-uint32_t __fastcall ReturnFirstArgument_Unref_00518b90(uint32_t * pdwParam);
 // Returns the squared Euclidean distance between two units' world positions. Reads static path coords for objects/items (unit types 2, 4-5) and dynamic path coords for monsters/players. Used by monster AI range checks.
 int32_t __fastcall GetDistanceBetween(struct D2UnitStrc * pUnit, struct D2UnitStrc * pOther);
 void __fastcall AI_Fn1_None(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
@@ -453,8 +452,6 @@ uint32_t __fastcall AiDecideTarget(::SGAMEDATA * pGame, struct D2UnitStrc * pUni
 // 4. Execute AI function pointer from MonStatsEx.pAiGeneral->fpFunction
 // Called every frame by MONSTER_EndOfFrameAiDispatch for active monsters
 void __fastcall MONSTERAI_ExecuteAiFunction(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nArg1, int32_t nArg2);
-void __fastcall AI_Fn1_None_Unref_005b72a0(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-void __fastcall AI_Fn1_None_Unref_005b8740(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // Computes the weighted Chebyshev distance between two units, supporting both dynamic-path (moving) and static-path (object/warp) unit types. Reads X/Y coords via path accessors, takes abs(dx) and abs(dy), subtracts pUnit's size in both axes (clamped to 0), then returns (max + 2*min) / 2 — the standard D2 diagonal-weighted tile metric. Used by monster AI to range-check targets.
 int32_t __fastcall GetDistance(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
 // Computes a weighted Chebyshev-style distance from pUnit to (nTargetX, nTargetY), subtracting half the unit's X size from each axis delta (clamped to 0). Returns (max*2 + min)/2, biasing toward the dominant axis. Used by monster AI to score approach distance accounting for unit collision size.
@@ -463,7 +460,6 @@ int32_t __fastcall GetCollisionDistanceFromXY(struct D2UnitStrc * pUnit, int32_t
 uint32_t __fastcall MONSTERAI_GetDistanceToCoords(struct D2UnitStrc * pUnit, int32_t nX, int32_t nY);
 // Line-of-sight check for monster AI: returns BOOL (TRUE if pUnit has a clear shot at pTarget). Computes the tile distance via GetDistance and picks a perpendicular spread offset from a distance-indexed table (2 at dist<3, 3 mid, 4 far; default 3 beyond 0x18). Then runs three COLLISION_LOS collision tests via TestCollisionByCoordinates: the direct line to the target plus two offset rays (target +/- the perpendicular offset) so a target peeking past a wall corner still counts as hittable. Returns FALSE on null args (still wrapped through Fog::Debug::GuardStack). Read-only; no game-state mutation.
 BOOL __fastcall TestIfMonsterCanHitTarget(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget);
-int __fastcall Unreferenced_005dc840(struct D2UnitStrc * pUnit);
 struct D2UnitStrc * __fastcall MONSTERAI_FindNearestAllyCallback(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pOther, struct D2AiNearbyAllyScanStrc * pScan);
 struct D2UnitStrc * __fastcall AI_ForEachFn04_FindDyingMonster(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pOther, uint32_t * test);
 uint32_t __fastcall MONSTERAI_GetThreatLevel(struct D2UnitStrc * pUnit);
@@ -481,8 +477,6 @@ struct D2UnitStrc * __stdcall ForEachCallType1(::SGAMEDATA * pGame, struct D2Uni
 void __fastcall ForEachMinion(struct D2UnitStrc * nUnitParam, struct D2MinionForEachCtx * ppCallbackCtx, struct D2UnitStrc ** pResult);
 // Monster AI dispatch helper. Looks up nParamValue in MonsterAiForEachTable to get a callback and dispatch type (1/2/3/other), then calls the corresponding ForEachCallTypeN routine. Falls back to pBackupFunc if the table entry has no callback. Returns the result of the dispatched call, or 0 if no callback is available.
 struct D2UnitStrc * __fastcall ForEach(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2MonsterAiParameterStruct * pParams, fpMonsterAiForEach pBackupFunc, int32_t nParamValue);
-// ForEach callback: for each living monster pOther within pCountBuf[3] distance of pUnit, increments a bucket in pCountBuf based on classId. Buckets 0-7 track specific Pandemonium-era minion classes (0x2C0, 0x2C1, 0x2C5, 0x2C7, 0x2C8, 0x2DB/DC/DD, plus a generic overflow bucket). Used to tally nearby minion composition for AI decisions.
-uint32_t __fastcall AI_CountNearbyMinionsByClass(uint32_t nUnused, struct D2UnitStrc * pUnit, struct D2UnitStrc * pOther, int * pCountBuf);
 uint32_t __fastcall GetFlagBit(struct D2AiGeneralStrc * pAiGeneral, uint16_t nFlags);
 void __fastcall SetUnsetAiFlag(struct D2AiGeneralStrc * pAiGeneral, uint16_t nAiFlag, BOOL bSet);
 void __fastcall SetUnsetAiFlags0x20(struct D2UnitStrc * pUnit, BOOL bSet);
@@ -492,8 +486,6 @@ uint32_t __fastcall CollisionWithWall(struct D2UnitStrc * pUnit, struct D2UnitSt
 BOOL __fastcall MONSTERAI_IsMonsterAttacking(struct D2UnitStrc * pUnit);
 BOOL __fastcall MONSTERAI_HasSkillInSlots(struct D2UnitStrc * pUnit, int32_t nSkillId);
 void __fastcall MONSTERAI_SetOwnerGUIDAndType(struct D2UnitStrc * pUnit, struct D2UnitStrc * pOwner);
-// Searches the room nearest to (nTargetX, nTargetY) for the first monster whose MonStats BaseId equals nBaseIdFilter and whose dynamic path position matches exactly. Returns the matching D2UnitStrc* or halts with an internal error if pRoom is null or no suitable room is found.
-struct D2UnitStrc * __fastcall AI_FindUnitAtPositionByBaseId(uint32_t nUnused, struct D2RoomStrc * pRoom, int32_t nTargetX, int32_t nTargetY, int32_t nBaseIdFilter);
 // Returns TRUE if eState can be applied to pUnit as a debuff. Guards: pUnit is a living monster, eState &lt; 0x14, unit is not already STATE_uninterruptable, CanSwitchAI is true, unit is attackable or alive, monster type != 10 (cold-immune-like flag), and AI_CanApplyColdState approves (unless eState is STATE_weaken). Used to gate AI debuff skill usage.
 BOOL __fastcall MONSTERAI_CanSwitchAi(struct D2UnitStrc * pUnit, int32_t nAiSpecialState);
 // ADVANCED TARGET SELECTION:
@@ -568,8 +560,6 @@ void __fastcall MONSTERAI_CommandRunToUnitMinStep(::SGAMEDATA * pGame, struct D2
 int32_t __fastcall WalkTowardsUnitOffset(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTarget, uint8_t nOffset, int32_t bForce);
 // Tail-calls StartMonsterMove (already fixed to return int32_t) as its final statement, dropping the result.
 int32_t __fastcall MONSTERAI_CommandRunAwayFromUnit(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pFleeTarget, uint8_t nFleeDistance, int32_t nParam);
-// Commands a monster to walk one step directly away from pFleeTarget. Reads both units' X/Y positions via path accessors, computes the flee direction sign in each axis, adds nFleeDistance in each axis to get a flee destination tile, sets the path step count to 1, then calls MONSTERAI_ExecuteLifecycleTransition with the Walk skill and the computed target coords to trigger the move animation and pathfinding.
-void __fastcall MONSTERAI_CommandWalkAwayFromUnit(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pFleeTarget, uint8_t nFleeDistance);
 // Tail-calls MONSTERAI_ExecuteLifecycleTransition (already fixed to return int32_t) as its final statement, dropping the result.
 int32_t __fastcall MONSTERAI_CommandWalkRandomOffset(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pCenterUnit, uint8_t nRadius);
 // Both branches tail-call an already-fixed int32_t-returning function (MONSTERAI_ExecuteLifecycleTransition, or WalkRandomOffset when pOther is null), dropping the result.
@@ -712,7 +702,6 @@ void __fastcall AITHINK_Fn1_NpcOutOfTown(::SGAMEDATA * pGame, struct D2UnitStrc 
 void __fastcall AITHINK_Fn1_GoodNpcRanged(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // AI Function1 for aggressive-neutral monsters (e.g. Barricade animals). Only acts in Neutral anim and outside town. If a target exists: 80% chance attack via CalledOnEndAiFunction1(4) when in combat range, else 30% walk toward target. Without a target: 20% random wander, else idle for 10 frames.
 void __fastcall AITHINK_Fn1_SpecialHireNoOwner(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-int __fastcall Unreferenced_005e7d30(struct D2UnitStrc * pUnit);
 void __fastcall AITHINK_Fn1_TownRogue(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 void __fastcall AITHINK_Fn1_SpecialTownRogue(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // Navigation AI tick for monsters using AI type 1 (e.g. town NPC wanderers). If the monster has an active AI sub-state, delegates immediately to PlanNextAiMove(10). Otherwise finds the nearest unit: if it is a non-trade-busy player and a random roll passes, plays an attach-sound event (0x12) and schedules move(0x14) with a 60-frame cooldown via dwArg1. If no player is close enough (distance >= 25 tiles), falls back to PlanNextAiMove(0x32). On proximity attack range, calls CalledOnEndAiFunction1 with mode 4.
@@ -736,10 +725,6 @@ BOOL __fastcall AI_IsTargetWithinBossRange(struct D2UnitStrc * pSource, struct D
 struct D2UnitStrc * __fastcall SelectTarget(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int * pBestRisk, int * pCandidateCount, struct D2MonsterAiCmdStrc * pAi, fpAiTargetPredicate pUnit2);
 // Per-tick AI think handler (Function1) for the Diablo boss. Ensures a "home position" command (CmdId 10, the boss spawn/leash point) exists, selects a target within boss range (SelectTarget + AI_IsTargetWithinBossRange), then asks AI_Diablo_DecideAction for an action code (1-0x10). A leading special case casts Skill8 ("Diablogeddon", only Diablo Clone actually has Skill8) when not already auraed. The switch maps action codes to: approach/walk to target (1), end-think variants via CalledOnEndAiFunction1 (2/3/4), cast Skill1-7 with aura/state gating (5,6,7,8,9,0xd,0xf), melee approach (0xc), walk back toward the home command coords with collision-retry offset (0xe), and a random short walk (0x10). Per-difficulty fallback. Side effects: casts skills (SERVER_UNIT_CastSkill), issues walk commands, sets aura states, resets AiGeneral->nArgs[0].
 void __fastcall AITHINK_Fn1_Diablo(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-// Server-side Baal AI action selector. Builds a 17-entry skill-weight table chosen by branch on whether Baal is in melee range vs colliding-with-wall vs ranged, then adjusts weights by target fire/light resist, the target's life%, cold state, difficulty, distance, whether the target casts a feared skill (Blizzard/Meteor/FireWall/ImmolationArrow over a level threshold), and Chaos-Sanctuary arena positioning. Filters out actions Baal cannot cast at the target position, sums the weights and does a seed-RNG weighted pick. Returns the chosen action index (0..16), or fixed codes (0x10 collision-blocked, 0xb fallback) when no valid target. Honors a precomputed override at *(nAiContext+0x14).
-// Action weight slots (aActionWeights index): 5 melee skill mod, 6 lightning, 7 cold adjust, 8 fire adjust, 9 range bias, 10 fire, 12 skill, 13 cold, 15 arena target. aActionWeightTemplate is built first and copied over aActionWeights with REP MOVSD (17 dwords).
-int32_t __fastcall AI_BAAL_ChooseCombatAction(struct D2AiGeneralStrc * nAiContext, struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit, uint32_t nDistanceMetric, int32_t nDifficultyContext, struct D2MonsterAiCmdStrc * pAiCommand);
-void __thiscall MONSTERAI_SpawnSpecificMinions(::SGAMEDATA * pThis, struct D2UnitStrc * pUnit);
 void __fastcall AITHINK_Fn1_UberDiablo(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 void __fastcall AITHINK_Fn1_Vendor(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 void __fastcall AITHINK_Fn1_Hydra(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
@@ -802,7 +787,6 @@ void __fastcall AITHINK_Fn1_DruidWolf(::SGAMEDATA * pGame, struct D2UnitStrc * p
 void __fastcall AITHINK_Fn1_DruidBear(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // Monster AI Function1 for an owned pet/guardian (e.g. totem/valkyrie-style summon). Gets the owner unit (re-plans and returns if none). Looks for a nearby hostile target; with RNG chance gated by MonStats range columns (difficulty-indexed shorts near TreasureClass) it may attack-walk toward the target, or drop the target. Otherwise it keeps near the owner: if too far it relocates next to the owner (SUNIT_RelocateUnit), and follows the owner's movement mode (Walk/TownWalk/Run) via AI_Pet_ExecuteMovementBehavior, falling back to AI_Pet_EvaluateMovementPriority; re-plans the next think (PlanNextAiMove 0x19) when nothing else acts.
 void __fastcall AITHINK_Fn1_Totem(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-void __fastcall AI_SetStoredPosition(struct D2AiParamStrc * pAiParam, intptr_t nParam, int32_t nX, int32_t nY);
 void __fastcall AITHINK_Fn0_NpcBarb(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // AI think phase-1 for the NPC Barbarian monster. If the unit is in node-table slot 0xB it re-adds itself to the target table. When a target is present and the combat flag is set it commits the attack animation and schedules the next AI tick. If the target is within melee range it rolls the unit seed against a percentage from MonStats and either charges the target directly or wanders to a random offset (up to 3 attempts) before falling back to PlanNextAiMove.
 void __fastcall AITHINK_Fn1_NpcBarb(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
@@ -825,8 +809,6 @@ void __fastcall AITHINK_AncientTalic(::SGAMEDATA * pGame, struct D2UnitStrc * pU
 // AI think-tick for Ancient Madawc (Act 5 Q5 Ancients boss). Idles (25 frames) while Ancient quest data is active. Selects a same-level target via AI_SelectTarget_SameLevelFilter. If in range of Skill1 (difficulty-scaled distance) and random roll (per difficulty) passes, fires MONSTERAI_CommandSkillSequence with Skill1 (throwing weapon attack). Otherwise, if in melee range, randomly selects melee attack direction (mode 4 or 5 via CalledOnEndAiFunction1); if out of melee range, approaches target. Falls back to 25-frame idle if no target.
 void __fastcall AITHINK_AncientMadawc(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 void __fastcall AITHINK_Fn1_Ancient(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-int __fastcall Unreferenced_005ef1e0(uint8_t * * ppData, int nMask);
-void __fastcall AI_SetClearFlags(struct D2AiParamStrc * pAiParam, uint32_t nFlags, int32_t bSet);
 // Callback invoked to spawn a Baal throne wave. Ensures SKILL_BaalMonsterSpawn is present on pUnit, sets its param1 to nParam (wave index), then fires SERVER_UNIT_CastSkill in mode 10 at the unit's own position +13 Y (spawning monsters at that location). Increments pMonsterAiGeneral->nArgs[0] (wave counter), records next-wave frame in dwArg2 (currentFrame+100), and toggles dwArg1 bit-1 on then off (transient spawn-in-progress flag).
 void __fastcall BaalThroneClearFunc(struct D2UnitStrc * pUnit, int32_t nMonsterPresetId, struct D2AiParamStrc * pAiParam);
 void __fastcall AITHINK_Fn0_BaalThrone(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
@@ -938,7 +920,6 @@ void __fastcall AITHINK_Fn1_Sarcophagus(::SGAMEDATA * pGame, struct D2UnitStrc *
 void __fastcall AITHINK_Fn1_ElementalBeast(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // AI Function1 handler for Flying Scimitar monster type. Floating weapon AI with charge attack, retreat, and proximity-based skill selection.
 void __fastcall AITHINK_Fn1_FlyingScimitar(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-int __fastcall Unreferenced_005f6e20(uint8_t * pData);
 // Per-think server AI for the Zakarum Zealot/Fanatic melee monster (__fastcall: pGame, pUnit, pAiParam). Computes a run-speed pct from MonStats Run/Velocity and current life pct. If the target resolves to a player and the act is Act III with the Blackened Temple quest completed, the monster flees (MONSTERAI_CommandRunAwayFromUnit) or wanders. While attacking, if life dropped below a difficulty-scaled threshold it sets a brief flee flag and runs away; then checks line-of-sight to the target's path position (CheckCollision_BlockPlayerMissile) and approaches/walks toward it if blocked. Out of combat it rolls a chance to walk to vs run to the target. In combat it rolls flee vs SetCombatStateAndApproachTarget, ending the think with CalledOnEndAiFunction1 (engage) using difficulty-indexed MonStats chances. Uses per-unit seed RNG for all rolls and stores flee state in the AiGeneral struct.
 void __fastcall AITHINK_Fn1_ZakarumZealot(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // ForEach callback that searches for a wounded allied Hydra or Golem (classId 0xEB or 0xEE). Skips self, dead units, non-monsters, non-allies, and alignment==2 units. Accepts candidates within the search radius (ppSearchParams[3]) whose current HP percentage is below 61 (0x3D). Tracks the lowest-HP candidate in ppSearchParams[0] and increments a match counter in ppSearchParams[1]. Always returns 0.
@@ -951,10 +932,6 @@ struct D2UnitStrc * __fastcall CollectMephistoTargetInfo(::SGAMEDATA * pGame, st
 struct D2UnitStrc * __fastcall DecideMephistoAlternateTarget(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2MonStatsTxt * nMonStatsOffset, struct D2UnitStrc * fallback);
 // Server-side primary AI think function for the Mephisto act boss. Reads its AI state (dwArg0/1/2 in the D2AiGeneralStrc passed via pAiParam) plus current life%, distance to target and difficulty to pick the next action: melee, teleport-on-collision/range, or weighted-random cast among MonStats Skill1..6 (Sk*mode). Uses the unit RNG seed for all rolls. Mutates dwArg0 (skill-rotation counter), dwArg1 (sub-phase) and dwArg2 (next skill-state); issues moves/casts and schedules the next think via PlanNextAiMove. No return value.
 void __fastcall AITHINK_Fn1_Mephisto(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
-// Spawns one Uber minion for an Uber boss (Tristram event). Builds a 16-entry table: indices 0-7 map to monster class IDs 0x2D5-0x2DA (Uber minion types), indices 8-15 all map to mode 8. Selects a random index (seed & 7), picks the corresponding class and mode, then calls SpawnMonster. Grants the spawned unit UNITFLAG_NOXP and STATE_uberminion. If no anchor unit is supplied, spawns relative to pUnit itself.
-void __fastcall AI_UberBoss_SpawnMinion(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pSpawnAtUnit);
-// Scans all player unit slots (up to 8) for a valid random attack target for Baal. Filters by: same level ID as Baal, not dead (CheckForModeZeroDeath), and within collision distance 0x3FC. Among eligible players, applies a class-weight bias table (Amazon=0x23, Necromancer=0x28, Sorceress=0x1e, Paladin=0x14, Barbarian=0x19, Druid=10) and rolls Baal's internal LCG seed against the weight. Returns the last player that passes the weighted roll, or NULL if none qualify.
-struct D2UnitStrc * __fastcall AI_BAAL_FindRandomTargetPlayer(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 void __fastcall AITHINK_Fn1_UberMephisto(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 void __fastcall AITHINK_Fn2_FrogDemon(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2AiParamStrc * pAiParam);
 // Per-tick AI #1 for the Frog Demon / Swamp Dweller monster family (server-side). Driven by D2AiParamStrc (target, distance, MonStatsTxt). Uses pMonsterAiGeneral->nArgs[2] as a state machine: state 0 picks an opening attack (casts Skill1 spit at range >0xC, or attempts to shrink collision and reposition for Skill2/burrow), state 1 handles the burrow/Skill2 cast (re-checking distance and ShrinkCollisionSize), and the remaining branch runs the engaged-combat melee/leap decision tree, rolling UNIT_GetModuloFromSeed against MonStats.TreasureClass-relative AI parameter words to choose walk-to-target, approach (modes 3/4), or end the attack. Side effects: casts skills, schedules next think via RestartAiThink/PlanNextAiMove, mutates dwArg1/dwArg2. No return.

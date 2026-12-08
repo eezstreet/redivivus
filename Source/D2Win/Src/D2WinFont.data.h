@@ -15,6 +15,5 @@
 
 namespace D2Win::_FONT {
 extern void * aFontNames[14];
-extern char szKOR[4];
 extern char sLanguageCode[8];
 } // namespace D2Win::_FONT

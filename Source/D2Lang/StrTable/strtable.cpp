@@ -475,53 +475,6 @@ namespace D2Lang::StrTable::strtable {
 
 static D2UntranslatedStringCacheNodeStrc * gpUntranslatedStringCacheHead = 0; D2_STATIC_GUARD(gpUntranslatedStringCacheHead, "D2Lang::StrTable::strtable::gpUntranslatedStringCacheHead");
 
-BOOL __stdcall ARCHIVE_LoadMPQFiles() {
-    if (MPQ_d2data) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8a);
-      exit(-1);
-    }
-
-    MPQ_d2data = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ("d2data.mpq", 0, nullptr, 1000);
-    if (!MPQ_d2data) {
-      return 0;
-    }
-
-    MPQ_patch_d2 = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ("patch_d2.mpq", 0, nullptr, 1000);
-    if (!MPQ_patch_d2) {
-      Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(MPQ_d2data);
-      MPQ_d2data = 0;
-      return 0;
-    }
-
-    MPQ_d2exp = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ("d2exp.mpq", 0, nullptr, 1000);
-    if (!MPQ_d2exp) {
-      Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(MPQ_d2data);
-      MPQ_d2data = 0;
-      Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(MPQ_patch_d2);
-      MPQ_patch_d2 = 0;
-      return 0;
-    }
-
-    return 1;
-}
-
-void __stdcall Unreferenced_005248e0() {
-    if (MPQ_d2data) {
-      Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(MPQ_d2data);
-      MPQ_d2data = 0;
-    }
-    if (MPQ_patch_d2) {
-      Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(MPQ_patch_d2);
-      MPQ_patch_d2 = 0;
-    }
-    if (!MPQ_d2exp) {
-      return;
-    }
-
-    Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(MPQ_d2exp);
-    MPQ_d2exp = 0;
-}
-
 uint16_t * __fastcall STRTABLE_GetStringByIndex(D2StringTableTblFileStrc * pStrTable, uint16_t * * ppEntryTable, uint16_t wRawIndex) {
     const uint16_t wIndexCount = pStrTable->wIndexCount;
     uint16_t* pIndices = (uint16_t*)(pStrTable + 1);
@@ -550,11 +503,6 @@ uint16_t * __fastcall STRTABLE_GetStringByIndex(D2StringTableTblFileStrc * pStrT
     }
 
     return ppEntryTable[nStringIdx];
-}
-
-// @sourcefile .\StrTable\strtable.cpp
-void __fastcall STRTABLE_FreeMemory(void * pMemory) {
-    D2_FREE_AT(pMemory, ".\\StrTable\\strtable.cpp", 0x121);
 }
 
 uint32_t __stdcall STRTABLE_HashString(char * szText, uint32_t nBucketCount) {
@@ -734,18 +682,6 @@ void __stdcall STRINGTABLE_FreeStringTables() {
     Unicode::UNISYS::UNICODE_FreeKamapTables();
 }
 
-void STRTABLE_InitCRC(uint16_t * pwCRC) {
-    *pwCRC = 0xffff;
-}
-
-void STRTABLE_UpdateCRC(uint16_t * pwCRC, uint8_t byData) {
-    *pwCRC = *pwCRC << 8 ^ gwStrTableDefaultEncoding[(uint32_t)(*pwCRC >> 8) ^ (uint32_t)byData];
-}
-
-uint16_t __fastcall Unreferenced_00525010(uint16_t wValue) {
-    return wValue;
-}
-
 // 1.14d mac: 002b9832
 void __stdcall STRTABLE_CalculateCRC(uint16_t * pwCRC, uint8_t * pBuffer, uint32_t nOffset, uint32_t nEndOffset) {
     if (nOffset >= nEndOffset) {
@@ -757,17 +693,6 @@ void __stdcall STRTABLE_CalculateCRC(uint16_t * pwCRC, uint8_t * pBuffer, uint32
     for (uint32_t i = nOffset; i < nEndOffset; i++) {
       *pwCRC = (*pwCRC << 8) ^ gwStrTableDefaultEncoding[(*pwCRC >> 8) ^ pBuffer[i]];
     }
-}
-
-void __fastcall STRTABLE_NormalizeLanguageCode(char * szText) {
-    for (int nIndex = 0; nIndex < (int)_countof(gaLanguageTable); nIndex++) {
-      if (!_stricmp(szText, gaLanguageTable[nIndex].pszLangCode)) {
-        strcpy(szText, gaLanguageTable[nIndex].pszLangCodeNormalized);
-        return;
-      }
-    }
-
-    strcpy(szText, gaLanguageTable[0].pszLangCodeNormalized);
 }
 
 uint32_t __fastcall STRTABLE_GetLanguageId(char * szText) {
@@ -890,51 +815,6 @@ void __stdcall STRTABLE_FormatNumber(uint16_t * wszText, uint32_t nValue, int32_
 
     wszFallback[0] = L'\0';
     wszFallback[1] = 0;
-    UTF8_ConvertToWideChar(wszFallback, "*", 2);
-    Unicode::UNISYS::STRING_CopyWideString(wszText, wszFallback);
-}
-
-void __stdcall STRTABLE_FormatInt64(uint16_t * wszText, int64_t nValue, int32_t nMaxLen) {
-    uint16_t wszFallback[2];
-    char szDigitBuf[64];
-    int nCommaCounter = 0;
-    if (nMaxLen <= 2) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x519);
-      exit(-1);
-    }
-    if (nValue < 0) {
-      *wszText++ = L'-';
-      nMaxLen--;
-      nValue = -nValue;
-    }
-
-    _i64toa(nValue, szDigitBuf, 10);
-    int nDigitCount = (int)strlen(szDigitBuf);
-    if (nDigitCount) {
-      int nOutPos = (nDigitCount - 1) / 3 + nDigitCount;
-      if (nOutPos >= 1 && nOutPos < nMaxLen - 1) {
-        wszText[nOutPos] = L'\0';
-        while (nDigitCount) {
-          if (!nOutPos) {
-            Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x533);
-            exit(-1);
-          }
-
-          wszText[--nOutPos] = szDigitBuf[--nDigitCount];
-          if (++nCommaCounter >= 3) {
-            nCommaCounter = 0;
-            if (nOutPos > 0) {
-              wszText[--nOutPos] = L',';
-            }
-          }
-        }
-
-        return;
-      }
-    }
-
-    wszFallback[0] = L'\0';
-    wszFallback[1] = L'\0';
     UTF8_ConvertToWideChar(wszFallback, "*", 2);
     Unicode::UNISYS::STRING_CopyWideString(wszText, wszFallback);
 }

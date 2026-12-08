@@ -331,17 +331,6 @@ static int32_t GetPetUidByIndex(int32_t nIndex, D2UnitStrc * pUnit) {
     return pFirstPet->nPetGUID;
 }
 
-int __fastcall Unreferenced_00574810(D2UnitStrc * pUnit, int nPetType) {
-    int nMax = 0;
-    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    D2PetListStrc* pPetList = pPlayerData && pPlayerData->pPets && nPetType >= 0 && nPetType < D2Common::ITEMS::Items::sgptDataTable->nTxtPetTypeSize ? pPlayerData->pPets->pPetList + nPetType : nullptr;
-    if (pPetList) {
-      nMax = pPetList->nMax;
-    }
-
-    return nMax;
-}
-
 // Removes a single pet entry (by GUID) from a D2PetListStrc and handles its death. Unlinks the node from the linked list, broadcasts a 0x7A summon-log packet to all units, then either clears the ISREVIVE flag (nParam=0) or actively kills the pet unit. Frees the node memory and decrements the pet count; halts if count goes negative.
 // @sourcefile .\PLAYER\PlayerPets.cpp
 // 1.14d mac: 001f96f3
@@ -748,34 +737,6 @@ void __fastcall PLAYERPETS_SendPetListToClient(D2ClientStrc * pClient, D2UnitStr
 
       nPetTypeIdx++;
     } while (nPetTypeIdx < D2Common::ITEMS::Items::sgptDataTable->nTxtPetTypeSize);
-}
-
-// @sourcefile .\PLAYER\PlayerPets.cpp
-BOOL __fastcall PETS_HasMercenary(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2PetListStrc* paMercPetList;
-    D2PetStrc* pPetNode;
-    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    D2UnitDataPlayerPetsStrc* pPets = pPlayerData->pPets;
-    if (!pPets) {
-      return 0;
-    }
-
-    UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\PLAYER\\PlayerPets.cpp", 0x66e);
-    if (D2Common::ITEMS::Items::sgptDataTable->nTxtPetTypeSize <= 7) {
-      paMercPetList = 0;
-    } else {
-      paMercPetList = pPets->pPetList + 7;
-    }
-
-    for (pPetNode = paMercPetList->pPets; pPetNode; pPetNode = pPetNode->pNext) {
-      D2UnitStrc* pMercUnit;
-      pMercUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPetNode->nPetGUID);
-      if (pMercUnit) {
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 001f9449

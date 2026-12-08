@@ -9,18 +9,6 @@
 
 namespace Bnclient::Debug {
 
-void DEBUG_Trace_Unref_00515ec0(char * str) {
-
-}
-
-void DEBUG_Trace_Unref_00515ed0(char * str) {
-
-}
-
-void __thiscall DEBUG_LogFormattedMessage(void * pThis, char * szMessage) {
-    Storm::Source::SLog::SLogWrite(*(uint32_t*)pThis, szMessage);
-}
-
 // 1.14d mac: 0005aacf
 void __fastcall DEBUG_SetLoggingFlag(D2IniConfigStrc * nLoggingFlag) {
     // Static local variables (originally global data)
@@ -40,14 +28,6 @@ void DEBUG_Trace(char * str, ...) {
 
 }
 
-void DEBUG_Trace_Unref_0051d2d0(char * str) {
-
-}
-
-void DEBUG_Trace_Unref_0051d2e0(char * str) {
-
-}
-
 static void * keep_0051a470 = (0 ? (DEBUG_GetTime32(*(__time32_t * *)0), (void *)0) : (void *)0);
 
 } // namespace Bnclient::Debug
@@ -55,19 +35,6 @@ static void * keep_0051a470 = (0 ? (DEBUG_GetTime32(*(__time32_t * *)0), (void *
 // The SID_CLIENTID2 sender and the token accessors sit in this object, not in BnSend's: BnSend's
 // callers of BNSEND_GetServerToken reload their globals and keep no register live across it.
 namespace Bnclient::BnSend {
-
-int __stdcall NET_SID_CLIENT_Send_0x1E_ClientId2() {
-    SID_C2S_ClientId2 abPacketBuf;
-    Storm::Source::SReg::SRegLoadValue("Configuration", "Registration Version", 2, (int32_t*)&abPacketBuf.dwRegVersion);
-    Storm::Source::SReg::SRegLoadValue("Configuration", "Registration Authority", 2, (int32_t*)&abPacketBuf.dwRegAuthority);
-    Storm::Source::SReg::SRegLoadValue("Configuration", "Client ID", 2, (int32_t*)&abPacketBuf.dwClientId);
-    Storm::Source::SReg::SRegLoadValue("Configuration", "Client Token", 2, (int32_t*)&abPacketBuf.dwClientToken);
-    abPacketBuf.dwServerVersion = 1;
-    abPacketBuf.szComputerName[0] = '\0';
-    abPacketBuf.szUserName[0] = '\0';
-    NET_SID_CLIENT_Send(0x1e, (char*)&abPacketBuf, 0x16);
-    return 1;
-}
 
 // 1.14d mac: 00056253
 void __fastcall BNSEND_SetServerToken(uint32_t nServerToken) {

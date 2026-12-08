@@ -24,20 +24,6 @@ void __thiscall Destructor(::CELLIST * pThis) {
     pThis->Destructor();
 }
 
-void __fastcall Unreferenced_00602bd0(StormLinkedListStrc * pList, int32_t * pnLinkOffset) {
-    if (!pList) {
-      return;
-    }
-
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = 0;
-    pSVar1->pNext = 0;
-    int32_t iVar2 = *pnLinkOffset;
-    pSVar1->pPrevLink = pSVar1;
-    pList->nLinkOffset = iVar2;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-}
-
 ::CELLIST * __thiscall ScalarDeletingDestructor(::CELLIST * pThis, uint32_t dwFlags) {
     TSList<TCELENTRY, TSGetLink<TCELENTRY>>* pList = &pThis->m_frames;
     pList->UnlinkAll();
@@ -79,31 +65,6 @@ void __fastcall Unreferenced_00602bd0(StormLinkedListStrc * pList, int32_t * pnL
     pThis->m_frames.m_linkoffset = nAllocPolicy;
     pThis->m_frames.m_terminator.m_next = ~(uintptr_t)pTVar1;
     return pThis;
-}
-
-// The null-checked form of CopyConstructor.
-// 00604100 is an out-of-line COMDAT copy with no callers.
-void __fastcall Unreferenced_00604100(::CELLIST * pThis, ::CELLIST * pSource) {
-    if (!pThis) {
-      return;
-    }
-
-    pThis->m_linktoslot.m_prevlink = 0;
-    pThis->m_linktoslot.m_next = 0;
-    pThis->m_linktofull.m_prevlink = 0;
-    pThis->m_linktofull.m_next = 0;
-    pThis->dwFlags = pSource->dwFlags;
-    pThis->nFormat = pSource->nFormat;
-    pThis->pRawData = pSource->pRawData;
-    pThis->nFrameCount = pSource->nFrameCount;
-    pThis->nDirections = pSource->nDirections;
-    TSLink<::TCELENTRY>* pTVar1 = &pThis->m_frames.m_terminator;
-    pTVar1->m_prevlink = 0;
-    pTVar1->m_next = 0;
-    int nAllocPolicy = pSource->m_frames.m_linkoffset;
-    pTVar1->m_prevlink = pTVar1;
-    pThis->m_frames.m_linkoffset = nAllocPolicy;
-    pThis->m_frames.m_terminator.m_next = ~(uintptr_t)pTVar1;
 }
 
 } // namespace D2CMP::SRC::CelCmp::CELLIST

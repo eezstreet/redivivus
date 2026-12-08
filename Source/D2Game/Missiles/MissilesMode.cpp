@@ -312,16 +312,6 @@ static D2MissileSrvDmgFunc MISSILESSRVDMGFUNCS[31] = {
 
 namespace D2Game::MISSILES::MissilesMode {
 
-uint32_t __thiscall MISSILE_RollAttackHit(void * pThis, D2UnitStrc * pUnit, D2UnitStrc * pUnit1) {
-    int32_t nToHit = 0;
-    if (pThis) {
-      nToHit = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat((D2UnitStrc*)pThis, UNITSTAT_tohit, 0);
-    }
-
-    BOOL bDidHit = UNIT::SUnitDmg::DAMAGE_RollAttackHit(pUnit, pUnit1, nToHit, 1);
-    return (uint32_t)(bDidHit != 0);
-}
-
 // Rolls a random elemental damage value for a missile unit. Reads max damage (eStat) and min damage (eUnitStat) stats from the unit; if an optional bonus-percent stat (eUnitStatEx) is provided, scales both bounds by that percentage. Returns a random value in [scaledMin, scaledMax] using the unit's seed, or 0 if max is less than 1 or min is 0.
 // 1.14d mac: 001cb7f7
 static int32_t __stdcall MISSILE_RollElementalDamage(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, eD2UnitStat eUnitStatEx, eD2UnitStat eStat) {
@@ -591,108 +581,6 @@ void __fastcall MISSILES_SetDamageByElementType(::SGAMEDATA * pGame, D2UnitStrc 
       case ELEMENTAL_FREEZE:
         pDamageStruct->dwFrzLength = nDuration;
     }
-}
-
-// Writes a damage value into the correct elemental field of a D2DamageStrc based on the elemental type of the missile unit. Resolves the elemental type via GetElemTypeFromMissileId on the missile's class ID, then sets the appropriate damage field (physical, fire, lightning, magic, cold, poison, life-leech, mana-leech, stamina-leech, stun, burning, or freeze). For cold, poison, and burning, also zeroes the corresponding duration field if the damage value is zero or negative.
-void __fastcall MISSILESMODE_SetElementalDamageField(int32_t nMissileUnit, D2UnitStrc * pMissile, int32_t nUnused, D2DamageStrc * pDamageStruct, int32_t nDamage) {
-    if (!pMissile) {
-      return;
-    }
-
-    int t2_c0 = pMissile->nClassId;
-    eD2ElementalDamageType byElemType = static_cast<eD2ElementalDamageType>(D2Common::Units::Missile::GetElemTypeFromMissileId(t2_c0));
-    switch (byElemType) {
-      case ELEMENTAL_NONE:
-        pDamageStruct->dwPhysDamage = nDamage;
-      return;
-      case ELEMENTAL_FIRE:
-        pDamageStruct->dwFireDmg = nDamage;
-      return;
-      case ELEMENTAL_LIGHTNING:
-        pDamageStruct->dwLtngDamage = nDamage;
-      return;
-      case ELEMENTAL_MAGIC:
-        pDamageStruct->dwMagDamage = nDamage;
-      return;
-      case ELEMENTAL_COLD:
-        pDamageStruct->dwColdDmg = nDamage;
-      if (nDamage <= 0) {
-        pDamageStruct->dwColdLength = 0;
-        return;
-      }
-
-      break;
-      case ELEMENTAL_POISON:
-        pDamageStruct->dwPoisDamage = nDamage;
-      if (nDamage <= 0) {
-        pDamageStruct->dwPoisLength = 0;
-        return;
-      }
-
-      break;
-      case ELEMENTAL_LIFEDRAIN:
-        pDamageStruct->dwLifeLeech = nDamage;
-      return;
-      case ELEMENTAL_MANADRAIN:
-        pDamageStruct->dwManaLeech = nDamage;
-      return;
-      case ELEMENTAL_STAMDRAIN:
-        pDamageStruct->dwStamLeech = nDamage;
-      return;
-      case ELEMENTAL_STUN:
-        pDamageStruct->dwStunLen = nDamage;
-      return;
-      case ELEMENTAL_BURNING:
-        pDamageStruct->dwBurnDmg = nDamage;
-      if (nDamage <= 0) {
-        pDamageStruct->dwBurnLen = 0;
-        return;
-      }
-
-      break;
-      case ELEMENTAL_FREEZE:
-        pDamageStruct->dwColdDmg = nDamage;
-      if (nDamage <= 0) {
-        pDamageStruct->dwFrzLength = 0;
-      }
-    }
-}
-
-int __fastcall MISSILESMODE_GetElementalDamageField(int32_t nUnused1, D2UnitStrc * pMissile, int32_t nUnused2, D2DamageStrc * pDamageStruct, int32_t nUnused3) {
-    if (!pMissile) {
-      return 0;
-    }
-
-    int t2_c0 = pMissile->nClassId;
-    eD2ElementalDamageType byElemType = static_cast<eD2ElementalDamageType>(D2Common::Units::Missile::GetElemTypeFromMissileId(t2_c0));
-    switch (byElemType) {
-      case ELEMENTAL_NONE:
-        return pDamageStruct->dwPhysDamage;
-      case ELEMENTAL_FIRE:
-        return pDamageStruct->dwFireDmg;
-      case ELEMENTAL_LIGHTNING:
-        return pDamageStruct->dwLtngDamage;
-      case ELEMENTAL_MAGIC:
-        return pDamageStruct->dwMagDamage;
-      case ELEMENTAL_COLD:
-        return pDamageStruct->dwColdDmg;
-      case ELEMENTAL_POISON:
-        return pDamageStruct->dwPoisDamage;
-      case ELEMENTAL_LIFEDRAIN:
-        return pDamageStruct->dwLifeLeech;
-      case ELEMENTAL_MANADRAIN:
-        return pDamageStruct->dwManaLeech;
-      case ELEMENTAL_STAMDRAIN:
-        return pDamageStruct->dwStamLeech;
-      case ELEMENTAL_STUN:
-        return pDamageStruct->dwStunLen;
-      case ELEMENTAL_BURNING:
-        return pDamageStruct->dwBurnDmg;
-      case ELEMENTAL_FREEZE:
-        return pDamageStruct->dwColdDmg;
-    }
-
-    return 0;
 }
 
 // Zeroes all damage fields in a D2DamageStrc for the given missile. Clears phys/fire/lightning/magic/cold/poison/leech/stun/burn damage and flags, then based on the missile's elemental type also clears the appropriate duration fields (cold/freeze/poison/burn lengths), leaving only the relevant ones intact.
@@ -4007,25 +3895,6 @@ BOOL __fastcall Missiles_SrvHitFunc_SpawnTyraelAndOpenPortal(::SGAMEDATA * pGame
     return 0;
 }
 
-void __fastcall MISSMODE_ExpireAndFree(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t bOnExpire) {
-    int nClassId;
-    short int nSrvHitFuncIdx;
-    if (!pUnit) {
-      nClassId = -1;
-    } else {
-      nClassId = pUnit->nClassId;
-    }
-    if (bOnExpire) {
-      D2MissilesTxt* pMissilesTxt = nClassId < 0 || nClassId >= D2Common::ITEMS::Items::sgptDataTable->nTxtMissilesSize ? 0 : D2Common::ITEMS::Items::sgptDataTable->pTxtMissiles + nClassId;
-      nSrvHitFuncIdx = pMissilesTxt->nSrvHitFunc;
-      if (nSrvHitFuncIdx > 0 && nSrvHitFuncIdx < MISSILESSRVHITFUNCS_SIZE) {
-        (*MISSILESSRVHITFUNCS[nSrvHitFuncIdx])(pGame, pUnit, nullptr);
-      }
-    }
-
-    UNIT::SUnit::FreeServerUnit(pGame, pUnit);
-}
-
 static BOOL MISSMODE_CheckCollisionMode(int nCollisionMode, D2UnitStrc * pUnit) {
     eD2UnitType nCurMode = !pUnit ? UNIT_COUNT : pUnit->eUnitType;
     switch (nCollisionMode) {
@@ -6112,18 +5981,6 @@ int __fastcall MISSILESMODE_SrvDoFn37_Unused(::SGAMEDATA * pGame, D2UnitStrc * p
 // 1.14d mac: 001d6159
 int __fastcall thunk_MISSILESMODE_SrvDoFn01_BasicMissile(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     return ::D2Game::MISSILES::MissilesMode::MISSMODE_SrvDoFn01_BasicMissile(pGame, pUnit);
-}
-
-BOOL __fastcall Missiles_SrvHitFunc_NoOp_Unref_00643880(::SGAMEDATA * pGame, D2UnitStrc * pMissile, D2UnitStrc * pTarget) {
-    return 1;
-}
-
-BOOL __fastcall Missiles_SrvHitFunc_NoOp_Unref_00646260(::SGAMEDATA * pGame, D2UnitStrc * pMissile, D2UnitStrc * pTarget) {
-    return 1;
-}
-
-BOOL __fastcall Missiles_SrvHitFunc_NoOp_Unref_00646270(::SGAMEDATA * pGame, D2UnitStrc * pMissile, D2UnitStrc * pTarget) {
-    return 1;
 }
 
 static void * keep_005a94c0 = (0 ? (MISSILESMODE_CheckCollisionAtOffset(*(int32_t *)0, *(int32_t *)0, *(int32_t *)0, *(D2RoomStrc * *)0, *(int32_t *)0, *(int32_t *)0), (void *)0) : (void *)0);

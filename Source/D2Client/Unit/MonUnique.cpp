@@ -65,14 +65,6 @@ static inline int16_t MONUNIQUE_GetBossIdInline(D2UnitStrc * pUnit) {
     return pUnit->pUnitData.pUnitDataMonster->nBossNo;
 }
 
-uint16_t __fastcall Unreferenced_004ac760(D2UnitStrc * pUnit) {
-    if (!MONUNIQUE_GetMonsterData(pUnit)) {
-      return 0;
-    }
-
-    return pUnit->pUnitData.pUnitDataMonster->nNameSeed;
-}
-
 // 1.14d mac: 0011c8a7
 void __fastcall SetNameSeed(D2UnitStrc * pUnit, uint16_t nNameSeed) {
     if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
@@ -1448,13 +1440,5 @@ void __fastcall MONSTER_BuildUniqueName(D2UnitStrc * pUnit, uint16_t * wszText, 
 } // namespace D2Client::UNIT::Monster
 
 namespace D2Client::UNIT::MonUnique {
-
-void __fastcall SetNameSeed_Unref_005a0160(D2UnitStrc * pUnit, uint16_t nNameSeed) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
-      return;
-    }
-
-    pUnit->pUnitData.pUnitDataMonster->nNameSeed = nNameSeed;
-}
 
 } // namespace D2Client::UNIT::MonUnique

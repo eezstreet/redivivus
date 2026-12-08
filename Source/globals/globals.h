@@ -2042,7 +2042,6 @@ namespace D2Client::UNIT::CUnit {
 
 // Ghidra names for untyped data (the address is in the name)
 extern char s_207_82_87_133_0070f130[];
-extern char s_BLIZZARDKEY_006cef6c[];
 extern char s_DIABLO2SRV_007065dc[];
 extern char s_Direct3D_Enumeration_0074c058[];
 extern char s_Enumeration_Class_0074c044[];
@@ -2053,8 +2052,6 @@ extern char s__not_xlated_call_ken_w_00730520[];
 extern char s_buffer_error_006d37e0[];
 extern char s_buysell_006d6b50[];
 extern char s_data_error_006d3804[];
-extern char s_data_local_lng__s_expansionstring_006e028c[];
-extern char s_data_local_lng__s_patchstring_tbl_006e02b4[];
 extern char s_dialogbackground_00727498[];
 extern char s_file_error_006d3820[];
 extern char s_incompatible_version_006d37c8[];
@@ -2066,5 +2063,4 @@ extern char s_palette_sky_pal_dat_006d39bc[];
 extern char s_palette_sky_pal_pl2_006d39a8[];
 extern char s_stream_end_006d382c[];
 extern char s_stream_error_006d3810[];
-extern char s_unknown_006cd5fc[];
 #undef D2_GATE_FROM_ROOT

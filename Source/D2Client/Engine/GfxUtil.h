@@ -116,11 +116,6 @@ namespace D2Client::Engine::GfxUtil {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 uint8_t __fastcall GFXUTIL_GetCompositePaletteIndex(struct D2UnitStrc * pUnit, uint8_t byComponent);
 void __stdcall InitializeModeTokens();
-// @sourcefile .\ENGINE\GfxUtil.cpp
-void __fastcall AllocGfxUtil(void * * ppListHead, uint32_t dwParam, uint32_t dwValue1, uint32_t dwValue2, int * pnNodeCount, int * pnBytesAllocated);
-struct D2GfxUtilNodeStrc * __fastcall GFXUTIL_FindGfxNodeByTypeAndId(struct D2GfxUtilNodeStrc * pNode, int32_t nType, int32_t nId);
-// @sourcefile .\ENGINE\GfxUtil.cpp
-void __fastcall GFXUTIL_FreeGfxNodeList(struct D2GfxUtilNodeStrc * * ppListHead, int * pnBytesAllocated);
 // NOTE: Register param types inferred (medium confidence): pUnitStrc (ECX): D2UnitStrc *, eUnitType (EDX): eD2UnitType
 int32_t __fastcall GFXUTIL_GetUnitToken(struct D2UnitStrc * pUnitStrc, eD2UnitType eUnitType, int nId);
 // Register params: pUnitStrc (ECX): D2UnitStrc *, pnMode (EDX): uint32_t *
@@ -152,8 +147,6 @@ int32_t __fastcall GFXUTIL_CalcMaxSpriteHeight(struct D2UnitStrc * pUnit, uint8_
 int32_t __fastcall GFXUTIL_GetOverlayFrameDelay(struct D2UnitStrc * pUnit, struct D2GfxUnknown_0xa8 * pOverlayEntry);
 void __fastcall GFXUTIL_GetOverlayDimensions(struct D2UnitStrc * pUnit, int nPaletteShift, uint32_t nAnimMode, uint32_t * pOutWidth, uint32_t * pOutHeight);
 uint32_t __fastcall GFXUTIL_IsUnitSpriteOnScreen(struct D2UnitStrc * pUnit, int32_t nWorldX, int32_t nWorldY);
-void * __fastcall GFXUTIL_Identity_Unref_005641e0(void * pData);
-void * __fastcall GFXUTIL_Identity_Unref_006c40c0(void * pData);
 #endif // D2_MODULE_D2Client
 // 10 internal functions (defined in .cpp)
 

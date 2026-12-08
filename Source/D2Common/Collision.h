@@ -77,10 +77,7 @@ void __stdcall RemoveCollision_Width(struct D2RoomStrc * pRoom, int32_t nX, int3
 void __stdcall RemoveCollision_Type(struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD2CollisionShapeType nType, int32_t eCollisionFlag);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-// Collision/proximity scan (apparently unreferenced): finds the first unit adjacent to pUnit that satisfies a caller-supplied predicate. Bails unless pUnit's X-size is 1..3. Gets pUnit's room and dynamic-path X/Y, enumerates the adjacent-room list (DRLGROOM_GetAdjacentRoomsList), and for each candidate player/monster/missile (skipping dead/special anim modes) computes a size-pair-indexed range test (switch on candidateSizeX + unitSizeX*3 - 4) between the two units' positions. On a position match it invokes pfCallback (a __stdcall code pointer, dwCallbackParam appears unused in the call) and returns the candidate unit if the callback returns nonzero. Returns NULL if none match.
-struct D2UnitStrc * __stdcall COLLISION_FindNearbyUnitByCallback(struct D2UnitStrc * pUnit, pfnUnitProximityTest pfnCallback, void * pCallbackParam);
 void __fastcall TileLibrary_UpdateCollision(struct D2RoomStrc * pRoom, struct D2DrlgTileDataStrc * pTileData, struct D2TileLibraryEntryStrc * pTileLibraryEntry);
-uint32_t Unreferenced_0064c8f0();
 // Allocates and populates the collision grid (D2RoomCollisionGridStrc) for pRoom from the server memory pool. Copies room coordinates into the grid header, zeroes the map, then calls TileLibrary_SetupCollision for floor, wall, and roof tile layers of each adjacent room. Side effect: sets the collision grid pointer in pRoom via DRLGROOM_SetCollisionGridInRoom.
 // @sourcefile .\COLLISN\Collisn.cpp
 void __fastcall AllocRoomCollisionGrid(struct D2PoolManagerStrc * pMemPool, struct D2RoomStrc * pRoom);
@@ -99,10 +96,8 @@ void __stdcall AddCollision_Vector(struct D2RoomStrc * pRoom, int32_t nX, int32_
 struct D2RoomStrc * __stdcall GetFreeCoordinates(struct D2RoomStrc * pRoom, POINT * pPoint, POINT * pFieldCoords, int32_t nUnitSize, int32_t eCollisionFlag, int32_t eCollisionFlagField, BOOL bAllowNeighboorRooms, int32_t nMaxDistance, int32_t nPosIncrementValue);
 eCollisionFlags __fastcall RemoveGetCollision_Width(struct D2RoomStrc * pRoom, int32_t nOldX, int32_t nOldY, int32_t nNewX, int32_t nNewY, eD2CollisionUnitSize nWidth, int32_t eCollisionFlag, int32_t eCollFlags);
 eCollisionFlags __fastcall RemoveGetCollision_Type(struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nCheckX, int32_t nCheckY, int32_t nType, int32_t eCollisionFlag, int32_t eCheckCollisionFlag);
-int32_t __fastcall UpdateGetCollision_Unused(struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nCheckX, int32_t nCheckY, int32_t nType, int32_t eCollisionFlag, int32_t eCheckCollisionFlags);
 eCollisionFlags __fastcall UpdateGetCollision_Width(struct D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD2CollisionUnitSize nWidth, int32_t eCollisionFlag, int32_t eCollisionFlagCheck);
 uint16_t __fastcall UpdateCollision_Width(struct D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD2CollisionUnitSize nWidth, int32_t eCollisionFlag);
-int32_t __fastcall UpdateGetCollision_Type(struct D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nType, int32_t eCollisionFlag, int32_t eCollFlags);
 void __fastcall UpdateCollision_Type(struct D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, struct D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nType, int32_t eCollisionFlag);
 #endif // D2_MODULE_D2Common
 // 24 internal functions (defined in .cpp)

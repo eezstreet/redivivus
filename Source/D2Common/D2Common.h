@@ -8424,8 +8424,6 @@ void __stdcall DRLG_MapWorldToScreenCoords(int32_t * pX, int32_t * pY);
 void __stdcall CoordsMiniMapToScreen(int32_t * pX, int32_t * pY);
 // Converts orthogonal (width, height) to isometric tile coordinates divided by 160 (0xA0). Formula: isoX = (h*2 + w) / 160, isoY = (h*2 - w) / 160. Used by drawing/automap code.
 void __stdcall DRLG_OrthToIsoCoordsDiv160(int32_t nX, int32_t nY, int32_t * pX, int32_t * pY);
-// Converts orthogonal (width, height) to isometric tile coordinates divided by 32 (>>5). Formula: isoX = (h*2 + w) >> 5, isoY = (h*2 - w) >> 5. Used by rendering code.
-void __stdcall DRLG_OrthToIsoCoordsDiv32(int32_t nX, int32_t nY, int32_t * pX, int32_t * pY);
 // Isometric transform with >>5 shift (divide by 32).
 // Converts high-precision world coords (16-bit fixed-point) to screen pixels.
 // screenX = (worldX - worldY) >> 5, screenY = (worldX + worldY) >> 5.
@@ -9352,7 +9350,6 @@ int32_t __stdcall GetPlayerPortalFlags(struct D2UnitStrc * pUnit);
 int32_t __stdcall GetNameOffsetFromObject(struct D2UnitStrc * pUnit);
 uint8_t __stdcall GetObjectPortalFlags(struct D2UnitStrc * pUnit);
 void __stdcall SetObjectPortalFlags(struct D2UnitStrc * pUnit, uint8_t nPortalFlag);
-BOOL __stdcall CheckObjectPortalFlag(struct D2UnitStrc * pUnit, uint8_t nPortalFlag);
 int32_t __stdcall GetOverlayHeight(struct D2UnitStrc * pUnit);
 // Computes the effective defense rating for a unit. Starts from UNITSTAT_armorclass, adds dex/4, then applies skill_armor_percent and item_armor_percent bonuses. If the unit has the Holy Shield state active and a shield equipped, adds the Holy Shield calc[0] bonus. Applies armor_override_percent on top. Returns total defense; returns at least 0 (negative base is divided, not floored).
 int32_t __stdcall GetDefense(struct D2UnitStrc * pUnit);

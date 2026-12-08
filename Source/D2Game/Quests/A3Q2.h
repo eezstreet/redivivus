@@ -46,8 +46,6 @@ void __fastcall Q19_Callback04_ItemPickedUp(struct D2QuestDataStrc * pQuestData,
 void __fastcall Q19_Callback13_PlayerStartedGame(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
 // OBJOP_UseStairDirect (Khalim's Will object op). Stair/teleport object operate fn: if the operating unit is walking, delegates to A2Q7::TakeStairs. No quest-state logic.
 BOOL __fastcall OBJOP_UseStairDirect(struct D2ObjectOperateFnArg * pOperation);
-// Q19_IsKhalimsWillNotComplete (Khalim's Will). Predicate: returns true when the in-memory A3Q2 quest data exists, is active, and its GUID-tracked completion marker (aPlayerGUID[2]) != 2 (i.e. relic-pedestal sequence not finished). Reads quest data struct only.
-BOOL __fastcall Q19_IsKhalimsWillNotComplete(::SGAMEDATA * pGame);
 // A3Q2 Kurast sewer lever operate fn (OperateFn 45). When triggered and the quest event flag is set, finds the sewer stairs object (GUID stored by Objects_InitFn41_SewerStairs), schedules its operate and death events, sets the stairs update mode to 2 and calls NotifyPlayersAboutEvent(9).
 // Slot from objects.txt OperateFn 45.
 BOOL __fastcall OBJOP_A3Q2_PullSewerLever(struct D2ObjectOperateFnArg * pOperation);
@@ -61,7 +59,6 @@ void __fastcall Objects_InitFn41_SewerStairs(struct D2ObjectInitFnArg * pInitArg
 void __fastcall Objects_InitFn42_SewerLever(struct D2ObjectInitFnArg * pInitArg);
 // Q19_OnPlayerCubeKhalimsWill (Khalim's Will). Callback when a player has the assembled Khalim's Will (transmuting relics in the cube). Reads Completed (and RewardAwaits when not complete) and updates the quest GUID per-player counters tracking who has assembled the Will. State reads only; no SetQuestState.
 void __fastcall Q19_OnPlayerCubeKhalimsWill(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-BOOL __fastcall Unreferenced_005b8750(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 // Q19_CheckPlayerHasKhalimsEye (Khalim's Will). Per-player iterator predicate: if player lacks Khalim's Eye (0x20796571) and lacks the assembled Will (0x20326671), increments the quest GUID eye-needed counter. Used by the Eye relic portal drop to decide how many to spawn.
 BOOL __fastcall Q19_CheckPlayerHasKhalimsEye(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
 // Q19_CheckPlayerHasKhalimsBrain (Khalim's Will). Per-player iterator predicate: if player lacks Khalim's Brain (0x20726271) and lacks the assembled Will (0x20326671), increments the quest GUID counter. Drives how many Brain relics the portal chest drops.
@@ -74,8 +71,6 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop1(struct D2ObjectOperateFnArg *
 BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop2(struct D2ObjectOperateFnArg * pOperation);
 // Operate handler (OperateFn59) for a Khalim's Will relic super-chest/portal. Same flow as Drop1 but drops Khalim's Brain (0x20726271), counting eligible players via Q19_CheckPlayerHasKhalimsBrain. No QuestRecord state transitions.
 BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop3(struct D2ObjectOperateFnArg * pOperation);
-// Q19_UpdateOrbCount (Khalim's Will). Adds nParam to the quest's in-memory Khalim-relic/orb counter and flags it dirty. Bookkeeping only; no QuestRecord transitions.
-void __fastcall Q19_UpdateOrbCount(::SGAMEDATA * pGame, int nCountDelta);
 // A3Q2 (Khalim's Will) active-dialog filter for Meshif (NPC 0xf5). Returns true if Meshif should offer quest dialog: checks if any Khalim body-part item (eye/brain/heart/flail/assembled flail) is held and the corresponding step-flag has not yet been set, or if all 4 parts are held without Step0x05. Also returns true if quest is in progress (nStateFlag!=0) and Step0x02 is unset. Returns false for all other NPCs.
 bool __fastcall Q19_ActiveFilter(struct D2QuestDataStrc * pQuestData, int32_t nTargetClassId, struct D2UnitStrc * pUnit, struct D2BitBufferStrc * pBitBuffer, struct D2UnitStrc * pUnitEx);
 void __fastcall Q19_Callback00_NpcActivate(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
@@ -83,7 +78,6 @@ void __fastcall Q19_Callback00_NpcActivate(struct D2QuestDataStrc * pQuestData, 
 bool __fastcall Q19_StatusFilter(struct D2QuestDataStrc * pQuestData, struct D2UnitStrc * pUnit, struct D2BitBufferStrc * pBitBuffer, struct D2BitBufferStrc * pBitBufferEx, BYTE * pbyStatusCode);
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a3q2.cpp
 void __fastcall Q19_InitData(struct D2QuestDataStrc * pQuestData);
-void __fastcall Q19_Callback10_PlayerLeavesGame_Unref_005bdb10(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
 #endif // D2_MODULE_D2Game
 // 1 internal function (defined in .cpp)
 

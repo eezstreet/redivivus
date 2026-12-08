@@ -32,10 +32,6 @@ namespace D2Game::Quests::QUESTS::A2Q2 {
 // kill (nStateFlagPrev<2) flips to broadcast state 2 (saves Cain flag) + notifies
 // all players. Uses the internal D2QuestDataStrc state machine, NOT QuestRecord bits.
 void __fastcall Q09_AICallback_GreaterMummy(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
-// Q10_IsRadamentCompleted. Predicate: returns true if Radament's Lair (A2Q0)
-// internal quest-data is absent/uninitialized OR its nStateFlag==5 (fully done).
-// Gate used so The Horadric Staff dialog/flow only proceeds once Radament is dealt with.
-bool __fastcall Q10_IsRadamentCompleted(::SGAMEDATA * pGame);
 // Q10_ActiveFilter. Quest-active filter for NPC 0xf4 (Drognan). Returns true (show
 // this quest's dialog) only for classId 0xf4 AND when either RewardAwaits bit is set
 // OR Q10_CheckQuestItemsForDialog finds a relevant quest item. Read-only.
@@ -80,11 +76,6 @@ void __fastcall Q10_Callback04_ItemPickedUp(struct D2QuestDataStrc * pQuestData,
 // will re-offer: viper ('vip ')->clear Step0x04, cube ('box ')->clear Step0x06,
 // msf ('msf ')->clear Step0x05. Each clear is gated on the bit currently being set.
 void __fastcall Q10_Callback05_ItemDropped(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
-// Q10_AdjustStaffPieceCount. Helper that adds nCountDelta to the A2Q2 staff-piece
-// counter at sQuestGUID.aPlayerGUID[9] (the 'vip'/viper-piece slot). Used by the
-// drop/pickup bookkeeping. No QuestRecord access.
-void __fastcall Q10_AdjustStaffPieceCount(struct D2QuestDataStrc * pQuestArg, int nCountDelta);
-BOOL __fastcall Unreferenced_00599bf0(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 // A2Q2 Horadric Scroll chest operate fn (OperateFn 40). Opens the chest, sets the drop item code 'rt1 ', counts eligible players via Q10_OnScrollPickup, drops that many scrolls, then rolls gold. No QuestRecord writes.
 // Slot from objects.txt OperateFn 40.
 BOOL __fastcall OBJOP_A2Q2_OpenHoradricScrollChest(struct D2ObjectOperateFnArg * pOperation);
@@ -100,10 +91,6 @@ void __fastcall Objects_InitFn31(struct D2ObjectInitFnArg * pInitArg);
 void __fastcall Objects_InitFn33(struct D2ObjectInitFnArg * pInitArg);
 // Objects_InitFn32. Empty object init fn (no-op stub) for an A2Q2 quest object.
 void __fastcall Objects_InitFn32_HoradricScrollChest(struct D2ObjectInitFnArg * pInitArg);
-// Q10_GetQuestInfo. Quest-info query callback. Reads A2Q2 quest-specific data but
-// effectively always returns *pdwParam=0 and *pbInfoPresent=true. Read-only;
-// no QuestRecord access.
-void __fastcall Q10_GetQuestInfo(::SGAMEDATA * pGame, uint32_t * pdwBoxCount, bool * pbInfoPresent);
 // Q10_OnStaffAssembledViaCube. Invoked from the Horadric Cube cubing-result code
 // when Staff of Kings + Amulet of the Viper combine into the Horadric Staff ('msf ').
 // Marks A2Q2 data bStaffAssembled, decrements viper/msf counts and increments staff

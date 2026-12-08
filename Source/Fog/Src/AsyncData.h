@@ -86,17 +86,12 @@ struct D2AsyncDataSlotStrc * __stdcall ASYNCDATA_AllocSlot();
 // gpAsyncDataDeferredList (later calls only raise nPriority). Otherwise, if the value changes, it calls SFILE_SetRequestPriorityByBuffer(pReadBuffer, nPriority).
 // Entry proven by asm: aligned start after ASYNCDATA_IsComplete's RET, ECX/EDX validated before use; no static callers.
 void __fastcall ASYNCDATA_SetPriority(struct D2AsyncData_Line0x128 * pAsyncData, int nPriority);
-// Shared halt tail of ASYNCDATA_SetPriority: ERROR_UnrecoverableInternalError_Halt("", GetInstructionPointer(), nLine) then exit(-1). nLine is the word the caller pushed last (AsyncData.cpp line 0x1da/0x1db/0x1dc).
-// Split out because the NULL path reaches it at ESP-4 but the other two after PUSH ESI at ESP-8; the two JMPs carry CALL_RETURN and nLine sits at Stack[0x0] (no return address). 1.14d: 0040a859
-void ASYNCDATA_HaltSetPriorityAtLine(int nLine);
 // bDefer != 0: increments gnAsyncDataPriorityDeferDepth. bDefer == 0: halts if the depth is not > 0 (AsyncData.cpp line 0x211), decrements it, and at 0 walks
 // gpAsyncDataDeferredList: re-applies nPriority through SFILE_SetRequestPriorityByBuffer when it differs from nPriorityBeforeDefer, clears nFlags bit 8,
 // nPriorityBeforeDefer and pNextDeferred, then empties the list.
 // Entry proven by asm: starts right after ASYNCDATA_SetPriority's RET, own prologue PUSH EBX; no static callers.
 void __fastcall ASYNCDATA_DeferPriorityUpdates(BOOL bDefer);
 void __fastcall ASYNCDATA_WaitForCompletion(struct D2AsyncData_Line0x128 * pAsyncData);
-// __thiscall shape (ECX=this, RET 8). Frees the old buffer at +0x3c then stores [EBP+8]->+0x3c (pReadBuffer, void*) and [EBP+0xc]->+0x40 (nReadSize, size_t).
-void __thiscall ASYNCDATA_SetResult(struct D2AsyncData_Line0x128 * pAsyncData, void * pNewBuffer, uint32_t nNewSize);
 #endif // D2_MODULE_Fog
 
 } // namespace Fog::Src::AsyncData

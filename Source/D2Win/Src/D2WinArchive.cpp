@@ -31,17 +31,6 @@ DC6 * __fastcall IMAGE_LoadDC6(char * szFilename, BOOL bUseDccExtension) {
 }
 
 // @sourcefile .\Src\D2WinArchive.cpp
-int * __fastcall D2WINARCHIVE_LoadImageFromArchive(char * szText, uint32_t * pnSize, BOOL bUseDccExtension) {
-    char szFilePath[260];
-    strcpy(szFilePath, szText);
-    strcat(szFilePath, D2CMP::SRC::SpriteCache::IMAGE_ReturnImageExtension(bUseDccExtension));
-    DC6* pDC6Result;
-    DC6* pRawArchiveData = (DC6*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(nullptr, szFilePath, pnSize, ".\\Src\\D2WinArchive.cpp", 0x52);
-    D2CMP::SRC::CelCmp::CELCMP_FixupPointersAndPrepare(pRawArchiveData, &pDC6Result, ".\\Src\\D2WinArchive.cpp", 0x53, -1, nullptr);
-    return &pDC6Result->nVersion;
-}
-
-// @sourcefile .\Src\D2WinArchive.cpp
 // 1.14d mac: 000427eb
 void __fastcall IMAGE_FreeImage(DC6 * pDC6) {
     D2CMP::SRC::CelCmp::DeleteCellFile(pDC6);
@@ -66,14 +55,6 @@ BOOL __stdcall MessageBoxA_InsertPlayDisc() {
     char* lpText = "Insert Play Disc";
     int nMsgBoxResult = MessageBoxA(D2gfx::D2GFX::GetHwnd(), lpText, lpCaption, uType);
     return (uint32_t)(nMsgBoxResult == 1);
-}
-
-int Unreferenced_004fab60() {
-    UINT uType = 0x31;
-    char* lpCaption = "Diablo II";
-    char* lpText = "Insert Cinematics Disc";
-    int iVar1 = MessageBoxA(D2gfx::D2GFX::GetHwnd(), lpText, lpCaption, uType);
-    return (uint32_t)(iVar1 == 1);
 }
 
 // 1.14d mac: 00042831

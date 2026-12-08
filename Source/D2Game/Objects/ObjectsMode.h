@@ -124,7 +124,6 @@ void __fastcall Shrines_CombatBoostFunction(struct D2ObjectOperateFnArg * pArgum
 void __fastcall SHRINE_OnStaminaExpire(struct D2UnitStrc * pUnit, eD2States eState, struct D2StatListExStrc * dwParam);
 void __fastcall Shrines_StaminaBoostFunction(struct D2ObjectOperateFnArg * pArguments, struct D2ShrinesTxt * pTxtShrines);
 void __fastcall Shrines_StatBoostFunction(struct D2ObjectOperateFnArg * pArguments, struct D2ShrinesTxt * pTxtShrines);
-void __fastcall SKILLS_UpdatePassivesAndPets_Thunk(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 void __fastcall SHRINE_OnSkillExpire(struct D2UnitStrc * pUnit, eD2States eState, struct D2StatListExStrc * dwParam);
 void __fastcall Shrines_SkillBoostFunction(struct D2ObjectOperateFnArg * pArguments, struct D2ShrinesTxt * pTxtShrines);
 // Object operate-handler invoked when a player activates a shrine. Guards against re-use (bails if already activated or wrong anim mode), records the activating player's GUID, marks the object dirty/update, and builds+attaches a floating hover-text label (shrine name string). Then looks up the shrine's D2ShrinesTxt record and dispatches its specific effect via OBJECTSHRINEFUNCTION[nCode].fpShrineHandler (falling back to Shrines_RefillFunction if none), validating the pointer with IsBadCodePtr. Schedules the shrine-reset event (nResetTimeInMins) and an object anim event. Returns Fog::GuardStack result (BOOL).
@@ -170,15 +169,10 @@ int __fastcall _x44PacketHandler(::SGAMEDATA * pGame, DWORD dwPlayerGUID, DWORD 
 void __fastcall OBJMODE_HandleObjectDeactivation(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pObject);
 // NOTE: Register param types inferred (medium confidence): pGameStrc (ECX): SGAMEDATA *, pUnit (EDX): D2UnitStrc *
 void __fastcall OBJMODE_OnWaypointFinish(::SGAMEDATA * pGameStrc, struct D2UnitStrc * pUnit);
-// Completes the two-phase town-portal link: given the GUID of a blue portal stub and the destination level, locates the stub object (classId 0x3b), verifies it is unlinked and has an owner unit, then stores the destination level in the portal's component data, sets the linked flag, frees the owner stub unit, and calls LinkPortal to establish the bidirectional connection. Halts with an internal error if preconditions fail.
-// Registers: pGame in ECX; pOwner in EDX is forwarded to LinkPortal.
-void __fastcall OBJMODE_FinalizePortalLink(::SGAMEDATA * pGame, struct D2UnitStrc * pOwner, DWORD dwBluePortalGUID, eD2LevelId eLevel);
-void __stdcall OBJMODE_FinalizePortalLink_HaltTail(int nLine);
 void __stdcall OBJECT_HandleUnitRevival(struct D2UnitStrc * pUnit, bool * pbRevived);
 BOOL __fastcall OBJOP_ActivateHealingWell(struct D2ObjectOperateFnArg * pOperation);
 // Spawns a single item drop near a unit. Converts a 4-char item code to a class ID, finds the best nearby open spawn tile via FindBestSpotToSpawnItem, and calls ITEM_CreateItemInstance with the given quality and a level derived from the source unit. No-ops silently if the item code is invalid or no spawn tile is found.
 struct D2UnitStrc * __fastcall SpawnDrop(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, uint32_t sCode, eD2ItemQuality eItemQuality);
-struct D2UnitStrc * __fastcall OBJMODE_DropItemAtPosition(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nItemClassId, eD2ItemTypes eItemType);
 // Server-side loot roll for an opened chest object. Resolves the chest's room level, determines act and difficulty-scaled monster level tier, selects the appropriate treasure class via RollTreasureClass, and calls SERVER_ITEM_RollItemToDrop to generate up to 6 drop items. Returns the first dropped item unit, or NULL on any lookup failure.
 struct D2UnitStrc * * __fastcall RollChestDrops(struct D2ObjectOperateFnArg * pUnitKill, eD2ItemQuality eQuality);
 // Drives the death/destruction sequence of an object unit based on its current animation mode. In Neutral mode, schedules a death event 10 frames out. In Walk mode, increments a hit-count component; on the first hit triggers a proximity effect and re-schedules; on the second hit rolls chest drops and schedules the final death animation. In Run mode, marks the unit destroyed immediately (update flag 4). No-ops for any other mode.
@@ -192,7 +186,6 @@ BOOL __fastcall OBJOP_OpenSparklyChest(struct D2ObjectOperateFnArg * pOperation)
 BOOL __fastcall OBJOP_OpenChestSpawnMonster(struct D2ObjectOperateFnArg * pOperation);
 // Object-operate callback for boss chests that can spawn a unique monster pack. If the chest is in Death mode or null, rolls drops via RollChestDrops (ITEMTYPE_None1). On success: marks object as updated, clears UNITFLAG_TARGETABLE, schedules an animation-end event, then rolls (via chest Parm+0x1e threshold from seed) whether to spawn a unique pack. If yes, finds the first monster-region entry for the chest's level with GetSomeMonsterStatFlag==2 (unique-capable) and calls SpawnUniquePack. Finally removes collision if HasCollision[1] is false and dispatches the operate callback. Always returns 1.
 BOOL __fastcall OBJOP_OpenBossChestSpawnUniques(struct D2ObjectOperateFnArg * pOperation);
-struct D2UnitStrc * * __fastcall OBJMODE_RollChestDrops(struct D2ObjectOperateFnArg * pOperateArg);
 BOOL __fastcall OBJOP_OpenChestNoMonster(struct D2ObjectOperateFnArg * pOperation);
 BOOL __fastcall OBJOP_OpenContainer(struct D2ObjectOperateFnArg * pOperation);
 void __fastcall OBJMODE_RollChestLoot(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);

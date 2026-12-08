@@ -26,12 +26,6 @@ int32_t __stdcall GetSeenHelpMenuValue();
 void __stdcall LoadBorder();
 void __stdcall DrawBorderClassic();
 void __stdcall DrawBorderXpac();
-// Same as HELP_DrawDarkOverlay 00494eb0: the two bodies are byte-identical apart
-// from the two relative CALL displacements, which resolve to the same absolute targets
-// (00499e30 SetRedToBlack, 0046efd0 D2GFX_DrawSolidRectExBySize) - one source function
-// emitted twice, not two behaviours. This copy has zero references of any kind; 00494eb0 is
-// the copy DRAW_UI calls. The _B suffix is a disambiguator, not a claim about behaviour.
-void __stdcall HELP_DrawDarkOverlay_B();
 void __stdcall DrawYellowBullet();
 void __stdcall DrawWhiteBulletClassic();
 void __stdcall DrawWhiteBulletXpac();
@@ -45,14 +39,11 @@ void __stdcall HELP_DrawHelpButtonTooltip();
 void __stdcall HELP_DrawHelpButton();
 void __stdcall INPUT_HelpScrollButtonDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_HelpScrollButtonUp(struct D2UIMouseMsgStrc * pMsg);
-int32_t __fastcall HELP_CenterTextAndGetX(uint16_t nStringId, int32_t nCenterX);
 void __stdcall DRAW_UI_HelpXpac();
 void __stdcall DRAW_UI_HelpClassic();
 void __stdcall DrawBackgroundHelpMenu();
 void __stdcall INPUT_HelpCloseButtonUp(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall HELP_OnEscapeOrSpace(struct D2UIMouseMsgStrc * pMsg);
-void __fastcall HELP_SetUIVarW(eD2UIvars eUIVar, eD2UIvarsSetType eUIVarSetType, uint32_t dwArg1);
-void __stdcall HELP_MiniPanelKeyNoOp_Unref_004e4040(struct D2UIMouseMsgStrc * pMsg);
 #endif // D2_MODULE_D2Client
 // 2 internal functions (defined in .cpp)
 

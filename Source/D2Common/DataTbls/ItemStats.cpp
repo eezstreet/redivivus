@@ -52,19 +52,6 @@ void __stdcall D2StatesTogglegfx(D2UnitStrc * pUnit, int32_t nStateId, int32_t b
     Unit::ROOM_LinkUnitToUpdateList(pUnit);
 }
 
-uint32_t __stdcall GetStateGfxFlag(D2UnitStrc * pUnit, eD2States eState) {
-    if (!((int)eState >= 0 && (int)eState < ITEMS::Items::sgptDataTable->nTxtStatesSize)) {
-      return 0;
-    }
-
-    int* nStateFlagsPtr = Stats::StatsEx::STATLIST_GetUnitGfxFlags(pUnit);
-    if (nStateFlagsPtr) {
-      return nStateFlagsPtr[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & STATE_venomclaws];
-    }
-
-    return 0;
-}
-
 // The number of 32-bit words a unit's state flag arrays hold, one bit per States.txt row.
 inline int STATES_GetFlagWordCount() {
     return (ITEMS::Items::sgptDataTable->nTxtStatesSize + 0x1f) / 32;
@@ -191,14 +178,6 @@ BOOL __stdcall STATES_HasAuraFlagState(D2UnitStrc * pUnit) {
     return BVar1;
 }
 
-uint32_t __stdcall ITEMSTATS_CheckStateFlagArray4(eD2States eState) {
-    if ((int)eState >= 0 && (int)eState < ITEMS::Items::sgptDataTable->nTxtStatesSize) {
-      return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[4]->nStateBitmask[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & STATE_venomclaws];
-    }
-
-    return 0;
-}
-
 // 1.14d mac: 0018a502
 BOOL __stdcall STATES_HasPgsvFlagState(D2UnitStrc * pUnit) {
     BOOL BVar1 = STATES_HasMatchingStateFlag(pUnit, ITEMS::Items::sgptDataTable->pSingleStateDataTbl[4]);
@@ -208,10 +187,6 @@ BOOL __stdcall STATES_HasPgsvFlagState(D2UnitStrc * pUnit) {
 // 1.14d mac: 0018a522
 void __stdcall STATES_MovePgsvToGfx(D2UnitStrc * pUnit) {
     STATES_MoveToGfxFlags(pUnit, ITEMS::Items::sgptDataTable->pSingleStateDataTbl[4]->nStateBitmask);
-}
-
-uint32_t __stdcall ITEMSTATS_CheckStateFlagArray2(eD2States eState) {
-    return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[2]->nStateBitmask[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & STATE_venomclaws];
 }
 
 // 1.14d mac: 0018a5aa
@@ -301,11 +276,6 @@ BOOL __fastcall STATES_HasRestrictFlagState(D2UnitStrc * pUnit) {
     return BVar1;
 }
 
-BOOL __stdcall STATES_HasBlueFlagState(D2UnitStrc * pUnit) {
-    BOOL BVar1 = STATES_HasMatchingStateFlag(pUnit, ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0x12]);
-    return BVar1;
-}
-
 // 1.14d mac: 0018a7ab
 BOOL __stdcall STATES_HasArmBlueFlagState(D2UnitStrc * pUnit) {
     BOOL BVar1 = STATES_HasMatchingStateFlag(pUnit, ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0x13]);
@@ -385,14 +355,6 @@ uint32_t __stdcall ITEMSTATS_CheckStateFlagArray30(uint32_t nStateId) {
 BOOL __stdcall STATES_HasShatterFlagState(D2UnitStrc * pUnit) {
     BOOL BVar1 = STATES_HasMatchingStateFlag(pUnit, ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0x1f]);
     return BVar1;
-}
-
-uint32_t __stdcall ITEMSTATS_CheckStateFlagArray31(uint32_t nStateId) {
-    if ((int)nStateId >= 0 && (int)nStateId < ITEMS::Items::sgptDataTable->nTxtStatesSize) {
-      return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0x1f]->nStateBitmask[(int)nStateId >> 5] & Fog::BitBuffer::gadwBitMasks[nStateId & 0x1f];
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 0018a96b

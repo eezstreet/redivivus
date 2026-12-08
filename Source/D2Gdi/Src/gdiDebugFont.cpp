@@ -163,15 +163,6 @@ void __fastcall DrawSolidRectAlpha(int nXStart, int nYStart, int nXEnd, int nYEn
     Windowed::DrawSolidRectEx(nXStart, nYStart, nXEnd, nYEnd, (uint8_t)dwColor, nDrawMode);
 }
 
-// Windowed GDI renderer helper functions - DIB section allocation, palette conversion, line drawing (Bresenham), crop rect calculation, Smacker video blitting
-void __fastcall RENDERER_WINDOWED_DrawPixel(int nPosX, int nPosY, BYTE byColor) {
-    if (!(nPosX >= 0 && nPosX < RENDERER_nWindowWidth && nPosY >= 0 && nPosY < RENDERER_nWindowHeight)) {
-      return;
-    }
-
-    gpRenderBackBufferBits[nPosX + RENDERER_nWindowWidth * nPosY] = byColor;
-}
-
 void __fastcall DrawLine(int nXStart, int nYStart, int nXEnd, int nYEnd, BYTE dwColor, BYTE nAlpha) {
     int nX = nXStart;
     int nY = nYStart;

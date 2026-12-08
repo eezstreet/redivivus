@@ -93,21 +93,6 @@ static D2SpellSelGridRegionStrc gSpellSelGridRegion = {}; D2_STATIC_GUARD(gSpell
 static int gSpellSelectionSkillIDs[16] = {}; D2_STATIC_GUARD(gSpellSelectionSkillIDs, "gSpellSelectionSkillIDs");
 static int gbSpellSelActiveRightSkillSlot = 0; D2_STATIC_GUARD(gbSpellSelActiveRightSkillSlot, "gbSpellSelActiveRightSkillSlot");
 static int32_t gSpellSelLeftSkillBindings[16] = {}; D2_STATIC_GUARD(gSpellSelLeftSkillBindings, "gSpellSelLeftSkillBindings");
-static int32_t gSpellSelLeftSkillSlot1[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot1, "gSpellSelLeftSkillSlot1");
-static int32_t gSpellSelLeftSkillSlot2[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot2, "gSpellSelLeftSkillSlot2");
-static int32_t gSpellSelLeftSkillSlot3[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot3, "gSpellSelLeftSkillSlot3");
-static int32_t gSpellSelLeftSkillSlot4[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot4, "gSpellSelLeftSkillSlot4");
-static int32_t gSpellSelLeftSkillSlot5[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot5, "gSpellSelLeftSkillSlot5");
-static int32_t gSpellSelLeftSkillSlot6[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot6, "gSpellSelLeftSkillSlot6");
-static int32_t gSpellSelLeftSkillSlot7[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot7, "gSpellSelLeftSkillSlot7");
-static int32_t gSpellSelLeftSkillSlot8[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot8, "gSpellSelLeftSkillSlot8");
-static int32_t gSpellSelLeftSkillSlot9[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot9, "gSpellSelLeftSkillSlot9");
-static int32_t gSpellSelLeftSkillSlot10[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot10, "gSpellSelLeftSkillSlot10");
-static int32_t gSpellSelLeftSkillSlot11[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot11, "gSpellSelLeftSkillSlot11");
-static int32_t gSpellSelLeftSkillSlot12[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot12, "gSpellSelLeftSkillSlot12");
-static int32_t gSpellSelLeftSkillSlot13[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot13, "gSpellSelLeftSkillSlot13");
-static int32_t gSpellSelLeftSkillSlot14[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot14, "gSpellSelLeftSkillSlot14");
-static int32_t gSpellSelLeftSkillSlot15[16] = { 0 }; D2_STATIC_GUARD(gSpellSelLeftSkillSlot15, "gSpellSelLeftSkillSlot15");
 static int gSpellSelRightSkillBindings[16] = {}; D2_STATIC_GUARD(gSpellSelRightSkillBindings, "gSpellSelRightSkillBindings");
 static DC6 * gpSpellSelSkillIconDC6 = 0; D2_STATIC_GUARD(gpSpellSelSkillIconDC6, "gpSpellSelSkillIconDC6");
 static unsigned int gbSpellSelMouseHandFlag = {}; D2_STATIC_GUARD(gbSpellSelMouseHandFlag, "gbSpellSelMouseHandFlag");
@@ -120,11 +105,6 @@ static uint32_t gnSpellSelSkillTreeClickY = 0; D2_STATIC_GUARD(gnSpellSelSkillTr
 static uint8_t gnSpellSelTabHighlightColor = 0; D2_STATIC_GUARD(gnSpellSelTabHighlightColor, "gnSpellSelTabHighlightColor");
 
 namespace D2Client::UI::SpellSel {
-
-// Returns 7. Unreferenced in 1.14d.
-int Unreferenced_004a8a20() {
-    return 7;
-}
 
 // 1.14d mac: 000ec03e
 void __stdcall SPELLSEL_Initialize() {
@@ -847,51 +827,6 @@ void __fastcall SPELLSEL_SetSkillSlot(int32_t nSlotIndex, int32_t nSkillId, int3
     gSpellSelLeftSkillBindings[nSlotIndex] = nOwnerGUID;
 }
 
-static void SPELLSEL_AssignSkillToSlot(int32_t nSlotIndex, int32_t nFreeSlot, int32_t nGridIndex) {
-    if (!(nFreeSlot < 0x10 && gSpellSelectionSkillIDs[nFreeSlot] == -1)) {
-      return;
-    }
-
-    bool bIsRightHand = !gbSpellSelMouseHandFlag;
-    int nGridSkillId = gSpellSelGridRegion.aLeftHandSlots[nGridIndex];
-    gSpellSelectionSkillIDs[nFreeSlot] = nGridSkillId;
-    if (bIsRightHand) {
-      gSpellSelRightSkillBindings[nFreeSlot] = 0;
-    } else {
-      gSpellSelRightSkillBindings[nFreeSlot] = 1;
-    }
-
-    int32_t nTargetGUID = gSpellSelGridRegion.aRightHandSlots[nGridIndex];
-    gSpellSelLeftSkillBindings[nFreeSlot] = nTargetGUID;
-    GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x51, nFreeSlot * 0x10000 + (gSpellSelRightSkillBindings[nFreeSlot] ? 0x8000 : 0) + nGridSkillId, nTargetGUID);
-}
-
-void __stdcall SPELLSEL_AutoBindNonChargedSkills() {
-    D2SkillsTxt* pSkillsTxt;
-    uint32_t _unused_ECX;
-    D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
-    D2SkillStrc* pSkill = D2Common::Units::GetFirstSkill(pUnit);
-    if (!pSkill) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x524);
-      exit(-1);
-    }
-
-    int nFreeSlot = 0;
-    int nGridIdx = 0;
-    do {
-      pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, static_cast<eD2Skills>(gSpellSelGridRegion.aLeftHandSlots[nGridIdx]));
-      if (pSkill) {
-        pSkillsTxt = D2Common::Skills::GetSkillsTxt(pSkill);
-        if (pSkillsTxt && !(pSkillsTxt->aFlagBytes[0] & (uint8_t)Fog::BitBuffer::gadwBitMasks[4]) && nFreeSlot <= 0xf) {
-          SPELLSEL_AssignSkillToSlot((uint32_t)((uint32_t)((uint32_t)((int32_t)((uint32_t)((uint32_t)_unused_ECX >> 8) << 8) >> 8) & 0xffffffu) << 8 | (uint32_t)(uint8_t)Fog::BitBuffer::gadwBitMasks[4]), nFreeSlot, nGridIdx);
-          nFreeSlot++;
-        }
-      }
-
-      nGridIdx++;
-    } while (nGridIdx < 0x3c);
-}
-
 // 1.14d mac: 000ec3ee
 void __fastcall SPELLSEL_DrawSkillRequirementTooltip(short * pwSkillId, int32_t bMouseOverIn, uint32_t nChargeCount, int32_t nScreenX, int32_t nBoxBottomY) {
     uint16_t wszTooltip[256];
@@ -1190,10 +1125,6 @@ void __stdcall SPELLSEL_RenderAllSkillGrids() {
     bShowTooltips = 1;
     bIsWeaponSwap = 0;
     SPELLSEL_DrawSkillGrid(UNIT::Player::GetPlayerUnit_UI(), ui::ScreenSizeX - 0x80, bIsWeaponSwap, bShowTooltips, bIsLeftHand);
-}
-
-void __stdcall SPELLSEL_ClearWaitingForSkillFlag_Unref_004aa8e0() {
-    BooleanWaitingForSkillingMaybe = 0;
 }
 
 // 1.14d mac: 000e9461
@@ -1536,19 +1467,6 @@ void __stdcall SKILLTREE_RenderSkillTree() {
       D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(D2Lang::StrTable::strtable::GetLocaleString(0x1030), ui::ScreenSizeX - Inv::gnPanelOffsetX - 0x122, Inv::gnPanelOffsetY - 0x62 + Inv::ScreenSizeY, 0, 1);
     }
 
-}
-
-int Unreferenced_004ab7b0() {
-    // Static local variables (originally global data)
-    static uint32_t gdwSpellSelThrottleTick; D2_STATIC_GUARD_BSS(gdwSpellSelThrottleTick, "D2Client::UI::SpellSel::Unreferenced_004ab7b0::gdwSpellSelThrottleTick");
-
-    DWORD DVar1 = GetTickCount();
-    if (DVar1 - gdwSpellSelThrottleTick > 1000) {
-      gdwSpellSelThrottleTick = DVar1;
-      return 1;
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 000eb514

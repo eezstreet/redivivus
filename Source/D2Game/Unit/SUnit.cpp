@@ -176,17 +176,6 @@ static uint32_t gnSeedCounter = 0; D2_STATIC_GUARD(gnSeedCounter, "gnSeedCounter
 
 namespace D2Game::UNIT::SUnit {
 
-// Stores pNext in pUnit->pListNext, the field GetNextUnit returns; halts (line 211) on NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __fastcall UNITS_SetNextUnit(D2UnitStrc * pUnit, D2UnitStrc * pNext) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd3);
-      exit(-1);
-    }
-
-    pUnit->pListNext = pNext;
-}
-
 // 2022.01.09 - dzik
 // 1.14d mac: 00277d9a
 D2UnitStrc * __fastcall GetNextUnit(D2UnitStrc * pUnit) {
@@ -254,10 +243,6 @@ uint32_t __fastcall UNITS_IncrementUnitGUIDCounter(::SGAMEDATA * pGame, eD2UnitT
 
     pGame->anUnitGuidCounters[static_cast<uint32_t>(eUnitType)] = nNextGUID_lcl;
     return nNextGUID_lcl;
-}
-
-uint32_t __fastcall Unreferenced_00552f20(uint32_t nValue) {
-    return nValue & 0x7f;
 }
 
 static D2_INLINE D2UnitStrc * * __stdcall UNITS_GetHashTableSlot(eD2UnitType eUnitType, ::SGAMEDATA * pGame, uint32_t nUnitGUID) {
@@ -728,15 +713,6 @@ void __fastcall LinkPortalCoords(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     }
 }
 
-void __fastcall UNITS_SetStaticPathRoomCoords(D2UnitStrc * pUnit, D2RoomStrc * pRoom, int32_t nX, int32_t nY) {
-    D2DrlgRoomCoordsStrc roomCoords;
-    pUnit->pUnitData.pUnitDataObject->nLinkedPortalX = nX;
-    pUnit->pUnitData.pUnitDataObject->nLinkedPortalY = nY;
-    D2Common::DUNGEON::Dungeon::DRLGROOM_GetRoomCoordinates(pRoom, &roomCoords);
-    pUnit->pUnitData.pUnitDataObject->nX = roomCoords.sTileRect.left;
-    pUnit->pUnitData.pUnitDataObject->nY = roomCoords.sTileRect.top;
-}
-
 D2UnitStrc * __fastcall UNITS_FindPortalOwnerUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     eAct eActNo;
     D2RoomStrc* pFoundRoom;
@@ -1101,64 +1077,6 @@ void __fastcall UNITS_SetupAnimTimerEventsFromFrame(::SGAMEDATA * pGame, D2UnitS
 void __fastcall UNITS_ClearAnimAndTriggerEndAnim(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_MODECHANGE, 0);
     GAME::Event::EVENT_TriggerImmediate(pGame, pUnit, UNITEVENTCALLBACK_MODECHANGE, 0, 0);
-}
-
-// Serialises a unit's identity into a caller-supplied eD2UnitType buffer (treated as a flat struct). Writes: unit type, class ID, GUID, anim mode, X/Y world position (from static or dynamic path), owner type, owner GUID, and — for player units — the character name string at offset +0x24. Halts with an internal error if pUnit or the output buffer is null.
-void __fastcall GetTypeAndMode(D2UnitStrc * pUnit, D2QServerUnitRecordStrc * pOutRecord) {
-    int32_t nPosCoord;
-    int32_t nPosY;
-    char cNameChar;
-    eD2UnitType eUnitType;
-    if (!pOutRecord) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x9aa);
-      exit(-1);
-    } else {
-      D2UnitDataPlayerStrc* pPlayerData;
-      if (!pUnit) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x9ab);
-        exit(-1);
-      }
-      if (pUnit->eUnitType == UNIT_PLAYER && (pPlayerData = D2Common::Units::GetPlayerData(pUnit) , pPlayerData != 0)) {
-        const char* pSource = pPlayerData->szCharName;
-        char* pDestination = pOutRecord->szCharName;
-        do {
-          cNameChar = *pSource;
-          *pDestination = cNameChar;
-          ++pSource;
-          ++pDestination;
-        } while (cNameChar != '\0');
-      } else {
-        pOutRecord->szCharName[0] = '\0';
-      }
-
-      pOutRecord->eUnitType = pUnit->eUnitType;
-      pOutRecord->nClassId = pUnit->nClassId;
-      pOutRecord->nUnitGUID = pUnit->nUnitGUID;
-      pOutRecord->eAnimMode = pUnit->eAnimMode;
-      eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-        nPosCoord = pUnit->pPath.pStaticPath->nPosX;
-      } else if (pUnit->pPath.pDynamicPath) {
-        nPosCoord = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
-      } else {
-        nPosCoord = 0;
-      }
-
-      pOutRecord->nPosX = nPosCoord;
-      eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-        nPosY = pUnit->pPath.pStaticPath->nPosY;
-      } else if (pUnit->pPath.pDynamicPath) {
-        nPosY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
-      } else {
-        nPosY = 0;
-      }
-
-      pOutRecord->nPosY = nPosY;
-      pOutRecord->eOwnerType = pUnit->eOwnerType;
-      pOutRecord->nOwnerGUID = pUnit->nOwnerGUID;
-      return;
-    }
 }
 
 // 1.14d mac: 0027aca8
@@ -2562,10 +2480,6 @@ void __fastcall UNITS_FreeInventoryItems(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     }
 
     FreeServerUnit(pGame, pCurItem);
-}
-
-void __fastcall Clear_Unref_005de320(D2UnitStrc * pUnit, eD2TimerTypeDWORD nUpdateType) {
-    SetupUpdateEvent_AttachEventSound(pUnit, nUpdateType, nullptr);
 }
 
 void StaticInit_gnSeedCounter() {

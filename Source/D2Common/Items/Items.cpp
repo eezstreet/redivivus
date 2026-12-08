@@ -417,14 +417,6 @@ void __stdcall ITEM_EditItemData_eD2ItemCmd(D2UnitStrc * pUnit, eD2ItemCmd eItem
     itemData->eItemCmd &= ~eItemCmd;
 }
 
-eD2ItemCmd __stdcall ITEM_GetItemData_eD2ItemCmd(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
-      return pUnit->pUnitData.pUnitDataItem->eItemCmd;
-    }
-
-    return static_cast<eD2ItemCmd>(0);
-}
-
 // An item's level, raised to at least 1; 1 for a non-item. Not a twin of ITEM_GetItemData_nItemLevel:
 // the binary has two functions. ITEM_GetMaxSockCount calls the out-of-line copy (006281e0, at
 // 0062bc7c) and keeps EDX live across the call, which VC8 does only for a non-inline callee in the
@@ -486,14 +478,6 @@ D2_INLINE void __stdcall ITEM_SetItemData_ePage(D2UnitStrc * pUnit, eInventoryPa
     if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
       pUnit->pUnitData.pUnitDataItem->ePage = ePage;
     }
-}
-
-uint8_t __stdcall ITEM_GetItemData_eExchangePage(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
-      return pUnit->pUnitData.pUnitDataItem->eExchangePage;
-    }
-
-    return 0xff;
 }
 
 // 1.14d mac: 0016fcd9
@@ -580,15 +564,6 @@ D2_INLINE void __stdcall ITEM_SetItemData_bVariant(D2UnitStrc * pUnit, BYTE bVar
     }
 }
 
-int32_t __stdcall ITEMS_GetAmmoTypeFromItemType(int32_t nItemType) {
-    D2ItemTypesTxt* pItemTypesTxt = nItemType >= 0 && nItemType < sgptDataTable->nTxtItemTypesSize ? sgptDataTable->pTxtItemTypes + nItemType : nullptr;
-    if (!pItemTypesTxt) {
-      return 0;
-    }
-
-    return (int)pItemTypesTxt->shoots;
-}
-
 // 1.14d mac: 001700fb
 int32_t __stdcall ITEMTYPE_IsQuiver(int32_t nItemType) {
     D2ItemTypesTxt* pItemTypesTxt = nItemType >= 0 && nItemType < sgptDataTable->nTxtItemTypesSize ? sgptDataTable->pTxtItemTypes + nItemType : nullptr;
@@ -597,15 +572,6 @@ int32_t __stdcall ITEMTYPE_IsQuiver(int32_t nItemType) {
     }
 
     return (int)pItemTypesTxt->quiver;
-}
-
-BOOL __stdcall ITEMTYPE_IsAutostack(int32_t nItemType) {
-    D2ItemTypesTxt* pItemTypesTxt = nItemType >= 0 && nItemType < sgptDataTable->nTxtItemTypesSize ? sgptDataTable->pTxtItemTypes + nItemType : nullptr;
-    if (!pItemTypesTxt) {
-      return 0;
-    }
-
-    return (uint32_t)pItemTypesTxt->autostack;
 }
 
 // 1.14d mac: 001704c7
@@ -824,27 +790,6 @@ uint8_t __stdcall ITEM_GetItemsTxt_nRangeAdder(D2UnitStrc * pUnit) {
       int nClassId = pUnit->nClassId;
       pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nClassId);
       return (uint8_t)pItemsTxt->nRangeAdder;
-    }
-
-    return 0;
-}
-
-BOOL __stdcall TXT_Items_ConfirmWClass(uint32_t nClassId, int32_t dwWClass) {
-    D2ItemsTxt* pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nClassId);
-    if (!pItemsTxt) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8eb);
-      exit(-1);
-    }
-
-    return (uint32_t)(pItemsTxt->dwWClass == dwWClass);
-}
-
-BOOL __stdcall HasWeaponClass(D2UnitStrc * pUnit, int32_t dwWClass) {
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM) {
-      BOOL bResult;
-      int nClassId = pUnit->nClassId;
-      bResult = TXT_Items_ConfirmWClass(nClassId, dwWClass);
-      return bResult;
     }
 
     return 0;
@@ -1435,46 +1380,6 @@ int32_t __stdcall ITEM_GetItemsTxt_dwMinStack(D2UnitStrc * pUnit) {
     }
 }
 
-uint32_t __stdcall TXT_Items_GetBitFieldAnd0x08(D2UnitStrc * pUnit) {
-    D2ItemsTxt* pItemsTxt;
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd9d);
-      exit(-1);
-    } else if (pUnit->eUnitType != UNIT_ITEM) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd9e);
-      exit(-1);
-    } else {
-      int nClassId = pUnit->nClassId;
-      pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nClassId);
-      if (!pItemsTxt) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xda0);
-        exit(-1);
-      }
-
-      return pItemsTxt->dwBitfield1 & 8;
-    }
-}
-
-bool __stdcall ITEM_GetItemsTxt_bDurWarning(D2UnitStrc * pUnit) {
-    D2ItemsTxt* pItemsTxt;
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdc3);
-      exit(-1);
-    } else if (pUnit->eUnitType != UNIT_ITEM) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdc4);
-      exit(-1);
-    } else {
-      int nClassId = pUnit->nClassId;
-      pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nClassId);
-      if (!pItemsTxt) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdc6);
-        exit(-1);
-      }
-
-      return pItemsTxt->bDurWarning;
-    }
-}
-
 bool __stdcall ITEM_GetItemsTxt_bQntWarning(D2UnitStrc * pUnit) {
     D2ItemsTxt* pItemsTxt;
     if (!pUnit) {
@@ -1525,15 +1430,6 @@ int16_t __stdcall ITEM_GetItemsTxt_wDexBonus(D2UnitStrc * pUnit) {
     return pItemsTxt->nDexBonus;
 }
 
-BOOL __stdcall TXT_Items_GetHavInv(uint32_t nItemClassId) {
-    D2ItemsTxt* pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-    if (!pItemsTxt) {
-      return 0;
-    }
-
-    return (uint32_t)pItemsTxt->bHasInv;
-}
-
 // Returns a full 32-bit value: every return path writes all of EAX (MOV EAX,imm32 / XOR EAX,EAX / MOVZX EAX,<narrow>).
 // 1.14d mac: 001740ea
 D2_INLINE int32_t __stdcall ITEM_GetItemsTxt_bHasInv(D2UnitStrc * pUnit) {
@@ -1568,15 +1464,6 @@ uint32_t __stdcall ITEM_CheckIfItemHasDurability(D2UnitStrc * pUnit) {
     }
 
     return 0;
-}
-
-uint8_t __stdcall TXT_Items_GetGemSockets(uint32_t nItemClassId) {
-    D2ItemsTxt* pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-    if (!pItemsTxt) {
-      return 0;
-    }
-
-    return pItemsTxt->bGemSockets;
 }
 
 // 1.14d mac: 00174230
@@ -1711,16 +1598,6 @@ uint32_t __stdcall TXT_Items_GetBitFieldAnd0x02(uint32_t nItemClassId) {
     }
 
     return pItemsTxt->dwBitfield1 & 2;
-}
-
-uint32_t __stdcall TXT_Items_GetBitFieldAnd0x04(uint32_t nItemClassId) {
-    D2ItemsTxt* pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-    if (!pItemsTxt) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1054);
-      exit(-1);
-    }
-
-    return pItemsTxt->dwBitfield1 & 4;
 }
 
 // 1.14d mac: 00174845
@@ -2799,25 +2676,6 @@ uint32_t __stdcall ITEMS_CheckIfUpgradeable(uint32_t nItemClassId) {
     }
 
     return (uint32_t)(pItemsTxt->bQuest == '\0');
-}
-
-uint32_t __stdcall ITEM_ValidateAndGetClass(D2UnitStrc * pUnit) {
-    if (!pUnit) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x78c);
-      exit(-1);
-    } else {
-      uint32_t bIsUpgradeable;
-      if (pUnit->eUnitType != UNIT_ITEM) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x78d);
-        exit(-1);
-      }
-
-      {
-        int nClassId = pUnit->nClassId;
-        bIsUpgradeable = ITEMS_CheckIfUpgradeable(nClassId);
-        return bIsUpgradeable;
-      }
-    }
 }
 
 // Computes the effective required character level to use an item (pUnit), optionally relative to a player (pUnit2) for class-specific affix requirements. Takes the max over: the item-quality contribution (magic prefix/suffix/automagic, set/unique/crafted lvlReq, rare affix level requirements using classlevelreq when the affix is class-restricted and matches the player class), the base Items.txt level requirement, the requirements of all socketed/contained items (recursive), the reqlevel of any +skill stats on the item (stat 0x6b) and +skilltab stats (stat 0x61, +6 unless the tab matches the player's class), plus the item_levelreq stat bonus. Returns the clamped (>=0) result. __fastcall, recursive over inventory contents.
@@ -6015,22 +5873,6 @@ int32_t __stdcall SerializeItem(D2UnitStrc * pUnit, uint8_t * pBitStream, size_t
 
     int32_t nBitsWritten = Fog::BitBuffer::GetNextPositon(&bitBuffer);
     return nBitsWritten;
-}
-
-BOOL __stdcall ReturnFalse_Unref_00648390(D2UnitStrc * pUnit, D2UnitStrc * pItem) {
-    return 0;
-}
-
-BOOL __stdcall ReturnFalse_Unref_00654e70(D2UnitStrc * pUnit, D2UnitStrc * pItem) {
-    return 0;
-}
-
-BOOL __stdcall ReturnFalse_Unref_0066a230(D2UnitStrc * pUnit, D2UnitStrc * pItem) {
-    return 0;
-}
-
-BOOL __stdcall ReturnFalse_Unref_0066a240(D2UnitStrc * pUnit, D2UnitStrc * pItem) {
-    return 0;
 }
 
 // 0062a960 is BITMANIP_ReadInline's out-of-line copy, with no callers; ITEMS_DeserializeItemHeader

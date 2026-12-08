@@ -79,34 +79,8 @@ bool GetString(const char* szSection, const char* szKey, const char* szDefault, 
     return bFits;
 }
 
-int32_t GetInt(const char* szSection, const char* szKey, int32_t nDefault, const char* szFile) {
-    char* p = GetAlloc(szSection, szKey, szFile);
-    if (!p) {
-        return nDefault;
-    }
-    char* pEnd = nullptr;
-    const long nValue = strtol(p, &pEnd, 0);
-    const bool bNumber = pEnd != p;
-    free(p);
-    return bNumber ? (int32_t)nValue : nDefault;
-}
-
-bool GetBool(const char* szSection, const char* szKey, bool bDefault, const char* szFile) {
-    return GetInt(szSection, szKey, bDefault ? 1 : 0, szFile) != 0;
-}
-
 bool SetString(const char* szSection, const char* szKey, const char* szValue, const char* szFile) {
     return WritePrivateProfileStringA(szSection, szKey, szValue ? szValue : "", FileOrDefault(szFile)) != 0;
-}
-
-bool SetInt(const char* szSection, const char* szKey, int32_t nValue, const char* szFile) {
-    char szNumber[16];
-    snprintf(szNumber, sizeof(szNumber), "%d", nValue);
-    return SetString(szSection, szKey, szNumber, szFile);
-}
-
-bool SetBool(const char* szSection, const char* szKey, bool bValue, const char* szFile) {
-    return SetInt(szSection, szKey, bValue ? 1 : 0, szFile);
 }
 
 bool Remove(const char* szSection, const char* szKey, const char* szFile) {

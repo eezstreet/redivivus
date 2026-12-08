@@ -2207,9 +2207,6 @@ D2SoundStringKeyStrc gaClassSoundStringKeys[7][74] = {
 static uint16_t gnQuestScrollLine[6] = {}; D2_STATIC_GUARD(gnQuestScrollLine, "gnQuestScrollLine");
 static D2TextBoxStrc * gpTextScrollingBox = 0; D2_STATIC_GUARD(gpTextScrollingBox, "gpTextScrollingBox");
 static RECT gnTextBoxExclusionLeft[16] = {}; D2_STATIC_GUARD(gnTextBoxExclusionLeft, "gnTextBoxExclusionLeft");
-static RECT gnTextBoxExclusionTop[16] = { 0 }; D2_STATIC_GUARD(gnTextBoxExclusionTop, "gnTextBoxExclusionTop");
-static RECT gnTextBoxExclusionRight[16] = { 0 }; D2_STATIC_GUARD(gnTextBoxExclusionRight, "gnTextBoxExclusionRight");
-static RECT gnTextBoxExclusionBottom[16] = { 0 }; D2_STATIC_GUARD(gnTextBoxExclusionBottom, "gnTextBoxExclusionBottom");
 static D2TextBoxStrc * gpStaticTextPopup = 0; D2_STATIC_GUARD(gpStaticTextPopup, "gpStaticTextPopup");
 static uint32_t gdwTextPopupExpireTime = 0; D2_STATIC_GUARD(gdwTextPopupExpireTime, "gdwTextPopupExpireTime");
 // The text UI state: ONE packed 0x9f-byte object. TEXT_InitTextDisplaySettings clears it with a single
@@ -2268,27 +2265,10 @@ static uint32_t gbTextEventHandlersRegistered = 0; D2_STATIC_GUARD(gbTextEventHa
 
 namespace D2Client::UI::Text {
 
-void __fastcall DRAW_SetMouseWorldOffsets(int nXOffset, int nYOffset) {
-    Path::MouseXOffset = nXOffset;
-    Path::MouseYOffset = nYOffset;
-}
-
 // JMP thunk
 // 1.14d mac: 000a0e0d
 void __stdcall thunk_TEXT_ClearChatMessages() {
     ::D2Client::UI::Text::TEXT_ClearChatMessages();
-}
-
-void __stdcall TEXT_OnPanelUnregister_NoOp_Unref_004967e0() {
-
-}
-
-void __stdcall TEXT_OnPanelUnregister_NoOp_Unref_00496980() {
-
-}
-
-D2GSPacketSrv0x27_TextStrc * __stdcall PARTY_GetPanelInvGoldBtn() {
-    return (D2GSPacketSrv0x27_TextStrc*)Party::pPanel_inv_goldbtn;
 }
 
 // Stores a unit's overhead hover text. 0049d2f0 is the out-of-line copy, with no callers;
@@ -2405,10 +2385,6 @@ void __stdcall TEXT_FreeAllScreenMessages(D2ScreenMessageListStrc * pList) {
 void __fastcall TEXT_SetTextDisplayMode(int32_t nDisplayMode) {
     gTextState.nTextDisplayMode = nDisplayMode;
     Storm::Source::SReg::SRegSaveValue("Diablo II", "Text Display Beta", 0, nDisplayMode);
-}
-
-int __fastcall Unreferenced_0049d590(int nValue) {
-    return 0x70 - ((uint32_t)nValue >> 10);
 }
 
 static BOOL TEXT_DrawScrollingTextBox(D2TextBoxStrc * ppwszText) {
@@ -2658,44 +2634,6 @@ void __fastcall TEXT_SetNpcMenuSelection(D2UnitStrc * pUnit) {
 // 1.14d mac: 000ef807
 void __stdcall TEXT_ClearNpcMenuSelection() {
     gTextState.bTextNpcMenuSelection = 0;
-}
-
-// 1.14d mac: 000ef691
-void __fastcall Unreferenced_0049da60(int bRegister) {
-    if (!bRegister) {
-      int32_t iVar2;
-      if (gbTextEventHandlersRegistered == 1) {
-        iVar2 = 7;
-        gbTextEventHandlersRegistered = bRegister;
-        _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gsUITextFlagInit, iVar2);
-        return;
-      }
-    } else if (bRegister == 1 && !gbTextEventHandlersRegistered) {
-      gbTextEventHandlersRegistered = bRegister;
-      gTextState.bTextNpcMenuActive = GetTickCount();
-      _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gsUITextFlagInit, 7);
-    }
-}
-
-int __fastcall Unreferenced_0049dac0(uint8_t * pData) {
-    if (!pData) {
-      return 0;
-    }
-    if (!(*(int*)(pData + 0x16) == 1 || !*(int*)(pData + 0x16))) {
-      return 0;
-    }
-
-    return 1;
-}
-
-int __fastcall Unreferenced_0049dae0(D2TextBoxStrc * pTextBox, D2CoordStrc * pCoord) {
-    int iVar2;
-    uint16_t uVar1 = pTextBox->nWidth;
-    pCoord->nX -= (uint32_t)(uVar1 >> 1);
-    pCoord->nY += -0x32;
-    iVar2 = pCoord->nY + pTextBox->nLineCount * -0xf - 3;
-    pCoord->nY = iVar2;
-    return iVar2;
 }
 
 // 1.14d mac: 000ef819
@@ -3002,11 +2940,6 @@ void __stdcall TEXT_DrawAllMessageLog() {
     }
 }
 
-int Unreferenced_0049e390() {
-    DWORD DVar1 = GetTickCount();
-    return DVar1 + 10000;
-}
-
 // 1.14d mac: 000f0eb2
 void __fastcall TEXT_PrintGameString(uint16_t * wMessage, uint8_t nColor) {
     ScreenMessage_t* pNewMsg = D2_NEW_AT(ScreenMessage_t, ".\\UI\\text.cpp", 0xd46);
@@ -3182,14 +3115,6 @@ void __fastcall TEXT_SetScrollCompleteCallback(pfnTextScrollComplete pfnCallback
     gpTextScrollCompleteParam = pUserParam;
 }
 
-void __stdcall TEXT_OnPanelUnregister_NoOp_Unref_0049e7f0() {
-
-}
-
-void __stdcall TEXT_OnPanelUnregister_NoOp_Unref_0049e800() {
-
-}
-
 D2_INLINE void __stdcall TEXT_SetTextBoxExclusionRect() {
     RECT sRect;
     sRect.top = gnScrollingTextBoxTopY;
@@ -3198,24 +3123,6 @@ D2_INLINE void __stdcall TEXT_SetTextBoxExclusionRect() {
     sRect.right = gnTextBoxExclusionX + 0x14f;
     GAME::Select::SELECT_SetExclusionRect(&sRect);
     GAME::Select::ClearSelectedUnit();
-}
-
-void Unreferenced_0049e860() {
-    if (gpTextScrollBoxDC6) {
-      int nSoundId;
-      nSoundId = Sound::SOUND_StopSound(gpTextScrollBoxDC6);
-      if (nSoundId) {
-        Sound::SOUND_StopChannelGracefully(nSoundId, 0, 0, 4);
-      }
-
-      gpTextScrollBoxDC6 = 0;
-    }
-
-    gTextState.pTextScrollBoxBuffer = 0;
-}
-
-uint32_t __stdcall TEXT_GetTextDisplayMode() {
-    return gTextState.nTextDisplayMode;
 }
 
 // 1.14d mac: 000f1bbf
@@ -6040,14 +5947,6 @@ void __stdcall TEXT_FreeScrollDC6Images() {
 
     Core::Archive::DC6_FreeAndDelete(gpQuestScrollImageBg);
     gpQuestScrollImageBg = 0;
-}
-
-void __stdcall TEXT_OnEscCloseQuestScroll(D2UIMouseMsgStrc * pMsg) {
-    pMsg->bHandled = 1;
-    pMsg->dwResult = 0;
-    Storm::SMsgBreakHandlerChain(pMsg);
-    ui::SetUIFlag(UI_QUESTSCROLL, UI_TOGGLE, 0);
-    TEXT_FreeScrollDC6Images();
 }
 
 // 1.14d mac: 000f2ec9

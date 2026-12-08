@@ -192,7 +192,6 @@ int ServerLoadingComplete = 0; D2_GLOBAL_GUARD(ServerLoadingComplete, "D2Client:
 BOOL D2CLIENT_ExitVar3 = 0; D2_GLOBAL_GUARD(D2CLIENT_ExitVar3, "D2CLIENT_ExitVar3");
 BOOL gLevelLoadInProgress = 0; D2_GLOBAL_GUARD(gLevelLoadInProgress, "gLevelLoadInProgress");
 static D2ExitCutsceneState gExitCutsceneState = {}; D2_STATIC_GUARD(gExitCutsceneState, "gExitCutsceneState");
-static D2ExitCutsceneState gExitCutscenePlayed = {}; D2_STATIC_GUARD(gExitCutscenePlayed, "gExitCutscenePlayed");
 uint32_t ExitingGame = 0; D2_GLOBAL_GUARD(ExitingGame, "ExitingGame");
 uint32_t EnteringGame = 0; D2_GLOBAL_GUARD(EnteringGame, "EnteringGame");
 static uint32_t gQueuedPrimaryClick = 0; D2_STATIC_GUARD(gQueuedPrimaryClick, "gQueuedPrimaryClick");
@@ -213,86 +212,10 @@ static D2ClientTimerStrc gLoadTimerDurationMs = {}; D2_STATIC_GUARD(gLoadTimerDu
 
 namespace D2Client::GAME::Game {
 
-uint32_t __stdcall GAME_HasQueuedPrimaryClick_Unref_00402a80() {
-    return (uint32_t)(Fog::Debug::hDbgHelpDll != (HMODULE)0x0);
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_0040f860(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_004179f0(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_00417a30(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_00417c30(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_0041c540(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_0041eb20(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unref_00426ac0(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __stdcall GAME_SetAppModeContinue() {
-    ClientModeInGame::gdwAppMode = eD2ClientAppMode::Continue;
-}
-
-void __thiscall GAMEDATA_TimerInitWithTickCount(uint32_t * pTimerStruct, uint32_t dwDurationMs) {
-    DWORD dwNowTick = GetTickCount();
-    *pTimerStruct = dwNowTick;
-    pTimerStruct[1] = dwDurationMs;
-}
-
-int __fastcall Unreferenced_0044be10(int * pPair) {
-    return pPair[1] + *pPair;
-}
-
-uint16_t __fastcall GAMEDATA_SetByteInUshort(uint16_t * pWord, uint16_t byteValue) {
-    *pWord = *pWord & 0xe0ff | byteValue << 8;
-    return *pWord;
-}
-
 // Setter for gRunKeyDown (run modifier).
 // 1.14d mac: 0006e520
 void __fastcall SetRunKeyDown(BOOL bRunKeyDown) {
     gRunKeyDown = bRunKeyDown;
-}
-
-BOOL __stdcall GAME_GetRunKeyDown() {
-    return gRunKeyDown;
 }
 
 // 1.14d mac: 0006e534 D2Client::GAME::Game::SetGlobalAlwaysRun
@@ -308,10 +231,6 @@ BOOL __stdcall GetGlobalAlwaysRun() {
 // 1.14d mac: 0006e559
 void __fastcall GAMEDATA_SetClickModifier(int32_t bModifierDown) {
     gClickModifierDown = bModifierDown;
-}
-
-BOOL __stdcall GAME_GetClickModifierDown() {
-    return gClickModifierDown;
 }
 
 // Compute mouse click modifier flags (run/always-run, modifier key).
@@ -343,10 +262,6 @@ uint32_t __stdcall GAME_GetPrimaryClickState() {
 // 1.14d mac: 0006e5d6
 int __stdcall GAME_GetMouseButtonEventState() {
     return gnMouseButtonEventState;
-}
-
-int __stdcall GAME_GetQueuedSecondaryClick() {
-    return gQueuedSecondaryClick;
 }
 
 // 1.14d mac: 0006e5e7
@@ -388,10 +303,6 @@ void __stdcall UnderMouse_PrimaryClick(D2UIMouseMsgStrc * pMsg) {
 // 1.14d mac: 0006e5f8
 uint32_t __stdcall GAME_HasQueuedPrimaryClick() {
     return (uint32_t)(gnQueuedPrimaryClickX != 0);
-}
-
-uint32_t __stdcall GAME_HasQueuedSecondaryClickX() {
-    return (uint32_t)(gnQueuedSecondaryClickX != 0);
 }
 
 // Process queued primary click: build flags and call ClickMap(1,x,y,flags).
@@ -525,14 +436,6 @@ void __stdcall ProcessQueuedSecondaryClick() {
     }
 
     UNIT::Player::ClickMap(4, Cursor::GetMouseX(), Cursor::GetMouseY(), mouseEventFlags);
-}
-
-void Unreferenced_0044c340() {
-    gnMouseButtonEventState = 0x10;
-    gQueuedSecondaryClick = 0;
-    gnQueuedSecondaryClickX = 1;
-    gbMouseButtonEventPending = 0;
-    Select::SetCanBeSelectedToFalse();
 }
 
 // 1.14d mac: 0007229f
@@ -697,10 +600,6 @@ void __stdcall HandleMouseButtonEvent(D2UIMouseMsgStrc * pMouseEvent) {
     pMouseEvent->bHandled = 0;
 }
 
-void __fastcall ClientInit_Noop04_Unref_0044c6a0(D2IniConfigStrc * pIni) {
-
-}
-
 // 1.14d mac: 0006e60a
 void __stdcall GAMEDATA_CheckAutomapCenterOnLoad() {
     if (!ServerLoadingComplete) {
@@ -856,22 +755,6 @@ static inline int ROOM_GetLevelBlankScreen(D2RoomStrc * pRoom) {
     }
 
     return pLevelTxt->BlankScreen;
-}
-
-int __stdcall GAMEDATA_GetCurrentLevelBlankScreen() {
-    D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
-    if (!pRoom) {
-      return 0;
-    }
-
-    eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    D2LevelsTxt* pDVar1 = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eLevel);
-    if (!pDVar1) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5de);
-      exit(-1);
-    }
-
-    return pDVar1->BlankScreen;
 }
 
 // Main render entry point. Called per-frame from CLIENT_GameLoopFrame.
@@ -1074,15 +957,6 @@ void __stdcall UpdateFrameStats() {
     gClientGameData.framesSkipped = 0;
 }
 
-int Unreferenced_0044cd40() {
-    gClientGameData.gdwLastFrameSyncTick = gClientGameData.uGlobalTickCountA;
-    gClientGameData.fps_drawn = 0x19;
-    gClientGameData.fps_skip = 0;
-    gClientGameData.framesDrawn = 0;
-    gClientGameData.framesSkipped = 0;
-    return 0;
-}
-
 // 1.14d mac: 0006f3e9
 void __stdcall GAMEDATA_SendPeriodicPing() {
     DWORD dwCurrentTick = GetTickCount();
@@ -1137,10 +1011,6 @@ uint32_t __stdcall GetPing() {
 // 1.14d mac: 0006f4ae
 uint32_t __stdcall GAME_GetAveragePing() {
     return gClientGameData.gnAveragePing;
-}
-
-char * GAME_GetWardenResponseTickPart4Ptr() {
-    return (char*)&gClientGameData.gdwWardenResponseTickPart4;
 }
 
 // Update mouse modifier key state by reading keybind for command id 0x24; sets INT_007a0664 while pressed.
@@ -1853,10 +1723,6 @@ uint32_t __stdcall GAMEDATA_GetGlobalTickCount() {
     return gClientGameData.uGlobalTickCountA;
 }
 
-uint32_t __stdcall GAMEDATA_GetGlobalTickCount_Unref_0044dab0() {
-    return gClientGameData.gnFramesDrawnCounter;
-}
-
 // 1.14d mac: 000715ce
 uint32_t __stdcall GAME_GetSyncTickCount() {
     return gClientGameData.gdwSyncTickCount;
@@ -1885,10 +1751,6 @@ int32_t __stdcall gnRecordingIndex() {
 // 1.14d mac: 00071626
 uint32_t __stdcall GetStepsOfMissileMovement() {
     return gClientGameData.gdwSyncTickCountPrev;
-}
-
-D2PoolManagerStrc * __stdcall GAME_GetClientPoolManager() {
-    return gClientGameData.gpClientPoolManager;
 }
 
 // 1.14d mac: 00071637
@@ -1946,10 +1808,6 @@ void GAMEDATA_CheckColorTxtOverride() {
     }
 
     gbBloodFlag = 1;
-}
-
-void __stdcall GAME_ToggleBloodFlag() {
-    gbBloodFlag = (uint32_t)!gbBloodFlag;
 }
 
 // 1.14d mac: 00071648
@@ -2015,17 +1873,6 @@ void __fastcall D2CLIENT_ExitGame(int32_t nParam) {
     D2CLIENT_ExitVar2 = 1;
     Msg::NET_D2GS_CLIENT_Send_0x69();
     D2CLIENT_ExitVar3 = 1;
-}
-
-int32_t __fastcall GAMEDATA_TimerGetRemaining(int32_t * pTimerStruct) {
-    DWORD dwNow = GetTickCount();
-    if (dwNow >= (uint32_t)(*pTimerStruct + pTimerStruct[1])) {
-      *pTimerStruct = 0;
-      pTimerStruct[1] = 0;
-      return 0;
-    }
-
-    return *pTimerStruct - dwNow + pTimerStruct[1];
 }
 
 // The timer test shared by the load-screen and enter-game code, inlined at each use.
@@ -2429,20 +2276,6 @@ uint32_t __stdcall DRAW_Congratz(uint32_t dwUnused) {
 void __stdcall GAMEDATA_ShowEndGameCutscene() {
     gShowEndGameCutscene = 1;
     ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus = static_cast<eD2PlayerStatus>(CLIENT_nDifficulty + 1 << 0xa | ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & 0xe0ff);
-}
-
-void __fastcall TSIntrusiveList_Clear(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
 }
 
 // Client network timeout checks; triggers CLIENT_ConnectionRefused on long waits or failed connects.
@@ -2972,14 +2805,6 @@ static uint32_t gdwHostGameThreadId; D2_STATIC_GUARD_BSS(gdwHostGameThreadId, "D
     return eD2ClientAppMode::Render;
 }
 
-void __fastcall GAME_TryCopyFrom(::SGAMEDATA * pGame, ::SGAMEDATA * pGame2) {
-    if (!pGame) {
-      return;
-    }
-
-    Game::CopyConstructor(pGame, pGame2);
-}
-
 // Register -lng command-line option handler (language file) via SCMD::SCmdRegisterArgument.
 BOOL __stdcall RegisterCmdLineLngOption() {
     Storm::Source::SCmdRegisterArgument(0x20000, -1, "lng", Lng::lpLibFileName_007a0710, 0x104, 0, 0, nullptr);
@@ -2995,42 +2820,10 @@ void __stdcall FreeLanguage() {
     Lng::ghLngLibrary = (HMODULE)0x0;
 }
 
-void __fastcall ClientInit_Noop16_Unref_00452160(D2IniConfigStrc * pIni) {
-
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_0045bb10(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
 // JMP thunk
 // 1.14d mac: 000a0db2
 void __stdcall thunk_GAMEDATA_CheckAutomapCenterOnLoad() {
     ::D2Client::GAME::Game::GAMEDATA_CheckAutomapCenterOnLoad();
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_00602370(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_00602390(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_00603510(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
 }
 
 ::CELLIST * __fastcall Unreferenced_00603570(::CELLIST * pCellList) {
@@ -3045,20 +2838,6 @@ void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_00603510(StormLinkedLis
     pFrameList->m_linkoffset = 0;
     pFrameList->m_terminator.m_next = ~(intptr_t)pHead;
     return pCellList;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_0060e610(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
-}
-
-void __fastcall TSIntrusiveList_Clear_Unreferenced_Unref_006c4140(StormLinkedListStrc * pListHead) {
-    StormLinkStrc* pSVar1 = &pListHead->head;
-    pSVar1->pPrevLink = pSVar1;
-    pListHead->nLinkOffset = 0;
-    pListHead->head.pNext = ~(uintptr_t)pSVar1;
 }
 
 static void * keep_0044c100 = (0 ? (INPUT_IsPointInLeftPanel(*(int32_t *)0, *(int32_t *)0), (void *)0) : (void *)0);

@@ -67,19 +67,6 @@ void __fastcall Q09_AICallback_GreaterMummy(::SGAMEDATA * pGame, D2UnitStrc * pU
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)A2Q1::Q09_UpdateQuestRecord);
 }
 
-// Q10_IsRadamentCompleted. Predicate: returns true if Radament's Lair (A2Q0)
-// internal quest-data is absent/uninitialized OR its nStateFlag==5 (fully done).
-// Gate used so The Horadric Staff dialog/flow only proceeds once Radament is dealt with.
-// 1.14d mac: 00222f19
-bool __fastcall Q10_IsRadamentCompleted(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RadamentsLair);
-    if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
-      return pQuestData->nStateFlag == 5 ? true : false;
-    }
-
-    return true;
-}
-
 // Q10_CheckHoradricStaffState. Reads QuestRecord bits for QUEST_TheHoradricStaff.
 // Returns 1 (quest "live"/should be shown) when NOT yet Completed and NOT
 // FinishedInPreviousGame, OR when JustCompleted/CannotCompleteQuestInGame is set;
@@ -501,23 +488,6 @@ void __fastcall Q10_Callback05_ItemDropped(D2QuestDataStrc * pQuestData, D2Quest
     /* UnsetQuestState Step0x05 (msf dropped -> re-offer dialog) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_TheHoradricStaff, QUESTSTATE_Step0x05);
 }
 
-// Q10_AdjustStaffPieceCount. Helper that adds nCountDelta to the A2Q2 staff-piece
-// counter at sQuestGUID.aPlayerGUID[9] (the 'vip'/viper-piece slot). Used by the
-// drop/pickup bookkeeping. No QuestRecord access.
-void __fastcall Q10_AdjustStaffPieceCount(D2QuestDataStrc * pQuestArg, int nCountDelta) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pQuestArg->pGame, QUESTINT_TheHoradricStaff);
-    if (!pQuestData) {
-      return;
-    }
-
-    pQuestData->pQuestSpecificData.pA2Q2->nVipCount += nCountDelta;
-}
-
-BOOL __fastcall Unreferenced_00599bf0(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2UnitStrc* pDVar1 = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20747368);
-    return (uint32_t)!pDVar1;
-}
-
 // A2Q2 Horadric Scroll chest operate fn (OperateFn 40). Opens the chest, sets the drop item code 'rt1 ', counts eligible players via Q10_OnScrollPickup, drops that many scrolls, then rolls gold. No QuestRecord writes.
 // Slot from objects.txt OperateFn 40.
 // 1.14d mac: 00223e51
@@ -654,21 +624,6 @@ void __fastcall Objects_InitFn33(D2ObjectInitFnArg * pInitArg) {
 // 1.14d mac: 0022436a
 void __fastcall Objects_InitFn32_HoradricScrollChest(D2ObjectInitFnArg * pInitArg) {
 
-}
-
-// Q10_GetQuestInfo. Quest-info query callback. Reads A2Q2 quest-specific data but
-// effectively always returns *pdwParam=0 and *pbInfoPresent=true. Read-only;
-// no QuestRecord access.
-void __fastcall Q10_GetQuestInfo(::SGAMEDATA * pGame, uint32_t * pdwBoxCount, bool * pbInfoPresent) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheHoradricStaff);
-    if (pQuestData) {
-      *pdwBoxCount = pQuestData->pQuestSpecificData.pA2Q2->nBoxCount;
-      *pbInfoPresent = pQuestData->pQuestSpecificData.pA2Q2->bHasCube;
-    }
-
-    // The original overwrites the answer unconditionally: callers always see zero boxes.
-    *pdwBoxCount = 0;
-    *pbInfoPresent = true;
 }
 
 // Q10_OnStaffAssembledViaCube. Invoked from the Horadric Cube cubing-result code

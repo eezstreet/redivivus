@@ -1257,14 +1257,6 @@ int32_t __fastcall PLRSKILLS_CanUseSkillCheck(D2UnitStrc * pUnit, D2SkillStrc * 
     return nCanUse;
 }
 
-void __fastcall PLRSKILLS_GetParticleFromUnit_Thunk(D2UnitStrc * pUnit) {
-    Engine::Gfx::GetParticleFromUnit(pUnit);
-}
-
-void __fastcall PLRSKILLS_DrawUnitShadow_Thunk(D2UnitStrc * pUnit) {
-    Engine::Gfx::GFX_DrawUnitShadow(pUnit);
-}
-
 static void * keep_004d8a30 = (0 ? (STATES_CalcDamageSeverityTier(*(int32_t *)0, *(int32_t *)0), (void *)0) : (void *)0);
 static void * keep_004d8d60 = (0 ? (PLRSKILLS_CalcDamageSeverityTier_Unreferenced(*(int32_t *)0, *(int32_t *)0), (void *)0) : (void *)0);
 

@@ -128,56 +128,17 @@ void __stdcall SERR_InternalLeaveCriticalSection();
 // @oracle Storm 1.10b PPC export SErrPrepareAppFatal, code vector 10015af0 (TVector 100cbe9c).
 // @oracle-basis Callee set {EnterCriticalSection, GetCurrentThreadId, LeaveCriticalSection} is exactly the oracle's and is unique among all 19 SErr exports and all 82 functions of this namespace - the only other GetCurrentThreadId user, SErrDisplayAppFatal 0041d160, additionally calls memset/vsprintf/DisplayError/ExitProcess. Arity 2 = 2 (PPC prologue saves r3 and r4 only).
 void __stdcall SErrPrepareAppFatal(char * pszContext, int32_t nTraceFlags);
-uintptr_t __thiscall SSYSTEM_ListOffsetToPointer(struct StormLinkStrc * pNode, intptr_t pBase);
-void __fastcall Unreferenced_0041c410(struct StormLinkedListStrc * pList);
-int32_t __thiscall SSYSTEM_ListGetPointer(int32_t pList, int32_t pNode);
-void __thiscall SSYSTEM_ListUnlinkAndInsert(int * * pList, int * * pNode, int32_t nInsertMode, int * * ppTarget);
-uintptr_t __thiscall SSYSTEM_ListGetNext(struct StormLinkedListStrc * pList, struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c650(struct StormLinkStrc * pNode);
-void __thiscall SSYSTEM_ListUnlink(struct StormLinkedListStrc * pThis, struct StormLinkStrc * pNode);
-struct StormLinkedListStrc * __fastcall Unreferenced_0041c6e0(struct StormLinkedListStrc * pList);
-intptr_t __thiscall SSYSTEM_ListGetData(struct StormLinkedListStrc * pList, struct StormLinkStrc * pNode);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c730(struct StormLinkStrc * pNode);
-// TSList<HANDLER>::~TSList: UnlinkAll, then unlinks the list's terminator link.
-// Named per redivivus issue #35; T from the UnlinkAll it calls (SErr's .?AUHANDLER@@ list).
-void __fastcall TSList_HANDLER_Destructor(struct StormLinkedListStrc * pList);
-struct StormLinkStrc * __fastcall Unreferenced_0041c7f0(struct StormLinkStrc * pLink);
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_0041c800(struct StormLinkStrc * pNode);
-int * * __thiscall SSYSTEM_ListAllocNode(int * * pList, int32_t nInsertMode, int32_t nDataSize, uint32_t nAllocFlags);
-int * __thiscall SSYSTEM_ListFreeNode(struct StormLinkStrc * pNode, uint8_t bFreeMemory);
-// Under the error critical section, SMemAllocs a 12-byte list node, links it into gpStormErrorCallbackListHead and stores the caller's handler pointer at +8.
-// @was SSYSTEM_RegisterErrorCallback (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrRegisterHandler, code vector 10015960 (TVector 100cbea4).
-// @oracle-basis Callee set {EnterCriticalSection, SMemAlloc, LeaveCriticalSection} is the oracle's exactly and is unique in the module - SErrRegisterMessageSource uses HeapAlloc, not SMemAlloc, which is what separates the two registration APIs in both builds. Arity 1 = 1.
-// @pairs-with SErrUnregisterHandler 0041d110, which walks the same list and removes the node whose +8 equals its argument.
-void __stdcall SErrRegisterHandler(pfnSErrDisplayCallback pfnCallback);
-// TSList<HANDLER>::Clear: unlinks and SMemFrees every node.
-// Named per redivivus issue #35; T from the delete tag .?AUHANDLER@@ (00708434).
-void __fastcall TSList_HANDLER_Clear(struct StormLinkedListStrc * pList);
 ::HANDLER * __thiscall SSYSTEM_ListRemoveAndFree(struct StormLinkedListStrc * pList, struct StormLinkStrc * pNode);
 // Displays an error dialog with optional stack trace and custom message. Formats error information, logs to debugger, and either shows MessageBox or calls registered error handler callback.
 // @was SSYSTEM_DisplayErrorDialog (pass 6, 2026.08.28)
 // @oracle Storm 1.10b PPC export SErrDisplayError, code vector 10015f80 (from the TVector export block at 100cbe6c).
 // @oracle-basis Callee set, near-identical across the two builds and unique in both: GetModuleFileName, memset, FindFirstFile, FindClose, SStrCopy, SStrChrR, LoadString, SStrLen, OutputDebugString, SStrPrintf/wsprintf, IsWindow, IsWindowVisible, MessageBox, the error critical-section pair, SErrGetErrorStr, and the process-exit tail (ExitProcess on PPC / TerminateProcess here). Arity 6 = 6. It is the largest function of the module in both builds (2384 B PPC / 1198 B here). Nine callers spanning SMem, SFile and SSystem, which is the profile of Storm's central error reporter.
 int __stdcall SErrDisplayError(uint32_t nErrorCode, char * pStackTrace, int32_t nTraceFlags, char * pCustomMsg, int32_t nMessageFlags, UINT nExitCode);
-// @was SSYSTEM_DisplayErrorDialogFormatted (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrDisplayErrorFmt, code vector 10015ed0 (TVector 100cbe74).
-// @oracle-basis Callee set is exactly {vsprintf-family, SErrDisplayError} in both builds and nothing else - the PPC body is 176 B calling ._vsnprintf then .SErrDisplayError, this one is 90 B calling _vsprintf then SErrDisplayError. __cdecl with varargs in both. It is the vararg wrapper of 0041caf0.
-void SErrDisplayErrorFmt(uint32_t nErrorCode, char * pStackTrace, int32_t nTraceFlags, int32_t nMessageFlags, UINT nExitCode, char * szFormat, ...);
 // Reports a leaked resource. Formats "%s (%s)" from the description and the optional name, then either raises it through SErrDisplayError or, when the registry option is set, writes "Storm Error : handle never released -- %s" to the debugger.
 // @was SSYSTEM_DebugMemoryHandleError (pass 6, 2026.08.28)
 // @oracle Storm 1.10b PPC export SErrReportNamedResourceLeak, code vector 100156d0 (TVector 100cbebc).
 // @oracle-basis Callee set identical to the oracle's and distinctive: SRegLoadValue (a registry read is unique to this function in the whole module, in both builds), SStrPrintf, SErrDisplayError, OutputDebugString. Arity 2 = 2. The literal "handle never released" confirms the operation independently of the oracle.
 void __stdcall SErrReportNamedResourceLeak(char * szMessage, char * szText);
-// Under the error critical section, walks gpStormErrorCallbackListHead and removes every node whose handler slot (+8) equals the argument.
-// @was SSYSTEM_UnregisterErrorCallback (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrUnregisterHandler, code vector 10015330 (TVector 100cbee4).
-// @oracle-basis Callee set {EnterCriticalSection, <free>, LeaveCriticalSection} with arity 1, operating on the same list SErrRegisterHandler 0041c900 builds. The oracle calls SMemFree directly; MSVC factored the unlink+free into SSYSTEM_ListRemoveAndFree 0041ca10, which calls SMemFree - the same operation one level down. SSYSTEM_ListRemoveAndFree has this function as its only caller.
-void __stdcall SErrUnregisterHandler(pfnSErrDisplayCallback nCallbackId);
-// @was SSYSTEM_FatalAssert (pass 6, 2026.08.28)
-// @oracle Storm 1.10b PPC export SErrDisplayAppFatal, code vector 100168d0 (TVector 100cbe64).
-// @oracle-basis Callee set matches seven for seven, in order, and is unique in both builds: EnterErrorCriticalSection, GetCurrentThreadId, memset, LeaveErrorCriticalSection, vsnprintf/vsprintf, SErrDisplayError, ExitProcess. No other function in either module combines GetCurrentThreadId with memset and a vararg format. The old name FatalAssert was descriptively close but this is the SErr export, not an assert macro.
-void __stdcall SErrDisplayAppFatal(char * szText, ...);
 // The unnamed form: forwards to SErrReportNamedResourceLeak 0041d010 with a NULL name.
 // @was SSYSTEM_DebugMemoryHandleError_Simple (pass 6, 2026.08.28)
 // @oracle Storm 1.10b PPC export SErrReportResourceLeak, code vector 10015840 (TVector 100cbeb4).

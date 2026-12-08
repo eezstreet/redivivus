@@ -44,7 +44,6 @@ typedef BOOL (*fpRequiredUserAction)();
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
 
-static float FLOAT_006d9108 = 400; D2_STATIC_GUARD(FLOAT_006d9108, "FLOAT_006d9108");
 D2CutsceneDescStrc gdwSoundHeaderCacheIndex[8] = {
     {
         /* .nCutsceneId = */ 0x0,
@@ -168,14 +167,6 @@ uint32_t __stdcall GetSoundEnv() {
 
     D2LevelsTxt* pLevelsTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eLevel);
     return (uint32_t)pLevelsTxt->SoundEnv;
-}
-
-int __stdcall SOUNDHDR_GetTxtSoundsSize() {
-    return nTxtSoundsSize;
-}
-
-int __stdcall SOUNDHDR_GetTxtSoundEnvironSize() {
-    return nTxtSoundEnvironSize;
 }
 
 // 1.14d mac: 00094df0
@@ -946,18 +937,6 @@ void __fastcall SOUNDHDR_UpdateRegistryVersion(int32_t nSoundHeaderIndex) {
 
 namespace D2Client::Sound {
 
-// 1.14d mac: 0005da71
-BOOL __fastcall SOUND_FileExists(char * szFileName) {
-    D2MPQFileStrc* pFile;
-    int bOpened = Storm::Source::SFile::SFileOpenFileEx(nullptr, szFileName, 0, (void**)&pFile);
-    if (!bOpened) {
-      return 0;
-    }
-
-    Storm::Source::SFile::SFileCloseFile(pFile);
-    return 1;
-}
-
 } // namespace D2Client::Sound
 
 namespace D2Client {
@@ -1212,11 +1191,6 @@ uint8_t __stdcall INV_GetItemDescDirtyFlag() {
 } // namespace D2Client
 
 namespace D2Client::Sound::SoundHdr {
-
-void __stdcall Cleanup_Unref_00522c20() {
-    Bnclient::_net_sid::NET_SID_CLIENT_ClearIDEAContexts();
-    Bnclient::_net_sid::NET_SID_CLIENT_ClearSHAContexts();
-}
 
 static void * keep_00482c70 = (0 ? (SOUNDHDR_GetVersionFlag(*(uint8_t *)0), (void *)0) : (void *)0);
 

@@ -119,14 +119,6 @@ void __stdcall thunk_CMD_UseBeltSlot4() {
     ::D2Client::UI::Panel::CMD_UseBeltSlot4();
 }
 
-uint32_t __stdcall PANEL_GetMiniPanelClickedButtonFlag() {
-    return (uint32_t)(gnMiniPanelClickedButton != 0);
-}
-
-uint32_t __stdcall INV_HasItemToDescribe() {
-    return (uint32_t)(Inv::pItemToDescribe != 0);
-}
-
 // 1.14d mac: 000ce9a1
 void __stdcall LoadPanelImages() {
     char* ppszPath;
@@ -1207,17 +1199,6 @@ void __stdcall PANEL_DrawPanelLayout() {
     }
 }
 
-void Unreferenced_00498310() {
-    D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
-    if (pRoom) {
-      eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-      if (gpPanelBorderImage != eLevelId) {
-        gpPanelBorderImage = static_cast<uint32_t>(eLevelId);
-        gbPanelBorderDrawn = 0x3c;
-      }
-    }
-}
-
 void __stdcall PANEL_DrawLife() {
     int nMouseX = Cursor::GetMouseX();
     int nMouseY = Cursor::GetMouseY();
@@ -1587,19 +1568,6 @@ void __stdcall PANEL_ClearBeltSlotHover() {
     gpPanelBeltSlot = 0;
     gpPanelBeltHoverItem = 0;
     gpPanelBeltLastHoverItem = 0;
-}
-
-// Stores nState in gnBeltPanelState; halts (panel.cpp line 2823) when nState is negative.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 000d2eeb
-void __fastcall PANEL_SetBeltPanelState(int nState) {
-    if (nState >= 0) {
-      gnBeltPanelState = nState;
-      return;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xb07);
-    exit(-1);
 }
 
 // 1.14d mac: 000d1fc5
@@ -2154,22 +2122,6 @@ void __stdcall INPUT_PanelRightClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     pMsg->bHandled = 0;
-}
-
-D2UiPartyStrc * __fastcall Unreferenced_00499de0(int32_t nRosterGUID) {
-    D2UiPartyStrc* pDVar1 = Party::pUiParty;
-    while (true) {
-      if (!pDVar1) {
-        return nullptr;
-      }
-      if (pDVar1->nRosterGUID == nRosterGUID) {
-        break;
-      }
-
-      pDVar1 = pDVar1->pNext;
-    }
-
-    return pDVar1;
 }
 
 static void * keep_00498c10 = (0 ? (CMD_UseBeltSlot(*(int *)0), (void *)0) : (void *)0);

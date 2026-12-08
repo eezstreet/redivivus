@@ -462,49 +462,12 @@ void __fastcall DRLGACTMISC_InitializeSubA0(D2DrlgStrc * pDrlg) {
     } while (i < 4);
 }
 
-// Gets the current ActMiscSubA0 structure from the Drlg's linked list state. Returns NULL if the list head pointers equal the sentinel (empty list). Checks both field_0xBC and field_0x1A8 linked lists.
-D2RoomStrc * __fastcall DRLGROOMEX_GetCurrentSubA0(D2DrlgStrc * pDrlg) {
-    D2RoomExStrc* pRoomEx = pDrlg->aSubA0[0].pStatusNext;
-    if (pRoomEx == pDrlg->aSubA0 || !pRoomEx) {
-      pRoomEx = pDrlg->aSubA0[1].pStatusNext;
-      if (pRoomEx == pDrlg->aSubA0 + 1 || !pRoomEx) {
-        return nullptr;
-      }
-    }
-
-    pRoomEx = (D2RoomExStrc*)pRoomEx->pRoom;
-    return (D2RoomStrc*)pRoomEx;
-}
-
 static inline D2RoomExStrc * DRLGACTMISC_GetFirstInStatusListInline(D2DrlgStrc * pDrlg, uint8_t nStatus) {
     if (pDrlg->aSubA0[nStatus].pStatusNext != &pDrlg->aSubA0[nStatus]) {
       return pDrlg->aSubA0[nStatus].pStatusNext;
     }
 
     return nullptr;
-}
-
-static inline BOOL DRLGROOMEX_HasStatusInline(D2RoomExStrc * pRoomEx, uint8_t nStatus) {
-    if (pRoomEx->fRoomStatus == nStatus) {
-      return TRUE;
-    }
-
-    return FALSE;
-}
-
-static inline BOOL DRLGACTMISC_IsStatusListHeadInline(D2DrlgStrc * pDrlg, D2RoomExStrc * pRoomEx, uint8_t nStatus) {
-    return pRoomEx == &pDrlg->aSubA0[nStatus];
-}
-
-// Gets the ActMiscSubA0 for a specific RoomEx within its Drlg context. Checks the RoomEx's field_0x44 priority and linked list position to determine the correct SubA0 entry. Returns NULL if at sentinel.
-D2RoomStrc * __fastcall DRLGROOMEX_GetSubA0ForRoom(D2DrlgStrc * pDrlg, D2RoomExStrc * pRoomEx) {
-    uint8_t nStatus = pRoomEx->fRoomStatus;
-    D2RoomExStrc* pStatusNext = pRoomEx->pStatusNext;
-    if (DRLGROOMEX_HasStatusInline(pRoomEx, 0) && DRLGACTMISC_IsStatusListHeadInline(pDrlg, pStatusNext, nStatus)) {
-      pStatusNext = DRLGACTMISC_GetFirstInStatusListInline(pDrlg, 1);
-    }
-
-    return pStatusNext ? pStatusNext->pRoom : nullptr;
 }
 
 // Copies the DRLG's room allocation counters into the client's or the server's statistics.
@@ -516,14 +479,6 @@ static inline void DRLGACTMISC_CopyRoomStatsInline(D2DrlgStrc * pDrlg) {
       gnStatsAllocatedRooms = pDrlg->nRoomDataGeneration;
       gnStatsFreedRooms = pDrlg->nRoomDataFreeGeneration;
     }
-}
-
-// Reads cached DrlgActMisc state from the static data table (sgtDataTable). Outputs field_0x8 and field_0x468 values for both client-side (A) and server-side (B) actmisc instances.
-void __fastcall DRLGROOM_GetActMiscCacheInfo(int32_t * pnCacheA, int32_t * pnCacheB, int32_t * pnCacheC, int32_t * pnCacheD) {
-    *pnCacheA = gnStatsClientAllocatedRooms;
-    *pnCacheB = gnStatsClientFreedRooms;
-    *pnCacheC = gnStatsAllocatedRooms;
-    *pnCacheD = gnStatsFreedRooms;
 }
 
 // Client-side RoomEx activation loop. Called each frame from ClientSideGameLoop. Caches actmisc state, then iterates RoomEx linked list activating rooms that need initialization (no pRoom, not flagged 0x100000). Throttled by a countdown timer and activation counter field_0x98.
@@ -612,10 +567,6 @@ void __fastcall ToggleHasPortalFlag(D2RoomExStrc * pRoomEx, BOOL bReset) {
     pRoomEx->eRoomExFlags |= 0x400000;
 }
 
-char __fastcall Get0x44FromRoomEx(D2RoomExStrc * pRoomEx) {
-    return pRoomEx->fRoomStatus;
-}
-
 // Demotes a RoomEx to priority 2, then activates it if its init ref count is non-zero. Used to transition a RoomEx from a higher priority to the activation-ready state.
 static void DRLGROOMEX_DemoteAndActivate(D2RoomExStrc * pRoomExStrc) {
     D2RoomExStrc* pRoomEx = DRLGROOMEX_MoveToActivationList(pRoomExStrc, 2);
@@ -639,11 +590,6 @@ void __fastcall DRLGROOMEX_DemoteIfReady(D2RoomExStrc * pRoomEx) {
     }
 
     DRLGROOMEX_ActivateRoomEx(pDemotedRoomEx);
-}
-
-// JMP thunk
-void __fastcall thunk_DRLGROOMEX_ActivateRoomEx(D2RoomExStrc * pRoomEx) {
-    ::D2Common::DUNGEON::Dungeon::DRLGROOMEX_ActivateRoomEx(pRoomEx);
 }
 
 // Sets special RGB color values (0xF5, 0xF0, 0xFF) for the Arreat Summit level environment. Only applies when the level ID matches LEVEL_ArreatSummit.

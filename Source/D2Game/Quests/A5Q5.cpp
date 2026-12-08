@@ -1028,39 +1028,6 @@ BOOL __fastcall Q35_IsAncientsActive(::SGAMEDATA * pGame) {
     return 0;
 }
 
-// [A5Q5 = Rite of Passage] Q35_AreAncientsReadyToFight: returns 1 if Ancients were spawned but none remain alive (i.e. all defeated). No quest-state writes.
-// 1.14d mac: 0024215a
-BOOL __fastcall Q35_AreAncientsReadyToFight(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RiteOfPassage);
-    if (pQuestData && pQuestData->pQuestSpecificData.pA5Q5->bAncientsSpawned && !pQuestData->pQuestSpecificData.pA5Q5->nAncientsAlive) {
-      return 1;
-    }
-
-    return 0;
-}
-
-// [A5Q5 = Rite of Passage] Q35_FindAncientByClassId: looks up a live spawned Ancient unit by classId among the tracked GUIDs. No quest-state writes.
-D2UnitStrc * __fastcall Q35_FindAncientByClassId(::SGAMEDATA * pGame, int32_t nClassId) {
-    int nAncientClassId;
-    int i;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RiteOfPassage);
-    D2QuestDataA5Q5Strc* pQuestSpecificData = pQuestData->pQuestSpecificData.pA5Q5;
-    for (i = 0; i < pQuestSpecificData->nSpawnedAncientCount; i++) {
-      D2UnitStrc* pAncient;
-      pAncient = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pQuestSpecificData->anAncientMonsterGUID[i]);
-      if (!pAncient) {
-        nAncientClassId = -1;
-      } else {
-        nAncientClassId = pAncient->nClassId;
-      }
-      if (nAncientClassId == nClassId) {
-        return pAncient;
-      }
-    }
-
-    return nullptr;
-}
-
 // [A5Q5 = Rite of Passage] Q35_CheckQuestNotStarted: predicate (returns BOOL in EAX) — true if quest is active but the Ancients fight hasn't been started yet. No quest-state writes.
 BOOL __fastcall Q35_CheckQuestNotStarted(::SGAMEDATA * pGame, D2UnitStrc * pUnitStrc, uint32_t dwParam) {
     D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RiteOfPassage);
@@ -1202,11 +1169,6 @@ BOOL __fastcall Q35_BootPlayerFromSummit(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     }
 
     return 0;
-}
-
-// [A5Q5 = Rite of Passage] Q35_BootAllPlayersFromSummit: iterates all players running Q35_BootPlayerFromSummit (clears everyone's portals to the summit). No quest-state writes.
-void __fastcall Q35_BootAllPlayersFromSummit(::SGAMEDATA * pGame) {
-    UNIT::SUnit::IteratePlayerOrMonsterUnits(pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q35_BootPlayerFromSummit);
 }
 
 // [A5Q5 = Rite of Passage] OBJOP_A5Q5_AncientsAltarActivate: player activates the Ancients altar. Boots TP'd players off the summit, sends the altar prompt (npc msg 0x4e22), and if quest not yet at the fight stage advances nStateFlag to 2 and broadcasts state 3 (the "Ancients challenge accepted" step). No quest-record writes (broadcast only).

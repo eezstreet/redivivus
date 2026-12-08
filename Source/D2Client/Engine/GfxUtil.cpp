@@ -312,53 +312,6 @@ static void __stdcall GFXUTIL_SetMissileCelFile(D2GfxDataStrc * pGfxData, D2Unit
     pGfxData->szFilename = pMissilesTxt->CelFile;
 }
 
-// @sourcefile .\ENGINE\GfxUtil.cpp
-void __fastcall AllocGfxUtil(void * * ppListHead, uint32_t dwParam, uint32_t dwValue1, uint32_t dwValue2, int * pnNodeCount, int * pnBytesAllocated) {
-    D2GfxUtilNodeStrc* pNode = (D2GfxUtilNodeStrc*)D2_ALLOC_AT(sizeof(D2GfxUtilNodeStrc), ".\\ENGINE\\GfxUtil.cpp", 0x80);
-    if (!pNode) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x81);
-      exit(-1);
-    }
-
-    *pnBytesAllocated += sizeof(D2GfxUtilNodeStrc);
-    memset(pNode, 0, sizeof(D2GfxUtilNodeStrc));
-    pNode->dwParam = dwParam;
-    pNode->nType = (int32_t)dwValue1;
-    pNode->nId = (int32_t)dwValue2;
-    pNode->pNext = (D2GfxUtilNodeStrc*)*ppListHead;
-    *ppListHead = pNode;
-    (*pnNodeCount)++;
-}
-
-D2GfxUtilNodeStrc * __fastcall GFXUTIL_FindGfxNodeByTypeAndId(D2GfxUtilNodeStrc * pNode, int32_t nType, int32_t nId) {
-    while (true) {
-      if (!pNode) {
-        return nullptr;
-      }
-      if (pNode->nId == nId && pNode->nType == nType) {
-        break;
-      }
-
-      pNode = pNode->pNext;
-    }
-
-    return pNode;
-}
-
-// @sourcefile .\ENGINE\GfxUtil.cpp
-void __fastcall GFXUTIL_FreeGfxNodeList(D2GfxUtilNodeStrc * * ppListHead, int * pnBytesAllocated) {
-    D2GfxUtilNodeStrc* pMemoryToFree = *ppListHead;
-    while (pMemoryToFree) {
-      D2GfxUtilNodeStrc* pNextNode;
-      pNextNode = pMemoryToFree->pNext;
-      D2_FREE_AT(pMemoryToFree, ".\\ENGINE\\GfxUtil.cpp", 0xa8);
-      *pnBytesAllocated += -0x10;
-      pMemoryToFree = pNextNode;
-    }
-
-    *ppListHead = 0;
-}
-
 // NOTE: Register param types inferred (medium confidence): pUnitStrc (ECX): D2UnitStrc *, eUnitType (EDX): eD2UnitType
 // 1.14d mac: 00069d8c
 int32_t __fastcall GFXUTIL_GetUnitToken(D2UnitStrc * pUnitStrc, eD2UnitType eUnitType, int nId) {
@@ -1591,14 +1544,6 @@ uint32_t __fastcall GFXUTIL_IsUnitSpriteOnScreen(D2UnitStrc * pUnit, int32_t nWo
     }
 
     return 0;
-}
-
-void * __fastcall GFXUTIL_Identity_Unref_005641e0(void * pData) {
-    return pData;
-}
-
-void * __fastcall GFXUTIL_Identity_Unref_006c40c0(void * pData) {
-    return pData;
 }
 
 static void * keep_004dad20 = (0 ? (GFXUTIL_SetOverlayGfxFile(*(D2GfxDataStrc * *)0), (void *)0) : (void *)0);

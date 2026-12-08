@@ -55,11 +55,6 @@ void __stdcall MONSTER_ApplyDifficultyScaling(struct D2UnitStrc * pUnit, int32_t
 void __stdcall MONSTER_GetSpawnParameters(struct D2UnitStrc * pUnit, int * pnMonId, uint32_t * pnPosX, uint32_t * pnPosY, eD2MonsterAnimMode * pdwSpawnMode, int32_t nRandSeed, pfnMonsterSpawnClassIdCb pfnCallback);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-void __stdcall MONSTERS_OnInitMonster_NoOp_Unref_0063db80(struct D2UnitStrc * pUnit, uint32_t dwParam2);
-void __stdcall MONSTERS_OnInitMonster_NoOp_Unref_0063e050(struct D2UnitStrc * pUnit, uint32_t dwParam2);
-uint8_t __stdcall MONSTERS_GetGfxOffsetTable1(uint8_t bParam);
-// Returns the byte value at index bParam in gaMonsterGfxOffsetTable1 (the third monster graphics direction-offset table). Used to map an animation direction index to a table-specific graphics offset byte.
-uint8_t __stdcall MONSTERS_GetGfxOffsetTable3(uint8_t bParam);
 uint32_t __fastcall MONSTER_CanBeInTown(struct D2UnitStrc * pUnit);
 #endif // D2_MODULE_D2Common
 

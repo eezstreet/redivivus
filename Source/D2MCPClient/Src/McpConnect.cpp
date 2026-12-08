@@ -84,22 +84,6 @@ uint8_t gMCPGameListBuffer[28680] = {}; D2_GLOBAL_GUARD(gMCPGameListBuffer, "gMC
 
 namespace D2MCPClient::McpConnect {
 
-int16_t __stdcall SFILE_GetSearchLocale() {
-    return gnSFileSearchLocale;
-}
-
-BOOL __fastcall NET_MCP_CLIENT_IncomingReturn_Unref_0043f840(char * pBytes, uint32_t nSize) {
-    return 1;
-}
-
-BOOL __fastcall NET_MCP_CLIENT_IncomingReturn_Unref_004473f0(char * pBytes, uint32_t nSize) {
-    return 1;
-}
-
-BOOL __fastcall NET_MCP_CLIENT_IncomingReturn_Unref_004476f0(char * pBytes, uint32_t nSize) {
-    return 1;
-}
-
 HANDLE __stdcall GetMCPThread() {
     return MCPThread;
 }
@@ -220,36 +204,9 @@ void __stdcall MCPSTATE_SetListGameSuccess(BOOL bSuccess) {
     g_bMCPListGameSuccess = bSuccess;
 }
 
-BOOL __stdcall MCPSTATE_GetListGameSuccess() {
-    return g_bMCPListGameSuccess;
-}
-
-BOOL __stdcall MCPSTATE_GetCharDeleteSuccess() {
-    return g_bMCPCharDeleteSuccess;
-}
-
 // 1.14d mac: 002ccc4f
 void __stdcall MCPSTATE_SetCharDeleteSuccess(BOOL bSuccess) {
     g_bMCPCharDeleteSuccess = bSuccess;
-}
-
-int32_t __stdcall MCPCONNECT_GetGameNameAndPassword(char * pGameNameOut, char * pPasswordOut) {
-    char ch;
-    char* pSrc = g_szMCPGameName;
-    do {
-      ch = *pSrc;
-      ((char*)(pGameNameOut - (char*)&g_szMCPGameName))[(intptr_t)pSrc] = ch;
-      pSrc++;
-    } while (ch != '\0');
-
-    pSrc = g_szMCPGamePassword;
-    do {
-      ch = *pSrc;
-      ((char*)(pPasswordOut - (char*)&g_szMCPGamePassword))[(intptr_t)pSrc] = ch;
-      pSrc++;
-    } while (ch != '\0');
-
-    return g_nMCPGameDifficulty;
 }
 
 // 1.14d mac: 002ccc63
@@ -271,26 +228,14 @@ void __stdcall MCPCONNECT_ClearCharSelectBuffer() {
     memset(&g_CharSelectBuffer, 0, sizeof(D2McpGameInfoStrc));
 }
 
-uint32_t __stdcall MCPSTATE_GetCharUpgradeSuccess() {
-    return g_bMCPCharUpgradeSuccess;
-}
-
 // 1.14d mac: 002ccce1
 void __stdcall MCPSTATE_SetCharUpgradeSuccess(BOOL bSuccess) {
     g_bMCPCharUpgradeSuccess = bSuccess;
 }
 
-uint32_t __stdcall MCPSTATE_GetCharCreateSuccess() {
-    return g_bMCPCharCreateSuccess;
-}
-
 // 1.14d mac: 002cccf5
 void __stdcall MCPSTATE_SetCharCreateSuccess(BOOL bSuccess) {
     g_bMCPCharCreateSuccess = bSuccess;
-}
-
-uint32_t __stdcall MCPCONNECT_GetD2GSConnectReady() {
-    return g_bMCPD2GSConnectReady;
 }
 
 void __stdcall MCPSTATE_SetD2GSConnectReady(BOOL bReady) {

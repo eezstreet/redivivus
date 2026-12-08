@@ -44,11 +44,8 @@ namespace D2Client {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-void __stdcall CMD_AutomapCenterOnPlayer_Unref_0040d530();
 // @sourcefile .\CORE\WINMAIN.CPP
 BOOL __stdcall WINMAIN_TestMemoryAccess(struct CMDPARAMS * pParams, char * szCmdLine);
-// Triggers end-game congrats flow: set gShowEndGameCongrats, reset beta index, send exit packet, set ExitVar3.
-void TriggerEndGameCongratsExit();
 // SelectProc=1 handler: target must be a selectable corpse (type 2). Thunk that pushes pTargetUnit and calls SKILLS_IsSelectableCorpse2. pUnit (ECX) is the caster and is not read; pTargetUnit (EDX) is the unit under the cursor, which SKILL_CheckActiveSkillSelectProc puts in EDX (00464335) and SKILL_ExecuteSelectProc passes through to the CALL at 004642f1.
 int __fastcall SKILL_SelectProc_IsSelectableCorpse2(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit);
 // SelectProc=2 handler: target must be a consumable corpse (basic check). Forwards to D2CheckIfCorpseIsConsumable(pTargetUnit, bCheckDead=0). pUnit (ECX) is the caster and is not read; pTargetUnit (EDX) is the unit under the cursor, which SKILL_CheckActiveSkillSelectProc puts in EDX (00464335) and SKILL_ExecuteSelectProc passes through to the CALL at 004642f1.
@@ -106,7 +103,6 @@ void __stdcall CMD_ClearClickModifier();
 void __stdcall CMD_ReleaseHoldAltAndClearSelection();
 // Update room light pulse using light map + sin table; reset when level changes or timer ends.
 void __stdcall ClientLight_UpdateRoomLightPulse();
-int32_t __fastcall RNG_GetRandomInRangeWithMin(uint32_t * pSeed, int32_t nMin, int32_t nRange);
 // Returns 1 if the current arena level flag (bit 1 of CLIENT_ArenaFlags) is set, indicating the active level is designated as an arena level.
 int32_t __stdcall CLIENT_IsArenaLevel();
 // Returns the global CLIENT_ArenaFlags bitmask controlling arena mode, arena level, and default-active state for the current game client context.
@@ -115,10 +111,6 @@ eD2ArenaFlags __stdcall CLIENT_GetArenaFlags();
 void __fastcall CLIENT_SetArenaFlags(eD2ArenaFlags eArenaFlags);
 // Sets or clears the ARENAFLAG_DefaultActive bit in CLIENT_ArenaFlags. bSet!=0 clears the bit (marks client as not default-active); bSet==0 sets the bit.
 void __fastcall CLIENT_ToggleDefaultActiveFlag(int32_t bSet);
-uint32_t __stdcall ROSTER_GetArenaKillCountGlobal();
-int Unreferenced_0047a9e0();
-int Unreferenced_0047a9f0();
-int Unreferenced_0047aa00();
 // Stores the default player class id (global 0x00712f00) that CLIENT_GetDefaultCharClass returns.
 // Provenance: only writer of 0x00712f00, paired with the getter's only read; sole caller ClientInit_PlayerClassId.
 void __fastcall CLIENT_SetDefaultCharClass(eD2PlayerClassIDDWORD dwValue);
@@ -126,7 +118,6 @@ void __fastcall CLIENT_SetDefaultCharClass(eD2PlayerClassIDDWORD dwValue);
 eD2PlayerClassIDDWORD __stdcall CLIENT_GetDefaultCharClass();
 // Returns 1 if arena mode is active (bit 8 of CLIENT_ArenaFlags is set), indicating the game session is running in arena/PvP mode.
 uint32_t __stdcall CLIENT_IsArenaMode();
-int __fastcall Unreferenced_0047aa40(uint16_t * pChar);
 void __stdcall INPUT_HandleIMEComposition(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_HandleIMEStartComposition(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_HandleIMEEndComposition(struct D2UIMouseMsgStrc * pMsg);
@@ -148,7 +139,6 @@ uint8_t __stdcall INV_GetItemDescDirtyFlag();
 void __fastcall MONUNIQUE_Clt_ClearMonsterOverride(struct D2UnitStrc * pUnit, int32_t eModifier, int32_t bApply);
 void __fastcall MONUNIQUE_DispatchDeathEffect(struct D2UnitStrc * pUnit, int32_t nUMod, int32_t bIsChampion);
 void __fastcall MONUNIQUE_Clt_SpawnPainWormDeathExplosion(struct D2UnitStrc * pUnit, int32_t nUMod, int32_t bIsChampion);
-void __fastcall MONSTER_FreeMonsterPath(struct D2UnitStrc * pUnit);
 int __stdcall NPCMENU_GetCurrentMenuId();
 void __fastcall TRADE_HandleTradeComplete(int32_t nValue, char bIsGoldAmount);
 int __stdcall D2CLIENT_GetTradeAcceptedFlags();
@@ -159,7 +149,6 @@ void __stdcall SHOP_CleanupAssets();
 void __fastcall NET_D2GS_CLIENT_Handle0x50_QuestSpecial(struct D2GSPacketSrv0x50 * pPacket);
 // Handles GS→client packet 0x5E (quest availability update): copies 37 bytes (9 dwords + 1 byte) from packet payload into aQuestAvailabilityPacket global buffer, then sets bReceivedQuestAvailabilityPacket=1.
 void __fastcall NET_D2GS_CLIENT_Incoming0x5E_QUESTPICKS(char * pBytes);
-int __stdcall Unreferenced_004b92d0(int param_1);
 uint32_t __stdcall GetQuestAvailabilityByIndex(int32_t nUnused, int32_t nQuestIndex);
 void __fastcall thunk_ExitGamePlayCutScene(uint8_t * pPacket);
 // Handles GS→client packet 0x89: forwards byte pBytes[1] (subcommand/type) to Storm::Source::ClientEngine::HandleIncoming0x89 for game-state update processing.
@@ -167,7 +156,6 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x89_QUESTEVENTTRIGGER(char * pBytes);
 int __stdcall TEXT_EmptyCallback();
 void __stdcall TEXT_InitializeTextSystem();
 void __stdcall TEXT_SetUnknownFlag(struct D2UIMouseMsgStrc * pMsg);
-int __stdcall TEXT_EmptyCallback_Unref_004c2530();
 void __stdcall SOUND_ClearGlobalState();
 void __fastcall MISSILES_StatExpireCallback_ClearState(struct D2UnitStrc * pUnit, eD2States eState, struct D2StatListExStrc * nParam);
 void __stdcall DRAW_WORLD_SetWarpFadeTimer();
@@ -182,7 +170,6 @@ void __stdcall DRAW_WORLD_SetWarpFadeTimer();
 void __stdcall dSceneTransitionDraw();
 void __stdcall DRAW_WORLD_ClearWarpFadeTimer();
 int __fastcall CUNITEVENT_DispatchCallbacks(int nClientEvent, struct D2UnitStrc * pOwnerUnit, struct D2UnitStrc * pMissile, uint32_t dwParam4);
-BOOL __stdcall DRAW_ShouldDrawEdges(int32_t nParam);
 int32_t __fastcall UI_GetDialogLineCount(int16_t nDialogId);
 pfnWardenCreateInterface __thiscall WARDEN_DecryptBuffer(struct D2WardenModuleStrc * ppModule, int32_t nOrdinal);
 // Decrypt Warden anti-cheat module data using RSA/crypto operations

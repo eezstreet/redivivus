@@ -113,12 +113,6 @@ int __stdcall FIELDTBLS_FreeFieldData() {
     return 1;
 }
 
-// Returns the center offsets (half width, half height) of the loaded field data.
-void __stdcall FIELDTBLS_GetFieldCenterOffsets(uint32_t * pdwHalfWidth, uint32_t * pdwHalfHeight) {
-    *pdwHalfWidth = gnFieldTableHalfWidth;
-    *pdwHalfHeight = gnFieldTableHalfHeight;
-}
-
 // Allocates and zeroes an 8-byte POINT (x=0, y=0) from the server pool, used as the
 // field-path source object for FIELDTBLS_TracePathCheckCollision. Paired with
 // FIELDTBLS_FreePoint @ 0066a500. It is NOT a constructor: it takes no `this`, it
@@ -159,17 +153,6 @@ void __stdcall SetXY(POINT * pPoint, LONG nX, LONG nY) {
 
     pPoint->x = nX;
     pPoint->y = nY;
-}
-
-// Reads a byte value from the field data at the given world coordinates.
-// Used for automap or collision field lookups. Halts on null input.
-uint32_t __stdcall FIELDTBLS_GetFieldValueAtCoords(int * pnFieldOrigin, int32_t nX, int32_t nY) {
-    if (!pnFieldOrigin) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xb0);
-      exit(-1);
-    }
-
-    return (uint32_t)gpFieldDataTable[nX + ((nY - pnFieldOrigin[1]) * 0x100 - *pnFieldOrigin)];
 }
 
 // Steps one cell through the field towards a target point, adjusting pX/pY

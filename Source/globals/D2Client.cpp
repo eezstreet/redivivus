@@ -74,9 +74,6 @@ namespace D2Client::ClientModeInGame {
 // Initialized scalars
 // =============================================================================
 
-char * gpszD2LngFileName = (char*)"D2.LNG"; D2_GLOBAL_GUARD(gpszD2LngFileName, "D2Client::ClientModeInGame::gpszD2LngFileName");
-char * gpszLngManagerStartError = (char*)"Unable to start LNG manager."; D2_GLOBAL_GUARD(gpszLngManagerStartError, "D2Client::ClientModeInGame::gpszLngManagerStartError");
-char * gpszLngCppError = (char*)"Stupid Lng.cpp error."; D2_GLOBAL_GUARD(gpszLngCppError, "D2Client::ClientModeInGame::gpszLngCppError");
 
 } // namespace D2Client::ClientModeInGame
 
@@ -121,7 +118,6 @@ namespace D2Client::UI::Inv {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char param_2_006d6454[3] = { '%', 'i', '\x00' }; D2_GLOBAL_GUARD(param_2_006d6454, "D2Client::UI::Inv::param_2_006d6454");
 
 // =============================================================================
 // Initialized scalars
@@ -558,8 +554,6 @@ namespace D2Client::Engine {
 // Initialized scalars
 // =============================================================================
 
-uint32_t gaScreenResolutionTableIndexArray = 0x40; D2_GLOBAL_GUARD(gaScreenResolutionTableIndexArray, "D2Client::Engine::gaScreenResolutionTableIndexArray");
-uint32_t gaScreenResolutionModeArray = 0x1; D2_GLOBAL_GUARD(gaScreenResolutionModeArray, "D2Client::Engine::gaScreenResolutionModeArray");
 uint32_t gbCharScreenOkButtonConfirmed = 0; D2_GLOBAL_GUARD(gbCharScreenOkButtonConfirmed, "D2Client::Engine::gbCharScreenOkButtonConfirmed");
 uint32_t gbCharScreenCancelPressed = 0; D2_GLOBAL_GUARD(gbCharScreenCancelPressed, "D2Client::Engine::gbCharScreenCancelPressed");
 
@@ -597,23 +591,6 @@ namespace D2Client::GAME::SCmd {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char * gaLanguageNames_00711d04[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_00711d04, "D2Client::GAME::SCmd::gaLanguageNames_00711d04");
 
 } // namespace D2Client::GAME::SCmd
 
@@ -644,23 +621,6 @@ namespace D2Client::UI::Panel {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char * gaLanguageNames_00722414[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_00722414, "D2Client::UI::Panel::gaLanguageNames_00722414");
 
 } // namespace D2Client::UI::Panel
 
@@ -670,23 +630,6 @@ namespace D2Client::UI::Party {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char * gaLanguageNames_00722470[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_00722470, "D2Client::UI::Party::gaLanguageNames_00722470");
 
 } // namespace D2Client::UI::Party
 
@@ -1089,23 +1032,6 @@ namespace D2Client::UI::npcmenu {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char * gaLanguageNames_007273a8[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_007273a8, "D2Client::UI::npcmenu::gaLanguageNames_007273a8");
 
 // =============================================================================
 // Initialized scalars
@@ -1247,59 +1173,8 @@ namespace D2Client::UI::SkillDesc {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char * gaLanguageNames_0072d8d8[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0072d8d8, "D2Client::UI::SkillDesc::gaLanguageNames_0072d8d8");
 
-char * gaLanguageNames_0072d914[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0072d914, "D2Client::UI::SkillDesc::gaLanguageNames_0072d914");
 
-char * gaLanguageNames_0072d950[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0072d950, "D2Client::UI::SkillDesc::gaLanguageNames_0072d950");
 
 } // namespace D2Client::UI::SkillDesc
 
@@ -1616,16 +1491,6 @@ D2UnitStrc * ServerSideUnitHashTables[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUn
 // Initialized scalars
 // =============================================================================
 
-D2UnitStrc * ClientSideUnitHashTables_1__0_[6][128] = {}; D2_GLOBAL_GUARD(ClientSideUnitHashTables_1__0_, "D2Client::UNIT::CUnit::ClientSideUnitHashTables_1__0_");
-D2UnitStrc * ClientSideUnitHashTables_1__1_[6][128] = {}; D2_GLOBAL_GUARD(ClientSideUnitHashTables_1__1_, "D2Client::UNIT::CUnit::ClientSideUnitHashTables_1__1_");
-D2UnitStrc * ClientSideUnitHashTables_2__0_[6][128] = {}; D2_GLOBAL_GUARD(ClientSideUnitHashTables_2__0_, "D2Client::UNIT::CUnit::ClientSideUnitHashTables_2__0_");
-D2UnitStrc * ClientSideUnitHashTables_3__0_[6][128] = {}; D2_GLOBAL_GUARD(ClientSideUnitHashTables_3__0_, "D2Client::UNIT::CUnit::ClientSideUnitHashTables_3__0_");
-D2UnitStrc * ServerSideUnitHashTables_0__1_[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUnitHashTables_0__1_, "D2Client::UNIT::CUnit::ServerSideUnitHashTables_0__1_");
-D2UnitStrc * ServerSideUnitHashTables_1__0_[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUnitHashTables_1__0_, "D2Client::UNIT::CUnit::ServerSideUnitHashTables_1__0_");
-D2UnitStrc * ServerSideUnitHashTables_1__1_[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUnitHashTables_1__1_, "D2Client::UNIT::CUnit::ServerSideUnitHashTables_1__1_");
-D2UnitStrc * ServerSideUnitHashTables_2__0_[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUnitHashTables_2__0_, "D2Client::UNIT::CUnit::ServerSideUnitHashTables_2__0_");
-D2UnitStrc * ServerSideUnitHashTables_3__0_[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUnitHashTables_3__0_, "D2Client::UNIT::CUnit::ServerSideUnitHashTables_3__0_");
-D2UnitStrc * ServerSideUnitHashTables_4__0_[6][128] = {}; D2_GLOBAL_GUARD(ServerSideUnitHashTables_4__0_, "D2Client::UNIT::CUnit::ServerSideUnitHashTables_4__0_");
 D2UnitStrc * pPlayerUnit = 0; D2_GLOBAL_GUARD(pPlayerUnit, "D2Client::UNIT::CUnit::pPlayerUnit");
 
 } // namespace D2Client::UNIT::CUnit

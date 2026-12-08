@@ -1378,23 +1378,6 @@ void __fastcall Q33_AnyaTimerCallback(D2QuestDataStrc * pQuestData, D2UnitStrc *
     GAME::Event::SetEvent(pQuestData->pGame, pUnit, 7, pQuestData->pGame->dwGameFrame + 0x19, 0, 0);
 }
 
-// Q33_GetAnyaCoordinates (PrisonOfIce): returns the stored portal coords if active, portal spawned and Anya not yet
-// running. Used to locate the rescue portal.
-BOOL __thiscall Q33_GetAnyaCoordinates(::SGAMEDATA * pGame, int32_t * pOutCoords) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_PrisonOfIce);
-    if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
-      D2QuestDataA5Q3Strc* pA5Q3Data;
-      pA5Q3Data = pQuestData->pQuestSpecificData.pA5Q3;
-      if (pA5Q3Data->bPortalSpawned && !pA5Q3Data->bAnyaCanRun) {
-        *pOutCoords = pA5Q3Data->nPortalSpawnX;
-        pOutCoords[1] = pA5Q3Data->nPortalSpawnY;
-        return 1;
-      }
-    }
-
-    return 0;
-}
-
 // Q33_SpawnPortalNearAnya (PrisonOfIce): creates the town-portal OBJECT (classId 0xbd) at stored coords in a nearby
 // valid room (nudging coords +3 if none found), once. Records portal GUID. The portal Anya uses to return to Harrogath.
 // 1.14d mac: 0023ebb4
@@ -1483,16 +1466,6 @@ void __fastcall Q33_StartAnyaRescuePhase(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     pA5Q3->bAnyaReachable = 1;
     pA5Q3->nAnyaState = 2;
     Q33_SpawnAnyaAndPortal(pQuestData, pA5Q3);
-}
-
-// Q33_SetAnyaCanRun (PrisonOfIce): sets pA5Q3->bAnyaCanRun=1 so the escort animation switches Anya to Run.
-void __fastcall Q33_SetAnyaCanRun(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_PrisonOfIce);
-    if (!pQuestData) {
-      return;
-    }
-
-    pQuestData->pQuestSpecificData.pA5Q3->bAnyaCanRun = 1;
 }
 
 // Q33_IsAnyaInTown (PrisonOfIce): returns pA5Q3->field_0xAF — whether the rescued Anya has reached Harrogath/town.

@@ -518,25 +518,6 @@ DWORD __stdcall IoWorkerThreadMain(D2QServerWorkerThreadContextStrc * lpThreadPa
     }
 }
 
-int __fastcall PumpIoCompletionQueues(D2QServerStrc * pQServer, uint32_t dwTimeoutMs) {
-    if (pQServer->bUseDedicatedIoWorkers) {
-      return 1;
-    }
-
-    int nWorkerIndex = 0;
-    SOCKET* pSVar1 = pQServer->aListenSockets;
-    do {
-      if (*pSVar1 != -1) {
-        PumpIoCompletionQueueForWorker(pQServer, nWorkerIndex, dwTimeoutMs);
-      }
-
-      nWorkerIndex++;
-      pSVar1++;
-    } while (nWorkerIndex < 4);
-
-    return 1;
-}
-
 // 1.14d mac: 002f5fcb
 SOCKET __fastcall StartListening(D2QServerStrc * pQServer, uint32_t nPort) {
     int nResult;

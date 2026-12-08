@@ -71,7 +71,6 @@ namespace D2CMP::SRC::GfxHash {
 void __thiscall GFXHASH_UnlinkCacheEntry(struct D2GfxHashTableStrc * pHashTable, struct D2PoolManagerStrc * pMemory, struct D2GfxHashEntryStrc * pEntry);
 void __fastcall GFXHASH_InitHashTable(struct D2GfxHashTableStrc * pHashTable);
 void __fastcall GFX_UnlinkCacheEntry(struct D2PoolManagerStrc * pMemory, struct D2GfxHashTableStrc * pHashTable, struct D2GfxHashEntryStrc * pEntry);
-void __fastcall IGNORELIST_Initialize_Unref_0060ab70(struct D2GfxHashTableStrc * pHashTable);
 uint32_t __fastcall GFXHASH_CalcDirectionIndex(struct D2GfxDataStrc * pGfxData, uint32_t * pnDirectionDivisor, struct D2CelFileCacheEntryStrc * pCelEntry);
 struct D2GfxHashEntryStrc * __fastcall GFXHASH_FindEntryByGfxData(struct D2GfxHashTableStrc * pHashTable, struct D2GfxDataStrc * pGfxData, int * pnDirIdx, uint32_t * pnFrameStep, struct D2CelFileCacheEntryStrc * pCelEntry);
 // @sourcefile .\SRC\GfxHash.cpp

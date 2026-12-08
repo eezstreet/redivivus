@@ -156,16 +156,6 @@ void __fastcall D2WINSCROLLBAR_SetStyle(::D2WinScrollbar * pScrollbar, int32_t n
     pScrollbar->nStyle = nStyle;
 }
 
-// Returns scrollbar style flags (field 0x14). Validates form type FORM_Scrollbar (5).
-int32_t __fastcall D2WINSCROLLBAR_GetStyle(::D2WinScrollbar * pScrollbar) {
-    if (pScrollbar->sControl.neD2FormType != FORM_Scrollbar) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd2);
-      exit(-1);
-    }
-
-    return pScrollbar->nStyle;
-}
-
 // 1.14d mac: 0004ca0f D2Win::Src::D2WinScrollbar::Push
 BOOL __stdcall Push(D2ControlMsg * pScrollbar) {
     ::D2WinScrollbar* pCtrl = (::D2WinScrollbar*)pScrollbar->pControl;

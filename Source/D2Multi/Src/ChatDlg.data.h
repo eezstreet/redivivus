@@ -123,14 +123,12 @@ extern FORMS_PredefinedFormStrc gaPredefinedForms_b[129];
 } // namespace D2Multi::OOGUtilities
 
 namespace D2Multi::ChatDlg {
-extern int32_t gaMultiFormFontParamsFont3[2];
 extern int32_t gaMultiFormFontParamsFont7[2];
 extern int32_t gaMultiTextBoxScrollbarGeom0[3];
 extern int32_t gaMultiTextBoxScrollbarGeom1[3];
 extern int32_t gaMultiTextBoxScrollbarGeom2[3];
 extern int32_t gaMultiTextBoxScrollbarGeom3[3];
 extern int32_t gaMultiTextBoxScrollbarGeom4[3];
-extern int32_t gaMultiTextBoxScrollbarGeom5[3];
 extern FORMS_AnimFrameStrc gaMultiLogoAnimFrames[5];
 // lpCriticalSection parameter of DeleteCriticalSection
 // lpCriticalSection parameter of InitializeCriticalSection

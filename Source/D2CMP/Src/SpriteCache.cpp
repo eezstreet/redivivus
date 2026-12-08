@@ -46,30 +46,6 @@ typedef void (__fastcall *fnSpriteCacheEntryRelease)(void * pHashEntry);
 #endif
 
 char gszExtDc6[5] = { '.', 'd', 'c', '6', '\x00' }; D2_GLOBAL_GUARD(gszExtDc6, "gszExtDc6");
-static char gszSrcFileSpriteCache[22] = {
-    '.',
-    '\\',
-    'S',
-    'R',
-    'C',
-    '\\',
-    'S',
-    'p',
-    'r',
-    'i',
-    't',
-    'e',
-    'C',
-    'a',
-    'c',
-    'h',
-    'e',
-    '.',
-    'c',
-    'p',
-    'p',
-    '\x00'
-}; D2_STATIC_GUARD(gszSrcFileSpriteCache, "gszSrcFileSpriteCache");
 static BOOL gbUseCompressedData = 0x1; D2_STATIC_GUARD(gbUseCompressedData, "gbUseCompressedData");
 static void* gpszExtDcc = (void*)(char*)".dcc"; D2_STATIC_GUARD(gpszExtDcc, "gpszExtDcc");
 static void* gpszExtDc6 = (void*)&gszExtDc6; D2_STATIC_GUARD(gpszExtDc6, "gpszExtDc6");
@@ -143,12 +119,6 @@ BOOL __stdcall SPRITECACHE_AllocEntry(D2TileLibraryEntryStrc * pTile, uint32_t d
     Fog::Src::ArchiveFile::D2FILE_CloseFile(nullptr, (D2MPQFileStrc*)pTileSlot);
     Tilecmp::TILECMP_RelocateSubTilePixelData(pTile);
     return 1;
-}
-
-void __stdcall SPRITECACHE_FreeEntry(D2TileLibraryEntryStrc * pTile) {
-    LRUCache::LRUCACHE_FreeEntry(&gSpriteCacheLru, pTile->pLruNode);
-    pTile->pSubTiles = 0;
-    pTile->pLruNode = 0;
 }
 
 // Reads the 0x114-byte DT1 header of szFilename and returns the size of its minimal form: numTiles (dword at header offset 0x10c) * 0x60 + 0x114, or 0 when the file cannot be opened. Frame is SUB ESP,0x11c: [EBP-0x11c] holds the archive handle CheckIfFileExists writes back, [EBP-0x118..EBP-0x5] the 0x114 header buffer, [EBP-0x4] the /GS cookie. The former ESI parameter dwParam was a phantom: no instruction between 005fdf80 and 005fdff8 reads or writes ESI, so it was never an incoming argument; it only forwarded into D2FILE_ReadFile's own phantom ESI slot. Removed 2026.09.08. Return storage is pinned to EAX because the tail CALL 00681a48 (GuardStack, MSVC __security_check_cookie) preserves EAX and the computed size is the return value.
@@ -236,11 +206,6 @@ char * __stdcall IMAGE_ReturnImageExtension(int32_t bUseDcc) {
 
     pszExtension = (char*)gpszExtDc6;
     return pszExtension;
-}
-
-void __stdcall SPRITECACHE_BuildPath(char * szText1, int32_t bUseDcc, char * szText2, va_list vaArgs) {
-    vsprintf(szText1, szText2, vaArgs);
-    strcat(szText1, bUseDcc && gbUseCompressedData ? (char*)gpszExtDcc : (char*)gpszExtDc6);
 }
 
 void __stdcall SetCompressedDataGlobalAndSaveItToRegistry(BOOL bUseCompressedData) {
@@ -705,10 +670,6 @@ static void __stdcall SPRITECACHE_LoadAndCacheDC6(D2CelFileCacheEntryStrc * pCel
     pCacheBlock->tDecode.bFramesBuilt = 1;
 }
 
-void __stdcall GFXHASH_InitIgnoreList_Thunk() {
-    GfxHash::IGNORELIST_Initialize_Unref_0060ab70(&gaGfxHashTable);
-}
-
 uint32_t __stdcall SPRITECACHE_GetMemUsage() {
     /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&D2GfxMemoryStrc_0089db60.lpCriticalSection);
     uint32_t nUsedMemory = D2GfxMemoryStrc_0089db60.nUsedMemory;
@@ -720,20 +681,12 @@ uint32_t __stdcall SPRITECACHE_GetCacheSize() {
     return D2GfxMemoryStrc_0089db60.pMaxMemory;
 }
 
-void __stdcall CELDATAHASH_InitIgnoreList_Thunk() {
-    CelDataHash::IGNORELIST_Initialize_Unref_0060b130(&gaCelDataHashTable);
-}
-
 int __stdcall CELDATACACHE_GetMemUsage() {
     return gCelDataCacheLru.nBytesUsed;
 }
 
 uint32_t __stdcall CELDATACACHE_GetMemLimit() {
     return gCelDataCacheLru.dwBufSize;
-}
-
-int __fastcall Unreferenced_005fee80(void * param_1) {
-    return (uint32_t)(*(int*)((char*)param_1 + 0x2c) != 0);
 }
 
 // @sourcefile .\SRC\SpriteCache.cpp

@@ -450,8 +450,6 @@ BOOL __fastcall CreateWindow(HWND hWnd, int32_t nResolutionMode);
 BOOL Release();
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2DDraw)
-void __fastcall DrawImageFast_Unref_0045f7a0(struct D2GfxDataStrc * pData, int32_t nPosX, int32_t nPosY, BYTE nPaletteIndex);
-void __fastcall PerspectiveScalePosition_Unref_005043d0(int32_t nPosX, int32_t nPosY, int32_t nAngle, int * pXAdjust, int * pYAdjust, BOOL bOrder);
 void __fastcall ClearCaches();
 BOOL __fastcall CheckCutScene();
 int32_t __fastcall GetScreenSize(int * pWidth, int * pHeight);
@@ -495,8 +493,6 @@ BOOL __stdcall RENDERER_DDRAW_AreBlendedShadowsEnabled();
 void __fastcall DrawSolidRectEx(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, BYTE dwColor, int32_t nDrawMode);
 // Draws a solid rectangle with alpha blending transparency
 void __fastcall DrawSolidRectAlpha(int nXStart, int nYStart, int nXEnd, int nYEnd, DWORD dwColor, BYTE nAlpha);
-// DirectDraw renderer internal helpers for sprite visibility testing, clip rect computation, debug font rendering, shadow quality query, pixel/line drawing primitives, and smacker video frame blitting.
-void __fastcall RENDERER_DDRAW_DrawPixel(int32_t nX, int32_t nY, BYTE nPaletteIndex);
 void __fastcall DrawLine(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, BYTE dwColor, BYTE nAlpha);
 void __fastcall DrawRect(RECT * pRect, BYTE nColor);
 void __fastcall DrawRectEx(RECT * pRect, BYTE nColor);
@@ -514,9 +510,6 @@ void __fastcall DecodeSmacker(char * szSmacker, struct D2SmackerContextStrc * pB
 void __fastcall PlayerSmacker(struct D2SmackerContextStrc * pContext);
 void __stdcall BINK_RenderVideoFrame();
 void __fastcall BINK_PlayVideoFile(char * szFileName, int32_t nParam, fnBinkFrameCallback pfnFrameCallback);
-BOOL __fastcall ActivateWindow_Unref_00513b80();
-void __fastcall SetDefaultPerspectiveFactor_Unref_00514040();
-void __fastcall SetDefaultPerspectiveFactor_Unref_00514050();
 #endif // D2_MODULE_D2DDraw
 // 3 internal functions (defined in .cpp)
 

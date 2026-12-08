@@ -349,24 +349,9 @@ struct D2QServerClientContainerStrc {
 #endif // D2_MODULE_Fog
 namespace Fog::Src {
 
-// Function declarations
-int __stdcall SwapWorkerSlotValue(struct D2QServerStrc * pQServer, int nWorkerIndex, int nNewSlotValueOrZero);
-int __stdcall GetConnectedClients(struct D2QServerStrc * pQServer);
 void __stdcall SetPerIpConnectionLimit(struct D2QServerStrc * pQServer, int nPerIpConnectionLimit);
-DWORD __stdcall WaitForEmptyEvent(struct D2QServerStrc * pQServer, DWORD dwTimeoutMs);
 int __stdcall DequeueModePacket(struct D2QServerStrc * pQServer, int nMode, char * pBytes, uint32_t nSize);
-// Variant of WaitForEmptyEvent 006be4e0 with the same parameter list (D2QServerStrc*, DWORD). It handles pQServer->bUseNtLocalMode by calling
-// QServerNT::PumpIoCompletionQueues(pQServer, dwParam) instead of bailing out, and it narrows
-// the result to BOOL - (WaitForSingleObject(hEmptyEvent, dwParam) == WAIT_OBJECT_0).
-// Sole caller is D2Game::Game::Server::NET_WaitForEmptyEvent @0052b6d0.
-// 006be4e0 returns 0 outright in NT-local mode and passes the raw DWORD wait result through;
-// its caller is D2Game::Game::Server::WaitForEmptyEvent @0052b1f0.
-uint32_t __stdcall WaitForEmptyEventOrPumpIo(struct D2QServerStrc * pQServer, DWORD dwTimeoutMs);
 void __stdcall GetClientIpStringByClientId(struct D2QServerStrc * pQServer, int nClientId, char * szIpAddress, int nBufferSize);
-uint32_t __stdcall GetClientIpByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-SOCKET __stdcall GetClientSocketByToken(struct D2QServerStrc * pQServer, uint32_t nClientToken);
-void __stdcall QSHackUnlistIP(struct D2QServerStrc * pQServer, in_addr pIp, char * szFile2, uint32_t nLine);
-void __stdcall SetHacklistLineHook(struct D2QServerStrc * pQServer, fpD2QServerLineHook pfnHook);
 void __stdcall SetReservedHook(struct D2QServerStrc * pQServer, void * pfnHook);
 void __stdcall SetClientServerTokenByClientId(struct D2QServerStrc * pQServer, int nClientId, uint32_t nServerToken);
 uint32_t __stdcall GetClientServerTokenByClientId(struct D2QServerStrc * pQServer, uint32_t nClientId);
@@ -377,13 +362,6 @@ void __stdcall SetHackMode(struct D2QServerStrc * pQServer, BOOL bUseQServerHack
 // no-op that pops one dword of arguments. Sole caller is D2Game::Game::Server::_NullSub
 // @0052b6f0. The name states the stack cleanup, which is the only recoverable fact.
 void __stdcall _NullSubRet4(struct D2QServerStrc * dwArg1);
-// The body here is RET 0x8 (bytes c2 08 00) - a __stdcall
-// no-op that pops two dwords of arguments. Sole caller is D2Game::Game::Server::_NullSub
-// @0052b700, itself the two-argument member of that (legal, arity-distinct) overload pair.
-// The name states the stack cleanup, which is the only recoverable fact.
-void __stdcall _NullSubRet8(struct D2QServerStrc * dwArg1, uint32_t dwArg2);
-// Adds a token-filter entry (expected masked token + mask-table index) to QServer's game-token filter table.
-void __fastcall AddGameTokenFilter(struct D2QServerStrc * pQServer, uint32_t nMaskTableIndex, uint32_t nExpectedMaskedToken);
 int __fastcall MatchesGameTokenFilter_Thunk(struct D2QServerStrc * pQServer, uint32_t nValue);
 // Allocates and initializes QServer structure with hash-map game storage, client connection tables, per-IP rate limiting, and hacklist tracking. Creates 32 worker threads for BNet mode or uses cooperative single-player loop. Initializes Winsock, allocates TokenHashMapBucketSize (1024) hash buckets with individual critical sections, and sets up three packet-mode queues for setup/in-game/system dispatch.
 // @sourcefile .\Src\QServer\QServer.cpp
@@ -393,15 +371,11 @@ struct D2QServerStrc * __stdcall NET_QServer_Init(eD2GSConnectionType neD2GSConn
 int __stdcall Shutdown(struct D2QServerStrc * pQServer, char * pBytes, int nSize);
 int __stdcall SendPacketByClientId(struct D2QServerStrc * pQServer, int nClientId, char * pBytes, uint32_t nSize);
 void __stdcall BanClient(struct D2QServerStrc * pQServer, int nClientId, char * szFile, int nLine);
-void __stdcall DisconnectAndBanIp(struct D2QServerStrc * pQServer, uint32_t nIpAddress, char * szFile, int nLine);
 // @wasnamed CloseRemoteConnection - one name on two different functions.
 // @evidence __stdcall shim whose whole body forwards its four arguments to 006c0420.
 void __stdcall thunk_CloseRemoteConnection(struct D2QServerStrc * pQServer, int nClientId, char * szText, int nLine);
-void __stdcall QSDisconnectIP(struct D2QServerStrc * pQServer, in_addr addr, char * szText, int nLine);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
-void __stdcall _NullSubRet8_Unref_004080a0(struct D2QServerStrc * dwArg1, uint32_t dwArg2);
-void __stdcall _NullSubRet4_Unref_006bc850(uint32_t dwArg1);
 // The body here is a bare
 // RET (byte c3) - __cdecl, so the caller cleans up. Every call site pushes a tag pointer
 // (006cc837, the empty string) followed by a printf-style format and its arguments:
@@ -413,36 +387,17 @@ void __stdcall _NullSubRet4_Unref_006bc850(uint32_t dwArg1);
 // nothing - is _NullSub.
 void __cdecl _NullSubTrace(const char* szModule, const char* szFormat, ...);
 void QSERVER_LOG(char * szModul, char * szFormatString, ...);
-void __stdcall _unused_SetupDefaultValues(int * pnQServerSettings);
 void __stdcall StartListening(struct D2QServerStrc * pQServer, uint32_t nToken);
 // @sourcefile .\Src\QServer\QServer.cpp
 BOOL __stdcall ClearModePacketQueues(struct D2QServerStrc * pQServer);
-uint32_t __stdcall IsSingleplayer(struct D2QServerStrc * pQServer);
-struct FogCritSectLockStrc * __thiscall EnterCriticalSection_QServer(struct FogCritSectLockStrc * pQServer, LPCRITICAL_SECTION pCriticalSection);
-// Leaves the critical section a QServer frame local holds: LeaveCriticalSection(*ppCriticalSection). ECX = &local,
-// plain RET; reached from the EH unwind funclet Unwind_006ca540 (LEA ECX,[EBP-0x10]; JMP).
-// Provenance: 1.14d 006be530 MOV EAX,[ECX] / PUSH EAX / CALL [LeaveCriticalSection].
-void __fastcall LeaveCriticalSection_QServer(struct FogCritSectLockStrc * ppCriticalSection);
 struct D2QServerClientConnectionStrc * __fastcall FindClientByClientId(struct D2QServerStrc * pQServer, int nClientId);
 struct D2QServerClientConnectionStrc * __fastcall FindClientBySocket(struct D2QServerStrc * pQServer, SOCKET Socket);
 void __fastcall IncrementClientRefCount(struct D2QServerStrc * pQServer, struct D2QServerClientConnectionStrc * pQServerClient);
 void __stdcall LogHackList(int nHacklistSize);
 void __fastcall SweepExpiredHackEntries(struct D2QServerStrc * pQServer);
-// @sourcefile .\Src\QServer\QServer.cpp
-void __fastcall HACKL_RemoveIpFromHacklist(struct D2QServerStrc * pQServer, char * szFile, uint32_t nIpAddress, uint32_t nLine);
 int __thiscall HACKL_CheckAndResetHacklistEntry(struct D2QServerStrc * pQServer, uint32_t nIpAddress);
 // Checks whether the given IP currently has at least the configured per-IP connection limit.
 BOOL __fastcall IsPerIpLimitReached(struct D2QServerStrc * pQServer, in_addr * pClientIp);
-int __stdcall CountQueuedPacketsInMode(struct D2QServerStrc * pQServer, int nMode);
-struct D2QServerClientConnectionStrc * __fastcall GetTokenHashMapByTokenId(struct D2QServerStrc * pQServer, uint32_t nToken, struct D2TSExplicitListHeadStrc * * pBucket);
-uint32_t __stdcall GetClientLocalIpByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-uint16_t __stdcall GetClientLocalPortByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-uint32_t __stdcall GetClientPeerIpByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-uint16_t __stdcall GetClientPeerPortByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-uint32_t __stdcall ProbePeerNameByToken(struct D2QServerStrc * pQServer, uint32_t nToken);
-void __stdcall QSHackListSize(struct D2QServerStrc * pQServer, char * szFile, uint32_t nLine);
-void __fastcall Unreferenced_006bf170(struct D2QServerStrc * pQServer);
-int __stdcall CountAllQueuedPackets(struct D2QServerStrc * pQServer);
 // Checks whether a value matches any configured game-token filter entry.
 int __thiscall MatchesGameTokenFilter(struct D2QServerStrc * pQServer, uint32_t nValue);
 void __fastcall CopyWorkerTelemetrySnapshot(struct D2QServerStrc * pQServer, struct D2QServerWorkerTelemetryStrc * pOutTelemetry, int nWorkers);

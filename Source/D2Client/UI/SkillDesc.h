@@ -105,7 +105,6 @@ namespace D2Client::UI::SkillDesc {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 struct D2QuestLogStrc * __fastcall SKILLDESC_InitMissileBuffers(struct D2QuestLogStrc * pQuestLog);
 struct D2MonTypeTxt * __fastcall GetMonTypeLine(int32_t nMonType);
-void __fastcall SKILLDESC_FormatItemStatLine(struct D2UnitStrc * pUnit, uint16_t * wszText, int32_t nMaxBufferSize, int32_t nStatListFlags, uint32_t nParam2);
 // NOTE: Register params: pUnit (ECX): D2UnitStrc *, pwszOutputBuffer (EDX): short *
 void __fastcall DamageToUndeadText(struct D2UnitStrc * pUnit, short * pwszOutputBuffer, int32_t nMaxBufferSize);
 BOOL __stdcall SKILLDESC_CalcStatGroupMinMax(struct D2UnitStrc * pUnit, struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nGroupValue, struct D2ItemStatCostTxt * pItemStatCostTxt, BOOL * pbIsFirstInGroup);

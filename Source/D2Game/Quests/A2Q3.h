@@ -94,9 +94,6 @@ BOOL __fastcall Q11_CountPlayersNeedingViperAmulet(::SGAMEDATA * pGame, struct D
 // A2Q3 Tainted Sun altar operate fn (OperateFn 24, Claw Viper Temple). If the player already finished or holds the staff/amulet items it only plays a sound. Otherwise it ends the darkening (DRLGENV_TaintedSunEnd and the sun-restored packets), sets state flag 4 and marks the players' records RewardAwaits and JustCompleted.
 // Slot from objects.txt OperateFn 24.
 BOOL __fastcall OBJOP_A2Q3_ActivateTaintedSunAltar(struct D2ObjectOperateFnArg * pOperation);
-// A2Q3 - Q11_IsTaintedSunComplete: returns true if the Tainted Sun quest has progressed past stateFlag 3
-// (i.e. altar destroyed / quest finished), or true if quest data missing / intro not started. Read-only.
-bool __fastcall Q11_IsTaintedSunComplete(::SGAMEDATA * pGame);
 // A2Q3 - Q11_InitTaintedSunForAct: on Act 2 (re)load, if the quest is mid-darkening (pending flag at +3 set),
 // re-applies DRLGENV_TaintedSunBegin() to re-darken the act and flips pending(+3)->0, darkened(+2)->1.
 // Restores the visual darkness after a level/act reload. No quest-record access.

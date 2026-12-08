@@ -149,13 +149,10 @@ void __stdcall AppModeMultiplayerShutdown();
 BOOL __fastcall OOGMENU_JoinGame(int16_t nJoinId, char * szGameName, char * szPassword, char * szServerIp);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Multi)
-void __fastcall LAUNCHER_StringManipUtility(char * szText, char cSeparator, int32_t bFindLast);
-int __fastcall Unreferenced_0043cc20(int param_1);
 // Loads all predefined DC6 image resources for the Battle.net launcher UI. Constructs resource paths using sprintf into a reusable buffer, then loads each DC6 file via IMAGE_LoadDC6 and stores the pointers in global variables (PTR_0077bc*). Resources include popup backgrounds, buttons, tabs for each character class, scrollbars, and selection/squelch auras.
 void __stdcall IMAGE_LoadPredefinedImagesExEx();
 void __stdcall LAUNCHER_FreeLauncherImages();
 void __stdcall LAUNCHER_RestoreFocusToControl();
-BOOL __stdcall LAUNCHER_GenerateJoinGameRequestId(struct D2ControlMsg * pControlMsg);
 // OnPress of the chat-lobby user-list page-back button gpCtlLobbyUserListPrevPageButton: COMCALLBACK_ScrollChannelUserList(-10); returns 1.
 // Provenance: asm 0043d9e0 (RET 4); fpOnPressCallback of form record 0070d060 (FORM_Button), created in CHATDLG_CreateAllForms at 0043fce8.
 BOOL __stdcall CHATDLG_OnPressUserListPrevPage(struct D2ControlMsg * pControlMsg);
@@ -174,12 +171,8 @@ BOOL __fastcall LAUNCHER_SetGameListCacheActive(BOOL bActive);
 BOOL __stdcall CHATDLG_IsLobbyInitialized();
 void __stdcall LAUNCHER_DestroyLauncherForms();
 int __stdcall isServerDown();
-void Unreferenced_0043dce0();
 void __stdcall UIMENU_CantTestItBeacuseItCrash();
 void __stdcall CHATDLG_DestroyLobbyChatForms();
-void __stdcall CHATDLG_InitializeCriticalSection();
-void __stdcall CHATDLG_DeleteCriticalSection();
-struct D2ChatDlgUnknown_0x10 * Unreferenced_0043e370();
 // @sourcefile .\Src\ChatDlg.cpp
 void __stdcall CHATDLG_ProcessPendingMessages();
 int __fastcall CHATDLG_DisplayTimestampedMessage(uint32_t nUnixTime, char * pszMessage);
@@ -200,9 +193,6 @@ BOOL __stdcall CHATDLG_InvokeCallbackIfSet(struct D2ControlMsg * pControlMsg);
 // Provenance: asm 0043eb30..0043eb93; called by CHATDLG_DestroyFormsAndShowLadder (lobby LADDER button) and CHATDLG_OnPressCloseDialogRedrawLadder.
 void __stdcall CHATDLG_OpenLadderTypeMenu();
 int __stdcall CHATDLG_UpdateButtonVisibility();
-// Stores the ladder filter byte (0070cd62) = nFilterMode and the selected rank (0070cd7c) = nRank.
-// Provenance: asm 0043ec50..0043ec5c; unreferenced in 1.14d.
-void __fastcall CHATDLG_SetLadderFilterAndRank(uint8_t nFilterMode, int nRank);
 void __fastcall CHATDLG_RequestLadderRank(char * szText, int32_t bHardcore, int32_t nLadderRequestMode);
 // Scrolls the ladder board up one page: selected rank (0070cd7c) -= gnLadderScrollPageSize, clamped at 0; restores the filter byte 0070cd62 from 0070cd63; returns 1.
 // Provenance: asm 0043ece0 (RET 4); only pointer is the OnPress field of form 0070e610.

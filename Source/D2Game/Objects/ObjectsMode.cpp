@@ -2128,10 +2128,6 @@ void __fastcall Shrines_StatBoostFunction(D2ObjectOperateFnArg * pArguments, D2S
     ApplyShrineBonus(pArguments->sArg.pVictim, pArguments->pAttacker, pTxtShrines->dwDurationInFrames, nValue, pShrine->eStat, pShrine->nState, nullptr);
 }
 
-void __fastcall SKILLS_UpdatePassivesAndPets_Thunk(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    SKILLS::SkillsServer::SKILLS_UpdatePassivesAndPets((D2UnitStrc*)pGame);
-}
-
 // 1.14d mac: 001f54af
 void __fastcall SHRINE_OnSkillExpire(D2UnitStrc * pUnit, eD2States eState, D2StatListExStrc * dwParam) {
     SKILLS::SkillsServer::DefaultExpireFunction(pUnit, eState, dwParam);
@@ -3252,61 +3248,6 @@ void __fastcall OBJMODE_OnWaypointFinish(::SGAMEDATA * pGameStrc, D2UnitStrc * p
     D2Common::Units::ChangeAnimMode(pUnit, 0);
 }
 
-// Completes the two-phase town-portal link: given the GUID of a blue portal stub and the destination level, locates the stub object (classId 0x3b), verifies it is unlinked and has an owner unit, then stores the destination level in the portal's component data, sets the linked flag, frees the owner stub unit, and calls LinkPortal to establish the bidirectional connection. Halts with an internal error if preconditions fail.
-// Registers: pGame in ECX; pOwner in EDX is forwarded to LinkPortal.
-void __fastcall OBJMODE_FinalizePortalLink(::SGAMEDATA * pGame, D2UnitStrc * pOwner, DWORD dwBluePortalGUID, eD2LevelId eLevel) {
-    if (!pGame) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x11dd);
-      exit(-1);
-    }
-
-    D2UnitStrc* pBluePortal = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_OBJECT, dwBluePortalGUID);
-    if ((pBluePortal ? pBluePortal->nClassId : -1) != 0x3b) {
-      return;
-    }
-
-    if (D2Common::Units::CheckObjectPortalFlag(pBluePortal, 1)) {
-      return;
-    }
-
-    D2UnitStrc* pUnit = UNIT::SUnit::UNITS_FindPortalOwnerUnit(pGame, pBluePortal);
-    if (!pUnit) {
-      return;
-    }
-    if (pUnit->nClassId != 0x3b) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x11ea);
-      exit(-1);
-    }
-
-    if ((uint8_t)eLevel > 0xff) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x11ec);
-      exit(-1);
-    }
-
-    pBluePortal->pUnitData.pUnitDataObject->nShrineId = (uint8_t)eLevel;
-    uint8_t byPortalFlags = D2Common::Units::GetObjectPortalFlags(pBluePortal);
-    byPortalFlags |= 1;
-    D2Common::Units::SetObjectPortalFlags(pBluePortal, byPortalFlags);
-    D2Common::Units::ChangeAnimMode(pBluePortal, 3);
-    int nUnitGUID = pUnit->nUnitGUID; // steer-ok: the original reads the GUID before the UNITS_GetRoom call
-    D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pUnit), UNIT_OBJECT, nUnitGUID);
-    UNIT::SUnit::FreeServerUnit(pGame, pUnit);
-    pBluePortal = SKILLS::SkillsServer::LinkPortal(pGame, pOwner, pBluePortal, eLevel, D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pBluePortal)));
-    if (!pBluePortal) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x11fb);
-      exit(-1);
-    }
-
-    byPortalFlags = D2Common::Units::GetObjectPortalFlags(pBluePortal);
-    byPortalFlags |= 3;
-    D2Common::Units::SetObjectPortalFlags(pBluePortal, byPortalFlags);
-}
-
-void __stdcall OBJMODE_FinalizePortalLink_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
-}
-
 // 1.14d mac: 001f3a53
 void __stdcall OBJECT_HandleUnitRevival(D2UnitStrc * pUnit, bool * pbRevived) {
     int nCurHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0);
@@ -3455,40 +3396,6 @@ D2UnitStrc * __fastcall SpawnDrop(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint3
     }
 
     return nullptr;
-}
-
-D2UnitStrc * __fastcall OBJMODE_DropItemAtPosition(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nItemClassId, eD2ItemTypes eItemType) {
-    POINT ptUnitPos;
-    POINT ptSpawnPos;
-    D2ItemGenContextStrc sItemGenCtx;
-    if (nItemClassId < 0) {
-      return nullptr;
-    }
-
-    D2Common::Units::GetCoords(pUnit, &ptUnitPos);
-    uint8_t bCheckNeighbors = 1;
-    uint32_t nSearchRadius = 1;
-    POINT* pNewPosition = &ptSpawnPos;
-    D2RoomStrc* pSpawnRoom = ITEMS::Items::Drop::FindBestSpotToSpawnItem(D2Common::Units::UNITS_GetRoom(pUnit), &ptUnitPos, pNewPosition, nSearchRadius, bCheckNeighbors);
-    if (!pSpawnRoom) {
-      return nullptr;
-    }
-
-    memset(&sItemGenCtx, 0, sizeof(sItemGenCtx));
-    sItemGenCtx.wItemFormat = pGame->wItemFormat;
-    sItemGenCtx.nItemClassid = nItemClassId;
-    sItemGenCtx.pUnit = pUnit;
-    sItemGenCtx.pSeed = 0;
-    sItemGenCtx.pGame = pGame;
-    sItemGenCtx.dwMode = 3;
-    sItemGenCtx.nPosX = ptSpawnPos.x;
-    sItemGenCtx.nPosY = ptSpawnPos.y;
-    sItemGenCtx.eQuality = static_cast<eD2ItemQuality>(eItemType);
-    sItemGenCtx.pDrlgRoom = pSpawnRoom;
-    sItemGenCtx.usually_one = 1;
-    sItemGenCtx.nItemLevel = ITEMS::Items::Drop::GetLevel(pUnit, LEVEL_None);
-    D2UnitStrc* pDVar1 = ITEMS::Items::Drop::ITEM_CreateItemInstance(pGame, &sItemGenCtx, 0);
-    return pDVar1;
 }
 
 // Server-side loot roll for an opened chest object. Resolves the chest's room level, determines act and difficulty-scaled monster level tier, selects the appropriate treasure class via RollTreasureClass, and calls SERVER_ITEM_RollItemToDrop to generate up to 6 drop items. Returns the first dropped item unit, or NULL on any lookup failure.
@@ -3952,19 +3859,6 @@ BOOL __fastcall OBJOP_OpenBossChestSpawnUniques(D2ObjectOperateFnArg * pOperatio
 
     OBJMODE_DispatchOperateCallback(pOperation, pOperation->sArg.pVictim->pUnitData.pUnitDataObject->nShrineId & 0x7f);
     return 1;
-}
-
-// 1.14d mac: 001f3b09
-D2UnitStrc * * __fastcall OBJMODE_RollChestDrops(D2ObjectOperateFnArg * pOperateArg) {
-    D2SeedStrc* pSeedPtr = pOperateArg->pSeed;
-    uint32_t seedNext = D2_SeedRoll(pSeedPtr);
-    if (seedNext % 100 <= 0x14) {
-      D2UnitStrc** ppItems;
-      ppItems = RollChestDrops(pOperateArg, QUALITY_INVALID);
-      return ppItems;
-    }
-
-    return nullptr;
 }
 
 // 1.14d mac: 001f0bb5

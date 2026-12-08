@@ -2234,61 +2234,6 @@ void __fastcall SKILLS_CreateMissileStar(::SGAMEDATA * pGame, int32_t nMissileCo
     }
 }
 
-// Server-side: gives a player a temporary weapon item in the free weapon hand for skills that require one. Inspects the player's R_ARM/L_ARM body-loc items; if a hand is empty (or the held item is not a one-handed weapon) it generates a normal-quality item of szItemCode via ITEM_CreateItemInstance at the appropriate ilvl and equips it to that body location (BODYLOC_R_ARM=4 / L_ARM=5) via SERVER_EquipItemToBodyLoc. No-op for non-player units. Halts with Fog error 0xf4c (bad item code) or 0xf55 (item creation failed).
-int32_t __fastcall SKILLS_SpawnWeaponForHand(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint32_t dwItemCode) {
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER) {
-      D2InventoryStrc* pInventory = pUnit->pInventory;
-      D2UnitStrc* pRightItem = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, static_cast<int32_t>(BODYLOC_R_ARM));
-      D2UnitStrc* pLeftItem = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, static_cast<int32_t>(BODYLOC_L_ARM));
-      eD2BodyLocDWORD eBodyLoc;
-      BOOL bEquip = 0;
-      if (!pRightItem && !pLeftItem) {
-        eBodyLoc = static_cast<eD2BodyLocDWORD>(BODYLOC_R_ARM);
-        bEquip = 1;
-      } else if (!pRightItem && pLeftItem && !D2Common::ITEMS::Items::IsTwoHanded(pLeftItem) && !D2Common::ITEMS::Items::ITEMS_IsA(pLeftItem, ITEMTYPE_Weapon)) {
-        eBodyLoc = static_cast<eD2BodyLocDWORD>(BODYLOC_R_ARM);
-        bEquip = 1;
-      } else if (!pLeftItem && pRightItem && !D2Common::ITEMS::Items::IsTwoHanded(pRightItem) && !D2Common::ITEMS::Items::ITEMS_IsA(pRightItem, ITEMTYPE_Weapon)) {
-        eBodyLoc = static_cast<eD2BodyLocDWORD>(BODYLOC_L_ARM);
-        bEquip = 1;
-      }
-
-      if (bEquip) {
-        D2ItemGenContextStrc sItemGenCtx;
-        memset(&sItemGenCtx, 0, sizeof(sItemGenCtx));
-        sItemGenCtx.pUnit = pUnit;
-        sItemGenCtx.pGame = pGame;
-        sItemGenCtx.wItemFormat = pGame->wItemFormat;
-        sItemGenCtx.nItemClassid = D2Common::DATATBLS::ItemTbls::TXT_Items_ConvertItemCodeToItemClassId(dwItemCode);
-        if (sItemGenCtx.nItemClassid == -1) {
-          Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf4c);
-          exit(-1);
-        }
-
-        sItemGenCtx.dwMode = 4;
-        sItemGenCtx.nPosX = 0;
-        sItemGenCtx.nPosY = 0;
-        sItemGenCtx.pDrlgRoom = 0;
-        sItemGenCtx.usually_one = 1;
-        sItemGenCtx.eQuality = QUALITY_NORMAL;
-        sItemGenCtx.nItemLevel = ITEMS::Items::Drop::GetLevel(pUnit, LEVEL_None);
-        D2UnitStrc* pCreatedItem = ITEMS::Items::Drop::ITEM_CreateItemInstance(pGame, &sItemGenCtx, 0);
-        if (!pCreatedItem) {
-          Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf55);
-          exit(-1);
-        }
-
-        {
-          BOOL bEquipped;
-          ITEMS::ItemMode::SERVER_EquipItemToBodyLoc(pGame, pUnit, pCreatedItem->nUnitGUID, (eD2BodyLoc)eBodyLoc, 0, &bEquipped);
-        }
-        return 1;
-      }
-    }
-
-    return 0;
-}
-
 // 1.14d mac: 0026d4f4
 void __fastcall SKILLS_DispatchStateActiveFunc(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nSkillId, int32_t nSkillLvl) {
     D2SkillsTxt* pSkillsTxt = nSkillId > 0 && nSkillId < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + nSkillId : nullptr;
@@ -2605,18 +2550,6 @@ void __fastcall SKILLS_UpdatePassivesAndPets(D2UnitStrc * pUnit) {
     PLAYER::PlayerPets::PETS_RecalculateAllPetLimits(pGame, pUnit);
 }
 
-D2SkillStrc * __fastcall SKILLS_AllocSkillAndUpdatePassives(D2UnitStrc * pUnit, eD2Skills eSkill) {
-    D2SkillStrc* pNewSkill = D2Common::Skills::AllocSkill(pUnit, eSkill);
-    D2Common::Skills::SKILLS_UpdateAllPassiveSkills(pUnit);
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER) {
-      ::SGAMEDATA* pGame;
-      pGame = UNIT::SUnit::GetGamePointer(pUnit);
-      PLAYER::PlayerPets::PETS_RecalculateAllPetLimits(pGame, pUnit);
-    }
-
-    return pNewSkill;
-}
-
 // @sourcefile .\SKILLS\Skills.cpp
 // 1.14d mac: 0026ddbe D2Game::SKILLS::SkillsServer::SetSkill
 void __fastcall SetSkill(D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLevel, BOOL bBool) {
@@ -2632,41 +2565,6 @@ void __fastcall SetSkill(D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLev
 
     ::SGAMEDATA* pGame = UNIT::SUnit::GetGamePointer(pUnit);
     PLAYER::PlayerPets::PETS_RecalculateAllPetLimits(pGame, pUnit);
-}
-
-// @sourcefile .\SKILLS\Skills.cpp
-void __fastcall SKILLS_FreeSkillAndUpdatePassives(D2UnitStrc * pUnit, eD2Skills eSkill) {
-    D2Common::Skills::SKILL_RemoveSkillCallback(pUnit, eSkill, ".\\SKILLS\\Skills.cpp", 0x1135);
-    D2Common::Skills::SKILLS_UpdateAllPassiveSkills(pUnit);
-    if (!(pUnit && pUnit->eUnitType == UNIT_PLAYER)) {
-      return;
-    }
-
-    ::SGAMEDATA* pGame = UNIT::SUnit::GetGamePointer(pUnit);
-    PLAYER::PlayerPets::PETS_RecalculateAllPetLimits(pGame, pUnit);
-}
-
-// @sourcefile .\SKILLS\Skills.cpp
-BOOL __fastcall SKILLS_IsSkillEquipped(D2UnitStrc * pUnit, eD2Skills eSkill) {
-    D2SkillStrc* pEquippedSkill = D2Common::Units::GetRightSkill(pUnit);
-    if (pEquippedSkill) {
-      eD2Skills eEquippedSkillId;
-      eEquippedSkillId = D2Common::Skills::GetSkillId(pEquippedSkill, ".\\SKILLS\\Skills.cpp", 0x1140);
-      if (eEquippedSkillId == eSkill) {
-        return 1;
-      }
-    }
-
-    D2SkillStrc* pSkill = D2Common::Units::GetLeftSkill(pUnit);
-    if (pSkill) {
-      eD2Skills eLeftSkillId;
-      eLeftSkillId = D2Common::Skills::GetSkillId(pSkill, ".\\SKILLS\\Skills.cpp", 0x1143);
-      if (eLeftSkillId == eSkill) {
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // @sourcefile .\SKILLS\Skills.cpp
@@ -2751,12 +2649,6 @@ void __fastcall SKILLS_AddRandomSkillDamage(D2UnitStrc * pUnit, int32_t * pDamag
     uint32_t nRandDamage = D2Common::Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, nMaxDamage - nMinDamage);
     nRandDamage += nMinDamage;
     pDamageAccum[2] += nRandDamage;
-}
-
-uint32_t __fastcall SKILLS_GetWeaponClassBitfield(D2UnitStrc * pUnit) {
-    int32_t nWeaponClass = 0;
-    D2Common::COMPOSIT::Composit::COMPOSIT_GetWeaponClassWithTransform(pUnit, pUnit->pInventory, (uint32_t*)&nWeaponClass, -1, 1);
-    return nWeaponClass == 7 ? 0x1f : 0;
 }
 
 // 1.14d mac: 0026e5f9
@@ -4356,20 +4248,6 @@ static inline D2UnitDataMonsterStrc * GetMonsterDataInline(D2UnitStrc * pUnit) {
     return nullptr;
 }
 
-void __fastcall SKILL_StunExpireAndRestoreAi(D2UnitStrc * pUnit, eD2States eState, D2StatListExStrc * pStatListEx) {
-    ::SGAMEDATA* pGame = UNIT::SUnit::GetGamePointer(pUnit);
-    BOOL eUninterruptState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable);
-    if (eUninterruptState) {
-      return;
-    }
-    if (GetTypeInline(pUnit) == UNIT_MONSTER) {
-      D2AiGeneralStrc* pAiGeneral = GetMonsterDataInline(pUnit) ? GetMonsterDataInline(pUnit)->pAiGeneralOrClientFlags.pAiGeneral : nullptr;
-      Monster::AI::AttachCorrectAiFunctionToMonster(pGame, pUnit, pAiGeneral, 0);
-    }
-
-    DefaultExpireFunction(pUnit, eState, pStatListEx);
-}
-
 // 1.14d mac: 00268771
 D2StatListStrc * __fastcall SKILL_CreateTimedAuraStatList(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pTargetUnit, eD2States eState, eD2Skills eSkill, int32_t nSkillLvl) {
     uint32_t dwCasterGUID;
@@ -4400,15 +4278,6 @@ D2StatListStrc * __fastcall SKILL_CreateTimedAuraStatList(::SGAMEDATA * pGame, D
     GAME::Event::SetEvent(pGame, pTargetUnit, 0xc, pGame->dwGameFrame + nAuraDuration, 0, 0);
     SkillDruid::D2SetAurastatsFromSkills(pUnit, pStatListEx, pSkillsTxt, eSkill, nSkillLvl);
     return &pStatListEx->sStatList;
-}
-
-// Returns 5. Unreferenced in 1.14d.
-int Unreferenced_00570680() {
-    return 5;
-}
-
-void __fastcall SKILLS_CallD2UpdateStateWithOne(uint16_t * wszText, eD2States pfnMenuInstance) {
-    D2UpdateState((D2UnitStrc*)wszText, pfnMenuInstance, 1);
 }
 
 static void * keep_0056c670 = (0 ? (SKILLS_GetWeaponBySkillType(*(int32_t *)0, *(D2InventoryStrc * *)0), (void *)0) : (void *)0);

@@ -62,8 +62,6 @@ void __stdcall StoreMessages(struct D2GSPacketSrv0x27_TextStrc * pGSPacketSrv0x2
 void __stdcall TEXT_SortMessageList(struct D2GSPacketSrv0x27_TextStrc * pGSPacketSrv0x27_Text);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-// @sourcefile .\Text\Text.cpp
-void __stdcall TEXT_RemoveMessageById(struct D2GSPacketSrv0x27_TextStrc * ppPoolManager, int16_t nMessageId);
 int32_t __fastcall TEXT_CompareMessagesByCode(uint16_t * pnCodeA, uint16_t * pnCodeB);
 void __thiscall TEXT_SortMessages(uint16_t nCount, uint16_t * pEntries, pfnTextMessageCompare pfnCompare);
 #endif // D2_MODULE_D2Common

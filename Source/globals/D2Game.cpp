@@ -456,23 +456,6 @@ D2TimerTypeMethodsExStrc pTimerMethods = {
     }
 }; D2_GLOBAL_GUARD(pTimerMethods, "D2Game::GAME::Event::Dispatch::Monster::pTimerMethods");
 
-char * gaLanguageNames_0073c6e0[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0073c6e0, "D2Game::GAME::Event::Dispatch::Monster::gaLanguageNames_0073c6e0");
 
 } // namespace D2Game::GAME::Event::Dispatch::Monster
 
@@ -8038,23 +8021,6 @@ namespace D2Game::Monster::Create {
 // Initialized data (arrays, structs, tables)
 // =============================================================================
 
-char * gaLanguageNames_0073d530[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_0073d530, "D2Game::Monster::Create::gaLanguageNames_0073d530");
 
 } // namespace D2Game::Monster::Create
 

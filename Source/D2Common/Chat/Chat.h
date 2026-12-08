@@ -37,7 +37,6 @@ uint8_t __stdcall GetLanguageCode(struct D2HoverTextStrc * pHoverText);
 void __stdcall SetLanguageCode(struct D2HoverTextStrc * pHover, uint8_t nLanguageCode);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-uint32_t __stdcall CHAT_GetChatField(uint32_t * pdwParam);
 _EXCEPTION_DISPOSITION __GSHandlerCheck_EH_6ca326(struct EHExceptionRecord * pExceptionRecord, struct EHRegistrationNode * pRegistrationNode, struct _CONTEXT * pContext, void * pDispatcherContext);
 _EXCEPTION_DISPOSITION __GSHandlerCheck_EH_6ca366(struct EHExceptionRecord * pExceptionRecord, struct EHRegistrationNode * pRegistrationNode, struct _CONTEXT * pContext, void * pDispatcherContext);
 #endif // D2_MODULE_D2Common

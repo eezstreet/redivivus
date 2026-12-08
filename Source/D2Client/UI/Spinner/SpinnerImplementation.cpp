@@ -176,26 +176,6 @@ void __thiscall Draw(::SpinnerImplementation * pThis) {
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, pThis->nDownButtonX, pThis->nDownButtonY, -1, DRAW_SOLID, nullptr);
 }
 
-BOOL __thiscall IsMouseOnUpButton(::SpinnerImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
-    if ((int)nMouseX > pThis->nUpButtonX && (int)nMouseX < pThis->nButtonWidth + pThis->nUpButtonX && (int)nMouseY > pThis->nUpButtonY - pThis->nButtonHeight && (int)nMouseY <= pThis->nUpButtonY) {
-      return 1;
-    }
-
-    return 0;
-}
-
-BOOL __thiscall IsMouseOnDownButton(::SpinnerImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
-    if ((int)nMouseX > pThis->nDownButtonX && (int)nMouseX < pThis->nButtonWidth + pThis->nDownButtonX && (int)nMouseY > pThis->nDownButtonY - pThis->nButtonHeight && (int)nMouseY < pThis->nDownButtonY) {
-      return 1;
-    }
-
-    return 0;
-}
-
 // 1.14d mac: 000ee7a6 D2Client::UI::Spinner::SpinnerImplementation::GetValue
 int __thiscall GetValue(::SpinnerImplementation * pThis) {
     if (pThis->bUpPressed) {

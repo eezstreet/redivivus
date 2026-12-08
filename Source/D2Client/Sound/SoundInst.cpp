@@ -47,21 +47,6 @@ D2SoundChannelStrc * __stdcall SOUND_GetChannelArray() {
     return nullptr;
 }
 
-D2SoundChannelStrc * __fastcall Unreferenced_004b9440(int nChannelHandle) {
-    if (!nChannelHandle) {
-      return nullptr;
-    }
-
-    for (D2SoundChannelNodeStrc* pNode = gpActiveSoundChannelsHead; pNode; pNode = pNode->pNext) {
-      D2SoundChannelStrc* pChannel = pNode->pChannel;
-      if (pChannel->nChannelHandle == nChannelHandle) {
-        return pChannel;
-      }
-    }
-
-    return nullptr;
-}
-
 // Drops the channel from the sound records of every unit on its list, then frees the list.
 static D2_FORCEINLINE void SOUND_FreeChannelUnitList(D2SoundChannelStrc * pChannel) {
     for (D2SoundListNodeStrc* pSfxNode = pChannel->pUnitList; pSfxNode; pSfxNode = pSfxNode->pNext) {
@@ -103,26 +88,6 @@ static void SOUND_ReleaseChannel(D2SoundChannelStrc * pChannel) {
     }
 
     pChannel->pListNode = 0;
-}
-
-// Unreferenced_004b9440 as this caller inlined it: the found channel, or null, is tested once.
-static inline D2SoundChannelStrc * FindChannelInline(int nChannelHandle) {
-    if (!nChannelHandle) {
-      return nullptr;
-    }
-
-    for (D2SoundChannelNodeStrc* pNode = gpActiveSoundChannelsHead; pNode; pNode = pNode->pNext) {
-      D2SoundChannelStrc* pChannel = pNode->pChannel;
-      if (pChannel->nChannelHandle == nChannelHandle) {
-        return pChannel;
-      }
-    }
-
-    return nullptr;
-}
-
-int __fastcall Unreferenced_004b9560(int nChannelHandle) {
-    return FindChannelInline(nChannelHandle) != nullptr;
 }
 
 // 1.14d mac: 00095d9a
@@ -169,22 +134,6 @@ int __fastcall SOUND_StopSound(int32_t nSoundId) {
     }
 
     return 0;
-}
-
-int32_t __fastcall SOUND_IsChannelPlaying(int32_t nSoundGroup) {
-    D2SoundChannelNodeStrc* pDVar1;
-    D2SoundChannelStrc* nChanData;
-    int nCount = 0;
-    for (pDVar1 = gpActiveSoundChannelsHead; pDVar1; pDVar1 = pDVar1->pNext) {
-      D2SoundsTxt* pSoundsTxt;
-      nChanData = pDVar1->pChannel;
-      pSoundsTxt = SoundHdr::TXT_sounds_GetLineBySoundId(nChanData->nSoundId);
-      if (pSoundsTxt->nGroupStartIndex == nSoundGroup && nChanData->nPlayMode == 1) {
-        nCount++;
-      }
-    }
-
-    return nCount;
 }
 
 D2SoundChannelStrc * __stdcall SOUND_SetChannelProperties(int32_t nSoundGroup, intptr_t pListKey, D2SoundChannelStrc * nExcludeChannel) {
@@ -428,14 +377,6 @@ void __fastcall SOUND_SetChannelPriority(int32_t nSoundId, int32_t nPriority) {
     }
 }
 
-void __fastcall SOUND_PlayItemSound(D2SoundChannelStrc * nChannelData, int pItemData, int32_t nStartTick, int32_t nDuration) {
-    nChannelData->nFadeInitialVolume = nChannelData->nPriority;
-    nChannelData->nFadeDir = pItemData;
-    nChannelData->nFadeStartTime = nStartTick;
-    nChannelData->nFadeEndTime = nStartTick + nDuration;
-    nChannelData->bFadeActive = 1;
-}
-
 int __fastcall SOUND_GetSoundChannel(int32_t nSoundId) {
     if (!nSoundId) {
       return 0;
@@ -507,25 +448,6 @@ int __fastcall SOUND_GetSoundIdByChannelHandle(int32_t nChannelHandle) {
     }
 
     return 0;
-}
-
-void __fastcall Unreferenced_004b9cd0(int nChannelHandle, uint8_t nPriority) {
-    if (!nChannelHandle) {
-      return;
-    }
-    if (!gpActiveSoundChannelsHead) {
-      return;
-    }
-
-    D2SoundChannelNodeStrc* pDVar2 = gpActiveSoundChannelsHead;
-    do {
-      D2SoundChannelStrc* pChannel = pDVar2->pChannel;
-      if (pChannel->nChannelHandle == nChannelHandle) {
-        pChannel->nPriorityByte = nPriority;
-        return;
-      }
-      pDVar2 = pDVar2->pNext;
-    } while (pDVar2);
 }
 
 void __stdcall SOUND_PauseAll() {
@@ -626,14 +548,6 @@ namespace D2Client::Sound {
 uint32_t __fastcall SOUND_FindChannelForSound(D2UnitStrc * pUnit) {
     D2SoundChannelStrc* pChannel = SOUND_FindActiveStreamChannel(nullptr, (intptr_t)pUnit);
     return (uint32_t)(pChannel != 0);
-}
-
-// 1.14d mac: 00097012
-void Unreferenced_004b9eb0() {
-    if (SoundHdr::SOUNDHDR_GetGlobal3() % 3 == 0) {
-      const eD2Sounds nSoundId = static_cast<eD2Sounds>(_Utils::RollRandomNumber(0xb76, 0x1230));
-      SOUND_PlaySound(nSoundId, nullptr, 0, 0, 0);
-    }
 }
 
 // 1.14d mac: 0009647a

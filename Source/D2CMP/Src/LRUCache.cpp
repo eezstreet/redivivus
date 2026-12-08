@@ -149,23 +149,6 @@ static void LRUCACHE_Unlink(D2LRUCacheStrc * pCache, D2LRUCacheNodeStrc * pNode)
     pNode->pPrev = 0;
 }
 
-void __fastcall LRUCACHE_ForEach(D2LRUCacheStrc * pCache, fpLRUCacheForEachFn pfnCallback, uint32_t dwCallbackData) {
-    if (!pCache) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x19c);
-      exit(-1);
-    }
-
-    D2LRUCacheNodeStrc* pEntry = pCache->pLRUHead;
-    while (pEntry) {
-      D2LRUCacheNodeStrc* pNext = pEntry->pNext;
-      if (!(*pfnCallback)(pEntry, dwCallbackData)) {
-        break;
-      }
-
-      pEntry = pNext;
-    }
-}
-
 // 1.14d mac: 00131e2d
 static D2LRUCacheNodeStrc * LRUCACHE_AllocEntry(D2LRUCacheStrc * pCache, int32_t nEntrySize) {
     if (pCache->nCount == pCache->nMaxCount) {

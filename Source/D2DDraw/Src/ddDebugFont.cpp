@@ -254,15 +254,6 @@ void __fastcall DrawSolidRectAlpha(int nXStart, int nYStart, int nXEnd, int nYEn
     DirectDraw::DrawSolidRectEx(nXStart, nYStart, nXEnd, nYEnd, (uint8_t)dwColor, nDrawMode);
 }
 
-// DirectDraw renderer internal helpers for sprite visibility testing, clip rect computation, debug font rendering, shadow quality query, pixel/line drawing primitives, and smacker video frame blitting.
-void __fastcall RENDERER_DDRAW_DrawPixel(int32_t nX, int32_t nY, BYTE nPaletteIndex) {
-    if (!(nX >= 0 && nX < RENDERER_nWindowWidth && nY >= 0 && nY < RENDERER_nWindowHeight)) {
-      return;
-    }
-
-    gpRenderBackBufferBits[nX + RENDERER_nWindowWidth * nY] = nPaletteIndex;
-}
-
 void __fastcall DrawLine(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, BYTE dwColor, BYTE nAlpha) {
     int nX = nXStart;
     int nY = nYStart;

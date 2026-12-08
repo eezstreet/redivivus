@@ -18,8 +18,6 @@ namespace D2Client::SRC::CelCmp {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __stdcall GFX_Noop();
-void __stdcall GFX_Noop_Unref_0046f9b0();
-void __stdcall GFX_Noop_Unref_0046f9c0();
 #endif // D2_MODULE_D2Client
 
 } // namespace D2Client::SRC::CelCmp

@@ -1495,17 +1495,6 @@ bool __fastcall Q04_SequenceFilter(D2QuestDataStrc * pQuestData) {
     return true;
 }
 
-// A1Q4 — Q04_SetCainRescuedFlag: sets the quest sub-struct "Cain rescued" byte
-// (offset 0x63) to 1. Setter only.
-void __fastcall Q04_SetCainRescuedFlag(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
-    if (!pQuestData) {
-      return;
-    }
-
-    pQuestData->pQuestSpecificData.pA1Q4->sSub.bRewardReady = 1;
-}
-
 // A1Q4 — Q04_SetSecretCowLevelDiscovered (per-player iterate callback).
 // If the player is in LEVEL_MooMooFarm (the Secret Cow Level, which reuses A1Q4's
 // quest record), sets quest record Step0x10 to mark the cow level as discovered.
@@ -1559,29 +1548,6 @@ void __fastcall Q04_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
       int32_t nItemLevel;
       ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestArgs->pGame, pQuestArgs->pTarget, QUALITY_INVALID, &nItemLevel, nullptr, -1, 0);
     }
-}
-
-// A1Q4 — Q04_SetScrollActivatedFlag: sets the quest sub-struct flag at offset 0x52
-// ("scroll/portal activated") to 1. Setter only.
-void __fastcall Q04_SetScrollActivatedFlag(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
-    if (!pQuestData) {
-      return;
-    }
-
-    pQuestData->pQuestSpecificData.pA1Q4->sSub.bPendingCairnActivation = '\x01';
-}
-
-// A1Q4 — Q04_GetPortalCreatedFlag: returns the quest sub-struct flag at offset 0x62
-// (portal-created). Halts via ErrorManager if quest data is missing. Getter only.
-int __fastcall Q04_GetPortalCreatedFlag(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
-    if (pQuestData) {
-      return (uint32_t)pQuestData->pQuestSpecificData.pA1Q4->sSub.bStonesRolled;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x99d);
-    exit(-1);
 }
 
 // A1Q4 — Objects_InitFn09: init callback for a quest object (the Cairn-stones /
@@ -2012,17 +1978,6 @@ void __fastcall Q04_DropShieldRewards(D2QuestDataStrc * pQuestData, D2UnitStrc *
     GAME::Event::SetEvent(pQuestData->pGame, pUnit, 7, pQuestData->pGame->dwGameFrame + 10, 0, 0);
 }
 
-// A1Q4 — Q04_SetCainUnitGUID: stores Cain's unit GUID into the quest sub-struct
-// (field_0xB0). Setter only.
-void __thiscall Q04_SetCainUnitGUID(::SGAMEDATA * pThis, int32_t nCainGUID) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pThis, QUESTINT_TheSearchForCain);
-    if (!pQuestData) {
-      return;
-    }
-
-    pQuestData->pQuestSpecificData.pA1Q4->nCainUnitGUID = nCainGUID;
-}
-
 // A1Q4 — Q04_ActivateCairnStonesAndTree: master "make the quest objects active" routine.
 // Animates/activates the Cairn Stones (classId 0x1a) and the Tree-of-Inifuss objects to
 // their open/usable state and sets sub-flags. Depending on cParam1/cParam2 it either
@@ -2076,29 +2031,6 @@ static void __stdcall Q04_ActivateCairnStonesAndTree(char bDeferGuardDespawn, ch
     }
 
     pA1Q4Sub->sSub.bQuestObjectsActivated = '\x01';
-}
-
-// A1Q4 — Q04_ForceStartQuestProgression: one-shot (guarded by flag 0x65) debug/forced
-// advance that activates the quest objects (Q04_ActivateCairnStonesAndTree) and jumps the
-// step flag straight to 6 (Cain freed). Halts if quest data missing.
-// @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a1q4.cpp
-void __fastcall Q04_ForceStartQuestProgression(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
-    if (pQuestData) {
-      D2QuestDataA1Q4Strc* pDVar1;
-      pDVar1 = pQuestData->pQuestSpecificData.pA1Q4;
-      if (pDVar1->sSub.field_0x4D) {
-        return;
-      }
-
-      Q04_ActivateCairnStonesAndTree('\x01', '\0', pQuestData);
-      QUEST_SetStateFlag(pQuestData, 6, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x351);
-      pDVar1->sSub.field_0x4D = 1;
-      return;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x357);
-    exit(-1);
 }
 
 // A1Q4 — Q04_Callback_03 (quest event handler, slot 3): gossip/dialogue progression.

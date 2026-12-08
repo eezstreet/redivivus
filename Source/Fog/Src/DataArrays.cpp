@@ -116,19 +116,6 @@ short * __fastcall FOG_GetDataArrayEntry(D2DataArrayStrc * pDataArray, int nHand
     return pEntry;
 }
 
-// Returns FOG_GetDataArrayEntry(pDataArray, nHandle); halts (line 253) when that returns NULL.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-// 1.14d mac: 002edfed
-short * __fastcall FOG_GetDataArrayEntryOrHalt(D2DataArrayStrc * pDataArray, int nHandle) {
-    short int* pEntry = FOG_GetDataArrayEntry(pDataArray, nHandle);
-    if (!pEntry) {
-      ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0xfd);
-      exit(-1);
-    }
-
-    return pEntry;
-}
-
 // 1.14d mac: 002eddf8
 void __fastcall FOG_CloseDataArray(D2DataArrayStrc * pDataArray) {
     pDataArray->bInitialized = 1;

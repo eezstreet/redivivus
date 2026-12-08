@@ -208,23 +208,6 @@ typedef void (__fastcall *fnMonUniqueModCallback)(D2UnitStrc * pUnit, int32_t nU
 typedef int32_t (__fastcall *fnRoomUnitScanCallback)(D2UnitStrc * pSourceUnit, D2UnitStrc * pCandidate, D2UnitStrc * * ppBestUnit, int32_t * pnBestValue);
 #endif
 
-char * gaLanguageNames_007251e0[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_GLOBAL_GUARD(gaLanguageNames_007251e0, "gaLanguageNames_007251e0");
 
 namespace D2Client::UNIT::Monster {
 
@@ -255,21 +238,6 @@ void __fastcall MONSTER_SetMonStatsTxtAndType(D2UnitStrc * pUnit, uint16_t wPara
 } // namespace D2Client::UNIT::Monster
 
 namespace D2Client {
-
-// 1.14d mac: 00117ebf
-void __fastcall MONSTER_FreeMonsterPath(D2UnitStrc * pUnit) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER)) {
-      return;
-    }
-
-    D2UnitDataMonsterStrc* nMonsterData = pUnit->pUnitData.pUnitDataMonster;
-    if (!(nMonsterData && nMonsterData->pPathParamOrName.wszMonsterName)) {
-      return;
-    }
-
-    D2_FREE_AT(nMonsterData->pPathParamOrName.wszMonsterName, ".\\UNIT\\Monster.cpp", 0x66);
-    nMonsterData->pPathParamOrName.wszMonsterName = 0;
-}
 
 } // namespace D2Client
 
@@ -310,24 +278,6 @@ int * __fastcall MONSTER_GetAiDataPtr(D2UnitStrc * pUnit) {
     }
 
     return &pUnit->pUnitData.pUnitDataMonster->nAiRelated1;
-}
-
-void __fastcall Unreferenced_004ae190(D2UnitStrc * pUnit, int nNecroPetGUID) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
-      return;
-    }
-
-    pUnit->pUnitData.pUnitDataMonster->nNecroPetGUID = nNecroPetGUID;
-}
-
-// The GUID of the necromancer who raised the monster, or -1 for a unit that is not a monster.
-int __fastcall MONSTER_GetNecroPetGUID(D2UnitStrc * pUnit) {
-    D2UnitDataMonsterStrc* pMonsterData = pUnit && pUnit->eUnitType == UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : nullptr;
-    if (!pMonsterData) {
-      return -1;
-    }
-
-    return pMonsterData->nNecroPetGUID;
 }
 
 static void MONSTER_ResetToNeutralFacingTarget(D2UnitStrc * pUnit) {
@@ -2285,36 +2235,6 @@ void __fastcall MonsterMessage(int32_t nMessageType, D2UnitStrc * pUnit, D2Serve
         D2Common::PATH::DynamicPath::ZeroPathPointsSize(pDynPath);
       }
     }
-}
-
-D2UnitStrc * __fastcall Unreferenced_004b1030(D2UnitStrc * pUnit) {
-    D2UnitStrc* pDVar1;
-    if (pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
-      int nUnitGUID;
-      nUnitGUID = pUnit->pUnitData.pUnitDataMonster->nOwnerGUID;
-      if (nUnitGUID != -1) {
-        pDVar1 = CUnit::UNITS_FindClientSideUnit(nUnitGUID, UNIT_PLAYER);
-        return pDVar1;
-      }
-    }
-
-    return nullptr;
-}
-
-uint32_t __fastcall NPCMENU_ParseSpeechData(D2UnitStrc * pUnit, uint8_t * pParam, int * pnSpeechResult) {
-    *pParam = 1;
-    *pnSpeechResult = -1;
-    if (pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
-      int nSpeechId;
-      nSpeechId = pUnit->pUnitData.pUnitDataMonster->nOwnerGUID;
-      if (nSpeechId != -1) {
-        *pnSpeechResult = nSpeechId;
-        *pParam = 0;
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // Client-side initialization of a mercenary unit from a network packet. Sets ISMERC|TARGETABLE flags, reads the name/seed from the packet, rolls stats via RollMercStats using the current player's level and difficulty, then assigns skills (id, level, mode) from the HirelingTxt table, sets the localized name, and recalculates equipped item stats.

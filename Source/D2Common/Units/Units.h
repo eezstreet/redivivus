@@ -110,7 +110,6 @@ int32_t __stdcall GetPlayerPortalFlags(struct D2UnitStrc * pUnit);
 int32_t __stdcall GetNameOffsetFromObject(struct D2UnitStrc * pUnit);
 uint8_t __stdcall GetObjectPortalFlags(struct D2UnitStrc * pUnit);
 void __stdcall SetObjectPortalFlags(struct D2UnitStrc * pUnit, uint8_t nPortalFlag);
-BOOL __stdcall CheckObjectPortalFlag(struct D2UnitStrc * pUnit, uint8_t nPortalFlag);
 int32_t __stdcall GetOverlayHeight(struct D2UnitStrc * pUnit);
 // Computes the effective defense rating for a unit. Starts from UNITSTAT_armorclass, adds dex/4, then applies skill_armor_percent and item_armor_percent bonuses. If the unit has the Holy Shield state active and a shield equipped, adds the Holy Shield calc[0] bonus. Applies armor_override_percent on top. Returns total defense; returns at least 0 (negative base is divided, not floored).
 int32_t __stdcall GetDefense(struct D2UnitStrc * pUnit);
@@ -182,27 +181,13 @@ BOOL __stdcall InitAnimMode(struct D2UnitStrc * pUnitArg);
 int32_t __stdcall ChangeAnimMode(struct D2UnitStrc * pUnit, int32_t nMode);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
-void __stdcall Return_Unref_005fe100(struct D2UnitStrc * pUnit, int32_t nParam);
-void __fastcall UNITS_SetWarpStaticPathCoords(struct D2UnitStrc * pUnit, int32_t nPosX, int32_t nPosY, int32_t nUnkX, int32_t nUnkY);
-int32_t __stdcall GetAbsoluteXDistance(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
-int32_t __stdcall GetAbsoluteYDistance(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
-void __stdcall SetScreenX(struct D2UnitStrc * pUnit, int32_t nTargetX);
-void __stdcall SetScreenY(struct D2UnitStrc * pUnit, int32_t nTargetY);
-void __fastcall SetTargetXYForWarp(struct D2UnitStrc * pUnit, int32_t nTargetX, int32_t nTargetY);
 int32_t __fastcall GetCollisionType(struct D2UnitStrc * pUnit);
 void __stdcall ResetRoom(struct D2UnitStrc * pUnit);
-eD2UnitType __stdcall GetTargetTypeFromDynamicUnit(struct D2UnitStrc * pUnit);
-int32_t __stdcall GetTargetGUIDFromDynamicUnit(struct D2UnitStrc * pUnit);
-void __stdcall SetTargetUnitForPlayerOrMonster(struct D2UnitStrc * pUnit, struct D2UnitStrc * pTargetUnit);
-void __stdcall SetAnimSpeedForMonster(struct D2UnitStrc * pUnit);
-void __stdcall SetAnimOrSeqMode(struct D2UnitStrc * pUnit, int32_t nAnimMode);
 // Returns non-zero if the unit's current animation mode triggers at frame-end. Checks offset [3] of the anim-table entry for unconditional frame-end; if offset [2] is set, also checks the current skill's SkillsTxt nFlags bit 3 (animate-at-end flag). Dispatches per unit type (player vs monster) to the appropriate table (gaPlayerAnimModeCheckTable / gaAnimTableClassic / gaAnimTableExpansion).
 // @sourcefile .\UNITS\Units.cpp
 uint32_t __fastcall UNITS_CanAnimModeUseAttackRate(int32_t nAnimMode, eD2UnitType eUnitType, struct D2UnitStrc * pUnit, int32_t nClassId);
 void __stdcall GetFrameMetrics(struct D2UnitStrc * pUnit, int * pCurrentFrame, int * pFrameCount);
-void __stdcall SetAnimActionFrame(struct D2UnitStrc * pUnit, int32_t nFrame);
 int32_t __stdcall GetEventFrameInfo(struct D2UnitStrc * pUnit, int32_t nFrame);
-struct D2SkillStrc * __stdcall GetSkillFromSkillId(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 BOOL __fastcall CheckIfObjectOrientationIs1(struct D2UnitStrc * pUnit);
 // Returns 1 if the monster unit is considered to have a shield for block/defense purposes. Hard-codes TRUE for Diablo, DoomKnight, and DiabloClone; FALSE for Wolf. For other monsters, reads the body component slot 7 code, resolves it via MONSTER_GetComponentOverlay, then looks up the item code: returns 1 if the resolved item's wType is 2 (shield base type). Returns 0 on any lookup failure.
 BOOL __fastcall HasShield(struct D2UnitStrc * pUnit);

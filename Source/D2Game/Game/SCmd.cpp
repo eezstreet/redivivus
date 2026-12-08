@@ -1034,26 +1034,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x94_SETALLSKILLS(D2ClientStrc * pClient, D
     }
 }
 
-// Builds and sends S2C packet 0x93 (8 bytes) to adjust skill level bonuses filtered by element type and skill tree page. Used for item mods like "+1 to Fire Skills" or "+2 to [class] Skill Tab". If bAllPages is 0, nSkillPage is overridden to 4 (all pages). Appears to be dead code in 1.14d — zero callers, superseded by packet 0x94 bulk skill sync.
-void __fastcall NET_D2GS_SERVER_SendSkillTabBonusDelta(D2ClientStrc * pClient, uint32_t dwPlayerGUID, int8_t nBonusDelta, uint8_t neSkillEType, int32_t bAllPages, uint8_t nSkillPage) {
-    D2GSPacketSrv0x93 aPacket;
-    aPacket.dwUnitGUID = dwPlayerGUID;
-    aPacket.nPacketId = 0x93;
-    aPacket.nBonusDelta = nBonusDelta;
-    aPacket.nSkillElemType = neSkillEType;
-    if (bAllPages) {
-      aPacket.nSkillPage = nSkillPage;
-    } else {
-      aPacket.nSkillPage = '\x04';
-    }
-
-    SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 8);
-}
-
-void __stdcall Unreferenced_0053c730(int32_t nUnused1, int32_t nUnused2, int32_t nUnused3) {
-
-}
-
 // 1.14d mac: 001b1c79
 void __fastcall NET_D2GS_SERVER_Send_0x26_CHATSTART(D2ClientStrc * pClient, D2GSPacketSrv0x26 * pPacket) {
     D2GSPacketSrv0x26 sPacket;
@@ -1111,10 +1091,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x53_ACTTIMEOFDAY(D2ClientStrc * pClient, D
     D2GSPacketSrv0x53 aPacket;
     aPacket = *pPacketData;
     SCMD_QueuePacketForClient(pClient, &aPacket.nHeader, 10);
-}
-
-void __fastcall SCMD_QueueThreeBytePacket(D2ClientStrc * pClient, uint8_t * pPacket) {
-    SCMD_QueuePacketForClient(pClient, pPacket, 3);
 }
 
 // Sends opcode 0x5B player-join packet to pClient describing pUnit. Fills D2GSPacketSrv0x5B with GUID, class, level, party ID, guild flags, character name, guild tag, and guild name from pOtherClient. After the join packet, also sends the pet list if pUnit is a player unit.
@@ -1517,23 +1493,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x3F_SETSPELLICON(D2ClientStrc * pClient, D
     SCMD_QueuePacketForClient(pClient, &tPacket.nPacketId, 8);
 }
 
-void __fastcall NET_D2GS_SERVER_Send_0x40_ITEMSETFLAG(D2ClientStrc * pClient, D2UnitStrc * pTargetUnit, eD2ItemFlag eItemFlag, BOOL bSet) {
-    D2GSPacketSrv0x40 sPacket;
-    memset(&sPacket, 0, sizeof(sPacket));
-    sPacket.nPacketId = 0x40;
-    uint32_t dwItemGUID;
-    if (!pTargetUnit) {
-      dwItemGUID = -1;
-    } else {
-      dwItemGUID = pTargetUnit->nUnitGUID;
-    }
-
-    sPacket.dwItemGUID = dwItemGUID;
-    sPacket.eItemFlag = eItemFlag;
-    sPacket.bSet = bSet;
-    SCMD_QueuePacketForClient(pClient, (uint8_t*)&sPacket, 0xd);
-}
-
 // 1.14d mac: 001b307a
 void __fastcall Send0x9DItemAutoUnequip(D2ClientStrc * pClient, D2UnitStrc * pUnit, D2UnitStrc * pItem, eD2ItemFlag eItemFlag) {
     NET_D2GS_SERVER_Send_0x9D_ITEMUNITEX(pClient, pUnit, pItem, 0x11, eItemFlag, 0);
@@ -1558,10 +1517,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x42_DESTROYHANDITEM(D2ClientStrc * pClient
     aPacket.dwUnitGUID = nGuid;
 
     SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 6);
-}
-
-void __fastcall Send0x9DItemInSocket(D2ClientStrc * pClient, D2UnitStrc * pUnit, D2UnitStrc * pItem, eD2ItemFlag eItemFlag) {
-    NET_D2GS_SERVER_Send_0x9D_ITEMUNITEX(pClient, pUnit, pItem, 0x13, eItemFlag, 0);
 }
 
 void __fastcall Send0x9DItemMoveToBodyLoc(D2ClientStrc * pClient, D2UnitStrc * pUnit, D2UnitStrc * pItem, eD2ItemFlag eItemFlag) {
@@ -1869,13 +1824,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x65_SCORE_UPDATE(D2ClientStrc * pClient, u
     SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 7);
 }
 
-// Body is only the halt at line 2740.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-void __stdcall SCMD_Unused_HaltLine2740() {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xab4);
-    exit(-1);
-}
-
 // 1.14d mac: 001b39b2
 void __fastcall NET_D2GS_SERVER_Send_0x73_MissileData(D2ClientStrc * pClient, D2GSPacketSrv0x73 * pMissileData) {
     int nCopyCount;
@@ -1966,38 +1914,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x82_PortalOwnership(::SGAMEDATA * pGame, D
         SCMD_QueuePacketForClient(pClient, aPacket, 0x1d);
       }
     }
-}
-
-void __fastcall NET_D2GS_SERVER_Send_0x83_Unused(D2ClientStrc * pClient, char * szText, uint16_t wDataLen, uint16_t wExtraFlag, uint16_t wParam, void * pData) {
-    D2GSPacketSrvTextData sPacket;
-    sPacket.nPacketId = 0x83;
-    strcpy(sPacket.szText, szText);
-
-    sPacket.nFlag = wExtraFlag;
-    sPacket.nDataLen = wDataLen;
-    sPacket.nParam = wParam;
-    memcpy(sPacket.aData, pData, (uint32_t)wDataLen);
-    SCMD_QueuePacketForClient(pClient, &sPacket.nPacketId, wDataLen + 0xb);
-}
-
-void __fastcall NET_D2GS_SERVER_Send_0x84_Unused(D2ClientStrc * pClient, uint8_t byFlag, uint16_t wDataLen, void * pData) {
-    D2GSPacketSrv0x84 sPacket;
-    sPacket.nPacketId = 0x84;
-    sPacket.nFlag = byFlag;
-    memcpy(sPacket.aData, pData, (uint32_t)wDataLen);
-    SCMD_QueuePacketForClient(pClient, &sPacket.nPacketId, wDataLen + 2);
-}
-
-void __fastcall NET_D2GS_SERVER_Send_0x88_Unused(D2ClientStrc * pClient, char * szText, uint16_t wDataLen, uint16_t wExtraFlag, uint16_t wParam, void * pData) {
-    D2GSPacketSrvTextData sPacket;
-    sPacket.nPacketId = 0x88;
-    strcpy(sPacket.szText, szText);
-
-    sPacket.nFlag = wExtraFlag;
-    sPacket.nDataLen = wDataLen;
-    sPacket.nParam = wParam;
-    memcpy(sPacket.aData, pData, (uint32_t)wDataLen);
-    SCMD_QueuePacketForClient(pClient, &sPacket.nPacketId, wDataLen + 0xb);
 }
 
 // 1.14d mac: 001b3b79
@@ -2183,22 +2099,6 @@ void __fastcall NET_D2GS_SERVER_Send_0xA4_PRELOAD_MONSTER(D2ClientStrc * pClient
     SCMD_QueuePacketForClient(pClient, aPacket, sizeof(aPacket));
 }
 
-void __fastcall NET_D2GS_SERVER_Send_0xA6_DATATABLEUPDATE(D2ClientStrc * pClient, bool bUnknown, int16_t nTxtRunesSize, size_t nStreamSize, void * nStream) {
-    uint8_t aBytes[4104];
-    *(uint16_t*)((char*)&aBytes + 4) = nTxtRunesSize;
-    size_t nSize = nStreamSize + 6;
-    aBytes[0] = 0xa6;
-    aBytes[1] = bUnknown;
-    if ((int)nSize >= 0xffff) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd0d);
-      exit(-1);
-    }
-
-    *(uint16_t*)((char*)&aBytes + 2) = (uint16_t)nSize;
-    memcpy(aBytes + 6, nStream, nStreamSize);
-    SCMD_QueuePacketForClient(pClient, aBytes, nSize);
-}
-
 void __fastcall NET_D2GS_SERVER_Send_0xA7_UNITSTATE_ON_EX(D2ClientStrc * pClient, uint8_t byUnitType, uint32_t nUnitGUID, uint32_t dwStateId) {
     D2GSPacketSrv0xA7 aPacket;
     aPacket.dwUnitGUID = nUnitGUID;
@@ -2215,10 +2115,6 @@ void __fastcall NET_D2GS_SERVER_Send_0xA9_UNITSTATE_OFF_EX(D2ClientStrc * pClien
     aPacket.nPacketId = 0xa9;
     aPacket.nStateId = (uint8_t)dwStateId;
     SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 7);
-}
-
-void __thiscall SCMD_WriteBooleanToBitBuffer(void * pThis, int32_t nBoolValue) {
-    Fog::BitBuffer::WriteValueToBitBuffer((D2BitBufferStrc*)pThis, (uint32_t)(nBoolValue != 0), 1);
 }
 
 // The flag bit as the original's header getter returns it: a value of its own, tested in a register.
@@ -2427,26 +2323,6 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
     int nPacketSize = Fog::BitBuffer::GetNextPositon(&bitBuffer) + 13;
     tPacket.nPacketSize = (uint8_t)nPacketSize;
     SCMD_QueuePacketForClient(pClient, (uint8_t*)&tPacket, nPacketSize);
-}
-
-// Server-to-client Warden anti-cheat module packet. Opcode 0xAE, variable size (max 510 bytes).
-// Sends encrypted Warden challenge/response data to client for anti-cheat verification.
-// CURRENTLY UNUSED: This packet is never called in 1.14d. Client has full Warden infrastructure
-// (29 functions in D2Client::Warden::WardenClient namespace), but server-side dispatch is stubbed
-// (SCMD_0x66_WardenStub @ 0x0054d740 returns PROCEED_NEXT without processing).
-// Likely disabled/removed in later patches after Warden was integrated into Battle.net realm.
-int __fastcall NET_D2GS_SERVER_Send_0xAE_WARDENDATA(D2ClientStrc * pClient, void * pData, uint32_t nDataSize) {
-    if (nDataSize <= 0x1fd) {
-      D2GSPacketSrv0xAE sPacket;
-      sPacket.nPacketId = 0xae;
-      sPacket.nDataSize = (uint16_t)nDataSize;
-      memcpy(sPacket.aData, pData, nDataSize);
-      SCMD_QueuePacketForClient(pClient, &sPacket.nPacketId, nDataSize + 3);
-      return 1;
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe38);
-    exit(-1);
 }
 
 // Generic wrapper for sending state-related packets (0xA8 SetState or 0xAA AddUnit).

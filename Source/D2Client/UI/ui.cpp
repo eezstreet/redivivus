@@ -2860,23 +2860,6 @@ static D2UIFlagInitStrc gsUIFlagInit3 = {
     /* .nMessageOrKeyCode = */ 0x20a,
     /* .pfHandler = */ &D2Client::UI::ui::INPUT_ConfigMouseWheelScroll
 }; D2_STATIC_GUARD(gsUIFlagInit3, "gsUIFlagInit3");
-static char * gaLanguageNames_00724a80[15] = {
-    (char*)"English",
-    (char*)"Spanish",
-    (char*)"German",
-    (char*)"French",
-    (char*)"Portuguese",
-    (char*)"Italian",
-    (char*)"Japanese",
-    (char*)"Korean",
-    (char*)"Simplified Chinese",
-    (char*)"Traditional Chinese",
-    (char*)"Polish",
-    (char*)"Russian",
-    (char*)"English with Korean Chat",
-    (char*)"Unknown",
-    (char*)"14"
-}; D2_STATIC_GUARD(gaLanguageNames_00724a80, "gaLanguageNames_00724a80");
 static uint32_t gdwQuestResurrectDismissThrottle = 0; D2_STATIC_GUARD(gdwQuestResurrectDismissThrottle, "gdwQuestResurrectDismissThrottle");
 DC6 * DC6_EnteredAreaName = 0; D2_GLOBAL_GUARD(DC6_EnteredAreaName, "DC6_EnteredAreaName");
 DC6 * pDC6_Frame = 0; D2_GLOBAL_GUARD(pDC6_Frame, "pDC6_Frame");
@@ -2926,74 +2909,6 @@ static BOOL gbUISkillButtonHovered = 0; D2_STATIC_GUARD(gbUISkillButtonHovered, 
 static uint8_t gbTradeWindowOpen = 0; D2_STATIC_GUARD(gbTradeWindowOpen, "gbTradeWindowOpen");
 
 namespace D2Client::UI::ui {
-
-void * __fastcall MoveArgumentToEAX_Unref_0040f590(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_004168a0(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_004169e0(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00416a40(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00416a50(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00416a60(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00416a70(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00416a80(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_0041c420(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_0041e9c0(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00420420(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00420480(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00420e40(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00420e50(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_00421100(void * pParam) {
-    return pParam;
-}
-
-void * __fastcall MoveArgumentToEAX_Unref_004269b0(void * pParam) {
-    return pParam;
-}
-
-int UI_GoldInputCallback_ReturnZero_Unref_00437d10() {
-    return 0;
-}
 
 // 1.14d mac: 000f4b3c
 void __stdcall INPUT_ClearChatMessages(D2UIMouseMsgStrc * pMsg) {
@@ -3123,59 +3038,6 @@ uint16_t * __fastcall UI_RemoveColorCodesFromString(uint16_t * wszText) {
     }
 }
 
-uint16_t * __fastcall UI_WrapStringWithColorCodes(uint16_t * wszText, int nStartColor, char cEndColor) {
-    uint16_t wszBuffer[512];
-    uint16_t* pColorCode;
-    uint16_t wszDigit[4];
-    char szDigit[4];
-    if (*wszText != L'\0') {
-      int32_t nLength;
-      nLength = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszText);
-      if (nLength >= 500) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x39a);
-        exit(-1);
-      }
-
-      wszBuffer[0] = L'\0';
-      for (int i = 1; i < 512; i++) {
-        wszBuffer[i] = 0;
-      }
-      wszDigit[0] = L'\0';
-      wszDigit[1] = 0;
-      wszDigit[2] = 0;
-      pColorCode = D2Lang::StrTable::strtable::GetLocaleString(0xf9a);
-      D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszBuffer, pColorCode);
-      /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szDigit, "%c", (int)(char)(nStartColor + '0'));
-      D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszDigit, szDigit, 2);
-      D2Lang::Unicode::UNISYS::AppendToBuffer(wszBuffer, wszDigit);
-      D2Lang::Unicode::UNISYS::AppendToBuffer(wszBuffer, wszText);
-      pColorCode = D2Lang::StrTable::strtable::GetLocaleString(0xf9a);
-      D2Lang::Unicode::UNISYS::AppendToBuffer(wszBuffer, pColorCode);
-      /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szDigit, "%c", (int)(char)(cEndColor + '0'));
-      D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszDigit, szDigit, 2);
-      D2Lang::Unicode::UNISYS::AppendToBuffer(wszBuffer, wszDigit);
-      D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszText, wszBuffer);
-    }
-
-    return wszText;
-}
-
-void __fastcall UI_StoreGlobalTooltipText(uint16_t * wszText, int32_t nScreenX, int32_t nScreenY, int32_t nHpBarValue) {
-    UNICODE_007a2c80[0] = L'\0';
-    if (!wszText) {
-      return;
-    }
-
-    D2Lang::Unicode::UNISYS::STRING_CopyWideString(UNICODE_007a2c80, wszText);
-    gnTooltipScreenX = nScreenX;
-    gnTooltipScreenY = nScreenY;
-    gnTooltipHpBarValue = nHpBarValue;
-}
-
-void __fastcall UI_SetTooltipAttributesWithCustomField(uint16_t * wszText, int32_t nX, int32_t nY, int32_t nColor, int32_t nAlignment, int32_t nBarFill) {
-    D2Win::Src::D2WinFont::D2WINFONT_SetTooltipAttributesWithCustomField(wszText, nX, nY, nColor, nAlignment, nBarFill);
-}
-
 void __fastcall UI_StoreGlobalUIText(uint16_t * wszText, DWORD dwTextColor) {
     if (!wszText) {
       gU16ImmunityStringBuffer1[0] = 0;
@@ -3184,16 +3046,6 @@ void __fastcall UI_StoreGlobalUIText(uint16_t * wszText, DWORD dwTextColor) {
 
     D2Lang::Unicode::UNISYS::STRING_CopyWideString((uint16_t*)gU16ImmunityStringBuffer1, wszText);
     gnImmunityText1Color = dwTextColor;
-}
-
-void __fastcall UI_StoreGlobalUIText_Unref_00452550(uint16_t * wszText, DWORD dwTextColor) {
-    if (!wszText) {
-      gU16ImmunityStringBuffer2[0] = 0;
-      return;
-    }
-
-    D2Lang::Unicode::UNISYS::STRING_CopyWideString((uint16_t*)gU16ImmunityStringBuffer2, wszText);
-    gnImmunityText2Color = dwTextColor;
 }
 
 // 1.14d mac: 000f58b6
@@ -3904,15 +3756,6 @@ void __stdcall UI_DrawPlayerStateOverlays() {
     }
 }
 
-void __stdcall Unreferenced_004535d0() {
-    eD2GSGameType eVar1 = GAME::Game::CLIENT_GetD2GSGameType();
-    if (eVar1 == GAMETYPE_SINGLEPLAYER) {
-      return;
-    }
-
-    UNIT::CUnit::CUNIT_IterateServerUnitsWithCallback((fnUnitIterCallback)UI_DrawPlayerNameOverhead);
-}
-
 // 1.14d mac: 000f9f25
 static void __stdcall UI_SetButtonKeyBinding(D2UIKeyBindingSetStrc * pButtonContainer, uint16_t nDefaultKey, int32_t nCmdCategory, int32_t nButtonIndex, int32_t nCommandId) {
     uint16_t wKey;
@@ -4076,11 +3919,6 @@ BOOL __fastcall GetUIFlag(eD2UIvars eUI) {
     return (&Draw::GFX_bShowUIFlag.Game)[static_cast<uint32_t>(eUI)];
 }
 
-int Unreferenced_00453900() {
-    int iVar1 = Dialog::GetDialogCounter();
-    return (uint32_t)(iVar1 != 0);
-}
-
 // Handles key input and dismisses UI panels based on gUIFlagDismissModeTable. Scans all active UI flags and applies dismiss action (0=ignore, 1=close, 2=block, 4=close NPC). Special handling for quest log (index 5) and quest resurrect (index 9) with tick throttle. Returns 0 if action was blocked or consumed, 1 if input should propagate.
 static uint32_t UI_HandleKeyInputAndDismiss(int32_t nKeyAction, int32_t nUIFlagToCheck) {
     DWORD dwTickCount;
@@ -4242,72 +4080,6 @@ void __stdcall UI_DrawArenaKillCount() {
     /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szScoreText, "%d", nArenaScore);
     D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszScoreText, szScoreText, 0xc);
     D2Win::Src::D2WinFont::DRAW_text(wszScoreText, 600, 0x19, 4, 0);
-}
-
-void __stdcall UI_DrawPartyRoster() {
-    // Static local variables (originally global data)
-    static int gnPartyRosterRowHeight = 0x13; D2_STATIC_GUARD(gnPartyRosterRowHeight, "D2Client::UI::ui::UI_DrawPartyRoster::gnPartyRosterRowHeight");
-
-    uint16_t* pwszLabel;
-    char* pszRosterName;
-    uint16_t* pwszPartyLabel;
-    int nRowY;
-    char szPartyIdText[20];
-    char szScoreText[12];
-    uint16_t wszScoreText[12];
-    uint16_t wszRosterName[16];
-    uint16_t wszPartyText[20];
-    uint16_t wszPartyIdNum[3];
-    int32_t nArenaScoreOrTemp;
-    Engine::Gfx::D2GFX_DrawSolidRectExBySize(0x78, 0x1e, 400, 0x15e, 0, DRAW_VERYTRANSPARENT);
-    D2RosterStrc* pRoster = GAME::Roster::GetNextRosterPlayer(nullptr);
-    D2Win::Src::D2WinFont::DRAW_text(D2Lang::StrTable::strtable::GetLocaleString(0xfa4), 0x96, 0x37, 4, 0);
-    int nRowBaseY = gnPartyRosterRowHeight * 2 + 0x1e;
-    while (pRoster) {
-      uint16_t nPartyId;
-
-      pszRosterName = GAME::Roster::GetRosterName(pRoster);
-      memset(wszRosterName, 0, 16 * sizeof(wszRosterName[0]));
-      D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszRosterName, pszRosterName, 0x10);
-      nRowY = nRowBaseY + 0x19;
-      wszRosterName[15] = 0;
-      D2Win::Src::D2WinFont::DRAW_text(wszRosterName, 0x96, nRowY, 0, 0);
-      for (int iFill = 0; iFill < 20; iFill++) {
-        wszPartyText[iFill] = L'\0';
-      }
-
-      nPartyId = GAME::Roster::GetRosterPartyId(pRoster);
-      if (nPartyId == 0xffff) {
-        pwszPartyLabel = D2Lang::StrTable::strtable::GetLocaleString(0xfaf);
-      } else {
-        wszPartyIdNum[0] = L'\0';
-        wszPartyIdNum[1] = L'\0';
-        wszPartyIdNum[2] = L'\0';
-        wsprintfA(szPartyIdText, "%d", GAME::Roster::GetRosterPartyId(pRoster));
-        D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszPartyIdNum, szPartyIdText, 2);
-        pwszLabel = D2Lang::StrTable::strtable::GetLocaleString(0xfb0);
-        D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszPartyText, pwszLabel);
-        D2Lang::Unicode::UNISYS::AppendToBuffer(wszPartyText, wszPartyIdNum);
-        wszPartyText[19] = 0;
-        pwszPartyLabel = wszPartyText;
-      }
-
-      D2Win::Src::D2WinFont::DRAW_text(pwszPartyLabel, 0x140, nRowY, 0, 0);
-      nArenaScoreOrTemp = CLIENT_IsArenaLevel();
-      if (nArenaScoreOrTemp) {
-        memset(wszScoreText, 0, 12 * sizeof(wszScoreText[0]));
-        nArenaScoreOrTemp = GAME::Roster::ROSTER_GetArenaScore(pRoster);
-        /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szScoreText, "%d", nArenaScoreOrTemp);
-        D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszScoreText, szScoreText, 0xc);
-        D2Win::Src::D2WinFont::DRAW_text(wszScoreText, 0x82, nRowY, 4, 0);
-      }
-
-      pRoster = GAME::Roster::GetNextRosterPlayer(pRoster);
-      nRowBaseY += gnPartyRosterRowHeight;
-      if (nRowBaseY > 0x145 - gnPartyRosterRowHeight) {
-        break;
-      }
-    }
 }
 
 void __stdcall UI_LoadAllPanelAssets() {
@@ -4632,24 +4404,6 @@ void __fastcall UI_ShowGoldTransactionDialog(int32_t nTransactionType) {
     }
 }
 
-int Unreferenced_00454570() {
-    Dialog::gpDialog = 0;
-    gpCurrentDialog = 0;
-    gpDialogDefaultActionCallback = 0;
-    gpUiGoldDialogCancelButton = 0;
-    gpUiGoldTransactionDialog = 0;
-    gbKeyConfigModeActiveInDialog = 0;
-    return 0;
-}
-
-void __stdcall UI_DrawDialogBackground() {
-    if (!Dialog::gpDialog) {
-      return;
-    }
-
-    Dialog::DIALOG_DrawBackground(Dialog::gpDialog);
-}
-
 // 1.14d mac: 000f86a4
 void __fastcall UI_RegisterAutoMapEventHandlers(int32_t bRegister) {
     if (bRegister) {
@@ -4675,26 +4429,6 @@ DC6 * __stdcall GetBuySellBtnDC6() {
     return pUi_Panel_buysellbtn;
 }
 
-// @sourcefile .\UI\ui.cpp
-void * __fastcall UI_LoadFileToMemory(LPCSTR szFilename, DWORD * pSize) {
-    char szNameCopy[260];
-    DWORD dwBytesRead;
-    strcpy(szNameCopy, szFilename);
-    strcat(szNameCopy, D2CMP::SRC::SpriteCache::IMAGE_ReturnImageExtension(0));
-    HANDLE hFile = CreateFileA(szFilename, 0x80000000, 0, nullptr, 3, 0x80, nullptr);
-    if (hFile == (HANDLE)-1) {
-      return nullptr;
-    }
-
-    DWORD dwFileSize = GetFileSize(hFile, nullptr);
-    *pSize = dwFileSize;
-    void* pBuffer = D2_ALLOC_AT(dwFileSize, ".\\UI\\ui.cpp", 0x18ad);
-    memset(pBuffer, 0, *pSize);
-    ReadFile(hFile, pBuffer, *pSize, &dwBytesRead, nullptr);
-    CloseHandle(hFile);
-    return pBuffer;
-}
-
 // 1.14d mac: 000f9941
 void __stdcall PALETTE_LoadLoadingScreenPalette() {
     char acStack_20c[260];
@@ -4707,10 +4441,6 @@ void __stdcall PALETTE_LoadLoadingScreenPalette() {
 // 1.14d mac: 000f9dd5
 void __fastcall SetActNo(int32_t nActNo) {
     nLoadedActNo = nActNo;
-}
-
-int32_t __stdcall DRAW_GetLoadedActNo() {
-    return nLoadedActNo;
 }
 
 // 1.14d mac: 000f9a93
@@ -4799,15 +4529,6 @@ void __fastcall DRAW_RefreshNpcDialog(int32_t nScreenMode) {
 
 uint32_t __stdcall DRAW_IsDialogActive() {
     return (uint32_t)(Dialog::gpDialog != 0);
-}
-
-uint32_t * __fastcall Unreferenced_004549d0(uint32_t * pData) {
-    uint16_t* pChars = (uint16_t*)pData;
-    for (int i = 0; i < 0x50; i++) {
-      pChars[i] = 0;
-    }
-
-    return pData;
 }
 
 // 1.14d mac: 000f57e1
@@ -5981,14 +5702,6 @@ BOOL __fastcall UI_CloseActivePanels(int32_t bForceAutomap, int32_t bAdjustMouse
     } while (true);
 }
 
-void * __fastcall MoveArgumentToEAX_Unref_0045ba90(void * pParam) {
-    return pParam;
-}
-
-void __stdcall nullSub_CharonGameDraw_Unref_00463d70() {
-
-}
-
 // 1.14d mac: 00063ac8
 void __fastcall nullSub_CharonGameDraw(int32_t nArg1, int32_t nArg2) {
 
@@ -6671,18 +6384,6 @@ static BOOL UI_IsMouseOverActiveControlConfigButton(int32_t nMouseX, int32_t nMo
       int32_t nTabIndex;
       nTabIndex = UI_GetControlConfigTabIndex(nMouseX, nMouseY);
       if (nTabIndex == nActiveButton) {
-        return 1;
-      }
-    }
-
-    return 0;
-}
-
-uint32_t __fastcall Unreferenced_004a4aa0(int32_t nIgnoredRegion) {
-    int iVar1 = 0;
-    while (!gaControlConfigRegionMouseState[iVar1] || iVar1 == nIgnoredRegion) {
-      iVar1++;
-      if (iVar1 >= 7) {
         return 1;
       }
     }
@@ -8134,10 +7835,6 @@ void __fastcall UI_DrawTextCentered(int32_t nPositionXStart, int32_t nPositionY,
     D2Win::Src::D2WinFont::DRAW_text(wszMessage, nPositionXStart, nPositionY, dwColor, 0);
 }
 
-void __stdcall CHAR_FreePanelAssets_NoOp_Unref_004b3330() {
-
-}
-
 // 1.14d mac: 000f3afc
 void __stdcall UI_ResetTradeGlobals() {
     Trade::g_nTradeWindowState = 0;
@@ -8256,10 +7953,6 @@ void __fastcall UI_CloseTradeWindow(int32_t bToggleInventory) {
     Trade::g_nTradeWindowState = 0;
 }
 
-int Unreferenced_004b8a00() {
-    return (uint32_t)(gbTradeWindowOpen == '\0');
-}
-
 // 1.14d mac: 000f3f1e
 int __stdcall TRADE_GetTradeStatus() {
     if (Trade::g_nTradeWindowState != 1 && Trade::g_nTradeWindowState != 2) {
@@ -8267,10 +7960,6 @@ int __stdcall TRADE_GetTradeStatus() {
     }
 
     return 1;
-}
-
-void __stdcall CHAR_FreePanelAssets_NoOp_Unref_004bf9c0() {
-
 }
 
 void StaticInit_6caa10() {

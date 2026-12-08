@@ -102,20 +102,6 @@ void __fastcall SOUND_SetEaxEnvironment(int32_t nEnvId) {
     gnCurrentEaxEnvironmentId = nEnvId;
 }
 
-uint32_t __thiscall SOUND_MatchesSoundId(intptr_t pSoundEntry, int32_t nSoundId) {
-    return (uint32_t)(((D2SoundChannelStrc*)pSoundEntry)->nSoundId == nSoundId);
-}
-
-void __fastcall SOUND_DetachUnit(D2ClientSoundChannelStrc * pSoundEntry) {
-    if (!pSoundEntry->pActiveSound) {
-      return;
-    }
-
-    pSoundEntry->pActiveSound->nPlayMode = 2;
-    pSoundEntry->pActiveSound->pClientChannel = 0;
-    pSoundEntry->pActiveSound = 0;
-}
-
 // 1.14d mac: 00094286
 void __fastcall SOUND_StopAndDetach(D2ClientSoundChannelStrc * ppnParam) {
     if (ppnParam->pSoundSmp) {
@@ -209,10 +195,6 @@ void __stdcall SOUND_UpdateNonLoopingStreams() {
 uint32_t __fastcall SOUND_GetStreamProgress(D2ClientSoundChannelStrc * pChannel) {
     uint32_t nProgress = D2Sound::Src::D2SoundSmp::SOUNDSMP_GetStreamProgress(pChannel->pSoundSmp);
     return nProgress;
-}
-
-void __stdcall SOUND_GetSoundMixer_Thunk() {
-    D2Sound::Src::D2SoundFast::SOUND_GetSoundMixer();
 }
 
 // 1.14d mac: 00094326
@@ -939,10 +921,6 @@ int32_t __fastcall SOUND_SelectNpcGreetingSound(D2UnitStrc * pUnit, int32_t nMod
     pGreetingSounds->nLastSoundId = nSoundId;
     pGreetingSounds->nLastRecordingIdx = Game::gnRecordingIndex();
     return nSoundId;
-}
-
-BOOL __stdcall SOUND_GetDialogDataInitialized() {
-    return gnDialogDataInitialized;
 }
 
 } // namespace D2Client::GAME::Sound

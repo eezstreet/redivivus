@@ -288,25 +288,9 @@ int32_t __fastcall NET_D2GS_CLIENT_CheckIfPacketSizeIsCorrect(uint8_t * pbPacket
     return 3;
 }
 
-void __stdcall WaitForEmptyEvent(DWORD dwTimeout) {
-    Fog::Src::WaitForEmptyEvent(gpQServer, dwTimeout);
-}
-
-void __stdcall NET_Thunk_QServerSwapWorkerSlotValue(int nWorkerIndex, int nNewSlotValueOrZero) {
-    Fog::Src::SwapWorkerSlotValue(gpQServer, nWorkerIndex, nNewSlotValueOrZero);
-}
-
-void __stdcall NET_Thunk_QServerAddGameTokenFilter(uint32_t nExpectedMaskedToken, uint32_t nMaskTableIndex) {
-    Fog::Src::AddGameTokenFilter(gpQServer, nMaskTableIndex, nExpectedMaskedToken);
-}
-
 // 1.14d mac: 002de00a
 void __stdcall NET_SetPlayersCount(int32_t nCount) {
     Fog::Src::SetPerIpConnectionLimit(gpQServer, nCount);
-}
-
-void __stdcall QSERVER_GetConnectedClients() {
-    Fog::Src::GetConnectedClients(gpQServer);
 }
 
 // 1.14d mac: 002de030
@@ -393,44 +377,15 @@ void __stdcall NET_QServer_FindIpAddressByClientIdForQServer(int32_t nClientId, 
     Fog::Src::GetClientIpStringByClientId(gpQServer, nClientId, szIpAddress, nBufferSize);
 }
 
-uint32_t __stdcall GetIpFromToken(uint32_t nToken) {
-    uint32_t uVar1 = Fog::Src::GetClientIpByToken(gpQServer, nToken);
-    return uVar1;
-}
-
-void __stdcall SERVER_GetClientSocketByToken(uint32_t nToken) {
-    Fog::Src::GetClientSocketByToken(gpQServer, nToken);
-}
-
 // 1.14d mac: 002de167
 void __stdcall NET_HACK_AddClientToHackList(int32_t nClientId, char * szText, int32_t nBanFlags) {
     Fog::Src::BanClient(gpQServer, nClientId, szText, nBanFlags);
-}
-
-void __stdcall NET_HACK_CloseAndBanHackerIP(in_addr addr, char * szFile, int32_t nLine) {
-    Fog::Src::DisconnectAndBanIp(gpQServer, (uint32_t)addr.S_un, szFile, nLine);
-}
-
-void __stdcall NET_HACK_UnlistIP(in_addr addr, char * dwDuration, uint32_t dwFlags) {
-    Fog::Src::QSHackUnlistIP(gpQServer, addr, dwDuration, dwFlags);
-}
-
-void __stdcall NET_DisconnectIP(in_addr addr, char * szText, int32_t nFlags) {
-    Fog::Src::QSDisconnectIP(gpQServer, addr, szText, nFlags);
 }
 
 // @sourcefile .\SRC\Server.cpp
 // 1.14d mac: 002de19b
 void __stdcall QSERVER_KillConnection(int32_t nClientId) {
     Fog::Src::thunk_CloseRemoteConnection(gpQServer, nClientId, ".\\SRC\\Server.cpp", 0x1d4);
-}
-
-void __stdcall NET_Thunk_QServerSetHacklistAddLineHook(fpD2QServerLineHook pfnHook) {
-    if (!gpQServer) {
-      return;
-    }
-
-    Fog::Src::SetHacklistLineHook(gpQServer, pfnHook);
 }
 
 void __stdcall NET_SetQServerCallbackFunction(void * pfnCallback) {
@@ -457,15 +412,6 @@ uint32_t __stdcall QSERVER_GetClientGameToken(uint32_t nClientId) {
     return gnDefaultClientGameToken;
 }
 
-void __fastcall NET_EnqueueClientPacket(char * szText, uint16_t nSize, int32_t nClientId) {
-    if (nSize > 0x204) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x209);
-      exit(-1);
-    }
-
-    Fog::Src::QSERVER_EnqueueClientPacket(gpQServer, szText, (uint32_t)nSize, nClientId);
-}
-
 // 1.14d mac: 002de264
 uint32_t __fastcall NET_EnqueueLocalClientPacket(char * pPacket, uint16_t nSize) {
     if (nSize > 0x204) {
@@ -477,19 +423,8 @@ uint32_t __fastcall NET_EnqueueLocalClientPacket(char * pPacket, uint16_t nSize)
     return (uint32_t)(nSendResult != 0);
 }
 
-void __stdcall NET_WaitForEmptyEvent(DWORD dwTimeout) {
-    Fog::Src::WaitForEmptyEventOrPumpIo(gpQServer, dwTimeout);
-}
-
 void __stdcall _NullSub() {
     Fog::Src::_NullSubRet4(gpQServer);
-}
-
-// @wasnamed _NullSub - one name on two different functions.
-// @evidence Forwards to QServer::_NullSubRet8(pQServer, dwParam). 0052b6f0 forwards to
-// _NullSubRet4(pQServer). Two distinct stubs.
-void __stdcall _NullSubRet8(uint32_t dwParam) {
-    Fog::Src::_NullSubRet8(gpQServer, dwParam);
 }
 
 // 1.14d mac: 002ddd40
@@ -555,10 +490,6 @@ BOOL __stdcall NET_D2GS_CLIENT_CheckIfConnectionTypeIsSinglePlayer() {
       return 1;
     }
 
-    return (uint32_t)(nD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYERUNCAPPED);
-}
-
-int Unreferenced_0052b800() {
     return (uint32_t)(nD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYERUNCAPPED);
 }
 

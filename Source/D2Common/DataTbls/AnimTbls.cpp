@@ -165,19 +165,6 @@ D2AnimDataRecordStrc * __fastcall ANIMDATA_GetAnimDataForUnit(D2UnitStrc * pUnit
     return pRecord;
 }
 
-// Sets the animation speed value in an AnimData record for a unit.
-// Builds composit name, looks up record, writes nParam to the speed field.
-void __stdcall ANIMDATA_SetAnimSpeedForUnit(D2UnitStrc * pUnit, int32_t nAnimSpeed) {
-    char szCofName[8];
-    int nCofNameLen = 0;
-    memset(szCofName, 0, sizeof(szCofName));
-    COMPOSIT::Composit::COMPOSIT_GetCofPathWithTransform(pUnit, szCofName, &nCofNameLen, 0, 1, pUnit->pInventory, -1);
-    D2AnimDataRecordStrc* pRecord = ANIMDATA_GetRecordByNameHash(szCofName);
-    if (pRecord) {
-      pRecord->nAnimSpeed = nAnimSpeed;
-    }
-}
-
 // Retrieves frame count, animation speed, and trigger frame from an AnimData
 // record by name. The trigger frame is the first non-zero byte in the
 // per-frame event array (up to 0x90 bytes). Returns 1 on success, 0 on

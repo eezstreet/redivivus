@@ -70,55 +70,6 @@ static int __stdcall ITEMMOD_RollRandomInRange(int nRangeStart, int nRangeEnd, D
     return Seed::RANDOM_RandomNumberSelector(ITEMS::Items::GetItemSeed(pUnit), nSpan) + nRangeStart;
 }
 
-// DRLGPRESET_GetObjectTableActCount
-// Returns the count of valid entries in the object preset table for a given act.
-// Iterates the global object ID table (gpsPresetObjectTable) in strides of 6, returning
-// the index of the first zero entry. Max 150 entries per act (0x96).
-int32_t __stdcall DRLGPRESET_GetObjectTableActCount(uint8_t nActNo) {
-    int nCount = 0;
-    int nStride = 0;
-    int* pObjectEntry = gpsPresetObjectTable + (uint32_t)nActNo * 0x96 + 1;
-    while (true) {
-      if (!pObjectEntry[-1]) {
-        return nCount;
-      }
-      if (!*pObjectEntry) {
-        return nCount + 1;
-      }
-      if (!pObjectEntry[1]) {
-        return nCount + 2;
-      }
-      if (!pObjectEntry[2]) {
-        break;
-      }
-      if (!pObjectEntry[3]) {
-        return nCount + 4;
-      }
-      if (!pObjectEntry[4]) {
-        return nCount + 5;
-      }
-
-      nStride += 6;
-      pObjectEntry += 6;
-      nCount += 6;
-      if (nStride < 0x96) {
-        continue;
-      }
-
-      return nCount;
-    }
-
-    return nCount + 3;
-}
-
-// DRLGPRESET_GetObjectIdFromActTable
-// Looks up an object ID from the global object preset table indexed by act and slot.
-// Accesses gpsPresetObjectTable[(act * 0x96 + index) * 4]. Used during DS1 file parsing
-// to remap object preset IDs to actual object class IDs.
-int32_t __stdcall DRLGPRESET_GetObjectIdFromActTable(uint8_t nActNo, int32_t nIndex) {
-    return gpsPresetObjectTable[(uint32_t)nActNo * 0x96 + nIndex];
-}
-
 static void * keep_0061bb50 = (0 ? (DRLGROOMEX_SetFlagsFromNearCount(*(D2RoomExStrc * *)0), (void *)0) : (void *)0);
 static void * keep_0065c620 = (0 ? (ITEMMOD_RollRandomInRange(*(int *)0, *(int *)0, *(D2UnitStrc * *)0), (void *)0) : (void *)0);
 

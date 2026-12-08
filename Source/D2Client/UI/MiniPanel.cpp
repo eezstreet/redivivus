@@ -95,14 +95,6 @@ static void MINIPANEL_DrawBackground(int32_t nPanelSection) {
     }
 }
 
-void __stdcall MINIPANEL_DrawButton(int32_t nFrameNumber, int32_t nPositionX, int32_t nPositionY) {
-    D2GfxDataStrc sGfxData;
-    memset(&sGfxData, 0, sizeof(sGfxData));
-    sGfxData.pDC6 = gpMiniPanelButtonsDC6;
-    sGfxData.nFrameNumber = nFrameNumber;
-    D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nPositionX, nPositionY, -1, DRAW_SOLID, nullptr);
-}
-
 // 1.14d mac: 000daf53
 static void MINIPANEL_CalculateButtonPositions(int32_t bIsExpansion) {
     int bSinglePlayer = gbMiniPanelSinglePlayer;
@@ -320,18 +312,6 @@ BOOL __stdcall IsRightScreenOpen() {
       gnMiniPanelRightScreen = 0;
     }
     return _bIsOpen;
-}
-
-int __fastcall Unreferenced_0047ec20(int param_1) {
-    if (param_1) {
-      BOOL BVar1;
-      BVar1 = ui::GetUIFlag(UI_MPTRADE);
-      if (!BVar1) {
-        return 1;
-      }
-    }
-
-    return 0;
 }
 
 // 1.14d mac: 000db66a

@@ -1658,15 +1658,6 @@ eCollisionFlags __fastcall RemoveGetCollision_Type(D2RoomStrc * pRoom, int32_t n
     return eCollisionResult;
 }
 
-int32_t __fastcall UpdateGetCollision_Unused(D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nCheckX, int32_t nCheckY, int32_t nType, int32_t eCollisionFlag, int32_t eCheckCollisionFlags) {
-    int32_t _eCheckResult;
-    eCollisionFlags eCheckResult;
-    RemoveCollision_Type(pRoom, nX, nY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
-    _eCheckResult = CheckCollision_BlockPlayer_Type(pRoom, nCheckX, nCheckY, static_cast<eD2CollisionShapeType>(nType), eCheckCollisionFlags);
-    AddCollision_Type(pRoom, nX, nY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
-    return _eCheckResult;
-}
-
 // 1.14d mac: 0013795c
 eCollisionFlags __fastcall UpdateGetCollision_Width(D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD2CollisionUnitSize nWidth, int32_t eCollisionFlag, int32_t eCollisionFlagCheck) {
     if (pOldRoom) {
@@ -1686,25 +1677,6 @@ uint16_t __fastcall UpdateCollision_Width(D2RoomStrc * pOldRoom, int32_t nOldX, 
 
     AddCollision_Width(pRoom, nX, nY, nWidth, eCollisionFlag);
     return 0;
-}
-
-int32_t __fastcall UpdateGetCollision_Type(D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nType, int32_t eCollisionFlag, int32_t eCollFlags) {
-    int32_t _eCheckResult;
-    eCollisionFlags eCheckResult;
-    if (pOldRoom) {
-      RemoveCollision_Type(pOldRoom, nOldX, nOldY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
-    }
-
-    _eCheckResult = CheckCollision_BlockPlayer_Type(pRoom, nX, nY, static_cast<eD2CollisionShapeType>(nType), eCollFlags);
-    if (!_eCheckResult) {
-      AddCollision_Type(pRoom, nX, nY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
-    } else {
-      if (pOldRoom) {
-        AddCollision_Type(pOldRoom, nOldX, nOldY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
-      }
-    }
-
-    return _eCheckResult;
 }
 
 void __fastcall UpdateCollision_Type(D2RoomStrc * pOldRoom, int32_t nOldX, int32_t nOldY, D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nType, int32_t eCollisionFlag) {

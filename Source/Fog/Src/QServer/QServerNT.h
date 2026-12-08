@@ -121,7 +121,6 @@ BOOL __fastcall SendToClientLocal(struct D2QServerStrc * pQServer, struct D2QSer
 int __fastcall PumpIoCompletionQueueForWorker(struct D2QServerStrc * pQServer, int nWorkerIndex, uint32_t dwTimeoutMs);
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall IoWorkerThreadMain(struct D2QServerWorkerThreadContextStrc * lpThreadParam);
-int __fastcall PumpIoCompletionQueues(struct D2QServerStrc * pQServer, uint32_t dwTimeoutMs);
 SOCKET __fastcall StartListening(struct D2QServerStrc * pQServer, uint32_t nPort);
 SOCKET __fastcall CreateSocketLocal(struct D2QServerStrc * pQServer, int nPort);
 #endif // D2_MODULE_Fog

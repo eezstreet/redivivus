@@ -111,7 +111,6 @@ bool __stdcall DEBUG_EnumerateModulesViaPsapi(int * pModuleList);
 bool DEBUG_EnumerateModulesViaToolhelp32(int * pModuleList);
 bool __fastcall DEBUG_EnumerateModulesViaPEB(int * pModuleList);
 bool __stdcall DEBUG_FormatAddressInfo(uintptr_t nAddress, struct D2FogAddressInfoStrc * pOutput);
-int Unreferenced_004067c0();
 bool __stdcall PATH_GetKnownFolderPath(LPSTR szOutPath, int32_t nBufferSize);
 #endif // D2_MODULE_Fog
 // 11 internal functions (defined in .cpp)

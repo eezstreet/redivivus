@@ -122,11 +122,6 @@ static int NPCINTRO_ListAct5[7] = { 0x208, 0x209, 0x1ff, 0x200, 0x201, 0x202, 0x
 
 namespace D2Game::Quests::QUESTS {
 
-D2UnitDataPlayerInteractedNPCStrc * __fastcall Unreferenced_00543540(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
-    return pDVar1->pInteractedNPCs[pGame->nDifficulty];
-}
-
 // @sourcefile .\QUESTS\QUESTS.CPP
 // 1.14d mac: 0021321c
 void __fastcall FreeQuestDataList(::SGAMEDATA * pGame, D2UnitQuestDataListStrc * pQuestDataList) {
@@ -197,20 +192,6 @@ D2QuestDataStrc * __fastcall GetQuestDataByQuestNoInternal(::SGAMEDATA * pGame, 
     for (pQuestData = t2_c0->pQuestData; pQuestData; pQuestData = pQuestData->pPrev) {
       if (pQuestData->nQuestNoInternal == eQuestNoInternal) {
         return pQuestData;
-      }
-    }
-
-    return nullptr;
-}
-
-int * __fastcall Unreferenced_00543690(intptr_t param_1, int param_2) {
-    for (int** ppNode = *(int***)(param_1 + 0x74); ppNode; ppNode = (int**)ppNode[1]) {
-      if (!ppNode[0]) {
-        break;
-      }
-
-      if (*ppNode[0] == param_2) {
-        return ppNode[0];
       }
     }
 
@@ -485,15 +466,6 @@ void __fastcall QUEST_OnPlayerDisconnect(::SGAMEDATA * pGame, D2UnitStrc * pPlay
     QUEST_DispatchBroadcast(true, '\0', &questArg2);
 }
 
-void __fastcall QUEST_OnUnitInteraction_Unused(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D2UnitStrc * pUnit) {
-    D2QuestArgStrc questArg;
-    questArg.pGame = pGame;
-    questArg.nEvent = 0;
-    questArg.pTarget = pUnit;
-    questArg.pPlayer = pPlayer;
-    QUEST_DispatchToUnit(false, &questArg);
-}
-
 // NOTE: Register param types inferred (medium confidence): pClient (ECX): D2ClientStrc *, pUnitStrc (EDX): D2UnitStrc *
 // 1.14d mac: 00213ced
 void __fastcall QUEST_OnNpcInteraction(D2ClientStrc * pClient, D2UnitStrc * pUnitStrc, D2UnitStrc * pUnit, D2GSPacketSrv0x27_TextStrc * pGSPacketSrv0x27_Text) {
@@ -539,15 +511,6 @@ void __fastcall QUEST_OnItemDropped(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D
     questArg.nEvent = 5;
     questArg.pTarget = pUnit;
     questArg.pPlayer = pPlayer;
-    QUEST_DispatchToUnit(false, &questArg);
-}
-
-void __fastcall QUEST_OnItemEvent_Unused(::SGAMEDATA * pGame, D2UnitStrc * pTarget) {
-    D2QuestArgStrc questArg;
-    questArg.pGame = pGame;
-    questArg.nEvent = 6;
-    questArg.pTarget = pTarget;
-    questArg.pPlayer = 0;
     QUEST_DispatchToUnit(false, &questArg);
 }
 
@@ -765,12 +728,6 @@ void __fastcall QUEST_SendQuestUpdateToPlayer(::SGAMEDATA * pGame, D2UnitStrc * 
     }
 }
 
-// 1.14d mac: 00214550
-void __stdcall QUEST_SendQuestUpdateToPlayer_HaltTail(int nLine) {
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), nLine);
-    exit(-1);
-}
-
 // 1.14d mac: 002146d5
 void __fastcall QUEST_SetStateAndBroadcast(D2QuestDataStrc * pQuestData, int nPrevStateFlag, D2UnitStrc * pUnit, ::fpExecuteOnUnitFunction fpFunction, uint8_t bExecute) {
     pQuestData->nStateFlagPrev = (uint8_t)nPrevStateFlag;
@@ -839,18 +796,6 @@ static void QUEST_ResetQuestDataForReconnect(::SGAMEDATA * pGame, eD2QuestsInter
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5f3);
       exit(-1);
     }
-}
-
-int32_t __stdcall QUEST_GetQuestSpecificDataPtr(::SGAMEDATA * pGame) {
-    if (!pGame) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7b3);
-      exit(-1);
-    }
-    if (!pGame->pQuestControl) {
-      return 0;
-    }
-
-    return pGame->pQuestControl->bPickedSet;
 }
 
 // 1.14d mac: 00214e08
@@ -997,24 +942,6 @@ void __fastcall QUEST_DispatchMonsterCreateToA2Q4(::SGAMEDATA * pGame, D2RoomStr
           return;
         }
     }
-}
-
-// Finds the QUESTINT_SistersToTheSlaughter entry in pGame's quest list (pPrev chain) and returns Q06_GetQuestSpecificFlag for it; halts (line 2140) when there is none.
-// Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
-uint32_t __fastcall QUEST_GetSistersToTheSlaughterSpecificFlag(::SGAMEDATA * pGame) {
-    uint32_t dwSpecificFlag;
-    if (pGame->pQuestControl) {
-      D2QuestDataStrc* pQuestData;
-      for (pQuestData = pGame->pQuestControl->pQuestData; pQuestData; pQuestData = pQuestData->pPrev) {
-        if (pQuestData->nQuestNoInternal == QUESTINT_SistersToTheSlaughter) {
-          dwSpecificFlag = A1Q6::Q06_GetQuestSpecificFlag(pQuestData);
-          return dwSpecificFlag;
-        }
-      }
-    }
-
-    Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x85c);
-    exit(-1);
 }
 
 // 1.14d mac: 0021520d
@@ -1478,34 +1405,6 @@ void __fastcall INTRONPC_FillInPacketWithIntroNpcIdsInAct(::SGAMEDATA * pGame, D
     }
 }
 
-uint32_t __fastcall Unreferenced_005451b0(D2UnitStrc * pUnit) {
-    uint32_t nItemClassId;
-    D2ItemsTxt* pDVar2;
-    D2UnitStrc* pUnit_00 = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pUnit->pInventory);
-    while (true) {
-      D2UnitStrc* pDVar1;
-      if (!pUnit_00) {
-        return 0;
-      }
-
-      pDVar1 = D2Common::INVENTORY::Inventory::GetCarriedItem(pUnit_00);
-      if (!pDVar1) {
-        nItemClassId = -1;
-      } else {
-        nItemClassId = pDVar1->nClassId;
-      }
-
-      pDVar2 = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-      if (pDVar2->dwBitfield1 & 2) {
-        break;
-      }
-
-      pUnit_00 = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pUnit_00);
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 00216607
 void __fastcall QUESTGUID_AddPlayerToList(D2QuestGUIDStrc * pQuestGUID, int32_t nPlayerGUID) {
     if (pQuestGUID->nPlayerCount >= 0x20) {
@@ -1562,10 +1461,6 @@ BOOL __fastcall QUEST_HasPlayerParticipated(D2QuestDataStrc * pQuestData, int32_
     }
 
     return 0;
-}
-
-int __fastcall Unreferenced_005452f0(intptr_t param_1) {
-    return (uint32_t)((D2QuestGUIDStrc*)param_1)->nPlayerCount;
 }
 
 // 1.14d mac: 002166f8
@@ -1633,17 +1528,6 @@ void __fastcall FindSpawnableLocation(D2RoomStrc * pRoom, POINT * pPoint, uint32
     }
 
     *pRoomsNear = nullptr;
-}
-
-void __fastcall Unreferenced_005454e0(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pUnit), !pUnit ? UNIT_COUNT : pUnit->eUnitType, !pUnit ? -1 : pUnit->nUnitGUID);
-    D2Common::Units::RemoveCollision_Vector(pUnit);
-    D2Common::Unit::RemoveUnitFromRoom(pUnit);
-    if (pUnit) {
-      pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
-    }
-
-    ITEMS::Items::Drop::ITEM_DeleteItemAndFreeUnit(pGame, pUnit);
 }
 
 // 1.14d mac: 00216744
@@ -2137,45 +2021,6 @@ void __fastcall AllocQuestControl(::SGAMEDATA * pGame) {
     D2BitBufferStrc* pQuestFlags = D2Common::QuestRecord::CreateBitBuffer(pGame->pMemoryPool);
     pQuestControl->pQuestFlags = pQuestFlags;
     pGame->pQuestControl = pQuestControl;
-}
-
-// Searches the quest-control timer list for the entry matching both pQuestUpdate (callback) and pQuestData (quest), unlinks it from the singly-linked list, and frees its memory. Asserts the timer list is not currently being executed (bExecuting). Logs a debug message if no matching timer is found. The game comes from pQuestData->pGame. No caller in 1.14d.
-// @sourcefile .\QUESTS\QUESTS.CPP
-void __fastcall RemoveQuestTimer(D2QuestDataStrc * pQuestData, QUESTUPDATE pQuestUpdate) {
-    ::SGAMEDATA* pGame;
-    D2QuestTimerStrc* pMemoryToFree;
-    D2QuestControlStrc* pQuestControl = pQuestData->pGame->pQuestControl;
-    if (!pQuestControl) {
-      return;
-    }
-    if (pQuestControl->bExecuting) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x42c);
-      exit(-1);
-    }
-
-    D2QuestTimerStrc* pTimerIter = pQuestControl->pTimer;
-    D2QuestTimerStrc* pPrevTimer = 0;
-    while (pMemoryToFree = pTimerIter) {
-      if (pMemoryToFree->pfUpdate == pQuestUpdate && pMemoryToFree->pQuest == pQuestData) {
-        if (!pPrevTimer) {
-          pQuestControl->pTimer = pMemoryToFree->pNext;
-        } else {
-          pPrevTimer->pNext = pMemoryToFree->pNext;
-        }
-
-        D2_FREE_POOL_AT(pQuestData->pGame->pMemoryPool, pMemoryToFree, ".\\QUESTS\\QUESTS.CPP", 0x43e);
-        return;
-      }
-
-      pPrevTimer = pMemoryToFree;
-      pTimerIter = pMemoryToFree->pNext;
-    }
-
-    if (!DEBUGPRINT) {
-      return;
-    }
-
-    PLAYER::PlayerMsg::PrepareClientMessage(pQuestData->pGame, "Error in timer usage", '\x04');
 }
 
 // Resends a player's full quest state to their client (called on (re)entering a game / quest log refresh). Sends the raw quest-record bitfield via the 0x28 PlayerQuestInfo packet, then walks the game's quest-data linked list computing each quest's display state into a 0x29-byte per-quest array using each quest's fpStatusFilter callback (or QUEST_GetQuestLogDisplayState fallback). Builds and conditionally sends a 0x50 QuestSpecial packet carrying Act1 Den-of-Evil monsters-left, Act5 RescueOnMountArreat barbarians-left, and (once the Summoner is dead and Act2 reached) Tal Rasha's tomb symbol level id. Finally sends the assembled 0x52 PlayerQuestLog packet. Halts via ErrorManager on a malformed quest list / bad filter pointer.

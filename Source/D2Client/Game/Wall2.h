@@ -47,8 +47,6 @@ namespace D2Client::GAME::Wall2 {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 void __fastcall WALL2_InitUnitGfx(struct D2UnitStrc * pUnit);
-// Debug visualisation: draws a screen-space diamond (4 lines, colour 0xFF blue) centred on pUnit's last-click screen coordinates, then renders a small solid rectangle at the unit's current world target position. Converts map coordinates to screen via CoordsMapToScreen and adjusts by world offsets. Halts with an internal error if pUnit is null.
-void __fastcall WALL2_DrawDebugUnitDiamond(struct D2UnitStrc * pUnit);
 // Client-side world-render entry for a single unit. Performs visibility culling first: skips drawing if the no-draw flag is set, a dead player whose body has no playerbody state, or a player/merc with attached/invis state; honors perspective bounds and a line-of-sight check. Computes screen X/Y (perspective-scaled with world offsets, or target X/Y otherwise) then dispatches by unit type to the gfx draw routine DRAW_WORLD_Unit_1: players run the whip/leap skill-trail pre/post hooks; monsters pass an IsMonsterGhostly palette-shift flag and run charge-trail hooks; missiles apply the MissilesTxt x/y/z offsets. On a successful draw sets UNITFLAG_AUTOMAP on the unit. Restores the default perspective factor on exit when perspective was active.
 void __fastcall DRAW_WORLD_Unit(struct D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nDrawLayer);
 void __stdcall WALL2_ResetAmbientSound();
@@ -64,11 +62,7 @@ void __fastcall FreeWall2(struct D2GameViewStrc * pGameView);
 BOOL __stdcall WALL2_CollectRoomTilesAndUnits(struct D2RoomStrc * pRoom, struct D2Wall2DrawContextStrc * pDrawContext);
 // Client render-prep: rebuilds the per-frame "wall2" tile/unit draw list for the given game view. Allocates the draw list, computes the visible screen rect (expanding by 0x30 in perspective mode) and caches it in the RECT_* globals, then resets the wall2 entry/alloc counters and zero-fills the grid cell array. Maps the view center to iso grid coords (DRLG_OrthToIsoCoordsDiv160), seeds each grid cell's iso row/col, caches the local player's tile coords (UNIT_CenterX/YCoordsDiv5, gnPlayerTileGridIndex), then walks the current room tree via CallRoomCallback(WALL2_CollectRoomTilesAndUnits) to gather drawable tiles/units. Halts via Fog error if the wall2 buffer or the player unit is missing. Side effects: mutates view draw-list fields and several render globals.
 void __fastcall WALL2_BuildSceneDrawList(struct D2GameViewStrc * pGameView, uint32_t nTickCount);
-intptr_t __fastcall Unreferenced_004dddd0(intptr_t param_1);
-void __stdcall WALL2_OnAllocGameView_NoOp_Unref_004ddde0();
 void __fastcall WALL2_OnAllocGameView_NoOp(uint8_t * * pPalPointerTable, uint8_t * pPalByteTable32x16);
-void __stdcall WALL2_OnAllocGameView_NoOp_Unref_004df920();
-void __stdcall WALL2_OnAllocGameView_NoOp_Unref_004df930();
 #endif // D2_MODULE_D2Client
 // 11 internal functions (defined in .cpp)
 

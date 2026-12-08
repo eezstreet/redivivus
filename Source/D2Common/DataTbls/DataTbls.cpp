@@ -45,20 +45,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2AllStatesDataTbl) == 0x2, "D2AllSta
 static_assert(sizeof(void*) != 4 || sizeof(D2PassiveSkillsPerClassStrc) == 0x2, "D2PassiveSkillsPerClassStrc is 0x2 bytes on x86");
 
 
-static char gszMissileNameFormat[11] = {
-    'm',
-    'i',
-    's',
-    's',
-    'i',
-    'l',
-    'e',
-    ' ',
-    '%',
-    'd',
-    '\x00'
-}; D2_STATIC_GUARD(gszMissileNameFormat, "gszMissileNameFormat");
-static char gszTxtEventsTableName[7] = { 's', 'k', 'i', 'l', 'l', 's', '\x00' }; D2_STATIC_GUARD(gszTxtEventsTableName, "gszTxtEventsTableName");
 
 namespace D2Common::DATATBLS::DataTbls {
 
@@ -339,10 +325,6 @@ void __fastcall DATATBLS_CompileSkillDescCode(char * szText, char * pRecord, int
     *(uint32_t*)(pRecord + nOffset) = nCompiledLen;
 }
 
-D2AnimDataStrc * __stdcall TXT_GetCharStatsTable() {
-    return (D2AnimDataStrc*)MonsterTbls::sgtDataTable.pTxtCharStats;
-}
-
 D2AnimDataStrc * __stdcall TXT_AnimTbls_Get() {
     return MonsterTbls::sgtDataTable.pAnimTbls;
 }
@@ -402,147 +384,6 @@ void __fastcall TXT_States_AllocItemTypesStateDataTable(D2AllStatesDataTbl * * p
       nStateIdx++;
       pItemTypeField += 0x1e;
     } while (nStateIdx < MonsterTbls::sgtDataTable.nTxtStatesSize);
-}
-
-static void GetPlayerClassIdToName(char * szResult, size_t nSize, int32_t nClassId) {
-    if ((int)nSize <= 0) {
-      return;
-    }
-
-    D2CharStatsTxt* pCharStatsTxt = nClassId >= 0 && nClassId < ITEMS::Items::sgptDataTable->nTxtCharStatsSize ? ITEMS::Items::sgptDataTable->pTxtCharStats + nClassId : nullptr;
-    if (pCharStatsTxt) {
-      char* pszClassName;
-      pszClassName = pCharStatsTxt->szClass;
-      if (*pszClassName != '\0') {
-        strncpy(szResult, pszClassName, nSize);
-        szResult[nSize - 1] = '\0';
-        return;
-      }
-    }
-
-    snprintf(szResult, nSize, "player %d", nClassId);
-    szResult[nSize - 1] = '\0';
-}
-
-static void GetMonsterClassIdToName(char * szResult, uint32_t nSize, int32_t nClassId) {
-    uint16_t wNameStr;
-    if ((int)nSize <= 0) {
-      return;
-    }
-
-    D2MonStatsTxt* pMonStatsTxt = nClassId >= 0 && nClassId < ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? ITEMS::Items::sgptDataTable->pTxtMonStats + nClassId : nullptr;
-    if (pMonStatsTxt) {
-      uint16_t* pwszLocaleName;
-      wNameStr = pMonStatsTxt->NameStr;
-      if (wNameStr != 0x1506) {
-        pwszLocaleName = D2Lang::StrTable::strtable::GetLocaleString(wNameStr);
-        D2Lang::Unicode::UNISYS::UNICODE_WideToMultiByte(szResult, (uint16_t*)pwszLocaleName, nSize);
-        return;
-      }
-    }
-
-    snprintf(szResult, nSize, "monster %d", nClassId);
-    szResult[nSize - 1] = '\0';
-}
-
-static void GetObjectClassIdToName(char * szResult, size_t nSize, int32_t nClassId) {
-    if ((int)nSize <= 0) {
-      return;
-    }
-
-    D2ObjectsTxt* _Source = ObjectTbls::TXT_Objects_GetLine(nClassId);
-    if (_Source && _Source->Name[0] != '\0') {
-      strncpy(szResult, _Source->Name, nSize);
-    } else {
-      snprintf(szResult, nSize, "object %d", nClassId);
-    }
-
-    szResult[nSize - 1] = '\0';
-}
-
-static void GetItemClassIdToName(char * szResult, uint32_t nSize, int32_t nClassId) {
-    D2ItemsTxt* pTxtItem = ItemTbls::TXT_Items_GetLine(nClassId);
-    if (pTxtItem && pTxtItem->wNameStr != 0x1506) {
-      uint16_t* pwszLocaleName;
-      pwszLocaleName = D2Lang::StrTable::strtable::GetLocaleString(pTxtItem->wNameStr);
-      D2Lang::Unicode::UNISYS::UNICODE_WideToMultiByte(szResult, (uint16_t*)pwszLocaleName, nSize);
-      return;
-    }
-    if ((int)nSize <= 0) {
-      return;
-    }
-
-    snprintf(szResult, nSize, "item %d", nClassId);
-    szResult[nSize - 1] = '\0';
-}
-
-static void GetMissileClassIdToName(char * szResult, size_t nSize, int32_t nClassId) {
-    if ((int)nSize <= 0) {
-      return;
-    }
-
-    snprintf(szResult, nSize, "missile %d", nClassId);
-    szResult[nSize - 1] = '\0';
-}
-
-char * __stdcall GetUnitClassIdToName(D2UnitStrc * pUnit, char * szResult, uint32_t nSize) {
-    *szResult = '\0';
-    if (!pUnit) {
-      printf(szResult, "NULL Unit");
-      return szResult;
-    }
-
-    switch (pUnit->eUnitType) {
-      case UNIT_PLAYER:
-        GetPlayerClassIdToName(szResult, nSize, pUnit->nClassId);
-        break;
-      case UNIT_MONSTER:
-        GetMonsterClassIdToName(szResult, nSize, pUnit->nClassId);
-        break;
-      case UNIT_OBJECT:
-        GetObjectClassIdToName(szResult, nSize, pUnit->nClassId);
-        break;
-      case UNIT_MISSILE:
-        GetMissileClassIdToName(szResult, nSize, pUnit->nClassId);
-        break;
-      case UNIT_ITEM:
-        GetItemClassIdToName(szResult, nSize, pUnit->nClassId);
-        break;
-      default:
-        printf(szResult, "Invalid Unit");
-        break;
-    }
-
-    return szResult;
-}
-
-char * __stdcall GetNameByClassIdAndType(eD2UnitType eUnitType, int16_t nClassId, char * szResult, uint32_t nSize) {
-    *szResult = '\0';
-    switch (eUnitType) {
-      case UNIT_PLAYER:
-        GetPlayerClassIdToName(szResult, nSize, (int)nClassId);
-      return szResult;
-      case UNIT_MONSTER:
-        GetMonsterClassIdToName(szResult, nSize, (int)nClassId);
-      return szResult;
-      case UNIT_OBJECT:
-        GetObjectClassIdToName(szResult, nSize, (int)nClassId);
-      return szResult;
-      case UNIT_MISSILE:
-        if ((int)nSize > 0) {
-          snprintf(szResult, nSize, "missile %d", (int)nClassId);
-          szResult[nSize - 1] = '\0';
-          return szResult;
-        }
-      break;
-      case UNIT_ITEM:
-        GetItemClassIdToName(szResult, nSize, (int)nClassId);
-      return szResult;
-      default:
-        printf(szResult, "Invalid Unit Type");
-    }
-
-    return szResult;
 }
 
 void __stdcall StoreDataTables(char * szFileName, void * pWriteBuffer, size_t nSize, uint32_t nRecordCount) {
@@ -1659,10 +1500,6 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
     }
 }
 
-void __fastcall Unreferenced_00617c20(D2PoolManagerStrc * pMemPool) {
-    TXT_AllocTxt_skill_skilldesc(pMemPool);
-}
-
 // Frees all skills and skill-description txt table allocations from the global sgtDataTable. Releases pSkillsPerClassCounter, pSkillsPerClassStrc, pPassiveSkillsPerClassStrc, pSkillsCodeUnk1, pSkillsDescCodeUnk1, pTxtSkills (with a -1 entry offset when gpaMiscTxtTables is set), and pTxtSkillDesc. Also frees the txt link structures for skills and skill descriptions and resets all associated counts to zero.
 // @sourcefile .\DATATBLS\DataTbls.cpp
 void __stdcall DATATBLS_FreeSkillsTxtTables() {
@@ -1944,22 +1781,6 @@ void __fastcall TXT_AllocTxt_pettype(D2PoolManagerStrc * pMemory) {
     MonsterTbls::sgtDataTable.nTxtPetTypeSize = 0x100;
 }
 
-// @sourcefile .\DATATBLS\DataTbls.cpp
-void __stdcall DATATBLS_FreePetTypeTxtTables() {
-    if (MonsterTbls::sgtDataTable.pTxtPetType) {
-      D2PetTypeTxt* pMemoryToFree;
-      if (gbTxtAllocCountHeader) {
-        pMemoryToFree = (D2PetTypeTxt*)(MonsterTbls::sgtDataTable.pTxtPetType[-1].nSkillId + 0xe);
-        D2_FREE_POOL_AT(nullptr, pMemoryToFree, ".\\DATATBLS\\DataTbls.cpp", 0x924);
-      } else {
-        pMemoryToFree = MonsterTbls::sgtDataTable.pTxtPetType;
-        D2_FREE_POOL_AT(nullptr, pMemoryToFree, ".\\DATATBLS\\DataTbls.cpp", 0x926);
-      }
-    }
-
-    Fog::Src::Excel::STRUCT_FreeTxtLink(MonsterTbls::sgtDataTable.pTxtPetTypeLink);
-}
-
 // Tears down all D2Common data tables loaded from TXT/BIN files at shutdown or reload. Calls every subsystem's dedicated Free function (skills, states, items, monsters, levels, objects, overlays, missiles, tokens, inventory, arena, cube, etc.) and directly frees CharStats, PetType, Experience, and DifficultyLevels blocks via Fog::Memory::FreeServerMemory.
 // @sourcefile .\DATATBLS\DataTbls.cpp
 void __stdcall FreeTables() {
@@ -2118,10 +1939,6 @@ void __stdcall TXT_InitTxtFiles(D2PoolManagerStrc * pMemory, int32_t nZero2, int
     Txt::Cube::CUBE_LoadCubeMainTable(pMemory);
     TXT_AllocTxt_difficultylevels(pMemory);
     MonsterTbls::TXT_FreeTxt_sounds();
-}
-
-D2AnimDataStrc * __stdcall LOGGING_GetLogFile() {
-    return (D2AnimDataStrc*)Logging::pLOGFILE;
 }
 
 } // namespace D2Common::DATATBLS::DataTbls

@@ -67,31 +67,6 @@ namespace D2CMP::Draw {
 uint8_t __stdcall D2GFX_FindNearestPaletteIndex(LPPALETTEENTRY pPallete, uint32_t nPaletteSize, int32_t nRed, int32_t nGreen, int32_t nBlue);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2CMP)
-void __fastcall DRAW_ConvertPaletteRGBtoHSL(struct D2HSLColorStrc * pHSLOut, uint8_t * pRGBIn);
-// No register arguments: EAX is first written by FNSTSW AX at 00604fee and only carries the x87 status word (1.14d asm).
-double __stdcall DRAW_GetHueSector(double m1, double m2, double dHue);
-void __stdcall thunk_D2MEM_VirtualFree(LPVOID pMemory);
-uint8_t __stdcall DRAW_FindFarthestPaletteColor(uint8_t * pPalette, int nPaletteSize, int nRed, int nGreen, int nBlue);
-int Unreferenced_006052f0();
-void __stdcall DRAW_SetTransparentColorRGB(uint32_t nRGB);
-BOOL __fastcall DRAW_LoadPaletteFromPCX(LPCSTR szFilePath);
-BOOL __stdcall DRAW_InitPalette(LPCSTR szPaletteFile, int nStartIndex, int nEndIndex);
-void __stdcall DRAW_SetTransparentColorEnabled(BOOL bEnabled);
-uint8_t __stdcall DRAW_FindNearestPaletteColor(uint8_t nRed, uint8_t nGreen, uint8_t nBlue);
-int __stdcall DRAW_ConvertRGBAToIndexed(uint8_t * pRGBAIn, uint8_t * pIndexedOut, int nPixelCount, pfnRGBToPaletteIndex pfnCustomColorFinder);
-void __stdcall DRAW_SetDarkThresholdEnabled(BOOL bEnabled);
-void __stdcall DRAW_SetPaletteMask(uint8_t * pMaskData);
-void __stdcall DRAW_BuildAlphaBlendTables(LPPALETTEENTRY pPalette);
-void __stdcall DRAW_BuildAdditiveBlendTable(LPPALETTEENTRY pPalette);
-void __stdcall PALETTE_BuildAdditiveBlendTable_Callback(LPPALETTEENTRY pPalette, int unused);
-void __stdcall DRAW_BuildMultiplicativeBlendTable(LPPALETTEENTRY pPalette);
-void __stdcall DRAW_BuildScreenBlendAndDesatTable(LPPALETTEENTRY pPalette);
-void __stdcall DRAW_BuildColorTintTable(LPPALETTEENTRY pPalette);
-void __stdcall DRAW_BuildDarkenTable(LPPALETTEENTRY pPalette);
-void __stdcall DRAW_BuildBrightenTable(LPPALETTEENTRY pPalette);
-void __stdcall DRAW_BuildHSLTransformTables(LPPALETTEENTRY pPalette, struct D2HSLColorStrc * pHSLPalette);
-LPPALETTEENTRY __stdcall DRAW_BuildAllPaletteTables(tagPALETTEENTRY * pPaletteEntry);
-void __stdcall DRAW_BuildPaletteTablesWrapper(tagPALETTEENTRY * pPaletteEntry, uint32_t * pdwSizeOut);
 #endif // D2_MODULE_D2CMP
 // 2 internal functions (defined in .cpp)
 

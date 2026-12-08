@@ -680,15 +680,6 @@ bool __fastcall Q06_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
     /* Otherwise inactive */ return false;
 }
 
-// A1Q6 small accessor: returns a quest-specific flag byte ([pQuestSpecific+0x194]) when the quest's active byte (+9) is set, else returns 1 (default). No quest-record state access.
-uint32_t __fastcall Q06_GetQuestSpecificFlag(D2QuestDataStrc * pQuestData) {
-    if (pQuestData->bIsNotIntroduction != '\0') {
-      return (uint32_t)pQuestData->pQuestSpecificData.pA1Q6->bAndarielKilled;
-    }
-
-    return 1;
-}
-
 // A1Q6 fpSequenceFilter: if stateFlag==0 and quest is live (bIsNotIntroduction), schedules Q06_QuestUpdate on a 0x14-tick timer to introduce the quest. No quest-record access.
 // 1.14d mac: 0022026e
 bool __fastcall Q06_SequenceFilter(D2QuestDataStrc * pQuestData) {

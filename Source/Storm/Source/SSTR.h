@@ -124,89 +124,12 @@ int __stdcall UTF8_ToUTF16(WCHAR * pszUTF16Out, int nOutMaxCodeUnits, uint8_t * 
 int __stdcall TRANSTBL_Latin1ToUnicode(uint16_t * dest, uint8_t * src, int count);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
-char * __stdcall SSTR_FindChar(char * szText, char cTarget, int32_t bFromEnd);
-// @oracle PPC Mac Storm 1.10b export table (337 named TVector symbols), the authoritative Storm API.
-// @oracle-signature SStrToInt(const char *)
-// @oracle-basis One parameter. Consumes an optional leading '-', accumulates decimal digits, negates on the sign.
-// Signed conversion. Its neighbour has no sign handling at all and is SStrToUnsigned.
-// @sourcefile-storm .\SOURCE\SSTR.CPP  (first-party: SStrDup's own SMemAlloc call site names it)
-// @wasnamed SSTR_AtoiSigned
-int32_t __stdcall SStrToInt(char * szText);
-// @oracle PPC Mac Storm 1.10b export table (337 named TVector symbols), the authoritative Storm API.
-// @oracle-signature SStrToUnsigned(const char *)
-// @oracle-basis One parameter. Identical digit loop to SStrToInt with the sign handling absent, so it cannot produce
-// a negative result. Unsigned conversion.
-// @sourcefile-storm .\SOURCE\SSTR.CPP  (first-party: SStrDup's own SMemAlloc call site names it)
-// @wasnamed SSTR_AtoiUnsigned
-uint32_t __stdcall SStrToUnsigned(char * szText);
-// Storm 64-bit string hash: hash = (table[c>>4]-table[c&15]) ^ (seed2+hash); seed2 = seed2*33 + c + hash + 3, per char (upper-cased and '/'->'\\' unless bCaseSensitive); qwSeed 0 means 0x7fed7fed7fed7fed; a 0 result becomes 1.
-// Provenance: 1.14d asm 00413dc0-00413f2c (SUB/SBB [c*8+0x6cee70]/[+0x6cee74], __allmul by 0x21, RET 0x10).
-ULONGLONG __stdcall SStrHash64(uint8_t * pszText, uint8_t bCaseSensitive, ULONGLONG qwSeed);
 // Bob Jenkins hash over a byte buffer.
 // Name from the PowerPC 1.13c Storm traceback table (bjhash @10047b40).
 uint32_t __fastcall SSTR_bjhash(uint8_t * pData, uint32_t nLength, uint32_t nInitVal);
-double __fastcall _Pow_int(uint32_t nValue, double dBase);
-// Scales dBase by a power of ten. Returns a double in ST(0), not through a hidden return pointer, so dBase sits at Stack[0x4] and nExp at Stack[0xc]. An 80-bit x87 return type would make Ghidra add a __return_storage_ptr__ at Stack[0x4] and shift every argument by four bytes.
-double SSTR_PowDoubleInt(double dBase, int nExp);
 void __stdcall SSTR_InitializeFloatDigits();
 void __stdcall SStrInitialize();
-// Converts a decimal string to a SIGNED 64-bit integer returned in EDX:EAX. Handles a
-// negative sign prefix; returns 0 for NULL input.
-// @retype uint32_t@EAX -> longlong@EDX:EAX, 2026-08-28, from the disassembly - NOT from the comment
-// and NOT from the oracle (Metrowerks mangling never encodes return types, so no export table can
-// settle a return type).
-// @evidence EDX is live at every return. The NULL path at 00414397 does XOR EAX,EAX; XOR EDX,EDX -
-// it explicitly zeroes BOTH halves. The main epilogue at 0041449e does MOV EAX,ESI; XOR EDX,EDX and
-// then, for a negative input, NEG EAX; ADC EDX,0; NEG EDX - the canonical two's-complement negate of
-// an EDX:EAX pair. A uint32_t return has no reason to touch EDX at all.
-// @note the magnitude saturates at 32 bits (it comes from ESI), so the value range is only +/-2^32,
-// but the ABI contract is a full 64-bit EDX:EAX return and callers must be given that.
-// @oracle Real Storm export name. The PEF loader export table of 1.10b Storm_ppc32 holds 936 exports
-// (923 tvect + 13 data) and the build carries 1999 traceback names. An earlier note here cited a
-// "337-name TVector export table" and 1228 names; both were wrong - 337 came from a partial harvest
-// that never parsed the export table, and 1228 was Ghidra's .debug namespace count, not the traceback
-// total.
-// @caveat PPC SStrToInt64 @10048440 is a 36-byte delegation to an MSL routine whereas 1.14d hand-rolls
-// the parse; the implementations diverge even though the contract does not.
-int64_t __stdcall SStrToInt64(char * pStr);
-// Converts a decimal string to a double. Handles a negative sign, overflow via double
-// accumulation, and the decimal point via the locale table.
-// @retype float@EAX -> double@ST0, 2026-08-28, from the disassembly - NOT from the comment and NOT
-// from the oracle (Metrowerks mangling never encodes return types).
-// @evidence It returns ST(0) with NO narrowing store: the epilogue at 004146e0 is
-// FMUL double ptr [EBP-8]; FCHS; RET 4, and the NULL path at 004144df is FLDZ; RET 4. The decisive
-// contrast is its twin SStrToFloat @004146f0 IN THE SAME MODULE, whose epilogues at 00414916 and
-// 00414923 both do FSTP float ptr [EBP+8]; FLD float ptr [EBP+8] - the MSVC float-return round-trip
-// through a 4-byte temp. That narrowing is what a float return looks like here, and this function does
-// not do it. The old EAX return storage was wrong for both of them regardless of width: an x87 result
-// is returned in ST(0), never in EAX.
-// @oracle Real Storm export name. The PEF loader export table of 1.10b Storm_ppc32 holds 936 exports
-// (923 tvect + 13 data) and the build carries 1999 traceback names. An earlier note here cited a
-// "337-name TVector export table" and 1228 names; both were wrong.
-double __stdcall SStrToDouble(char * pStr);
-// Converts a decimal string to a float.
-// @retype storage only: float@EAX -> float@ST0, 2026-08-28. The TYPE was already correct and was NOT
-// changed; only the return STORAGE was wrong.
-// @evidence Both epilogues (00414916, 00414923) do FSTP float ptr [EBP+8]; FLD float ptr [EBP+8],
-// leaving the narrowed result in ST(0), and the NULL path at 0041470f is FLDZ; RET 4. An x87 result is
-// returned in ST(0), never in EAX. That explicit 4-byte round-trip is also the evidence that its twin
-// SStrToDouble @004144c0, which has no such narrowing, returns a double.
-float __stdcall SStrToFloat(char * pStr);
-int __stdcall UTF16_CalculateUTF8Length(uint16_t * pszUTF16, int nMaxChars, int * pnCharsRead);
-int __stdcall UTF8_CalculateUTF16Length(char * szText, int nMaxBytes, int * pnBytesRead);
 uint32_t __stdcall UTF8_DecodeNextChar(uint8_t * pbText, int * pnBytesRead);
-void __stdcall SUniSPutUTF8(uint32_t uCodepoint, uint8_t * pbOut);
-// ECX is not an argument: neither this body nor UTF8_AdvanceToCharBoundary reads it.
-int __stdcall UTF8_StepBackOneChar(uint8_t * str_base, int position);
-// ECX is not an argument: neither this body nor UTF8_AdvanceToCharBoundary reads it.
-int __stdcall UTF8_StepForwardOneChar(uint8_t * str_base, int position);
-void __stdcall TRANSTBL_UnicodeToLatin1(uint8_t * pbOut, uint16_t * pSrcUTF16, int nCount);
-void __stdcall TRANSTBL_UnicodeToLatin2(uint8_t * pbOut, uint16_t * pSrcUTF16, int nCount);
-void __stdcall TRANSTBL_UnicodeToKorean(uint8_t * pbOut, uint16_t * pSrcUTF16, int nCount);
-// ECX is not an argument: neither this body nor TRANSTBL_SingleByteToUnicode reads it.
-void __stdcall TRANSTBL_Latin2ToUnicode(uint16_t * dest, uint8_t * src, int count);
-// ECX is not an argument: neither this body nor TRANSTBL_SingleByteToUnicode reads it.
-void __stdcall TRANSTBL_KoreanToUnicode(uint16_t * dest, uint8_t * src, int count);
 #endif // D2_MODULE_Storm
 // 4 internal functions (defined in .cpp)
 

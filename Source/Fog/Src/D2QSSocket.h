@@ -38,9 +38,6 @@ void __stdcall QSSOCKET_SetCallbackHandler2(struct D2QSSocketStrc * pQSSocket, i
 int __stdcall ReceiveLoopCallback(struct D2QSSocketStrc * pQSSocket);
 // lpStartAddress parameter of CreateThread
 DWORD __stdcall QSSOCKET_ThreadEntryPoint(struct D2QSSocketStrc * lpThreadParam);
-HANDLE __stdcall QSSOCKET_Initialize(struct D2QSSocketStrc * pQSSocket);
-DWORD __stdcall QSSOCKET_WaitForEvent(struct D2QSSocketStrc * pQSSocket, DWORD dwTimeout);
-void __stdcall QSSOCKET_SignalEvent(struct D2QSSocketStrc * pQSSocket);
 int __stdcall NET_MCP_CLIENT_SendPacketToQSocket(struct D2QSSocketStrc * pQSocket, char * pBytes, uint16_t nSize);
 #endif // D2_MODULE_Fog
 // 3 internal functions (defined in .cpp)

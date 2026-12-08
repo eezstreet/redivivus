@@ -201,9 +201,6 @@ void __fastcall Q04_SendStonesOrderToClient(::SGAMEDATA * pGame, struct D2UnitSt
 // its sequence filter. Asserts the next filter pointer is valid.
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a1q4.cpp
 bool __fastcall Q04_SequenceFilter(struct D2QuestDataStrc * pQuestData);
-// A1Q4 — Q04_SetCainRescuedFlag: sets the quest sub-struct "Cain rescued" byte
-// (offset 0x63) to 1. Setter only.
-void __fastcall Q04_SetCainRescuedFlag(::SGAMEDATA * pGame);
 // A1Q4 — Q04_SetSecretCowLevelDiscovered (per-player iterate callback).
 // If the player is in LEVEL_MooMooFarm (the Secret Cow Level, which reuses A1Q4's
 // quest record), sets quest record Step0x10 to mark the cow level as discovered.
@@ -215,12 +212,6 @@ BOOL __fastcall Q04_SetSecretCowLevelDiscovered(::SGAMEDATA * pGame, struct D2Un
 // mark all players via Q04_SetSecretCowLevelDiscovered, and drop 8 reward items at the
 // target. Cow Level is bookkept inside A1Q4's quest record via Step0x10/Step0x11.
 void __fastcall Q04_Callback08_MonsterKilled(struct D2QuestDataStrc * pQuestData, struct D2QuestArgStrc * pQuestArgs);
-// A1Q4 — Q04_SetScrollActivatedFlag: sets the quest sub-struct flag at offset 0x52
-// ("scroll/portal activated") to 1. Setter only.
-void __fastcall Q04_SetScrollActivatedFlag(::SGAMEDATA * pGame);
-// A1Q4 — Q04_GetPortalCreatedFlag: returns the quest sub-struct flag at offset 0x62
-// (portal-created). Halts via ErrorManager if quest data is missing. Getter only.
-int __fastcall Q04_GetPortalCreatedFlag(::SGAMEDATA * pGame);
 // A1Q4 — Objects_InitFn09: init callback for a quest object (the Cairn-stones /
 // Cain-gibbet area object). When quest active, sets its anim/active sub-flags and
 // pushes the update flag so the object renders in the correct state. No quest transition.
@@ -292,14 +283,6 @@ uint32_t __fastcall Q04_IsTristramActive(::SGAMEDATA * pGame);
 // drop; subsequent calls drop one shield-type item per scheduled event until the
 // counter is exhausted. No quest record transition.
 void __fastcall Q04_DropShieldRewards(struct D2QuestDataStrc * pQuestData, struct D2UnitStrc * pUnit);
-// A1Q4 — Q04_SetCainUnitGUID: stores Cain's unit GUID into the quest sub-struct
-// (field_0xB0). Setter only.
-void __thiscall Q04_SetCainUnitGUID(::SGAMEDATA * pThis, int32_t nCainGUID);
-// A1Q4 — Q04_ForceStartQuestProgression: one-shot (guarded by flag 0x65) debug/forced
-// advance that activates the quest objects (Q04_ActivateCairnStonesAndTree) and jumps the
-// step flag straight to 6 (Cain freed). Halts if quest data missing.
-// @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a1q4.cpp
-void __fastcall Q04_ForceStartQuestProgression(::SGAMEDATA * pGame);
 // A1Q4 — Q04_Callback_03 (quest event handler, slot 3): gossip/dialogue progression.
 // On gossip index 0x26 (and not already advanced) sets step flag 5 and broadcasts step 4.
 // On index 1 removes the player from lists and, if at step 2, advances step to 3.

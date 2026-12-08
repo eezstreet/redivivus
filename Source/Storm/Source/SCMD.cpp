@@ -25,17 +25,6 @@ typedef int (__stdcall *pfnSCmdUnknownArgCallback)(char * szArg);
 typedef BOOL (__stdcall *SCMDCALLBACK)(CMDPARAMS * pParams, char * szCmdLine);
 #endif
 
-static char gszSCMD_Delim_1[9] = {
-    ' ',
-    ',',
-    ';',
-    '"',
-    '\x09',
-    '\x0a',
-    '\x0d',
-    '\x1a',
-    '\x00'
-}; D2_STATIC_GUARD(gszSCMD_Delim_1, "gszSCMD_Delim_1");
 StormLinkedListStrc gStormCmdListHeadBackslash = {
     /* .nLinkOffset = */ 0x0,
     /* .head = */ {
@@ -210,63 +199,6 @@ static BOOL __stdcall SCMD_ProcessFile(char * filename, StormCmdProcessingStrc *
     return nResult;
 }
 
-intptr_t __fastcall Unreferenced_006c4010(StormLinkStrc * pLink) {
-    return pLink->pNext <= 0 ? 0 : pLink->pNext;
-}
-
-uintptr_t __fastcall TSLink_RawNext_006c4020(StormLinkStrc * pLink) {
-    return pLink->pNext;
-}
-
-intptr_t __fastcall Unreferenced_006c40b0(StormLinkedListStrc * pList) {
-    StormLinkStrc* pSVar1 = &pList->head;
-    pSVar1->pPrevLink = pSVar1;
-    pList->head.pNext = ~(uintptr_t)pSVar1;
-    return ~(uintptr_t)pSVar1;
-}
-
-intptr_t __fastcall Unreferenced_006c40d0(StormLinkStrc * pLink) {
-    return pLink->pNext <= 0 ? 0 : pLink->pNext;
-}
-
-uintptr_t __fastcall TSList_Head_006c40e0(StormLinkedListStrc * pList) {
-    return (intptr_t)pList->head.pNext > 0 ? pList->head.pNext : 0;
-}
-
-StormLinkStrc * __fastcall TSLink_Construct_006c40f0(StormLinkStrc * pLink) {
-    pLink->pPrevLink = 0;
-    pLink->pNext = 0;
-    return pLink;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006c4100(StormLinkStrc * pNode) {
-    StormLinkStrc** ppPrevSlot;
-    StormLinkStrc* pPrev = pNode->pPrevLink;
-    if (!pPrev) {
-      return;
-    }
-
-    ppPrevSlot = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *ppPrevSlot = pPrev;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006c4250(StormLinkStrc * pNode) {
-    StormLinkStrc** ppPrevSlot;
-    StormLinkStrc* pPrev = pNode->pPrevLink;
-    if (!pPrev) {
-      return;
-    }
-
-    ppPrevSlot = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *ppPrevSlot = pPrev;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
 // @blizzard FindFlagDef (SCMD.CPP)
 static CMDDEF * __stdcall SCMD_FindFlagDef(CMDDEF * cmdList, char * str, int minLen) {
     int nStrLen = SSTR::SStrLen(str);
@@ -290,71 +222,6 @@ static CMDDEF * __stdcall SCMD_FindFlagDef(CMDDEF * cmdList, char * str, int min
     }
 
     return pBest;
-}
-
-StormLinkedListStrc * __fastcall Unreferenced_006c4360(StormLinkedListStrc * pList) {
-    TSLink_Construct(&pList->head);
-    pList->head.pPrevLink = &pList->head;
-    pList->nLinkOffset = 0;
-    pList->head.pNext = ~(uintptr_t)&pList->head;
-    return pList;
-}
-
-StormLinkStrc * __fastcall TSLink_Construct_006c43a0(StormLinkStrc * pLink) {
-    pLink->pPrevLink = 0;
-    pLink->pNext = 0;
-    return pLink;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006c43b0(StormLinkStrc * pNode) {
-    StormLinkStrc** ppPrevSlot;
-    StormLinkStrc* pPrev = pNode->pPrevLink;
-    if (!pPrev) {
-      return;
-    }
-
-    ppPrevSlot = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *ppPrevSlot = pPrev;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-StormLinkStrc * __fastcall Unreferenced_006c4470(StormLinkStrc * pLink) {
-    pLink->pPrevLink = 0;
-    pLink->pNext = 0;
-    return pLink;
-}
-
-void __fastcall LINKEDLIST_UnlinkSelf_Unref_006c4480(StormLinkStrc * pNode) {
-    StormLinkStrc** ppPrevSlot;
-    StormLinkStrc* pPrev = pNode->pPrevLink;
-    if (!pPrev) {
-      return;
-    }
-
-    ppPrevSlot = (StormLinkStrc**)D2_StormNextLink(pNode, -1);
-    *ppPrevSlot = pPrev;
-    pNode->pPrevLink->pNext = pNode->pNext;
-    pNode->pPrevLink = 0;
-    pNode->pNext = 0;
-}
-
-CMDDEF * __thiscall SCMD_FreeNode(CMDDEF * pThis, uint8_t bFreeMemory) {
-    StormLinkStrc* pListHead = (StormLinkStrc*)pThis->pPrev;
-    if (pListHead) {
-      StormLinkStrc* pPrevLink;
-      pPrevLink = (StormLinkStrc*)D2_StormNextLink(pThis, -1);
-      pPrevLink->pPrevLink = pListHead;
-      pThis->pPrev->pNext = pThis->pNext;
-      pThis->pPrev = nullptr;
-      pThis->pNext = nullptr;
-    }
-    if (bFreeMemory & 1) {
-      SMem::SMemFree(pThis, "delete", -1, 0);
-    }
-
-    return pThis;
 }
 
 // Registers one command-line argument definition into Storm's command list.
@@ -635,128 +502,6 @@ static BOOL __fastcall SCMD_ProcessToken(char * str, int noFileExpand, StormCmdP
     return 0;
 }
 
-// @blizzard SCmdCheckId (SCMD.CPP)
-uint32_t __stdcall SCmdCheckId(int nCmdId) {
-    CMDDEF* pCmdNode;
-    int nListIndex = 0;
-    do {
-      StormLinkedListStrc* pListHead;
-      pListHead = &gStormCmdListHeadSlash;
-      if (!nListIndex) {
-        pListHead = &gStormCmdListHeadBackslash;
-      }
-
-      for (pCmdNode = (CMDDEF*)pListHead->head.pNext; (intptr_t)pCmdNode > 0; pCmdNode = pCmdNode->pNext) {
-        if (pCmdNode->nCmdGroupId == nCmdId) {
-          return pCmdNode->bSupplied;
-        }
-      }
-
-      nListIndex++;
-    } while (nListIndex <= 1);
-
-    return 0;
-}
-
-// Tears the SCmd module down: frees the allocated string value at +0x3c of every string-typed command node in both lists, frees every node in both lists, and clears gbScmdHasPriorityCommand. No arguments.
-// @oracle SCmdDestroy
-// @oracle-source PEF traceback-table function name .SCmdDestroy @10008d10 in Mac PPC 1.10b Storm. Internal (not in the 337-name export table), but a first-party compiler-emitted symbol.
-// @rename-basis Behaviour. The only zero-argument SCmd function, and the only one that tears the whole module down rather than acting on one command. The PPC SCmd module contains exactly one such function and it is named .SCmdDestroy.
-// @former-name SCMD_Cleanup
-// @sourcefile .\SOURCE\SCMD.CPP
-uint32_t __stdcall SCmdDestroy() {
-    intptr_t pNode;
-    int nListIndex = 0;
-    do {
-      StormLinkedListStrc* pListHead;
-      pListHead = &gStormCmdListHeadSlash;
-      if (!nListIndex) {
-        pListHead = &gStormCmdListHeadBackslash;
-      }
-
-      for (pNode = pListHead->head.pNext; pNode > 0; pNode = (intptr_t)((CMDDEF*)pNode)->pNext) {
-        if ((((CMDDEF*)pNode)->nArgTypeFlags & 0x30000) == 0x20000 && ((CMDDEF*)pNode)->uValue.szStringValue) {
-          SMem::SMemFree(((CMDDEF*)pNode)->uValue.szStringValue, ".\\SOURCE\\SCMD.CPP", 0x212, 0);
-          ((CMDDEF*)pNode)->uValue.szStringValue = 0;
-        }
-      }
-
-      nListIndex++;
-    } while (nListIndex <= 1);
-
-    ((TSList<CMDDEF, TSGetLink<CMDDEF>>*)&gStormCmdListHeadBackslash)->Clear();
-    ((TSList<CMDDEF, TSGetLink<CMDDEF>>*)&gStormCmdListHeadSlash)->Clear();
-    gbScmdHasPriorityCommand = 0;
-    return 1;
-}
-
-// Internal helper. Walks both registered-command lists for the node whose id at +0xc equals dwCmdId and returns that node's value at +0x3c, or 0.
-// @rename-basis Descriptive only - this makes no Storm API claim. It is not an export: the PPC build inlines this lookup into SCmdGetBool @10008b10, where the same two list heads, the same +0xc id compare and the same +0x3c load appear verbatim. Renamed because the old name was wrong on every count - it is not Fog, it allocates nothing, and there is no buffer.
-// @former-name FOG_AllocateBuffer
-// @namespace-fix moved Global -> Storm::Source::SCMD
-// @blizzard SCmdGetNum (SCMD.CPP)
-int __stdcall SCmdGetNum(int nCmdId) {
-    CMDDEF* pCmdNode;
-    int nListIndex = 0;
-    do {
-      StormLinkedListStrc* pListHead;
-      pListHead = &gStormCmdListHeadSlash;
-      if (!nListIndex) {
-        pListHead = &gStormCmdListHeadBackslash;
-      }
-
-      for (pCmdNode = (CMDDEF*)pListHead->head.pNext; (intptr_t)pCmdNode > 0; pCmdNode = pCmdNode->pNext) {
-        if (pCmdNode->nCmdGroupId == nCmdId) {
-          return pCmdNode->uValue.bValue;
-        }
-      }
-
-      nListIndex++;
-    } while (nListIndex <= 1);
-
-    return 0;
-}
-
-// Retrieves the string value stored for a registered command id. Clears the caller's buffer, walks both command lists for the node whose id at +0xc matches, and SStrCopy's the node's value pointer at +0x3c into the buffer.
-// @oracle SCmdGetString
-// @oracle-source Storm export vector SCmdGetString @100cbc8c -> code 10008890 in Mac PPC 1.10b Storm
-// @rename-basis Cross-architecture body match. PPC 10008890 reads r3, r4 and r5 - three arguments - and its first executed statement is "if (r4 != 0) *(char*)r4 = 0; else <error>". This function opens with exactly that: if (pszBuffer) *pszBuffer = 0, then NULL-buffer or zero-size -> SetLastError(0x57). It then walks the same two list heads and reads the same node fields (+0xc id, +0x3c value) that SCmdGetBool reads, but copies the value as a string into the caller's bounded buffer.
-// @former-name FOG_CopyStringToBuffer (invented, and in the wrong module - it is not Fog)
-// @namespace-fix moved Global -> Storm::Source::SCMD
-uint32_t __stdcall SCmdGetString(int dwCmdId, char * szText, int dwBufferSize) {
-    CMDDEF* pCmdNode;
-    if (szText) {
-      *szText = '\0';
-    }
-
-    D2_CHECKS_BEGIN;
-    D2_CHECK(szText);
-    D2_CHECK(dwBufferSize);
-    D2_CHECKS_END(SErr::SErrSetLastError(0x57), 0);
-    int nListIndex = 0;
-    do {
-      StormLinkedListStrc* pListHead;
-      pListHead = &gStormCmdListHeadSlash;
-      if (!nListIndex) {
-        pListHead = &gStormCmdListHeadBackslash;
-      }
-
-      for (pCmdNode = (CMDDEF*)pListHead->head.pNext; (intptr_t)pCmdNode > 0; pCmdNode = pCmdNode->pNext) {
-        if (pCmdNode->nCmdGroupId == dwCmdId) {
-          if (pCmdNode->uValue.szStringValue) {
-            SSTR::SStrCopy(szText, pCmdNode->uValue.szStringValue, dwBufferSize);
-          }
-
-          return 1;
-        }
-      }
-
-      nListIndex++;
-    } while (nListIndex <= 1);
-
-    return 0;
-}
-
 // Registers an array of dwCount command-argument definitions by calling SCmdRegisterArgument once per 16-byte record. NULL list -> SetLastError(0x57); stops and returns FALSE on the first failed registration.
 // @oracle SCmdRegisterArgList
 // @oracle-source Storm export vector SCmdRegisterArgList @100cbca4 -> code 10008550 in Mac PPC 1.10b Storm
@@ -801,16 +546,6 @@ BOOL __fastcall SCMD_ProcessString(char * * ppszCursor, StormCmdProcessingStrc *
     return !**ppszCursor;
 }
 
-// Returns TRUE when the registered command with this id has a non-zero value. Looks the id up with SCMD_FindCommandValueById 006c4d70 and normalises the result to 0/1 with NEG/SBB/NEG.
-// @oracle SCmdGetBool
-// @oracle-source Storm export vector SCmdGetBool @100cbc84 -> code 10008b10 in Mac PPC 1.10b Storm
-// @rename-basis Cross-architecture body match, with the field offsets carrying the argument. PPC 10008b10 reads r3 only - one argument - then walks the two command-list heads at +8, compares node +0xc against the id and returns node +0x3c (10008b60: lwz r0,0xc(r3); cmplw r0,r25; 10008b6c: lwz r3,0x3c(r3)). This function does precisely that through the shared helper 006c4d70 and, unlike SCMD_GetUserData 006c4ca0 which returns the unrelated +0x38 field raw, normalises to a strict BOOL - which is what GetBool means. MWCC inlined the lookup; MSVC factored it out.
-// @former-name SCMD_ValidateCommand
-BOOL __stdcall SCmdGetBool(int nCmdId) {
-    int nCmdValue = SCmdGetNum(nCmdId);
-    return (uint32_t)(nCmdValue != 0);
-}
-
 // Tokenises a command string and dispatches each token against the registered command list, optionally skipping the first token. Reports 0x8510006d through the error callback when a required argument was not supplied.
 // @oracle SCmdProcess
 // @oracle-source Storm export vector SCmdProcess @100cbc94 -> code 100086c0 = the traceback-named function .SCmdProcess, in Mac PPC 1.10b Storm
@@ -844,16 +579,6 @@ int __stdcall SCmdProcess(char * szCommandLine, int bSkipFirstToken, pfnSCmdUnkn
       SCMD_GenerateError(0x8510006d, pfnErrorCallback, "");
     }
     return bAllFilled;
-}
-
-// Processes the process's own command line: GetCommandLineA() then SCmdProcess(cmdline, 1, arg1, arg2).
-// @oracle SCmdProcessCommandLine
-// @oracle-source Storm export vector SCmdProcessCommandLine @100cbc9c -> code 10008640 in Mac PPC 1.10b Storm
-// @rename-basis Cross-architecture body match. PPC 10008640 is a two-argument function that saves both arguments, calls the OS command-line getter at 1006e100, then calls .SCmdProcess with (result, 1, arg1, arg2). This function is the same two-argument wrapper with GetCommandLineA in that slot. It is the only SCmd function that reads the process command line rather than a caller-supplied string.
-// @former-name SCMD_ParseCommandLineFromOS
-void __stdcall SCmdProcessCommandLine(pfnSCmdUnknownArgCallback pfnUnknownCallback, pfnSCmdErrorCallback pfnErrorCallback) {
-    int bSkipFirstToken = 1;
-    SCmdProcess(GetCommandLineA(), bSkipFirstToken, pfnUnknownCallback, pfnErrorCallback);
 }
 
 void StaticInit_gStormCmdListBackslash() {

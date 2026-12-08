@@ -350,21 +350,6 @@ static D2UnitStrc * __stdcall ITEM_CreateItemFromBodyPacket(uint16_t nItemX, uin
     return pUnit;
 }
 
-BOOL __fastcall Unreferenced_004c10c0(D2UnitStrc * pUnit, D2SkillStrc * pSkill) {
-    int32_t iVar1 = PlrSkills::PLRSKILLS_CanUseSkillCheck(pUnit, pSkill);
-    switch (iVar1) {
-      case 2:
-        case 7:
-          {
-            return 0;
-          }
-      default:
-        {
-          return 1;
-        }
-    }
-}
-
 // 1.14d mac: 00100918
 int32_t __fastcall ITEM_CheckItemEquipRequirements(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     BOOL bMeetsEquipReq = D2Common::ITEMS::Items::ITEM_CheckEquipRequirements(pUnit2, pUnit, 0, nullptr, nullptr, nullptr);
@@ -1183,21 +1168,6 @@ void __fastcall HandleItemToCursor(uint8_t * pBytes) {
       Cursor::ITEM_SetItemOnHand(pPlayerUnit_lcl);
       return;
     }
-}
-
-int __fastcall Unreferenced_004c2150(int nInvType) {
-    // Static local variables (originally global data)
-    static uint32_t gnCursorInvTypeAutoOpenC[5] = { 0x0, 0x1, 0x4, 0x2, 0x6 }; D2_STATIC_GUARD(gnCursorInvTypeAutoOpenC, "D2Client::UNIT::Unreferenced_004c2150::gnCursorInvTypeAutoOpenC");
-    static uint32_t gnCursorInvTypeAutoOpenA = 0x5; D2_STATIC_GUARD(gnCursorInvTypeAutoOpenA, "D2Client::UNIT::Unreferenced_004c2150::gnCursorInvTypeAutoOpenA");
-
-    uint32_t uVar1;
-    for (uVar1 = 0; uVar1 < gnCursorInvTypeAutoOpenA; uVar1++) {
-      if (nInvType == gnCursorInvTypeAutoOpenC[uVar1]) {
-        return 4;
-      }
-    }
-
-    return 3;
 }
 
 // @sourcefile .\UNIT\Item.cpp

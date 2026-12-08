@@ -29,24 +29,6 @@ typedef BOOL (__fastcall *fpAiTargetPredicate)(D2UnitStrc * pUnit, D2UnitStrc * 
 typedef void (__fastcall *pfnMinionForEachCallback)(D2UnitStrc * pMinion, void * pContext, void * pArgument);
 #endif
 
-static char gszSrcFileAiBaal[16] = {
-    '.',
-    '\\',
-    'A',
-    'i',
-    '\\',
-    'A',
-    'i',
-    'B',
-    'a',
-    'a',
-    'l',
-    '.',
-    'c',
-    'p',
-    'p',
-    '\x00'
-}; D2_STATIC_GUARD(gszSrcFileAiBaal, "gszSrcFileAiBaal");
 
 namespace D2Game::Monster::AI::Baal {
 
@@ -855,61 +837,6 @@ void __fastcall AI_Fn1_BaalCrab(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiPar
     ::SGAMEDATA* pGameCopy = pGameSaved;
     AI_Baal_ExecuteAction(pGameSaved, pUnit, pMonsterAiGeneral, pBestTarget, nSelectedAction, pAnchorCmd);
     RestartAiThink(pGameCopy, pUnit, 0x19);
-}
-
-// Spawns one of Baal's three tentacle monster variants (classIds 0x2DB/0x2DC/0x2DD) adjacent to Baal. Uses unit RNG bit 0 to pick variant index; finds a free non-monster-blocked tile via GetFreeCoordinates_WithNeighboorRooms within size-2 radius of Baal's position. Spawned tentacle gets UNITFLAG_NOXP and STATE_uberminion.
-void __fastcall AI_Baal_SpawnTentacle(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    uint32_t aTentacleClassIds[3];
-    eD2MonsterAnimMode aeAnimModes[3];
-    POINT ptSpawn;
-    eD2UnitType eUnitType = pUnit->eUnitType;
-    long xValue;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      xValue = pUnit->pPath.pStaticPath->nPosX;
-    } else if (pUnit->pPath.pDynamicPath) {
-      xValue = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
-    } else {
-      xValue = 0;
-    }
-
-    ptSpawn.x = xValue;
-    eUnitType = pUnit->eUnitType;
-    long yValue;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      yValue = pUnit->pPath.pStaticPath->nPosY;
-    } else if (pUnit->pPath.pDynamicPath) {
-      yValue = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
-    } else {
-      yValue = 0;
-    }
-
-    ptSpawn.y = yValue;
-    D2SeedStrc sNewSeed = D2_SEED_NEXT(pUnit->sSeed);
-    BOOL bAllowNeighboorRooms = 0;
-    int32_t eCollisionFlag = 0x100;
-    int32_t nUnitSize = 2;
-    POINT* pSpawnPoint = &ptSpawn;
-    pUnit->sSeed.nSeedHigh = sNewSeed.nSeedHigh;
-    pUnit->sSeed.nSeedLow = sNewSeed.nSeedLow;
-    aTentacleClassIds[0] = 0x2dc;
-    aTentacleClassIds[1] = 0x2db;
-    aTentacleClassIds[2] = 0x2dd;
-    aeAnimModes[0] = eD2MonsterAnimMode_ns::Neutral;
-    aeAnimModes[1] = static_cast<eD2MonsterAnimMode>(7);
-    aeAnimModes[2] = static_cast<eD2MonsterAnimMode>(8);
-    uint32_t nRandBit = sNewSeed.nSeedLow & 1;
-    D2RoomStrc* pSpawnRoom = D2Common::Collision::GetFreeCoordinates_WithNeighboorRooms(D2Common::Units::UNITS_GetRoom(pUnit), pSpawnPoint, nUnitSize, eCollisionFlag, bAllowNeighboorRooms);
-    if (!pSpawnRoom) {
-      return;
-    }
-
-    D2UnitStrc* pTentacle = Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoom, ptSpawn.x, ptSpawn.y, aTentacleClassIds[nRandBit], aeAnimModes[nRandBit], -1, 0);
-    if (!pTentacle) {
-      return;
-    }
-
-    pTentacle->eUnitFlags |= UNITFLAG_NOXP;
-    D2Common::DATATBLS::ItemStats::SetState(pTentacle, STATE_uberminion, 1);
 }
 
 // 1.14d mac: 001a0f4e

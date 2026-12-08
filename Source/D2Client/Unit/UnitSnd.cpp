@@ -3474,7 +3474,7 @@ void __fastcall UpdateUnitSfxOnModeChange(D2UnitStrc * pUnit) {
           pLocalPlayer = Player::GetPlayerUnit_UI();
           nRandRoll = D2Common::Collision::GetCollisionDistance(pUnit, pLocalPlayer);
           if (nRandRoll < 0x14) {
-            Sound::SOUND_PlaySound(static_cast<eD2Sounds>(static_cast<uint32_t>(eD2Sounds::SOUND_MUSIC_QUEST_MEPHISTO) | static_cast<uint32_t>(eD2Sounds::SOUND_EVENT_CAVE_8)), pUnit, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_CAIN_ACT1_HELP, pUnit, 0, 0, 0);
             nCurrentTick = GAME::Game::gnRecordingIndex();
             SetSfxAsyncTicks(nCurrentTick, pUnit);
           }

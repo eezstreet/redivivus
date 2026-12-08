@@ -139,7 +139,7 @@ void __fastcall NPCMENU_HandleMercListPacket(D2GSPacketSrv0x8A * pPacket) {
       return;
     }
 
-    Sound::SOUND_PlaySound(static_cast<eD2Sounds>(static_cast<uint32_t>(eD2Sounds::SOUND_MUSIC_QUEST_MEPHISTO) | static_cast<uint32_t>(eD2Sounds::SOUND_EXPLOSION_LARGE_3)), pUnit, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_GUARD_HALT, pUnit, 0, 0, 0);
 }
 
 void __stdcall NPCMENU_ResurrectMerc() {

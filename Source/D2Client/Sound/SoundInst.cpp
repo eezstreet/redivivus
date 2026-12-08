@@ -296,6 +296,16 @@ int __fastcall SOUND_PlaySound(eD2Sounds nSoundId, D2UnitStrc * pUnit, int32_t n
     }
 
     D2SoundsTxt* pSoundsTxt = SoundHdr::TXT_sounds_GetLineBySoundId(static_cast<int32_t>(nSoundId));
+    if (!pSoundsTxt) {
+      // The id is outside sounds.txt (or the table isn't loaded). Some callers derive ids from tables or offsets, so don't crash.
+      static int32_t nLastBadSoundId = -1;
+      if (nLastBadSoundId != static_cast<int32_t>(nSoundId)) {
+        nLastBadSoundId = static_cast<int32_t>(nSoundId);
+        fprintf(stderr, "SOUND_PlaySound: sound id %d is not in sounds.txt\n", nLastBadSoundId);
+      }
+      return 0;
+    }
+
     int nTick = SoundHdr::SOUNDHDR_GetGlobal3();
     if (!pSoundsTxt->Volume) {
       return 0;

@@ -4,9 +4,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Fog/FogRoot.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 float sinTable_f32[512] = {
     0.0,
     0.012271538376808167,

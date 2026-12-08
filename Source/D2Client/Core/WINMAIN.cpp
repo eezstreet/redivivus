@@ -26,8 +26,6 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2MCPClient/D2MCPClient.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -351,7 +349,7 @@ uint32_t __stdcall CLIENTMODE_IsHardcoreCharacter() {
 
 // 1.14d mac: 0005dc23
 void __stdcall CLIENTMODE_SetCharacterDied() {
-    D2IniData_client->eCTEMP_eD2PlayerStatus |= PLAYERSTATUS_Died;
+    D2IniData_client->eCTEMP_eD2PlayerStatus |= eD2PlayerStatus::PLAYERSTATUS_Died;
 }
 
 // 1.14d mac: 0005dc3c
@@ -394,7 +392,7 @@ int32_t __stdcall fAPPMODE_client_ReturnAppMode(HMODULE hModule, D2IniConfigStrc
     }
 
     D2Lang::StrTable::strtable::TABLES_GetLangAbbreviation((char*)&pIniDataSlot, 0);
-    D2Common::DATATBLS::DataTbls::TXT_InitTxtFiles(D2Win::Src::D2WinArchive::ReturnZero(), 0, pIniData->nGAMETYPE == GAMETYPE_OBNET_HOST);
+    D2Common::DATATBLS::DataTbls::TXT_InitTxtFiles(D2Win::Src::D2WinArchive::ReturnZero(), 0, pIniData->nGAMETYPE == eD2GSGameType::GAMETYPE_OBNET_HOST);
     gdwAppMode = eD2ClientAppMode::Save;
     gbQuitGame = 1;
     do {
@@ -420,15 +418,15 @@ int32_t __stdcall fAPPMODE_client_ReturnAppMode(HMODULE hModule, D2IniConfigStrc
       nReturnMode = 0;
     } else {
       switch (pIniData->nGAMETYPE) {
-        case GAMETYPE_SINGLEPLAYER:
-        case GAMETYPE_LAN_HOST:
-        case GAMETYPE_LAN_JOIN:
+        case eD2GSGameType::GAMETYPE_SINGLEPLAYER:
+        case eD2GSGameType::GAMETYPE_LAN_HOST:
+        case eD2GSGameType::GAMETYPE_LAN_JOIN:
           nReturnMode = 4;
           break;
-        case GAMETYPE_BNET_BETA:
-        case GAMETYPE_BNET:
-        case GAMETYPE_OBNET_HOST:
-        case GAMETYPE_OBNET_JOIN:
+        case eD2GSGameType::GAMETYPE_BNET_BETA:
+        case eD2GSGameType::GAMETYPE_BNET:
+        case eD2GSGameType::GAMETYPE_OBNET_HOST:
+        case eD2GSGameType::GAMETYPE_OBNET_JOIN:
           nReturnMode = 3;
           break;
         default:

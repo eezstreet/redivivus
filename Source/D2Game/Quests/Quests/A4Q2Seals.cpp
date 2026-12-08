@@ -59,7 +59,6 @@
 #include "Source/D2Game/Quests/Quests/Quest38.h"
 #include "Source/D2Game/Quests/Quests/Quest39.h"
 #include "Source/D2Game/Quests/Quests/Quest40.h"
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 namespace D2Game::Quests::QUESTS {
 
@@ -79,7 +78,7 @@ static void CreateSealGlow(D2ObjectOperateFnArg * pOperateArg, POINT * pPoint, i
       return;
     }
 
-    if (!UNIT::SUnit::CreateUnit(UNIT_OBJECT, 0x83, pPoint->x, pPoint->y, pOperateArg->sArg.pGame, pSpawnRoom, 1, 0, 0)) {
+    if (!UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0x83, pPoint->x, pPoint->y, pOperateArg->sArg.pGame, pSpawnRoom, 1, 0, 0)) {
       return;
     }
 
@@ -92,9 +91,9 @@ BOOL __fastcall OBJOP_A4Q2_DiabloSealCreateGlow1(D2ObjectOperateFnArg * pOperati
     D2QuestDataA4Q2Strc* pA4Q2Data;
     POINT* pGlowCoord;
     D2UnitStrc* pVictim = pOperation->sArg.pVictim;
-    if (!pVictim || pVictim->eAnimMode.ePlayerMode == Death) {
+    if (!pVictim || pVictim->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       D2QuestDataStrc* pQuestData;
-      pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TerrorsEnd);
+      pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TerrorsEnd);
       if (pQuestData) {
         pA4Q2Data = pQuestData->pQuestSpecificData.pA4Q2;
         pGlowCoord = &pA4Q2Data->sInfectorCoords;
@@ -113,9 +112,9 @@ BOOL __fastcall OBJOP_A4Q2_DiabloSealCreateGlow2(D2ObjectOperateFnArg * pOperati
     D2QuestDataA4Q2Strc* pA4Q2Data;
     POINT* pCoord;
     D2UnitStrc* pVictim = pOperation->sArg.pVictim;
-    if (!pVictim || pVictim->eAnimMode.ePlayerMode == Death) {
+    if (!pVictim || pVictim->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       D2QuestDataStrc* pQuestData;
-      pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TerrorsEnd);
+      pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TerrorsEnd);
       if (pQuestData) {
         pA4Q2Data = pQuestData->pQuestSpecificData.pA4Q2;
         pCoord = &pA4Q2Data->sSeisCoords;
@@ -134,9 +133,9 @@ BOOL __fastcall OBJOP_A4Q2_DiabloSealCreateGlow3(D2ObjectOperateFnArg * pOperati
     D2QuestDataA4Q2Strc* pA4Q2Data;
     POINT* pCoord;
     D2UnitStrc* pVictim = pOperation->sArg.pVictim;
-    if (!pVictim || pVictim->eAnimMode.ePlayerMode == Death) {
+    if (!pVictim || pVictim->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       D2QuestDataStrc* pQuestData;
-      pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TerrorsEnd);
+      pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TerrorsEnd);
       if (pQuestData) {
         pA4Q2Data = pQuestData->pQuestSpecificData.pA4Q2;
         pCoord = &pA4Q2Data->sVisierCoords;

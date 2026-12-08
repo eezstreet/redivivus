@@ -24,18 +24,7 @@ struct D2TileLibraryEntryStrc;
 enum class eD2GridCellFlags : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgTileLinkStrc
-#define D2_DEFINED_D2DrlgTileLinkStrc
-struct D2DrlgTileLinkStrc {
-    /* 0x00 */ bool bFloor; // 0 = wall type, non-zero = floor type
-    /* 0x01 */ uint8_t field_0x1;
-    /* 0x02 */ uint8_t field_0x2;
-    /* 0x03 */ uint8_t field_0x3;
-    /* 0x04 */ struct D2DrlgTileDataStrc * pTileData; // Head of tile data linked list
-    /* 0x08 */ struct D2DrlgTileLinkStrc * pNext; // Next tile link in list
-};
-
-#endif // D2_DEFINED_D2DrlgTileLinkStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Drlg::RoomTile {
 
 // Function declarations

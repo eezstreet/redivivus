@@ -4,8 +4,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 // A subtile is 32 x 32 pixels, one byte each: a row is SUBTILE_ROW_BYTES apart.
 enum { SUBTILE_ROW_BYTES = 32, SUBTILE_ROWS = 32 };
 
@@ -22,7 +20,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2GroundSubTileStrc) == 0x14, "D2_N
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_pfnRGBToPaletteIndex
 #define RECON_FPTD_pfnRGBToPaletteIndex

@@ -6,10 +6,9 @@
 #include "Source/D2Common/Drlg/D2DrlgFileStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileGridStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
 #include "Source/D2Common/Drlg/DrlgAnim.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/DrlgLogic.h"
@@ -34,6 +33,7 @@
 #include "Source/D2Common/Skills/Skills.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
@@ -43,26 +43,11 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgActWarpsInfoStrc) == 0x48, "D2_NEW_AT(D2DrlgActWarpsInfoStrc): the 32-bit layout must be the 0x48 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgLevelStrc) == 0x230, "D2_NEW_AT(D2DrlgLevelStrc): the 32-bit layout must be the 0x230 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgStrc) == 0x48c, "D2_NEW_AT(D2DrlgStrc): the 32-bit layout must be the 0x48c bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fAutoMap
 #define RECON_FPTD_fAutoMap
@@ -286,11 +271,11 @@ namespace D2Common::Drlg {
 using ::D2Common::Units::GetTypeInline;
 
 void __fastcall PLAYER_SetSkillHitFlagAndStoreTarget(D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nUnitType, int32_t nUid) {
-    if (GetTypeInline(pUnit) != UNIT_PLAYER) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER) {
       return;
     }
 
-    D2UnitDataPlayerStrc* pPlayerData = GetTypeInline(pUnit) == UNIT_PLAYER ? pUnit->pUnitData.pUnitDataPlayer : nullptr;
+    D2UnitDataPlayerStrc* pPlayerData = GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER ? pUnit->pUnitData.pUnitDataPlayer : nullptr;
     if (pPlayerData) {
       pPlayerData->bHasPendingInteract = 1;
     }
@@ -438,7 +423,7 @@ eD2LevelId __fastcall GetHoradricStaffTombLevelId(D2DrlgStrc * pDrlg) {
       return static_cast<eD2LevelId>(pDrlg->nStaffTombLevel);
     }
 
-    return LEVEL_None;
+    return eD2LevelId::LEVEL_None;
 }
 
 // 1.14d mac: 0014cf41
@@ -447,23 +432,23 @@ eDrlgDirection __fastcall GetDirectionFromCoordinates(D2DrlgCoordsStrc * pDrlgCo
     int nPos2 = pDrlgCoords2->WorldPosition.x;
     if (nPos1 > nPos2) {
       if (nPos1 == pDrlgCoords2->WorldSize.x + nPos2) {
-        return DIRECTION_SOUTHEAST;
+        return eDrlgDirection::DIRECTION_SOUTHEAST;
       }
     } else if (nPos2 == pDrlgCoords->WorldSize.x + nPos1) {
-      return DIRECTION_SOUTHWEST;
+      return eDrlgDirection::DIRECTION_SOUTHWEST;
     }
 
     nPos1 = pDrlgCoords->WorldPosition.y;
     nPos2 = pDrlgCoords2->WorldPosition.y;
     if (nPos1 > nPos2) {
       if (nPos1 == pDrlgCoords2->WorldSize.y + nPos2) {
-        return DIRECTION_NORTHEAST;
+        return eDrlgDirection::DIRECTION_NORTHEAST;
       }
     } else if (nPos2 == pDrlgCoords->WorldSize.y + nPos1) {
-      return DIRECTION_NORTHWEST;
+      return eDrlgDirection::DIRECTION_NORTHWEST;
     }
 
-    return DIRECTION_INVALID;
+    return eDrlgDirection::DIRECTION_INVALID;
 }
 
 // The run at -0x2c is ONE 32-byte D2DrlgRoomCoordsStrc. Ghidra had the BASE right and the SIZE wrong: it typed only the first 16 bytes (the coords pair) and left the tile rect as loose stack, so AllocRoom copied stack garbage as the room's tile rect. Widening it to the full 32 bytes also recovers AllocRoom's first argument, which had decompiled as *(D2DrlgActStrc **)(sTileRect.bottom + 0x46c) and is really pDrlg->pAct.
@@ -689,15 +674,15 @@ D2RoomExStrc * __fastcall GetRoomOfCoord(D2DrlgLevelStrc * pLevel, int32_t nX, i
 // 1.14d mac: 0014d3ff
 BOOL __fastcall LEVEL_CheckIfLevelIsTown(eD2LevelId eLevel) {
     switch (eLevel) {
-      case LEVEL_RogueEncampment:
+      case eD2LevelId::LEVEL_RogueEncampment:
 
-      case LEVEL_LutGholein:
+      case eD2LevelId::LEVEL_LutGholein:
 
-      case LEVEL_KurastDocktown:
+      case eD2LevelId::LEVEL_KurastDocktown:
 
-      case LEVEL_ThePandemoniumFortress:
+      case eD2LevelId::LEVEL_ThePandemoniumFortress:
 
-      case LEVEL_Harrogath:
+      case eD2LevelId::LEVEL_Harrogath:
         return 1;
     }
 
@@ -748,13 +733,13 @@ eAct __stdcall GetActNoFromLevelNumber(eD2LevelId eLevel) {
     int i = 1;
     do {
       if ((int)eLevel < aActTownLevelId[i]) {
-        return (eAct)(i - ACT_II);
+        return (eAct)(i - eAct::ACT_II);
       }
 
       i++;
     } while (i <= 5);
 
-    return ACT_I;
+    return eAct::ACT_I;
 }
 
 // 1.14d mac: 0014d4fb
@@ -822,7 +807,7 @@ D2DrlgActWarpsInfoStrc * __fastcall DRLGACT_SetWarpConnection(D2DrlgActWarpsInfo
 
     if (nWarpInfoIndex == -1) {
       for (int i = 0; i < 8 && nWarpInfoIndex == -1; ++i) {
-        if (pDrlgActWarpsInfo->nTargetArea[i] == LEVEL_None && pDrlgActWarpsInfo->nWarpId[i] == -1) {
+        if (pDrlgActWarpsInfo->nTargetArea[i] == eD2LevelId::LEVEL_None && pDrlgActWarpsInfo->nWarpId[i] == -1) {
           nWarpInfoIndex = i;
         }
       }
@@ -917,17 +902,17 @@ D2DrlgLevelStrc * __fastcall DRLGACTMISC_AllocDrlgLevel(D2DrlgStrc * pDrlg, eD2L
     Seed::InitSeed_Param_666(&pLevel->sSeed, pLevel->pDrlg->dwStartSeed + pLevel->eD2LevelId);
     eD2DrlgType nDrlgType = static_cast<eD2DrlgType>(pLevel->eDrlgType);
     switch (nDrlgType) {
-      case DRLGTYPE_RandomMaze:
+      case eD2DrlgType::DRLGTYPE_RandomMaze:
         {
           Maze::DRLGMAZE_InitializeLevel(pLevel);
           break;
         }
-      case DRLGTYPE_PresetArea:
+      case eD2DrlgType::DRLGTYPE_PresetArea:
         {
           Preset::DRLGLEVEL_InitializeWithPresetArea(pLevel);
           break;
         }
-      case DRLGTYPE_WildernessLevel:
+      case eD2DrlgType::DRLGTYPE_WildernessLevel:
         {
           Outdoors::DRLGLEVEL_InitializeWithWildernessLevel(pLevel);
           break;
@@ -1050,7 +1035,7 @@ D2DrlgStrc * __fastcall DRLG_AllocDrlgActMisc(D2DrlgActStrc * pAct, eAct nActNo,
     pDrlgActMisc->nDifficulty = nDifficulty;
     pDrlgActMisc->pfAutoMap = pfAutoMap;
     pDrlgActMisc->pfTownAutoMap = pfTownAutoMap;
-    if (nActNo == ACT_II) {
+    if (nActNo == eAct::ACT_II) {
       uint32_t nStaffLevelOffset;
       uint32_t nBossLevelOffset;
       do {
@@ -1060,14 +1045,14 @@ D2DrlgStrc * __fastcall DRLG_AllocDrlgActMisc(D2DrlgActStrc * pAct, eAct nActNo,
 
       pDrlgActMisc->nStaffTombLevel = nStaffLevelOffset + 0x42;
       pDrlgActMisc->nBossTombLevel = nBossLevelOffset + 0x42;
-    } else if (nActNo == ACT_III) {
+    } else if (nActNo == eAct::ACT_III) {
       pDrlgActMisc->bJungleInterlink = D2_SeedRoll(&pDrlgActMisc->nSeed) & 1;
     }
 
     DRLGACTMISC_LoadTileProjects(pDrlgActMisc);
     DUNGEON::Dungeon::DRLGACTMISC_InitializeSubA0(pDrlgActMisc);
     OutPlace::DRLGACTMISC_AllocDrlgLevelForAct(pDrlgActMisc, nActNo);
-    if (nTownLevelId != LEVEL_None) {
+    if (nTownLevelId != eD2LevelId::LEVEL_None) {
       D2Common::Drlg::InitLevel(GetLevelAndAlloc(pDrlgActMisc, static_cast<int>(nTownLevelId)));
     }
 
@@ -1087,7 +1072,7 @@ void __fastcall AddActiveCountToDrlgLevel(D2DrlgLevelStrc * pLevel, int32_t nCou
     i = 0;
     do {
       nVisLevelId = static_cast<eD2LevelId>(pVisLevelIds[i]);
-      if (nVisLevelId != LEVEL_None) {
+      if (nVisLevelId != eD2LevelId::LEVEL_None) {
         for (pVisLevel = pLevel->pDrlg->pLevel; pVisLevel; pVisLevel = pVisLevel->pLevelNext) {
           if (pVisLevel->eD2LevelId == nVisLevelId) {
             goto add_vis_active_count;
@@ -1147,7 +1132,7 @@ BOOL __stdcall DRLG_FreeAdjacentLevelRoomData(D2DrlgLevelStrc * pLevel) {
     int* pVisLevelIds = DrlgRoom::DRLGWARP_GetVisArrayFromLevelId(pLevel->pDrlg, static_cast<eD2LevelId>(pLevel->eD2LevelId));
     for (int i = 0; i < 8; i++) {
       eD2LevelId eVisLevelId = static_cast<eD2LevelId>(pVisLevelIds[i]);
-      if (eVisLevelId == LEVEL_None) {
+      if (eVisLevelId == eD2LevelId::LEVEL_None) {
         continue;
       }
 
@@ -1651,19 +1636,19 @@ void __stdcall DRLGOUTROOM_BuildExitPointArray(D2DrlgLevelStrc * pLevel) {
           D2DrlgExitPointStrc* pExitPoint = &pWildernessData->aExitPoints1[pWildernessData->nExitCount];
           pExitPoint->eType = (char)pOrth->neDrlgDirection;
           switch (pOrth->neDrlgDirection) {
-            case DIRECTION_SOUTHEAST:
+            case eDrlgDirection::DIRECTION_SOUTHEAST:
               pExitPoint->nWorldX = pLinkedLevel->sCoordinatesAndSize.WorldPosition.x + 0x3b;
               pExitPoint->nWorldY = pLinkedLevel->sCoordinatesAndSize.WorldPosition.y + 0x13;
               break;
-            case DIRECTION_NORTHEAST:
+            case eDrlgDirection::DIRECTION_NORTHEAST:
               pExitPoint->nWorldX = pLinkedLevel->sCoordinatesAndSize.WorldPosition.x + 0x1d;
               pExitPoint->nWorldY = pLinkedLevel->sCoordinatesAndSize.WorldPosition.y + 0x23;
               break;
-            case DIRECTION_SOUTHWEST:
+            case eDrlgDirection::DIRECTION_SOUTHWEST:
               pExitPoint->nWorldX = pLinkedLevel->sCoordinatesAndSize.WorldPosition.x + 4;
               pExitPoint->nWorldY = pLinkedLevel->sCoordinatesAndSize.WorldPosition.y + 0x16;
               break;
-            case DIRECTION_NORTHWEST:
+            case eDrlgDirection::DIRECTION_NORTHWEST:
               pExitPoint->nWorldX = pLinkedLevel->sCoordinatesAndSize.WorldPosition.x + 0x1d;
               pExitPoint->nWorldY = pLinkedLevel->sCoordinatesAndSize.WorldPosition.y + 3;
               break;

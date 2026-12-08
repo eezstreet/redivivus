@@ -7,9 +7,6 @@
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common::Merc {
 
 // Returns the animation index for the weapon currently held by a mercenary unit by walking the global gaMercWeaponAnimMap table (14 entries) and matching nWeaponClass. Returns -1 if no match found.
@@ -129,13 +126,13 @@ static D2MonSeqMonsterTbls * __stdcall GetMonsterSequenceTable(D2UnitStrc * pUni
       return nullptr;
     }
 
-    eD2UnitType eUnitType = UNIT_COUNT;
+    eD2UnitType eUnitType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eUnitType = pUnit->eUnitType;
     }
 
     D2MonSeqMonsterTbls* pSeqTable = 0;
-    if (eUnitType == UNIT_PLAYER) {
+    if (eUnitType == eD2UnitType::UNIT_PLAYER) {
       pFixedSeqTable = apFixedSequenceTable[nSequenceId];
       nWeaponClass = MERC_GetWeaponAnimIndex(pUnit);
       if (nWeaponClass == -1) {
@@ -144,7 +141,7 @@ static D2MonSeqMonsterTbls * __stdcall GetMonsterSequenceTable(D2UnitStrc * pUni
       }
 
       pSeqTable = pFixedSeqTable + nWeaponClass;
-    } else if (eUnitType == UNIT_MONSTER) {
+    } else if (eUnitType == eD2UnitType::UNIT_MONSTER) {
       if (!pUnit) {
         nWeaponClass = -1;
       } else {
@@ -286,7 +283,7 @@ int32_t __stdcall GetBaseExperience(int32_t nLevel, int32_t nExpPerLevel) {
 // 2022.01.09 - dzik
 // 1.14d mac: 0017beb6
 uint32_t __stdcall GetReviveCost(D2UnitStrc * pUnit) {
-    int nLevel = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
+    int nLevel = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     uint32_t nCost = nLevel * nLevel / 2 * 0xf;
     if (nCost <= 50000) {
       return nCost;
@@ -319,7 +316,7 @@ BOOL __fastcall RollMercStats(int32_t nVersion, D2UnitStrc * pUnit, int32_t nMer
     D2HirelingTxt* pHirelingTxt = pHirelingList[Seed::RANDOM_RandomNumberSelector(&tSeed, nEntries)];
     pHireData->nId = pHirelingTxt->id;
 
-    int32_t nBaseLevel = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0) - 5;
+    int32_t nBaseLevel = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0) - 5;
     int32_t nLevel = nBaseLevel + D2_SeedRoll(&tSeed) % 5;
     if (nLevel < 2) {
       nLevel = 2;

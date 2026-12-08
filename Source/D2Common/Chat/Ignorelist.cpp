@@ -13,12 +13,9 @@
 #include <new>
 static_assert(sizeof(void*) != 4 || sizeof(StringEntryNode) == 0x18, "StringEntryNode is 0x18 bytes on x86");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 // The hash tables' slot lists, named so offsetof can take them (a template-id has a comma).
 typedef TSExplicitList<::StringEntryNode, -572662307> StringEntrySlotList;
 typedef TSExplicitList<::MappingEntryNode, -572662307> MappingEntrySlotList;
-
 
 #ifndef RECON_FPTD_pfnEHHandlerRoutine
 #define RECON_FPTD_pfnEHHandlerRoutine
@@ -38,7 +35,6 @@ inline HASHKEY_STRI::~HASHKEY_STRI() {
 }
 
 static ::IgnoreList * gpIgnoreList = 0; D2_STATIC_GUARD(gpIgnoreList, "gpIgnoreList");
-
 
 namespace D2Common::Chat::Ignorelist {
 
@@ -248,7 +244,6 @@ TSExplicitList<::MappingEntryNode, -572662307>* __thiscall CopyConstructor_Unref
     return pThis;
 }
 
-
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
 // Writes the ignore list to its file: one ignored name pattern per line, then each ignored account prefixed with '!'.
@@ -457,7 +452,6 @@ template<> __attribute__((noinline)) inline void TSGrowableArray<TSExplicitList<
     Storm::Source::SMem::SMemFree(pBlock, D2Common::s___AV__TSExplicitList_UStringEntr_0074366c, -2, 0);
 }
 
-
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
 // 1.14d mac: 00198a88
@@ -639,7 +633,6 @@ template<> __attribute__((noinline)) inline void TSGrowableArray<TSExplicitList<
     Storm::Source::SMem::SMemFree(pBlock, D2Common::Chat::Ignorelist::s___AV__TSExplicitList_UMappingEnt_007436ac, -2, 0);
 }
 
-
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
 // 1.14d mac: 00198aaa
@@ -774,7 +767,6 @@ template<> void TSGrowableArray<TSExplicitList<MappingEntryNode, -572662307>>::R
 
     this->ReallocData(nCount);
 }
-
 
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
@@ -1200,7 +1192,6 @@ template<> __attribute__((noinline)) inline void TSHashTable<StringEntryNode, HA
     tempList.m_terminator.m_prevlink->m_next = tempList.m_terminator.m_next;
 }
 
-
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
 // Returns whether the player name is on the ignore list. Tail-calls Fog::Debug::GuardStack, which returns its argument, so the result is already in EAX; typed void the reconstruction dropped it.
@@ -1586,7 +1577,6 @@ template<> __attribute__((noinline)) inline void TSHashTable<MappingEntryNode, H
     tempList.m_terminator.m_prevlink->m_next = tempList.m_terminator.m_next;
 }
 
-
 // IgnoreList as the class it is: ChatIgnoreList's interface, then three TSHashTable members with
 // real constructors and destructors. The members are destroyed after the body and in reverse, so VC8
 // gives the constructor and destructor the C++ EH frames the original has. The interface is a
@@ -1758,7 +1748,6 @@ template<> __attribute__((noinline)) inline int32_t TSHashTable<MappingEntryNode
     return 1;
 }
 
-
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
 ::IgnoreList * __thiscall ScalarDeletingDestructor(::IgnoreList * pThis, uint32_t nFlags) {
@@ -1819,7 +1808,6 @@ template<> ::MappingEntryNode * TSHashTable<MappingEntryNode, HASHKEY_STRI>::New
     pEntry->m_key.szString = pDupStr;
     return pEntry;
 }
-
 
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
@@ -1920,7 +1908,6 @@ template<> ::MappingEntryNode * TSHashTable<MappingEntryNode, HASHKEY_STRI>::New
     return this->New(Storm::Source::SSTR::SStrHash(szKey, 0, 0), &key, nExtraBytes, dwFlags);
 }
 
-
 IgnoreListImpl::IgnoreListImpl() : ChatIgnoreListBase(D2Common::Chat::Ignorelist::IgnoreList::vftable) {
     char szExePath[260];
     pAppendFile = 0;
@@ -1993,13 +1980,6 @@ BOOL __thiscall AddAccountMapping(::IgnoreList * pThis, char * szRaw, int32_t nR
     }
     return FALSE;
 }
-
-
-
-
-
-
-
 
 // @sourcefile .\Chat\Ignorelist.cpp
 // 1.14d mac: 0019784c

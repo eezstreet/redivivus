@@ -4,24 +4,20 @@
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2TileLibraryEntryStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgActWarpsInfoStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgMapStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileDataStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileGridStrc.h"
@@ -40,12 +36,10 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -76,30 +70,15 @@ typedef void (__fastcall *pfnRoomExActivationHandler)(D2RoomExStrc * pRoomEx);
 typedef void (__fastcall *pfnRoomExDeactivationHandler)(D2RoomExStrc * pRoomEx);
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgActStrc) == 0x60, "D2_NEW_AT(D2DrlgActStrc): the 32-bit layout must be the 0x60 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RoomStrc) == 0x80, "D2_NEW_AT(D2RoomStrc): the 32-bit layout must be the 0x80 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgDeleteStrc) == 0xc, "D2_NEW_AT(D2DrlgDeleteStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_fAutoMap
 #define RECON_FPTD_fAutoMap
@@ -121,10 +100,6 @@ static int gnStatsClientAllocatedRooms;
 static int gnStatsClientFreedRooms;
 static int gnStatsFreedRooms;
 static int gnStatsAllocatedRooms;
-
-
-
-
 
 namespace D2Common::DUNGEON::Dungeon {
 
@@ -523,7 +498,7 @@ static BOOL __stdcall LEVEL_IsNotTownAndNotArreatSummit(eD2LevelId eLevel) {
       return 0;
     }
 
-    return (uint32_t)(eLevel != LEVEL_ArreatSummit);
+    return (uint32_t)(eLevel != eD2LevelId::LEVEL_ArreatSummit);
 }
 
 BOOL __fastcall DRLGROOMEX_TestCanUntile(D2RoomExStrc * pRoomEx) {
@@ -544,7 +519,7 @@ BOOL __fastcall DRLGROOMEX_TestCanUntile(D2RoomExStrc * pRoomEx) {
 
     eD2LevelId eLevelId = static_cast<eD2LevelId>(pRoomEx->pLevel->eD2LevelId);
     bIsFlagSet = Drlg::LEVEL_CheckIfLevelIsTown(eLevelId);
-    if (!(bIsFlagSet || eLevelId == LEVEL_ArreatSummit)) {
+    if (!(bIsFlagSet || eLevelId == eD2LevelId::LEVEL_ArreatSummit)) {
       return 1;
     }
 
@@ -594,7 +569,7 @@ void __fastcall DRLGROOMEX_DemoteIfReady(D2RoomExStrc * pRoomEx) {
 
 // Sets special RGB color values (0xF5, 0xF0, 0xFF) for the Arreat Summit level environment. Only applies when the level ID matches LEVEL_ArreatSummit.
 static void __stdcall DRLGROOM_SetArreatSummitColors(D2DrlgEnvironmentStrc * pAmbientColorBytes, eD2LevelId nLevelId) {
-    if (nLevelId != LEVEL_ArreatSummit) {
+    if (nLevelId != eD2LevelId::LEVEL_ArreatSummit) {
       return;
     }
 
@@ -604,7 +579,6 @@ static void __stdcall DRLGROOM_SetArreatSummitColors(D2DrlgEnvironmentStrc * pAm
 }
 
 } // namespace D2Common::DUNGEON::Dungeon
-
 
 namespace D2Common::DUNGEON::Dungeon {
 

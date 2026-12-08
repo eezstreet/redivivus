@@ -17,26 +17,13 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 #include "Source/D2Common/Drlg/Preset.data.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2MapAIStrc) == 0x8, "D2_NEW_AT(D2MapAIStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgFileCacheNodeStrc) == 0x110, "D2_NEW_AT(D2DrlgFileCacheNodeStrc): the 32-bit layout must be the 0x110 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgFileStrc) == 0x5c, "D2_NEW_AT(D2DrlgFileStrc): the 32-bit layout must be the 0x5c bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgPresetRoomStrc) == 0xf8, "D2_NEW_AT(D2DrlgPresetRoomStrc): the 32-bit layout must be the 0xf8 bytes 1.14d allocates");
 
@@ -52,7 +39,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2PresetUnitStrc) == 0x20, "D2_NEW_
 static_assert(sizeof(void*) != 4 || sizeof(D2DrlgSubstGroupStrc) == 0x18, "D2DrlgSubstGroupStrc is 0x18 bytes on x86");
 static_assert(sizeof(void*) != 4 || sizeof(D2PathPosStrc) == 0xc, "D2PathPosStrc is 0xc bytes on x86");
 static_assert(sizeof(void*) != 4 || sizeof(D2DrlgCoordStrc) == 0x10, "D2DrlgCoordStrc is 0x10 bytes on x86");
-
 
 #ifndef RECON_FPTD_fTownAutoMap
 #define RECON_FPTD_fTownAutoMap
@@ -947,7 +933,7 @@ void __fastcall DRLGPRESET_FreeSpawnPointList(D2PoolManagerStrc * pMemory, D2Map
 
 // CreatePresetObject_Unused (00666170) as the original expands it in CreateObjectPresets2 (00666220).
 static inline void CreatePresetObjectInline(int32_t nPosX, int32_t nClassId, D2PoolManagerStrc * pMemory, int32_t nPosY, D2DrlgMapStrc * pDrlgMap) {
-    D2PresetUnitStrc* pPresetUnit = DrlgRoom::AllocPresetUnit(nullptr, pMemory, UNIT_OBJECT, nClassId, 0, nPosX, nPosY);
+    D2PresetUnitStrc* pPresetUnit = DrlgRoom::AllocPresetUnit(nullptr, pMemory, eD2UnitType::UNIT_OBJECT, nClassId, 0, nPosX, nPosY);
     pPresetUnit->nFlags |= 1;
     pPresetUnit->pPresetUnitNext = pDrlgMap->pPresetUnit;
     pDrlgMap->pPresetUnit = pPresetUnit;
@@ -967,7 +953,7 @@ static void CreateObjectPresets(int nWorldX, int nWorldY, D2DrlgMapStrc * pMap, 
     Transform::CoordsRoomToWorld(&worldYStart, &worldYEnd);
     while (worldY < worldYEnd) {
       D2PresetUnitStrc* pPreset;
-      pPreset = DrlgRoom::AllocPresetUnit(nullptr, pMemory, UNIT_OBJECT, 0x41, 0, worldX, worldY);
+      pPreset = DrlgRoom::AllocPresetUnit(nullptr, pMemory, eD2UnitType::UNIT_OBJECT, 0x41, 0, worldX, worldY);
       pPreset->nFlags |= 1;
       pPreset->pPresetUnitNext = pMap->pPresetUnit;
       pMap->pPresetUnit = pPreset;
@@ -1048,7 +1034,7 @@ static void __stdcall CreateMonsterPreset(D2PoolManagerStrc * pMemory, D2DrlgMap
     int32_t nY = pDrlgMap->nSizeY / 2 + pDrlgMap->nRealOffsetY;
     Transform::CoordsRoomToWorld(&nX, &nY);
     int nClassId = ITEMS::Items::sgptDataTable->nTxtMonStatsSize <= 0x10a ? -1 : 0x10a; // steer-ok: the original computes the class id before loading the coordinates
-    D2PresetUnitStrc* pPreset = DrlgRoom::AllocPresetUnit(nullptr, pMemory, UNIT_MONSTER, nClassId, 1, nX, nY);
+    D2PresetUnitStrc* pPreset = DrlgRoom::AllocPresetUnit(nullptr, pMemory, eD2UnitType::UNIT_MONSTER, nClassId, 1, nX, nY);
     pPreset->pPresetUnitNext = pDrlgMap->pPresetUnit;
     pDrlgMap->pPresetUnit = pPreset;
 }
@@ -1281,9 +1267,9 @@ void __fastcall DRLGROOMEX_InitializePresetRoom(D2RoomExStrc * pRoomEx) {
     int aTileInfoCells[1024];
     int aTileInfoRows[256];
     int bTownOrGraveyard = 0;
-    switch (pRoomEx->pRoomExData.pRoomExDataPreset->nLevelPrest) {
-      case LVLPREST_ACT_1_TOWN_1:
-      case LVLPREST_ACT_1_GRAVEYARD:
+    switch (static_cast<D2LvlPrestId>(pRoomEx->pRoomExData.pRoomExDataPreset->nLevelPrest)) {
+      case D2LvlPrestId::LVLPREST_ACT_1_TOWN_1:
+      case D2LvlPrestId::LVLPREST_ACT_1_GRAVEYARD:
         bTownOrGraveyard = 1;
         DrlgGrid::FillGrid(&tTileTypeGrid, pRoomEx->sCoords.WorldSize.x + 1, pRoomEx->sCoords.WorldSize.y + 1, aTileTypeCells, aTileTypeRows);
         DrlgGrid::FillGrid(&tTileInfoGrid, pRoomEx->sCoords.WorldSize.x + 1, pRoomEx->sCoords.WorldSize.y + 1, aTileInfoCells, aTileInfoRows);
@@ -1353,7 +1339,7 @@ void __fastcall DRLGROOMEX_InitializePresetRoom(D2RoomExStrc * pRoomEx) {
       DrlgGrid::ResetGrid(&tTileInfoGrid);
     }
 
-    if (pRoomEx->pLevel->eD2LevelId == LEVEL_BurialGrounds) {
+    if (pRoomEx->pLevel->eD2LevelId == eD2LevelId::LEVEL_BurialGrounds) {
       DRLGROOMEX_AllocRoomExData_WorldPointsBurialGrounds(pMemory, pRoomEx);
     }
 }
@@ -1666,15 +1652,15 @@ void __fastcall DRLGPRESET_AddPresetUnitToDrlgMap(D2PoolManagerStrc * pMemory, D
     Transform::CoordsRoomToWorld(&nWorldX, &nWorldY);
     for (; pPresetUnit; pPresetUnit = pPresetUnit->pPresetUnitNext) {
       switch (pPresetUnit->eType) {
-        case UNIT_MONSTER: {
+        case eD2UnitType::UNIT_MONSTER: {
           int nMonStatsSize = ITEMS::Items::sgptDataTable->nTxtMonStatsSize;
           int nMonClassId = pPresetUnit->nClassId;
           if (nMonClassId < nMonStatsSize) {
-            switch (nMonClassId < 0 ? -1 : nMonClassId) {
-              case 0xcc:
-              case 0xcd:
-              case 0x173:
-              case 0x174:
+            switch (static_cast<eD2MonsterClassId>(nMonClassId < 0 ? -1 : nMonClassId)) {
+              case eD2MonsterClassId::MonsterUnitAct2Vendor1:
+              case eD2MonsterClassId::MonsterUnitAct2Vendor2:
+              case eD2MonsterClassId::MonsterUnitLightningSpire:
+              case eD2MonsterClassId::MonsterUnitFireTower:
                 if (D2_SeedRoll(pSeed) % 3) {
                   continue;
                 }
@@ -1682,18 +1668,18 @@ void __fastcall DRLGPRESET_AddPresetUnitToDrlgMap(D2PoolManagerStrc * pMemory, D
             }
           } else if (pPresetUnit->nClassId - nMonStatsSize >= DATATBLS::MonsterTbls::MONSTERTBLS_GetSuperUniquesTxtCount()) {
             nMonStatsSize = ITEMS::Items::sgptDataTable->nTxtMonStatsSize;
-            switch (pPresetUnit->nClassId - nMonStatsSize - DATATBLS::MonsterTbls::MONSTERTBLS_GetSuperUniquesTxtCount()) {
-              case 0x21:
+            switch (static_cast<eD2MonsterClassId>(pPresetUnit->nClassId - nMonStatsSize - DATATBLS::MonsterTbls::MONSTERTBLS_GetSuperUniquesTxtCount())) {
+              case eD2MonsterClassId::MonsterUnitAssailant:
                 if (!(D2_SeedRoll(pSeed) & 3)) {
                   continue;
                 }
                 break;
-              case 0x22:
+              case eD2MonsterClassId::MonsterUnitGorgon1:
                 if (!(D2_SeedRoll(pSeed) & 1)) {
                   continue;
                 }
                 break;
-              case 0x23:
+              case eD2MonsterClassId::MonsterUnitGorgon2:
                 if (D2_SeedRoll(pSeed) & 3) {
                   continue;
                 }
@@ -1702,7 +1688,7 @@ void __fastcall DRLGPRESET_AddPresetUnitToDrlgMap(D2PoolManagerStrc * pMemory, D
           }
           break;
         }
-        case UNIT_OBJECT:
+        case eD2UnitType::UNIT_OBJECT:
           switch (pPresetUnit->nClassId) {
             case 0xc4:
             case 0x105:
@@ -1899,7 +1885,7 @@ static void __stdcall DRLGPRESET_BuildPresetArea(D2DrlgMapStrc * pDrlgMap, D2Drl
 
     if (bScan) {
       for (D2PresetUnitStrc* pPresetUnit = pFile->pPresetUnit; pPresetUnit; pPresetUnit = pPresetUnit->pPresetUnitNext) {
-        if (pPresetUnit->eType == UNIT_OBJECT && pPresetUnit->nClassId < 0x23d && DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId)->SubClass & 0x40) {
+        if (pPresetUnit->eType == eD2UnitType::UNIT_OBJECT && pPresetUnit->nClassId < 0x23d && DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId)->SubClass & 0x40) {
           int nGridX;
           int nGridY;
           if (bSingleRoom) {
@@ -2011,7 +1997,7 @@ void __fastcall DRLGPRESET_InitializeRoomEx(D2DrlgLevelStrc * pLevel) {
 
     BuildArea(pLevel, pDVar1->pDrlgMap, 0, 0);
     eD2LevelId eLevelId = static_cast<eD2LevelId>(pLevel->eD2LevelId);
-    if (eLevelId == LEVEL_LutGholein || eLevelId == LEVEL_ThePandemoniumFortress || eLevelId == LEVEL_Harrogath) {
+    if (eLevelId == eD2LevelId::LEVEL_LutGholein || eLevelId == eD2LevelId::LEVEL_ThePandemoniumFortress || eLevelId == eD2LevelId::LEVEL_Harrogath) {
       fTownAutoMap pfTownAutoMapCallback;
       pfTownAutoMapCallback = pLevel->pDrlg->pfTownAutoMap;
       if (pfTownAutoMapCallback && pDrlgMap->pTxtLevelPrest->AutoMap) {
@@ -2021,7 +2007,7 @@ void __fastcall DRLGPRESET_InitializeRoomEx(D2DrlgLevelStrc * pLevel) {
       pVisLevels = (eD2LevelId*)DrlgRoom::DRLGWARP_GetVisArrayFromLevelId(pLevel->pDrlg, eLevelId);
       nVisIndex = 0;
       do {
-        if (pVisLevels[nVisIndex] != LEVEL_None) {
+        if (pVisLevels[nVisIndex] != eD2LevelId::LEVEL_None) {
           pAdjacentLevel = GetLevelAndAlloc(pLevel->pDrlg, static_cast<int>(pVisLevels[nVisIndex]));
           if (!pAdjacentLevel->pRoomExFirst) {
             D2Common::Drlg::InitLevel(pAdjacentLevel);

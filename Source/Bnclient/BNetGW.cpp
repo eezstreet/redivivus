@@ -14,8 +14,6 @@
 #include "Source/D2Headers/d2_platform.h"
 static_assert(sizeof(void*) != 4 || sizeof(_TIME_ZONE_INFORMATION) == 0xac, "_TIME_ZONE_INFORMATION is 0xac bytes on x86");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 static D2BNetClientCallbacksStrc sgBNetClientCallbacks = {
     /* .pfnSetLoggingFlag = */ &Bnclient::Debug::DEBUG_SetLoggingFlag,
     /* .pfnConnectToBattleNet = */ &Bnclient::BnSend::ConnectingToBattleNet,

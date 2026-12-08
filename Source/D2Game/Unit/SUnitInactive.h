@@ -37,60 +37,9 @@ struct D2InactiveItemRecordBufferStrc {
 };
 
 #endif // D2_MODULE_D2Game
-#ifndef D2_DEFINED_D2InactiveItemRecordStrc
-#define D2_DEFINED_D2InactiveItemRecordStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2InactiveItemRecordStrc {
-    /* 0x00 */ struct D2InactiveItemRecordStrc * pNext;
-    /* 0x04 */ int nDespawnTimer;
-    /* 0x08 */ int nPlayerGUID;
-    /* 0x0C */ short nItemDataSize;
-    /* 0x0E */ uint8_t itemData[1];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2InactiveItemRecordStrc
-#ifndef D2_DEFINED_D2InactiveMonsterRecordStrc
-#define D2_DEFINED_D2InactiveMonsterRecordStrc
-struct D2InactiveMonsterRecordStrc {
-    /* 0x00 */ int nPosX;
-    /* 0x04 */ int nPosY;
-    /* 0x08 */ int nClassId;
-    /* 0x0C */ int nUnitGUID;
-    /* 0x10 */ int eUnitFlags;
-    /* 0x14 */ int eUnitFlagsEx;
-    /* 0x18 */ uint32_t nTypeFlags;
-    /* 0x1C */ int nOwnerId; // owner monster id, -1 if none
-    /* 0x20 */ struct D2MonsterDataMinionList * pMinionList;
-    /* 0x24 */ struct D2MapAIStrc * pMapAi;
-    /* 0x28 */ int nAiCmdType;
-    /* 0x2C */ int eLevelId;
-    /* 0x30 */ uint16_t nNameSeed;
-    /* 0x32 */ uint8_t nMonUMods[9];
-    /* 0x3B */ uint8_t field_0x3b;
-    /* 0x3C */ short nBossNo;
-    /* 0x3E */ uint8_t field_0x3e;
-    /* 0x3F */ uint8_t field_0x3f;
-    /* 0x40 */ int nExperience;
-    /* 0x44 */ int nMaxHp;
-    /* 0x48 */ int nHitpoints;
-    /* 0x4C */ int nAiArgument;
-    /* 0x50 */ int nAiArgument2;
-    /* 0x54 */ int nGameFrame;
-    /* 0x58 */ struct D2InactiveMonsterRecordStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2InactiveMonsterRecordStrc
-#ifndef D2_DEFINED_D2InactiveUnitListStrc
-#define D2_DEFINED_D2InactiveUnitListStrc
-struct D2InactiveUnitListStrc {
-    /* 0x00 */ int nX;
-    /* 0x04 */ int nY;
-    /* 0x08 */ struct D2InactiveItemRecordStrc * pInactiveItems;
-    /* 0x0C */ struct D2InactiveMonsterRecordStrc * pInactiveMonsters;
-    /* 0x10 */ struct D2InactiveUnitRecordStrc * pInactiveUnits;
-    /* 0x14 */ struct D2InactiveUnitListStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2InactiveUnitListStrc
+#include "Source/D2Game/D2Game.h"
+#include "Source/D2Game/D2Game.h"
+#include "Source/D2Game/D2Game.h"
 D2_PACKED_BEGIN struct __attribute__((packed)) D2InactiveUnitRecordStrc {
     /* 0x00 */ int nPosX;
     /* 0x04 */ int nPosY;

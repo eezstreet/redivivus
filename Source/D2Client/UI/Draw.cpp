@@ -50,9 +50,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnUnitIterCallback
 #define RECON_FPTD_fnUnitIterCallback
 typedef void (__fastcall *fnUnitIterCallback)(void * pUnit);
@@ -118,7 +115,7 @@ void __fastcall Draw_UI_LoadGame(int32_t bAdvanceFrame) {
             exit(-1);
           }
         }
-        if (eGameType == GAMETYPE_OBNET_HOST || eGameType == GAMETYPE_LAN_HOST || eGameType == GAMETYPE_OBNET_JOIN || eGameType == GAMETYPE_LAN_JOIN) {
+        if (eGameType == eD2GSGameType::GAMETYPE_OBNET_HOST || eGameType == eD2GSGameType::GAMETYPE_LAN_HOST || eGameType == eD2GSGameType::GAMETYPE_OBNET_JOIN || eGameType == eD2GSGameType::GAMETYPE_LAN_JOIN) {
           if (!gbLoadBarColorInitialized) {
             gbLoadBarColorInitialized = D2Win::Src::D2WinPalette::D2GFX_GetColorFromCurrentPallete(0x60, 0, 0);
             gbLoadBarOutlineColor = D2Win::Src::D2WinPalette::D2GFX_GetColorFromCurrentPallete(0xff, 0xff, 0);
@@ -181,7 +178,7 @@ void __stdcall UI_ToggleMiniPanel() {
         return;
       }
 
-      eUI = UI_GAME;
+      eUI = eD2UIvars::UI_GAME;
       if (gnUIFlagCount > 0) {
         do {
           if ((&GFX_bShowUIFlag.Game)[static_cast<uint32_t>(eUI)] == 1) {
@@ -196,7 +193,7 @@ void __stdcall UI_ToggleMiniPanel() {
 
               break;
               case 1:
-                ui::SetUIFlag(eUI, UI_RESET, 0);
+                ui::SetUIFlag(eUI, eD2UIvarsSetType::UI_RESET, 0);
               break;
               case 2:
               case 3:
@@ -206,14 +203,14 @@ void __stdcall UI_ToggleMiniPanel() {
             }
           }
 
-          eUI += UI_INVENTORY;
+          eUI += eD2UIvars::UI_INVENTORY;
         } while ((int)eUI < gnUIFlagCount);
       }
     }
 
     D2UnitStrc* pUnit;
     pUnit = UNIT::Player::GetPlayerUnit_UI();
-    if (!pUnit || pUnit->eUnitType == UNIT_PLAYER && (_bRegistryRead = UNIT::CUnit::IsActive(pUnit) , !_bRegistryRead)) {
+    if (!pUnit || pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && (_bRegistryRead = UNIT::CUnit::IsActive(pUnit) , !_bRegistryRead)) {
       GFX_bShowUIFlag.MiniPanel = (BOOL)!GFX_bShowUIFlag.MiniPanel;
     }
     if (!bWasMiniPanelOpen) {
@@ -304,7 +301,7 @@ void __stdcall InitializeUI() {
       uint32_t bScrollActive;
       bScrollActive = Text::TEXT_IsScrollingTextActive();
       if (!bScrollActive) {
-        eUI = UI_GAME;
+        eUI = eD2UIvars::UI_GAME;
         if (gnUIFlagCount > 0) {
           do {
             if ((&GFX_bShowUIFlag.Game)[static_cast<uint32_t>(eUI)] == 1) {
@@ -319,7 +316,7 @@ void __stdcall InitializeUI() {
 
                 break;
                 case 1:
-                  ui::SetUIFlag(eUI, UI_RESET, 0);
+                  ui::SetUIFlag(eUI, eD2UIvarsSetType::UI_RESET, 0);
                 break;
                 case 2:
                   goto init_mini_panel_and_help_button;
@@ -331,12 +328,12 @@ void __stdcall InitializeUI() {
               }
             }
 
-            eUI += UI_INVENTORY;
+            eUI += eD2UIvars::UI_INVENTORY;
           } while ((int)eUI < gnUIFlagCount);
         }
 
         pPlayer = UNIT::Player::GetPlayerUnit_UI();
-        if (!pPlayer || pPlayer->eUnitType == UNIT_PLAYER && (bIsActive = UNIT::CUnit::IsActive(pPlayer) , !bIsActive)) {
+        if (!pPlayer || pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER && (bIsActive = UNIT::CUnit::IsActive(pPlayer) , !bIsActive)) {
           GFX_bShowUIFlag.Game = 1;
         }
         if (GFX_bShowUIFlag.Game) {
@@ -357,7 +354,7 @@ void __stdcall InitializeUI() {
       if (gnUIFlagCount == 0x26) {
         bScrollActive = Text::TEXT_IsScrollingTextActive();
         if (!bScrollActive) {
-          eUI = UI_GAME;
+          eUI = eD2UIvars::UI_GAME;
           if (gnUIFlagCount > 0) {
             do {
               if ((&GFX_bShowUIFlag.Game)[static_cast<uint32_t>(eUI)] == 1) {
@@ -372,19 +369,19 @@ void __stdcall InitializeUI() {
 
                   break;
                   case 1:
-                    ui::SetUIFlag(eUI, UI_RESET, 0);
+                    ui::SetUIFlag(eUI, eD2UIvarsSetType::UI_RESET, 0);
                   break;
                   default:
                     goto load_ui_resources;
                 }
               }
 
-              eUI += UI_INVENTORY;
+              eUI += eD2UIvars::UI_INVENTORY;
             } while ((int)eUI < gnUIFlagCount);
           }
 
           pPlayer = UNIT::Player::GetPlayerUnit_UI();
-          if (!pPlayer || pPlayer->eUnitType == UNIT_PLAYER && (bIsActive = UNIT::CUnit::IsActive(pPlayer) , !bIsActive)) {
+          if (!pPlayer || pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER && (bIsActive = UNIT::CUnit::IsActive(pPlayer) , !bIsActive)) {
             GFX_bShowUIFlag.HelpScreenRedButton = 1;
           }
           if (!bResult) {
@@ -643,7 +640,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
       if (!GFX_bShowUIFlag.HelpMenu) {
         eBorderType = Text::TEXT_IsScrollingTextActive();
         if (!eBorderType) {
-          eUIIndex = UI_GAME;
+          eUIIndex = eD2UIvars::UI_GAME;
           if (gnUIFlagCount > 0) {
             do {
               if ((&GFX_bShowUIFlag.Game)[static_cast<uint32_t>(eUIIndex)] == 1) {
@@ -658,7 +655,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
 
                   break;
                   case 1:
-                    ui::SetUIFlag(eUIIndex, UI_RESET, 0);
+                    ui::SetUIFlag(eUIIndex, eD2UIvarsSetType::UI_RESET, 0);
                   break;
                   case 2:
                     goto draw_help_menu;
@@ -669,7 +666,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
                 }
               }
 
-              eUIIndex += UI_INVENTORY;
+              eUIIndex += eD2UIvars::UI_INVENTORY;
             } while ((int)eUIIndex < gnUIFlagCount);
           }
 
@@ -678,7 +675,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
       } else {
         toggle_help_menu:
         pUnit = UNIT::Player::GetPlayerUnit_UI();
-        if (!pUnit || pUnit->eUnitType == UNIT_PLAYER && (bIsActive = UNIT::CUnit::IsActive(pUnit) , !bIsActive)) {
+        if (!pUnit || pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && (bIsActive = UNIT::CUnit::IsActive(pUnit) , !bIsActive)) {
           GFX_bShowUIFlag.HelpMenu = (BOOL)!GFX_bShowUIFlag.HelpMenu;
         }
         if (!bWasHelpOpen) {
@@ -702,7 +699,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
       if (eBorderType != 3) {
         ShowItems::DRAW_AltItems();
         eGameType = GAME::Game::CLIENT_GetD2GSGameType();
-        if (eGameType != GAMETYPE_SINGLEPLAYER) {
+        if (eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
           UNIT::CUnit::CUNIT_IterateServerUnitsWithCallback((fnUnitIterCallback)ui::UI_DrawPlayerNameOverhead);
         }
       }

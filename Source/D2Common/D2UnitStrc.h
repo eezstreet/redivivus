@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
-#include "Source/D2Common/D2SeedStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Unit.h"
 
 // Forward declarations
@@ -32,85 +32,13 @@ struct D2TimerStrc;
 enum class eD2UnitType : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2GfxInfoStrc
-#define D2_DEFINED_D2GfxInfoStrc
-struct D2GfxInfoStrc {
-    /* 0x00 */ uint8_t nComponentFlags[40]; // Per-component flags/state, 20 entries x 2 bytes each. Stride-2 byte access via GFXUTIL_GetGfxInfoComponent(nParam) = [nParam*2]
-    /* 0x28 */ struct D2GfxInfoUnkStrc * pGfxInfoUnk; // Head of linked list of COF/mode cache entries
-    /* 0x2C */ struct D2GfxUnknown_0xa8 * pOverlayList; // Head of overlay linked list (nodes freed via FreeClientMemory in GFX_RemoveOverlayFromUnit)
-    /* 0x30 */ struct D2ParticleStrc * pParticle; // Particle system attachment
-    /* 0x34 */ uint32_t dwCofDataFlags; // COF data flags, initialized to 2 in AllocGfxInfo. Accessed via GFX_GetGfxInfoField34/GFX_SetGfxInfoField34
-    /* 0x38 */ int nPalShiftIndex; // Palette shift/gamma index
-};
-
-#endif // D2_DEFINED_D2GfxInfoStrc
-#ifndef D2_DEFINED_D2HoverTextStrc
-#define D2_DEFINED_D2HoverTextStrc
-struct D2HoverTextStrc {
-    /* 0x00 */ int nStartFrame; // Base frame value computed from message length (len*8+0x7d), used as creation anchor
-    /* 0x04 */ int nExpireFrame;
-    /* 0x08 */ uint8_t nLanguageCode;
-    /* 0x09 */ uint8_t field_0x9;
-    /* 0x0A */ uint8_t field_0xa;
-    /* 0x0B */ uint8_t field_0xb;
-    /* 0x0C */ void * pTextLineList; // Pointer to word-wrapped text line list (44 bytes), freed in TEXT_FreeHoverText via TEXT_FreeTextLineList
-    /* 0x10 */ char szMessage[256];
-};
-
-#endif // D2_DEFINED_D2HoverTextStrc
-#ifndef D2_DEFINED_D2PathUnion
-#define D2_DEFINED_D2PathUnion
-union D2PathUnion {
-    operator uintptr_t() const { return *reinterpret_cast<const uintptr_t*>(this); }
-
-    /* 0x00 */ struct D2StaticPathStrc * pStaticPath; // Used for ITEM, OBJECT, WARP
-    /* 0x00 */ struct D2DynamicPathStrc * pDynamicPath; // Used for PLAYER, MONSTER, MISSILE
-};
-
-#endif // D2_DEFINED_D2PathUnion
-#ifndef D2_DEFINED_D2ServerCmdStrc
-#define D2_DEFINED_D2ServerCmdStrc
-struct D2ServerCmdStrc {
-    /* 0x00 */ int nBufferArraySize;
-    /* 0x04 */ int nUsedBuffersCount;
-    /* 0x08 */ uint32_t field2_0x8;
-    /* 0x0C */ char * aBuffers;
-};
-
-#endif // D2_DEFINED_D2ServerCmdStrc
-#ifndef D2_DEFINED_D2SkillListStrc
-#define D2_DEFINED_D2SkillListStrc
-struct D2SkillListStrc {
-    /* 0x00 */ struct D2PoolManagerStrc * pMemory;
-    /* 0x04 */ struct D2SkillStrc * pFirstSkill;
-    /* 0x08 */ struct D2SkillStrc * pLeftSkill;
-    /* 0x0C */ struct D2SkillStrc * pRightSkill;
-    /* 0x10 */ struct D2SkillStrc * pCurrentSkill;
-    /* 0x14 */ struct D2LightMapStrc * pLight;
-};
-
-#endif // D2_DEFINED_D2SkillListStrc
-#ifndef D2_DEFINED_D2UnionData0x64
-#define D2_DEFINED_D2UnionData0x64
-union D2UnionData0x64 {
-    /* 0x00 */ D2UnitDataClientSide pClientSide;
-    /* 0x00 */ D2UnitDataServerSide pServerSide;
-};
-
-#endif // D2_DEFINED_D2UnionData0x64
-#ifndef D2_DEFINED_D2UnitDataUnion
-#define D2_DEFINED_D2UnitDataUnion
-union D2UnitDataUnion {
-    operator uintptr_t() const { return *reinterpret_cast<const uintptr_t*>(this); }
-
-    /* 0x00 */ struct D2UnitDataPlayerStrc * pUnitDataPlayer;
-    /* 0x00 */ struct D2UnitDataMonsterStrc * pUnitDataMonster;
-    /* 0x00 */ struct D2UnitDataObjectStrc * pUnitDataObject;
-    /* 0x00 */ struct D2UnitDataMissileStrc * pUnitDataMissile;
-    /* 0x00 */ struct D2UnitDataItemStrc * pUnitDataItem;
-};
-
-#endif // D2_DEFINED_D2UnitDataUnion
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #ifndef D2_DEFINED_uD2UnitMode
 #define D2_DEFINED_uD2UnitMode
 union uD2UnitMode {
@@ -124,10 +52,29 @@ union uD2UnitMode {
 };
 
 #endif // D2_DEFINED_uD2UnitMode
+#ifndef D2_DEFINED_uD2UnitClassId
+#define D2_DEFINED_uD2UnitClassId
+// The class index of a unit: which table it indexes depends on the unit's type (nUnitType).
+// The views are the typed ways to read it; the conversion to int32_t is the untyped index, for
+// code that does not know the unit type (it reads and writes the same four bytes).
+union uD2UnitClassId {
+    /* 0x00 */ eD2PlayerClassID ePlayerClass; // playerclass.txt (UNIT_PLAYER)
+    /* 0x00 */ eD2MonsterClassId eMonsterClass; // monstats.txt (UNIT_MONSTER)
+    /* 0x00 */ eD2ObjectClassId eObjectClass; // objects.txt (UNIT_OBJECT)
+    /* 0x00 */ eMissilesId eMissileClass; // missiles.txt (UNIT_MISSILE)
+    /* 0x00 */ eD2ItemClassId eItemClass; // weapons.txt, armor.txt, misc.txt (UNIT_ITEM)
+    /* 0x00 */ eD2LvlWarpId eWarpClass; // lvlwarp.txt (UNIT_WARP)
+    /* 0x00 */ int32_t nRaw; // the untyped index
+
+    operator int32_t() const { return nRaw; }
+    uD2UnitClassId& operator=(int32_t nValue) { nRaw = nValue; return *this; }
+};
+
+#endif // D2_DEFINED_uD2UnitClassId
 #pragma pack(push, 1)
 struct D2UnitStrc {
     /* 0x00 */ eD2UnitType eUnitType; // 0=PLAYER 1=MONSTER 2=OBJECT 3=MISSILE 4=ITEM 5=WARP
-    /* 0x04 */ int nClassId; // hcIdx from PlrClass/MonStats/Objects/Missiles/Items/LvlWarps txt
+    /* 0x04 */ uD2UnitClassId nClassId; // hcIdx from PlrClass/MonStats/Objects/Missiles/Items/LvlWarps txt, by eUnitType
     /* 0x08 */ struct D2PoolManagerStrc * pMemory;
     /* 0x0C */ uint32_t nUnitGUID;
     /* 0x10 */ uD2UnitMode eAnimMode;

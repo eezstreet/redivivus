@@ -31,8 +31,6 @@ static_assert(sizeof(D2D3DDeviceSlotStrc) == 0x3c0 && offsetof(D2D3DDeviceSlotSt
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -46,7 +44,6 @@ static_assert(sizeof(D2D3DDeviceSlotStrc) == 0x3c0 && offsetof(D2D3DDeviceSlotSt
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RendererCoreStrc) == 0x18, "D2_NEW_AT(D2RendererCoreStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnLruFreeEntry
 #define RECON_FPTD_pfnLruFreeEntry
@@ -1401,8 +1398,6 @@ Cleanup:
     return 1;
 }
 
-
-
 int __stdcall BootDirect3d(HINSTANCE hInstance) {
     try {
       Fog::Src::LogManager::LOGFILE_WriteStringToFile("Detecting boards which support Direct3D...");
@@ -1463,7 +1458,6 @@ int __stdcall BootDirect3d(HINSTANCE hInstance) {
     }
     return 0;
 }
-
 
 BOOL __fastcall Initialize(HINSTANCE hInstance) {
     // Static local variables (originally global data)

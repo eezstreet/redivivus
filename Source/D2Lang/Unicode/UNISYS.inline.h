@@ -9,9 +9,6 @@
 #include "Source/D2Lang/Unicode/UNISYS.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Lang::Unicode::UNISYS {
 
 #ifndef D2_DEFINED_INLINE_0042f530

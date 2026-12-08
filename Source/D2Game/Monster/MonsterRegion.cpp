@@ -12,23 +12,9 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2MonsterRegionStrc) == 0x2e4, "D2_NEW_AT(D2MonsterRegionStrc): the 32-bit layout must be the 0x2e4 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 namespace D2Game::Monster::MonsterRegion {
 
@@ -122,7 +108,7 @@ void __fastcall AllocMonsterRegion(D2PoolManagerStrc * pMemory, D2MonsterRegionS
         pMonsterRegion->dwDungeonLevelEx = pLevelTxt->MonLvl[static_cast<uint32_t>(nDifficulty)];
       }
 
-      MONREGION_PopulateMonsterTypes(nDifficulty > DIFFICULTY_NORMAL, pMonsterRegion, pLevelTxt, pSeed);
+      MONREGION_PopulateMonsterTypes(nDifficulty > eD2Difficulty::DIFFICULTY_NORMAL, pMonsterRegion, pLevelTxt, pSeed);
       D2MonsterRegionFieldStrc* pMonField = pMonsterRegion->pMonData;
       for (int i = 0; i < pMonsterRegion->nCounter; ++i) {
         SKILLS::SkillItem::SEED_RollChampionPack(pSeed, pMonField, 3);
@@ -156,11 +142,11 @@ D2MonsterRegionStrc * __fastcall ReturnMonsterRegionEntryForLevel(D2MonsterRegio
 D2MonsterRegionFieldStrc * __fastcall InitializeSpawnCount(D2MonsterRegionStrc * * ppMonsterRegion, D2RoomStrc * pRoom, D2UnitStrc * pUnit) {
     int32_t nClassId = D2Common::Units::GetClassIdInline(pUnit);
     int nMonStatId = (int)(short int)nClassId;
-    switch (D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(nMonStatId)) {
-      case 0xc3:
-      case 0xc4:
-      case 0x126:
-      case 0x128:
+    switch (static_cast<eD2MonsterClassId>(D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(nMonStatId))) {
+      case eD2MonsterClassId::MonsterUnitAct2male:
+      case eD2MonsterClassId::MonsterUnitAct2female:
+      case eD2MonsterClassId::MonsterUnitAct3male:
+      case eD2MonsterClassId::MonsterUnitAct3female:
         return nullptr;
       default:
         break;
@@ -223,7 +209,7 @@ void __fastcall IncreaseMonsterSpawnCount(D2MonsterRegionStrc * * ppMonsterRegio
 
 // 1.14d mac: 001e0216
 void __fastcall DecreaseMonsterSpawnCount(D2MonsterRegionStrc * * ppMonsterRegion, D2UnitStrc * pUnit, int32_t nPrevMode, int32_t nCurrMode) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 

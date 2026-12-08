@@ -6,9 +6,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Storm/3rdparty/zlib/crc32.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static uint32_t gdwCrc32Table0[256] = {
     0x0,
     0x77073096,

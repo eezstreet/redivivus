@@ -7,28 +7,14 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Game/Task.data.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2TaskQueueSlotStrc) == 0x18, "D2_NEW_AT(D2TaskQueueSlotStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || offsetof(::D2TaskNodeStrc, sLink) == 0xc, "the task list links D2TaskNodeStrc at +0xc");
-
 
 // also labelled: gpTaskQueueListHead, gppTaskQueueHead
 static D2LinkNodeStrc gsTaskQueueListHead = {}; D2_STATIC_GUARD(gsTaskQueueListHead, "gsTaskQueueListHead");

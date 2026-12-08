@@ -20,28 +20,8 @@ typedef int32_t (__fastcall *pfnTextMessageCompare)(uint16_t * pnCodeA, uint16_t
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2GSPacketSrv0x27_EntryStrc
-#define D2_DEFINED_D2GSPacketSrv0x27_EntryStrc
-struct D2GSPacketSrv0x27_EntryStrc {
-    /* 0x00 */ short nMessage;
-    /* 0x02 */ uint8_t field_0x2;
-    /* 0x03 */ uint8_t field_0x3;
-    /* 0x04 */ int nType;
-    /* 0x08 */ struct D2GSPacketSrv0x27_EntryStrc * pPrev;
-};
-
-#endif // D2_DEFINED_D2GSPacketSrv0x27_EntryStrc
-#ifndef D2_DEFINED_D2GSPacketSrv0x27_TextStrc
-#define D2_DEFINED_D2GSPacketSrv0x27_TextStrc
-struct D2GSPacketSrv0x27_TextStrc {
-    /* 0x00 */ struct D2PoolManagerStrc * pMemory;
-    /* 0x04 */ uint16_t nCount;
-    /* 0x06 */ uint8_t field_0x6;
-    /* 0x07 */ uint8_t field_0x7;
-    /* 0x08 */ struct D2GSPacketSrv0x27_EntryStrc * pMessage;
-};
-
-#endif // D2_DEFINED_D2GSPacketSrv0x27_TextStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Text {
 
 // Function declarations

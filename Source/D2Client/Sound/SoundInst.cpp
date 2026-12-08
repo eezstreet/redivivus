@@ -15,9 +15,6 @@
 #include "Source/D2Client/Sound/Sound.data.h"
 #include "Source/D2Client/Sound/SoundInst.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 D2SoundChannelNodeStrc * gpActiveSoundChannelsHead = 0; D2_GLOBAL_GUARD(gpActiveSoundChannelsHead, "gpActiveSoundChannelsHead");
 static uint32_t gnSoundChannelCount = 0; D2_STATIC_GUARD(gnSoundChannelCount, "gnSoundChannelCount");
 static uint32_t gpSoundChannelsArray = 0; D2_STATIC_GUARD(gpSoundChannelsArray, "gpSoundChannelsArray");
@@ -871,7 +868,7 @@ void __fastcall SOUND_UpdateAllChannels(uint32_t nFrameTime) {
     D2Sound::D2SoundUntil::SOUNDUTIL_FreeLinkedList(&pFreeList);
 
     BOOL bMenuOpen;
-    if ((GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_SINGLEPLAYER || GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_SINGLEPLAYER_UNCAPPED) && (UI::ui::UI_GetFlag(UI_ESCMENU) || UI::ui::UI_GetFlag(UI_CONFIG))) {
+    if ((GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER || GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) && (UI::ui::UI_GetFlag(eD2UIvars::UI_ESCMENU) || UI::ui::UI_GetFlag(eD2UIvars::UI_CONFIG))) {
       bMenuOpen = 1;
     } else {
       bMenuOpen = 0;
@@ -963,7 +960,6 @@ static void * keep_004b94a0 = (0 ? (SOUNDINST_StopChannel(*(D2SoundChannelStrc *
 static void * keep_004b9bb0 = (0 ? (Unreferenced_004b9bb0(*(D2SoundChannelStrc * *)0), (void *)0) : (void *)0);
 
 } // namespace D2Client::Sound
-
 
 #if !defined(_WIN32) && D2_OS_MAC
 namespace D2Client::Sound {

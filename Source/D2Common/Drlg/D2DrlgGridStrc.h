@@ -16,14 +16,4 @@
 enum class eD2GridCellFlags : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgGridStrc
-#define D2_DEFINED_D2DrlgGridStrc
-struct D2DrlgGridStrc {
-    /* 0x00 */ eD2GridCellFlags * pCellsFlags; // Pointer to array of cell flags. NULL if grid not initialized.
-    /* 0x04 */ int * pCellsRowOffsets; // Array of row start offsets into pCellsFlags (one per nHeight rows).
-    /* 0x08 */ int nWidth; // Number of cells per row (X dimension).
-    /* 0x0C */ int nHeight; // Number of rows (Y dimension).
-    /* 0x10 */ int bIsSubGrid; // If nonzero, pCellsFlags is shared/embedded in another buffer and not freed by FreeGrid.
-};
-
-#endif // D2_DEFINED_D2DrlgGridStrc
+#include "Source/D2Common/D2Common.h"

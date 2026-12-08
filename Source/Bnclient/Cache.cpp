@@ -6,9 +6,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(D2BnCacheEntryHeaderStrc) == 0x144, "D2BnCacheEntryHeaderStrc is 0x144 bytes on x86");
 static_assert(sizeof(void*) != 4 || sizeof(D2BnCacheFileHeaderStrc) == 0x2c, "D2BnCacheFileHeaderStrc is 0x2c bytes on x86");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static HANDLE ghCacheFileHandle = INVALID_HANDLE_VALUE; D2_STATIC_GUARD(ghCacheFileHandle, "ghCacheFileHandle");
 // also labelled: gdwFogCacheMax
 static uint32_t gaBnCacheCrc32Table[256] = {

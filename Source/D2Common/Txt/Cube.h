@@ -17,19 +17,7 @@ struct D2PoolManagerStrc;
 struct D2UnitStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2CubeInputStrc
-#define D2_DEFINED_D2CubeInputStrc
-struct D2CubeInputStrc {
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-
-    /* 0x00 */ uint16_t wFlagsAndUpgrade; // Packed word: low byte flags (useitem=1,usetype=2,nos=4,sock=8,eth=0x10,upg=0x80,bas=0x100,exc=0x200,eli=0x400,nru=0x800). Bit 0x40=unique/set. High byte is nUpgradeBase (class ID for upgrade type).
-    /* 0x02 */ uint16_t nItemClassId;
-    /* 0x04 */ uint16_t nUniqueItemId;
-    /* 0x06 */ uint8_t nQuality;
-    /* 0x07 */ uint8_t nQuantity;
-};
-
-#endif // D2_DEFINED_D2CubeInputStrc
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2CubeModStrc {
     /* 0x00 */ int nNameId;
@@ -40,54 +28,9 @@ struct D2CubeModStrc {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2CubeOutputModStrc
-#define D2_DEFINED_D2CubeOutputModStrc
-struct D2CubeOutputModStrc {
-    /* 0x00 */ int nMod;
-    /* 0x04 */ short nModParam;
-    /* 0x06 */ short nModMin;
-    /* 0x08 */ short nModMax;
-    /* 0x0A */ uint8_t nModChance;
-    /* 0x0B */ uint8_t pad0x0B;
-};
-#endif // D2_DEFINED_D2CubeOutputModStrc
-#ifndef D2_DEFINED_D2CubeOutputStrc
-#define D2_DEFINED_D2CubeOutputStrc
-struct D2CubeOutputStrc {
-    /* 0x00 */ uint16_t wFlagsAndUpgrade; // Packed word: bits 0-10 are output flags (mod=1,sock=2,eth=4,uns=0x10,rem=0x20,reg=0x40,exc=0x80,eli=0x100,rep=0x200,rch=0x400,set=8). High byte is nUpgradeBase (upgrade tier 0=normal,1=exceptional,2=elite).
-    /* 0x02 */ uint16_t nItemClassId;
-    /* 0x04 */ uint16_t nUniqueItemId;
-    /* 0x06 */ uint8_t nQuality;
-    /* 0x07 */ uint8_t nQuantity;
-    /* 0x08 */ uint8_t nType;
-    /* 0x09 */ uint8_t nLvl;
-    /* 0x0A */ uint8_t nPLvl;
-    /* 0x0B */ uint8_t nILvl;
-    /* 0x0C */ uint16_t wPrefixId[3];
-    /* 0x12 */ uint16_t wSuffixId[3];
-    /* 0x18 */ D2CubeOutputModStrc aMods[5];
-};
-
-#endif // D2_DEFINED_D2CubeOutputStrc
-#ifndef D2_DEFINED_D2CubeMainTxt
-#define D2_DEFINED_D2CubeMainTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2CubeMainTxt {
-    /* 0x00 */ uint8_t nEnabled;
-    /* 0x01 */ uint8_t nLadder;
-    /* 0x02 */ uint8_t nMinDiff;
-    /* 0x03 */ uint8_t nClass;
-    /* 0x04 */ uint8_t nOp;
-    /* 0x05 */ uint8_t pad0x05[3];
-    /* 0x08 */ int nParam;
-    /* 0x0C */ int nValue;
-    /* 0x10 */ uint8_t nNumInputs;
-    /* 0x11 */ uint8_t pad0x11;
-    /* 0x12 */ uint16_t wVersion;
-    /* 0x14 */ D2CubeInputStrc pInputItem[7];
-    /* 0x4C */ D2CubeOutputStrc pOutputItem[3];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2CubeMainTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 // =============================================================================
 // Global data (co-located with struct definitions)
 // =============================================================================

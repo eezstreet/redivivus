@@ -33,16 +33,7 @@ typedef int (__stdcall *pfnSCmdUnknownArgCallback)(char * szArg);
 struct CMDDEF;
 
 // Data types
-#ifndef D2_DEFINED_ARGLIST
-#define D2_DEFINED_ARGLIST
-struct ARGLIST {
-    /* 0x00 */ uint32_t dwFlags;
-    /* 0x04 */ uint32_t dwId; // 0xffffffff = no id
-    /* 0x08 */ char * szName; // switch name without the leading dash
-    /* 0x0C */ BOOL (__stdcall *pfnCallback)(struct CMDPARAMS *, char *);
-};
-
-#endif // D2_DEFINED_ARGLIST
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 struct CMDERROR {
     /* 0x00 */ uint32_t dwErrorCode;
@@ -51,18 +42,7 @@ struct CMDERROR {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_CMDPARAMSVALUE
-#define D2_DEFINED_CMDPARAMSVALUE
-union CMDPARAMSVALUE {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ BOOL bValue; // boolean argument
-    /* 0x00 */ int32_t nSignedValue; // numeric argument, signed
-    /* 0x00 */ uint32_t dwUnsignedValue; // numeric argument, unsigned
-    /* 0x00 */ char * szStringValue; // string argument
-};
-
-#endif // D2_DEFINED_CMDPARAMSVALUE
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 struct StormCmdProcessingStrc {
     /* 0x00 */ struct CMDDEF * pCmdDef;
@@ -71,25 +51,7 @@ struct StormCmdProcessingStrc {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_CMDDEF
-#define D2_DEFINED_CMDDEF
-D2_PACKED_BEGIN struct __attribute__((packed)) CMDDEF {
-    /* 0x00 */ struct CMDDEF * pPrev; // list link; SCmdRegisterArgument @006c4580 writes *pNewNode and pNewNode[1] as the two link words
-    /* 0x04 */ struct CMDDEF * pNext; // walked by SCMD_ParseArgument off gpStormCmdListHeadSlash / gpStormCmdListHeadBackslash
-    /* 0x08 */ uint32_t nArgTypeFlags; // &0x30000 selects bool (0) / int (0x10000) / string (0x20000)
-    /* 0x0C */ int nCmdGroupId; // command/group id used to match sibling records
-    /* 0x10 */ char szName[16]; // switch name, at most 15 chars. SCmdRegisterArgument: SStrCopy(node+0x10, szText, 0x10); SCMD_PerformConversion passes its address as CMDPARAMS.szName
-    /* 0x20 */ uint32_t nTextLen; // SCmdRegisterArgument (006c4580): nTextLen = SStrLen(szText); stored as pPrevLink[8] on the fresh 64-byte node
-    /* 0x24 */ uint32_t dwSetValue; // value a boolean switch sets. SCmdRegisterArgument stores dwSetValue here (pPrevLink[9])
-    /* 0x28 */ uint32_t dwSetMask; // mask a boolean switch applies. SCmdRegisterArgument stores dwSetMask here (pPrevLink[10])
-    /* 0x2C */ void * pVariable; // caller's variable the parsed value is written to. SCmdRegisterArgument stores pVariable here (pPrevLink[0xb])
-    /* 0x30 */ uint32_t dwVariableBytes; // size of pVariable in bytes; a boolean switch requires 4. SCmdRegisterArgument stores dwVariableBytes here (pPrevLink[0xc])
-    /* 0x34 */ BOOL (__stdcall *pfnCallback)(struct CMDPARAMS *, char *); // SCMDCALLBACK called with a CMDPARAMS view; returning 0 aborts parsing. SCmdRegisterArgument stores pfnCallback here; called at 006c48ad
-    /* 0x38 */ int bSupplied; // set to 1 once the argument has been supplied
-    /* 0x3C */ CMDPARAMSVALUE uValue; // current value: dwSetValue default for a boolean, the number, or an SMemAlloc'd string (SCMD.CPP line 0x121)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_CMDDEF
+#include "Source/Storm/Storm.h"
 namespace Storm::Source {
 
 // Function declarations

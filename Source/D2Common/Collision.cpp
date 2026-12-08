@@ -4,7 +4,7 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/FieldTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgTileDataStrc.h"
 #include "Source/D2Common/Drlg/Transform.h"
 #include "Source/D2Common/Path/DynamicPath.h"
@@ -13,17 +13,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 #ifndef RECON_FPTD_pfnUnitProximityTest
 #define RECON_FPTD_pfnUnitProximityTest
@@ -235,7 +224,7 @@ uint32_t __stdcall COLLISION_IsUnitInRange(D2UnitStrc * pUnit, int * pnPosition,
     int32_t nDx;
     int32_t nDy;
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nDx = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nDx = PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -247,7 +236,7 @@ uint32_t __stdcall COLLISION_IsUnitInRange(D2UnitStrc * pUnit, int * pnPosition,
     int nAbsDx = nDiffX < 0 ? -nDiffX : nDiffX;
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nDy = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nDy = PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -278,15 +267,15 @@ static BOOL CoordIsInRoom(D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nS
 // Whether a unit can be hit by a proximity scan: living players and monsters, and every missile.
 static inline BOOL COLLISION_IsUnitTargetable(D2UnitStrc * pUnit) {
     switch (Units::GetTypeInline(pUnit)) {
-      case UNIT_PLAYER:
-        return pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Death && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Dead;
-      case UNIT_MONSTER:
-        return pUnit->eAnimMode.eMonsterMode != eD2MonsterAnimMode_ns::Death && pUnit->eAnimMode.eMonsterMode != eD2MonsterAnimMode_ns::Dead;
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_PLAYER:
+        return pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Death && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Dead;
+      case eD2UnitType::UNIT_MONSTER:
+        return pUnit->eAnimMode.eMonsterMode != eD2MonsterAnimMode::Death && pUnit->eAnimMode.eMonsterMode != eD2MonsterAnimMode::Dead;
+      case eD2UnitType::UNIT_OBJECT:
         return FALSE;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         return TRUE;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         return FALSE;
     }
 

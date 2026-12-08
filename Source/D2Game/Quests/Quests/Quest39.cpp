@@ -6,9 +6,6 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::Quest39 {
 
 // A3Q1 "Lam Esen's Tome" — NPC-dialog handler slot 0xb. On each NPC dialog event, checks whether the spoken message index matches that NPC's gossip line (two lines for Asheara, Alkor, Ormus and Meshif2; one for Cain3 0x1ca and Natalya 0x1c5). On a match it reaches mark_spoken, which calls PLAYER_SetSpokenWithNPC to record that the player has spoken with that NPC. Drives the "spoken with Act 3 NPCs" progress tracking for Q39.
@@ -17,32 +14,32 @@ void __fastcall Q39_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     eD2MonsterClassId nMonStatsId = static_cast<eD2MonsterClassId>(pQuestArgs->sQuestArgs.sLevelChange.nOldLevel);
     uint16_t nMessageIndex = pQuestArgs->sQuestArgs.sNpcMessage.nMessageIndex;
     switch (nMonStatsId) {
-      case MonsterUnitAlkor:
+      case eD2MonsterClassId::MonsterUnitAlkor:
         if (nMessageIndex == 0x1f6 || nMessageIndex == 0x1f5) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitMeshif2:
+      case eD2MonsterClassId::MonsterUnitMeshif2:
         if (nMessageIndex == 0x1df || nMessageIndex == 0x1de) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitAsheara:
+      case eD2MonsterClassId::MonsterUnitAsheara:
         if (nMessageIndex == 0x1eb || nMessageIndex == 0x1ea) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitOrmus:
+      case eD2MonsterClassId::MonsterUnitOrmus:
         if (nMessageIndex == 0x203 || nMessageIndex == 0x202) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitNatalya:
+      case eD2MonsterClassId::MonsterUnitNatalya:
         if (nMessageIndex == 0x1c5) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitDeckardCain3:
+      case eD2MonsterClassId::MonsterUnitDeckardCain3:
         if (nMessageIndex == 0x1ca) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
@@ -58,7 +55,7 @@ void __fastcall Q39_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (!pQuestArgs->pTarget) {
       nMonStatsId = static_cast<eD2MonsterClassId>(-1);
     } else {
-      nMonStatsId = static_cast<eD2MonsterClassId>(pQuestArgs->pTarget->nClassId);
+      nMonStatsId = pQuestArgs->pTarget->nClassId.eMonsterClass;
     }
 
     D2UnitStrc* pUnit = pQuestArgs->pPlayer;
@@ -70,22 +67,22 @@ void __fastcall Q39_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 
     int nAmazonClassId = 7;
     switch (nMonStatsId) {
-      case MonsterUnitDeckardCain3:
+      case eD2MonsterClassId::MonsterUnitDeckardCain3:
 
-      case MonsterUnitNatalya:
+      case eD2MonsterClassId::MonsterUnitNatalya:
         break;
       default:
         return;
-      case MonsterUnitAlkor:
+      case eD2MonsterClassId::MonsterUnitAlkor:
         nAmazonClassId = 2;
       break;
-      case MonsterUnitMeshif2:
+      case eD2MonsterClassId::MonsterUnitMeshif2:
         nAmazonClassId = 4;
       break;
-      case MonsterUnitAsheara:
+      case eD2MonsterClassId::MonsterUnitAsheara:
         nAmazonClassId = 0;
       break;
-      case MonsterUnitOrmus:
+      case eD2MonsterClassId::MonsterUnitOrmus:
         nAmazonClassId = 3;
       break;
     }
@@ -132,7 +129,7 @@ void __fastcall Q39_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA1Q1 = 0;
-    pQuestData->nQuestIdReal = QUEST_ActIntroduced;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_ActIntroduced;
     pQuestData->fpStatusFilter = Q39_StatusFilter;
     pQuestData->fpActiveFilter = Q39_ActiveFilter;
 }

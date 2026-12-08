@@ -2,9 +2,6 @@
 #include "Source/Storm/H/stpl.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 // Unreferenced copy of the constructor: SStrDup's szKey into the key; returns this.
 // Same code as HASHKEY_STRI::Constructor 0060dd00 (it could equally be an unproven HASHKEY_STR copy).
 // stpl-orphan: a COMDAT copy in HASHKEY_STRI that no member owns

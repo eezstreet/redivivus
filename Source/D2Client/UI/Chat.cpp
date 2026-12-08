@@ -31,9 +31,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -41,7 +38,6 @@
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 int cChatCmdExclaim = 0x21; D2_GLOBAL_GUARD(cChatCmdExclaim, "cChatCmdExclaim");
 static int gnChatHistoryReadIndex = 0x7; D2_STATIC_GUARD(gnChatHistoryReadIndex, "gnChatHistoryReadIndex");
@@ -188,7 +184,7 @@ void __stdcall INPUT_HandleIMEComposition(D2UIMouseMsgStrc * pMsg) {
             if (nCompLen >= 32) {
               D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(gwcIMECompositionString, wszWide, 31);
               gwcIMECompositionString[31] = L'\0';
-              Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+              Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
             } else {
               D2Lang::Unicode::UNISYS::STRING_CopyWideString(gwcIMECompositionString, wszWide);
             }
@@ -701,7 +697,7 @@ void __stdcall DRAW_UI_ChatInput() {
     Engine::Gfx::D2GFX_DrawSolidRectExBySize(0x7f, Inv::ScreenSizeY - 0x67, ui::ScreenSizeX - 0xff, 0x2f, 0, DRAW_TRANSPARENT);
     int32_t nCursorX = 0;
     if (GAME::Game::GAMEDATA_GetExitFlag3()) {
-      ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
     }
 
     int32_t nCursorLineIdx = 0;
@@ -821,7 +817,7 @@ BOOL __stdcall CHAT_ParseCommand(char * * ppszText, uint8_t * pbCommandType, cha
     int nInputLen = Storm::Source::SSTR::SStrLen(pszCursor);
     for (int i = 0; i < 3; i++) {
       int nCmdLen = Storm::Source::SSTR::SStrLen(gaChatCommandTable[i].pszCommand);
-      if (!gaChatCommandTable[i].bAllowedInSinglePlayer && GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_SINGLEPLAYER) {
+      if (!gaChatCommandTable[i].bAllowedInSinglePlayer && GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
         continue;
       }
 
@@ -880,7 +876,7 @@ void __stdcall CHAT_CheckChatboxBounds(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 // 1.14d mac: 0009effb
@@ -1206,17 +1202,17 @@ static void __thiscall ChatCommandProcessor(uint16_t * pwInputMessage, char * ps
     char* pszCursor = pszInput;
     if (!_stricmp(pszInput, "/fps")) {
       GAME::Rendering::STATLIST_ResetIfNotUpdating();
-      ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
     if (!_stricmp(pszInput, "/framerate")) {
       GAME::Rendering::ResetStats();
-      ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
     if (!_strnicmp(pszInput, "/players", 8)) {
-      if (GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_SINGLEPLAYER || GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_SINGLEPLAYER_UNCAPPED
-          || GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_OBNET_HOST || GAME::Game::CLIENT_GetD2GSGameType() == GAMETYPE_LAN_HOST) {
+      if (GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER || GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED
+          || GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_OBNET_HOST || GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_LAN_HOST) {
         int nPlayers = atoi(pszInput + 8);
         nPlayers = min(max(nPlayers, 1), 8);
 
@@ -1347,7 +1343,7 @@ static void __thiscall ChatCommandProcessor(uint16_t * pwInputMessage, char * ps
       }
     }
 
-    ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 // 1.14d mac: 0009f13d
@@ -1365,7 +1361,7 @@ void __stdcall INPUT_HandleChatCharInput(D2UIMouseMsgStrc * pMsg) {
         }
         break;
       case 0x1b:
-        ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+        ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
         break;
       case 0xd: {
         int nScanIdx = 0;
@@ -1374,7 +1370,7 @@ void __stdcall INPUT_HandleChatCharInput(D2UIMouseMsgStrc * pMsg) {
         }
 
         if (!D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(gwszChatInputText + nScanIdx)) {
-          ui::SetUIFlag(UI_CHATBOX, UI_RESET, 0);
+          ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
           break;
         }
 

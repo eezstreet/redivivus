@@ -7,9 +7,6 @@
 #include "Source/Storm/3rdparty/zlib/inflate.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm::_3rdparty::zlib::inffast {
 
 // Fast-path inflate decompression main loop. Processes compressed data using precomputed Huffman tables with 15-bit lookahead for literal/distance pairs. Copies match data with optimized 3-byte blocking pattern.

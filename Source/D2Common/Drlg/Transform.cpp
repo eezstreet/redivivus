@@ -1,9 +1,6 @@
 #include "Source/D2Common/Drlg/Transform.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common::Drlg::Transform {
 
 // 1.14d mac: 001667b1

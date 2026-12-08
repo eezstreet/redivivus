@@ -8,9 +8,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Seed.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common {
 
 // Sets eRoomExFlags from a lookup table indexed by nDrlgRoomsExNearCount. Appears to set initialization flags based on the number of neighboring RoomEx entries.

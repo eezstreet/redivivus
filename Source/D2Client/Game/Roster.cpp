@@ -15,8 +15,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Roster.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -34,7 +32,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2RosterPartyListStrc) == 0xc, "D2_
 static_assert(sizeof(void*) != 4 || sizeof(::D2RosterLinkListStrc) == 0x8, "D2_NEW_AT(D2RosterLinkListStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RosterStrc) == 0x84, "D2_NEW_AT(D2RosterStrc): the 32-bit layout must be the 0x84 bytes 1.14d allocates");
-
 
 namespace D2Client::GAME::Roster {
 static D2RosterStrc * gpRosterPlayers = 0; D2_STATIC_GUARD(gpRosterPlayers, "D2Client::GAME::Roster::gpRosterPlayers");
@@ -936,7 +933,7 @@ eD2LevelId __fastcall GetRosterArea(D2RosterStrc * pRoster) {
       return pRoster->eLevelId;
     }
 
-    return LEVEL_None;
+    return eD2LevelId::LEVEL_None;
 }
 
 // @wasnamed GetRosterName - one name on two different functions.
@@ -960,7 +957,7 @@ char * __fastcall GetPlayerRosterName(D2UnitStrc * pUnit) {
       exit(-1);
     } else {
       D2RosterStrc* pRoster;
-      if (pUnit->eUnitType != UNIT_PLAYER) {
+      if (pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5dc);
         exit(-1);
       }

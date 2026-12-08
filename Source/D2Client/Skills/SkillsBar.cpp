@@ -20,15 +20,12 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
 #endif
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
 
 namespace D2Client::SKILLS::SkillsBar {
 
@@ -50,7 +47,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_BloodParticlesOnTarget(D2UnitStrc * pUnit, 
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     UNIT::Monster::MONSTER_SpawnBloodParticles(pTarget, 5, 0);
@@ -110,12 +107,12 @@ BOOL __fastcall Skills_CltDoFunc_Bar_ThrowItem(D2UnitStrc * pUnit, eD2Skills eSk
 
     D2Common::ITEMS::Items::ITEM_GetTxtItemTypes_throwable(pWeapon);
     if ((int)(pUnit->nSeqFrame & 0xffffff00U) >= 0x900) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     _bIsThrowableItem = D2Common::ITEMS::Items::ITEM_GetTxtItemTypes_throwable(pWeapon);
     if (!_bIsThrowableItem) {
-      _bIsThrowableItem = D2Common::Stats::StatsEx::STATLIST_UnitGetStatValueUnchecked(pWeapon, UNITSTAT_item_throwable, 0);
+      _bIsThrowableItem = D2Common::Stats::StatsEx::STATLIST_UnitGetStatValueUnchecked(pWeapon, eD2UnitStat::UNITSTAT_item_throwable, 0);
       if (_bIsThrowableItem) {
         return 0;
       }
@@ -126,7 +123,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_ThrowItem(D2UnitStrc * pUnit, eD2Skills eSk
       return 0;
     }
 
-    uint32_t bIsMissilePotion = D2Common::ITEMS::Items::ITEMS_IsA(pWeapon, ITEMTYPE_MissilePotion);
+    uint32_t bIsMissilePotion = D2Common::ITEMS::Items::ITEMS_IsA(pWeapon, eD2ItemTypes::ITEMTYPE_MissilePotion);
     if (bIsMissilePotion) {
       pWeapon = UNIT::Missile::MISSILE_CreateFromUnitWithOffset(pUnit, eMissileId, 0, 0, 0, 0, eSkill, nSkillLvl, 0);
       if (!pWeapon) {
@@ -162,7 +159,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_SoftMonster_BloodParticles(D2UnitStrc * pUn
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     UNIT::Monster::MONSTER_SpawnBloodParticles(pTarget, 5, 0);
@@ -191,7 +188,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_GrimWard(D2UnitStrc * pUnit, eD2Skills eSki
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     nFreeCoordTmp.x = D2Common::Units::GetXPosFromDynamicPathUnit(pTarget);
@@ -207,7 +204,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_GrimWard(D2UnitStrc * pUnit, eD2Skills eSki
     }
 
     pRoom = D2Common::Collision::GetFreeCoordinates_WithNeighboorRooms(pRoom, &nFreeCoordTmp, 2, 0x1000, 1);
-    if (!(pRoom && pTarget->eUnitType == UNIT_MONSTER)) {
+    if (!(pRoom && pTarget->eUnitType == eD2UnitType::UNIT_MONSTER)) {
       return 0;
     }
 
@@ -234,7 +231,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_GrimWard(D2UnitStrc * pUnit, eD2Skills eSki
       sSkillArg.nX = nFreeCoordTmp.x;
       sSkillArg.nY = nFreeCoordTmp.y;
       UNIT::Missile::MakeMissile(&sSkillArg);
-      sSkillArg.nMissileTxtNo = MISSILE_Corpseexplosion;
+      sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Corpseexplosion;
       UNIT::Missile::MakeMissile(&sSkillArg);
       return 1;
     }
@@ -297,7 +294,7 @@ static BOOL __stdcall SKILL_ValidateTeleportDestination(D2UnitStrc * pUnit, int3
       }
     }
 
-    if (pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       UNIT::UnitSnd::UNITSND_PlayPlayerSound(pUnit, 0x13);
     }
 
@@ -336,7 +333,7 @@ BOOL __fastcall Skills_CltStFunc_SetupLeapTeleportDest(D2UnitStrc * pUnit, eD2Sk
     }
 
     if (pUnit == UNIT::Player::GetPlayerUnit_UI()) {
-      if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+      if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
         return 0;
       }
 
@@ -345,7 +342,7 @@ BOOL __fastcall Skills_CltStFunc_SetupLeapTeleportDest(D2UnitStrc * pUnit, eD2Sk
       }
     }
 
-    BOOL bIsMonster = D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER;
+    BOOL bIsMonster = D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER;
     int32_t nDestX;
     int32_t nDestY;
     if (bIsMonster) {
@@ -422,10 +419,10 @@ int32_t __fastcall SKILL_SetupLeapPath(D2UnitStrc * pUnit, D2SkillStrc * pSkill)
     D2Common::PATH::DynamicPath::PATH_ChangeCollisionType(pDynamicPath, 0);
     D2Common::PATH::DynamicPath::SetSP1(pDynamicPath, nDestX, nDestY);
     D2Common::PATH::DynamicPath::PATH_SetPathType(pDynamicPath, 9);
-    const int nUnitType = static_cast<int>(pUnit ? pUnit->eUnitType : UNIT_COUNT);
+    const int nUnitType = static_cast<int>(pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT);
     const int nClassId = pUnit->nClassId;
     int nVelocity;
-    if (nUnitType == UNIT_MONSTER) {
+    if (nUnitType == eD2UnitType::UNIT_MONSTER) {
       D2MonStatsTxt* pMonStatsTxt = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLine(nClassId);
       if (!pMonStatsTxt) {
         return 0;
@@ -535,13 +532,13 @@ static void __stdcall CLIENT_UpdateSkillMissilePosition(D2SkillStrc * pSkill, in
 // Teleport/leap landing fixup: removes stale collision at the target tile and resets the unit's dynamic-path collision type, pattern and path type.
 // 1.14d mac: 00088993
 static void __stdcall PATH_ResetCollisionOnLanding(D2UnitStrc * pUnit, int32_t nX, int32_t nY) {
-    eD2UnitType eUnitTypeLocal = !pUnit ? UNIT_COUNT : pUnit->eUnitType;
+    eD2UnitType eUnitTypeLocal = !pUnit ? eD2UnitType::UNIT_COUNT : pUnit->eUnitType;
     D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
     D2RoomStrc* pRoom2 = D2Common::Units::UNITS_GetRoom(pUnit);
     if (!(pDynamicPath && pRoom2)) {
       return;
     }
-    if (eUnitTypeLocal == UNIT_MONSTER) {
+    if (eUnitTypeLocal == eD2UnitType::UNIT_MONSTER) {
       if (nX && nY) {
         D2Common::Collision::RemoveCollision_Type(pRoom2, nX, nY, static_cast<eD2CollisionShapeType>(D2Common::PATH::DynamicPath::PATH_GetUnitCollisionPattern(pUnit)), 0x100);
       }
@@ -573,7 +570,7 @@ static BOOL __stdcall CLIENT_PlaySkillSound(D2SkillStrc * pSkill, int32_t bAddDu
     int32_t nDestX = D2Common::Skills::SKILL_GetParam1(pSkill);
     int32_t nDestY = D2Common::Skills::SKILL_GetParam2(pSkill);
     int32_t nPosZ = Engine::Particle::PARTICLE_GetPosZShifted(pUnit);
-    BOOL bMonster = D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER;
+    BOOL bMonster = D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER;
     int32_t nBaseId;
     if (bMonster) {
       nBaseId = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetUnitBaseIdInline(pUnit);
@@ -584,7 +581,7 @@ static BOOL __stdcall CLIENT_PlaySkillSound(D2SkillStrc * pSkill, int32_t bAddDu
     if (nPosZ && (D2Common::Units::GetXPosFromDynamicPathUnitInline(pUnit) != nDestX || D2Common::Units::GetYPosFromDynamicPathUnitInline(pUnit) != nDestY)) {
       if (bMonster) {
         int32_t nFrame = 0;
-        if (nBaseId == MonsterUnitSandLeaper) {
+        if (nBaseId == eD2MonsterClassId::MonsterUnitSandLeaper) {
           nFrame = 8;
         } else if (nBaseId == 0x21c) {
           uint32_t nDistance = D2Common::Collision::GetDistanceToXY(pUnit, nDestX, nDestY);
@@ -604,12 +601,12 @@ static BOOL __stdcall CLIENT_PlaySkillSound(D2SkillStrc * pSkill, int32_t bAddDu
     PATH_ResetCollisionOnLanding(pUnit, nDestX, nDestY);
     Engine::Particle::SetPosVectorShifted(pUnit, 0, 0, 0);
     if (bAddDust) {
-      Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_dust, 2, 0, 0, 0, 0, 0);
+      Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_dust, 2, 0, 0, 0, 0, 0);
     }
 
     if (bMonster) {
       Sound::SOUND_PlaySound(static_cast<eD2Sounds>(UNIT::UnitSnd::UNITSND_GetFootstepSound(pUnit, 1)), pUnit, 0, 0, 0);
-      if (nBaseId == MonsterUnitSandLeaper) {
+      if (nBaseId == eD2MonsterClassId::MonsterUnitSandLeaper) {
         CLIENT_UpdateSkillMissilePosition(pSkill, nDestX, nDestY, pUnit);
       }
 
@@ -617,7 +614,7 @@ static BOOL __stdcall CLIENT_PlaySkillSound(D2SkillStrc * pSkill, int32_t bAddDu
     }
 
     Sound::SOUND_PlaySound(static_cast<eD2Sounds>(UNIT::UnitSnd::UNITSND_GetFootstepSound(pUnit, 1)), pUnit, 0, 0, 0);
-    Sound::SOUND_PlaySound(SOUND_PALADIN_CHAT_F_1, pUnit, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_PALADIN_CHAT_F_1, pUnit, 0, 0, 0);
     return 1;
 }
 
@@ -625,7 +622,7 @@ static BOOL __stdcall CLIENT_PlaySkillSound(D2SkillStrc * pSkill, int32_t bAddDu
 // 1.14d mac: 00088881
 void __fastcall SKILL_HandleTeleportLanding(D2UnitStrc * pUnit) {
     int32_t nCollisionType = D2Common::PATH::DynamicPath::GetCollisionType(pUnit->pPath.pDynamicPath);
-    int32_t nLandingCollision = D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER ? 0x100 : 0x80;
+    int32_t nLandingCollision = D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER ? 0x100 : 0x80;
     if (nCollisionType == nLandingCollision) {
       return;
     }
@@ -663,7 +660,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_Leap_ArcParticle(D2UnitStrc * pUnit, eD2Ski
       return 1;
     }
 
-    if (D2Common::Units::GetTypeInline(pUnit) != UNIT_MONSTER) {
+    if (D2Common::Units::GetTypeInline(pUnit) != eD2UnitType::UNIT_MONSTER) {
       D2Common::Skills::SKILL_SetFlags(pSkill, 0x1000);
     }
 
@@ -692,7 +689,7 @@ BOOL __fastcall Skills_CltStFunc_FindTeleportPositionForTarget(D2UnitStrc * pUni
     D2UnitStrc* pPlayerUnit_lcl = UNIT::Player::GetPlayerUnit_UI();
     if (pUnit == pPlayerUnit_lcl) {
       eD2Skills eCurrentSkillId;
-      bInMeleeRange = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable);
+      bInMeleeRange = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable);
       if (bInMeleeRange) {
         return 0;
       }
@@ -718,7 +715,7 @@ BOOL __fastcall Skills_CltStFunc_FindTeleportPositionForTarget(D2UnitStrc * pUni
           return bInMeleeRange;
         }
       }
-      if (!pUnit || pUnit->eUnitType != UNIT_MONSTER) {
+      if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
         UNIT::UnitSnd::UNITSND_PlayPlayerSound(pUnit, 0x13);
       }
     } else {
@@ -774,7 +771,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_LeapAttack_ArcParticle(D2UnitStrc * pUnit, 
 
       eUnitType = static_cast<eD2UnitType>(D2Common::Skills::SKILL_GetParam3(pSkill));
       nDestX = D2Common::Skills::SKILL_GetParam4(pSkill);
-      if (eUnitType != UNIT_COUNT) {
+      if (eUnitType != eD2UnitType::UNIT_COUNT) {
         pTargetUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nDestX, eUnitType);
       } else {
         pTargetUnit = nullptr;
@@ -834,7 +831,7 @@ void __fastcall SKILL_DrawUnitAtRotatedAngle(D2UnitStrc * pUnit, uint32_t nGamma
       nScreenY = D2Common::Units::GetScreenY(pUnit);
     }
 
-    Engine::Gfx::DRAW_WORLD_Unit_1(pUnit, nGamma, nScreenX, (DRAWMODE)nScreenY, GetTypeInline(pUnit) == UNIT_PLAYER, 0);
+    Engine::Gfx::DRAW_WORLD_Unit_1(pUnit, nGamma, nScreenX, (DRAWMODE)nScreenY, GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER, 0);
     D2Common::PATH::DynamicPath::SetDirectionAndNewDirection(pDynamicPath, nDirection);
 }
 
@@ -844,7 +841,7 @@ void __fastcall SKILL_DrawUnitAtRotatedAngle(D2UnitStrc * pUnit, uint32_t nGamma
 // 1.14d mac: 00089505
 BOOL __fastcall Skills_CltStFunc_CalcWhirlwindDestViaPathfind(D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {
     eD2UnitType eUnitType = D2Common::Units::GetTypeInline(pUnit);
-    if (eUnitType != UNIT_PLAYER && eUnitType != UNIT_MONSTER) {
+    if (eUnitType != eD2UnitType::UNIT_PLAYER && eUnitType != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
@@ -859,7 +856,7 @@ BOOL __fastcall Skills_CltStFunc_CalcWhirlwindDestViaPathfind(D2UnitStrc * pUnit
         return 0;
       }
 
-      if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+      if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
         return 0;
       }
     }
@@ -875,7 +872,7 @@ BOOL __fastcall Skills_CltStFunc_CalcWhirlwindDestViaPathfind(D2UnitStrc * pUnit
       return Skills::CLIENT_HandleUnitMessage0x16(pUnit, pTarget);
     }
 
-    BOOL bIsPlayer = D2Common::Units::GetTypeInline(pUnit) == UNIT_PLAYER;
+    BOOL bIsPlayer = D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER;
     int32_t nRestoreMask = bIsPlayer ? 0x1c09 : 0x3c01;
     int32_t nCollisionFlag = bIsPlayer ? 0x80 : 0x100;
     D2Common::PATH::DynamicPath::PATH_SetMoveTestCollisionMask(pPath, 0xc01);
@@ -922,7 +919,7 @@ BOOL __fastcall Skills_CltDoFunc_Bar_Whirlwind_EndCollision(D2UnitStrc * pUnit, 
     D2SkillStrc* pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, eSkill);
     if (pSkill && pDynamicPath) {
       int32_t nParam1X;
-      bIsPlayer = GetTypeInline(pUnit) == UNIT_PLAYER;
+      bIsPlayer = GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER;
       eCollisionFlag = bIsPlayer ? 0x80 : 0x100;
       nParam1X = D2Common::Skills::SKILL_GetParam1(pSkill);
       nY = D2Common::Skills::SKILL_GetParam2(pSkill);

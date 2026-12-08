@@ -27,8 +27,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -248,7 +246,6 @@ void __stdcall RENDERER_GLIDE_FreePerspectiveLUT() {
     D2_FREE_AT(gpPerspectiveLookupTable, ".\\Src\\glPerspective.cpp", 0x3f);
     gpPerspectiveLookupTable = 0;
 }
-
 
 void __stdcall RENDERER_GLIDE_BuildPerspectiveLUT() {
     int32_t* pLutEntry = gpPerspectiveLookupTable;

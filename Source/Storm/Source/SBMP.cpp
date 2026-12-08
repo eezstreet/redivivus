@@ -5,9 +5,6 @@
 #include "Source/D2Headers/d2_platform.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2GifLzwEncoderStrc) == 0x134, "SMemZero(sizeof(D2GifLzwEncoderStrc)): the 32-bit layout must be the 0x134 bytes 1.14d clears");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnSBmpAllocCallback
 #define RECON_FPTD_pfnSBmpAllocCallback
 typedef void * (__stdcall *pfnSBmpAllocCallback)(uint32_t nSize);

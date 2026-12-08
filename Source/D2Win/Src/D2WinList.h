@@ -21,23 +21,7 @@ typedef BOOL (__stdcall *fpListEntryCallback)(struct D2ControlMsg * pControlMsg)
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2WinListEntry
-#define D2_DEFINED_D2WinListEntry
-D2_PACKED_BEGIN struct __attribute__((packed)) D2WinListEntry {
-    /* 0x000 */ uint16_t wszText[256]; // copied by D2WINLIST_AddListItem, max 255 chars
-    /* 0x200 */ int32_t nTextWidth; // text width + 8 (D2WINLIST_AddListItem)
-    /* 0x204 */ BOOL (__stdcall *pfnOnActivate)(struct D2ControlMsg *); // called by Push (double click, tail call with the D2ControlMsg), ListCheck and Key (hotkey match)
-    /* 0x208 */ int32_t nLeft;
-    /* 0x20C */ int32_t nRight;
-    /* 0x210 */ int32_t nTop;
-    /* 0x214 */ int32_t nBottom; // hit rect: Push tests nLeft<x<nRight, nTop<y<nBottom
-    /* 0x218 */ BYTE bItemFlags;
-    /* 0x219 */ BYTE _pad219[3];
-    /* 0x21C */ int32_t nUserData; // Key compares the low word with the key code
-    /* 0x220 */ struct D2WinListEntry * pNext;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2WinListEntry
+#include "Source/D2Win/D2Win.h"
 namespace D2Win::Src::D2WinList {
 
 // Function declarations

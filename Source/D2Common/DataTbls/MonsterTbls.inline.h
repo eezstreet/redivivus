@@ -11,9 +11,6 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common::DATATBLS::MonsterTbls {
 
 #ifndef D2_DEFINED_INLINE_00451f80
@@ -71,7 +68,7 @@ inline uint32_t MONSTATS_TestFlagInline(const D2MonStatsTxt * pMonStatsTxt, TxtM
 }
 
 __attribute__((noinline)) inline int32_t __fastcall TXT_MonStats_GetBaseId(D2UnitStrc * pUnit) {
-    if (!pUnit || pUnit->eUnitType != UNIT_MONSTER) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
       return -1;
     }
 

@@ -5,9 +5,6 @@
 #include "Source/Storm/3rdparty/zlib/adler32.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm::_3rdparty::zlib::adler32 {
 
 // Adler-32 checksum for DEFLATE algorithm. Combines two 16-bit checksums: sum of uncompressed bytes mod 65521 and sum-of-sums mod 65521. Optimized with 16-byte blocks for speed.

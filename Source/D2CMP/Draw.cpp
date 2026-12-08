@@ -14,14 +14,10 @@ static_assert(sizeof(PcxPaletteTrailer) == 0x301, "PcxPaletteTrailer: the PCX pa
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnRGBToPaletteIndex
 #define RECON_FPTD_pfnRGBToPaletteIndex
 typedef uint8_t (__stdcall *pfnRGBToPaletteIndex)(uint8_t nRed, uint8_t nGreen, uint8_t nBlue);
 #endif
-
 
 namespace D2CMP::Draw {
 

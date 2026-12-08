@@ -11,15 +11,10 @@ static_assert(sizeof(void*) != 4 || sizeof(((D2FogHeapDescStrc*)0)->aFreeBins) =
 static_assert(sizeof(void*) != 4 || offsetof(SMemBlockDetailsStrc, pBlock) == 4, "SMemFindNextBlock clears the details after dwSize");
 static_assert(sizeof(void*) != 4 || offsetof(SMemHeapDetailsStrc, hHeap) == 4, "SMemFindNextHeap clears the details after dwSize");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnSMemDumpCallback
 #define RECON_FPTD_pfnSMemDumpCallback
 typedef void (__stdcall *pfnSMemDumpCallback)(uint32_t dwUserArg, char * szLine);
 #endif
-
-
 
 namespace Storm::Source::SMem {
 

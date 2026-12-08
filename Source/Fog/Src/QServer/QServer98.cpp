@@ -9,9 +9,6 @@
 // Forward declarations (used only by pointer here)
 struct QServer;
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Fog::Src::QServer::QServer98 {
 
 // 1.14d mac: 002f5f2b

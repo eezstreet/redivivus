@@ -9,8 +9,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/D2ControlStrc.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -20,7 +18,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinPopup) == 0x468, "D2_NEW_AT(D2WinPopup): the 32-bit layout must be the 0x468 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnVoidNoArgCallback
 #define RECON_FPTD_pfnVoidNoArgCallback
@@ -55,7 +52,7 @@ BOOL __stdcall D2WINPOPUP_Destroy() {
 BOOL __stdcall D2WINPOPUP_IsActiveAndVisible() {
     if (gpD2WinPopupControl) {
       uint32_t uVar1;
-      if (gpD2WinPopupControl->sControl.neD2FormType != FORM_Popup) {
+      if (gpD2WinPopupControl->sControl.neD2FormType != eD2FormType::FORM_Popup) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x62);
         exit(-1);
       }
@@ -72,7 +69,7 @@ BOOL __stdcall D2WINPOPUP_IsActiveAndVisible() {
 // Handles click event on popup. Validates popup state, checks if a message is selected (nSelectedIndex != -1), retrieves callback function pointer for selected message, executes callback if present.
 BOOL __stdcall D2WINPOPUP_HandleClick(D2UIMouseMsgStrc * pMsg) {
     pfnVoidNoArgCallback pfnCallback;
-    if (gpD2WinPopupControl->sControl.neD2FormType != FORM_Popup) {
+    if (gpD2WinPopupControl->sControl.neD2FormType != eD2FormType::FORM_Popup) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x90);
       exit(-1);
     }
@@ -92,7 +89,7 @@ BOOL __stdcall D2WINPOPUP_HandleClick(D2UIMouseMsgStrc * pMsg) {
 BOOL __fastcall DrawEx(::D2WinPopup * pPopup) {
     int nRelMouseX;
     int nRelX;
-    if (pPopup->sControl.neD2FormType != FORM_Popup) {
+    if (pPopup->sControl.neD2FormType != eD2FormType::FORM_Popup) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa6);
       exit(-1);
     }
@@ -113,7 +110,7 @@ BOOL __fastcall DrawEx(::D2WinPopup * pPopup) {
 }
 
 BOOL __fastcall Draw(::D2WinPopup * pPopup) {
-    if (pPopup->sControl.neD2FormType != FORM_Popup) {
+    if (pPopup->sControl.neD2FormType != eD2FormType::FORM_Popup) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xc6);
       exit(-1);
     }
@@ -142,7 +139,7 @@ void __stdcall D2WinPopup() {
 
     ::D2WinPopup* pNewPopup = D2_NEW_AT(::D2WinPopup, ".\\Src\\D2WinPopup.cpp", 0x29);
     memset(pNewPopup, 0, sizeof(*pNewPopup));
-    pNewPopup->sControl.neD2FormType = FORM_Popup;
+    pNewPopup->sControl.neD2FormType = eD2FormType::FORM_Popup;
     pNewPopup->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     pNewPopup->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[2];
     pNewPopup->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[3];

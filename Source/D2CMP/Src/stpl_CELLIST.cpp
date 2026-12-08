@@ -3,14 +3,11 @@
 #include "Source/D2CMP/D2CMP.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 typedef TSHashObjectChunk<::CELLIST, HASHKEY_NONE> CELLISTCHUNK;
 
 static_assert(sizeof(void*) != 4 || offsetof(::CELLIST, m_linktoslot) == 4, "CELLIST: the slot link sits at 4 in 1.14d");
 static_assert(sizeof(void*) != 4 || offsetof(::CELLIST, m_linktofull) == 0xc, "CELLIST: the full-list link sits at 0xc in 1.14d");
 static_assert(sizeof(void*) != 4 || offsetof(CELLISTCHUNK, m_link) == 0x10, "TSHashObjectChunk<CELLIST>: the chunk link sits at 0x10 in 1.14d");
-
 
 template<> void TSExportTableSync<CELLIST, HCELLIST__*, HLOCKEDCELLIST__*, CCritSect, 0>::SyncEnterLock(int32_t * pLockedHandle, int32_t bForWriting) {
     /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&this->tSync.m_critsect);

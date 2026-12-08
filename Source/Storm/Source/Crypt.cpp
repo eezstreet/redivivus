@@ -20,13 +20,7 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Storm/Source/SSignature.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
-
-
 namespace Storm::Source::SSignature {
-
 
 // Rotates a word left. Expanded inline by the SHA-1 rounds; 1.14d also keeps an unreferenced out-of-line copy (keep_ below).
 inline uint32_t __fastcall SHA1_Rotl(uint32_t nValue, int nBits) {
@@ -331,6 +325,5 @@ void __thiscall CryptRSA_Process(BigData * * ppKey, uint8_t * pData, uint32_t nD
     tResult.PowMod(tInput, pKey->tExponent, pKey->tModulus);
     tResult.ToBinaryZeroPadded(pData, nDataLen);
 }
-
 
 } // namespace Storm::Source::SSignature

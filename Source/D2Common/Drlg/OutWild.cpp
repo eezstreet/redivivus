@@ -1,6 +1,6 @@
 #include "Source/D2Common/Drlg/OutWild.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/OutPlace.h"
@@ -25,9 +25,6 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2TombCanyonPresetRegionStrc {
     /* 0x90 */ int aPresetVariants[24]; // 12 rows of 2; DRLGOUTROOM_GetPresetVariantFromGridCell folds the base to 0x6f2680
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2TombCanyonPresetRegionStrc
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Common::Drlg::OutWild {
 

@@ -25,8 +25,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -42,7 +40,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(::D2ChannelUserNameNodeStrc) == 0x48, "D2_NEW_AT(D2ChannelUserNameNodeStrc): the 32-bit layout must be the 0x48 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2ChannelUserStrc) == 0xb4, "D2_NEW_AT(D2ChannelUserStrc): the 32-bit layout must be the 0xb4 bytes 1.14d allocates");
-
 
 static uint8_t gaBnetCdKeyCharDecodeTable[256] = {
     0xff,
@@ -420,9 +417,9 @@ static inline uint32_t COMCALLBACK_GetUserSortRank(D2ChannelUserStrc * pUser) {
 // the Mac (002d71f4) expands it too.
 static D2_INLINE BOOL COMCALLBACK_IsMaleClass(int nClass) {
     switch (static_cast<eD2PlayerClassID>(nClass)) {
-      case CLASS_AMAZON:
-      case CLASS_SORCERESS:
-      case CLASS_ASSASSIN:
+      case eD2PlayerClassID::CLASS_AMAZON:
+      case eD2PlayerClassID::CLASS_SORCERESS:
+      case eD2PlayerClassID::CLASS_ASSASSIN:
       case static_cast<eD2PlayerClassID>(9):
         return 0;
     }
@@ -1106,22 +1103,22 @@ void __stdcall COMCALLBACK_UpdateChannelUserList() {
         }
 
         ePlayerStatus = OOGUtilities::D2IniData_multiplayer->eCTEMP_eD2PlayerStatus;
-        if (!(ePlayerStatus & PLAYERSTATUS_Hardcore) || pCurUser->nHardcoreFlag) {
+        if (!(ePlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) || pCurUser->nHardcoreFlag) {
           bInserted = false;
         } else {
           bInserted = true;
         }
-        if (!(ePlayerStatus & PLAYERSTATUS_Hardcore) && pCurUser->nHardcoreFlag) {
+        if (!(ePlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) && pCurUser->nHardcoreFlag) {
           bUserHardcoreWeSoftcore = true;
         } else {
           bUserHardcoreWeSoftcore = false;
         }
-        if (!(ePlayerStatus & PLAYERSTATUS_Expansion) || pCurUser->nExpansionFlag) {
+        if (!(ePlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) || pCurUser->nExpansionFlag) {
           bWeExpansionUserClassic = false;
         } else {
           bWeExpansionUserClassic = true;
         }
-        if (!(ePlayerStatus & PLAYERSTATUS_Expansion) && pCurUser->nExpansionFlag) {
+        if (!(ePlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) && pCurUser->nExpansionFlag) {
           bUserExpansionWeClassic = true;
         } else {
           bUserExpansionWeClassic = false;

@@ -1,19 +1,9 @@
 #include "Source/D2CMP/Src/LRUCache.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(D2LRUCacheNodeStrc) == 0x14, "D2_ALLOC_POOL_AT(n * sizeof(D2LRUCacheNodeStrc)): the 32-bit layout must be the 0x14 bytes 1.14d allocates per node");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 #ifndef RECON_FPTD_pfnLruFreeEntry
 #define RECON_FPTD_pfnLruFreeEntry

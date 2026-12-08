@@ -25,7 +25,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -47,10 +47,6 @@
 #include "Source/D2OpenGL/Src/oglSmack.h"
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn

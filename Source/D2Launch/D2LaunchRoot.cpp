@@ -9,9 +9,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Win/D2WinScrollbar.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnAppModeRun
 #define RECON_FPTD_fnAppModeRun
 typedef int32_t (__fastcall *fnAppModeRun)(D2IniConfigStrc * pD2IniConfig);
@@ -36,7 +33,7 @@ void __stdcall AppModeLauncherShutdown() {
 
 // 1.14d mac: 002c374a
 BOOL __stdcall UIMENU_ToggleHardcoreMode(D2ControlMsg * pControlMsg) {
-    MainMenus::D2IniData_launcher->eCTEMP_eD2PlayerStatus ^= PLAYERSTATUS_Hardcore;
+    MainMenus::D2IniData_launcher->eCTEMP_eD2PlayerStatus ^= eD2PlayerStatus::PLAYERSTATUS_Hardcore;
     return 1;
 }
 
@@ -50,7 +47,7 @@ BOOL __stdcall UIMENU_DisconnectAndReturnToMainMenu(D2ControlMsg * pControlMsg) 
 // 1.14d mac: 002c3bf2
 BOOL __stdcall MAINMENU_ConnectViaTCPIPAndSelectChar(D2ControlMsg * pControlMsg) {
     char cCurChar;
-    MainMenus::D2IniData_launcher->nGAMETYPE = GAMETYPE_LAN_HOST;
+    MainMenus::D2IniData_launcher->nGAMETYPE = eD2GSGameType::GAMETYPE_LAN_HOST;
     char* pszLocalIp = Fog::Src::Safesock::NET_GetLocalIp();
     char* pszServerIp = MainMenus::D2IniData_launcher->szSERVERIP;
     do {
@@ -60,8 +57,8 @@ BOOL __stdcall MAINMENU_ConnectViaTCPIPAndSelectChar(D2ControlMsg * pControlMsg)
       pszServerIp++;
     } while (cCurChar != '\0');
 
-    MainMenus::OogCurrentCharSelectionMode = CHAR_SELECTION_TCP_IP;
-    MainMenus::D2IniData_launcher->eArenaFlags = ARENAFLAG_ClientUpdate;
+    MainMenus::OogCurrentCharSelectionMode = eOogCurrentCharSelectionMode::CHAR_SELECTION_TCP_IP;
+    MainMenus::D2IniData_launcher->eArenaFlags = eD2ArenaFlags::ARENAFLAG_ClientUpdate;
     BOOL bHasSaveFiles = MainMenus::SAVEFILE_FindAllSaveFiles();
     if (!bHasSaveFiles) {
       MainMenus::UIMENU_CreateHeroSinglePlayer();

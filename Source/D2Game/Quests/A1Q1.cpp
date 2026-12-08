@@ -5,15 +5,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(D2QuestDataA1Q1Strc) == 0x8c, "the A1Q1 quest data is 0x8c bytes");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -28,11 +22,11 @@ namespace D2Game::Quests::QUESTS::A1Q1 {
 BOOL __fastcall MarkCompleteQuest(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
-    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
+    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -65,23 +59,23 @@ void __fastcall Q01_Callback02_NpcDeactivate(D2QuestDataStrc * pQuestData, D2Que
 BOOL __fastcall Q01_SyncQuestStepToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_DenOfEvil);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_DenOfEvil);
     if (!pQuestData) {
       return 0;
     }
     if (pQuestData->nStateFlag == 2) {
       /* SetQuestState DenOfEvil, Step0x02 (journal: talked to Akara, go clear the
-                         Den) -- server flag==2 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Step0x02);
+                         Den) -- server flag==2 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pQuestData->nStateFlag != 3) {
@@ -89,12 +83,12 @@ BOOL __fastcall Q01_SyncQuestStepToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUni
     }
     if (pQuestData->nStateFlagPrev == 1) {
       /* SetQuestState DenOfEvil, Step0x03 (journal: entered the Den) -- flag==3,
-                         prev==1 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Step0x03);
+                         prev==1 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Step0x03);
       return 0;
     }
 
     /* SetQuestState DenOfEvil, Step0x04 (journal: Den cleared, return to Akara) --
-                         flag==3, prev!=1 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Step0x04);
+                         flag==3, prev!=1 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Step0x04);
     return 0;
 }
 
@@ -104,9 +98,9 @@ void __fastcall RESPEC_GrantRespecReward(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
     /* SetQuestState Respec(0x29), JustCompleted(0xd) -- grant free-respec reward
-                         record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_Respec, QUESTSTATE_JustCompleted);
+                         record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_JustCompleted);
     /* SetQuestState Respec(0x29), RewardAwaits(0x1) -- Akara will offer the
-                         stat/skill respec */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_Respec, QUESTSTATE_RewardAwaits);
+                         stat/skill respec */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits);
 }
 
 // Sub-quest helper: closes out the Den-of-Evil free-respec (QUEST_Respec) after Akara grants it. Sets QUESTSTATE_Completed and clears QUESTSTATE_RewardAwaits on the player's Respec record. If the respec was not already finished in a previous game, it also marks the in-memory Respec quest record inactive (bIsActive=false) so it stops being offered, and logs "deactivated respec quest".
@@ -115,14 +109,14 @@ void __fastcall RESPEC_GrantRespecReward(::SGAMEDATA * pGame, D2UnitStrc * pUnit
 void __fastcall DeactivateRespecQuest(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_Respec, QUESTSTATE_Completed);
-    D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_Respec, QUESTSTATE_RewardAwaits);
-    BOOL bFinishedInPrev = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_Respec, QUESTSTATE_FinishedInPreviousGame);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed);
+    D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits);
+    BOOL bFinishedInPrev = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
     if (bFinishedInPrev) {
       return;
     }
 
-    D2QuestDataStrc* pRespecQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_Respec);
+    D2QuestDataStrc* pRespecQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_Respec);
     if (!pRespecQuestData) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe1);
       exit(-1);
@@ -157,11 +151,11 @@ void __fastcall Q01_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       return;
     }
 
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits) != 1) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits) != 1) {
       return;
     }
 
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted)) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted)) {
       if (pQuestData->nStateFlag != 5) {
         QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q1.cpp", 0x109);
         if (IsBadCodePtr((FARPROC)pQuestData->fpSequenceFilter)) {
@@ -177,12 +171,12 @@ void __fastcall Q01_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       pQuestData->sStateFunctions.fpQuestStateHandler[2] = (QUESTCALLBACKFN)0x0;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
-    D2Common::QuestRecord::UnsetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nSubQuestId, QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nSubQuestId, QUESTSTATE_RewardAwaits);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
+    D2Common::QuestRecord::UnsetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nSubQuestId, eD2QuestState::QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nSubQuestId, eD2QuestState::QUESTSTATE_RewardAwaits);
     D2Common::QuestRecord::UnsetQuestStepStates(pBitBuffer, pQuestData->nQuestIdReal);
-    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pQuestArgs->pPlayer, UNITSTAT_newskills, 1, 0);
+    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pQuestArgs->pPlayer, eD2UnitStat::UNITSTAT_newskills, 1, 0);
     QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID);
     QUEST_SendNpcGossipPacket(pQuestArgs->pGame, pQuestArgs->pPlayer, pQuestArgs->pTarget);
 }
@@ -199,15 +193,15 @@ void __fastcall Q01_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGameData = pQuestData->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGameData->nDifficulty];
-    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
-    BOOL bQuestJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bQuestJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
     if (!pQuestArgs->pTarget) {
       iTargetClassId = -1;
     } else {
       iTargetClassId = pQuestArgs->pTarget->nClassId;
     }
 
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bRewardAwaits) {
       nMessageIndex = 3;
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, iTargetClassId, nMessageIndex);
@@ -245,12 +239,12 @@ void __fastcall Q01_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 BOOL __fastcall Q01_SetCannotCompleteInGame(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
         /* SetQuestState DenOfEvil, CannotCompleteQuestInGame(0xe) -- this player wasn't
-                         credited for the kill, lock them out of the reward self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_CannotCompleteQuestInGame);
+                         credited for the kill, lock them out of the reward self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         QUEST_SendQuestStatePacket(pUnit, 1, 0);
         QUEST_SendQuestInfoToUnit(pGame, pUnit);
       }
@@ -263,7 +257,7 @@ BOOL __fastcall Q01_SetCannotCompleteInGame(::SGAMEDATA * pGame, D2UnitStrc * pU
 // 1.14d mac: 002219a5
 BOOL __fastcall Q01_PlayCompletionSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_DenOfEvil, QUESTSTATE_JustCompleted);
+    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bIsJustCompleted) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x23, pUnit);
     }
@@ -276,12 +270,12 @@ BOOL __fastcall Q01_PlayCompletionSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
 void __fastcall Q01_SetPartyMemberRewardStates(::SGAMEDATA * nParam, D2UnitStrc * pUnit, ::SGAMEDATA * pGame) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[nParam->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState == 1) {
       return;
     }
@@ -292,24 +286,24 @@ void __fastcall Q01_SetPartyMemberRewardStates(::SGAMEDATA * nParam, D2UnitStrc 
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId == LEVEL_None) {
+    if (eLevelId == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct eUnitAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevelId);
-    if (eUnitAct != ACT_I) {
+    if (eUnitAct != eAct::ACT_I) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
 }
 
 // A1Q1 (Den of Evil) -- reward propagation (Q01_PropagateRewardToParty), an IteratePlayerOrMonsterUnits callback run when the Den is cleared. For each player whose QUEST_DenOfEvil record has QUESTSTATE_JustCompleted, fans the reward out to that player's whole party via ExecuteFunctionForEveryPartyMember(Q01_SetPartyMemberRewardStates), so all party members in Act I get JustCompleted+RewardAwaits.
 // 1.14d mac: 00221889
 BOOL __fastcall Q01_PropagateRewardToParty(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pUnit);
-    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_DenOfEvil, QUESTSTATE_JustCompleted);
+    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bIsJustCompleted) {
       uint16_t nPartyId;
       nPartyId = UNIT::SUnit::GetPartyId(pUnit);
@@ -361,7 +355,7 @@ void __fastcall Q01_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
     }
 
     D2QuestDataA1Q1Strc* pQuestGUID = pQuestData->pQuestSpecificData.pA1Q1;
-    D2MonsterRegionStrc* pMonsterRegion = Monster::MonsterRegion::ReturnMonsterRegionEntryForLevel(pQuestArgs->pGame->pMonsterRegion, LEVEL_DenOfEvil);
+    D2MonsterRegionStrc* pMonsterRegion = Monster::MonsterRegion::ReturnMonsterRegionEntryForLevel(pQuestArgs->pGame->pMonsterRegion, eD2LevelId::LEVEL_DenOfEvil);
     if (!pMonsterRegion) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1e4);
       exit(-1);
@@ -376,8 +370,8 @@ void __fastcall Q01_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
       }
     }
 
-    eD2LevelId eLevel = LEVEL_DenOfEvil;
-    nPopulatedRooms = D2Common::DUNGEON::Dungeon::GetNumberOfPopulatedRoomsInLevel(pQuestArgs->pGame->pAct[static_cast<uint32_t>(D2Common::Drlg::GetActNoFromLevelNumber(LEVEL_DenOfEvil))], eLevel);
+    eD2LevelId eLevel = eD2LevelId::LEVEL_DenOfEvil;
+    nPopulatedRooms = D2Common::DUNGEON::Dungeon::GetNumberOfPopulatedRoomsInLevel(pQuestArgs->pGame->pAct[static_cast<uint32_t>(D2Common::Drlg::GetActNoFromLevelNumber(eD2LevelId::LEVEL_DenOfEvil))], eLevel);
     int nMonsterRegionRoomCount = pMonsterRegion->nRoomsCount;
     if (nPopulatedRooms <= nMonsterRegionRoomCount) {
       if (pMonsterRegion->dwMonKillCount == pMonsterRegion->dwMonSpawnCount) {
@@ -387,7 +381,7 @@ void __fastcall Q01_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
         QUEST_SetStateFlag(pQuestData, 4, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q1.cpp", 0x1fa);
         eDenQuestId = pQuestData->nQuestIdReal;
         pQuestData->sStateFunctions.fpQuestStateHandler[8] = (QUESTCALLBACKFN)0x0;
-        QUEST_SetQuestRecordState(pQuestArgs->pGame, eDenQuestId, QUESTSTATE_JustCompleted);
+        QUEST_SetQuestRecordState(pQuestArgs->pGame, eDenQuestId, eD2QuestState::QUESTSTATE_JustCompleted);
         QUEST_SetSuccessFinishStates(pQuestArgs->pGame, &pQuestGUID->sQuestGUID, pQuestData->nQuestIdReal, 0);
         UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q01_PropagateRewardToParty);
         UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q01_SetCannotCompleteInGame);
@@ -455,10 +449,10 @@ void __fastcall Q01_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
     }
 
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed) == 1) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed) == 1) {
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits) == 1) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits) == 1) {
       return;
     }
 
@@ -476,19 +470,19 @@ void __fastcall Q01_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
 bool __fastcall Q01_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     /* If target is Akara */ if (nTargetClassId == 0x94) {
       BOOL bIsQuestInState;
-      /* If quest state is completed: inactive */ bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+      /* If quest state is completed: inactive */ bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       if (bIsQuestInState == 1) {
         return false;
       }
       /* If quest has been given by NPC (status 1) and reward is not yet available:
                          active */ if (pQuestData->bIsNotIntroduction == '\x01' && pQuestData->nStateFlag == 1) {
-        bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+        bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (!bIsQuestInState) {
           return true;
         }
       }
 
-      /* If reward is available: active */ bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      /* If reward is available: active */ bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bIsQuestInState == 1) {
         return true;
       }
@@ -525,31 +519,31 @@ void __fastcall Q01_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_FinishedInPreviousGame);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Step0x04);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Step0x04);
     if (bQuestState == 1) {
       pQuestData->nStateFlagPrev = 2;
       pQuestData->nStateFlag = 3;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Step0x03);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Step0x03);
     if (bQuestState == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Step0x02);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Step0x02);
     if (bQuestState != 1) {
       return;
     }
@@ -576,13 +570,13 @@ void __fastcall Q01_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 1;
     D2QuestDataA1Q1Strc** pQuestSpecificData = (D2QuestDataA1Q1Strc**)D2_ALLOC_POOL_AT(pGame->pMemoryPool, sizeof(D2QuestDataA1Q1Strc), "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q1.cpp", 0x2ee);
     pQuestData->pQuestSpecificData.pA1Q1 = (D2QuestDataA1Q1Strc*)pQuestSpecificData;
-    pQuestData->nQuestIdReal = QUEST_DenOfEvil;
-    pQuestData->nSubQuestId = QUEST_Respec;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_DenOfEvil;
+    pQuestData->nSubQuestId = eD2Quests::QUEST_Respec;
     pQuestData->fpStatusFilter = 0;
     pQuestData->nInitNo = 4;
     pQuestData->fpActiveFilter = Q01_ActiveFilter;
     pQuestData->fpSequenceFilter = Q01_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_SistersBurialGrounds);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_SistersBurialGrounds);
     memset(pQuestSpecificData, 0, sizeof(D2QuestDataA1Q1Strc));
     QUESTGUID_SetPlayerCountToZero((D2QuestGUIDStrc*)pQuestSpecificData);
 }

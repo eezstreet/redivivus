@@ -25,34 +25,9 @@ typedef BOOL (__stdcall *pfnSErrDisplayCallback)(uint32_t dwErrorCode, char * sz
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2SErrMessageSourceStrc
-#define D2_DEFINED_D2SErrMessageSourceStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2SErrMessageSourceStrc {
-    /* 0x00 */ uint16_t wModuleId;
-    /* 0x02 */ uint8_t field_0x2;
-    /* 0x03 */ uint8_t field_0x3;
-    /* 0x04 */ HMODULE hModule;
-    /* 0x08 */ struct D2SErrMessageSourceStrc * pNext;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2SErrMessageSourceStrc
-#ifndef D2_DEFINED_HANDLER
-#define D2_DEFINED_HANDLER
-D2_PACKED_BEGIN struct __attribute__((packed)) HANDLER {
-    /* 0x00 */ StormLinkStrc m_link;
-    /* 0x08 */ BOOL (__stdcall *pfnHandler)(uint32_t, char *, void *, int32_t, char *);
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_HANDLER
-#ifndef D2_DEFINED_SErrAppFatalContextStrc
-#define D2_DEFINED_SErrAppFatalContextStrc
-struct SErrAppFatalContextStrc {
-    /* 0x00 */ char * pszContext; // SErrPrepareAppFatal arg 1
-    /* 0x04 */ int32_t nTraceFlags; // SErrPrepareAppFatal arg 2
-    /* 0x08 */ DWORD dwThreadId; // GetCurrentThreadId of the preparer
-};
-
-#endif // D2_DEFINED_SErrAppFatalContextStrc
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 struct StormSErrHandlerNode {
     /* 0x00 */ void * pPrevLink; // TSLink prev (Storm list: may hold ~&link)

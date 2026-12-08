@@ -7,22 +7,16 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillArgStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
@@ -33,7 +27,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Merc.h"
@@ -101,9 +94,9 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -117,12 +110,10 @@
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -149,8 +140,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -192,9 +181,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_AI_Main
 #define RECON_FPTD_AI_Main
@@ -264,7 +250,7 @@ BOOL __fastcall MONSTERAI_FindRandomWalkPoint(::SGAMEDATA * pGame, D2UnitStrc * 
     for (int i = 0; i < 10; ++i) {
       const int nX = nUnitX + D2_SeedRoll(pSeed) % 40 - 20;
       const int nY = nUnitY + D2_SeedRoll(pSeed) % 40 - 20;
-      if (D2Common::Collision::CheckCollision_BlockAll_Type(pRoom, nX, nY, nType, eCollisionFlag) == COLLIDE_NONE) {
+      if (D2Common::Collision::CheckCollision_BlockAll_Type(pRoom, nX, nY, nType, eCollisionFlag) == eCollisionFlags::COLLIDE_NONE) {
         D2Common::PATH::DynamicPath::SetSP1(pUnit->pPath.pDynamicPath, nX, nY);
         return 1;
       }
@@ -306,7 +292,7 @@ BOOL __fastcall AI_Monster_AcquireKillerAsTarget(::SGAMEDATA * pGame, D2UnitStrc
 // Server-side helper that makes pUnit perform a skill's "ItemEffect" cast (eSkill/nSubSkill), used for item/charge-triggered monster skills. Looks up the SkillsTxt row; bails if Attack or the skill has no ItemEffect. Saves and temporarily overrides the unit's SP1 target coords/target unit (from pUnit2 or nParam1/nParam2), then per the skill's ItemTarget column selects a target: self(1), random walk point(2), corpse(3), or the unit's killer(4), writing the chosen unit type/GUID/coords through the optional out-params (peUnitType,pnParam,pnParam1,pnParam2). Optionally starts the skill and spawns its missile, then restores the original target/coords and the SKSRVDOFUNC unit flag. Returns the spawned missile/unit pointer cast to int32.
 int32_t __fastcall AI_Monster_CastItemEffectSkill(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSubSkill, D2UnitStrc * pUnit2, int nTargetX, int nTargetY, eD2UnitType * peUnitType, int * pTargetGUID, uint32_t * pOutX, uint32_t * pOutY, int32_t nParam) {
     D2SkillsTxt* pSkillTxt = D2Common::Skills::TXT_Skills_GetLineInline(eSkill);
-    if (eSkill == SKILL_Attack) {
+    if (eSkill == eD2Skills::SKILL_Attack) {
       return 0;
     }
 
@@ -325,7 +311,7 @@ int32_t __fastcall AI_Monster_CastItemEffectSkill(::SGAMEDATA * pGame, D2UnitStr
     }
 
     if (peUnitType) {
-      *peUnitType = UNIT_COUNT;
+      *peUnitType = eD2UnitType::UNIT_COUNT;
       *pTargetGUID = -1;
     }
 
@@ -379,9 +365,9 @@ restore_target:
     }
 
     if (bOldFlag) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     } else {
-      pUnit->eUnitFlags &= ~UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
     return nResult;
 }
@@ -410,7 +396,7 @@ BOOL __fastcall SKILL_CastOnTargetUnit(D2UnitStrc * pUnit, eD2Skills eSkill, int
         return 0;
       }
 
-      eUnitState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable);
+      eUnitState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable);
       if (eUnitState) {
         return 0;
       }
@@ -422,7 +408,7 @@ BOOL __fastcall SKILL_CastOnTargetUnit(D2UnitStrc * pUnit, eD2Skills eSkill, int
         return 0;
       }
 
-      if (nTarget == UNIT_COUNT) {
+      if (nTarget == eD2UnitType::UNIT_COUNT) {
         nPacketUnitType = pTargetUnit->eUnitType;
         nTargetGUID = pTargetUnit->nUnitGUID;
       } else {
@@ -448,7 +434,7 @@ BOOL __fastcall MONSTERAI_CastItemEffectSkill(D2UnitStrc * pUnit, eD2Skills eSki
       return 0;
     }
 
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
       return 0;
     }
 

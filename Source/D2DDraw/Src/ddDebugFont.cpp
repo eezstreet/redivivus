@@ -26,8 +26,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(DDBLTFX) == 0x64, "DDBLTFX: dwSize and the clear after it must be the 0x64 bytes 1.14d uses");
 static_assert(sizeof(void*) != 4 || sizeof(DDSURFACEDESC) == 0x6c, "DDSURFACEDESC: dwSize and the clear after it must be the 0x6c bytes 1.14d uses");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -40,9 +38,7 @@ static_assert(sizeof(void*) != 4 || sizeof(DDSURFACEDESC) == 0x6c, "DDSURFACEDES
 #define D2_NEW_AT(T, szFile, nLine) ((T*)D2_ALLOC_AT(sizeof(T), (szFile), (nLine)))
 #endif
 
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2ddDebugFont) == 0x3000, "D2_NEW_AT(D2ddDebugFont): the 32-bit layout must be the 0x3000 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fnBinkFrameCallback
 #define RECON_FPTD_fnBinkFrameCallback

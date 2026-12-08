@@ -25,9 +25,6 @@
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Common/Items/Items.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::PLAYER::PlayerSave2 {
 
 // Returns _time32(pTime) with pTime passed in EAX (CRT inline time() copy).
@@ -100,13 +97,13 @@ int16_t __fastcall GetItemIndexInList(::SGAMEDATA * pGame, D2UnitStrc * pUnit, i
 // 1.14d mac: 0020acba
 void __fastcall SaveMercData(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2SaveFileHeaderStrc * pSaveHeader) {
     BOOL bIsDead;
-    D2UnitStrc* pMerc = PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, PETTYPE_hireable, 1);
+    D2UnitStrc* pMerc = PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, ePetType::PETTYPE_hireable, 1);
     if (!pMerc) {
       return;
     }
 
     D2PetDataStrc* pPetData = PlayerPets::GetPlayersPetData(pUnit, pMerc->nUnitGUID);
-    int nStatValue = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_level, 0);
+    int nStatValue = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_level, 0);
     D2HirelingTxt* pHirelingTxt = D2Common::DATATBLS::MonsterTbls::GetHirelingText(pGame->bExpansion, pPetData->nType, nStatValue);
     if (!pHirelingTxt) {
       return;
@@ -115,7 +112,7 @@ void __fastcall SaveMercData(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2SaveFile
     pSaveHeader->sMerc.dwSeed = pPetData->nSeed;
     pSaveHeader->sMerc.wNameIndex = (uint16_t)pPetData->nNameId;
     pSaveHeader->sMerc.wHirelingId = (uint16_t)pPetData->nType;
-    uint32_t dwMercExperience = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_experience, 0);
+    uint32_t dwMercExperience = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_experience, 0);
     pSaveHeader->sMerc.dwExperience = dwMercExperience;
     pSaveHeader->sMerc.dwFlags = 0;
     pSaveHeader->sMerc.wNameIndex -= pHirelingTxt->nNameFirst;
@@ -161,12 +158,12 @@ int32_t __fastcall SaveHeader(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t *
       sSaveHeader.dwCharacterStatus |= 0x20;
     }
 
-    if (pGame->eGameType != GAMETYPE_SINGLEPLAYER) {
+    if (pGame->eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       sSaveHeader.dwCharacterStatus |= 0x40;
     }
 
     sSaveHeader.nPlayerClassId = (uint8_t)GAME::Clients::GetPlayerClassId(pClient);
-    sSaveHeader.bCharacterLevel = (uint8_t)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
+    sSaveHeader.bCharacterLevel = (uint8_t)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     sSaveHeader.nCreateTime = GAME::Clients::GetCreateTime(pClient);
     sSaveHeader.nTime32 = _time32(nullptr);
     sSaveHeader.nTimeEx = GAME::Clients::ReturnFFFFFFFF(pClient);
@@ -425,14 +422,14 @@ int __fastcall SaveCorpseItems(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t 
 
     // The corpse whose items are worth the most is the one saved.
     for (D2CorpseStrc* pRoomCorpse = D2Common::INVENTORY::Inventory::INVENTORY_GetCorpse(pUnit->pInventory); pRoomCorpse; pRoomCorpse = D2Common::INVENTORY::Inventory::INVENTORY_GetNextCorpse(pRoomCorpse)) {
-      D2UnitStrc* pCorpse = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, D2Common::INVENTORY::Inventory::ROOMCORPSE_GetGUID(pRoomCorpse));
+      D2UnitStrc* pCorpse = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, D2Common::INVENTORY::Inventory::ROOMCORPSE_GetGUID(pRoomCorpse));
       D2InventoryStrc* pInventory;
       if (pCorpse && (pInventory = pCorpse->pInventory) != nullptr && (uint32_t)D2Common::INVENTORY::Inventory::ITEM_ItemsInItem(pInventory) > 0) {
         D2UnitStrc* pItem = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pInventory);
         uint32_t nTotalCost = 1;
         for (; pItem; pItem = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pItem)) {
           D2UnitStrc* pCarriedItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pItem);
-          if (!D2Common::ITEMS::Items::ITEMS_IsA(pCarriedItem, ITEMTYPE_Gold)) {
+          if (!D2Common::ITEMS::Items::ITEMS_IsA(pCarriedItem, eD2ItemTypes::ITEMTYPE_Gold)) {
             nTotalCost += D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pUnit, pCarriedItem, 3, Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), 0x201, 0);
           }
         }
@@ -483,7 +480,7 @@ int __fastcall SaveMercItems(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * 
     if (pGame->bExpansion) {
       *(uint16_t*)pWritePtr = 0x666a;
       pWritePtr += 2;
-      D2UnitStrc* pMerc = PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, PETTYPE_hireable, 1);
+      D2UnitStrc* pMerc = PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, ePetType::PETTYPE_hireable, 1);
       if (pMerc) {
         int32_t nCopied = PlayerSave::GetCopyInventory(pGame, pMerc, (uint16_t*)pWritePtr, (int32_t)((intptr_t)nEndOffset - (intptr_t)pWritePtr), 0, bUnk1, bUnk2);
         if (nCopied >= 0) {
@@ -511,10 +508,10 @@ BOOL __fastcall SaveGolemItems(::SGAMEDATA * pGame, D2UnitStrc * pUnit, char * *
     *(uint16_t*)pWritePtr = 0x666b; // "kf"
     pWritePtr += sizeof(uint16_t);
 
-    D2UnitStrc* pGolem = PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, PETTYPE_golem, 1);
+    D2UnitStrc* pGolem = PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, ePetType::PETTYPE_golem, 1);
     D2UnitStrc* pGolemItem = nullptr;
     D2UnitStrc* pFirstItem;
-    if (pGolem && pGolem->nClassId == 0x123 && D2Common::Skills::GetSkillByIdAndOwner(pUnit, SKILL_IronGolem, -1) && pGolem->pInventory
+    if (pGolem && pGolem->nClassId == 0x123 && D2Common::Skills::GetSkillByIdAndOwner(pUnit, eD2Skills::SKILL_IronGolem, -1) && pGolem->pInventory
         && (pFirstItem = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pGolem->pInventory)) != nullptr
         && (pGolemItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pFirstItem)) != nullptr) {
       bHasGolemItem = TRUE;
@@ -545,7 +542,7 @@ int __fastcall MakeSaveFile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * p
     uint8_t* pBuffer = aBuffer;
     *nStartOffset = 0;
     int nResult;
-    if (!pUnit || pUnit->eUnitType != UNIT_PLAYER) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       nResult = 2;
     } else if (!(nResult = SaveHeader(pGame, pUnit, &pSection, pEnd))
         && !(nResult = SaveQuests(pGame, pUnit, &pSection, pEnd))
@@ -602,14 +599,14 @@ int __fastcall CalculateGetFlags(::SGAMEDATA * pGame, uint16_t dwCharacterStatus
       if (dwCharacterStatus & 0x40) {
         /* FILETIME * lpFileTime2 for CompareFileTime */ /* FILETIME * lpFileTime1 for CompareFileTime */ nFiletimeCmpResult = CompareFileTime(&pClient->ftFileTime, &ftDatabase);
         if (nFiletimeCmpResult > 0) {
-          if (pGame->eGameType == GAMETYPE_SINGLEPLAYER) {
+          if (pGame->eGameType == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
             return 0x19;
           }
 
           goto check_hardcore_and_difficulty;
         }
       }
-      if (pGame->eGameType != GAMETYPE_SINGLEPLAYER) {
+      if (pGame->eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
         return 0x1a;
       }
     }
@@ -621,12 +618,12 @@ int __fastcall CalculateGetFlags(::SGAMEDATA * pGame, uint16_t dwCharacterStatus
       }
 
       eArenaFlags = GAME::Arena::ARENA_GetFlags(pGame);
-      if (!(eArenaFlags & ARENAFLAG_Hardcore)) {
+      if (!(eArenaFlags & eD2ArenaFlags::ARENAFLAG_Hardcore)) {
         return 0xb;
       }
     } else {
       eArenaFlags = GAME::Arena::ARENA_GetFlags(pGame);
-      if (eArenaFlags & ARENAFLAG_Hardcore) {
+      if (eArenaFlags & eD2ArenaFlags::ARENAFLAG_Hardcore) {
         return 0xc;
       }
     }
@@ -684,7 +681,7 @@ static int32_t __stdcall PLAYERSAVE_CreateNewCharacter(D2ClientStrc * pSaveConte
     int32_t nClassIdx;
     GAME::Clients::SetCientFlag0x01(pSaveContext);
     uint32_t nClassId = GAME::Clients::GetPlayerClassId(pSaveContext);
-    D2UnitStrc* pUnit = UNIT::SUnit::CreateUnit(UNIT_PLAYER, nClassId, 0, 0, pGameStrc, nullptr, 0, 0, 0);
+    D2UnitStrc* pUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_PLAYER, nClassId, 0, 0, pGameStrc, nullptr, 0, 0, 0);
     PLAYERSAVE_LinkPlayerToUnit(pGameStrc, pUnit, pSaveContext);
     GAME::Clients::ReturnVoid(pSaveContext, 0, 1);
     UNIT::SUnitMsg::SERVER_SendInitUnitPacket(pGameStrc, pUnit, pSaveContext);
@@ -692,8 +689,8 @@ static int32_t __stdcall PLAYERSAVE_CreateNewCharacter(D2ClientStrc * pSaveConte
     UNIT::SUnitMsg::PLAYER_InitBaseStats(pGameStrc, pUnit, byAct);
     Player::PLAYER_CreateAllStarterItems(pUnit, pGameStrc, byAct);
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    pPlayerData->eLeftSkillId = SKILL_Attack;
-    pPlayerData->eRightSkillId = SKILL_Attack;
+    pPlayerData->eLeftSkillId = eD2Skills::SKILL_Attack;
+    pPlayerData->eRightSkillId = eD2Skills::SKILL_Attack;
     if (!byAct && pUnit) {
       nClassIdx = pUnit->nClassId;
       D2CharStatsTxt* pCharStatsTxt = nClassIdx >= 0 && nClassIdx < D2Common::ITEMS::Items::sgptDataTable->nTxtCharStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtCharStats + nClassIdx : nullptr;
@@ -775,11 +772,11 @@ int32_t __fastcall PLAYERSAVE_ParseHeaderAndCreateUnit(::SGAMEDATA * pGame, D2Cl
     }
 
     GAME::Clients::CLIENT_SetAct(pClient, nAct);
-    if (pGame->nGameType == SGAMETYPE_SINGLEPLAYER && !pGame->bInitSeed && bRecoverSeed) {
+    if (pGame->nGameType == eD2HostGameType::SGAMETYPE_SINGLEPLAYER && !pGame->bInitSeed && bRecoverSeed) {
       pGame->pInitSeed.nSeedLow = pSaveFile->nInitSeed;
     }
 
-    *pOutUnit = UNIT::SUnit::CreateUnit(UNIT_PLAYER, nClass, 0, 0, pGame, nullptr, 0, 0, 0);
+    *pOutUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_PLAYER, nClass, 0, 0, pGame, nullptr, 0, 0, 0);
     PLAYERSAVE_LinkPlayerToUnit(pGame, *pOutUnit, pClient);
     UNIT::SUnitMsg::SERVER_SendInitUnitPacket(GAME::Clients::CLIENT_GetGame(pClient), *pOutUnit, pClient);
     uint32_t nSkillId;
@@ -1070,7 +1067,7 @@ int __fastcall PLRSAVE_LoadCorpseFromBuffer(::SGAMEDATA * pGame, D2UnitStrc * pU
       }
 
       uint8_t* pItemData = pReadPtr + 12;
-      D2UnitStrc* pCorpseUnit = UNIT::SUnit::CreateUnit(UNIT_PLAYER, D2Common::Units::GetClassId(pUnit), 0, 0, pGame, nullptr, 1, 0x11, 0);
+      D2UnitStrc* pCorpseUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_PLAYER, D2Common::Units::GetClassId(pUnit), 0, 0, pGame, nullptr, 1, 0x11, 0);
       if (!pCorpseUnit) {
         if (pnErrorCode) {
           *pnErrorCode = 0x6a;
@@ -1079,12 +1076,12 @@ int __fastcall PLRSAVE_LoadCorpseFromBuffer(::SGAMEDATA * pGame, D2UnitStrc * pU
         return 0x15;
       }
 
-      pCorpseUnit->eUnitFlags &= ~UNITFLAG_CANBEATTACKED;
+      pCorpseUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_CANBEATTACKED;
       UNIT::SUnit::SetClient(pCorpseUnit, pClient);
       D2Common::Units::SetNameInPlayerData(pCorpseUnit, GAME::Clients::GetCharName(pClient));
       UNIT::SUnit::SetSeed(pCorpseUnit, &pGame->pGameSeed);
-      D2Common::DATATBLS::ItemStats::SetState(pCorpseUnit, STATE_playerbody, 1);
-      pCorpseUnit->eUnitFlags &= ~UNITFLAG_INITSEEDSET;
+      D2Common::DATATBLS::ItemStats::SetState(pCorpseUnit, eD2States::STATE_playerbody, 1);
+      pCorpseUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_INITSEEDSET;
       D2Common::INVENTORY::Inventory::INVENTORY_SetOwnerGUID(pCorpseUnit->pInventory, D2Common::Units::GetGUID(pUnit));
       int nItemLoadError = 0;
       if (PLRSAVE_LoadItemsFromBuffer(pGame, pCorpseUnit, &pItemData, pOwnerUnit, dwFileVersion, 1, &nItemLoadError)) {
@@ -1095,7 +1092,7 @@ int __fastcall PLRSAVE_LoadCorpseFromBuffer(::SGAMEDATA * pGame, D2UnitStrc * pU
         return 0x15;
       }
 
-      D2Common::INVENTORY::Inventory::INVENTORY_AddCorpse(pUnit->pInventory, D2Common::Units::GetGUIDInline(pCorpseUnit), 0, UNIT_MONSTER);
+      D2Common::INVENTORY::Inventory::INVENTORY_AddCorpse(pUnit->pInventory, D2Common::Units::GetGUIDInline(pCorpseUnit), 0, eD2UnitType::UNIT_MONSTER);
       GAME::SCmd::NET_D2GS_SERVER_Send_0x8E_CorpseAssign_Sender(pGame, D2Common::Units::GetGUID(pUnit), pCorpseUnit->nUnitGUID, (bool)1);
       pReadPtr = pItemData;
     }
@@ -1139,12 +1136,12 @@ D2UnitStrc * __fastcall LoadMerc(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Merc
     sPetData.nSeed = sMercSave.dwSeed;
     sPetData.nNameId = sMercSave.wNameIndex;
     sPetData.nType = sMercSave.wHirelingId;
-    PlayerPets::PETS_UpdatePetData(pUnit, PETTYPE_hireable, D2Common::Units::GetGUIDInline(pMerc), &sPetData);
-    D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
+    PlayerPets::PETS_UpdatePetData(pUnit, ePetType::PETTYPE_hireable, D2Common::Units::GetGUIDInline(pMerc), &sPetData);
+    D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     int32_t nMaxLevel = D2Common::DATATBLS::DataTbls::TXT_Experience_GetMaxLevel(0);
     int32_t nLevel = 1;
-    if ((uint32_t)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_experience, 0) < sMercSave.dwExperience) {
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_experience, sMercSave.dwExperience, 0);
+    if ((uint32_t)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_experience, 0) < sMercSave.dwExperience) {
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_experience, sMercSave.dwExperience, 0);
     }
 
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0xd, sMercSave.dwExperience);
@@ -1155,7 +1152,7 @@ D2UnitStrc * __fastcall LoadMerc(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Merc
         Monster::MonsterAI::MERC_ApplyLevelStats(pGame, pUnit, pMerc, nLevel);
         if (bDead) {
           PlayerPets::SERVERUNIT_RemovePetFromUnit(pGame, pUnit, pMerc);
-          pMerc->eUnitFlags |= UNITFLAG_ISDEAD;
+          pMerc->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISDEAD;
           UNIT::SUnit::FreeCombatAndChangeAnimMode(pGame, pMerc, 0xc);
           Monster::MONSTER_RemoveAiAndRegenTimers(pGame, pMerc);
         }
@@ -1215,7 +1212,7 @@ int __fastcall LoadMerc2(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D2UnitStrc *
       ITEMS::ItemMode::ITEMMODE_ReturnZero3(pGame, pUnit, 0);
       bIsDead = UNIT::SUnit::CheckForModeZeroDeath(pUnit);
       if (!bIsDead) {
-        D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit), (uint16_t)bIsDead);
+        D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit), (uint16_t)bIsDead);
       }
     }
 
@@ -1255,7 +1252,7 @@ BOOL __fastcall CreateItemIronGolemItem(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
 
       pReadPos += nSize;
       GAME::Task::TASK_Nop(pItem);
-      D2Common::Units::ChangeAnimMode(pItem, static_cast<int32_t>(eD2ItemAnimMode_ns::Cursor));
+      D2Common::Units::ChangeAnimMode(pItem, static_cast<int32_t>(eD2ItemAnimMode::Cursor));
       DWORD dwSocketedGUID = pItem->nUnitGUID;
       int32_t nPutResult;
       if (!ITEMS::ItemMode::PutItemInItem(pGame, pUnit, dwSocketedGUID, D2Common::Units::GetGUID(pGolemItem), &nPutResult, 0, 1, 0, 0)) {
@@ -1264,7 +1261,7 @@ BOOL __fastcall CreateItemIronGolemItem(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
       }
     }
 
-    if (D2Common::ITEMS::Items::ITEM_GetItemData_eD2ItemFlag(pGolemItem) & ITEMFLAG_RUNEWORD && !D2Common::ITEMS::Items::CalculateRunewordByItem(pGolemItem)) {
+    if (D2Common::ITEMS::Items::ITEM_GetItemData_eD2ItemFlag(pGolemItem) & eD2ItemFlag::ITEMFLAG_RUNEWORD && !D2Common::ITEMS::Items::CalculateRunewordByItem(pGolemItem)) {
       ITEMS::ItemMode::ITEM_RemoveItemFromCurrentLocation(pGame, pUnit, pGolemItem);
       pGolemItem = nullptr;
     }
@@ -1299,7 +1296,7 @@ int __fastcall LoadGolem(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * * pp
     if (bHasGolem) {
       D2SkillStrc* pSkill;
       pUnit2 = 0;
-      pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, SKILL_IronGolem);
+      pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, eD2Skills::SKILL_IronGolem);
       if (!pSkill) {
         return 0x17;
       }
@@ -1376,16 +1373,16 @@ void __fastcall SetStatsAndHotkeys(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, 
     D2UnitDataPlayerStrc* pPlayerData;
     pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     int iHotkey;
-    iHotkey = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0);
+    iHotkey = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0);
     if ((iHotkey < 0 || (nGoldLimit = D2Common::Units::GetInventoryGoldLimit(pUnit) , iHotkey > (int)nGoldLimit)) && pUnit) {
-      if (pUnit->eUnitType == UNIT_PLAYER) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
         D2Common::Units::GetInventoryGoldLimit(pUnit);
       }
 
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_gold, 0, 0);
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0, 0);
     }
 
-    iHotkey = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_goldbank, 0);
+    iHotkey = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_goldbank, 0);
     if (iHotkey >= 0) {
       nGoldLimit = D2Common::Units::GetStashGoldLimit(pUnit);
       if (iHotkey <= (int)nGoldLimit) {
@@ -1393,16 +1390,16 @@ void __fastcall SetStatsAndHotkeys(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, 
       }
     }
     if (pUnit) {
-      if (pUnit->eUnitType == UNIT_PLAYER) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
         D2Common::Units::GetStashGoldLimit(pUnit);
       }
 
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_goldbank, 0, 0);
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_goldbank, 0, 0);
     }
 
     restore_stats_and_hotkeys:
     nScratch = D2Common::Stats::StatsEx::STATLIST_GetMaxStaminaFromUnit(pUnit);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_stamina, nScratch, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_stamina, nScratch, 0);
     iHotkey = 0;
     do {
       GAME::Clients::GetHotKey(pClientLocal, iHotkey, &nSkillId, &nHand, &nItemGUID);
@@ -1431,27 +1428,27 @@ void __fastcall SetStatsAndHotkeys(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, 
       nScratch = HOTKEY_GetAssignedItemGUID(pGameLocal, pUnit, pPlayerData->nSwitchRightSkillOwnerGUID);
       pPlayerData->nSwitchRightSkillOwnerGUID = nScratch;
     }
-    if (pPlayerData->eLeftSkillId != SKILL_Attack) {
+    if (pPlayerData->eLeftSkillId != eD2Skills::SKILL_Attack) {
       SKILLS::SkillsServer::Server_SelectSkill(pUnit, 1, pPlayerData->eLeftSkillId, pPlayerData->nLeftSkillOwnerGUID);
     }
-    if (pPlayerData->eRightSkillId != SKILL_Attack) {
+    if (pPlayerData->eRightSkillId != eD2Skills::SKILL_Attack) {
       SKILLS::SkillsServer::Server_SelectSkill(pUnit, 0, pPlayerData->eRightSkillId, pPlayerData->nRightSkillOwnerGUID);
     }
 
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_hitpoints, nHitpoints, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_mana, nMana, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_attackrate, 100, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_velocitypercent, 100, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_other_animrate, 100, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, nHitpoints, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_mana, nMana, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_attackrate, 100, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 100, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_other_animrate, 100, 0);
     if (!pUnit) {
       iHotkey = -1;
     } else {
       iHotkey = pUnit->nClassId;
     }
 
-    nScratch = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_level, 0);
+    nScratch = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     DWORD dwNextLevelExp = D2Common::DATATBLS::DataTbls::TXT_Experience_GetLineLevel(iHotkey, nScratch);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_nextexp, dwNextLevelExp, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_nextexp, dwNextLevelExp, 0);
     D2ClientStrc* pClient = pClientLocal;
     uint8_t bWeaponSwapped = GAME::Clients::HasWeaponSwapped(pClientLocal);
     if (bWeaponSwapped == '\0') {
@@ -1521,8 +1518,8 @@ int32_t __fastcall PLAYERSAVE_LoadModernFormat(::SGAMEDATA * pGame, D2ClientStrc
             if (!nLoadError) {
               nLoadError = ReadStats(pGame, pUnit, (short int**)&pReadPos, (short int*)pBufEnd, dwFileVersion, pSaveHeader->nConst16);
               if (!nLoadError) {
-                nSavedHitpoints = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0);
-                nSavedMana = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_mana, 0);
+                nSavedHitpoints = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0);
+                nSavedMana = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_mana, 0);
                 nLoadError = LoadHardSkills(pGame, pUnit, (short int**)&pReadPos, (short int*)pBufEnd, dwFileVersion, pSaveHeader->nMaxSkillsCount);
                 if (!nLoadError) {
                   int nItemSize;

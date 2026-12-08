@@ -402,16 +402,16 @@ struct D2BooksTableStrc {
 #ifndef D2_DEFINED_D2BooksTxt
 #define D2_DEFINED_D2BooksTxt
 struct D2BooksTxt {
-    /* 0x00 */ uint16_t name; // d2bs binfields FIELDTYPE_KEY_WORD
-    /* 0x02 */ char spellicon; // d2bs binfields FIELDTYPE_CHAR
+    /* 0x00 */ uint16_t name; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_KEY_WORD
+    /* 0x02 */ char spellicon; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
     /* 0x03 */ uint8_t field_0x3;
-    /* 0x04 */ int pSpell; // d2bs binfields FIELDTYPE_INT
-    /* 0x08 */ int scrollskill; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0C */ int bookskill; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x10 */ int basecost; // d2bs binfields FIELDTYPE_INT
-    /* 0x14 */ int costpercharge; // d2bs binfields FIELDTYPE_INT
-    /* 0x18 */ char scrollspellcode[4]; // d2bs binfields FIELDTYPE_RAW4
-    /* 0x1C */ char bookspellcode[4]; // d2bs binfields FIELDTYPE_RAW4
+    /* 0x04 */ int pSpell; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x08 */ int scrollskill; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x0C */ int bookskill; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x10 */ int basecost; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x14 */ int costpercharge; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x18 */ char scrollspellcode[4]; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_RAW4
+    /* 0x1C */ char bookspellcode[4]; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_RAW4
 };
 #endif // D2_DEFINED_D2BooksTxt
 #ifndef D2_DEFINED_D2ChangedStatArrayStrc
@@ -940,9 +940,9 @@ struct D2DrlgLevelDataPresetArea {
 union D2DrlgLevelDataUnion {
     operator uintptr_t() const { return *reinterpret_cast<const uintptr_t*>(this); }
 
-    /* 0x00 */ struct D2LvlMazeTxt * pTxtLvlMaze; // when DRLG Type is DRLGTYPE_RandomMaze
-    /* 0x00 */ struct D2DrlgLevelDataPresetArea * pDrlgLevelPresetData; // when DRLG Type is DRLGTYPE_PresetArea
-    /* 0x00 */ struct D2DrlgLevelDataWildernessLevel * pDrlgLevelOutdoorsData; // when DRLG Type is DRLGTYPE_WildernessLevel
+    /* 0x00 */ struct D2LvlMazeTxt * pTxtLvlMaze; // when DRLG Type is eD2DrlgType::DRLGTYPE_RandomMaze
+    /* 0x00 */ struct D2DrlgLevelDataPresetArea * pDrlgLevelPresetData; // when DRLG Type is eD2DrlgType::DRLGTYPE_PresetArea
+    /* 0x00 */ struct D2DrlgLevelDataWildernessLevel * pDrlgLevelOutdoorsData; // when DRLG Type is eD2DrlgType::DRLGTYPE_WildernessLevel
 };
 #endif // D2_DEFINED_D2DrlgLevelDataUnion
 #ifndef D2_DEFINED_D2DrlgLevelDataWildernessLevel
@@ -6433,10 +6433,10 @@ struct D2MonEquipTxt {
 struct D2MonItemPercentTxt {
     operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
 
-    /* 0x00 */ char HeartPercent; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x01 */ char BodyPartPercent; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x02 */ char TreasureClassPercent; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x03 */ char ComponentPercent; // d2bs binfields FIELDTYPE_CHAR
+    /* 0x00 */ char HeartPercent; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
+    /* 0x01 */ char BodyPartPercent; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
+    /* 0x02 */ char TreasureClassPercent; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
+    /* 0x03 */ char ComponentPercent; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
 };
 #endif // D2_DEFINED_D2MonItemPercentTxt
 #ifndef D2_DEFINED_D2MonLvlTxt
@@ -6945,7 +6945,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2PresetUnitStrc {
     /* 0x08 */ int nPosX; // X position in world coordinates (sub-tile units)
     /* 0x0C */ struct D2PresetUnitStrc * pPresetUnitNext; // Next preset unit in linked list
     /* 0x10 */ struct D2MapAIStrc * pMapAI; // path points: {nSize, D2PathPosStrc[nSize]}; ParsePresetsOfDrlgFile fills it, DRLGPRESET_CopyMapAI deep-copies it
-    /* 0x14 */ eD2UnitType eType; // Unit type (UNIT_MONSTER=1, UNIT_OBJECT=2, UNIT_ITEM=4, UNIT_WARP=5)
+    /* 0x14 */ eD2UnitType eType; // Unit type (eD2UnitType::UNIT_MONSTER=1, eD2UnitType::UNIT_OBJECT=2, eD2UnitType::UNIT_ITEM=4, eD2UnitType::UNIT_WARP=5)
     /* 0x18 */ int nPosY; // Y position in world coordinates (sub-tile units)
     /* 0x1C */ int nFlags; // Flags bitmask (bit 0 = auto-generated object)
 }; D2_PACKED_END
@@ -7052,54 +7052,54 @@ struct D2RoomStrc {
 #ifndef D2_DEFINED_D2RunesTxt
 #define D2_DEFINED_D2RunesTxt
 struct D2RunesTxt {
-    /* 0x000 */ char name[64]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x040 */ char rune_name[64]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x080 */ char complete; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x081 */ char server; // d2bs binfields FIELDTYPE_CHAR
+    /* 0x000 */ char name[64]; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_ASCII
+    /* 0x040 */ char rune_name[64]; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_ASCII
+    /* 0x080 */ char complete; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
+    /* 0x081 */ char server; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
     /* 0x082 */ uint16_t wStringId;
     /* 0x084 */ uint8_t field_0x84;
     /* 0x085 */ uint8_t field_0x85;
-    /* 0x086 */ short itype1; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x088 */ short itype2; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x08A */ short itype3; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x08C */ short itype4; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x08E */ short itype5; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x090 */ short itype6; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x092 */ short etype1; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x094 */ short etype2; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x096 */ short etype3; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x098 */ int rune1; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x09C */ int rune2; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x0A0 */ int rune3; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x0A4 */ int rune4; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x0A8 */ int rune5; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x0AC */ int rune6; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x0B0 */ int t1code1; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0B4 */ int t1param1; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x086 */ short itype1; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x088 */ short itype2; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x08A */ short itype3; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x08C */ short itype4; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x08E */ short itype5; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x090 */ short itype6; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x092 */ short etype1; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x094 */ short etype2; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x096 */ short etype3; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_SHORT
+    /* 0x098 */ int rune1; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_INT
+    /* 0x09C */ int rune2; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_INT
+    /* 0x0A0 */ int rune3; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_INT
+    /* 0x0A4 */ int rune4; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_INT
+    /* 0x0A8 */ int rune5; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_INT
+    /* 0x0AC */ int rune6; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CODE_INT
+    /* 0x0B0 */ int t1code1; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x0B4 */ int t1param1; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x0B8 */ int t1min1; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x0BC */ int t1max1; // d2bs binfields FIELDTYPE_SIGNEDINT
-    /* 0x0C0 */ int t1code2; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0C4 */ int t1param2; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x0C0 */ int t1code2; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x0C4 */ int t1param2; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x0C8 */ int t1min2; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x0CC */ int t1max2; // d2bs binfields FIELDTYPE_SIGNEDINT
-    /* 0x0D0 */ int t1code3; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0D4 */ int t1param3; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x0D0 */ int t1code3; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x0D4 */ int t1param3; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x0D8 */ int t1min3; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x0DC */ int t1max3; // d2bs binfields FIELDTYPE_SIGNEDINT
-    /* 0x0E0 */ int t1code4; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0E4 */ int t1param4; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x0E0 */ int t1code4; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x0E4 */ int t1param4; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x0E8 */ int t1min4; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x0EC */ int t1max4; // d2bs binfields FIELDTYPE_SIGNEDINT
-    /* 0x0F0 */ int t1code5; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0F4 */ int t1param5; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x0F0 */ int t1code5; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x0F4 */ int t1param5; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x0F8 */ int t1min5; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x0FC */ int t1max5; // d2bs binfields FIELDTYPE_SIGNEDINT
-    /* 0x100 */ int t1code6; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x104 */ int t1param6; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x100 */ int t1code6; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x104 */ int t1param6; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x108 */ int t1min6; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x10C */ int t1max6; // d2bs binfields FIELDTYPE_SIGNEDINT
-    /* 0x110 */ int t1code7; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x114 */ int t1param7; // d2bs binfields FIELDTYPE_LINKER_INT
+    /* 0x110 */ int t1code7; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_NAME_INT
+    /* 0x114 */ int t1param7; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_LINKER_INT
     /* 0x118 */ int t1min7; // d2bs binfields FIELDTYPE_SIGNEDINT
     /* 0x11C */ int t1max7; // d2bs binfields FIELDTYPE_SIGNEDINT
 };
@@ -7212,11 +7212,11 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2SetItemsTxt {
 #define D2_DEFINED_D2SetsTxtPStrc
 struct D2SetsTxtPStrc {
     /* 0x00 */ int pcodea;
-    /* 0x04 */ int pparama; // property parameter (FIELDTYPE_LINKER_INT), not a pointer
+    /* 0x04 */ int pparama; // property parameter (eD2BinFieldInputType::FIELDTYPE_LINKER_INT), not a pointer
     /* 0x08 */ int pmina;
     /* 0x0C */ int pmaxa;
     /* 0x10 */ int pcodeb;
-    /* 0x14 */ int pparamb; // property parameter (FIELDTYPE_LINKER_INT), not a pointer
+    /* 0x14 */ int pparamb; // property parameter (eD2BinFieldInputType::FIELDTYPE_LINKER_INT), not a pointer
     /* 0x18 */ int pminb;
     /* 0x1C */ int pmaxb;
 };
@@ -7965,8 +7965,8 @@ struct D2UnitDataItemStrc {
     /* 0x32 */ uint16_t wRarePrefix; // Rare name prefix index
     /* 0x34 */ uint16_t wRareSuffix; // Rare name suffix index
     /* 0x36 */ uint16_t wAutoMagic; // Automagic affix index
-    /* 0x38 */ uint16_t wMagicPrefix[3]; // Magic prefix indices (up to 3)
-    /* 0x3E */ uint16_t wMagicSuffix[3]; // Magic suffix indices (up to 3)
+    /* 0x38 */ uint16_t wMagicPrefix[3]; // eSkillEType::Magic prefix indices (up to 3)
+    /* 0x3E */ uint16_t wMagicSuffix[3]; // eSkillEType::Magic suffix indices (up to 3)
     /* 0x44 */ eD2BodyLoc eBodyLoc; // Body location when equipped
     /* 0x45 */ eInventoryPage ePage; // Current inventory page
     /* 0x46 */ uint8_t eExchangePage; // Exchange/trade page

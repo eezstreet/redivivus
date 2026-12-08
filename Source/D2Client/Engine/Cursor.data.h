@@ -1,5 +1,5 @@
 /**
- * Data defined in D2Client/Cursor.cpp that other translation units name.
+ * Data defined in D2Client/eD2ItemAnimMode::Cursor.cpp that other translation units name.
  * Binary: Game.exe
  */
 

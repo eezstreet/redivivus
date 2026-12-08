@@ -30,8 +30,6 @@ static_assert(sizeof(void*) != 4 || sizeof(DDSURFACEDESC2) == 0x7c, "DDSURFACEDE
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -445,7 +443,6 @@ void __fastcall DrawRect(RECT * pRect, DWORD nPaletteIndex) {
       return;
     }
 }
-
 
 void __fastcall DrawRectEx(RECT * pRect, DWORD nPaletteIndex) {
     if (!(pRect->left <= pRect->right)) {

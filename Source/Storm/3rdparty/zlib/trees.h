@@ -17,16 +17,7 @@ struct deflate_state;
 struct tree_desc;
 
 // Data types
-#ifndef D2_DEFINED_ct_data
-#define D2_DEFINED_ct_data
-struct ct_data {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ uint16_t fc; // freq (tree building) / code (bit string)
-    /* 0x02 */ uint16_t dl; // dad (tree building) / len (bit length)
-};
-
-#endif // D2_DEFINED_ct_data
+#include "Source/Storm/Storm.h"
 namespace Storm::_3rdparty::zlib::trees {
 
 // Function declarations

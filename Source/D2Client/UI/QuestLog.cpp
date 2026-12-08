@@ -33,12 +33,9 @@
 #include "Source/D2Client/UI/QuestLog.data.h"
 #include "Source/D2Client/UI/ui.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_fnUnitIterCallback
 #define RECON_FPTD_fnUnitIterCallback
@@ -1077,9 +1074,9 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
       return;
     }
 
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_Completed);
-    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_JustCompleted);
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_RewardAwaits);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_Completed);
+    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_JustCompleted);
+    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_RewardAwaits);
     uint16_t* pTexts = gaQuestInfoTable[nIndex].pQuestDescData;
 
     if (pTexts == gaQuestDescData_SiegeOnHarrogath && bRewardAwaits) {
@@ -1087,7 +1084,7 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
         nStep = 4;
       }
     } else if (pTexts == gaQuestDescData_SevenTombs && !bCompleted && !bJustCompleted
-        && (D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_TheArcaneSanctuary, QUESTSTATE_Completed) || D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_TheArcaneSanctuary, QUESTSTATE_JustCompleted)) && nStep == 1) {
+        && (D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_Completed) || D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_JustCompleted)) && nStep == 1) {
         pEntry->wTitleStringId = pTexts[0];
         D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(pEntry->wszDescription, D2Lang::StrTable::strtable::GetLocaleString(pTexts[7 * 2 + 1]), 300);
         pEntry->wszDescription[299] = L'\0';
@@ -1098,7 +1095,7 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
         pEntry->bHasDescription = 1;
         pEntry->bQuestActive = nStep;
         return;
-    } else if (pTexts == gaQuestDescData_SevenTombs && !bCompleted && !bJustCompleted && D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_TheSevenTombs, QUESTSTATE_Step0x03) == 1) {
+    } else if (pTexts == gaQuestDescData_SevenTombs && !bCompleted && !bJustCompleted && D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_Step0x03) == 1) {
         pEntry->wTitleStringId = pTexts[0];
         D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(pEntry->wszDescription, D2Lang::StrTable::strtable::GetLocaleString(pTexts[5 * 2 + 1]), 300);
         pEntry->wszDescription[299] = L'\0';
@@ -1109,7 +1106,7 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
         pEntry->bHasDescription = 1;
         pEntry->bQuestActive = nStep;
         return;
-    } else if (pTexts == gaQuestDescData_SevenTombs && !bCompleted && !bJustCompleted && D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_TheSevenTombs, QUESTSTATE_Step0x04) == 1) {
+    } else if (pTexts == gaQuestDescData_SevenTombs && !bCompleted && !bJustCompleted && D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_Step0x04) == 1) {
         pEntry->wTitleStringId = pTexts[0];
         D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(pEntry->wszDescription, D2Lang::StrTable::strtable::GetLocaleString(pTexts[6 * 2 + 1]), 300);
         pEntry->wszDescription[299] = L'\0';
@@ -1156,19 +1153,19 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
       pEntry->wDescStringId = pTexts[1];
       gQuestLog.anQuestStepArray2[nIndex] = nStep;
       pEntry->bHasDescription = 1;
-      pEntry->nDisplayState = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_BoxGrayed) != 0;
+      pEntry->nDisplayState = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_BoxGrayed) != 0;
       return;
-    } else if (bRewardAwaits && D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_FinishedInPreviousGame)) {
+    } else if (bRewardAwaits && D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_FinishedInPreviousGame)) {
       uint8_t nNewStep = 10;
-      if (pEntry->eQuestId == QUEST_PrisonOfIce) {
-        if (D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_PrisonOfIce, QUESTSTATE_Step0x08) && !D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_PrisonOfIce, QUESTSTATE_Step0x09)) {
+      if (pEntry->eQuestId == eD2Quests::QUEST_PrisonOfIce) {
+        if (D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x08) && !D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x09)) {
           nNewStep = 6;
-        } else if (!D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_PrisonOfIce, QUESTSTATE_Step0x08)) {
+        } else if (!D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x08)) {
           nNewStep = 5;
         }
       }
-      if (pEntry->eQuestId == QUEST_BetrayalOfHaggorath) {
-        nNewStep = (D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x04) != 0) + 4;
+      if (pEntry->eQuestId == eD2Quests::QUEST_BetrayalOfHaggorath) {
+        nNewStep = (D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x04) != 0) + 4;
       }
 
       pEntry->bQuestActive = nNewStep;
@@ -1184,7 +1181,7 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
       pEntry->wDescStringId = pStepIds[2];
       gQuestLog.anQuestStepArray2[nIndex] = nNewStep;
       pEntry->bHasDescription = 1;
-      pEntry->nDisplayState = pEntry->eQuestId != QUEST_HellsForge ? 3 : 1;
+      pEntry->nDisplayState = pEntry->eQuestId != eD2Quests::QUEST_HellsForge ? 3 : 1;
       return;
     }
 
@@ -1236,20 +1233,20 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
         pEntry->bHasDescription = 1;
         pEntry->bQuestActive = nStep;
         if (nStep == 0xd) {
-          pEntry->nDisplayState = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_BoxGrayed) != 0;
+          pEntry->nDisplayState = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_BoxGrayed) != 0;
         }
         return;
       }
 
       pEntry->wTitleStringId = pTexts[0];
       int nStringId;
-      if ((!bCompleted && !bJustCompleted && !D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_RewardAwaits)
-          && pQuestHistory && D2Common::QuestRecord::GetQuestState(pQuestHistory, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_JustCompleted) && pEntry->eQuestId != QUEST_BladeOfTheOldReligion)
-          || D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_CannotCompleteQuestInGame)) {
-        nStringId = eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER ? 0xe92 : 0xe91;
+      if ((!bCompleted && !bJustCompleted && !D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_RewardAwaits)
+          && pQuestHistory && D2Common::QuestRecord::GetQuestState(pQuestHistory, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_JustCompleted) && pEntry->eQuestId != eD2Quests::QUEST_BladeOfTheOldReligion)
+          || D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame)) {
+        nStringId = eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER ? 0xe92 : 0xe91;
       } else {
         nStringId = pTexts[nStep * 2 + 1];
-        if (nStringId == 0xe8f && eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER) {
+        if (nStringId == 0xe8f && eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
           nStringId = 0xe91;
         }
       }
@@ -1274,23 +1271,23 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
       pEntry->nDisplayState = 3;
       pEntry->bHasDescription = 1;
       if (nStep == 0xd) {
-        pEntry->nDisplayState = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_BoxGrayed) != 0;
+        pEntry->nDisplayState = D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_BoxGrayed) != 0;
       }
       return;
     }
 
     uint16_t nStringId;
-    if (D2Common::QuestRecord::GetQuestState(pQuestHistory, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_JustCompleted)) {
-      if (pEntry->eQuestId == QUEST_TheBlackenedTemple && !D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_TheBlackenedTemple, QUESTSTATE_Completed) && D2Common::QuestRecord::GetQuestState(pQuestInfo, QUEST_TheBlackenedTemple, QUESTSTATE_Step0x04) == 1) {
+    if (D2Common::QuestRecord::GetQuestState(pQuestHistory, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_JustCompleted)) {
+      if (pEntry->eQuestId == eD2Quests::QUEST_TheBlackenedTemple && !D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_TheBlackenedTemple, eD2QuestState::QUESTSTATE_Completed) && D2Common::QuestRecord::GetQuestState(pQuestInfo, eD2Quests::QUEST_TheBlackenedTemple, eD2QuestState::QUESTSTATE_Step0x04) == 1) {
         nStringId = 0x3dd;
       } else {
-        if (bJustCompleted || D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_RewardAwaits)) {
+        if (bJustCompleted || D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_RewardAwaits)) {
           pEntry->nDisplayState = 2;
           return;
         }
 
         nStringId = 0xe92;
-        if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER) {
+        if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
           nStringId = 0xe91;
         }
 
@@ -1302,13 +1299,13 @@ static void QUESTLOG_PopulateQuestEntry(D2QuestLogEntryStrc * pEntry) {
         return;
       }
     } else {
-      if (!D2Common::QuestRecord::GetQuestState(pQuestHistory, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_FinishedInPreviousGame) || bJustCompleted || D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), QUESTSTATE_RewardAwaits)) {
+      if (!D2Common::QuestRecord::GetQuestState(pQuestHistory, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_FinishedInPreviousGame) || bJustCompleted || D2Common::QuestRecord::GetQuestState(pQuestInfo, static_cast<eD2Quests>(gaQuestInfoTable[nIndex].nQuestId), eD2QuestState::QUESTSTATE_RewardAwaits)) {
         pEntry->nDisplayState = 2;
         return;
       }
 
       nStringId = 0xe92;
-      if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER) {
+      if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
         nStringId = 0xe91;
       }
     }
@@ -1329,19 +1326,19 @@ static void QUESTLOG_SetActiveAct(int32_t nActIndex) {
 
     switch (nAct) {
       case 4:
-        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_TerrorsEnd, QUESTSTATE_Completed)) {
+        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed)) {
           nAct = 3;
         }
       case 3:
-        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_AbleGoToAct4, QUESTSTATE_Completed)) {
+        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct4, eD2QuestState::QUESTSTATE_Completed)) {
           nAct = 2;
         }
       case 2:
-        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_AbleGoToAct3, QUESTSTATE_Completed)) {
+        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
           nAct = 1;
         }
       case 1:
-        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_AbleGoToAct2, QUESTSTATE_Completed)) {
+        if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct2, eD2QuestState::QUESTSTATE_Completed)) {
           nAct = 0;
         }
     }
@@ -1364,7 +1361,7 @@ void __stdcall QUESTLOG_SetActiveActFromPlayerRoom() {
       pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
       if (pRoom) {
         eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-        if (eLevel != LEVEL_None) {
+        if (eLevel != eD2LevelId::LEVEL_None) {
           eVar1 = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
           QUESTLOG_SetActiveAct((uint32_t)eVar1);
           return;
@@ -1535,7 +1532,7 @@ int __stdcall CloseQuestLogWeird(DWORD bAdjustMouse) {
     }
 
     FreeQuestImages();
-    ui::SetUIFlag(UI_QUESTSCREEN, UI_RESET, bAdjustMouse);
+    ui::SetUIFlag(eD2UIvars::UI_QUESTSCREEN, eD2UIvarsSetType::UI_RESET, bAdjustMouse);
     return 1;
 }
 
@@ -1590,7 +1587,7 @@ void __fastcall QUESTLOG_AcknowledgeNewQuests(int32_t nAct) {
     do {
       if (!pQuestEntry->nDisplayState) {
         pBitBuffer = npcmenu::GetQuestInfo();
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, static_cast<eD2Quests>(pQuestEntry->eQuestId), QUESTSTATE_BoxGrayed);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, static_cast<eD2Quests>(pQuestEntry->eQuestId), eD2QuestState::QUESTSTATE_BoxGrayed);
         GAME::Msg::NET_D2GS_CLIENT_Send_SHORT('X', (short int)pQuestEntry->eQuestId);
       }
 
@@ -1649,7 +1646,7 @@ void __stdcall QUESTLOG_OnCloseClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     FreeQuestImages();
-    ui::SetUIFlag(UI_QUESTSCREEN, UI_RESET, 1);
+    ui::SetUIFlag(eD2UIvars::UI_QUESTSCREEN, eD2UIvarsSetType::UI_RESET, 1);
     gQuestLog.bQuestLogScreenOpen = GetTickCount();
 }
 
@@ -1680,9 +1677,9 @@ void __stdcall QUESTLOG_CloseAndFreeImages() {
 // 1.14d mac: 000d864b
 static uint32_t QUESTLOG_GetDrawPosition(int32_t nBorderType) {
     DWORD nResolutionMode_lcl;
-    BOOL bUIFlag = ui::GetUIFlag(UI_NEWSTATS);
+    BOOL bUIFlag = ui::GetUIFlag(eD2UIvars::UI_NEWSTATS);
     if (bUIFlag) {
-      bUIFlag = ui::GetUIFlag(UI_STATSCREEN);
+      bUIFlag = ui::GetUIFlag(eD2UIvars::UI_STATSCREEN);
       if (!bUIFlag) {
         nResolutionMode_lcl = D2gfx::D2GFX::D2GFX_GetResolutionMode();
         if (nBorderType != 2) {
@@ -1696,7 +1693,7 @@ static uint32_t QUESTLOG_GetDrawPosition(int32_t nBorderType) {
     nResolutionMode_lcl = D2gfx::D2GFX::D2GFX_GetResolutionMode();
     if (nBorderType == 2) {
       if (nResolutionMode_lcl != 2) {
-        bUIFlag = ui::GetUIFlag(UI_STATSCREEN);
+        bUIFlag = ui::GetUIFlag(eD2UIvars::UI_STATSCREEN);
         if (!bUIFlag) {
           return 3;
         }
@@ -1724,7 +1721,7 @@ void __stdcall QUESTLOG_OnQuestLogMouseDown(D2UIMouseMsgStrc * pMsg) {
     const int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
     if (QUESTLOG_IsPointInQuestLog(nMouseX, nMouseY)) {
       gQuestLog.bQuestLogWindowOpen = '\x01';
-      Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;
       Storm::SMsgBreakHandlerChain(pMsg);
@@ -1742,7 +1739,7 @@ void __stdcall QUESTLOG_DrawQuestLogButton() {
     uint32_t nDrawPos;
     nDrawPos = UNIT::Player::IsPlayerDead();
     if (nDrawPos) {
-      ui::SetUIFlag(UI_QUESTLOG, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_QUESTLOG, eD2UIvarsSetType::UI_RESET, 0);
       if (gQuestLog.bQuestLogOpen != 1) {
         return;
       }
@@ -1758,7 +1755,7 @@ void __stdcall QUESTLOG_DrawQuestLogButton() {
     }
 
     BOOL bUIFlag;
-    bUIFlag = ui::GetUIFlag(UI_QUESTSCREEN);
+    bUIFlag = ui::GetUIFlag(eD2UIvars::UI_QUESTSCREEN);
     if (bUIFlag) {
       return;
     }
@@ -1834,7 +1831,7 @@ void __fastcall QUESTLOG_ClearMissileFlagCb_Missile146(D2UnitStrc * pUnit) {
       return;
     }
 
-    pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
 }
 
 // 1.14d mac: 000d8bb4
@@ -1843,7 +1840,7 @@ void __fastcall QUESTLOG_ClearMissileFlagCb_Missile527(D2UnitStrc * pUnit) {
       return;
     }
 
-    pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
 }
 
 // QuestLog.cpp - Client handler for 0x5D quest state packets, plays sounds and updates UI
@@ -1885,7 +1882,7 @@ void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, D2GSPacketSrv
             GAME::Game::GAMEDATA_InitializeEclipseEnvironment();
           return;
           case 0x21:
-            Sound::SOUND_PlaySound(SOUND_ITEM_WOODSHIELD, nullptr, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_WOODSHIELD, nullptr, 0, 0, 0);
           return;
         }
       }
@@ -1904,15 +1901,15 @@ void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, D2GSPacketSrv
               return;
             }
           case 4:
-            Sound::SOUND_PlaySound(SOUND_WEAPON_PUNCH_4, nullptr, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_WEAPON_PUNCH_4, nullptr, 0, 0, 0);
           return;
           default:
             return;
           case 0x20:
-            Sound::SOUND_PlaySound(SOUND_ITEM_KEY, nullptr, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_KEY, nullptr, 0, 0, 0);
           return;
           case 0x21:
-            Sound::SOUND_PlaySound(SOUND_WEAPON_KICK_2, nullptr, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_WEAPON_KICK_2, nullptr, 0, 0, 0);
           return;
           case 8:
 
@@ -1923,7 +1920,7 @@ void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, D2GSPacketSrv
           case 0x16:
 
           case 0x23:
-            Sound::SOUND_PlaySound(SOUND_CURSOR_LEVEL_UP, nullptr, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_LEVEL_UP, nullptr, 0, 0, 0);
           return;
           case 0x24:
             GAME::Game::SetPendingExitCutsceneId(1);
@@ -1932,8 +1929,8 @@ void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, D2GSPacketSrv
       }
       if (byToggleFlags == 0x10) {
         if (pPacket->nQuestId == 10) {
-          Sound::SOUND_PlaySound(SOUND_NECROMANCER_NEEDKEY_1, nullptr, 0, 0, 0);
-          Sound::SOUND_PlaySound(SOUND_NECROMANCER_ACT1_FIND_TREE, nullptr, 0, 0, 0);
+          Sound::SOUND_PlaySound(eD2Sounds::SOUND_NECROMANCER_NEEDKEY_1, nullptr, 0, 0, 0);
+          Sound::SOUND_PlaySound(eD2Sounds::SOUND_NECROMANCER_ACT1_FIND_TREE, nullptr, 0, 0, 0);
           return;
         }
         if (pPacket->nQuestId != 0x21) {
@@ -1954,13 +1951,13 @@ void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, D2GSPacketSrv
 
           pBitBuffer = npcmenu::GetQuestInfo();
           if (pBitBuffer) {
-            bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
+            bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
             if (bQuestState) {
               return;
             }
           }
 
-          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
           if (bQuestState) {
             return;
           }
@@ -1993,14 +1990,14 @@ void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, D2GSPacketSrv
 
     notify_quest_update:
     if (!gQuestLog.bQuestLogOpen) {
-      nSetFlagResult = ui::SetUIFlag(UI_QUESTLOG, UI_SET, 0);
+      nSetFlagResult = ui::SetUIFlag(eD2UIvars::UI_QUESTLOG, eD2UIvarsSetType::UI_SET, 0);
       if (nSetFlagResult == 1) {
         QUESTLOG_SelectQuestByIndex((uint32_t)pPacket->nQuestId);
         gQuestLog.bQuestLogOpen = 1;
         return;
       }
     } else {
-      bQuestState = ui::GetUIFlag(UI_QUESTSCREEN);
+      bQuestState = ui::GetUIFlag(eD2UIvars::UI_QUESTSCREEN);
       if (bQuestState) {
         nQuestIndex = QUESTLOG_FindQuestIndexById((uint32_t)pPacket->nQuestId);
         if (nQuestIndex != -1) {
@@ -2051,7 +2048,7 @@ static eD2Quests QUESTLOG_GetQuestIdByIcon(int32_t nQuestIconIndex) {
       }
     }
 
-    return QUEST_ActIntroduced;
+    return eD2Quests::QUEST_ActIntroduced;
 }
 
 // 1.14d mac: 000d8d5d
@@ -2091,7 +2088,7 @@ uint8_t __stdcall QUESTLOG_GetZooSpawnFlag() {
 bool QUESTLOG_FindZooDummyMonster() {
     if (gQuestLog.bZooMonsterSpawned != '\0') {
       D2UnitStrc* pMonster;
-      pMonster = UNIT::CUnit::UNITS_FindServerSideUnit(gQuestLog.nZooMonsterGUID, UNIT_MONSTER);
+      pMonster = UNIT::CUnit::UNITS_FindServerSideUnit(gQuestLog.nZooMonsterGUID, eD2UnitType::UNIT_MONSTER);
       if (pMonster) {
         return true;
       }
@@ -2115,7 +2112,7 @@ void __fastcall QUESTLOG_SpawnZooDummyMonsters(int32_t nSpawnX, int32_t nSpawnY)
 
     do {
       int nSpawnOffset = i % 2;
-      D2UnitStrc* pMonster = UNIT::CUnit::CreateMissileOrMonster(0x95, nSpawnX + nSpawnOffset, nSpawnOffset + nSpawnY, UNIT_MONSTER, 1);
+      D2UnitStrc* pMonster = UNIT::CUnit::CreateMissileOrMonster(0x95, nSpawnX + nSpawnOffset, nSpawnOffset + nSpawnY, eD2UnitType::UNIT_MONSTER, 1);
       int nMonsterGUID;
       if (!pMonster) {
         nMonsterGUID = -1;
@@ -2316,10 +2313,10 @@ void __stdcall DRAW_UI_Quest() {
       }
 
       FreeQuestImages();
-      ui::SetUIFlag(UI_QUESTSCREEN, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_QUESTSCREEN, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
-    if (ui::GetUIFlag(UI_NODRAW)) {
+    if (ui::GetUIFlag(eD2UIvars::UI_NODRAW)) {
       CloseQuestLogWeird(0);
       return;
     }
@@ -2373,22 +2370,22 @@ void __stdcall DRAW_UI_Quest() {
         uint8_t bUnlocked = 1;
         switch (nAct) {
           case 1:
-            if (D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_AbleGoToAct2, QUESTSTATE_Completed)) {
+            if (D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct2, eD2QuestState::QUESTSTATE_Completed)) {
               break;
             }
             continue;
           case 2:
-            if (D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_AbleGoToAct3, QUESTSTATE_Completed)) {
+            if (D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
               break;
             }
             continue;
           case 3:
-            if (D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_AbleGoToAct4, QUESTSTATE_Completed)) {
+            if (D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct4, eD2QuestState::QUESTSTATE_Completed)) {
               break;
             }
             continue;
           case 4:
-            if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), QUEST_TerrorsEnd, QUESTSTATE_Completed)) {
+            if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed)) {
               bUnlocked = 0;
             }
             if (!Fog::D2CheckExpansionGame() || !GAME::Game::CLIENT_CheckExpansion() || !bUnlocked) {
@@ -2425,7 +2422,7 @@ void __stdcall DRAW_UI_Quest() {
               if (nFrame >= 0x19) {
                 nFrame = 0x18;
                 D2BitBufferStrc* pQuestInfo = npcmenu::GetQuestInfo();
-                D2Common::QuestRecord::SetQuestState(pQuestInfo, (eD2Quests)pInfo->nQuestId, QUESTSTATE_BoxGrayed);
+                D2Common::QuestRecord::SetQuestState(pQuestInfo, (eD2Quests)pInfo->nQuestId, eD2QuestState::QUESTSTATE_BoxGrayed);
                 GAME::Msg::NET_D2GS_CLIENT_Send_SHORT('X', (uint16_t)pInfo->nQuestId);
               }
 
@@ -2441,7 +2438,7 @@ void __stdcall DRAW_UI_Quest() {
                   gQuestLog.aQuestLogIconLastTick[gQuestLog.nQuestLogQuestCount] = dwTick;
                   gQuestLog.aQuestLogIconFrame[gQuestLog.nQuestLogQuestCount]++;
                   if (gQuestLog.aQuestLogIconFrame[gQuestLog.nQuestLogQuestCount] == 1 && Fog::D2CheckExpansionGame()) {
-                    Sound::SOUND_PlaySound(SOUND_CURSOR_HOSTILE, nullptr, 0, 0, 0);
+                    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_HOSTILE, nullptr, 0, 0, 0);
                   }
                 }
               }
@@ -2611,7 +2608,7 @@ void __stdcall QUESTLOG_OnMouseDown(D2UIMouseMsgStrc * pMsg) {
             if (nIconIndex == gQuestLog.aQuestLogEntries[i].nQuestTableIndex && gQuestLog.aQuestLogEntries[i].bHasDescription) {
               gQuestLog.bQuestLogIconPressed = 1;
               gQuestLog.nQuestLogSelectedIcon = nIconIndex;
-              Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+              Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
             }
           }
 
@@ -2623,10 +2620,10 @@ void __stdcall QUESTLOG_OnMouseDown(D2UIMouseMsgStrc * pMsg) {
 
         if (QUESTLOG_HitTestOpenButton(nX, nY)) {
           gQuestLog.bQuestLogOpenBtnPressed = 1;
-          Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+          Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
         } else if (QUESTLOG_HitTestCloseButton(nX, nY)) {
           gQuestLog.bQuestLogCloseBtnPressed = 1;
-          Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+          Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
         }
       }
     }
@@ -2647,7 +2644,7 @@ void __fastcall QUESTLOG_ToggleQuestScreen(DWORD bAdjustMouse) {
         if (!bPlayerDead) {
           bItemDescDirty = INV_GetItemDescDirtyFlag();
           if (bItemDescDirty == '\0') {
-            dwTickOrFlag = ui::SetUIFlag(UI_QUESTSCREEN, UI_SET, bAdjustMouse);
+            dwTickOrFlag = ui::SetUIFlag(eD2UIvars::UI_QUESTSCREEN, eD2UIvarsSetType::UI_SET, bAdjustMouse);
             if (dwTickOrFlag == 1) {
               LoadQuestimages();
               gQuestLog.bQuestLogOpen = 2;
@@ -2664,7 +2661,7 @@ void __fastcall QUESTLOG_ToggleQuestScreen(DWORD bAdjustMouse) {
         gQuestLog.bQuestLogOpen = 0;
         bItemDescDirty = INV_GetItemDescDirtyFlag();
         if (bItemDescDirty == '\0') {
-          dwTickOrFlag = ui::SetUIFlag(UI_QUESTSCREEN, UI_SET, bAdjustMouse);
+          dwTickOrFlag = ui::SetUIFlag(eD2UIvars::UI_QUESTSCREEN, eD2UIvarsSetType::UI_SET, bAdjustMouse);
           if (dwTickOrFlag == 1) {
             LoadQuestimages();
             gQuestLog.bQuestLogOpen = 2;
@@ -2702,7 +2699,7 @@ void __stdcall QUESTLOG_OnButtonMouseUp(D2UIMouseMsgStrc * pMsg) {
     uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
     bool bVar1 = QUESTLOG_IsPointInQuestLog(nMouseX, (uint32_t)pMsg->uLParam.sMousePos.nMouseY);
     if (bVar1 && gQuestLog.bQuestLogWindowOpen != '\0') {
-      ui::SetUIFlag(UI_QUESTLOG, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_QUESTLOG, eD2UIvarsSetType::UI_RESET, 0);
       QUESTLOG_ToggleQuestScreen(0);
       gQuestLog.bQuestLogWindowOpen = '\0';
       pMsg->bHandled = 1;
@@ -2725,15 +2722,15 @@ BOOL __fastcall QUESTLOG_IsQuestAvailableForInteraction(int32_t nQuestIconIndex)
     for (uint32_t i = 0; i < 0x29; ++i) {
       if (gaQuestInfoTable[i].nStringIndex == nQuestIconIndex) {
         eD2Quests eQuestId = static_cast<eD2Quests>(gaQuestInfoTable[i].nQuestId);
-        if (eQuestId == QUEST_ActIntroduced) {
+        if (eQuestId == eD2Quests::QUEST_ActIntroduced) {
           break;
         }
 
-        if (!npcmenu::Merc::NPCMENU_GetGameQuestRecord() || D2Common::QuestRecord::GetQuestState(npcmenu::Merc::NPCMENU_GetGameQuestRecord(), eQuestId, QUESTSTATE_JustCompleted)) {
+        if (!npcmenu::Merc::NPCMENU_GetGameQuestRecord() || D2Common::QuestRecord::GetQuestState(npcmenu::Merc::NPCMENU_GetGameQuestRecord(), eQuestId, eD2QuestState::QUESTSTATE_JustCompleted)) {
           break;
         }
 
-        if (!npcmenu::GetQuestInfo() || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, QUESTSTATE_RewardAwaits) || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, QUESTSTATE_Completed) || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, QUESTSTATE_CannotCompleteQuestInGame)) {
+        if (!npcmenu::GetQuestInfo() || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eD2QuestState::QUESTSTATE_RewardAwaits) || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eD2QuestState::QUESTSTATE_Completed) || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame)) {
           break;
         }
 

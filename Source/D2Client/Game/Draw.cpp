@@ -16,9 +16,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Draw.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 uint32_t gnIntensityTableModes[10] = {
     0x0,
     0x6,

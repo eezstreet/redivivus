@@ -10,9 +10,6 @@
 typedef int32_t (*fpProfCoreInitCb)();
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpProfCoreRegisterSlotCb
 #define RECON_FPTD_fpProfCoreRegisterSlotCb
 typedef void (__stdcall *fpProfCoreRegisterSlotCb)(uint32_t nSlotId, uint8_t * pSlotData, uint32_t dwFlags);

@@ -7,22 +7,16 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillArgStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
@@ -33,7 +27,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Merc.h"
@@ -101,9 +94,9 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -117,12 +110,10 @@
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -149,8 +140,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -192,9 +181,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_AI_Main
 #define RECON_FPTD_AI_Main
@@ -265,7 +251,7 @@ BOOL __fastcall MONSTERAI_CanSpawnMonsterAt(int32_t nMonsterClassId, D2RoomStrc 
           if (!pTargetRoom) {
             return 0;
           }
-          if (D2Common::Collision::CheckCollision_BlockAll_Width(pTargetRoom, nX, nY + 3, COLLISION_UNIT_SIZE_SMALL, 0x3c01) != COLLIDE_NONE) {
+          if (D2Common::Collision::CheckCollision_BlockAll_Width(pTargetRoom, nX, nY + 3, eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL, 0x3c01) != eCollisionFlags::COLLIDE_NONE) {
             return 0;
           }
           break;
@@ -276,7 +262,7 @@ BOOL __fastcall MONSTERAI_CanSpawnMonsterAt(int32_t nMonsterClassId, D2RoomStrc 
         if (!pRoom) {
           return 0;
         }
-        if (D2Common::Collision::CheckCollision_BlockAll_Width(pRoom, nX, nY, COLLISION_UNIT_SIZE_SMALL, 0x3c01) != COLLIDE_NONE) {
+        if (D2Common::Collision::CheckCollision_BlockAll_Width(pRoom, nX, nY, eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL, 0x3c01) != eCollisionFlags::COLLIDE_NONE) {
           return 0;
         }
         break;
@@ -286,7 +272,7 @@ BOOL __fastcall MONSTERAI_CanSpawnMonsterAt(int32_t nMonsterClassId, D2RoomStrc 
           if (!pRoom) {
             return 0;
           }
-          if (D2Common::Collision::CheckCollision_BlockAll_Width(pRoom, nX, nY, COLLISION_UNIT_SIZE_SMALL, 0x3c01) != COLLIDE_NONE) {
+          if (D2Common::Collision::CheckCollision_BlockAll_Width(pRoom, nX, nY, eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL, 0x3c01) != eCollisionFlags::COLLIDE_NONE) {
             return 0;
           }
         }
@@ -299,7 +285,7 @@ BOOL __fastcall MONSTERAI_CanSpawnMonsterAt(int32_t nMonsterClassId, D2RoomStrc 
           if (!pTargetRoom) {
             return 0;
           }
-          if (D2Common::Collision::CheckCollision_BlockAll_Width(pTargetRoom, nAdjustedX, nAdjustedY, COLLISION_UNIT_SIZE_SMALL, 0x1c0) != COLLIDE_NONE) {
+          if (D2Common::Collision::CheckCollision_BlockAll_Width(pTargetRoom, nAdjustedX, nAdjustedY, eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL, 0x1c0) != eCollisionFlags::COLLIDE_NONE) {
             return 0;
           }
           break;
@@ -312,7 +298,7 @@ BOOL __fastcall MONSTERAI_CanSpawnMonsterAt(int32_t nMonsterClassId, D2RoomStrc 
           if (!pTargetRoom) {
             return 0;
           }
-          if (D2Common::Collision::CheckCollision_BlockAll_Width(pTargetRoom, nX, nY, COLLISION_UNIT_SIZE_SMALL, 0x3c01) != COLLIDE_NONE) {
+          if (D2Common::Collision::CheckCollision_BlockAll_Width(pTargetRoom, nX, nY, eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL, 0x3c01) != eCollisionFlags::COLLIDE_NONE) {
             return 0;
           }
           break;
@@ -329,7 +315,7 @@ uint32_t __fastcall AI_Monster_ValidateSkillAtPosition(::SGAMEDATA * pGame, D2Un
     if (!pSkillTxt) {
       return 0;
     }
-    if (nSkillId == SKILL_Nest) {
+    if (nSkillId == eD2Skills::SKILL_Nest) {
       return 0;
     }
 
@@ -342,16 +328,16 @@ uint32_t __fastcall AI_Monster_ValidateSkillAtPosition(::SGAMEDATA * pGame, D2Un
       return !D2Common::Collision::CheckCollision_BlockPlayer_Type(D2Common::Units::UNITS_GetRoom(pTargetUnit), D2Common::Units::GetXPosFromDynamicPathUnit(pTargetUnit), D2Common::Units::GetYPosFromDynamicPathUnit(pTargetUnit), eCollisionPattern, 0x3c01);
     }
 
-    if (nSkillId == SKILL_AndrialSpray) {
+    if (nSkillId == eD2Skills::SKILL_AndrialSpray) {
       return pTargetUnit != nullptr;
     }
 
     if (pSkillTxt->srvdofunc != 0x4d && pSkillTxt->srvdofunc != 0x4e) {
-      if (nSkillId == SKILL_DiabPrison) {
+      if (nSkillId == eD2Skills::SKILL_DiabPrison) {
         return Create::MONSTER_SpawnPredefinedAtUnit(pGame, D2Common::Units::UNITS_GetRoom(pTargetUnit), 0, 0, pTargetUnit, 0x154, 1);
       }
 
-      if (nSkillId == SKILL_MonTeleport) {
+      if (nSkillId == eD2Skills::SKILL_MonTeleport) {
         if (!pUnit) {
           return 0;
         }
@@ -381,7 +367,7 @@ uint32_t __fastcall AI_Monster_ValidateSkillAtPosition(::SGAMEDATA * pGame, D2Un
         return D2Common::Skills::SKILLS_HasLineOfSight(nUnitX, nUnitY, nCastX, nCastY, pRoom, 0xc01) != 0;
       }
 
-      if (nSkillId == SKILL_DesertTurret) {
+      if (nSkillId == eD2Skills::SKILL_DesertTurret) {
         if (!pUnit) {
           return 0;
         }

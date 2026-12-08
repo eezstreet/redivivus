@@ -9,12 +9,9 @@
 #include "Source/D2Lang/Unicode/UNISYS.data.h"
 #include "Source/D2Lang/Unicode/UNISYS.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 static uint16_t gnUnicodeKamapEntryCount = 0; D2_STATIC_GUARD(gnUnicodeKamapEntryCount, "gnUnicodeKamapEntryCount");
 static uint8_t gnUnicodeKamapGroupCount = 0; D2_STATIC_GUARD(gnUnicodeKamapGroupCount, "gnUnicodeKamapGroupCount");

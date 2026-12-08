@@ -14,9 +14,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::SKILLS::SkillsNec {
 
 // 1.14d mac: 0008fdd8
@@ -51,7 +48,7 @@ BOOL __fastcall Skills_CltDoFunc_Nec_CurseCenter_StreamMissile(D2UnitStrc * pUni
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2UnitStrc* pCasterUnit = pUnit;
@@ -73,7 +70,7 @@ BOOL __fastcall Skills_CltDoFunc_Nec_CurseCenter_StreamMissile(D2UnitStrc * pUni
     sSkillArg.nY = nTargetY;
     sSkillArg.nSkillLevel = nSkillLvl;
     sSkillArg.eSkillNo = eSkill;
-    sSkillArg.nMissileTxtNo = MISSILE_Cursecenter;
+    sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Cursecenter;
     pMissileUnit = UNIT::Missile::MakeMissile(&sSkillArg);
     if (pMissileUnit) {
       D2LightMapStrc* pLightMap;
@@ -103,7 +100,7 @@ static uint32_t __stdcall SKILLSNEC_CltSetBoneWallGfx(eD2Skills eSkill, int32_t 
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPos = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nPos = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -112,7 +109,7 @@ static uint32_t __stdcall SKILLSNEC_CltSetBoneWallGfx(eD2Skills eSkill, int32_t 
     }
     int nDeltaX = nTargetX - nPos;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPos = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nPos = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -126,7 +123,7 @@ static uint32_t __stdcall SKILLSNEC_CltSetBoneWallGfx(eD2Skills eSkill, int32_t 
     }
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPos = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nPos = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -136,7 +133,7 @@ static uint32_t __stdcall SKILLSNEC_CltSetBoneWallGfx(eD2Skills eSkill, int32_t 
     int nX = nDeltaX * 2 / nDist + nPos;
     eUnitType = pUnit->eUnitType;
     int nUnitPosY;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPosY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPosY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -260,7 +257,7 @@ BOOL __fastcall Skills_CltStFunc_CheckSelectableCorpseSetParams(D2UnitStrc * pUn
     }
 
     eD2UnitType eTargetType = pTarget->eUnitType;
-    if (eTargetType == UNIT_OBJECT || (int)eTargetType > 3 && (int)eTargetType <= 5) {
+    if (eTargetType == eD2UnitType::UNIT_OBJECT || (int)eTargetType > 3 && (int)eTargetType <= 5) {
       nTargetPos = pTarget->pPath.pStaticPath->nPosX;
     } else if (pTarget->pPath.pDynamicPath) {
       nTargetPos = D2Common::PATH::DynamicPath::GetXPos(pTarget->pPath.pDynamicPath);
@@ -270,7 +267,7 @@ BOOL __fastcall Skills_CltStFunc_CheckSelectableCorpseSetParams(D2UnitStrc * pUn
 
     D2Common::Skills::SKILL_SetParam1(pSkill, nTargetPos);
     eTargetType = pTarget->eUnitType;
-    if (eTargetType == UNIT_OBJECT || (int)eTargetType > 3 && (int)eTargetType <= 5) {
+    if (eTargetType == eD2UnitType::UNIT_OBJECT || (int)eTargetType > 3 && (int)eTargetType <= 5) {
       nTargetPos = pTarget->pPath.pStaticPath->nPosY;
     } else if (pTarget->pPath.pDynamicPath) {
       nTargetPos = D2Common::PATH::DynamicPath::GetYPos(pTarget->pPath.pDynamicPath);
@@ -305,7 +302,7 @@ int __fastcall SKILLSNEC_CltCreateTeethMissiles(D2UnitStrc * pUnit, eD2Skills eS
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     memset(&sSkillArg, 0, sizeof(sSkillArg));
@@ -399,7 +396,7 @@ int __fastcall SKILLSNEC_CltCreateBoneSpearMissile(D2UnitStrc * pUnit, eD2Skills
     if (nTargetX && nTargetY) {
       D2UnitStrc* pMissileUnit;
       if (pUnit) {
-        pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+        pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
       }
 
       memset(&sSkillArg, 0, sizeof(sSkillArg));
@@ -487,7 +484,7 @@ BOOL __fastcall Skills_CltStFunc_CheckTargetIsUnclaimedGroundItem(D2UnitStrc * p
     if (!pTargetItem) {
       return 0;
     }
-    if (pTargetItem->eUnitType != UNIT_ITEM) {
+    if (pTargetItem->eUnitType != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
 
@@ -495,11 +492,11 @@ BOOL __fastcall Skills_CltStFunc_CheckTargetIsUnclaimedGroundItem(D2UnitStrc * p
     if (!nItemBitField) {
       return 0;
     }
-    if (pTargetItem->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Run) {
+    if (pTargetItem->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Run) {
       return 0;
     }
 
-    BOOL bIsIdentified = D2Common::ITEMS::Items::CheckItemFlag(pTargetItem, ITEMFLAG_IDENTIFIED, 0x22c, ".\\SKILLS\\SkillsNec.cpp");
+    BOOL bIsIdentified = D2Common::ITEMS::Items::CheckItemFlag(pTargetItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x22c, ".\\SKILLS\\SkillsNec.cpp");
     if (!bIsIdentified) {
       return 0;
     }
@@ -522,11 +519,11 @@ BOOL __fastcall Skills_CltStFunc_SelectReviveMissileByMonsterSize(D2UnitStrc * p
     }
 
     D2UnitStrc* pCorpse = UNIT::CUnit::GetConfirmedTargetUnit(pUnit);
-    if ((pCorpse ? pCorpse->eUnitType : UNIT_COUNT) != UNIT_MONSTER) {
+    if ((pCorpse ? pCorpse->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
-    BOOL bCanRevive = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pCorpse->nClassId, TXTMonStats2Field0x04DWORD_ns::revive);
+    BOOL bCanRevive = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pCorpse->nClassId, revive);
     if (!bCanRevive) {
       return 0;
     }

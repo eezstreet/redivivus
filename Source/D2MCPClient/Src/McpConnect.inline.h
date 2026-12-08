@@ -10,10 +10,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2MCPClient/Src/McpConnect.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2MCPClient::McpConnect {
-
 
 } // namespace D2MCPClient::McpConnect

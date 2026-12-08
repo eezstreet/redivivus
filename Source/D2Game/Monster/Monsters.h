@@ -34,16 +34,7 @@ struct D2MonsterAiStrc {
 };
 
 #endif // D2_DEFINED_D2MonsterAiStrc
-#ifndef D2_DEFINED_D2MonsterPathParamOrNameUnion
-#define D2_DEFINED_D2MonsterPathParamOrNameUnion
-union D2MonsterPathParamOrNameUnion {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ uint16_t * wszMonsterName; // client/common: super-unique name buffer (SetSuperUniqueName), freed by D2Client FreeMonster
-    /* 0x00 */ struct D2MonsterPathParamStrc * pPathParam; // server: AllocAiParam block
-};
-
-#endif // D2_DEFINED_D2MonsterPathParamOrNameUnion
+#include "Source/D2Common/Unit.h"
 #ifndef D2_DEFINED_D2MonsterPathParamStrc
 #define D2_DEFINED_D2MonsterPathParamStrc
 struct D2MonsterPathParamStrc {
@@ -54,7 +45,7 @@ struct D2MonsterPathParamStrc {
     /* 0x04 */ struct D2UnitStrc * pLastTarget; // DynamicPath target unit cached by GetPathCount
     /* 0x08 */ int32_t nLastTargetX;
     /* 0x0C */ int32_t nLastTargetY;
-    /* 0x10 */ int32_t nVelocity; // applied as UNITSTAT_velocitypercent by MONSTER_SetVelocityPercent
+    /* 0x10 */ int32_t nVelocity; // applied as eD2UnitStat::UNITSTAT_velocitypercent by MONSTER_SetVelocityPercent
     /* 0x14 */ int32_t nDistanceToTarget;
     /* 0x18 */ int32_t nPathTypeOverride; // one-shot override consumed and cleared by AddGamePathCount
     /* 0x1C */ int32_t nVelocityOverride; // one-shot; ApplyCombatAndMonStats halts unless -126..126

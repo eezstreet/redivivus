@@ -6,9 +6,6 @@
 #include "Source/D2Sound/Sound.data.h"
 #include "Source/D2Sound/Src/D2SoundSmp.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static uint32_t gnSoundHardwareAcceleration = 0x1; D2_STATIC_GUARD(gnSoundHardwareAcceleration, "gnSoundHardwareAcceleration");
 
 namespace D2Sound {

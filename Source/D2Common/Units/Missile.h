@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
-#include "Source/D2Common/D2SeedStrc.h"
+#include "Source/D2Common/D2Common.h"
 
 // Forward declarations
 struct D2MissileDamageDataStrc;
@@ -24,24 +24,8 @@ typedef int (__fastcall *pfnSkillCalcOp)(int32_t nOperand1, int32_t nOperand2, u
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2ItemsEventMethodStrc
-#define D2_DEFINED_D2ItemsEventMethodStrc
-struct D2ItemsEventMethodStrc {
-    /* 0x00 */ int (__fastcall *pfnMethod)(int32_t, int32_t, uint32_t, void *); // Skill-calc operator. All 11 handlers across the two tables are __fastcall with RET 0x8: two operands in ECX/EDX, a third operand and the context pointer on the stack. The old fnSkillCalcMethod (2 params) belongs to SKILLS_CompileSkillFormula's pFunction parameter, not to this slot.
-    /* 0x04 */ int nArgCount; // Number of stack args to pop before call (0=none, 1=one, 2=two, 3=three+return)
-};
-
-#endif // D2_DEFINED_D2ItemsEventMethodStrc
-#ifndef D2_DEFINED_D2MissileCalcContextStrc
-#define D2_DEFINED_D2MissileCalcContextStrc
-struct D2MissileCalcContextStrc {
-    /* 0x00 */ struct D2UnitStrc * pMissile;
-    /* 0x04 */ struct D2UnitStrc * pOwner;
-    /* 0x08 */ int nMissileId;
-    /* 0x0C */ int nMissileLevel;
-};
-
-#endif // D2_DEFINED_D2MissileCalcContextStrc
+#include "Source/D2Common/Items/Items.h"
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2MissileRandCalcStrc {
     /* 0x00 */ struct D2UnitStrc * pMissile; // calc VM context: source missile unit (matches D2MissileCalcContextStrc)
@@ -56,14 +40,7 @@ struct D2MissileRandCalcStrc {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2MissileStreamStrc
-#define D2_DEFINED_D2MissileStreamStrc
-struct D2MissileStreamStrc {
-    /* 0x00 */ int * pStream;
-    /* 0x04 */ int nStreamSize;
-};
-
-#endif // D2_DEFINED_D2MissileStreamStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Units::Missile {
 
 // Function declarations

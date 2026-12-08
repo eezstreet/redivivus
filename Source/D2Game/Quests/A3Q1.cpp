@@ -9,19 +9,9 @@
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA3Q1Strc) == 0xa0, "D2_NEW_AT(D2QuestDataA3Q1Strc): the 32-bit layout must be the 0xa0 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -36,25 +26,25 @@ namespace D2Game::Quests::QUESTS::A3Q1 {
 // 1.14d mac: 0022c0d0
 void __fastcall Objects_InitFn49_HratliStart(D2ObjectInitFnArg * pInitArg) {
     D2UnitStrc* pSpawnedMonster;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_SpokeToHratli);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_SpokeToHratli);
     if (!pQuestData) {
       return;
     }
 
-    int nJustCompleted = QUEST_GetQuestRecordState(pInitArg->pGame, QUEST_SpokeToHratli, 0xd);
+    int nJustCompleted = QUEST_GetQuestRecordState(pInitArg->pGame, eD2Quests::QUEST_SpokeToHratli, 0xd);
     if (nJustCompleted) {
       return;
     }
 
     D2QuestDataA3Q0Strc* pA1Q3Data = pQuestData->pQuestSpecificData.pA3Q0;
     if (pA1Q3Data->bHratliSpawned) {
-      pSpawnedMonster = UNIT::SUnit::FindUnitFromTable(pInitArg->pGame, UNIT_MONSTER, pA1Q3Data->nHratliGUID);
+      pSpawnedMonster = UNIT::SUnit::FindUnitFromTable(pInitArg->pGame, eD2UnitType::UNIT_MONSTER, pA1Q3Data->nHratliGUID);
       if (pSpawnedMonster) {
         return;
       }
     }
 
-    pSpawnedMonster = Monster::Create::SpawnMonsterAtRoomPos(pInitArg->pGame, pInitArg->pRoom, pInitArg->nX, pInitArg->nY, 0xfd, eD2MonsterAnimMode_ns::Neutral, -1, 0);
+    pSpawnedMonster = Monster::Create::SpawnMonsterAtRoomPos(pInitArg->pGame, pInitArg->pRoom, pInitArg->nX, pInitArg->nY, 0xfd, eD2MonsterAnimMode::Neutral, -1, 0);
     if (!pSpawnedMonster) {
       return;
     }
@@ -70,7 +60,7 @@ using ::D2Common::Units::GetGUIDInline;
 void __fastcall Objects_InitFn50_HratliEnd(D2ObjectInitFnArg * pInitArg) {
     D2UnitStrc* pMonster;
     D2MapAIStrc** ppMonsterMapAi;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_SpokeToHratli);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_SpokeToHratli);
     if (!pQuestData) {
       return;
     }
@@ -79,26 +69,26 @@ void __fastcall Objects_InitFn50_HratliEnd(D2ObjectInitFnArg * pInitArg) {
     pA1Q3Data->bHratliCoordsValid = '\x01';
     pA1Q3Data->nHratliX = pInitArg->nX;
     pA1Q3Data->nHratliY = pInitArg->nY;
-    int bIsJustCompleted = QUEST_GetQuestRecordState(pInitArg->pGame, QUEST_SpokeToHratli, 0xd);
+    int bIsJustCompleted = QUEST_GetQuestRecordState(pInitArg->pGame, eD2Quests::QUEST_SpokeToHratli, 0xd);
     if (!(bIsJustCompleted && !pA1Q3Data->bHratliMapAiSet)) {
       return;
     }
     if (pA1Q3Data->bHratliSpawned) {
-      pMonster = UNIT::SUnit::FindUnitFromTable(pInitArg->pGame, UNIT_MONSTER, pA1Q3Data->nHratliGUID);
+      pMonster = UNIT::SUnit::FindUnitFromTable(pInitArg->pGame, eD2UnitType::UNIT_MONSTER, pA1Q3Data->nHratliGUID);
       if (pMonster) {
         pA1Q3Data->bHasHratliCoords = true;
         return;
       }
     }
 
-    pMonster = Monster::Create::SpawnMonsterAtRoomPos(pInitArg->pGame, pInitArg->pRoom, pInitArg->nX, pInitArg->nY, 0xfd, eD2MonsterAnimMode_ns::Neutral, -1, 0);
+    pMonster = Monster::Create::SpawnMonsterAtRoomPos(pInitArg->pGame, pInitArg->pRoom, pInitArg->nX, pInitArg->nY, 0xfd, eD2MonsterAnimMode::Neutral, -1, 0);
     if (!pMonster) {
       return;
     }
 
     pA1Q3Data->nHratliGUID = GetGUIDInline(pMonster);
     pA1Q3Data->bHratliMapAiSet = true;
-    pMonster->eUnitFlags |= UNITFLAG_ISRESURRECT | UNITFLAG_ISINIT;
+    pMonster->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISRESURRECT | eD2UnitFlags::UNITFLAG_ISINIT;
     if (!(pA1Q3Data->pDrlgMap && pA1Q3Data->pDrlgMap->pPosition && !pA1Q3Data->bDrlgMapTaken)) {
       return;
     }
@@ -117,9 +107,9 @@ bool __fastcall Q18_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       /* GetQuestState(LamEsensTome[q0x11], state 0=Completed) — active only if not
                          yet completed */ /* GetQuestState(LamEsensTome, state 0xf=FinishedInPreviousGame) — and not
                          finished in a prior game */ if (pQuestData->nStateFlag == 1) {
-        bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+        bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
         if (!bIsQuestCompleted) {
-          bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_FinishedInPreviousGame);
+          bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
           if (!bIsQuestCompleted) {
             return true;
           }
@@ -154,14 +144,14 @@ void __fastcall Q18_InitObjectMode(D2QuestDataStrc * pQuestData, D2ObjectInitFnA
 BOOL __fastcall Q18_PlayerNotifyCompleted(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
     /* GetQuestState(LamEsensTome, state 0xf=FinishedInPreviousGame) — completed
                          OR finished-prior gates the notify */ /* GetQuestState(LamEsensTome, state 0xd=JustCompleted) — must NOT be
                          transient-complete... */ /* GetQuestState(LamEsensTome, state 0xe=CannotCompleteQuestInGame) — ...nor
-                         blocked, else send update 0xf */ if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_JustCompleted);
+                         blocked, else send update 0xf */ if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -176,21 +166,21 @@ BOOL __fastcall Q18_PlayerNotifyCompleted(::SGAMEDATA * pGame, D2UnitStrc * pUni
 // 1.14d mac: 00234f3f
 BOOL __fastcall Q18_PlayerUpdateTomeState(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pGame, pUnit);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
       D2QuestDataStrc* pQuestData;
       /* GetQuestState(LamEsensTome, state 1=RewardAwaits) — skip if reward already
-                         pending */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_RewardAwaits);
+                         pending */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
-        pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_LamEsensTome);
+        pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_LamEsensTome);
         if (pQuestData) {
           switch (pQuestData->nStateFlag) {
           case 2:
-            D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Step0x02);
+            D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Step0x02);
             break;
           case 3:
             /* SetQuestState(LamEsensTome, state 2=Step0x02) — persist "in progress" when
-                         live state is 2/3 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Step0x02);
+                         live state is 2/3 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Step0x02);
             break;
           }
         }
@@ -211,8 +201,8 @@ void __fastcall Q18_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bIsCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
-    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_JustCompleted);
+    BOOL bIsCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted);
     if (!pQuestArgs->pTarget) {
       nTargetClassId = -1;
     } else {
@@ -275,26 +265,26 @@ BOOL __fastcall CompleteQuestStates(::SGAMEDATA * pGame, D2UnitStrc * pUnit, voi
       pPlayerData = D2Common::Units::GetPlayerData(pUnit);
       pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
       /* GetQuestState(LamEsensTome, state 0=Completed) — bail if player already
-                         completed */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+                         completed */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestState) {
         return 0;
       }
 
       /* GetQuestState(LamEsensTome, state 1=RewardAwaits) — bail if reward already
-                         pending */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_RewardAwaits);
+                         pending */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState) {
         return 0;
       }
 
       eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
       ePlayerAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-      if (ePlayerAct == ACT_III) {
+      if (ePlayerAct == eAct::ACT_III) {
         /* SetQuestState(LamEsensTome, state 0xd=JustCompleted) — mark fresh-this-game
-                         completion */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_JustCompleted);
+                         completion */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted);
         /* SetQuestState(LamEsensTome, state 0=Completed) — mark quest permanently
-                         done */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+                         done */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
         /* SetQuestState(LamEsensTome, state 1=RewardAwaits) — arm the +5 stat-point
-                         reward for RewardStatPoints */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_RewardAwaits);
+                         reward for RewardStatPoints */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_RewardAwaits);
         QUEST_SendQuestInfoToUnit(pGame, pUnit);
       }
 
@@ -309,12 +299,12 @@ BOOL __fastcall CompleteQuestStates(::SGAMEDATA * pGame, D2UnitStrc * pUnit, voi
 BOOL __fastcall RewardStatPoints(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_RewardAwaits);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar2 == 1) {
-      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, UNITSTAT_statpts, 5, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_statpts, 5, 0);
       SendQuestState(pUnit, 0xf);
       /* UnsetQuestState(LamEsensTome, state 1=RewardAwaits) — consume the reward so
-                         +5 stats granted once */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_RewardAwaits);
+                         +5 stats granted once */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_RewardAwaits);
     }
 
     return 0;
@@ -325,13 +315,13 @@ BOOL __fastcall RewardStatPoints(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void *
 BOOL __fastcall LockCompletingQuest(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 != 1) {
       /* GetQuestState(LamEsensTome, state 1=RewardAwaits) — skip lock if reward
-                         still pending */ BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_RewardAwaits);
+                         still pending */ BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (BVar2 != 1) {
         /* SetQuestState(LamEsensTome, state 0xe=CannotCompleteQuestInGame) — bar
-                         latecomers from completing self session */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_CannotCompleteQuestInGame);
+                         latecomers from completing self session */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
       }
     }
 
@@ -365,14 +355,14 @@ void __fastcall Q18_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
     ::SGAMEDATA* pGame = pQuestData->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(t2_c7);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestCompleted == 1) {
       return;
     }
 
     /* GetQuestState(nQuestIdReal [=LamEsensTome], state 0=Completed) — redundant
                          double-check (decompiler shows same call twice) before advancing to live
-                         state 3 */ bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+                         state 3 */ bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestCompleted == 1) {
       return;
     }
@@ -405,7 +395,7 @@ void __fastcall QUEST_StateHandler_PlayTomeHandInSound(D2QuestDataStrc * pQuestD
     if (nPlayerGUID != pA3Q1Data->nTomePickerGUID) {
       return;
     }
-    if (!pPlayerUnit || pPlayerUnit->nClassId != 6 && pPlayerUnit->nClassId != 5) {
+    if (!pPlayerUnit || pPlayerUnit->nClassId.ePlayerClass != eD2PlayerClassID::CLASS_ASSASSIN && pPlayerUnit->nClassId.ePlayerClass != eD2PlayerClassID::CLASS_DRUID) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pQuestArgs->pPlayer, 0x43, pQuestArgs->pPlayer);
     }
 
@@ -420,7 +410,7 @@ void __fastcall Q18_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     short int nNPCNo = pQuestArgs->sQuestArgs.sNpcMessage.nNPCNo;
     uint16_t nMessageIndex = pQuestArgs->sQuestArgs.sNpcMessage.nMessageIndex;
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
     if (!(bQuestState != 1 && nNPCNo == 0xfe)) {
       return;
     }
@@ -438,7 +428,7 @@ void __fastcall Q18_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
 
     QUEST_SendNpcGossipPacket(pQuestArgs->pGame, pQuestArgs->pPlayer, pQuestArgs->pTarget);
     /* GetQuestState(LamEsensTome, state 0=Completed) — re-check before consuming
-                         tome on hand-in (msg 0x234) */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+                         tome on hand-in (msg 0x234) */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return;
     }
@@ -461,14 +451,14 @@ void __fastcall Q18_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     QUEST_SetStateAndBroadcast(pQuestData, 0xd, nullptr, (::fpExecuteOnUnitFunction)Q18_PlayerNotifyCompleted, 0);
     QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID);
     /* GetQuestState(LamEsensTome[q0x11], state 0xd=JustCompleted) — only fire
-                         sequence if completed self game */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_JustCompleted);
+                         sequence if completed self game */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted);
     /* SetQuestRecordState(0x544720)(game, LamEsensTome, 0xd=JustCompleted) —
                          persist fresh-completion before advancing to live state 5 + sequence next
                          quest */ if (!(bQuestState && pQuestData->bIsNotIntroduction != '\0')) {
       return;
     }
 
-    QUEST_SetQuestRecordState(pQuestArgs->pGame, QUEST_LamEsensTome, QUESTSTATE_JustCompleted);
+    QUEST_SetQuestRecordState(pQuestArgs->pGame, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted);
     if (pQuestData->nStateFlag == 5) {
       return;
     }
@@ -523,23 +513,23 @@ BOOL __fastcall OBJOP_A3Q1_ActivateLamEsensTome(D2ObjectOperateFnArg * pOperatio
     D2ObjectOperateFnArg* pDropCountOut;
     D2QuestDataA3Q1Strc* pA1Q3Data;
     uint8_t nPrevStateFlag;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_LamEsensTome);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_LamEsensTome);
     if (!(pQuestData && pQuestData->bIsNotIntroduction != '\0')) {
       return 0;
     }
 
     D2UnitStrc* pVictim = pOperation->sArg.pVictim;
-    if (!pVictim || pVictim->eAnimMode.ePlayerMode == Death) {
+    if (!pVictim || pVictim->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       ::SGAMEDATA* pGame = pOperation->sArg.pGame;
       D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pOperation->pAttacker)->pQuestRecord[pGame->nDifficulty];
-      BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_LamEsensTome, QUESTSTATE_Completed);
+      BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestCompleted == 1) {
         UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
         return 0;
       }
 
       pOperation->sArg.pVictim->dwDropItemCode = 0x20626262;
-      pVictim = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_NORMAL, (int32_t*)&pDropCountOut, nullptr, -1, 0);
+      pVictim = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_NORMAL, (int32_t*)&pDropCountOut, nullptr, -1, 0);
       if (pVictim) {
         int32_t nVictimGUID;
         D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, 2);
@@ -612,10 +602,10 @@ void __fastcall Q18_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       /* SetQuestRecordState(0x544720)(game, LamEsensTome, 0xd=JustCompleted) — flag
-                         fresh completion on reconcile */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_LamEsensTome, QUESTSTATE_JustCompleted);
+                         fresh completion on reconcile */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted);
       return;
     }
 
@@ -633,7 +623,7 @@ void __fastcall Q18_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     }
 
     /* GetQuestState(LamEsensTome, state 3=Step0x03) — if set, restore live
-                         nStateFlag=3 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Step0x03);
+                         nStateFlag=3 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Step0x03);
     if (bQuestState == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
@@ -641,7 +631,7 @@ void __fastcall Q18_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     }
 
     /* GetQuestState(LamEsensTome, state 2=Step0x02) — if set, restore live
-                         nStateFlag=2 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_LamEsensTome, QUESTSTATE_Step0x02);
+                         nStateFlag=2 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Step0x02);
     if (bQuestState != 1) {
       return;
     }
@@ -680,20 +670,20 @@ void __fastcall Q18_CheckPlayerHasTome(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
       return;
     }
 
-    D2QuestDataStrc* pLamEsenQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_LamEsensTome);
+    D2QuestDataStrc* pLamEsenQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_LamEsensTome);
     pLamEsenQuestData->pQuestSpecificData.pA3Q1->nPlayersWithTome = true;
 }
 
 // Q18_StatusFilter — Lam Esen's Tome, journal/log status resolver. Computes the quest log icon/state byte (*nUnknown) for a player: 0 if Act III not yet reachable (QUEST_AbleGoToAct3 not Completed) or not started; if Completed -> 0xb, +2 if JustCompleted; 2 if the player or any party member holds the Tome; during an active quest -> 1 (in progress), or 8/9 when the special condition is met, or 0xc/1 in the late stage based on act. Reads the record extensively (AbleGoToAct3, LamEsensTome Completed/JustCompleted); no writes.
 // 1.14d mac: 0022cb64
 bool __fastcall Q18_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2BitBufferStrc * pBitBufferEx, BYTE * pbyStatusCode) {
-    if (!D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_AbleGoToAct3, QUESTSTATE_Completed)) {
+    if (!D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
       *pbyStatusCode = 0;
       return true;
     }
 
-    if (D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_LamEsensTome, QUESTSTATE_Completed)) {
-      *pbyStatusCode = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_LamEsensTome, QUESTSTATE_JustCompleted) ? 0xd : 0xb;
+    if (D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_Completed)) {
+      *pbyStatusCode = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_LamEsensTome, eD2QuestState::QUESTSTATE_JustCompleted) ? 0xd : 0xb;
       return true;
     }
 
@@ -718,13 +708,13 @@ bool __fastcall Q18_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
       if (pQuestData->nStateFlag <= 3) {
         *pbyStatusCode = 1;
         if (pLamEsenData->bNotifiedPlayers == 1 && !pLamEsenData->nPlayersInArea) {
-          *pbyStatusCode = pQuestData->pGame->nGameType != SGAMETYPE_SINGLEPLAYER ? 9 : 8;
+          *pbyStatusCode = pQuestData->pGame->nGameType != eD2HostGameType::SGAMETYPE_SINGLEPLAYER ? 9 : 8;
           return true;
         }
       } else {
         *pbyStatusCode = 12;
         D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-        if (pRoom && D2Common::Drlg::GetActNoFromLevelNumber(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)) == ACT_III && pLamEsenData->nPlayersInArea) {
+        if (pRoom && D2Common::Drlg::GetActNoFromLevelNumber(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)) == eAct::ACT_III && pLamEsenData->nPlayersInArea) {
           *pbyStatusCode = 1;
         }
       }
@@ -741,12 +731,12 @@ void __fastcall Q18_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->pNpcMessages = A3Q1::aNpcGossipData;
     pQuestData->bIsActive = '\x01';
     pQuestData->nStateFlag = 0;
-    pQuestData->nQuestIdReal = QUEST_LamEsensTome;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_LamEsensTome;
     pQuestData->nInitNo = 4;
     pQuestData->fpStatusFilter = Q18_StatusFilter;
     pQuestData->fpActiveFilter = Q18_ActiveFilter;
     pQuestData->fpSequenceFilter = Q18_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_BladeOfTheOldReligion);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_BladeOfTheOldReligion);
     D2QuestDataA3Q1Strc* pQuestSpecificData = D2_NEW_POOL_AT(pQuestData->pGame->pMemoryPool, D2QuestDataA3Q1Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a3q1.cpp", 0x3ad);
     pQuestData->pQuestSpecificData.pA3Q1 = pQuestSpecificData;
     pQuestData->sStateFunctions.fpQuestStateHandler[4] = Q18_Callback04_ItemPickedUp;

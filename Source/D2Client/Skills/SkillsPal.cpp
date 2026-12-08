@@ -23,9 +23,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 int gnPaladinSkillIndexTable[8] = { 0x0, -0x1, -0x2, -0x1, 0x0, 0x1, 0x2, 0x1 }; D2_GLOBAL_GUARD(gnPaladinSkillIndexTable, "gnPaladinSkillIndexTable");
 
 namespace D2Client::SKILLS::SkillsPal {
@@ -48,7 +45,7 @@ BOOL __fastcall Skills_CltDoFunc_Pal_Sacrifice(D2UnitStrc * pUnit, eD2Skills eSk
     }
 
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     if (!UNIT::CUnit::GetConfirmedTargetUnit(pUnit)) {
@@ -94,7 +91,7 @@ BOOL __fastcall Skills_CltDoFunc_Pal_BlessedHammer(D2UnitStrc * pUnit, eD2Skills
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     BOOL bGotCoords = Skills::GetCooordinates(pUnit, &nDestX, &nDestY);
@@ -143,7 +140,7 @@ BOOL __fastcall Skills_CltDoFunc_Pal_FistOfHeavens(D2UnitStrc * pUnit, eD2Skills
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2UnitStrc* pTarget = UNIT::CUnit::GetConfirmedTargetUnit(pUnit);
@@ -321,15 +318,15 @@ BOOL __fastcall Skills_CltStFunc_SetupHolyChargeMovement(D2UnitStrc * pUnit, eD2
     }
 
     D2UnitStrc* pTarget = UNIT::CUnit::GetConfirmedTargetUnit(pUnit);
-    if (D2Common::Units::GetTypeInline(pUnit) == UNIT_PLAYER && pTarget && D2Common::Units::IsInMeleeRange(pUnit, pTarget, 0)) {
+    if (D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER && pTarget && D2Common::Units::IsInMeleeRange(pUnit, pTarget, 0)) {
       return Skills::CLIENT_HandleUnitMessage0x16(pUnit, pTarget);
     }
 
-    if (D2Common::Units::GetTypeInline(pUnit) == UNIT_PLAYER) {
+    if (D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER) {
       if (pSkillsTxt->dosounda > 0) {
         Sound::SOUND_PlaySound((eD2Sounds)pSkillsTxt->dosounda, pUnit, 0, 0, 0);
       }
-    } else if (D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER) {
+    } else if (D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER) {
       int32_t nSound = SKILLSCLT_CalcChargeSkillDuration(pUnit, eSkill);
       if (nSound > 0) {
         Sound::SOUND_PlaySound((eD2Sounds)nSound, pUnit, 0, 0, 0);
@@ -337,21 +334,21 @@ BOOL __fastcall Skills_CltStFunc_SetupHolyChargeMovement(D2UnitStrc * pUnit, eD2
     }
 
     if (pTarget) {
-      if (!D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTarget, STATE_uninterruptable)) {
+      if (!D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTarget, eD2States::STATE_uninterruptable)) {
         D2Common::Skills::SKILL_SetParam1(pSkill, static_cast<int32_t>(D2Common::Units::GetTypeInline(pTarget)));
         D2Common::Skills::SKILL_SetParam2(pSkill, D2Common::Units::GetGUIDInline(pTarget));
       } else {
-        D2Common::Skills::SKILL_SetParam1(pSkill, static_cast<int32_t>(UNIT_COUNT));
+        D2Common::Skills::SKILL_SetParam1(pSkill, static_cast<int32_t>(eD2UnitType::UNIT_COUNT));
         D2Common::Skills::SKILL_SetParam2(pSkill, 0);
       }
     } else {
-      D2Common::Skills::SKILL_SetParam1(pSkill, static_cast<int32_t>(UNIT_COUNT));
+      D2Common::Skills::SKILL_SetParam1(pSkill, static_cast<int32_t>(eD2UnitType::UNIT_COUNT));
       D2Common::Skills::SKILL_SetParam2(pSkill, 0);
     }
 
     int32_t nVelocity = 0x100;
     D2Common::Skills::SKILL_SetParam4(pSkill, 7);
-    if (D2Common::Units::GetTypeInline(pUnit) == UNIT_PLAYER) {
+    if (D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER) {
       D2CharStatsTxt* pCharStatsTxt = D2Common::DATATBLS::DataTbls::INV_GetCharStatsTxtLine(pUnit->nClassId);
       if (pCharStatsTxt) {
         nVelocity = pCharStatsTxt->RunVelocity << 8;
@@ -361,7 +358,7 @@ BOOL __fastcall Skills_CltStFunc_SetupHolyChargeMovement(D2UnitStrc * pUnit, eD2
       D2MonStatsTxt* pMonStatsTxt = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLine(nClassId);
       if (pMonStatsTxt) {
         nVelocity = pMonStatsTxt->Run << 8;
-        if (nClassId == 0xd3) {
+        if (nClassId == eD2MonsterClassId::MonsterUnitDuriel) {
           D2Common::Skills::SKILL_SetParam4(pSkill, 0xf);
         }
 
@@ -369,7 +366,7 @@ BOOL __fastcall Skills_CltStFunc_SetupHolyChargeMovement(D2UnitStrc * pUnit, eD2
       }
     }
 
-    int32_t nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_velocitypercent, 0);
+    int32_t nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 0);
     if (nVelocityPct <= 50) {
       nVelocityPct = 50;
     }
@@ -430,12 +427,12 @@ BOOL __fastcall Skills_CltDoFunc_Pal_Charge(D2UnitStrc * pUnit, eD2Skills eSkill
     }
 
     int32_t nEventFrame = SKILL_GetSequenceEventFrame(pUnit);
-    if (!pUnit || pUnit->eUnitType != UNIT_PLAYER && pUnit->eUnitType != UNIT_MONSTER || pUnit->nActionFrame != 3) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER && pUnit->eUnitType != eD2UnitType::UNIT_MONSTER || pUnit->nActionFrame != 3) {
       int32_t pSavedTarget;
       pCurrentTarget = 0;
       eUnitType = static_cast<eD2UnitType>(D2Common::Skills::SKILL_GetParam1(pSkill));
       pSavedTarget = D2Common::Skills::SKILL_GetParam2(pSkill);
-      if (eUnitType != UNIT_COUNT) {
+      if (eUnitType != eD2UnitType::UNIT_COUNT) {
         pCurrentTarget = UNIT::CUnit::UNITS_FindClientSideUnit(pSavedTarget, eUnitType);
       }
       if (nSkillFlags & 1) {
@@ -461,7 +458,7 @@ BOOL __fastcall Skills_CltDoFunc_Pal_Charge(D2UnitStrc * pUnit, eD2Skills eSkill
           }
 
           D2Common::Skills::SKILL_SetFlags(pSkill, 0);
-          if (pUnit && pUnit->eUnitType == UNIT_MONSTER) {
+          if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
             nFrameRate = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetBaseId(pUnit);
             nFrameRate = D2Common::DATATBLS::MonsterTbls::ValidateClassId(nFrameRate);
             switch (nFrameRate) {
@@ -485,7 +482,7 @@ BOOL __fastcall Skills_CltDoFunc_Pal_Charge(D2UnitStrc * pUnit, eD2Skills eSkill
           D2Common::Skills::SKILL_SetFlags(pSkill, 1);
         }
 
-        pUnit->eUnitFlags &= ~UNITFLAG_SKSRVDOFUNC;
+        pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
         nFrameRate = D2Common::Skills::SKILL_GetParam3(pSkill);
         if (nFrameRate < 2) {
           nFrameRate++;
@@ -520,7 +517,7 @@ void __fastcall SKILL_StopAndClearUninterruptable(D2UnitStrc * pUnit, eD2Skills 
       D2Common::Skills::SKILL_SetFlags(pSkill, nSkillFlags | 2);
     }
 
-    D2Common::DATATBLS::ItemStats::SetState(pUnit, STATE_uninterruptable, 0);
+    D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_uninterruptable, 0);
 }
 
 // 1.14d mac: 00080aa3
@@ -558,9 +555,9 @@ BOOL __fastcall SKILL_ExecuteItemCast(D2UnitStrc * pUnit, eD2Skills eSkill, int3
     uint32_t nClientDoFuncResult = 0;
     if (pSkillTxt->aFlagBytes[4] & (uint8_t)Fog::BitBuffer::gadwBitMasks[2]) {
       BOOL bCorpseStateSet = FALSE;
-      if (pTargetUnit && UNIT::CUnit::IsActive(pTargetUnit) && D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTargetUnit, STATE_corpse_noselect)) {
+      if (pTargetUnit && UNIT::CUnit::IsActive(pTargetUnit) && D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTargetUnit, eD2States::STATE_corpse_noselect)) {
         bCorpseStateSet = TRUE;
-        D2Common::DATATBLS::ItemStats::SetState(pTargetUnit, STATE_corpse_noselect, 0);
+        D2Common::DATATBLS::ItemStats::SetState(pTargetUnit, eD2States::STATE_corpse_noselect, 0);
       }
 
       if (!Skills::SKILLS_CastSkillClientArgsReversed(pUnit, eSkill, pDoFuncData, -1)) {
@@ -568,7 +565,7 @@ BOOL __fastcall SKILL_ExecuteItemCast(D2UnitStrc * pUnit, eD2Skills eSkill, int3
       }
 
       if (bCorpseStateSet) {
-        D2Common::DATATBLS::ItemStats::SetState(pTargetUnit, STATE_corpse_noselect, 1);
+        D2Common::DATATBLS::ItemStats::SetState(pTargetUnit, eD2States::STATE_corpse_noselect, 1);
       }
     }
 
@@ -589,9 +586,9 @@ BOOL __fastcall SKILL_ExecuteItemCast(D2UnitStrc * pUnit, eD2Skills eSkill, int3
     }
 
     if (bSavedSrvDoFunc) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     } else {
-      pUnit->eUnitFlags &= ~UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     return nClientDoFuncResult;

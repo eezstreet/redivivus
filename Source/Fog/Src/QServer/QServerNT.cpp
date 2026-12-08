@@ -11,8 +11,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2QServerClientPacketStrc) == 8, "D2_
 // Forward declarations (used only by pointer here)
 struct QServer;
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -20,7 +18,6 @@ struct QServer;
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 namespace Fog::Src::QServer::QServerNT {
 
@@ -602,6 +599,5 @@ SOCKET __fastcall CreateSocketLocal(D2QServerStrc * pQServer, int nPort) {
 }
 
 static void * keep_006c2810 = (0 ? (PopAndFreeCompletedSendPacket(*(D2QServerClientConnectionStrc * *)0), (void *)0) : (void *)0);
-
 
 } // namespace Fog::Src::QServer::QServerNT

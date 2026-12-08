@@ -42,65 +42,7 @@ typedef int32_t (__fastcall *fpD2QServerSourceLineHook)(struct D2QServerStrc * p
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2QServerStrc
-#define D2_DEFINED_D2QServerStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2QServerStrc {
-    /* 0x000 */ int bUseNtLocalMode; // BOOL - 0 = Online (Winsock sockets), 1 = Local (NT pipes/IPC for singleplayer/LAN)
-    /* 0x004 */ int clientsCount;
-    /* 0x008 */ int nClientBucketCount; // Number of client-hash buckets / per-bucket locks used by token and socket lookups
-    /* 0x00C */ uint32_t nClientHashMask; // Mask for client token/IP hash buckets
-    /* 0x010 */ uint32_t nIpConnCountModulo; // Modulo base used for per-IP active connection hash buckets
-    /* 0x014 */ struct D2QServerClientConnectionStrc * * pQServerClientList; // token hash buckets: NET_QServer_Init allocs TokenHashMapBucketSize*4 bytes; each slot heads a client chain
-    /* 0x018 */ int nClientBucketCountForScan; // Client bucket count used by socket-thread bucket wrap/scan logic
-    /* 0x01C */ CRITICAL_SECTION * pClientBucketLocks; // Array of CRITICAL_SECTION entries, one per client bucket
-    /* 0x020 */ D2QServerClientIpHashBucketTable pIpHashBuckets; // Heads indexed by (ip & nMask15)
-    /* 0x024 */ uint32_t nGameTokenHashMask; // Mask used by game-token hash map lookup
-    /* 0x028 */ CRITICAL_SECTION csTokenHash; // Protects token/ip hash tables
-    /* 0x040 */ struct D2QServerIpConnCountEntryStrc * * ppIpConnCountBuckets; // Hash bucket heads for per-IP active connection counts
-    /* 0x044 */ int nIpConnCountBucketCount; // Number of entries in ppIpConnCountBuckets
-    /* 0x048 */ D2QServerTokenFilterEntryStrc aGameTokenFilters[256]; // Token filter entries used by ReindexTokens/QSERVER_MatchesGameTokenFilter
-    /* 0x848 */ int nGameTokenFilterCount; // Active entries in aGameTokenFilters
-    /* 0x84C */ struct D2QServerIpRateEntryStrc * pIpRateListHead; // Head of per-IP connection-rate tracking list
-    /* 0x850 */ struct D2QServerIpRateEntryStrc * pIpRateListTail; // Tail of per-IP connection-rate tracking list
-    /* 0x854 */ CRITICAL_SECTION csClientLifecycle; // Protects client add/remove and thread-stop flags
-    /* 0x86C */ eD2GSConnectionType neD2GSConnectionType;
-    /* 0x870 */ struct D2QServerModePacketNodeStrc * * ppModePacketQueueHeads; // Per-mode queue heads for pending packets
-    /* 0x874 */ struct D2QServerModePacketNodeStrc * * ppModePacketQueueTails; // Per-mode queue tails for pending packets
-    /* 0x878 */ struct D2QServerModePacketNodeStrc * pModePacketFreeList; // Free-list for D2QServerModePacketNodeStrc nodes
-    /* 0x87C */ int nModeCount; // Number of mode entries allocated for per-mode arrays
-    /* 0x880 */ int nConnectedClients; // Current active client count
-    /* 0x884 */ int nPerIpConnectionLimit; // Max simultaneous connections allowed per IP
-    /* 0x888 */ uint32_t dwLastHacklistSweepTick; // GetTickCount snapshot used by NET_HACK_HackList
-    /* 0x88C */ struct D2QServerHacklistEntryStrc * pHacklistEntryFreeList; // Free-list for D2QServerHacklistEntryStrc nodes
-    /* 0x890 */ int nHacklistSize;
-    /* 0x894 */ CRITICAL_SECTION csHacklist; // Protects hacklist and ban/rate-limit related state
-    /* 0x8AC */ struct D2QServerHacklistEntryStrc * * ppHacklistBuckets; // Hash buckets of active hacklist entries
-    /* 0x8B0 */ uint32_t nHacklistBucketCount; // Number of entries in ppHacklistBuckets
-    /* 0x8B4 */ CRITICAL_SECTION csWorkerTelemetry; // Protects worker telemetry snapshots and accept-stage counters
-    /* 0x8CC */ D2QServerWorkerTelemetryStrc aWorkerTelemetry[4]; // Per-worker accept/IO telemetry records
-    /* 0xB8C */ int nListeningWorkers; // Number of initialized listener workers
-    /* 0xB90 */ SOCKET aListenSockets[4];
-    /* 0xBA0 */ u_short aListenPorts[4];
-    /* 0xBA8 */ int aWorkerSlotValues[4]; // Externally swappable per-worker slot value
-    /* 0xBB8 */ void (__fastcall *pfnOnHacklistAddLineHook)(uint32_t, char *, int); // Optional hook invoked when adding an IP to the hacklist: (IP, source file, line)
-    /* 0xBBC */ void * pfnReservedHook0xBBC; // Reserved callback slot; setter exposed via NET_QServer_SetReservedHook0xBBC
-    /* 0xBC0 */ int32_t (__fastcall *pfnPacketClassifier)(uint8_t *, size_t, uint32_t *, int *, int *, int *, uint32_t, uint32_t, uint32_t); // Inbound packet classifier/parser callback
-    /* 0xBC4 */ int32_t (__fastcall *pfnOnClientAcceptedHook)(struct D2QServerStrc *, uint32_t, char *, int); // Optional source-line hook on successful accept
-    /* 0xBC8 */ int32_t (__fastcall *pfnOnClientFreedHook)(struct D2QServerStrc *, uint32_t, char *, int); // Optional source-line hook before client free
-    /* 0xBCC */ int32_t (__fastcall *pfnSinglePlayerSendHook)(struct D2QServerStrc *, char *, uint32_t); // Singleplayer packet-send callback
-    /* 0xBD0 */ int bUseQServerHack; // BOOL - use QServer hack mode
-    /* 0xBD4 */ HANDLE hEmptyEvent;
-    /* 0xBD8 */ HANDLE aAcceptThreadHandles[4];
-    /* 0xBE8 */ uint32_t aAcceptThreadIds[4];
-    /* 0xBF8 */ int aAcceptThreadStopFlags[4]; // BOOL[4] - per-worker stop flags
-    /* 0xC08 */ HANDLE aIoCompletionPorts[4];
-    /* 0xC18 */ int bUseDedicatedIoWorkers; // BOOL - 0 = pump IO from caller thread, non-zero = dedicated IO worker threads
-    /* 0xC1C */ HANDLE aIoWorkerThreadHandles[4];
-    /* 0xC2C */ uint32_t aIoWorkerThreadIds[4];
-    /* 0xC3C */ int aIoWorkerStopFlags[4]; // BOOL[4] - per-IO-worker stop flags
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2QServerStrc
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 struct D2QServerWorkerThreadContextStrc {
     /* 0x00 */ struct D2QServerStrc * pQServer;

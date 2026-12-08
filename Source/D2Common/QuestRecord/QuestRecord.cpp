@@ -1,26 +1,12 @@
 #include "Source/D2Common/QuestRecord/QuestRecord.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2BitBufferStrc) == 0x14, "D2_NEW_AT(D2BitBufferStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 namespace D2Common::QuestRecord {
 
@@ -108,8 +94,8 @@ void __stdcall ReadQuestRecordFromBuffer(D2BitBufferStrc * pBitBuffer, char * sz
       Fog::BitBuffer::UnsetBitAtOffset((char*)pBitBuffer->pBuffer, i * 0x10 + 0xd);
       Fog::BitBuffer::UnsetBitAtOffset((char*)pBitBuffer->pBuffer, i * 0x10 + 0xe);
       if (Fog::BitBuffer::CheckBitAtOffset((char*)pBitBuffer->pBuffer, i * 0x10 + 1)) {
-        /* SetBitAtOffset(quest*16 + 15): QUESTSTATE_FinishedInPreviousGame
-                         (eD2QuestState), set when bit 1 QUESTSTATE_RewardAwaits is set */ Fog::BitBuffer::SetBitAtOffset((char*)pBitBuffer->pBuffer, i * 0x10 + 0xf);
+        /* SetBitAtOffset(quest*16 + 15): eD2QuestState::QUESTSTATE_FinishedInPreviousGame
+                         (eD2QuestState), set when bit 1 eD2QuestState::QUESTSTATE_RewardAwaits is set */ Fog::BitBuffer::SetBitAtOffset((char*)pBitBuffer->pBuffer, i * 0x10 + 0xf);
       }
     }
 }

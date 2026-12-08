@@ -8,25 +8,11 @@
 #include "Source/D2Game/Game/SCmd.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2ArenaControlStrc) == 0x10, "D2_NEW_AT(D2ArenaControlStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataPlayerArenaStrc) == 0x8, "D2_NEW_AT(D2UnitDataPlayerArenaStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
 
 namespace D2Game::GAME::Arena {
 
@@ -122,7 +108,7 @@ static D2_INLINE void __stdcall ARENA_ApplyScoreModifier(::SGAMEDATA * pGame, D2
     D2UnitDataPlayerArenaStrc* pArenaData;
     D2UnitDataPlayerStrc* pPlayerData;
     eD2ArenaFlags* peArenaFlags;
-    if (D2Common::Units::GetTypeInline(pUnit2) != UNIT_PLAYER) {
+    if (D2Common::Units::GetTypeInline(pUnit2) != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x73);
       exit(-1);
     }
@@ -166,7 +152,7 @@ static D2_INLINE void __stdcall ARENA_ApplyScoreModifier(::SGAMEDATA * pGame, D2
     }
 
     peArenaFlags = &pGame->pArenaCtrl->eArenaFlags;
-    *peArenaFlags |= ARENAFLAG_ScoresDirty;
+    *peArenaFlags |= eD2ArenaFlags::ARENAFLAG_ScoresDirty;
     D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
 }
 
@@ -178,7 +164,7 @@ void __fastcall SERVER_ARENA_KillHandler(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     }
 
     switch (D2Common::Units::GetTypeInline(pUnit)) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         if (!D2Common::Units::GetPlayerData(pUnit)->pArena) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xac);
           exit(-1);
@@ -186,18 +172,18 @@ void __fastcall SERVER_ARENA_KillHandler(::SGAMEDATA * pGame, D2UnitStrc * pUnit
 
         if (pUnit == pVictim) {
           ARENA_ApplyScoreModifier(pGame, pUnit, pUnit, 0, 0);
-        } else if (D2Common::Units::GetTypeInline(pVictim) == UNIT_PLAYER) {
+        } else if (D2Common::Units::GetTypeInline(pVictim) == eD2UnitType::UNIT_PLAYER) {
           ARENA_ApplyScoreModifier(pGame, pVictim, pUnit, 1, 0);
           ARENA_ApplyScoreModifier(pGame, pVictim, pUnit, 2, 0);
           ARENA_ApplyScoreModifier(pGame, pUnit, pVictim, 4, 0);
           ARENA_ApplyScoreModifier(pGame, pUnit, pVictim, 5, 0);
-        } else if (D2Common::Units::GetTypeInline(pVictim) == UNIT_MONSTER) {
+        } else if (D2Common::Units::GetTypeInline(pVictim) == eD2UnitType::UNIT_MONSTER) {
           ARENA_ApplyScoreModifier(pGame, pVictim, pUnit, 3, 0);
         }
         break;
 
-      case UNIT_MONSTER:
-        if (D2Common::Units::GetTypeInline(pVictim) == UNIT_PLAYER) {
+      case eD2UnitType::UNIT_MONSTER:
+        if (D2Common::Units::GetTypeInline(pVictim) == eD2UnitType::UNIT_PLAYER) {
           ARENA_ApplyScoreModifier(pGame, pUnit, pVictim, 6, 0);
         }
         break;
@@ -206,7 +192,7 @@ void __fastcall SERVER_ARENA_KillHandler(::SGAMEDATA * pGame, D2UnitStrc * pUnit
 
 // Clears bScoreDirty flag on player's D2UnitDataPlayerArenaStrc. Halts if unit is null, not player type, or has no arena data.
 void __fastcall ARENA_ClearScoreDirty(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit) {
-    if ((!pUnit || pUnit->eUnitType != UNIT_PLAYER) != 0) {
+    if ((!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) != 0) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xc5);
       exit(-1);
     } else {
@@ -228,7 +214,7 @@ void __fastcall ARENA_ClearUpdateFlag(::SGAMEDATA * pGame) {
     }
 
     eD2ArenaFlags* peVar1 = &pGame->pArenaCtrl->eArenaFlags;
-    *peVar1 &= ~ARENAFLAG_ScoresDirty;
+    *peVar1 &= ~eD2ArenaFlags::ARENAFLAG_ScoresDirty;
 }
 
 // 1.14d mac: 001a7506
@@ -291,7 +277,7 @@ void __fastcall ARENA_UpdatePlayerKillState(::SGAMEDATA * pGame, D2ClientStrc * 
     uint32_t _bClientDead;
     bool bScoreDirty;
     bool bClientDead;
-    if (!(pGame->pArenaCtrl && pGame->pArenaCtrl->eArenaFlags & ARENAFLAG_ScoresDirty)) {
+    if (!(pGame->pArenaCtrl && pGame->pArenaCtrl->eArenaFlags & eD2ArenaFlags::ARENAFLAG_ScoresDirty)) {
       return;
     }
 

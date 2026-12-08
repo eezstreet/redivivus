@@ -16,9 +16,6 @@
 #include "Source/Bnclient/net_sid.data.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2BnNewsEntryStrc) == 0x408, "D2BnNewsEntryStrc is 0x408 bytes on x86");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static char * szBnNewsChannelName = (char*)"BNNews-D2DV"; D2_STATIC_GUARD(szBnNewsChannelName, "szBnNewsChannelName");
 
 #ifndef D2_FREE_AT

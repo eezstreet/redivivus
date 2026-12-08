@@ -19,11 +19,7 @@
 #include "Source/D2Common/Items/Items.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
-
-static eD2States gaeSetBonusStates[6] = { STATE_itemset1, STATE_itemset2, STATE_itemset3, STATE_itemset4, STATE_itemset5, STATE_itemset6 }; D2_STATIC_GUARD(gaeSetBonusStates, "gaeSetBonusStates");
+static eD2States gaeSetBonusStates[6] = { eD2States::STATE_itemset1, eD2States::STATE_itemset2, eD2States::STATE_itemset3, eD2States::STATE_itemset4, eD2States::STATE_itemset5, eD2States::STATE_itemset6 }; D2_STATIC_GUARD(gaeSetBonusStates, "gaeSetBonusStates");
 static int gnPopCountBitTable[64] = {
     0x0,
     0x1,
@@ -135,8 +131,6 @@ static D2SkillChargeDescStrc gaSkillChargeDescTable[6] = {
     }
 }; D2_STATIC_GUARD(gaSkillChargeDescTable, "gaSkillChargeDescTable");
 
-
-
 namespace D2Client::UI::SkillDesc {
 
 D2MonTypeTxt * __fastcall GetMonTypeLine(int32_t nMonType) {
@@ -190,577 +184,577 @@ static void __stdcall SKILLDESC_BuildStatListDesc(D2UnitStrc * pUnit, D2StatList
     static int gnSkillStatListDescCount = 0x8f; D2_STATIC_GUARD(gnSkillStatListDescCount, "D2Client::UI::SkillDesc::SKILLDESC_BuildStatListDesc::gnSkillStatListDescCount");
     static eD2UnitStat gnSkillDescLayoutA[572] = {
     (eD2UnitStat)-1,
-    UNITSTAT_vitality,
-    UNITSTAT_strength,
-    UNITSTAT_strength,
-    UNITSTAT_item_req_percent,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_req_percent,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(231476684),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_replenish_durability,
-    UNITSTAT_maxstamina,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_replenish_durability,
+    eD2UnitStat::UNITSTAT_maxstamina,
     static_cast<eD2UnitStat>(1392071417),
-    UNITSTAT_strength,
-    UNITSTAT_item_replenish_quantity,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_replenish_quantity,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(1392202491),
-    UNITSTAT_strength,
-    UNITSTAT_item_maxdurability_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_maxdurability_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(229838259),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_extra_stack,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_extra_stack,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(1391940343),
-    UNITSTAT_strength,
-    UNITSTAT_item_throwable,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_throwable,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(234294775),
-    UNITSTAT_strength,
-    UNITSTAT_item_lightradius,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_lightradius,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(231345610),
-    UNITSTAT_energy,
-    UNITSTAT_item_find_magic_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_find_magic_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(723069721),
-    UNITSTAT_energy,
-    UNITSTAT_item_magicbonus,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_magicbonus,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(723069721),
-    UNITSTAT_energy,
-    UNITSTAT_item_find_gold_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_find_gold_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(723004184),
-    UNITSTAT_energy,
-    UNITSTAT_item_goldbonus,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_goldbonus,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(723004184),
-    UNITSTAT_energy,
-    UNITSTAT_item_damagetomana,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_damagetomana,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(232328665),
-    UNITSTAT_energy,
-    UNITSTAT_item_thorns_perlevel,
-    UNITSTAT_maxmana,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_thorns_perlevel,
+    eD2UnitStat::UNITSTAT_maxmana,
     static_cast<eD2UnitStat>(228986278),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_attackertakeslightdamage,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_attackertakeslightdamage,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(231607758),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_attackertakesdamage,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_attackertakesdamage,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(228986278),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_healafterdemonkill,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_healafterdemonkill,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(236129811),
-    UNITSTAT_energy,
-    UNITSTAT_item_manaafterkill,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_manaafterkill,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(234622460),
-    UNITSTAT_energy,
-    UNITSTAT_item_reanimate,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_reanimate,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(723331869),
-    UNITSTAT_energy,
-    UNITSTAT_item_poisonlengthresist,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_poisonlengthresist,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(232132054),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_halffreezeduration,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_halffreezeduration,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(232656350),
-    UNITSTAT_strength,
-    UNITSTAT_item_cannotbefrozen,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_cannotbefrozen,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(235933200),
-    UNITSTAT_strength,
-    UNITSTAT_magic_damage_reduction,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_magic_damage_reduction,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(230559166),
-    UNITSTAT_dexterity,
-    UNITSTAT_normal_damage_reduction,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_normal_damage_reduction,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(230624703),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_absorbcold_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_absorbcold_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(235081219),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_absorblight_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_absorblight_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(234819071),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_absorbfire_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_absorbfire_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(234687997),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_absorbmagic_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_absorbmagic_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(234950145),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_absorb_ltng_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_absorb_ltng_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(658384702),
-    UNITSTAT_energy,
-    UNITSTAT_item_absorblight,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_absorblight,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(234884608),
-    UNITSTAT_energy,
-    UNITSTAT_item_absorb_cold_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_absorb_cold_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(235146756),
-    UNITSTAT_energy,
-    UNITSTAT_item_absorbcold,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_absorbcold,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(235146756),
-    UNITSTAT_energy,
-    UNITSTAT_item_absorb_fire_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_absorb_fire_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(234753534),
-    UNITSTAT_energy,
-    UNITSTAT_item_absorbfire,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_absorbfire,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(234753534),
-    UNITSTAT_energy,
-    UNITSTAT_item_absorbmagic,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_absorbmagic,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(235015682),
-    UNITSTAT_energy,
-    UNITSTAT_item_resist_pois_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_resist_pois_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(228461982),
-    UNITSTAT_dexterity,
-    UNITSTAT_poisonresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_poisonresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(228461982),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_resist_ltng_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_resist_ltng_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(228330908),
-    UNITSTAT_dexterity,
-    UNITSTAT_lightresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_lightresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(228330908),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_resist_cold_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_resist_cold_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(228265371),
-    UNITSTAT_dexterity,
-    UNITSTAT_coldresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_coldresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(228265371),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_resist_fire_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_resist_fire_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(228199834),
-    UNITSTAT_dexterity,
-    UNITSTAT_fireresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_fireresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(228199834),
-    UNITSTAT_dexterity,
-    UNITSTAT_magicresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_magicresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(228396445),
-    UNITSTAT_dexterity,
-    UNITSTAT_damageresist,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_damageresist,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(230624703),
-    UNITSTAT_dexterity,
-    UNITSTAT_maxpoisonresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_maxpoisonresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(235867663),
-    UNITSTAT_energy,
-    UNITSTAT_maxlightresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_maxlightresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(235736589),
-    UNITSTAT_energy,
-    UNITSTAT_maxcoldresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_maxcoldresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(235671052),
-    UNITSTAT_energy,
-    UNITSTAT_maxfireresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_maxfireresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(235605515),
-    UNITSTAT_energy,
-    UNITSTAT_maxmagicresist,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_maxmagicresist,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(235802126),
-    UNITSTAT_energy,
-    UNITSTAT_item_regenstamina_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_regenstamina_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(232263128),
-    UNITSTAT_dexterity,
-    UNITSTAT_staminarecoverybonus,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_staminarecoverybonus,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(232263128),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_staminadrainpct,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_staminadrainpct,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(656680740),
-    UNITSTAT_energy,
-    UNITSTAT_item_stamina_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_stamina_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(234497809),
-    UNITSTAT_energy,
-    UNITSTAT_maxstamina,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_maxstamina,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(234497809),
-    UNITSTAT_energy,
-    UNITSTAT_manarecoverybonus,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_manarecoverybonus,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(232984035),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_mana_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_mana_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(227872149),
-    UNITSTAT_energy,
-    UNITSTAT_item_maxmana_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_maxmana_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(229772722),
-    UNITSTAT_dexterity,
-    UNITSTAT_maxmana,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_maxmana,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227872149),
-    UNITSTAT_energy,
-    UNITSTAT_hpregen,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_hpregen,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(230755766),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_hp_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_hp_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(228920741),
-    UNITSTAT_energy,
-    UNITSTAT_item_maxhp_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_maxhp_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(229707185),
-    UNITSTAT_dexterity,
-    UNITSTAT_maxhp,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228920741),
-    UNITSTAT_energy,
-    UNITSTAT_item_energy_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_energy_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(227806612),
-    UNITSTAT_energy,
-    UNITSTAT_energy,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227806612),
-    UNITSTAT_energy,
-    UNITSTAT_item_vitality_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_vitality_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(227741075),
-    UNITSTAT_energy,
-    UNITSTAT_vitality,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227741075),
-    UNITSTAT_energy,
-    UNITSTAT_item_dexterity_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_dexterity_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(227675538),
-    UNITSTAT_energy,
-    UNITSTAT_dexterity,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227675538),
-    UNITSTAT_energy,
-    UNITSTAT_item_strength_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_strength_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(227610001),
-    UNITSTAT_energy,
-    UNITSTAT_strength,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227610001),
-    UNITSTAT_energy,
-    UNITSTAT_armorclass_vs_missile,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_armorclass_vs_missile,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(235998737),
-    UNITSTAT_energy,
-    UNITSTAT_armorclass_vs_hth,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_armorclass_vs_hth,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(236064274),
-    UNITSTAT_energy,
-    UNITSTAT_armorclass,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_armorclass,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228134297),
-    UNITSTAT_energy,
-    UNITSTAT_item_armor_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_armor_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(228134297),
-    UNITSTAT_energy,
-    UNITSTAT_item_armorpercent_perlevel,
-    UNITSTAT_mana,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_armorpercent_perlevel,
+    eD2UnitStat::UNITSTAT_mana,
     static_cast<eD2UnitStat>(230690240),
-    UNITSTAT_energy,
-    UNITSTAT_item_armor_percent,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_armor_percent,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(230690240),
-    UNITSTAT_energy,
-    UNITSTAT_item_damagetargetac,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_damagetargetac,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(232787424),
-    UNITSTAT_energy,
-    UNITSTAT_item_knockback,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_knockback,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(229182889),
-    UNITSTAT_strength,
-    UNITSTAT_item_slow,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_slow,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(723266332),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_freeze,
-    UNITSTAT_level,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_freeze,
+    eD2UnitStat::UNITSTAT_level,
     static_cast<eD2UnitStat>(231738832),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_howl,
-    UNITSTAT_newskills,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_howl,
+    eD2UnitStat::UNITSTAT_newskills,
     static_cast<eD2UnitStat>(723135258),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_stupidity,
-    UNITSTAT_level,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_stupidity,
+    eD2UnitStat::UNITSTAT_level,
     static_cast<eD2UnitStat>(723397406),
-    UNITSTAT_dexterity,
-    UNITSTAT_item_preventheal,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_item_preventheal,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(232590813),
-    UNITSTAT_strength,
-    UNITSTAT_item_openwounds_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_openwounds_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(234425849),
-    UNITSTAT_energy,
-    UNITSTAT_item_openwounds,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_openwounds,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(231804369),
-    UNITSTAT_energy,
-    UNITSTAT_item_deadlystrike_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_deadlystrike_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(235343367),
-    UNITSTAT_energy,
-    UNITSTAT_item_deadlystrike,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_deadlystrike,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(235343367),
-    UNITSTAT_energy,
-    UNITSTAT_item_crushingblow_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_crushingblow_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(231804369),
-    UNITSTAT_energy,
-    UNITSTAT_item_crushingblow,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_crushingblow,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(234425849),
-    UNITSTAT_energy,
-    UNITSTAT_lifedrainmindam,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_lifedrainmindam,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(230952388),
-    UNITSTAT_energy,
-    UNITSTAT_manadrainmindam,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_manadrainmindam,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(230886851),
-    UNITSTAT_energy,
-    UNITSTAT_item_pois_damagemax_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_pois_damagemax_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(233049572),
-    UNITSTAT_energy,
-    UNITSTAT_poisonmaxdam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_poisonmaxdam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(233049572),
-    UNITSTAT_energy,
-    UNITSTAT_poisonmindam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_poisonmindam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(233115109),
-    UNITSTAT_energy,
-    UNITSTAT_poisonlength,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_poisonlength,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(233115109),
-    UNITSTAT_energy,
-    UNITSTAT_item_cold_damagemax_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_cold_damagemax_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(228789667),
-    UNITSTAT_energy,
-    UNITSTAT_coldmaxdam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_coldmaxdam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228789667),
-    UNITSTAT_energy,
-    UNITSTAT_coldmindam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_coldmindam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228855204),
-    UNITSTAT_energy,
-    UNITSTAT_item_ltng_damagemax_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_ltng_damagemax_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(228658593),
-    UNITSTAT_energy,
-    UNITSTAT_lightmaxdam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_lightmaxdam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228658593),
-    UNITSTAT_energy,
-    UNITSTAT_lightmindam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_lightmindam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228724130),
-    UNITSTAT_energy,
-    UNITSTAT_item_fire_damagemax_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fire_damagemax_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(228527519),
-    UNITSTAT_energy,
-    UNITSTAT_firemaxdam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_firemaxdam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228527519),
-    UNITSTAT_energy,
-    UNITSTAT_firemindam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_firemindam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228593056),
-    UNITSTAT_energy,
-    UNITSTAT_magicmindam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_magicmindam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(237112866),
-    UNITSTAT_energy,
-    UNITSTAT_magicmaxdam,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_magicmaxdam,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(237112866),
-    UNITSTAT_energy,
-    UNITSTAT_item_tohit_undead_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_tohit_undead_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(233246183),
-    UNITSTAT_energy,
-    UNITSTAT_item_undead_tohit,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_undead_tohit,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(233246183),
-    UNITSTAT_energy,
-    UNITSTAT_item_damage_undead_perlevel,
-    UNITSTAT_mana,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_damage_undead_perlevel,
+    eD2UnitStat::UNITSTAT_mana,
     static_cast<eD2UnitStat>(232918498),
-    UNITSTAT_energy,
-    UNITSTAT_item_undeaddamage_percent,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_undeaddamage_percent,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(232918498),
-    UNITSTAT_energy,
-    UNITSTAT_item_tohit_demon_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_tohit_demon_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(233180646),
-    UNITSTAT_energy,
-    UNITSTAT_item_demon_tohit,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_demon_tohit,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(233180646),
-    UNITSTAT_energy,
-    UNITSTAT_item_damage_demon_perlevel,
-    UNITSTAT_mana,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_damage_demon_perlevel,
+    eD2UnitStat::UNITSTAT_mana,
     static_cast<eD2UnitStat>(232852961),
-    UNITSTAT_energy,
-    UNITSTAT_item_demondamage_percent,
-    UNITSTAT_statpts,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_demondamage_percent,
+    eD2UnitStat::UNITSTAT_statpts,
     static_cast<eD2UnitStat>(232852961),
-    UNITSTAT_energy,
-    UNITSTAT_item_tohit_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_tohit_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(228068760),
-    UNITSTAT_energy,
-    UNITSTAT_tohit,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_tohit,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228068760),
-    UNITSTAT_energy,
-    UNITSTAT_item_tohitpercent_perlevel,
-    UNITSTAT_maxhp,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_tohitpercent_perlevel,
+    eD2UnitStat::UNITSTAT_maxhp,
     static_cast<eD2UnitStat>(723200795),
-    UNITSTAT_energy,
-    UNITSTAT_item_tohit_percent,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_tohit_percent,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(723200795),
-    UNITSTAT_energy,
-    UNITSTAT_item_fractionaltargetac,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fractionaltargetac,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(235212293),
-    UNITSTAT_energy,
-    UNITSTAT_item_ignoretargetac,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_ignoretargetac,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(232459739),
-    UNITSTAT_strength,
-    UNITSTAT_item_kick_damage_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_kick_damage_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(234556923),
-    UNITSTAT_energy,
-    UNITSTAT_item_kickdamage,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_kickdamage,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(234556923),
-    UNITSTAT_energy,
-    UNITSTAT_item_normaldamage,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_normaldamage,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(234360312),
-    UNITSTAT_dexterity,
-    UNITSTAT_secondary_maxdamage,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_secondary_maxdamage,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227937686),
-    UNITSTAT_energy,
-    UNITSTAT_secondary_mindamage,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_secondary_mindamage,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228003223),
-    UNITSTAT_energy,
-    UNITSTAT_item_maxdamage_perlevel,
-    UNITSTAT_hitpoints,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_maxdamage_perlevel,
+    eD2UnitStat::UNITSTAT_hitpoints,
     static_cast<eD2UnitStat>(227937686),
-    UNITSTAT_energy,
-    UNITSTAT_maxdamage,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_maxdamage,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(227937686),
-    UNITSTAT_energy,
-    UNITSTAT_mindamage,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_mindamage,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(228003223),
-    UNITSTAT_energy,
-    UNITSTAT_item_maxdamage_percent_perlevel,
-    UNITSTAT_mana,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_maxdamage_percent_perlevel,
+    eD2UnitStat::UNITSTAT_mana,
     static_cast<eD2UnitStat>(229903796),
-    UNITSTAT_energy,
-    UNITSTAT_item_maxdamage_percent,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_maxdamage_percent,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(229903796),
-    UNITSTAT_strength,
-    UNITSTAT_item_mindamage_percent,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_mindamage_percent,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(229969333),
-    UNITSTAT_strength,
-    UNITSTAT_item_magicarrow,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_magicarrow,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(236457496),
-    UNITSTAT_strength,
-    UNITSTAT_item_pierce,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_pierce,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(236391959),
-    UNITSTAT_strength,
-    UNITSTAT_item_explosivearrow,
-    UNITSTAT_vitality,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_item_explosivearrow,
+    eD2UnitStat::UNITSTAT_vitality,
     static_cast<eD2UnitStat>(236523033),
-    UNITSTAT_strength,
-    UNITSTAT_toblock,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_strength,
+    eD2UnitStat::UNITSTAT_toblock,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(231411147),
-    UNITSTAT_energy,
-    UNITSTAT_item_fasterblockrate,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fasterblockrate,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(234163701),
-    UNITSTAT_energy,
-    UNITSTAT_item_fastergethitrate,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fastergethitrate,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(233573868),
-    UNITSTAT_energy,
-    UNITSTAT_item_fastercastrate,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fastercastrate,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(233967090),
-    UNITSTAT_energy,
-    UNITSTAT_item_fasterattackrate,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fasterattackrate,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(233377257),
-    UNITSTAT_energy,
-    UNITSTAT_item_fastermovevelocity,
-    UNITSTAT_dexterity,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_fastermovevelocity,
+    eD2UnitStat::UNITSTAT_dexterity,
     static_cast<eD2UnitStat>(233770479),
-    UNITSTAT_energy,
-    UNITSTAT_item_elemskill,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_elemskill,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(231542221),
-    UNITSTAT_energy,
-    UNITSTAT_item_allskills,
-    UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_energy,
+    eD2UnitStat::UNITSTAT_item_allskills,
+    eD2UnitStat::UNITSTAT_energy,
     static_cast<eD2UnitStat>(231673295),
-    UNITSTAT_energy
+    eD2UnitStat::UNITSTAT_energy
 }; D2_STATIC_GUARD(gnSkillDescLayoutA, "D2Client::UI::SkillDesc::SKILLDESC_BuildStatListDesc::gnSkillDescLayoutA");
 
     int iVar1;
@@ -773,77 +767,77 @@ static void __stdcall SKILLDESC_BuildStatListDesc(D2UnitStrc * pUnit, D2StatList
       pLayoutEntry = gnSkillDescLayoutA;
       do {
         eUnitStat = *pLayoutEntry;
-        if (eUnitStat != UNITSTAT_None && true) {
+        if (eUnitStat != eD2UnitStat::UNITSTAT_None && true) {
           switch (eUnitStat) {
-            case UNITSTAT_firemindam:
+            case eD2UnitStat::UNITSTAT_firemindam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x18] = iVar1;
             break;
-            case UNITSTAT_firemaxdam:
+            case eD2UnitStat::UNITSTAT_firemaxdam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x19] = iVar1;
             break;
-            case UNITSTAT_lightmindam:
+            case eD2UnitStat::UNITSTAT_lightmindam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x12] = iVar1;
             break;
-            case UNITSTAT_lightmaxdam:
+            case eD2UnitStat::UNITSTAT_lightmaxdam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x13] = iVar1;
             break;
-            case UNITSTAT_magicmindam:
+            case eD2UnitStat::UNITSTAT_magicmindam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x24] = iVar1;
             break;
-            case UNITSTAT_magicmaxdam:
+            case eD2UnitStat::UNITSTAT_magicmaxdam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x25] = iVar1;
             break;
-            case UNITSTAT_coldmindam:
+            case eD2UnitStat::UNITSTAT_coldmindam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0xc] = iVar1;
             break;
-            case UNITSTAT_coldmaxdam:
+            case eD2UnitStat::UNITSTAT_coldmaxdam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0xd] = iVar1;
             break;
-            case UNITSTAT_poisonmindam:
+            case eD2UnitStat::UNITSTAT_poisonmindam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x1e] = iVar1;
             break;
-            case UNITSTAT_poisonmaxdam:
+            case eD2UnitStat::UNITSTAT_poisonmaxdam:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x1f] = iVar1;
             break;
-            case UNITSTAT_poisonlength:
+            case eD2UnitStat::UNITSTAT_poisonlength:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[0x20] = iVar1;
-            iVar1 = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_poison_count, 0);
+            iVar1 = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_poison_count, 0);
             pnStatValues[0x21] = iVar1;
             break;
-            case UNITSTAT_mindamage:
+            case eD2UnitStat::UNITSTAT_mindamage:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             *pnStatValues = iVar1;
             if (!iVar1) {
-              iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, UNITSTAT_secondary_mindamage, 0);
+              iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eD2UnitStat::UNITSTAT_secondary_mindamage, 0);
               *pnStatValues = iVar1;
             }
 
             break;
-            case UNITSTAT_maxdamage:
+            case eD2UnitStat::UNITSTAT_maxdamage:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[1] = iVar1;
             if (!iVar1) {
-              iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, UNITSTAT_secondary_maxdamage, 0);
+              iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eD2UnitStat::UNITSTAT_secondary_maxdamage, 0);
               pnStatValues[1] = iVar1;
             }
 
             break;
-            case UNITSTAT_item_mindamage_percent:
+            case eD2UnitStat::UNITSTAT_item_mindamage_percent:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[6] = iVar1;
             break;
-            case UNITSTAT_item_maxdamage_percent:
+            case eD2UnitStat::UNITSTAT_item_maxdamage_percent:
               iVar1 = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eUnitStat, 0);
             pnStatValues[7] = iVar1;
             break;
@@ -892,7 +886,7 @@ static int32_t __stdcall SKILLDESC_CalcStatGroupValue(int32_t nStatValue, D2Item
     }
 
     nStatValue >>= D2_SHIFT_COUNT(pItemStatCostTxt->valshift);
-    if (eStat == UNITSTAT_item_undeaddamage_percent && pUnit && pUnit->eUnitType == UNIT_ITEM && D2Common::ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Blunt)) {
+    if (eStat == eD2UnitStat::UNITSTAT_item_undeaddamage_percent && pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && D2Common::ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Blunt)) {
       nStatValue += 0x32;
     }
 
@@ -1417,7 +1411,7 @@ static BOOL __stdcall ItemStatCost_DescFunc_DGrpFunc(D2UnitStrc * pUnit, D2StatL
         if (!nGroupValue || (pSkillsTxt = D2Common::Skills::TXT_Skills_GetLine(static_cast<eD2Skills>(nStatParam)) , !pSkillsTxt)) {
           goto append_descstr2;
         }
-      if (!pUnit || (pPlayerUnit_lcl = pUnit , pUnit->eUnitType != UNIT_PLAYER)) {
+      if (!pUnit || (pPlayerUnit_lcl = pUnit , pUnit->eUnitType != eD2UnitType::UNIT_PLAYER)) {
         pPlayerUnit_lcl = UNIT::Player::GetPlayerUnit_UI();
       }
       if (!pPlayerUnit_lcl) {
@@ -1496,21 +1490,21 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
     int pStatDescResult = 0;
     memset(wszTooltipLine, 0, 0x200);
     switch (eUnitStat) {
-      case UNITSTAT_firemaxdam:
+      case eD2UnitStat::UNITSTAT_firemaxdam:
         return apnStatValues[0x1c];
-      case UNITSTAT_coldmaxdam:
+      case eD2UnitStat::UNITSTAT_coldmaxdam:
         return apnStatValues[0x10];
-      case UNITSTAT_lightmaxdam:
+      case eD2UnitStat::UNITSTAT_lightmaxdam:
         return apnStatValues[0x16];
-      case UNITSTAT_magicmaxdam:
+      case eD2UnitStat::UNITSTAT_magicmaxdam:
         return apnStatValues[0x28];
-      case UNITSTAT_poisonmaxdam:
+      case eD2UnitStat::UNITSTAT_poisonmaxdam:
 
-      case UNITSTAT_poisonlength:
+      case eD2UnitStat::UNITSTAT_poisonlength:
         return apnStatValues[0x22];
-      case UNITSTAT_item_maxdamage_percent:
+      case eD2UnitStat::UNITSTAT_item_maxdamage_percent:
         return apnStatValues[10];
-      case UNITSTAT_firemindam:
+      case eD2UnitStat::UNITSTAT_firemindam:
         if (!apnStatValues[0x1c]) {
           return 0;
         }
@@ -1525,7 +1519,7 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
       }
 
       break;
-      case UNITSTAT_coldmindam:
+      case eD2UnitStat::UNITSTAT_coldmindam:
         if (!apnStatValues[0x10]) {
           return 0;
         }
@@ -1540,7 +1534,7 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
       }
 
       break;
-      case UNITSTAT_lightmindam:
+      case eD2UnitStat::UNITSTAT_lightmindam:
         if (!apnStatValues[0x16]) {
           return 0;
         }
@@ -1555,7 +1549,7 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
       }
 
       break;
-      case UNITSTAT_magicmindam:
+      case eD2UnitStat::UNITSTAT_magicmindam:
         if (!apnStatValues[0x28]) {
           return 0;
         }
@@ -1570,7 +1564,7 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
       }
 
       break;
-      case UNITSTAT_poisonmindam:
+      case eD2UnitStat::UNITSTAT_poisonmindam:
         if (!apnStatValues[0x22]) {
           return 0;
         }
@@ -1594,16 +1588,16 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
       }
 
       break;
-      case UNITSTAT_secondary_maxdamage:
+      case eD2UnitStat::UNITSTAT_secondary_maxdamage:
         if (apnStatValues[5]) {
           return 1;
         }
       return apnStatValues[4];
-      case UNITSTAT_mindamage:
+      case eD2UnitStat::UNITSTAT_mindamage:
 
-      case UNITSTAT_maxdamage:
+      case eD2UnitStat::UNITSTAT_maxdamage:
 
-      case UNITSTAT_secondary_mindamage:
+      case eD2UnitStat::UNITSTAT_secondary_mindamage:
         if (!apnStatValues[5]) {
           if (!apnStatValues[4]) {
             return 0;
@@ -1621,7 +1615,7 @@ static int __stdcall SKILLDESC_BuildStatDescription(eD2UnitStat eUnitStat, uint1
           D2Lang::Unicode::UNISYS::UNICODE_FormatWideString(0x100, wszTooltipLine, D2Lang::StrTable::strtable::GetLocaleString(0xe27), pStatDescResult, pSecondStatValue);
         }
       break;
-      case UNITSTAT_item_mindamage_percent:
+      case eD2UnitStat::UNITSTAT_item_mindamage_percent:
         wszFmtTemplate = D2Lang::StrTable::strtable::GetLocaleString(0xfa1);
       wszSpaceSepStr = D2Lang::StrTable::strtable::GetLocaleString(0xf9b);
       wszPlus = D2Lang::StrTable::strtable::GetLocaleString(0xfa2);
@@ -1679,7 +1673,7 @@ static void __stdcall SKILLDESC_BuildChargeSkillDesc(D2UnitStrc * pUnit, uint16_
       if (pnStatData[nChargeSkillIndex].nFileIndex == nInitCount) {
         wszTooltipLine[0] = L'\0';
         wszValueFormatted[0] = L'\0';
-        nStatValue = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_value, 0);
+        nStatValue = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_value, 0);
         nFileIndex = pnStatData[nChargeSkillIndex].nFileIndex;
         if (nFileIndex == 8 || nFileIndex == 9) {
           nStatValue >>= 8;
@@ -1777,7 +1771,7 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
 
     eD2ItemTypes eItemType;
     eItemType = D2Common::ITEMS::Items::ITEM_GetItemData_wType(pUnit);
-    if (eItemType == ITEMTYPE_Elixir) {
+    if (eItemType == eD2ItemTypes::ITEMTYPE_Elixir) {
       SKILLDESC_BuildChargeSkillDesc(pUnit, wszOutputBuffer, gaSkillChargeDescTable);
       return;
     }
@@ -1789,7 +1783,7 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
     }
     if (!pUnit) {
       nStatBonusCount = -1;
-      eUnitType = UNIT_COUNT;
+      eUnitType = eD2UnitType::UNIT_COUNT;
       pMemory = 0;
     } else {
       nStatBonusCount = pUnit->nUnitGUID;
@@ -1800,13 +1794,13 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
     D2StatListExStrc* pStatListNew;
     pStatListNew = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pMemory, 0, 0, eUnitType, nStatBonusCount);
     D2Common::Stats::StatsEx::STATLIST_MergeBaseStats(pStatListNew, pStatListEx);
-    if (eState2 != STATE_none) {
+    if (eState2 != eD2States::STATE_none) {
       pStatListEx = D2Common::Stats::StatsEx::GetStatList(pUnit, eState2, eStatListFlags);
       if (pStatListEx) {
         D2Common::Stats::StatsEx::STATLIST_MergeBaseStats(pStatListNew, pStatListEx);
       }
     }
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pInventory) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && pUnit->pInventory) {
       D2UnitStrc* pInvItem;
       pInvItem = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pUnit->pInventory);
       while (true) {
@@ -1834,9 +1828,9 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
     uint16_t* wszSpace;
     wszSpace = D2Lang::StrTable::strtable::GetLocaleString(0xf0c);
     if (bIncludeUndeadDamage) {
-      bIsBlunt = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Blunt);
+      bIsBlunt = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Blunt);
       if (bIsBlunt) {
-        nResult = D2Common::Stats::StatsEx::STATLIST_UnitGetStatValueUnchecked(pUnit, UNITSTAT_item_undeaddamage_percent, 0);
+        nResult = D2Common::Stats::StatsEx::STATLIST_UnitGetStatValueUnchecked(pUnit, eD2UnitStat::UNITSTAT_item_undeaddamage_percent, 0);
         if (!nResult) {
           DamageToUndeadText(pUnit, (short*)wszTempBuffer, 0x80);
           D2Lang::Unicode::UNISYS::AppendToBuffer(wszOutputBuffer, wszTempBuffer);
@@ -1847,7 +1841,7 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
     SKILLDESC_BuildStatListDesc(pUnit, pStatListNew, anStatValues);
     bool bHasLine;
     bHasLine = false;
-    eState2 = STATE_none;
+    eState2 = eD2States::STATE_none;
     D2DataTableTxtStrc* pDataTable;
     pDataTable = D2Common::ITEMS::Items::sgptDataTable;
     if (D2Common::ITEMS::Items::sgptDataTable->nItemStatCostDescPrioritySize > 0) {
@@ -1855,7 +1849,7 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
         nStatId = (int32_t)pDataTable->pItemStatCostDescPriority[static_cast<uint32_t>(eState2)];
         if (nStatId >= 0 && nStatId < pDataTable->nTxtItemStatCostSize) {
           nResult = D2Common::Stats::StatsEx::STATSEX_CopyStatPairsFromStatList(pStatListNew, nStatId, (D2StatStrc*)aStatBonusEntries, 0x1ff);
-          eState = STATE_none;
+          eState = eD2States::STATE_none;
           pDataTable = D2Common::ITEMS::Items::sgptDataTable;
           if (nResult > 0) {
             do {
@@ -1869,7 +1863,7 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
                     switch (nStatId) {
                       case 0x17:
                         {
-                          eUnitStat = UNITSTAT_mindamage;
+                          eUnitStat = eD2UnitStat::UNITSTAT_mindamage;
                           skip_if_base_damage:
                           nStatBonusCount = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatListNew, eUnitStat, 0);
                           if (nStatBonusCount) {
@@ -1880,7 +1874,7 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
                         }
                       case 0x18:
                         {
-                          eUnitStat = UNITSTAT_maxdamage;
+                          eUnitStat = eD2UnitStat::UNITSTAT_maxdamage;
                           goto skip_if_base_damage;
                         }
                     }
@@ -1900,19 +1894,19 @@ void __fastcall SKILLDESC_BuildStatBuffDesc(D2UnitStrc * pUnit, uint16_t * wszOu
               }
 
               next_stat_entry:
-              eState += STATE_freeze;
+              eState += eD2States::STATE_freeze;
               pDataTable = D2Common::ITEMS::Items::sgptDataTable;
             } while ((int)eState < nResult);
           }
         }
 
-        eState2 += STATE_freeze;
+        eState2 += eD2States::STATE_freeze;
       } while ((int)eState2 < pDataTable->nItemStatCostDescPrioritySize);
     }
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
       pItemsTxtLine = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(pUnit->nClassId);
       if (pItemsTxtLine->bNoDurability == '\0' && pItemsTxtLine->bDurability != '\0') {
-        nStatBonusCount = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_item_indesctructible, 0);
+        nStatBonusCount = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_item_indesctructible, 0);
         if (nStatBonusCount <= 0) {
           nResult = D2Common::Stats::StatsEx::STATLIST_GetMaxDurabilityFromUnit(pUnit);
           if (!nResult) {
@@ -1942,7 +1936,7 @@ void __fastcall SKILLDESC_AppendStatBuffText(D2UnitStrc * pUnit, uint16_t * wszO
     }
 
     wszStatBuffer[0] = 0;
-    SKILLDESC_BuildStatBuffDesc(pUnit, wszStatBuffer, _countof(wszStatBuffer), 1, STATE_none, STATE_runeword, 0x40, bAppendNewline);
+    SKILLDESC_BuildStatBuffDesc(pUnit, wszStatBuffer, _countof(wszStatBuffer), 1, eD2States::STATE_none, eD2States::STATE_runeword, 0x40, bAppendNewline);
     if (!wszPrefixText) {
       D2Lang::Unicode::UNISYS::AppendToBuffer(wszOutputBuffer, wszStatBuffer);
       return;
@@ -1987,7 +1981,7 @@ void __fastcall SKILLDESC_AppendItemBuffText(D2UnitStrc * pUnit, D2UnitStrc * pI
     uint32_t nEquippedSetMask;
     int32_t iVar1;
     int nSetStateIndex;
-    if (!(pItem && pItem->eUnitType == UNIT_ITEM)) {
+    if (!(pItem && pItem->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return;
     }
 
@@ -2014,7 +2008,7 @@ void __fastcall SKILLDESC_AppendItemBuffText(D2UnitStrc * pUnit, D2UnitStrc * pI
                 nSetStateIndex += -4;
               }
               if (nEquippedSetMask & 1 << D2_SHIFT_COUNT(nItemQuality)) {
-                SKILLDESC_BuildStatBuffDesc(pItem, wszOutputBuffer, nMaxBufferSize, 0, *(eD2States*)((char*)gaeSetBonusStates + nSetStateIndex), STATE_none, 0, 1);
+                SKILLDESC_BuildStatBuffDesc(pItem, wszOutputBuffer, nMaxBufferSize, 0, *(eD2States*)((char*)gaeSetBonusStates + nSetStateIndex), eD2States::STATE_none, 0, 1);
               }
             }
 
@@ -2035,7 +2029,7 @@ void __fastcall SKILLDESC_AppendItemBuffText(D2UnitStrc * pUnit, D2UnitStrc * pI
           nSetStateIndex = 0;
           if (nItemQuality - 1 > 0) {
             do {
-              SKILLDESC_BuildStatBuffDesc(pItem, wszOutputBuffer, nMaxBufferSize, 0, gaeSetBonusStates[nSetStateIndex], STATE_none, 0, 1);
+              SKILLDESC_BuildStatBuffDesc(pItem, wszOutputBuffer, nMaxBufferSize, 0, gaeSetBonusStates[nSetStateIndex], eD2States::STATE_none, 0, 1);
               nSetStateIndex++;
             } while (nSetStateIndex < nItemQuality - 1);
 
@@ -2066,7 +2060,7 @@ void __fastcall SKILLDESC_AppendSetBonusTextByStateValue(D2UnitStrc * pUnit, D2U
       D2StatListExStrc* pStatList;
       pStatList = D2Common::Stats::StatsEx::GetStatsByState(pUnit, gaeSetBonusStates[i]);
       if (pStatList) {
-        nSetValue = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, UNITSTAT_value, 0);
+        nSetValue = D2Common::Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eD2UnitStat::UNITSTAT_value, 0);
         if (pSetItemsTxt->set == nSetValue) {
           break;
         }
@@ -2078,7 +2072,7 @@ void __fastcall SKILLDESC_AppendSetBonusTextByStateValue(D2UnitStrc * pUnit, D2U
       }
     }
 
-    SKILLDESC_BuildStatBuffDesc(pUnit, wszOutputBuffer, nMaxBufferSize, 0, gaeSetBonusStates[i], STATE_none, 0, 1);
+    SKILLDESC_BuildStatBuffDesc(pUnit, wszOutputBuffer, nMaxBufferSize, 0, gaeSetBonusStates[i], eD2States::STATE_none, 0, 1);
 }
 
 // 1.14d mac: 000c2002
@@ -2094,7 +2088,7 @@ void __fastcall SKILLDESC_FormatMagicPrefixDesc(D2UnitStrc * pUnit, D2GemsTxt * 
     SKILLDESC_AppendStatBuffText(pUnit, wszStatDescBuf, nMaxBufferSize, 1, wszText2);
     D2Lang::Unicode::UNISYS::AppendToBuffer(wszText1, wszStatDescBuf);
 
-    D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatListByStateOrFlagsIfNotExists(pUnit, STATE_none, 0x40);
+    D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatListByStateOrFlagsIfNotExists(pUnit, eD2States::STATE_none, 0x40);
     if (pStatList) {
       D2Common::Stats::StatsEx::STATLIST_RemoveAndRecalc(pUnit, pStatList);
       D2Common::Stats::StatsEx::FreeStatList(&pStatList->sStatList);
@@ -2111,7 +2105,7 @@ void __fastcall SKILLDESC_FormatMagicSuffixDesc(D2UnitStrc * pUnit, D2GemsTxt * 
     D2Common::ITEMS::ItemMods::ApplyRuneAndGemStats(2, nullptr, pUnit, (D2MagicAffixTxt*)pD2MagicAffixTxt, nMagicAffixId, 0);
     SKILLDESC_AppendStatBuffText(pUnit, wszText1, nMaxBufferSize, 0, wszText2);
 
-    D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatListByStateOrFlagsIfNotExists(pUnit, STATE_none, 0x40);
+    D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatListByStateOrFlagsIfNotExists(pUnit, eD2States::STATE_none, 0x40);
     if (pStatList) {
       D2Common::Stats::StatsEx::STATLIST_RemoveAndRecalc(pUnit, pStatList);
       D2Common::Stats::StatsEx::FreeStatList(&pStatList->sStatList);
@@ -2133,7 +2127,7 @@ void __fastcall SKILLDESC_BuildMagicAffixDesc(D2UnitStrc * pUnit, uint16_t * wsz
       wszAffixLine[nClearCount] = L'\0';
     }
 
-    uint32_t bIsSocketFiller = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_SocketFiller);
+    uint32_t bIsSocketFiller = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_SocketFiller);
     if (!bIsSocketFiller) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x21a);
       exit(-1);
@@ -2152,7 +2146,7 @@ void __fastcall SKILLDESC_BuildMagicAffixDesc(D2UnitStrc * pUnit, uint16_t * wsz
       }
 
       *wszText = L'\0';
-      bIsSocketFiller = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Gem);
+      bIsSocketFiller = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Gem);
       if (bIsSocketFiller) {
         pGemsTxtLine = D2Common::DATATBLS::ItemTbls::TXT_Gems_GetLine(pItemsTxtLine->dwGemOffset);
         if (!pGemsTxtLine) {
@@ -2193,7 +2187,7 @@ void __fastcall SKILLDESC_BuildMagicAffixDesc(D2UnitStrc * pUnit, uint16_t * wsz
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszAffixLine, wszLocalStr);
         SKILLDESC_FormatMagicSuffixDesc(pUnit, pGemsTxtLine, 0, wszText, nMaxBufferSize, wszAffixLine);
       } else {
-        bIsSocketFiller = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Rune);
+        bIsSocketFiller = D2Common::ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Rune);
         if (!bIsSocketFiller) {
           return;
         }
@@ -2247,7 +2241,6 @@ void __fastcall SKILLDESC_BuildMagicAffixDesc(D2UnitStrc * pUnit, uint16_t * wsz
 }
 
 } // namespace D2Client::UI::SkillDesc
-
 
 namespace D2Client::UI::SkillDesc {
 

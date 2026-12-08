@@ -22,16 +22,7 @@ struct _CONTEXT;
 #endif // _WIN32
 
 // Data types
-#ifndef D2_DEFINED_D2Sha1ContextStrc
-#define D2_DEFINED_D2Sha1ContextStrc
-struct D2Sha1ContextStrc {
-    /* 0x00 */ uint64_t qwBitCount; // message length in bits; Sha1_Append adds to it with add/adc (00425def)
-    /* 0x08 */ uint32_t aState[5]; // H0..H4; Sha1_Initialize stores 0x67452301..0xc3d2e1f0
-    /* 0x1C */ uint8_t aBuffer[64]; // partial 64-byte block; Sha1_Append buffers at ctx+0x1c
-    /* 0x5C */ uint32_t dwUnknown5C;
-};
-
-#endif // D2_DEFINED_D2Sha1ContextStrc
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2SsigContextStrc {
     /* 0x00 */ uint32_t nModulusLen; // RSA modulus length in bytes, also the signature length; Finish passes it to CryptRSA_Prepare as nModulusLen

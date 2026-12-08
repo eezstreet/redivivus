@@ -22,20 +22,7 @@ struct D2RoomCoordListStrc;
 struct D2RoomExStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgCoordIndexCtxStrc
-#define D2_DEFINED_D2DrlgCoordIndexCtxStrc
-struct D2DrlgCoordIndexCtxStrc {
-    /* 0x00 */ struct D2RoomExStrc * pRoomEx;
-    /* 0x04 */ struct D2DrlgGridStrc * pCoordGrid;
-    /* 0x08 */ struct D2DrlgGridStrc * pOrientGrid;
-    /* 0x0C */ struct D2DrlgGridStrc * nReserved0C; // zeroed, no reader found
-    /* 0x10 */ struct D2DrlgGridStrc * nCallerArg10;
-    /* 0x14 */ struct D2DrlgGridStrc * pFloorGrid;
-    /* 0x18 */ int32_t nCoordIndex; // in/out counter
-    /* 0x1C */ uint32_t dwCoordFlags;
-};
-
-#endif // D2_DEFINED_D2DrlgCoordIndexCtxStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Drlg::DrlgLogic {
 
 // Function declarations

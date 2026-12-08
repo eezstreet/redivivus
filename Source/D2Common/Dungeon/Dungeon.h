@@ -51,18 +51,7 @@ typedef void (__stdcall *fTownAutoMap)(eD2LevelId eD2LevelId, int FileIndex, int
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgRoomTilesStrc
-#define D2_DEFINED_D2DrlgRoomTilesStrc
-struct D2DrlgRoomTilesStrc {
-    /* 0x00 */ struct D2DrlgTileDataStrc * pWallTiles; // Wall tile data array (each element 0x30 bytes)
-    /* 0x04 */ int nWallTilesCount; // Number of wall tiles allocated
-    /* 0x08 */ struct D2DrlgTileDataStrc * pFloorTiles; // Floor tile data array (each element 0x30 bytes)
-    /* 0x0C */ int nFloorTilesCount; // Number of floor tiles allocated
-    /* 0x10 */ struct D2DrlgTileDataStrc * pRoofTiles; // Roof/shadow tile data array (each element 0x30 bytes)
-    /* 0x14 */ int nRoofTilesCount; // Number of roof tiles allocated
-};
-
-#endif // D2_DEFINED_D2DrlgRoomTilesStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::DUNGEON::Dungeon {
 
 // Function declarations

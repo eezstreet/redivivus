@@ -11,9 +11,6 @@
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Game/Quests/A2Q3.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game {
 
 // 1.14d mac: 001ada89
@@ -86,23 +83,23 @@ void __fastcall nullsub_B(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2UnitStr
 void __fastcall Q03_AutoCompleteIfHighLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ToolsOfTheTrade, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return;
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ToolsOfTheTrade, QUESTSTATE_RewardAwaits);
+    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar1 == 1) {
       return;
     }
 
-    int32_t nLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_level, 0);
+    int32_t nLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     if (nLevel < 8) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ToolsOfTheTrade, QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ToolsOfTheTrade, QUESTSTATE_RewardAwaits);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits);
 }
 
 // A2Q3 - per-party-member cb (Q11_SetTaintedSunRewardOnPartyMember; invoked by Q11_PropagateRewardToParty).
@@ -112,12 +109,12 @@ void __fastcall Q03_AutoCompleteIfHighLevel(::SGAMEDATA * pGame, D2UnitStrc * pU
 void __fastcall Q11_SetTaintedSunRewardOnPartyMember(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return;
     }
 
-    /* GetQuestState(buf, A2Q3, 1=RewardAwaits) - skip if reward already pending */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+    /* GetQuestState(buf, A2Q3, 1=RewardAwaits) - skip if reward already pending */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar1 == 1) {
       return;
     }
@@ -128,24 +125,24 @@ void __fastcall Q11_SetTaintedSunRewardOnPartyMember(::SGAMEDATA * pGame, D2Unit
     }
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == LEVEL_None) {
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (eActNo != ACT_II) {
+    if (eActNo != eAct::ACT_II) {
       return;
     }
 
     /* SetQuestState(buf, A2Q3, 0xd=JustCompleted) - grant party member completion
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
     /* SetQuestState(buf, A2Q3, 1=RewardAwaits) - party member's reward now pending
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
 }
 
 // 1.14d mac: 001e7c44
 void __fastcall MONSTER_ScheduleEventOnGetHitOrDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint32_t dwParam1, int32_t nParam2) {
-    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Run || pUnit->eAnimMode.ePlayerMode == Death)) {
+    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Run || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death)) {
       return;
     }
 
@@ -159,7 +156,7 @@ void __fastcall SKILLSSOR_StatExpireCallback_ClearStateSetFlag(D2UnitStrc * pUni
       return;
     }
 
-    pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+    pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
 }
 
 void __fastcall SKILLSASS_StatExpireCallback_ClearState2(D2UnitStrc * pUnit, eD2States eState, D2StatListExStrc * pStatList) {

@@ -28,7 +28,7 @@
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/File.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Bnclient/BnSend.h"
@@ -81,12 +81,10 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -115,8 +113,6 @@
 #include "Source/D2Win/Src/D2Comp.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -134,10 +130,6 @@
 #include "Source/Storm/StormRoot.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Lang/Unicode/UNISYS.inline.h"
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 static int gItemDrawFlags = 0; D2_STATIC_GUARD(gItemDrawFlags, "gItemDrawFlags");
 static D2GroundItemLabelStrc gaGroundItemLabels[32] = {}; D2_STATIC_GUARD(gaGroundItemLabels, "gaGroundItemLabels");
@@ -270,7 +262,7 @@ void __stdcall DRAW_AltItems() {
       if (pItem) {
         for (; pItem; pItem = pItem->pRoomNext , nItemSlotIdx = nDrawCount) {
           nDrawCount = nItemSlotIdx;
-          if (pItem && FlagBit_D2UnitStrc_eUnitFlagsEx_7(pItem) && pItem->eUnitType == UNIT_ITEM && nItemSlotIdx < 0x20) {
+          if (pItem && FlagBit_D2UnitStrc_eUnitFlagsEx_7(pItem) && pItem->eUnitType == eD2UnitType::UNIT_ITEM && nItemSlotIdx < 0x20) {
             gaGroundItemLabels[nItemSlotIdx].pItem = pItem;
             pCurrentItem = pItem;
             if (bPerspectiveActive) {
@@ -404,8 +396,8 @@ void __stdcall DRAW_AltItems() {
                       nColorIdx = 2;
                     break;
                     default:
-                      bSocketedFlag = D2Common::ITEMS::Items::CheckItemFlag(pItem, ITEMFLAG_SOCKETED, 0x106, ".\\UI\\showitems.cpp");
-                    if (bSocketedFlag && (nWorldOffsetX = D2Common::ITEMS::Items::ITEM_GetItemsTxt_bHasInv(pItem) , nWorldOffsetX != 0) && (nMaxSockets = D2Common::ITEMS::Items::ITEM_GetMaxSockCount(pItem) , nMaxSockets > 0) || (bSocketedFlag = D2Common::ITEMS::Items::CheckItemFlag(pItem, ITEMFLAG_ETHEREAL, 0x10c, ".\\UI\\showitems.cpp") , bSocketedFlag != 0)) {
+                      bSocketedFlag = D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_SOCKETED, 0x106, ".\\UI\\showitems.cpp");
+                    if (bSocketedFlag && (nWorldOffsetX = D2Common::ITEMS::Items::ITEM_GetItemsTxt_bHasInv(pItem) , nWorldOffsetX != 0) && (nMaxSockets = D2Common::ITEMS::Items::ITEM_GetMaxSockCount(pItem) , nMaxSockets > 0) || (bSocketedFlag = D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_ETHEREAL, 0x10c, ".\\UI\\showitems.cpp") , bSocketedFlag != 0)) {
                       nColorIdx = 5;
                     }
                   }

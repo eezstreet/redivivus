@@ -12,7 +12,7 @@
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/D2CoordStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitDataItemStrc.h"
 
 // Forward declarations
@@ -56,109 +56,11 @@ typedef int (__fastcall *UNITFINDTEST)(struct D2UnitStrc * pUnit, struct D2UnitF
 struct D2UnitFindsStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2StaticPathStrc
-#define D2_DEFINED_D2StaticPathStrc
-struct D2StaticPathStrc {
-    /* 0x00 */ struct D2RoomStrc * pRoom; // Room the static unit is in
-    /* 0x04 */ int nScreenX; // Screen X coord (warp target X for warps)
-    /* 0x08 */ int nScreenY; // Screen Y coord (warp target Y for warps)
-    /* 0x0C */ int nPosX; // World tile X position
-    /* 0x10 */ int nPosY; // World tile Y position
-    /* 0x14 */ int nUnkX; // Unknown X
-    /* 0x18 */ int nUnkY; // Unknown Y
-    /* 0x1C */ uint8_t nDirection; // Facing direction
-    /* 0x1D */ uint8_t bRoomNeedsUpdate;
-    /* 0x1E */ uint8_t field_0x1E;
-    /* 0x1F */ uint8_t field_0x1F;
-};
-
-#endif // D2_DEFINED_D2StaticPathStrc
-#ifndef D2_DEFINED_D2TimerArgStrc
-#define D2_DEFINED_D2TimerArgStrc
-struct D2TimerArgStrc {
-    /* 0x00 */ void * pTimerList; // Head of the timer node list. FrreeTimer @0054f580 (the only reader, via &pTimerArg->pTimerList) walks it through +4 and then frees this struct itself, so the slot is a void* list head, not an int*.
-    /* 0x04 */ int nUnitGUID;
-};
-
-#endif // D2_DEFINED_D2TimerArgStrc
-#ifndef D2_DEFINED_D2UnitDataClientSide
-#define D2_DEFINED_D2UnitDataClientSide
-struct D2UnitDataClientSide {
-    /* 0x00 */ struct D2LightMapStrc * pLight; // Unit light map (freed in FreeAnyUnit)
-    /* 0x04 */ uint32_t dwStartLight; // Initial light radius (set by UNIT_SetLightRadiusX)
-    /* 0x08 */ int32_t nPaletteIndex; // Palette shift index
-    /* 0x0C */ uint8_t bUnitSfx; // True if SFX mode has been initialized for this unit
-    /* 0x0D */ uint8_t field_0xd;
-    /* 0x0E */ uint8_t field_0xe;
-    /* 0x0F */ uint8_t field_0xf;
-    /* 0x10 */ uint32_t nSfxMode; // Current animation mode for SFX playback
-    /* 0x14 */ struct D2SoundListNodeStrc * pUnitSfxData; // Linked list of sound sample data attached to unit
-    /* 0x18 */ uint32_t dwSfxTicks; // Tick count for general SFX timing
-    /* 0x1C */ uint32_t dwSfxAsyncTicks; // Tick count for async SFX (neutral sounds etc)
-    /* 0x20 */ uint32_t dwSfxStepTicks; // Tick count for footstep SFX timing
-    /* 0x24 */ BOOL bHasActiveSound; // True if unit currently has active sounds playing; dword-wide: UNITSND_HasActiveSound reads [unit+0x88] (004cac93), SetHasActiveSound writes it (004cacc9); was bool
-    /* 0x28 */ uint16_t nLastClickX; // Last click X coordinate
-    /* 0x2A */ uint16_t nLastClickY; // Last click Y coordinate
-    /* 0x2C */ struct D2CUnitEventStrc * pCUnitEventList; // Linked list of client unit events (state GFX callbacks)
-};
-
-#endif // D2_DEFINED_D2UnitDataClientSide
-#ifndef D2_DEFINED_D2UnitDataItemStrc
-#define D2_DEFINED_D2UnitDataItemStrc
-#pragma pack(push, 1)
-struct D2UnitDataItemStrc {
-    /* 0x00 */ eD2ItemQuality eQuality; // Item quality (normal, magic, rare, unique, etc)
-    /* 0x04 */ D2SeedStrc sSeed; // Item seed for random generation
-    /* 0x0C */ int32_t nPlayerGUID; // GUID of player who owns this item, -1 if none
-    /* 0x10 */ int nModSeed; // Modifier seed for affixes
-    /* 0x14 */ eD2ItemCmd eItemCmd; // Current item command/action
-    /* 0x18 */ eD2ItemFlag dwItemFlags; // Item flags bitmask
-    /* 0x1C */ int unk0x1C;
-    /* 0x20 */ int unk0x20;
-    /* 0x24 */ int nActionStamp; // Action timestamp
-    /* 0x28 */ int nFileIndex; // File/record index
-    /* 0x2C */ int nItemLevel; // Item level (ilvl)
-    /* 0x30 */ uint16_t wItemVersion; // Item version
-    /* 0x32 */ uint16_t wRarePrefix; // Rare name prefix index
-    /* 0x34 */ uint16_t wRareSuffix; // Rare name suffix index
-    /* 0x36 */ uint16_t wAutoMagic; // Automagic affix index
-    /* 0x38 */ uint16_t wMagicPrefix[3]; // Magic prefix indices (up to 3)
-    /* 0x3E */ uint16_t wMagicSuffix[3]; // Magic suffix indices (up to 3)
-    /* 0x44 */ eD2BodyLoc eBodyLoc; // Body location when equipped
-    /* 0x45 */ eInventoryPage ePage; // Current inventory page
-    /* 0x46 */ uint8_t eExchangePage; // Exchange/trade page
-    /* 0x47 */ uint8_t ePreviousPage; // Previous page before move
-    /* 0x48 */ uint8_t nEarLevel; // Ear level (for player ears)
-    /* 0x49 */ BYTE bVariant; // Item variant flag
-    /* 0x4A */ char szPlayerName[16]; // Player name (for ears/personalized items)
-    /* 0x5A */ int16_t wRuneWordIndex; // Runeword ID
-    /* 0x5C */ D2ItemInventoryNodeStrc sInvNode; // Socketed items inventory
-};
-#pragma pack(pop)
-
-#endif // D2_DEFINED_D2UnitDataItemStrc
-#ifndef D2_DEFINED_D2UnitDataMissileStrc
-#define D2_DEFINED_D2UnitDataMissileStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataMissileStrc {
-    /* 0x00 */ int unk0x00; // Unknown dword 0
-    /* 0x04 */ int unk0x04; // Unknown dword 1
-    /* 0x08 */ int16_t nActivateFrame; // Frame at which missile activates
-    /* 0x0A */ int16_t nSkillNo; // Skill ID that created this missile
-    /* 0x0C */ int16_t nSkillLevel; // Level of skill that created this missile
-    /* 0x0E */ int16_t nTotalFrames; // Total animation frames
-    /* 0x10 */ int16_t nCurrentFrame; // Current animation frame
-    /* 0x12 */ int16_t unk0x12;
-    /* 0x14 */ uint32_t dwMissileFlags; // Missile behavior flags
-    /* 0x18 */ eD2UnitType eOwnerType; // Unit type of the missile owner
-    /* 0x1C */ int32_t nOwnerGUID; // GUID of the owner unit, -1 if none
-    /* 0x20 */ eD2UnitType eTargetType; // Unit type of the target
-    /* 0x24 */ int32_t nTargetGUID; // GUID of the target unit
-    /* 0x28 */ int nHomeStatus; // Homing status
-    /* 0x2C */ int sCoords; // Target/origin coordinates (packed short x,y)
-    /* 0x30 */ struct D2MissileStreamStrc * pStream; // Unknown last field
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2UnitDataMissileStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #ifndef D2_DEFINED_D2MonsterPathParamOrNameUnion
 #define D2_DEFINED_D2MonsterPathParamOrNameUnion
 union D2MonsterPathParamOrNameUnion {
@@ -204,26 +106,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataMonsterStrc {
     /* 0x5F */ uint8_t unk0x5F;
 }; D2_PACKED_END
 
-#ifndef D2_DEFINED_D2UnitDataObjectStrc
-#define D2_DEFINED_D2UnitDataObjectStrc
-struct D2UnitDataObjectStrc {
-    /* 0x00 */ struct D2ObjectsTxt * pTxtObjectsLine; // Pointer to Objects.txt record
-    /* 0x04 */ uint8_t nShrineId; // Shrine ID / interaction type; on a portal object it is the destination level id (DRAW_UnitUnderMouse passes it to CLIENT_GetLevelNameByLevelId)
-    /* 0x05 */ uint8_t nPortalFlags; // Portal flags, get/set in GetObjectPortalFlags/SetObjectPortalFlags
-    /* 0x06 */ uint8_t pad0x06; // Alignment padding before pTxtShrinesLine pointer
-    /* 0x07 */ uint8_t pad0x07; // Alignment padding before pTxtShrinesLine pointer
-    /* 0x08 */ struct D2ShrinesTxt * pTxtShrinesLine; // Pointer to Shrines.txt record
-    /* 0x0C */ int32_t nActivatingPlayerGUID; // Player GUID+1 who activated shrine (0=inactive). Set by OBJOP_ActivateShrine, cleared by OBJMODE_DeactivateShrine. Sent via 0x4D UnitCastSkill packet.
-    /* 0x10 */ int32_t unk0x10;
-    /* 0x14 */ int32_t unk0x14;
-    /* 0x18 */ int32_t nX; // Object X subtile coordinate, used in FindRoomBySubtileCoordinates
-    /* 0x1C */ int32_t nY; // Object Y subtile coordinate, used in FindRoomBySubtileCoordinates
-    /* 0x20 */ int32_t nLinkedPortalX; // X position of linked portal exit. Set by LinkPortalCoords from pUnit2->nPosX.
-    /* 0x24 */ int32_t nLinkedPortalY; // Y position of linked portal exit. Set by LinkPortalCoords from pUnit2->nPosY.
-    /* 0x28 */ char szOwnerName[16]; // Owner name, set by SetObjectDataOwnerName, 16 chars max
-};
-
-#endif // D2_DEFINED_D2UnitDataObjectStrc
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataPlayerSkillUnknown {
     /* 0x00 */ BOOL bUnknown;
@@ -282,38 +165,7 @@ struct D2UnitDataPlayerStrc {
 };
 #pragma pack(pop)
 
-#ifndef D2_DEFINED_D2UnitDataServerSide
-#define D2_DEFINED_D2UnitDataServerSide
-D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataServerSide {
-    /* 0x00 */ uint32_t dwInteractGUID; // GUID of the unit being interacted with (-1 = none)
-    /* 0x04 */ eD2UnitType dwInteractType; // eD2UnitType of the interacted unit (6 = none)
-    /* 0x08 */ uint8_t bInteracting; // 1 if currently interacting with an NPC/object
-    /* 0x09 */ uint8_t field_0x9;
-    /* 0x0A */ int16_t nEventSound; // event sound (timer update type) set by SetupUpdateEvent_AttachEventSound, sent by UNITMSG_SendSoundPacketToClient
-    /* 0x0C */ struct D2UnitStrc * pUpdateUnit; // Pointer to the unit being updated
-    /* 0x10 */ struct D2UnitQuestDataListStrc * pQuestEventList; // Linked list of quest event data attached to this unit
-    /* 0x14 */ uint8_t bSparkChest; // True if this is a sparkly chest
-    /* 0x15 */ uint8_t field_0x15;
-    /* 0x16 */ uint8_t field_0x16;
-    /* 0x17 */ uint8_t field_0x17;
-    /* 0x18 */ struct D2TimerArgStrc * pTimerArgs; // Timer arguments for object portals etc.
-    /* 0x1C */ struct SGAMEDATA * pGame; // Pointer to the game this unit belongs to
-    /* 0x20 */ uint8_t field_0x20;
-    /* 0x21 */ uint8_t field_0x21;
-    /* 0x22 */ uint8_t field_0x22;
-    /* 0x23 */ uint8_t field_0x23;
-    /* 0x24 */ uint8_t field_0x24;
-    /* 0x25 */ uint8_t field_0x25;
-    /* 0x26 */ uint8_t field_0x26;
-    /* 0x27 */ uint8_t field_0x27;
-    /* 0x28 */ uint8_t field_0x28;
-    /* 0x29 */ uint8_t field_0x29;
-    /* 0x2A */ uint8_t field_0x2a;
-    /* 0x2B */ uint8_t field_0x2b;
-    /* 0x2C */ struct D2SUnitEventStrc * pSrvUnitEventList; // server unit-event list (SUnitEvent.cpp), head = newest; linked via +0x1c
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2UnitDataServerSide
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2UnitDataWarpStrc {
 };
@@ -328,39 +180,9 @@ union D2UnitEvent {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2UnitFindDataStrc
-#define D2_DEFINED_D2UnitFindDataStrc
-struct D2UnitFindDataStrc {
-    /* 0x00 */ struct D2PoolManagerStrc * pMemory;
-    /* 0x04 */ struct D2UnitFindsStrc * pUnitsArray;
-    /* 0x08 */ struct D2RoomStrc * pRoom;
-    /* 0x0C */ int (__fastcall *fpUnitTest)(struct D2UnitStrc *, struct D2UnitFindArgStrc *);
-    /* 0x10 */ struct D2UnitFindArgStrc * pUnitFindArg;
-    /* 0x14 */ int nFlags;
-    /* 0x18 */ int nCountedUnits;
-    /* 0x1C */ int nUnitFindsSize;
-    /* 0x20 */ int nX;
-    /* 0x24 */ int nY;
-    /* 0x28 */ int nDistance;
-};
-
-#endif // D2_DEFINED_D2UnitFindDataStrc
-#ifndef D2_DEFINED_D2UnitFindsStrc
-#define D2_DEFINED_D2UnitFindsStrc
-struct D2UnitFindsStrc {
-    /* 0x00 */ struct D2UnitStrc * aFoundUnitsList[15];
-};
-
-#endif // D2_DEFINED_D2UnitFindsStrc
-#ifndef D2_DEFINED_D2UnitStatDiminishedEntryStrc
-#define D2_DEFINED_D2UnitStatDiminishedEntryStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitStatDiminishedEntryStrc {
-    /* 0x00 */ int nDiminishedFlag; // 1 = apply diminished formula, 0 = pass through
-    /* 0x04 */ int nBaseOffset; // Base value for diminishing returns formula
-    /* 0x08 */ eD2UnitStat eStat; // Stat enum queried via ITEM_GetMinimalStatValueShifted
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2UnitStatDiminishedEntryStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Unit {
 
 // Function declarations

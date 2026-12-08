@@ -53,8 +53,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -77,7 +75,6 @@ static_assert(offsetof(D2WardenModuleImageDisk, nOrdinalBase) == 0x18, "D2Warden
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2NpcCashTabStrc) == 0x28, "D2NpcCashTabStrc: the 32-bit layout must be the 0x28-byte stride 1.14d walks");
 
-
 #ifndef RECON_FPTD_fpRequiredUserAction
 #define RECON_FPTD_fpRequiredUserAction
 typedef BOOL (*fpRequiredUserAction)();
@@ -87,8 +84,8 @@ typedef BOOL (*fpRequiredUserAction)();
 typedef D2WardenModuleObjectStrc * (__fastcall *pfnWardenCreateInterface)(::WardenClient * pClient);
 #endif
 
-static eD2ArenaFlags CLIENT_ArenaFlags = ARENAFLAG_ClientUpdate; D2_STATIC_GUARD(CLIENT_ArenaFlags, "CLIENT_ArenaFlags");
-static eD2PlayerClassIDDWORD eD2PlayerClassIDDWORD_00712f00 = static_cast<eD2PlayerClassIDDWORD>(CLASS_SORCERESS); D2_STATIC_GUARD(eD2PlayerClassIDDWORD_00712f00, "eD2PlayerClassIDDWORD_00712f00");
+static eD2ArenaFlags CLIENT_ArenaFlags = eD2ArenaFlags::ARENAFLAG_ClientUpdate; D2_STATIC_GUARD(CLIENT_ArenaFlags, "CLIENT_ArenaFlags");
+static eD2PlayerClassIDDWORD eD2PlayerClassIDDWORD_00712f00 = static_cast<eD2PlayerClassIDDWORD>(eD2PlayerClassID::CLASS_SORCERESS); D2_STATIC_GUARD(eD2PlayerClassIDDWORD_00712f00, "eD2PlayerClassIDDWORD_00712f00");
 static uint8_t aQuestAvailabilityPacket[37] = {}; D2_STATIC_GUARD(aQuestAvailabilityPacket, "aQuestAvailabilityPacket");
 static uint32_t gdwWarpFadeExpireTime = 0; D2_STATIC_GUARD(gdwWarpFadeExpireTime, "gdwWarpFadeExpireTime");
 
@@ -125,7 +122,7 @@ int __fastcall SKILL_SelectProc_IsSelectableCorpse(D2UnitStrc * pUnit, D2UnitStr
 }
 
 BOOL __fastcall ITEM_IsQuestItem(D2UnitStrc * pItem, D2UnitFindArgStrc * pUnitFindArg) {
-    if (pItem && pItem->eUnitType == UNIT_ITEM) {
+    if (pItem && pItem->eUnitType == eD2UnitType::UNIT_ITEM) {
       uint32_t bIsQuest;
       int nClassId = pItem->nClassId;
       bIsQuest = D2Common::ITEMS::Items::TXT_Items_GetBitFieldAnd0x02(nClassId);
@@ -140,27 +137,27 @@ BOOL __fastcall ITEM_IsQuestItem(D2UnitStrc * pItem, D2UnitFindArgStrc * pUnitFi
 // Key-command handler: toggles the character screen. Reached only through gaCmdBindings[].pfnHandler, whose funcdef is __stdcall, and every one of its 56 sibling handlers is __stdcall. Left as "unknown" it emitted as cdecl and was the single strict compile error in globals.cpp.
 // 1.14d mac: 000a0823
 void __stdcall CMD_ToggleCharScreen() {
-    UI::ui::SetUIFlag(UI_STATSCREEN, UI_TOGGLE, 1);
+    UI::ui::SetUIFlag(eD2UIvars::UI_STATSCREEN, eD2UIvarsSetType::UI_TOGGLE, 1);
 }
 
 // 1.14d mac: 000a084a
 void __stdcall CMD_ToggleInventory() {
-    UI::ui::SetUIFlag(UI_INVENTORY, UI_TOGGLE, 1);
+    UI::ui::SetUIFlag(eD2UIvars::UI_INVENTORY, eD2UIvarsSetType::UI_TOGGLE, 1);
 }
 
 // 1.14d mac: 000a0871
 void __stdcall CMD_TogglePartyScreen() {
     eD2GSGameType eGameType = GAME::Game::CLIENT_GetD2GSGameType();
-    if (eGameType == GAMETYPE_SINGLEPLAYER) {
+    if (eGameType == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       return;
     }
 
-    UI::ui::SetUIFlag(UI_PARTYSCREEN, UI_TOGGLE, 1);
+    UI::ui::SetUIFlag(eD2UIvars::UI_PARTYSCREEN, eD2UIvarsSetType::UI_TOGGLE, 1);
 }
 
 // 1.14d mac: 000a08a1
 void __stdcall CMD_ToggleMsgLog() {
-    UI::ui::SetUIFlag(UI_MSGLOG, UI_TOGGLE, 0);
+    UI::ui::SetUIFlag(eD2UIvars::UI_MSGLOG, eD2UIvarsSetType::UI_TOGGLE, 0);
 }
 
 // 1.14d mac: 000a08c8
@@ -185,13 +182,13 @@ void __stdcall CMD_ToggleChatBox() {
       return;
     }
 
-    UI::ui::SetUIFlag(UI_CHATBOX, UI_TOGGLE, 0);
+    UI::ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_TOGGLE, 0);
 }
 
 // 1.14d mac: 000a09b9
 void __stdcall CMD_ToggleAutomap() {
-    UI::ui::SetUIFlag(UI_AUTOMAP, UI_TOGGLE, 0);
-    BOOL BVar1 = UI::ui::GetUIFlag(UI_AUTOMAP);
+    UI::ui::SetUIFlag(eD2UIvars::UI_AUTOMAP, eD2UIvarsSetType::UI_TOGGLE, 0);
+    BOOL BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_AUTOMAP);
     if (BVar1) {
       return;
     }
@@ -234,12 +231,12 @@ void __stdcall CMD_AutomapToggleLeft() {
 
 // 1.14d mac: 000a0a81
 void __stdcall CMD_ToggleSkillTree() {
-    UI::ui::SetUIFlag(UI_SKILLTREE, UI_TOGGLE, 1);
+    UI::ui::SetUIFlag(eD2UIvars::UI_SKILLTREE, eD2UIvarsSetType::UI_TOGGLE, 1);
 }
 
 // 1.14d mac: 000a0aa8
 void __stdcall CMD_ToggleSkillSelect() {
-    UI::ui::SetUIFlag(UI_SKILLSELECT, UI_TOGGLE, 0);
+    UI::ui::SetUIFlag(eD2UIvars::UI_SKILLSELECT, eD2UIvarsSetType::UI_TOGGLE, 0);
     UI::SpellSel::SPELLSEL_SetMouseHandFlag(0);
 }
 
@@ -267,7 +264,7 @@ static void __stdcall CMD_SelectSkillHotkeySlot(int nSlot) {
       exit(-1);
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(nSlot);
       return;
@@ -289,7 +286,7 @@ void __stdcall CMD_ActivateSkillSlot_F1() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(0);
       return;
@@ -310,7 +307,7 @@ void __stdcall CMD_ActivateSkillSlot_F2() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(1);
       return;
@@ -331,7 +328,7 @@ void __stdcall CMD_ActivateSkillSlot_F3() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(2);
       return;
@@ -352,7 +349,7 @@ void __stdcall CMD_ActivateSkillSlot_F4() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(3);
       return;
@@ -373,7 +370,7 @@ void __stdcall CMD_ActivateSkillSlot_F5() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(4);
       return;
@@ -394,7 +391,7 @@ void __stdcall CMD_ActivateSkillSlot_F6() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(5);
       return;
@@ -415,7 +412,7 @@ void __stdcall CMD_ActivateSkillSlot_F7() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(6);
       return;
@@ -436,7 +433,7 @@ void __stdcall CMD_ActivateSkillSlot_F8() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(7);
       return;
@@ -457,7 +454,7 @@ void __stdcall CMD_ActivateSkillSlot_F9() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(8);
       return;
@@ -483,7 +480,7 @@ void __stdcall CMD_ActivateSkillSlot_F10() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(9);
       return;
@@ -509,7 +506,7 @@ void __stdcall CMD_ActivateSkillSlot_F11() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(10);
       return;
@@ -535,7 +532,7 @@ void __stdcall CMD_ActivateSkillSlot_F12() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(0xb);
       return;
@@ -561,7 +558,7 @@ void __stdcall CMD_ActivateSkillSlot_F13() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(0xc);
       return;
@@ -587,7 +584,7 @@ void __stdcall CMD_ActivateSkillSlot_F14() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(0xd);
       return;
@@ -613,7 +610,7 @@ void __stdcall CMD_ActivateSkillSlot_F15() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(0xe);
       return;
@@ -639,7 +636,7 @@ void __stdcall CMD_ActivateSkillSlot_F16() {
       return;
     }
 
-    BVar1 = UI::ui::GetUIFlag(UI_SKILLSELECT);
+    BVar1 = UI::ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT);
     if (BVar1) {
       UI::SpellSel::SPELLSEL_HandleSkillSelection(0xf);
       return;
@@ -685,7 +682,7 @@ void __stdcall thunk_NET_D2GS_CLIENT_Send_SHORT_LeftSkillOnLocEx() {
 
 // 1.14d mac: 000a0d60
 void __stdcall CMD_SetHoldAlt() {
-    UI::ui::SetUIFlag(UI_HOLDALT, UI_SET, 0);
+    UI::ui::SetUIFlag(eD2UIvars::UI_HOLDALT, eD2UIvarsSetType::UI_SET, 0);
 }
 
 // 1.14d mac: 000a0cbe
@@ -699,11 +696,11 @@ void __stdcall CMD_StopRun() {
     }
 
     _bAlwaysRun = GAME::Game::GetGlobalAlwaysRun();
-    if (!(!_bAlwaysRun && pUnit->eUnitType == UNIT_PLAYER && pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Run)) {
+    if (!(!_bAlwaysRun && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Run)) {
       return;
     }
 
-    UNIT::UnitMode::UNITMODE_SetAnimMode(pUnit, Walk);
+    UNIT::UnitMode::UNITMODE_SetAnimMode(pUnit, eD2MonsterAnimMode::Walk);
     GAME::Msg::NET_D2GS_CLIENT_Send_CMD(0x54);
 }
 
@@ -714,7 +711,7 @@ void __stdcall CMD_ClearClickModifier() {
 
 // 1.14d mac: 000a0d87
 void __stdcall CMD_ReleaseHoldAltAndClearSelection() {
-    UI::ui::SetUIFlag(UI_HOLDALT, UI_RESET, 0);
+    UI::ui::SetUIFlag(eD2UIvars::UI_HOLDALT, eD2UIvarsSetType::UI_RESET, 0);
     GAME::Select::ClearSelectedUnit();
 }
 
@@ -743,7 +740,7 @@ void __stdcall ClientLight_UpdateRoomLightPulse() {
 
     gRoomLightPulse.nCurrentTick++;
     D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
-    eD2LevelId eLevelId = LEVEL_None;
+    eD2LevelId eLevelId = eD2LevelId::LEVEL_None;
     if (pRoom) {
       eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     }
@@ -774,11 +771,11 @@ void __fastcall CLIENT_SetArenaFlags(eD2ArenaFlags eArenaFlags) {
 // 1.14d mac: 0006c275
 void __fastcall CLIENT_ToggleDefaultActiveFlag(int32_t bSet) {
     if (bSet) {
-      CLIENT_ArenaFlags &= ~ARENAFLAG_DefaultActive;
+      CLIENT_ArenaFlags &= ~eD2ArenaFlags::ARENAFLAG_DefaultActive;
       return;
     }
 
-    CLIENT_ArenaFlags |= ARENAFLAG_DefaultActive;
+    CLIENT_ArenaFlags |= eD2ArenaFlags::ARENAFLAG_DefaultActive;
 }
 
 // Stores the default player class id (global 0x00712f00) that CLIENT_GetDefaultCharClass returns.
@@ -834,7 +831,7 @@ int __stdcall D2CLIENT_GetTradePlayerGoldAmount() {
 // 1.14d mac: 000f47e8
 void __fastcall TRADE_SendGoldToPartner(uint32_t nGoldAmount) {
     if (UI::Trade::g_nTradeWindowState != 4 && UI::Trade::g_nTradeWindowState != 5 && UI::Trade::g_nTradeWindowState != 6) {
-      uint32_t nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_gold, 0);
+      uint32_t nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_gold, 0);
       if (nGoldAmount >= nPlayerGold) {
         gnTradePlayerGoldAmount = nPlayerGold;
         GAME::Msg::NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT(0x4f, 8, (int16_t)(nPlayerGold >> 0x10), (int16_t)nPlayerGold);

@@ -4,9 +4,6 @@
 #include "Source/Bnclient/Bnclient.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static _RTL_CRITICAL_SECTION lpCriticalSection_00881860 = {}; D2_STATIC_GUARD(lpCriticalSection_00881860, "lpCriticalSection_00881860");
 
 namespace Bnclient::Bnet {

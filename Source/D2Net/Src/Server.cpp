@@ -6,9 +6,6 @@
 #include "Source/D2Net/Src/Server.data.h"
 #include "Source/D2Net/Src/Client.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpD2QServerLineHook
 #define RECON_FPTD_fpD2QServerLineHook
 typedef void (__fastcall *fpD2QServerLineHook)(uint32_t nIpAddress, char * szFile, int nLine);
@@ -486,11 +483,11 @@ void __stdcall QSERVER_CreateAndInitServer(eD2GSConnectionType neD2GSConnectionT
 
 // 1.14d mac: 002dd7a0
 BOOL __stdcall NET_D2GS_CLIENT_CheckIfConnectionTypeIsSinglePlayer() {
-    if (nD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYER) {
+    if (nD2GSConnectionType == eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYER) {
       return 1;
     }
 
-    return (uint32_t)(nD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYERUNCAPPED);
+    return (uint32_t)(nD2GSConnectionType == eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED);
 }
 
 // 1.14d mac: 002dd7bd

@@ -19,19 +19,7 @@ struct SGAMEDATA;
 enum class eD2LevelId : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2ArenaTxt
-#define D2_DEFINED_D2ArenaTxt
-struct D2ArenaTxt {
-    /* 0x00 */ int dwSuicide;
-    /* 0x04 */ int dwPlayerKill;
-    /* 0x08 */ int dwPlayerKillPercent;
-    /* 0x0C */ int dwMonsterKill;
-    /* 0x10 */ int dwPlayerDeath;
-    /* 0x14 */ int dwPlayerDeathPercent;
-    /* 0x18 */ int dwMonsterDeath;
-};
-
-#endif // D2_DEFINED_D2ArenaTxt
+#include "Source/D2Common/DataTbls/ArenaTbls.h"
 namespace D2Game::GAME::Arena {
 
 // Function declarations

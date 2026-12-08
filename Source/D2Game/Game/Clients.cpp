@@ -5,24 +5,18 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/ArenaTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -59,7 +53,7 @@
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Game/Unit/sunitproxy.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/SMem.h"
 #include "Source/Fog/Save.h"
@@ -75,12 +69,10 @@
 #include "Source/D2CMP/Src/Tilecmp.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -108,8 +100,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -132,23 +122,9 @@
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Player/PlayerModes.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2ClientStrc) == 0x518, "D2_NEW_AT(D2ClientStrc): the 32-bit layout must be the 0x518 bytes 1.14d allocates");
-
 
 static D2ClientStrc * QServerClientBucketByName[256] = {}; D2_STATIC_GUARD(QServerClientBucketByName, "QServerClientBucketByName");
 D2ClientStrc * QServerClientBucketById[256] = {}; D2_GLOBAL_GUARD(QServerClientBucketById, "QServerClientBucketById");
@@ -436,7 +412,7 @@ static void __stdcall GAME_OnClientRoomChange(D2RoomStrc * pRoom, D2ClientStrc *
 
 // Inserts a player unit into a client's bounded nearest-units list kept sorted by Manhattan distance. Computes |nX-unitX|+|nY-unitY| using the unit's static (objects) or dynamic path position, then maintains an intrusive singly-linked sorted list of up to nMaxSlots entries (each entry = {pUnit, dist, nextLink}, head link at pSortList[2]; current count at pClient->nPacketBuffer+500). If full and the new unit is nearer than the farthest, evicts the tail; otherwise allocates the next free slot. Splices the entry into distance order and updates *ppnMaxDist (the running worst kept distance). Only acts on UNIT_PLAYER units. Custom calling convention: nX in EAX, pSortList in ESI, rest on stack.
 static void __stdcall CLIENT_AddUnitToProximitySortedList(int32_t nX, D2UnitStrc * pUnit, int32_t nY, int32_t * ppnMaxDist, D2ClientStrc * pClient, uint32_t nMaxSlots, D2UnitProximityNodeStrc * pNodes) {
-    if (D2Common::Units::GetTypeInline(pUnit) != UNIT_PLAYER) {
+    if (D2Common::Units::GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER) {
       return;
     }
 
@@ -530,7 +506,7 @@ static void __stdcall CLIENT_PopulateVisibilityPacketBuffer(D2UnitProximityNodeS
       pClient->nPacketBuffer.aEntries[pClient->nPacketBuffer.nCount].nUnitGUID = nCoord;
       pSlotUnit = ppnSlotCursor->pUnit;
       eUnitType = pSlotUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         wCoord = pSlotUnit->pPath.pStaticPath->nPosX;
       } else if (pSlotUnit->pPath.pDynamicPath) {
         wCoord = D2Common::PATH::DynamicPath::GetXPos(pSlotUnit->pPath.pDynamicPath);
@@ -541,7 +517,7 @@ static void __stdcall CLIENT_PopulateVisibilityPacketBuffer(D2UnitProximityNodeS
       pClient->nPacketBuffer.aEntries[pClient->nPacketBuffer.nCount].nX = (uint16_t)wCoord;
       pSlotUnit = ppnSlotCursor->pUnit;
       eUnitType = pSlotUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nPosY = pSlotUnit->pPath.pStaticPath->nPosY;
       } else if (pSlotUnit->pPath.pDynamicPath) {
         nPosY = D2Common::PATH::DynamicPath::GetYPos(pSlotUnit->pPath.pDynamicPath);
@@ -1412,7 +1388,7 @@ using ::D2Common::Units::GetTypeInline;
 // @sourcefile .\GAME\Clients.cpp
 // 1.14d mac: 001aabae
 void __fastcall RecordSyncWarpTimestamp(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    if (GetTypeInline(pUnit) != UNIT_PLAYER) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd1b);
       exit(-1);
     }
@@ -1434,7 +1410,7 @@ void __fastcall RecordSyncWarpTimestamp(::SGAMEDATA * pGame, D2UnitStrc * pUnit)
 // @sourcefile .\GAME\Clients.cpp
 // 1.14d mac: 001aac62
 BOOL __fastcall CheckSyncWarpRateExceeded(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    if (GetTypeInline(pUnit) != UNIT_PLAYER) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd2d);
       exit(-1);
     }
@@ -1483,14 +1459,14 @@ void __fastcall CLIENT_PlacePlayerInRoom(D2ClientStrc * pClient, D2UnitStrc * pU
     UNIT::SUnit::UNITS_PlaceUnitInRoom(pUnit, nSpawnX, nSpawnY, pGame, pRoom, 0);
     pClient->fClientFlags &= -2;
     const uint32_t nUnitGUID = pUnit->nUnitGUID;
-    const eD2UnitType eUnitType = pUnit ? pUnit->eUnitType : UNIT_COUNT;
+    const eD2UnitType eUnitType = pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT;
     SCmd::NET_D2GS_SERVER_Send_0x15_WarpXY(pClient, '\x15', static_cast<int>(eUnitType), nUnitGUID, (uint16_t)nSpawnX, (uint16_t)nSpawnY, '\x01');
     SCmd::NET_D2GS_SERVER_Send_0x7E_LoadMonsterCof(pClient, pGame->dwMonSeed);
 
     D2CorpseStrc* pCorpse = D2Common::INVENTORY::Inventory::INVENTORY_GetCorpse(pUnit->pInventory);
     while (pCorpse) {
       const uint32_t dwCorpseGUID = D2Common::INVENTORY::Inventory::ROOMCORPSE_GetGUID(pCorpse);
-      if (D2Common::INVENTORY::Inventory::CORPSE_GetData(pCorpse) == UNIT_PLAYER) {
+      if (D2Common::INVENTORY::Inventory::CORPSE_GetData(pCorpse) == eD2UnitType::UNIT_PLAYER) {
         const uint16_t wMercName = (uint16_t)D2Common::INVENTORY::Inventory::CORPSE_GetMercClassId(pCorpse);
         pCorpse = D2Common::INVENTORY::Inventory::INVENTORY_GetNextCorpse(pCorpse);
         D2Common::INVENTORY::Inventory::INVENTORY_RemoveCorpse(pUnit->pInventory, dwCorpseGUID, 0);
@@ -1498,7 +1474,7 @@ void __fastcall CLIENT_PlacePlayerInRoom(D2ClientStrc * pClient, D2UnitStrc * pU
           UNIT::SUNITNPC::CreateMerc(pGame, pUnit, wMercName, dwCorpseGUID, 0xffff, 0, 0);
         }
       } else {
-        D2UnitStrc* pCorpsePlayer = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, dwCorpseGUID);
+        D2UnitStrc* pCorpsePlayer = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, dwCorpseGUID);
         if (pCorpsePlayer) {
           const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::GetTownLevelIdFromActNo(bActNo);
           int32_t nCorpseX = 0;
@@ -1517,15 +1493,15 @@ void __fastcall CLIENT_PlacePlayerInRoom(D2ClientStrc * pClient, D2UnitStrc * pU
     UNIT::SUNITNPC::SUNITNPC_UpdateHirelingPosition(pGame, pUnit);
     const uint32_t dwGolemGUID = pClient->dwGolemGUID;
     if (dwGolemGUID && dwGolemGUID != -1) {
-      D2UnitStrc* pGolemItem = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_ITEM, dwGolemGUID);
+      D2UnitStrc* pGolemItem = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_ITEM, dwGolemGUID);
       if (pGolemItem) {
-        D2SkillStrc* pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, SKILL_IronGolem);
+        D2SkillStrc* pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, eD2Skills::SKILL_IronGolem);
         if (pSkill) {
           const int32_t nSkillLevel = D2Common::Skills::GetSkillLevel(pUnit, pSkill, 1);
           D2Common::Units::SetXForStaticUnit(pGolemItem, D2Common::Units::GetXPosFromDynamicPathUnit(pUnit));
           D2Common::Units::SetYForStaticUnit(pGolemItem, D2Common::Units::GetYPosFromDynamicPathUnit(pUnit));
           D2Common::Units::SetTargetUnitForDynamicUnit(pUnit, pGolemItem);
-          SKILLS::SkillsServer::SKILL_SpawnMissileFunction(pGame, pUnit, SKILL_IronGolem, nSkillLevel, 1, 0, 0);
+          SKILLS::SkillsServer::SKILL_SpawnMissileFunction(pGame, pUnit, eD2Skills::SKILL_IronGolem, nSkillLevel, 1, 0, 0);
         }
       }
 
@@ -1594,13 +1570,13 @@ int32_t __fastcall CLIENT_LoadCharacterAndSendGameData(D2ClientStrc * pClient, :
         }
 
         eArenaFlags = Arena::ARENA_GetFlags(pGame);
-        if (!(eArenaFlags & ARENAFLAG_Hardcore)) {
+        if (!(eArenaFlags & eD2ArenaFlags::ARENAFLAG_Hardcore)) {
           pClient->pPlayer = 0;
           return 0x14;
         }
       } else {
         eArenaFlagsCheck = Arena::ARENA_GetFlags(pGame);
-        if (eArenaFlagsCheck & ARENAFLAG_Hardcore) {
+        if (eArenaFlagsCheck & eD2ArenaFlags::ARENAFLAG_Hardcore) {
           pClient->pPlayer = 0;
           return 0x13;
         }
@@ -1741,7 +1717,7 @@ void __fastcall CLIENTS_FillCharacterPreviewInfo(D2ClientStrc * pClient, uint8_t
       char aColors[16];
       char aComponents[16];
       char aGfx[16];
-      const uint8_t nLevel = (uint8_t)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
+      const uint8_t nLevel = (uint8_t)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
       const uint32_t nClassId = pUnit->nClassId;
 
       memset(aComponents, 0xff, sizeof(aComponents));
@@ -1764,7 +1740,7 @@ void __fastcall CLIENTS_FillCharacterPreviewInfo(D2ClientStrc * pClient, uint8_t
       const uint32_t eMode = static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode);
       const uint16_t wCharStatus = pClient->nCharacterStatus;
       uint32_t nCharStatus = wCharStatus;
-      if ((eMode == eD2PlayerAnimMode_ns::Dead || eMode == Death) && (wCharStatus & 4)) {
+      if ((eMode == eD2PlayerAnimMode::Dead || eMode == eD2MonsterAnimMode::Death) && (wCharStatus & 4)) {
         nCharStatus |= 8;
       } else {
         nCharStatus &= 0xfff7;
@@ -1892,9 +1868,9 @@ void __fastcall CleanUpClient(::SGAMEDATA * pGame, uint32_t nClientId, int32_t b
     Server::BroadcastPlayerLeave(pGame, pClient);
     D2UnitStrc* pUnit = CLIENTS_GetControlUnit(pClient, 0);
     if (pUnit) {
-      const int64_t nExperience = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_experience, 0);
+      const int64_t nExperience = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_experience, 0);
       const int nClassId = pUnit->nClassId;
-      const int nLevel = (uint16_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_level, 0);
+      const int nLevel = (uint16_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
       UNIT::Party::PARTY_RemoveUnitFromParty(pGame, pUnit);
       PLAYER::PlayerPets::FreePets(pGame, pUnit);
       UNIT::sunitproxy::SUNITPROXY_OnClientRemoved(pGame, pUnit);
@@ -1987,12 +1963,12 @@ void __fastcall FreePendingDrlgDeletes(::SGAMEDATA * pGame) {
 // 0053aa70 is the out-of-line copy, with no callers; MovementUpdateForClient expands it.
 static inline void CLIENTS_ClearTargetIfMatch(::SGAMEDATA * pGame, D2UnitStrc * pRoomUnit, D2UnitStrc * pUnit) {
     switch (D2Common::Units::GetTypeInline(pRoomUnit)) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         {
           PLAYER::Player::PLAYER_ClearTargetIfMatch(pGame, pRoomUnit, pUnit);
           break;
         }
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         {
           Monster::MONSTER_ClearTargetIfMatch(pGame, pRoomUnit, pUnit);
           break;

@@ -14,21 +14,11 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 using ::D2Common::Units::GetClassIdInline;
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA1Q4Strc) == 0x1bc, "D2_NEW_AT(D2QuestDataA1Q4Strc): the 32-bit layout must be the 0x1bc bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -73,11 +63,11 @@ void __fastcall Q04_UpdateCainNpcAnimState(D2QuestDataStrc * pCainUnit, D2UnitSt
 BOOL __fastcall Q04_NotifyQuestStateToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
-    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
+    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -97,26 +87,26 @@ BOOL __fastcall Q04_NotifyQuestStateToPlayer(::SGAMEDATA * pGame, D2UnitStrc * p
 BOOL __fastcall Q04_SyncQuestStepToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pQuestData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pQuestData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestDone = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    BOOL bQuestDone = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestDone == 1) {
       return 0;
     }
 
-    bQuestDone = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+    bQuestDone = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestDone == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pPlayerData) {
       return 0;
     }
     if (pPlayerData->nStateFlag == 2) {
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x02);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pPlayerData->nStateFlag >= 3 && pPlayerData->nStateFlag <= 5) {
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x03);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x03);
     }
 
     return 0;
@@ -182,7 +172,7 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       if (nMessageIndex == 0x70) {
         if (ITEMS::Items::Drop::HasQuestItem(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20736b62)) {
           QUEST_RemoveQuestItemFromPlayer(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20736b62);
-          D2UnitStrc* pScroll = ITEM_RewardItemInInventory(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20646b62, 0, QUALITY_NORMAL, 1);
+          D2UnitStrc* pScroll = ITEM_RewardItemInInventory(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20646b62, 0, eD2ItemQuality::QUALITY_NORMAL, 1);
           if (pScroll) {
             pA1Q4Data->sSub.field_0x4C = 1;
             pA1Q4Data->sSub.bScrollItemGUIDSet = 1;
@@ -199,24 +189,24 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         return;
       }
 
-      if (nMessageIndex != 0x76 || !D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits)) {
+      if (nMessageIndex != 0x76 || !D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits)) {
         return;
       }
 
-      D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_TheSearchForCain, QUESTSTATE_Completed);
-      D2Common::QuestRecord::UnsetQuestState(pQuestRecord, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+      D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
+      D2Common::QuestRecord::UnsetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
       QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, D2Common::Units::GetGUIDInline(pQuestArgs->pPlayer));
       QUEST_SendQuestInfoToUnit(pQuestData->pGame, pQuestArgs->pPlayer);
 
       int32_t nItemLevel = 7;
-      eD2ItemQuality eQuality = QUALITY_MAGIC;
+      eD2ItemQuality eQuality = eD2ItemQuality::QUALITY_MAGIC;
       switch (static_cast<eD2Difficulty>(pQuestArgs->pGame->nDifficulty)) {
-        case eD2Difficulty_ns::DIFFICULTY_NIGHTMARE:
-          eQuality = QUALITY_RARE;
+        case eD2Difficulty::DIFFICULTY_NIGHTMARE:
+          eQuality = eD2ItemQuality::QUALITY_RARE;
           nItemLevel = 30;
           break;
-        case eD2Difficulty_ns::DIFFICULTY_HELL:
-          eQuality = QUALITY_RARE;
+        case eD2Difficulty::DIFFICULTY_HELL:
+          eQuality = eD2ItemQuality::QUALITY_RARE;
           nItemLevel = 60;
           break;
       }
@@ -225,7 +215,7 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       SendQuestState(pQuestArgs->pPlayer, 4);
       QUEST_SendNpcGossipPacket(pQuestArgs->pGame, pQuestArgs->pPlayer, pQuestArgs->pTarget);
 
-      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted)) {
+      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted)) {
         if (pQuestData->nStateFlagPrev != 0xd) {
           pQuestData->nStateFlagPrev = 0xd;
         }
@@ -234,8 +224,8 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
           QUEST_SetStateFlag(pQuestData, 6, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 399);
         }
 
-        if (!QUEST_GetQuestRecordState(pQuestArgs->pGame, QUEST_TheSearchForCain, static_cast<int32_t>(QUESTSTATE_JustCompleted))) {
-          QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+        if (!QUEST_GetQuestRecordState(pQuestArgs->pGame, eD2Quests::QUEST_TheSearchForCain, static_cast<int32_t>(eD2QuestState::QUESTSTATE_JustCompleted))) {
+          QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
           if (IsBadCodePtr((FARPROC)pQuestData->fpSequenceFilter)) {
             Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x194);
             exit(-1);
@@ -246,7 +236,7 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       }
 
       if (pA1Q4Data->sSub.bRewardReady == 1) {
-        QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+        QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
       }
       return;
     } else if (nNpcClassId == 0x109) {
@@ -291,8 +281,8 @@ void __fastcall Q04_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       pA1Q4Data->sSub.nRewardRetryCount--;
     }
 
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
-    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
+    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
     if (nTargetClassId == 0x109 && !QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID2, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID) && bJustCompleted) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x109, 5);
       return;
@@ -320,27 +310,27 @@ void __fastcall Q04_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       return;
     }
     if (QUEST_HasPlayerParticipated(pQuestData, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID) == 1) {
-      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_CannotCompleteQuestInGame)) {
+      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 8);
         return;
       }
-      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed)) {
+      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed)) {
         return;
       }
 
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 7);
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_CannotCompleteQuestInGame)) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame)) {
       return;
     }
     if (!pQuestData->nStateFlag) {
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed) == 1) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) == 1) {
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_FinishedInPreviousGame)) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_FinishedInPreviousGame)) {
       return;
     }
     if (!pScrollItem && pQuestData->nStateFlag == 4) {
@@ -400,10 +390,10 @@ using ::D2Common::Units::GetTypeInline;
 BOOL __fastcall Q04_RemoveCainFromTristram(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2MonsterAiStrc* pMonsterAi;
     D2ModeChangeStrc sKill;
-    if (!pUnit || pUnit->nClassId != 0x92) {
+    if (!pUnit || pUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitDeckardCain1) {
       return 0;
     }
-    if (GetTypeInline(pUnit) == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+    if (GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       pMonsterAi = pUnit->pUnitData.pUnitDataMonster->pMonsterAi;
     } else {
       pMonsterAi = 0;
@@ -413,9 +403,9 @@ BOOL __fastcall Q04_RemoveCainFromTristram(::SGAMEDATA * pGame, D2UnitStrc * pUn
     if (bHasAiSub) {
       Monster::MonsterAI::ClearAISub(pGame, pUnit, Q04_SendQuestStatePacket, false);
     } else {
-      Monster::MonsterMode::MONMODE_InitModeChange(pUnit, Death, &sKill);
+      Monster::MonsterMode::MONMODE_InitModeChange(pUnit, eD2MonsterAnimMode::Death, &sKill);
       Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &sKill, 1);
-      D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+      D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
       if (pQuestData) {
         pQuestData->pQuestSpecificData.pA1Q4->sSub.bPortalArmed = '\x01';
       }
@@ -435,7 +425,7 @@ static void __stdcall Q04_SpawnDeckardCainNpc(::SGAMEDATA * pGame, D2RoomStrc * 
     D2DrlgRoomCoordsStrc sRoomCoords;
     POINT ptCainSpawnPos;
     D2QuestDataStrc* pQuestData;
-    pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return;
     }
@@ -469,7 +459,7 @@ static void __stdcall Q04_SpawnDeckardCainNpc(::SGAMEDATA * pGame, D2RoomStrc * 
     }
 
     D2UnitStrc* pSpawnedCain;
-    pSpawnedCain = Monster::Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoomOut, ptCainSpawnPos.x, ptCainSpawnPos.y, 0x109, eD2MonsterAnimMode_ns::Neutral, 5, 0);
+    pSpawnedCain = Monster::Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoomOut, ptCainSpawnPos.x, ptCainSpawnPos.y, 0x109, eD2MonsterAnimMode::Neutral, 5, 0);
     if (!pSpawnedCain) {
       iRetry = 0;
       do {
@@ -490,20 +480,20 @@ static void __stdcall Q04_SpawnDeckardCainNpc(::SGAMEDATA * pGame, D2RoomStrc * 
         }
 
         iRetry++;
-        pSpawnedCain = Monster::Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoomOut, ptCainSpawnPos.x, ptCainSpawnPos.y, 0x109, eD2MonsterAnimMode_ns::Neutral, 10, 0);
+        pSpawnedCain = Monster::Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoomOut, ptCainSpawnPos.x, ptCainSpawnPos.y, 0x109, eD2MonsterAnimMode::Neutral, 10, 0);
         if (pSpawnedCain) {
           goto register_spawned_cain;
         }
       } while (iRetry < 0x14);
 
-      pSpawnedCain = Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, nX, nY, 0x109, eD2MonsterAnimMode_ns::Neutral, 0xf, 0);
+      pSpawnedCain = Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, nX, nY, 0x109, eD2MonsterAnimMode::Neutral, 0xf, 0);
       if (!pSpawnedCain) {
         return;
       }
     }
 
     register_spawned_cain:
-    pSpawnedCain->eUnitFlags |= UNITFLAG_ISRESURRECT | UNITFLAG_ISINIT;
+    pSpawnedCain->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISRESURRECT | eD2UnitFlags::UNITFLAG_ISINIT;
     pA1Q4Specific->sSub.bCairnMonsterSaved = '\x01';
     pA1Q4Specific->sSub.bPendingCairnActivation = '\0';
     pA1Q4Specific->sSub.nCainMonsterGUID = GetGUIDInline(pSpawnedCain);
@@ -517,18 +507,18 @@ static void __stdcall Q04_SpawnDeckardCainNpc(::SGAMEDATA * pGame, D2RoomStrc * 
 // 1.14d mac: 0021d18c
 BOOL __fastcall Q04_MarkCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pGame, pUnit);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState) {
       return 0;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_CannotCompleteQuestInGame);
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     D2QuestDataA1Q4Strc* pA1Q4Data = pQuestData->pQuestSpecificData.pA1Q4; // steer-ok: the original loads pA1Q4 before the pUnit test of the GUID argument
     QUESTGUID_AddPlayerToList(&pA1Q4Data->sQuestGUID1, !pUnit ? -1 : pUnit->nUnitGUID);
     return 0;
@@ -564,7 +554,7 @@ static void __stdcall Q04_DeactivateCairnStones(D2QuestDataStrc * pQuestData) {
     D2QuestDataA1Q4Strc* pQuestSpecific = pQuestData->pQuestSpecificData.pA1Q4;
     if (pQuestSpecific->sSub.bTreeObjectSaved == '\x01') {
       D2UnitStrc* pUnit;
-      pUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_OBJECT, pQuestSpecific->sSub.nTreeObjectGUID);
+      pUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, eD2UnitType::UNIT_OBJECT, pQuestSpecific->sSub.nTreeObjectGUID);
       if (pUnit && pUnit->nClassId == 0x1e) {
         D2Common::Units::ChangeAnimMode(pUnit, 0);
       }
@@ -636,10 +626,10 @@ uint8_t __fastcall Q04_SpawnTristramPortal(::SGAMEDATA * pGame, D2QuestDataStrc 
     int nStonesY;
     int nStonesX;
     D2QuestDataA1Q4Strc* pDVar1 = pQuestData->pQuestSpecificData.pA1Q4;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_OBJECT, pDVar1->sSub.nPortalGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, pDVar1->sSub.nPortalGUID);
     if (pUnit) {
       eD2UnitType eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nStonesY = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nStonesY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -648,7 +638,7 @@ uint8_t __fastcall Q04_SpawnTristramPortal(::SGAMEDATA * pGame, D2QuestDataStrc 
       }
 
       eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nStonesX = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nStonesX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -659,7 +649,7 @@ uint8_t __fastcall Q04_SpawnTristramPortal(::SGAMEDATA * pGame, D2QuestDataStrc 
       BOOL bIgnoreSpawnLoc = 1;
       int32_t nClassId = 0x3c;
       D2UnitStrc** ppPortalUnitOut = 0;
-      eD2LevelId eLevel = LEVEL_Tristram;
+      eD2LevelId eLevel = eD2LevelId::LEVEL_Tristram;
       nStonesY += 4;
       nStonesX += 4;
       bIgnoreSpawnLoc = SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, nullptr, D2Common::Units::UNITS_GetRoom(pUnit), nStonesX, nStonesY, eLevel, ppPortalUnitOut, nClassId, bIgnoreSpawnLoc);
@@ -762,9 +752,9 @@ bool __fastcall Q04_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
     int32_t nPlayerGUID;
     int32_t iValue;
     D2QuestDataA1Q4Strc* pA1Q4Data;
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
     /* If target is Akara */ if (nTargetClassId == 0x94) {
       D2UnitStrc* pFoundItem;
       /* If the red portal at Cairn Stones is open (status 4), the quest is not
@@ -826,12 +816,12 @@ bool __fastcall Q04_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
 void __fastcall Q04_AutoCompleteForActIPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 == 1) {
       return;
     }
 
-    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar2 == 1) {
       return;
     }
@@ -842,19 +832,19 @@ void __fastcall Q04_AutoCompleteForActIPlayer(::SGAMEDATA * pGame, D2UnitStrc * 
     }
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == LEVEL_None) {
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (eActNo != ACT_I) {
+    if (eActNo != eAct::ACT_I) {
       return;
     }
 
     /* SetQuestState(JustCompleted): party member auto-credited the Cain rescue self
-                         game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+                         game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
     /* SetQuestState(RewardAwaits): also flag reward pending so Akara offers it on
-                         return */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+                         return */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
     QUEST_SendQuestInfoToUnit(pGame, pUnit);
 }
 
@@ -867,17 +857,17 @@ BOOL __fastcall Q04_CompleteOnEnterTristram(::SGAMEDATA * pGame, D2UnitStrc * pU
     D2RoomStrc* pRoom;
     eD2LevelId eLevelId;
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pGame, pUnit);
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 != 1) {
       uint16_t nPartyId;
-      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (BVar2 != 1) {
         pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
         if (pRoom) {
           eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-          if (eLevelId == LEVEL_Tristram) {
-            D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
-            D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+          if (eLevelId == eD2LevelId::LEVEL_Tristram) {
+            D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
+            D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
             QUEST_SendQuestInfoToUnit(pGame, pUnit);
             nPartyId = UNIT::SUnit::GetPartyId(pUnit);
             if (nPartyId != 0xffff) {
@@ -898,11 +888,11 @@ BOOL __fastcall Q04_CompleteOnEnterTristram(::SGAMEDATA * pGame, D2UnitStrc * pU
 BOOL __fastcall Q04_SetQuestCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_CannotCompleteQuestInGame);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         QUEST_SendQuestStatePacket(pUnit, 4, 0);
       }
     }
@@ -922,11 +912,11 @@ BOOL __fastcall Q04_RegisterTristramVisitor(::SGAMEDATA * pGame, D2UnitStrc * pU
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId != LEVEL_Tristram) {
+    if (eLevelId != eD2LevelId::LEVEL_Tristram) {
       return 0;
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pQuestData) {
       pQuestData->pQuestSpecificData.pA1Q4->sSub.pUnit = pUnit;
       return 1;
@@ -955,7 +945,7 @@ uint8_t __fastcall Q04_TimerRemoveCainFromTristram(::SGAMEDATA * pGame, D2QuestD
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a1q4.cpp
 // 1.14d mac: 0021a6a0
 void __fastcall MakeTownPortalFromScroolTree(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pQuestData) {
       D2QuestDataA1Q4Strc* pQuestSpecificData = pQuestData->pQuestSpecificData.pA1Q4;
       if (pQuestData->bIsNotIntroduction == '\0' || pQuestSpecificData->sSub.bQuestObjectsActivated == '\x01') {
@@ -967,7 +957,7 @@ void __fastcall MakeTownPortalFromScroolTree(::SGAMEDATA * pGame, D2UnitStrc * p
       int32_t nSpawnX = D2Common::Units::GetXPosFromDynamicPathUnit(pUnit) + 3;
       int32_t nSpawnY = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit) + 3;
       D2RoomStrc* pUnitRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-      /* DeckardCain */ D2UnitStrc* pCainUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pUnitRoom, nSpawnX, nSpawnY, 0x92, eD2MonsterAnimMode_ns::Neutral, -1, 0);
+      /* DeckardCain */ D2UnitStrc* pCainUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pUnitRoom, nSpawnX, nSpawnY, 0x92, eD2MonsterAnimMode::Neutral, -1, 0);
       if (!pCainUnit) {
         POINT ptCainSpawnPos;
         ptCainSpawnPos.x = nSpawnX;
@@ -975,12 +965,12 @@ void __fastcall MakeTownPortalFromScroolTree(::SGAMEDATA * pGame, D2UnitStrc * p
         D2RoomStrc* pSpawnRoom;
         FindSpawnableLocation(pUnitRoom, &ptCainSpawnPos, 2, 0x100, &pSpawnRoom, 3, 100);
         if (pSpawnRoom) {
-          pCainUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoom, ptCainSpawnPos.x, ptCainSpawnPos.y, 0x92, eD2MonsterAnimMode_ns::Neutral, -1, 0);
+          pCainUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pSpawnRoom, ptCainSpawnPos.x, ptCainSpawnPos.y, 0x92, eD2MonsterAnimMode::Neutral, -1, 0);
         }
       }
       if (pCainUnit) {
-        pCainUnit->eUnitFlags |= UNITFLAG_ISRESURRECT | UNITFLAG_ISINIT;
-        D2UnitStrc* pPlayer = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pQuestSpecificData->sSub.nPlayerGUID);
+        pCainUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISRESURRECT | eD2UnitFlags::UNITFLAG_ISINIT;
+        D2UnitStrc* pPlayer = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pQuestSpecificData->sSub.nPlayerGUID);
         if (pPlayer) {
           UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pPlayer, 0x30, nullptr);
         }
@@ -988,7 +978,7 @@ void __fastcall MakeTownPortalFromScroolTree(::SGAMEDATA * pGame, D2UnitStrc * p
         QUEST_DebugPrint(pGame, "Cain not created, look in town, dammit\n", "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x6b6);
         pQuestSpecificData->sSub.pUnit = nullptr;
         UNIT::SUnit::IteratePlayerOrMonsterUnits(pGame, 0, pUnit, (::fpExecuteOnUnitFunction)Q04_RegisterTristramVisitor);
-        /* Town portal */ if (pQuestSpecificData->sSub.pUnit && !pQuestSpecificData->sSub.bPortalSpawned && SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, pQuestSpecificData->sSub.pUnit, pUnitRoom, nSpawnX + 3, nSpawnY + 3, LEVEL_RogueEncampment, nullptr, 0x3b, 0)) {
+        /* Town portal */ if (pQuestSpecificData->sSub.pUnit && !pQuestSpecificData->sSub.bPortalSpawned && SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, pQuestSpecificData->sSub.pUnit, pUnitRoom, nSpawnX + 3, nSpawnY + 3, eD2LevelId::LEVEL_RogueEncampment, nullptr, 0x3b, 0)) {
           pQuestSpecificData->sSub.bPortalSpawned = true;
         }
         if (pQuestSpecificData->sSub.bCairnMonsterSaved == '\0') {
@@ -1018,7 +1008,7 @@ BOOL __fastcall OBJOP_A1Q4_OpenCainGibbet(D2ObjectOperateFnArg * pOperation) {
     bool bQuestState;
     D2ObjectsTxt* pPlayerData;
     int32_t nAttackerGUID;
-    D2QuestDataStrc* pQuestDataFound = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestDataFound = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     D2QuestDataA1Q4Strc* pA1Q4Data = 0;
     if (!(!pQuestDataFound || (pA1Q4Data = pQuestDataFound->pQuestSpecificData.pA1Q4 , pQuestDataFound->bIsNotIntroduction != '\0' && pA1Q4Data->sSub.bQuestObjectsActivated != '\x01') && pQuestDataFound->nStateFlag < 6)) {
       return 0;
@@ -1026,12 +1016,12 @@ BOOL __fastcall OBJOP_A1Q4_OpenCainGibbet(D2ObjectOperateFnArg * pOperation) {
 
     ::SGAMEDATA* pGame = pOperation->sArg.pGame;
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pGame, pOperation->pAttacker);
-    _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
-    if (!_bQuestState && (_bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed) , !_bQuestState)) {
+    _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
+    if (!_bQuestState && (_bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) , !_bQuestState)) {
       D2UnitStrc* pUnit;
       pPlayerData = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pOperation->nObjectClassId);
       pUnit = pOperation->sArg.pVictim;
-      if (!pUnit || pUnit->eAnimMode.ePlayerMode == Death) {
+      if (!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
         D2Common::Units::ChangeAnimMode(pUnit, 1);
         pGame = pOperation->sArg.pGame;
         GAME::Event::SetEvent(pGame, pOperation->sArg.pVictim, 1, (pPlayerData->FrameCnt[1] >> 8) + pGame->dwGameFrame, 0, 0);
@@ -1050,8 +1040,8 @@ BOOL __fastcall OBJOP_A1Q4_OpenCainGibbet(D2ObjectOperateFnArg * pOperation) {
         GAME::Event::SetEvent(pGame, pOperation->sArg.pVictim, 7, pGame->dwGameFrame + 0x11, 0, 0);
         _bQuestState = 0;
         D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(D2Common::Units::UNITS_GetRoom(pOperation->sArg.pVictim), _bQuestState);
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
         QUEST_SendQuestInfoToUnit(pOperation->sArg.pGame, pOperation->pAttacker);
         nPartyId = UNIT::SUnit::GetPartyId(pOperation->pAttacker);
         if (nPartyId != 0xffff) {
@@ -1069,20 +1059,20 @@ BOOL __fastcall OBJOP_A1Q4_OpenCainGibbet(D2ObjectOperateFnArg * pOperation) {
 // A1Q4 (Search for Cain) object init/refresh callback for the Cairn-Stones portal object (classId 0x11). If the quest is active and the portal object has not yet been armed, stores the object GUID and schedules Q04_SpawnTristramPortal via AddQuestTimer. Calls SetupUpdateFlag on the object unit to trigger a rendering update. Guards against re-entry via flag bytes on the quest-specific data struct.
 // 1.14d mac: 0021ae79
 void __fastcall Objects_InitFn06_CairnStone(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pQuestData) {
       int32_t nClassId = GetClassIdInline(pInitArg->pObject);
       D2QuestDataA1Q4Strc* pA1Q4Data = pQuestData->pQuestSpecificData.pA1Q4;
       if (pQuestData->bIsNotIntroduction && !pA1Q4Data->sSub.bStonesRestorePending) {
         if (pA1Q4Data->sSub.bStonesSolved) {
-          D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(Opened));
+          D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(eD2ObjectAnimMode::Opened));
         } else if (pA1Q4Data->sSub.bQuestObjectsActivated) {
-          D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(Opened));
+          D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(eD2ObjectAnimMode::Opened));
         } else {
           int nStoneIdx = nClassId - 0x11;
           if (pA1Q4Data->sSub.bPortalSpawnPending[nStoneIdx] == 1) {
             pA1Q4Data->sSub.bPortalSpawnPending[nStoneIdx] = 0;
-            D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(eD2ObjectAnimMode_ns::Neutral));
+            D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(eD2ObjectAnimMode::Neutral));
           }
         }
         return;
@@ -1097,13 +1087,13 @@ void __fastcall Objects_InitFn06_CairnStone(D2ObjectInitFnArg * pInitArg) {
         }
       }
 
-      D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(Opened));
+      D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(eD2ObjectAnimMode::Opened));
     } else {
-      if (pInitArg->pObject && pInitArg->pObject->eAnimMode.eObjectMode == Opened) {
+      if (pInitArg->pObject && pInitArg->pObject->eAnimMode.eObjectMode == eD2ObjectAnimMode::Opened) {
         return;
       }
 
-      D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(Opened));
+      D2Common::Units::ChangeAnimMode(pInitArg->pObject, static_cast<int32_t>(eD2ObjectAnimMode::Opened));
     }
 }
 
@@ -1115,12 +1105,12 @@ void __fastcall Objects_InitFn06_CairnStone(D2ObjectInitFnArg * pInitArg) {
 void __fastcall Q04_HandleNpcInteraction(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (bCompleted == 1) {
       return;
     }
 
-    bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits);
+    bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bCompleted == 1) {
       return;
     }
@@ -1131,16 +1121,16 @@ void __fastcall Q04_HandleNpcInteraction(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId == LEVEL_None) {
+    if (eLevelId == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct neAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevelId);
-    if (neAct != ACT_I) {
+    if (neAct != eAct::ACT_I) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x04);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x04);
 }
 
 // A1Q4 Cairn Stones operate fn (OperateFn 9): lazily rolls the stone order, requires the deciphered scroll ('bkd ') and accepts the stones only in the rolled order. When all five are touched it consumes the scroll, opens the red portal to Tristram and sets step 4.
@@ -1172,7 +1162,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
     POINT ptStonePos;
     D2UnitStrc* pMissileUnit;
     D2UnitStrc* pRoomUnitIter;
-    __frame0.pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TheSearchForCain);
+    __frame0.pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!(D2QuestDataA1Q4Strc*)__frame0.pQuestData) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x761);
       exit(-1);
@@ -1195,8 +1185,8 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
     pBitBuffer_00 = pQuestDataA1Q4->pQuestRecord[pScrollItem->nDifficulty];
     D2BitBufferStrc* pBitBuffer;
     pBitBuffer = pBitBuffer_00;
-    _bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TheSearchForCain, QUESTSTATE_Completed);
-    if (_bQuestStateAlt == 1 || (_bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits) , _bQuestStateAlt == 1)) {
+    _bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
+    if (_bQuestStateAlt == 1 || (_bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits) , _bQuestStateAlt == 1)) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
       return 0;
     }
@@ -1208,9 +1198,9 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
     if (!pRoomListEnd) {
       bQuestState = !((uint16_t)pA1Q4Data->sSub.nNoScrollClickCount % 64);
       if (bQuestState) {
-        _bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TheSearchForCain, QUESTSTATE_Step0x03);
+        _bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x03);
         if (!_bQuestStateAlt) {
-          _bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TheSearchForCain, QUESTSTATE_Step0x04);
+          _bQuestStateAlt = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x04);
           if (!_bQuestStateAlt) {
             UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x27, pOperation->pAttacker);
           }
@@ -1229,7 +1219,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
 
     __frame0.pExistingPortal = 0;
     if (pA1Q4Data->sSub.bRescueArmed == '\x01') {
-      __frame0.pExistingPortal = UNIT::SUnit::FindUnitFromTable(pOperation->sArg.pGame, UNIT_OBJECT, pA1Q4Data->sSub.nUnitGUID);
+      __frame0.pExistingPortal = UNIT::SUnit::FindUnitFromTable(pOperation->sArg.pGame, eD2UnitType::UNIT_OBJECT, pA1Q4Data->sSub.nUnitGUID);
       if (!pA1Q4Data->sSub.bScrollDeciphered && __frame0.pExistingPortal && __frame0.pExistingPortal->nClassId == 0x3d) {
         if (!pGame->nStateFlag && pGame->bIsNotIntroduction == '\x01') {
           QuestStartDebugNotify(pGame);
@@ -1272,7 +1262,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
     *(int32_t*)(pSubData->aStones + ((uint32_t)pSubData->nStoneIndex * 2 + 8)) = nStoneIdx;
     pSubData->nStoneIndex++;
     pRoomListEnd = pOperation->sArg.pVictim;
-    if (pRoomListEnd && pRoomListEnd->eAnimMode.ePlayerMode != Death) {
+    if (pRoomListEnd && pRoomListEnd->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       return 0;
     }
     if (pSubData->nStoneIndex < 5) {
@@ -1303,7 +1293,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
     ptStonePos.y = 0;
     do {
       if (pSubData->aStones[nStoneClassId] == 0x15) {
-        pRoomListEnd = UNIT::SUnit::FindUnitFromTable(pOperation->sArg.pGame, UNIT_OBJECT, static_cast<uint32_t>(__frame0.pExistingPortal->eUnitType));
+        pRoomListEnd = UNIT::SUnit::FindUnitFromTable(pOperation->sArg.pGame, eD2UnitType::UNIT_OBJECT, static_cast<uint32_t>(__frame0.pExistingPortal->eUnitType));
         if (pRoomListEnd && pRoomListEnd->nClassId == 0x15) {
           D2Common::Units::GetCoords(pRoomListEnd, &ptStonePos);
         }
@@ -1329,7 +1319,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
             }
 
             pMissileUnit = pRoomUnitIter->pRoomNext;
-          } while (pRoomUnitIter->eUnitType != UNIT_OBJECT || pRoomUnitIter->nClassId != 0x15);
+          } while (pRoomUnitIter->eUnitType != eD2UnitType::UNIT_OBJECT || pRoomUnitIter->nClassId != 0x15);
 
           D2Common::Units::GetCoords(pRoomUnitIter, &ptStonePos);
           pRoomListEnd = (D2UnitStrc*)(intptr_t)__frame0.nNumRooms;
@@ -1343,7 +1333,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
       }
     }
 
-    pRoomListEnd = SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pOperation->sArg.pGame, pOperation->pAttacker, SKILL_Attack, 1, MISSILE_Cairnstones, ptStonePos.x + 6, ptStonePos.y - 3);
+    pRoomListEnd = SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pOperation->sArg.pGame, pOperation->pAttacker, eD2Skills::SKILL_Attack, 1, eMissilesId::MISSILE_Cairnstones, ptStonePos.x + 6, ptStonePos.y - 3);
     if (pRoomListEnd) {
       pUnitPlayerData = D2Common::Units::UNITS_GetRoom(pRoomListEnd);
       D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(pUnitPlayerData, 0);
@@ -1360,7 +1350,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
         UNIT::Party::ExecuteFunctionForEveryPartyMember(pOperation->sArg.pGame, nPartyId, (::fpExecuteOnUnitFunction)Q04_HandleNpcInteraction, nullptr);
       }
 
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x04);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x04);
     }
 
     NotifyPlayersAboutEvent(pDVar1->pGame, 1);
@@ -1372,13 +1362,13 @@ BOOL __fastcall OBJOP_A1Q4_ActivateCairnStone(D2ObjectOperateFnArg * pOperation)
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a1q4.cpp
 // 1.14d mac: 0021b669
 BOOL __fastcall OBJOP_A1Q4_ActivateInifussTree(D2ObjectOperateFnArg * pOperation) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x828);
       exit(-1);
     }
     if (!pQuestData->bIsNotIntroduction) {
-      D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode_ns::Operating));
+      D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode::Operating));
       return 0;
     }
 
@@ -1387,9 +1377,9 @@ BOOL __fastcall OBJOP_A1Q4_ActivateInifussTree(D2ObjectOperateFnArg * pOperation
     }
 
     D2BitBufferStrc* pBitBuffer;
-    if (pOperation->sArg.pVictim && pOperation->sArg.pVictim->eAnimMode.eObjectMode != eD2ObjectAnimMode_ns::Neutral
-        || D2Common::QuestRecord::GetQuestState(pBitBuffer = GetQuestBitBuffer(pOperation->sArg.pGame, pOperation->pAttacker), QUEST_TheSearchForCain, QUESTSTATE_Completed) == 1
-        || D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits) == 1) {
+    if (pOperation->sArg.pVictim && pOperation->sArg.pVictim->eAnimMode.eObjectMode != eD2ObjectAnimMode::Neutral
+        || D2Common::QuestRecord::GetQuestState(pBitBuffer = GetQuestBitBuffer(pOperation->sArg.pGame, pOperation->pAttacker), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) == 1
+        || D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits) == 1) {
       return 0;
     }
 
@@ -1404,7 +1394,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateInifussTree(D2ObjectOperateFnArg * pOperation
     QuestStartDebugNotify(pQuestData);
     QUEST_SetStateFlag(pQuestData, 4, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x84b);
     int32_t nItemLevel;
-    D2UnitStrc* pScrollItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_NORMAL, &nItemLevel, nullptr, -1, 0);
+    D2UnitStrc* pScrollItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_NORMAL, &nItemLevel, nullptr, -1, 0);
     if (pScrollItem) {
       pQuestData->sStateFunctions.fpQuestStateHandler[9] = Q04_Callback09_PlayerDroppedWithQuestItem;
       pQuestData->nQuestPacketFlags = 0;
@@ -1414,7 +1404,7 @@ BOOL __fastcall OBJOP_A1Q4_ActivateInifussTree(D2ObjectOperateFnArg * pOperation
       pA1Q4->sSub.nStonesUnitGUID = 1;
       pA1Q4->sSub.bScrollOfInifussFound = 1;
       pA1Q4->sSub.nRewardRetryCount++;
-      D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode_ns::Operating));
+      D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode::Operating));
     }
 
     pA1Q4->sSub.bTreeObjectSaved = 1;
@@ -1432,7 +1422,7 @@ void __fastcall Q04_SendStonesOrderToClient(::SGAMEDATA * pGame, D2UnitStrc * pU
     int i;
     D2GSPacketSrv0x50 sPacket;
     D2QuestDataA1Q4SubStrc* pSubData;
-    D2QuestDataA1Q4Strc* pQuestSpecificData = (D2QuestDataA1Q4Strc*)GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataA1Q4Strc* pQuestSpecificData = (D2QuestDataA1Q4Strc*)GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pQuestSpecificData) {
       D2ClientStrc* pClient;
       D2QuestDataA1Q4Strc* pA1Q4Data = ((D2QuestDataStrc*)pQuestSpecificData)->pQuestSpecificData.pA1Q4;
@@ -1505,11 +1495,11 @@ BOOL __fastcall Q04_SetSecretCowLevelDiscovered(::SGAMEDATA * pGame, D2UnitStrc 
     if (pRoom) {
       eD2LevelId eLevelId;
       eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-      if (eLevelId == LEVEL_MooMooFarm) {
+      if (eLevelId == eD2LevelId::LEVEL_MooMooFarm) {
         /* SetQuestState(Step0x10=10): Secret Cow Level "discovered" flag — Cow Level
                          state is stored in the A1Q4 (Search for Cain) quest record, not its own quest
                           */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-        D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_TheSearchForCain, QUESTSTATE_Step0x10);
+        D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x10);
       }
     }
 
@@ -1524,21 +1514,21 @@ BOOL __fastcall Q04_SetSecretCowLevelDiscovered(::SGAMEDATA * pGame, D2UnitStrc 
 // 1.14d mac: 0021c0dc
 void __fastcall Q04_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
     if (pQuestArgs->pPlayer) {
-      if (D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), QUEST_TheSearchForCain, QUESTSTATE_Step0x10)) {
+      if (D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x10)) {
         return;
       }
 
       BOOL bCompleted;
       if (pQuestArgs->pGame->bExpansion) {
-        bCompleted = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), QUEST_EveOfDestruction, QUESTSTATE_Completed);
+        bCompleted = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), eD2Quests::QUEST_EveOfDestruction, eD2QuestState::QUESTSTATE_Completed);
       } else {
-        bCompleted = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), QUEST_TerrorsEnd, QUESTSTATE_Completed);
+        bCompleted = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed);
       }
       if (!bCompleted) {
         return;
       }
 
-      D2Common::QuestRecord::SetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), QUEST_TheSearchForCain, QUESTSTATE_Step0x10);
+      D2Common::QuestRecord::SetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x10);
     }
 
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q04_SetSecretCowLevelDiscovered);
@@ -1546,7 +1536,7 @@ void __fastcall Q04_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
     pQuestArgs->pTarget->dwDropItemCode = 0x20737076;
     for (int i = 0; i < 8; i++) {
       int32_t nItemLevel;
-      ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestArgs->pGame, pQuestArgs->pTarget, QUALITY_INVALID, &nItemLevel, nullptr, -1, 0);
+      ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestArgs->pGame, pQuestArgs->pTarget, eD2ItemQuality::QUALITY_INVALID, &nItemLevel, nullptr, -1, 0);
     }
 }
 
@@ -1555,7 +1545,7 @@ void __fastcall Q04_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
 // pushes the update flag so the object renders in the correct state. No quest transition.
 // 1.14d mac: 0021ced6
 void __fastcall Objects_InitFn09_InifussTree(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pDVar2 = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pDVar2 = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pDVar2) {
       D2QuestDataA1Q4Strc* pDVar1;
       pDVar1 = pDVar2->pQuestSpecificData.pA1Q4;
@@ -1569,7 +1559,7 @@ void __fastcall Objects_InitFn09_InifussTree(D2ObjectInitFnArg * pInitArg) {
     }
 
     D2UnitStrc* pUnit = pInitArg->pObject;
-    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode != Walk)) {
+    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Walk)) {
       return;
     }
 
@@ -1581,14 +1571,14 @@ void __fastcall Objects_InitFn09_InifussTree(D2ObjectInitFnArg * pInitArg) {
 // otherwise sets a default render flag. No quest-state transition.
 // 1.14d mac: 0021cf49
 void __fastcall Objects_InitFn13_InvisibleObject(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pQuestData) {
-      QUEST_AttachToUnitByQuestId(pQuestData->pGame, pInitArg->pObject, QUESTINT_TheSearchForCain);
+      QUEST_AttachToUnitByQuestId(pQuestData->pGame, pInitArg->pObject, eD2QuestsInternal::QUESTINT_TheSearchForCain);
       return;
     }
 
     D2UnitStrc* pUnit = pInitArg->pObject;
-    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode != Walk)) {
+    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Walk)) {
       return;
     }
 
@@ -1614,7 +1604,7 @@ void __fastcall Q04_InitializeCainGibbetObject(D2QuestDataStrc * pQuestData, D2O
 // (by GUID, or -1) from quest list1. Bookkeeping only.
 // 1.14d mac: 0021cfec
 void __fastcall Q04_RemovePlayerFromList(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     D2QuestDataA1Q4Strc* t2_c0 = pQuestData->pQuestSpecificData.pA1Q4;
     QUESTGUID_RemovePlayerFromList(&t2_c0->sQuestGUID1, !pUnit ? -1 : pUnit->nUnitGUID);
 }
@@ -1626,7 +1616,7 @@ void __fastcall Q04_RemovePlayerFromList(::SGAMEDATA * pGame, D2UnitStrc * pUnit
 // 1.14d mac: 0021d235
 void __fastcall Objects_InitFn54_CainStartPosition(D2ObjectInitFnArg * pInitArg) {
     int nObjectGUID;
-    D2QuestDataStrc* pA1Q3Data = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pA1Q3Data = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pA1Q3Data) {
       return;
     }
@@ -1662,14 +1652,14 @@ BOOL __fastcall CUBE_SpecialOutput_CowPortal(::SGAMEDATA * pGame, D2UnitStrc * p
     POINT ptPortalPos;
     D2RoomStrc* pCowPortalRoom;
     int bCowLevelAlreadyUsed;
-    bCowLevelAlreadyUsed = QUEST_GetQuestRecordState(pGame, QUEST_TheSearchForCain, 0xb);
+    bCowLevelAlreadyUsed = QUEST_GetQuestRecordState(pGame, eD2Quests::QUEST_TheSearchForCain, 0xb);
     if (!bCowLevelAlreadyUsed) {
       BOOL BVar1;
       /* GetQuestState(Step0x10): cow level already discovered (stored in A1Q4 record)
-                         -> refuse */ BVar1 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pPlayer), QUEST_TheSearchForCain, QUESTSTATE_Step0x10);
+                         -> refuse */ BVar1 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pPlayer), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x10);
       if (!BVar1) {
         if (!pGame->bExpansion) {
-          BVar1 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pPlayer), QUEST_TerrorsEnd, QUESTSTATE_Completed);
+          BVar1 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pPlayer), eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed);
           if (!BVar1) {
             if (!pGame->bExpansion) {
               goto refuse;
@@ -1679,7 +1669,7 @@ BOOL __fastcall CUBE_SpecialOutput_CowPortal(::SGAMEDATA * pGame, D2UnitStrc * p
           }
         } else {
           check_expansion_finished:
-          BVar1 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pPlayer), QUEST_EveOfDestruction, QUESTSTATE_Completed);
+          BVar1 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pPlayer), eD2Quests::QUEST_EveOfDestruction, eD2QuestState::QUESTSTATE_Completed);
           if (!BVar1) {
             goto refuse;
           }
@@ -1688,15 +1678,15 @@ BOOL __fastcall CUBE_SpecialOutput_CowPortal(::SGAMEDATA * pGame, D2UnitStrc * p
         pRoom = D2Common::Units::UNITS_GetRoom(pPlayer);
         if (pRoom) {
           eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-          if (eLevelId == LEVEL_RogueEncampment) {
+          if (eLevelId == eD2LevelId::LEVEL_RogueEncampment) {
             pCowPortalRoom = 0;
             D2Common::Units::GetCoords(pPlayer, &ptPortalPos);
             FindSpawnableLocation(pRoom, &ptPortalPos, 3, 0x400, &pCowPortalRoom, 4, 100);
             if (pCowPortalRoom) {
-              BVar1 = SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, pPlayer, pCowPortalRoom, ptPortalPos.x, ptPortalPos.y, LEVEL_MooMooFarm, nullptr, 0x3c, 0);
+              BVar1 = SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, pPlayer, pCowPortalRoom, ptPortalPos.x, ptPortalPos.y, eD2LevelId::LEVEL_MooMooFarm, nullptr, 0x3c, 0);
               if (BVar1) {
                 /* SetQuestRecordState(0xb=Step0x11): cow portal opened — marks the cow level
-                         used (stored in A1Q4 record) */ QUEST_SetQuestRecordState(pGame, QUEST_TheSearchForCain, QUESTSTATE_Step0x11);
+                         used (stored in A1Q4 record) */ QUEST_SetQuestRecordState(pGame, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x11);
                 return 1;
               }
             }
@@ -1738,19 +1728,19 @@ void __fastcall Objects_InitFn61_CainPortal(D2ObjectInitFnArg * pInitArg) {
 void __fastcall Q04_UpdateCainPortalInTown(D2QuestDataStrc * pQuestData, D2UnitStrc * pUnit) {
     eD2MonsterAnimMode eUnitAnimMode;
     if (!pUnit) {
-      eUnitAnimMode = Death;
+      eUnitAnimMode = eD2MonsterAnimMode::Death;
     } else {
       eUnitAnimMode = static_cast<eD2MonsterAnimMode>(pUnit->eAnimMode.ePlayerMode);
     }
 
     switch (eUnitAnimMode) {
-      case eD2MonsterAnimMode_ns::Neutral:
+      case eD2MonsterAnimMode::Neutral:
         D2Common::Units::ChangeAnimMode(pUnit, 2);
         break;
-      case Walk:
+      case eD2MonsterAnimMode::Walk:
         {
           D2QuestDataA5Q3Strc* pA5Q3Data = pQuestData->pQuestSpecificData.pA5Q3;
-          if (D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pUnit)) == LEVEL_RogueEncampment) {
+          if (D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pUnit)) == eD2LevelId::LEVEL_RogueEncampment) {
             int* pnPlayerArrivalCount = (int*)&pA5Q3Data->sQuestGUID.nPlayerCount;
             (*pnPlayerArrivalCount)++;
             if (*pnPlayerArrivalCount > 5) {
@@ -1765,7 +1755,7 @@ void __fastcall Q04_UpdateCainPortalInTown(D2QuestDataStrc * pQuestData, D2UnitS
 
           break;
         }
-      case eD2MonsterAnimMode_ns::GetHit:
+      case eD2MonsterAnimMode::GetHit:
         D2Common::Units::ChangeAnimMode(pUnit, 4);
         break;
     }
@@ -1778,7 +1768,7 @@ void __fastcall Q04_UpdateCainPortalInTown(D2QuestDataStrc * pQuestData, D2UnitS
 // set, and not suppressed. Returns 1 on success, 0 otherwise. Getter.
 // 1.14d mac: 0021d8bb
 BOOL __fastcall Q04_GetCainPortalCoordinates(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t * pOutCoords) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
       D2QuestDataA1Q4Strc* pQuestSpecific;
       pQuestSpecific = pQuestData->pQuestSpecificData.pA1Q4;
@@ -1799,7 +1789,7 @@ BOOL __fastcall Q04_GetCainPortalCoordinates(::SGAMEDATA * pGame, D2UnitStrc * p
 // 1.14d mac: 0021d91e
 BOOL __fastcall Q04_SpawnCainCage(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2QuestDataA1Q4Strc* pA1Q3Data;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return 1;
     }
@@ -1816,7 +1806,7 @@ BOOL __fastcall Q04_SpawnCainCage(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
       return 1;
     }
 
-    D2UnitStrc* pCageUnit = UNIT::SUnit::CreateUnit(UNIT_OBJECT, 0xbd, pDVar2->ptCainPos.x, pDVar2->ptCainPos.y, pGame, pSpawnRoom, 1, 1, 0);
+    D2UnitStrc* pCageUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0xbd, pDVar2->ptCainPos.x, pDVar2->ptCainPos.y, pGame, pSpawnRoom, 1, 1, 0);
     if (pCageUnit) {
       *(uint8_t*)((intptr_t)&pDVar2->sSub.field_0x7C + 1) = 1;
       pDVar2->nCainPortalGUID = pCageUnit->nUnitGUID;
@@ -1829,7 +1819,7 @@ BOOL __fastcall Q04_SpawnCainCage(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 // coords, or the saved fixed coords once Cain has been placed. Getter, returns 1.
 // 1.14d mac: 0021da81
 BOOL __fastcall Q04_GetCainPosition(::SGAMEDATA * pGame, D2UnitStrc * pUnit, POINT * pPoint) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return 0;
     }
@@ -1849,7 +1839,7 @@ BOOL __fastcall Q04_GetCainPosition(::SGAMEDATA * pGame, D2UnitStrc * pUnit, POI
 // one-shot flag) into the quest sub-struct for later portal placement. Returns 1 if stored.
 // 1.14d mac: 0021dae6
 BOOL __fastcall Q04_StoreCairnStonesPosition(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return 0;
     }
@@ -1872,7 +1862,7 @@ BOOL __fastcall Q04_StoreCairnStonesPosition(::SGAMEDATA * pGame, D2UnitStrc * p
 void __fastcall Q04_InitializeTristramObjects(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2ObjectInitFnArg sInitArgGame;
     POINT sCairnPos;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return;
     }
@@ -1884,7 +1874,7 @@ void __fastcall Q04_InitializeTristramObjects(::SGAMEDATA * pGame, D2UnitStrc * 
       return;
     }
 
-    D2UnitStrc* pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_OBJECT, pDVar1->sSub.nCainSpawnObjectGUID);
+    D2UnitStrc* pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, pDVar1->sSub.nCainSpawnObjectGUID);
     if (!pFoundUnit) {
       return;
     }
@@ -1899,7 +1889,7 @@ void __fastcall Q04_InitializeTristramObjects(::SGAMEDATA * pGame, D2UnitStrc * 
       return;
     }
 
-    pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pDVar1->sSub.nCainMonsterGUID);
+    pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pDVar1->sSub.nCainMonsterGUID);
     if (!pFoundUnit) {
       return;
     }
@@ -1911,7 +1901,7 @@ void __fastcall Q04_InitializeTristramObjects(::SGAMEDATA * pGame, D2UnitStrc * 
       return;
     }
 
-    pFoundUnit = UNIT::SUnit::CreateUnit(UNIT_OBJECT, 0xbd, sCairnPos.x, sCairnPos.y, pGame, pCageRoom, 1, 1, 0);
+    pFoundUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0xbd, sCairnPos.x, sCairnPos.y, pGame, pCageRoom, 1, 1, 0);
     if (!pFoundUnit) {
       return;
     }
@@ -1924,7 +1914,7 @@ void __fastcall Q04_InitializeTristramObjects(::SGAMEDATA * pGame, D2UnitStrc * 
 // byte (field_0x92) to 1. Setter only.
 // 1.14d mac: 0021dd53
 void __fastcall Q04_SetTristramActiveFlag(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return;
     }
@@ -1936,7 +1926,7 @@ void __fastcall Q04_SetTristramActiveFlag(::SGAMEDATA * pGame, D2UnitStrc * pUni
 // flag (whether the Tristram area is currently live). Getter only.
 // 1.14d mac: 0021dd7f
 uint32_t __fastcall Q04_IsTristramActive(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
     if (!pQuestData) {
       return 0;
     }
@@ -1965,7 +1955,7 @@ void __fastcall Q04_DropShieldRewards(D2QuestDataStrc * pQuestData, D2UnitStrc *
     }
 
     pDroppedItemOut = 0;
-    D2UnitStrc* pDroppedItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pUnit, QUALITY_NORMAL, &pDroppedItemOut, nullptr, -1, 0);
+    D2UnitStrc* pDroppedItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pUnit, eD2ItemQuality::QUALITY_NORMAL, &pDroppedItemOut, nullptr, -1, 0);
     if (!pDroppedItem) {
       return;
     }
@@ -1988,9 +1978,9 @@ void __fastcall Q04_DropShieldRewards(D2QuestDataStrc * pQuestData, D2UnitStrc *
 static void __stdcall Q04_ActivateCairnStonesAndTree(char bDeferGuardDespawn, char bStartQuest, D2QuestDataStrc * pQuestData) {
     D2UnitStrc* pTreeUnit;
     D2QuestDataA1Q4Strc* pA1Q4Sub = pQuestData->pQuestSpecificData.pA1Q4;
-    if (pA1Q4Sub->sSub.bCairnStonesObjectSaved == '\x01' && (pTreeUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_OBJECT, pA1Q4Sub->sSub.nCairnStonesObjectGUID) , pTreeUnit != 0) && pTreeUnit->nClassId == 0x1a) {
+    if (pA1Q4Sub->sSub.bCairnStonesObjectSaved == '\x01' && (pTreeUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, eD2UnitType::UNIT_OBJECT, pA1Q4Sub->sSub.nCairnStonesObjectGUID) , pTreeUnit != 0) && pTreeUnit->nClassId == 0x1a) {
       uD2UnitMode t2_c8 = pTreeUnit->eAnimMode;
-      if (t2_c8.ePlayerMode != eD2PlayerAnimMode_ns::Run) {
+      if (t2_c8.ePlayerMode != eD2PlayerAnimMode::Run) {
         D2Common::Units::ChangeAnimMode(pTreeUnit, 3);
         pA1Q4Sub->sSub.nCairnAnimState = 3;
       }
@@ -1998,7 +1988,7 @@ static void __stdcall Q04_ActivateCairnStonesAndTree(char bDeferGuardDespawn, ch
       pA1Q4Sub->sSub.nCairnAnimState = 3;
     }
     if (pA1Q4Sub->sSub.bTreeObjectSaved == '\x01') {
-      pTreeUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_OBJECT, pA1Q4Sub->sSub.nTreeObjectGUID);
+      pTreeUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, eD2UnitType::UNIT_OBJECT, pA1Q4Sub->sSub.nTreeObjectGUID);
       if (pTreeUnit) {
         D2Common::Units::ChangeAnimMode(pTreeUnit, 1);
       }
@@ -2069,12 +2059,12 @@ void __fastcall Q04_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
 
       QUESTGUID_RemovePlayerFromList(&pA1Q4Sub->sQuestGUID1, nPlayerGUID);
       pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestState == 1) {
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState == 1) {
         return;
       }
@@ -2086,7 +2076,7 @@ void __fastcall Q04_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
       D2UnitStrc* pUnit;
       pA1Q4SubCast = pQuestData->pQuestSpecificData.pA1Q4;
       if (pA1Q4SubCast->sSub.bCairnObjectSaved) {
-        pUnit = UNIT::SUnit::FindUnitFromTable(pQuestArgs->pGame, UNIT_OBJECT, pA1Q4SubCast->sSub.nCainSpawnObjectGUID);
+        pUnit = UNIT::SUnit::FindUnitFromTable(pQuestArgs->pGame, eD2UnitType::UNIT_OBJECT, pA1Q4SubCast->sSub.nCainSpawnObjectGUID);
         if (pUnit && pA1Q4SubCast->sSub.bPendingCairnActivation == '\x01' && pA1Q4SubCast->sSub.bCairnMonsterSaved == '\0') {
           nY = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit);
           Q04_SpawnDeckardCainNpc(pQuestArgs->pGame, D2Common::Units::UNITS_GetRoom(pUnit), D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), nY);
@@ -2095,16 +2085,16 @@ void __fastcall Q04_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
       }
     } else if (nGossipIndex == 0x28) {
       pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestState != 1) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (bQuestState != 1 && pA1Q4Sub->sSub.bQuestObjectsActivated == '\0' && pQuestData->nStateFlag < 6) {
           QuestStartDebugNotify(pQuestData);
           Q04_ActivateCairnStonesAndTree('\0', '\x01', pQuestData);
           QUEST_SetStateFlag(pQuestData, 7, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x458);
           pQuestData->nQuestPacketFlags = '\0';
           QUEST_SetStateAndBroadcast(pQuestData, 5, pQuestArgs->pPlayer, (::fpExecuteOnUnitFunction)Q04_NotifyQuestStateToPlayer, 1);
-          QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+          QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
           UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q04_MarkCannotComplete);
           pA1Q4Sub->sSub.nStonesUnitGUID = 1;
         }
@@ -2132,26 +2122,26 @@ void __fastcall Q04_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     D2QuestDataA1Q4Strc* pA1Q1Sub;
     pA1Q1Sub = pQuestData->pQuestSpecificData.pA1Q4;
     BOOL bQuestState;
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
-      pCainQuestData2 = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheSearchForCain);
+      pCainQuestData2 = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
       if (pCainQuestData2) {
         pCainQuestData2->pQuestSpecificData.pA1Q4->sSub.bPendingCairnActivation = '\x01';
       }
 
-      QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+      QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
       pA1Q1Sub->sSub.nCairnAnimState = 3;
       pA1Q1Sub->sSub.bStonesRestorePending = 1;
       pA1Q1Sub->sSub.bStonesSolved = 1;
     } else {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_FinishedInPreviousGame);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
       if (bQuestState == 1) {
-        pCainQuestData2 = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheSearchForCain);
+        pCainQuestData2 = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
         if (pCainQuestData2) {
           pCainQuestData2->pQuestSpecificData.pA1Q4->sSub.bPendingCairnActivation = '\x01';
         }
 
-        pCainQuestData2 = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheSearchForCain);
+        pCainQuestData2 = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
         if (pCainQuestData2) {
           pCainQuestData2->pQuestSpecificData.pA1Q4->sSub.bRewardReady = 1;
         }
@@ -2160,7 +2150,7 @@ void __fastcall Q04_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
         pA1Q1Sub->sSub.bStonesRestorePending = 1;
         pA1Q1Sub->sSub.bStonesSolved = 1;
       } else {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x04);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x04);
         if (bQuestState == 1) {
           pQuestData->nStateFlagPrev = 4;
           pQuestData->nStateFlag = 5;
@@ -2170,11 +2160,11 @@ void __fastcall Q04_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
           pA1Q1Sub->sSub.bScrollOfInifussFound = 1;
           pA1Q1Sub->sSub.nStonesUnitGUID = 1;
         } else {
-          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x03);
+          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x03);
           if (bQuestState == 1) {
             pQuestData->nStateFlag = 3;
           } else {
-            bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Step0x02);
+            bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x02);
             if (bQuestState != 1) {
               goto apply_held_scroll_state;
             }
@@ -2234,7 +2224,7 @@ void __fastcall Q04_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->sStateFunctions.fpQuestStateHandler[9] = Q04_Callback09_PlayerDroppedWithQuestItem;
     pQuestData->sStateFunctions.fpQuestStateHandler[8] = Q04_Callback08_MonsterKilled;
     pQuestData->pNpcMessages = A1Q4::aNpcGossipData;
-    pQuestData->nQuestIdReal = QUEST_TheSearchForCain;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_TheSearchForCain;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->bIsActive = '\x01';
     pQuestData->fpStatusFilter = 0;
@@ -2246,7 +2236,7 @@ void __fastcall Q04_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->sStateFunctions.fpQuestStateHandler[2] = Q04_Callback02_NpcDeactivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xd] = Q04_Callback13_PlayerStartedGame;
     pQuestData->fpSequenceFilter = Q04_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_ToolsOfTheTrade);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_ToolsOfTheTrade);
     D2QuestDataA1Q4Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA1Q4Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x95f);
     pQuestData->pQuestSpecificData.pA1Q4 = pQuestSpecificData;
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
@@ -2288,13 +2278,13 @@ void __fastcall Q04_InitData(D2QuestDataStrc * pQuestData) {
 void __fastcall ForceStartQuest(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSearchForCain);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSearchForCain);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (!(bQuestState != 1 && pQuestData->pQuestSpecificData.pA1Q4->sSub.bQuestObjectsActivated == '\0' && pQuestData->nStateFlag < 6)) {
       return;
     }
@@ -2304,7 +2294,7 @@ void __fastcall ForceStartQuest(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     QUEST_SetStateFlag(pQuestData, 7, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x9fd);
     pQuestData->nQuestPacketFlags = '\0';
     QUEST_SetStateAndBroadcast(pQuestData, 5, pUnit, (::fpExecuteOnUnitFunction)Q04_NotifyQuestStateToPlayer, 1);
-    QUEST_SetQuestRecordState(pGame, QUEST_TheSearchForCain, QUESTSTATE_JustCompleted);
+    QUEST_SetQuestRecordState(pGame, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q04_MarkCannotComplete);
 }
 

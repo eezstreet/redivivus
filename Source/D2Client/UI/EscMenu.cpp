@@ -25,9 +25,6 @@
 #include "Source/D2Client/D2ClientRoot.h"
 #include "Source/D2Client/UI/EscMenu.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnEscMenuItemVisible
 #define RECON_FPTD_pfnEscMenuItemVisible
 typedef BOOL (__stdcall *pfnEscMenuItemVisible)();
@@ -58952,7 +58949,7 @@ static void __stdcall ESCMENU_ClickMenuItem(D2UIMouseMsgStrc * pMsg) {
         {
           if (pItemData->fpClickCallback) {
             pItemData->fpClickCallback(pItemData, pMsg);
-            Sound::SOUND_PlaySound(SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
           }
 
           break;
@@ -58967,7 +58964,7 @@ static void __stdcall ESCMENU_ClickMenuItem(D2UIMouseMsgStrc * pMsg) {
             pItemData->fpClickCallback(pItemData, pMsg);
           }
 
-          Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+          Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
           return;
         }
     }
@@ -59023,7 +59020,7 @@ static void ESCMENU_HandleSliderDrag(int32_t nMouseX, int32_t nMouseY) {
         gpEscMenuCurrentTable[gnEscMenuSelectedIndex].fpClickCallback(&gpEscMenuCurrentTable[gnEscMenuSelectedIndex], nullptr);
       }
 
-      Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     }
 }
 
@@ -59073,7 +59070,7 @@ void __stdcall INPUT_EscMenuNavigateNext(D2UIMouseMsgStrc * pMsg) {
       }
     } while (gpEscMenuCurrentTable[gnEscMenuSelectedIndex].nMenuItemType == -1 || (pfnEnableCallback = gpEscMenuCurrentTable[gnEscMenuSelectedIndex].fpVisibilityCheck , pfnEnableCallback && (nNextIndex = (*pfnEnableCallback)() , !nNextIndex)));
 
-    Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
@@ -59091,7 +59088,7 @@ void __stdcall INPUT_EscMenuNavigatePrev(D2UIMouseMsgStrc * pMsg) {
       }
     } while (gpEscMenuCurrentTable[gnEscMenuSelectedIndex].nMenuItemType == -1 || (pfnEnableCallback = gpEscMenuCurrentTable[gnEscMenuSelectedIndex].fpVisibilityCheck , pfnEnableCallback && (nPrevIndex = (*pfnEnableCallback)() , !nPrevIndex)));
 
-    Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
@@ -59122,7 +59119,7 @@ void __stdcall INPUT_EscMenuOptionDecrease(D2UIMouseMsgStrc * pMsg) {
         gpEscMenuCurrentTable[gnEscMenuSelectedIndex].fpClickCallback(&gpEscMenuCurrentTable[gnEscMenuSelectedIndex], nullptr);
       }
 
-      Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     }
 
     pMsg->bHandled = 1;
@@ -59155,7 +59152,7 @@ void __stdcall INPUT_EscMenuOptionIncrease(D2UIMouseMsgStrc * pMsg) {
         gpEscMenuCurrentTable[gnEscMenuSelectedIndex].fpClickCallback(&gpEscMenuCurrentTable[gnEscMenuSelectedIndex], nullptr);
       }
 
-      Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     }
 
     pMsg->bHandled = 1;
@@ -59348,7 +59345,7 @@ void __fastcall ESCMENU_ShowMenu(int32_t bHideUI, int32_t nMenuIndex) {
     eD2UIvars ePrevUIMode;
     if (bHideUI) {
       uint32_t uTableFlags;
-      ePrevUIMode = UI_GAME;
+      ePrevUIMode = eD2UIvars::UI_GAME;
       uTableFlags = 0;
       do {
         gaEscMenuUIFlags[uTableFlags].nSavedState = 0;
@@ -59360,16 +59357,16 @@ void __fastcall ESCMENU_ShowMenu(int32_t bHideUI, int32_t nMenuIndex) {
 
           bShouldHideUI = ui::GetUIFlag(ePrevUIMode);
           if (bShouldHideUI) {
-            ui::SetUIFlag(ePrevUIMode, UI_RESET, 0);
+            ui::SetUIFlag(ePrevUIMode, eD2UIvarsSetType::UI_RESET, 0);
           }
         }
 
         uTableFlags++;
-        ePrevUIMode += UI_INVENTORY;
+        ePrevUIMode += eD2UIvars::UI_INVENTORY;
       } while (uTableFlags < 38);
     }
 
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     switch (nMenuIndex) {
       case 0:
         gpEscMenuItemCount = &gEscMenuHeaderInitData;
@@ -59415,23 +59412,23 @@ void __fastcall ESCMENU_ShowMenu(int32_t bHideUI, int32_t nMenuIndex) {
 
 // 1.14d mac: 000da2bb
 void __fastcall ESCMENU_RestoreUIState(int32_t bRestoreFlags) {
-    BOOL bEscMenuActive = ui::GetUIFlag(UI_ESCMENU);
+    BOOL bEscMenuActive = ui::GetUIFlag(eD2UIvars::UI_ESCMENU);
     if (bEscMenuActive) {
-      ui::SetUIFlag(UI_ESCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_RESET, 0);
     }
     if (!bRestoreFlags) {
       return;
     }
 
-    eD2UIvars eUI = UI_GAME;
+    eD2UIvars eUI = eD2UIvars::UI_GAME;
     uint32_t nFlagOffset = 0;
     do {
       if (gaEscMenuUIFlags[nFlagOffset].nSavedState) {
-        ui::SetUIFlag(eUI, UI_SET, 0);
+        ui::SetUIFlag(eUI, eD2UIvarsSetType::UI_SET, 0);
       }
 
       nFlagOffset++;
-      eUI += UI_INVENTORY;
+      eUI += eD2UIvars::UI_INVENTORY;
     } while (nFlagOffset < 38);
 }
 
@@ -59558,7 +59555,7 @@ void __stdcall DRAW_EscMenu() {
 
 // 1.14d mac: 000dbe5b
 void __fastcall ESCMENU_SwitchToMainMenu(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     gpEscMenuItemCount = &gaEscMenuHeaderOptions;
     gpEscMenuCurrentTable = gaEscMenuOptionsTable;
     gnEscMenuSelectedIndex = gaEscMenuHeaderOptions.nItemCount - 1;
@@ -59577,14 +59574,14 @@ void __fastcall ESCMENU_BackToGame(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc *
 
 // 1.14d mac: 000dcc0f
 void __fastcall ESCMENU_SwitchToSaveExitMenu(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     gpEscMenuItemCount = &gaEscMenuHeaderSaveExit;
     gpEscMenuCurrentTable = gaEscMenuSaveExitTable;
     gnEscMenuSelectedIndex = gaEscMenuHeaderSaveExit.nItemCount - 1;
 }
 
 void __fastcall ESCMENU_SwitchToDeleteCharMenu(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     if (Fog::D2CheckExpansionGame()) {
       gpEscMenuItemCount = &gaEscMenuHeaderDeleteChar;
       gpEscMenuCurrentTable = gaEscMenuDeleteCharTable;
@@ -59597,7 +59594,7 @@ void __fastcall ESCMENU_SwitchToDeleteCharMenu(D2EscMenuItemStrc * pItem, D2UIMo
 }
 
 void __fastcall ESCMENU_SwitchToExpansionSaveExitMenu(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     if (Fog::D2CheckExpansionGame()) {
       gpEscMenuItemCount = &gaEscMenuHeaderExpansionSaveExit;
       gpEscMenuCurrentTable = gaEscMenuExpansionSaveExitTable;
@@ -59611,17 +59608,17 @@ void __fastcall ESCMENU_SwitchToExpansionSaveExitMenu(D2EscMenuItemStrc * pItem,
 
 // 1.14d mac: 000dbdd4
 void __fastcall ESCMENU_ShowControlConfig(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    BOOL BVar1 = ui::GetUIFlag(UI_ESCMENU);
+    BOOL BVar1 = ui::GetUIFlag(eD2UIvars::UI_ESCMENU);
     if (BVar1) {
-      ui::SetUIFlag(UI_ESCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_RESET, 0);
     }
 
-    ui::SetUIFlag(UI_CONFIG, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_CONFIG, eD2UIvarsSetType::UI_SET, 0);
 }
 
 // 1.14d mac: 000dcca1
 void __fastcall ESCMENU_SwitchToMainMenu_alt(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     gpEscMenuItemCount = &gEscMenuHeaderInitData;
     gpEscMenuCurrentTable = gaEscMenuMainTable;
     gnEscMenuSelectedIndex = gEscMenuHeaderInitData.nItemCount - 1;
@@ -59629,7 +59626,7 @@ void __fastcall ESCMENU_SwitchToMainMenu_alt(D2EscMenuItemStrc * pItem, D2UIMous
 
 // 1.14d mac: 000dc11c
 void __fastcall ESCMENU_SwitchToOptionsMenu(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_ESCMENU, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_ESCMENU, eD2UIvarsSetType::UI_SET, 0);
     gpEscMenuItemCount = &gaEscMenuHeaderOptions;
     gpEscMenuCurrentTable = gaEscMenuOptionsTable;
     gnEscMenuSelectedIndex = gaEscMenuHeaderOptions.nItemCount - 1;
@@ -59640,7 +59637,6 @@ static void * keep_0047d5b0 = (0 ? (Unreferenced_0047d5b0(*(int32_t *)0), (void 
 #if !defined(_WIN32) && D2_OS_MAC
 // 00450410: set by the quit-to-desktop item, cleared by its cancel item, read by SendExitGameRequest.
 static uint8_t gbEscMenuQuitRequested = 0;
-
 
 // 1.14d mac: 000d9060
 void __stdcall ESCMENU_ShowConfirmMenuSave() {

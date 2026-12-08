@@ -9,7 +9,6 @@
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Units/Units.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Common/D2UnitStrc.h"

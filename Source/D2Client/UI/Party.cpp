@@ -23,8 +23,6 @@
 #include "Source/D2Client/UI/Party.data.h"
 #include "Source/D2Common/Units/Units.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -38,7 +36,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UiPartyStrc) == 0xd1, "D2_NEW_AT(D2UiPartyStrc): the 32-bit layout must be the 0xd1 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fnSendChatCommand
 #define RECON_FPTD_fnSendChatCommand
@@ -1169,7 +1166,7 @@ void __stdcall INPUT_PartyScreenMouseUp(D2UIMouseMsgStrc * pMsg) {
         GAME::Roster::LeaveParty();
       }
     } else {
-      ui::SetUIFlag(UI_PARTYSCREEN, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_PARTYSCREEN, eD2UIvarsSetType::UI_RESET, 0);
     }
 
     clear_queued_clicks_and_consume:
@@ -1287,7 +1284,7 @@ void __stdcall UI_DrawPartyMembers() {
 
       UI_DrawPartyMemberClass(nY + 0xc, pUiParty->nCharType, dwColor);
       UI_DrawPartyMemberLevel(pUiParty->nCharLevel, dwColor, nY + 0xc);
-      if (bSameParty && pUiParty->eLevelId != LEVEL_None) {
+      if (bSameParty && pUiParty->eLevelId != eD2LevelId::LEVEL_None) {
         UI_DrawPartyMemberLevelName(pUiParty, dwColor, nY);
       }
 

@@ -10,19 +10,9 @@
 #include "Source/D2Game/Quests/A2Q6.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA3Q2Strc) == 0xb0, "D2_NEW_AT(D2QuestDataA3Q2Strc): the 32-bit layout must be the 0xb0 bytes 1.14d allocates");
-
 
 namespace D2Game::Quests::QUESTS::A3Q2 {
 
@@ -31,10 +21,10 @@ namespace D2Game::Quests::QUESTS::A3Q2 {
 BOOL __fastcall Q19_PlayerNotifyKhalimsWill(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestState) {
       /* GetQuestState(KhalimsWill, FinishedInPreviousGame): also skip if finished in
-                         a prior game; else push turn-in update 0x10 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_FinishedInPreviousGame);
+                         a prior game; else push turn-in update 0x10 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
       if (!bQuestState) {
         QUEST_SendQuestUpdateToPlayer(pGame, pUnit, 0x10);
       }
@@ -90,29 +80,29 @@ void __fastcall Q19_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       case 0x21f:
         QUEST_SetStateFlag(pQuestData, 2, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a3q2.cpp", 0x1f8);
       /* SetQuestState(KhalimsWill, Step0x02): dialog 0x21f -> mark quest
-                         started/intro step set */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x02);
+                         started/intro step set */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02);
       pQuestData->pQuestSpecificData.pA3Q2->bQuestCompleted = '\x01';
       pQuestData->sStateFunctions.fpQuestStateHandler[2] = Q19_Callback02_NpcDeactivate;
       return;
       case 0x221:
         /* SetQuestState(KhalimsWill, Step0x03): dialog 0x221 -> Khalim's Eye step
-                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x03);
+                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x03);
       return;
       case 0x220:
         /* SetQuestState(KhalimsWill, Step0x06): dialog 0x220 -> Khalim's Heart step
-                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x06);
+                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x06);
       return;
       case 0x222:
         /* SetQuestState(KhalimsWill, Step0x04): dialog 0x222 -> Khalim's Brain step
-                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x04);
+                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x04);
       return;
       case 0x223:
         /* SetQuestState(KhalimsWill, Step0x05): dialog 0x223 -> Khalim's Flail step
-                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x05);
+                         discussed/turned in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x05);
       return;
       case 0x224:
         /* SetQuestState(KhalimsWill, Step0x07): dialog 0x224 -> assembled Khalim's Will
-                         / final step set */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x07);
+                         / final step set */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x07);
     }
 }
 
@@ -161,21 +151,21 @@ static void __fastcall Q19_SendQuestStatePacket(uint8_t bStateByte, D2QuestDataS
 void __fastcall Q19_Callback04_ItemPickedUp(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2BitBufferStrc* pBitBuffer = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_AbleGoToAct3, QUESTSTATE_Completed) || D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Completed)) {
+    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed) || D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Completed)) {
       return;
     }
 
     uint32_t nItemCode = D2Common::ITEMS::Items::ITEM_GetItemsTxt_szCode(pQuestArgs->pTarget);
     bool bNoStep05 = false;
     bool bNoStep07 = false;
-    D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x02);
-    D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x03);
-    D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x04);
-    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x05)) {
+    D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02);
+    D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x03);
+    D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x04);
+    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x05)) {
       bNoStep05 = true;
     }
-    D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x06);
-    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x07)) {
+    D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x06);
+    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x07)) {
       bNoStep07 = true;
     }
 
@@ -202,7 +192,7 @@ void __fastcall Q19_Callback04_ItemPickedUp(D2QuestDataStrc * pQuestData, D2Ques
         pQuestData->nStateFlagPrev = 7;
       }
 
-      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_AbleGoToAct3, QUESTSTATE_Completed)) {
+      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
         return;
       }
 
@@ -261,15 +251,15 @@ void __fastcall Q19_Callback04_ItemPickedUp(D2QuestDataStrc * pQuestData, D2Ques
 void __fastcall Q19_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2BitBufferStrc* pBitBuffer = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Completed)) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Completed)) {
       return;
     }
 
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x07)) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x07)) {
       pQuestData->nStateFlag = 2;
       pQuestData->nStateFlagPrev = 7;
     } else {
-      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x02)) {
+      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02)) {
         pQuestData->nStateFlag = 2;
         pQuestData->nStateFlagPrev = 7;
       }
@@ -286,7 +276,7 @@ void __fastcall Q19_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
 // 1.14d mac: 0022df5f
 BOOL __fastcall OBJOP_UseStairDirect(D2ObjectOperateFnArg * pOperation) {
     D2UnitStrc* pVictim = pOperation->sArg.pVictim;
-    if (pVictim && pVictim->eAnimMode.ePlayerMode == Walk) {
+    if (pVictim && pVictim->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Walk) {
       A2Q6::TakeStairs(pOperation);
     }
 
@@ -297,16 +287,16 @@ BOOL __fastcall OBJOP_UseStairDirect(D2ObjectOperateFnArg * pOperation) {
 // Slot from objects.txt OperateFn 45.
 // 1.14d mac: 0022df85
 BOOL __fastcall OBJOP_A3Q2_PullSewerLever(D2ObjectOperateFnArg * pOperation) {
-    if (D2Common::Units::GetAnimModeInline(pOperation->sArg.pVictim) == eD2ObjectAnimMode_ns::Neutral) {
-      D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_KhalimsWill);
+    if (D2Common::Units::GetAnimModeInline(pOperation->sArg.pVictim) == eD2ObjectAnimMode::Neutral) {
+      D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
       if (pQuestData) {
         D2QuestDataA3Q2Strc* pQuestSpecific = pQuestData->pQuestSpecificData.pA3Q2;
         if (pQuestSpecific->bSewerStairsInitialized != 1) {
           return 0;
         }
 
-        if (UNIT::SUnit::FindUnitFromTable(pOperation->sArg.pGame, UNIT_OBJECT, pQuestSpecific->nSewerStairsGUID)) {
-          D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(Operating));
+        if (UNIT::SUnit::FindUnitFromTable(pOperation->sArg.pGame, eD2UnitType::UNIT_OBJECT, pQuestSpecific->nSewerStairsGUID)) {
+          D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode::Operating));
           D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pOperation->nObjectClassId);
           GAME::Event::SetEvent(pOperation->sArg.pGame, pOperation->sArg.pVictim, 1, (pObjectsTxt->FrameCnt[1] >> 8) + pOperation->sArg.pGame->dwGameFrame, 0, 0);
           pQuestSpecific->nSewerStairsUpdateMode = 2;
@@ -328,7 +318,7 @@ void __fastcall Q19_UpdateSewerStairsObject(D2QuestDataStrc * pQuestData, D2Unit
       return;
     }
 
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_OBJECT, pA1Q2Data->nSewerStairsGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, eD2UnitType::UNIT_OBJECT, pA1Q2Data->nSewerStairsGUID);
     if (!pUnit) {
       pA1Q2Data->nSewerStairsUpdateMode = 2;
       return;
@@ -350,7 +340,7 @@ void __fastcall Q19_UpdateSewerStairsObject(D2QuestDataStrc * pQuestData, D2Unit
 // 1.14d mac: 0022e149
 void __fastcall Objects_InitFn41_SewerStairs(D2ObjectInitFnArg * pInitArg) {
     int32_t nObjectGUID;
-    D2QuestDataStrc* pDVar2 = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_KhalimsWill);
+    D2QuestDataStrc* pDVar2 = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
     if (!pDVar2) {
       return;
     }
@@ -375,7 +365,7 @@ void __fastcall Objects_InitFn41_SewerStairs(D2ObjectInitFnArg * pInitArg) {
 // Objects_InitFn42 (Khalim's Will, InitFn42). Object init for a related quest object: while quest is still in intro state, sets the object update flag to 2. No QuestRecord transitions.
 // 1.14d mac: 0022e1a9
 void __fastcall Objects_InitFn42_SewerLever(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_KhalimsWill);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
     if (!(pQuestData && pQuestData->bIsNotIntroduction == '\0')) {
       return;
     }
@@ -388,13 +378,13 @@ void __fastcall Objects_InitFn42_SewerLever(D2ObjectInitFnArg * pInitArg) {
 void __fastcall Q19_OnPlayerCubeKhalimsWill(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2UnitDataPlayerStrc* pDVar2 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar2->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar3 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Completed);
+    BOOL BVar3 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Completed);
     if (!BVar3) {
       /* GetQuestState(KhalimsWill, RewardAwaits): turn-in pending state read (result
-                         unused beyond branch) */ D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_RewardAwaits);
+                         unused beyond branch) */ D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_RewardAwaits);
     }
 
-    D2QuestDataStrc* pDVar4 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_KhalimsWill);
+    D2QuestDataStrc* pDVar4 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
     if (!pDVar4) {
       return;
     }
@@ -415,7 +405,7 @@ BOOL __fastcall Q19_CheckPlayerHasKhalimsEye(::SGAMEDATA * pGame, D2UnitStrc * p
       D2QuestDataStrc* pDVar2;
       pDVar1 = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20326671);
       if (!pDVar1) {
-        pDVar2 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_KhalimsWill);
+        pDVar2 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
         if (pDVar2) {
           pDVar2->pQuestSpecificData.pA3Q2->nKhalimsEyeCount++;
         }
@@ -433,7 +423,7 @@ BOOL __fastcall Q19_CheckPlayerHasKhalimsBrain(::SGAMEDATA * pGame, D2UnitStrc *
       D2QuestDataStrc* pDVar2;
       pDVar1 = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20326671);
       if (!pDVar1) {
-        pDVar2 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_KhalimsWill);
+        pDVar2 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
         if (pDVar2) {
           pDVar2->pQuestSpecificData.pA3Q2->nKhalimsEyeCount++;
         }
@@ -451,7 +441,7 @@ BOOL __fastcall Q19_CheckPlayerHasKhalimsHeart(::SGAMEDATA * pGame, D2UnitStrc *
       D2QuestDataStrc* pDVar2;
       pDVar1 = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20326671);
       if (!pDVar1) {
-        pDVar2 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_KhalimsWill);
+        pDVar2 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
         if (pDVar2) {
           pDVar2->pQuestSpecificData.pA3Q2->nKhalimsEyeCount++;
         }
@@ -476,13 +466,13 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop1(D2ObjectOperateFnArg * pOpera
     if (nGoldDropCount > 0) {
       int iVar2 = nGoldDropCount;
       do {
-        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, QUALITY_NORMAL);
+        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, eD2ItemQuality::QUALITY_NORMAL);
         --iVar2;
       } while (iVar2);
     }
 
     pOperation->sArg.pVictim->dwDropItemCode = 0x20726871;
-    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_KhalimsWill);
+    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
     if (pKhalimsWillQuestData) {
       D2QuestDataA3Q2Strc* pDVar1;
       pDVar1 = pKhalimsWillQuestData->pQuestSpecificData.pA3Q2;
@@ -491,7 +481,7 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop1(D2ObjectOperateFnArg * pOpera
       if (pDVar1->nKhalimsEyeCount > 0) {
         int iHeartDropIdx = 0;
         do {
-          pDroppedUnit = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_NORMAL, &nDropResult, nullptr, -1, 1);
+          pDroppedUnit = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_NORMAL, &nDropResult, nullptr, -1, 1);
           if (pDroppedUnit) {
             pDVar1->nKhalimsBrainCount++;
             pDVar1->bKhalimsBrainDropped = 1;
@@ -502,7 +492,7 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop1(D2ObjectOperateFnArg * pOpera
       }
     }
 
-    Objects::ObjectsMode::RollChestDrops(pOperation, QUALITY_MAGIC);
+    Objects::ObjectsMode::RollChestDrops(pOperation, eD2ItemQuality::QUALITY_MAGIC);
     return 0;
 }
 
@@ -521,13 +511,13 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop2(D2ObjectOperateFnArg * pOpera
     if (nGoldDropCount > 0) {
       int iVar2 = nGoldDropCount;
       do {
-        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, QUALITY_NORMAL);
+        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, eD2ItemQuality::QUALITY_NORMAL);
         --iVar2;
       } while (iVar2);
     }
 
     pOperation->sArg.pVictim->dwDropItemCode = 0x20796571;
-    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_KhalimsWill);
+    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
     if (pKhalimsWillQuestData) {
       D2QuestDataA3Q2Strc* pDVar1;
       pDVar1 = pKhalimsWillQuestData->pQuestSpecificData.pA3Q2;
@@ -536,7 +526,7 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop2(D2ObjectOperateFnArg * pOpera
       if (pDVar1->nKhalimsEyeCount > 0) {
         int iEyeDropIdx = 0;
         do {
-          pDroppedUnit = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_NORMAL, &nDropResult, nullptr, -1, 1);
+          pDroppedUnit = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_NORMAL, &nDropResult, nullptr, -1, 1);
           if (pDroppedUnit) {
             pDVar1->nKhalimsFlailCount++;
             pDVar1->bKhalimsFlailDropped = 1;
@@ -547,7 +537,7 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop2(D2ObjectOperateFnArg * pOpera
       }
     }
 
-    Objects::ObjectsMode::RollChestDrops(pOperation, QUALITY_MAGIC);
+    Objects::ObjectsMode::RollChestDrops(pOperation, eD2ItemQuality::QUALITY_MAGIC);
     return 0;
 }
 
@@ -566,13 +556,13 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop3(D2ObjectOperateFnArg * pOpera
     if (nGoldDropCount > 0) {
       int iVar2 = nGoldDropCount;
       do {
-        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, QUALITY_NORMAL);
+        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, eD2ItemQuality::QUALITY_NORMAL);
         --iVar2;
       } while (iVar2);
     }
 
     pOperation->sArg.pVictim->dwDropItemCode = 0x20726271;
-    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_KhalimsWill);
+    D2QuestDataStrc* pKhalimsWillQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_KhalimsWill);
     if (pKhalimsWillQuestData) {
       D2QuestDataA3Q2Strc* pDVar1;
       pDVar1 = pKhalimsWillQuestData->pQuestSpecificData.pA3Q2;
@@ -581,7 +571,7 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop3(D2ObjectOperateFnArg * pOpera
       if (pDVar1->nKhalimsEyeCount > 0) {
         int iBrainDropIdx = 0;
         do {
-          pDroppedUnit = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_NORMAL, &nDropResult, nullptr, -1, 1);
+          pDroppedUnit = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_NORMAL, &nDropResult, nullptr, -1, 1);
           if (pDroppedUnit) {
             pDVar1->nKhalimsHeartCount++;
             pDVar1->bKhalimsHeartDropped = 1;
@@ -592,7 +582,7 @@ BOOL __fastcall OBJOP_A3Q2_KhalimsRelicPortalDrop3(D2ObjectOperateFnArg * pOpera
       }
     }
 
-    Objects::ObjectsMode::RollChestDrops(pOperation, QUALITY_MAGIC);
+    Objects::ObjectsMode::RollChestDrops(pOperation, eD2ItemQuality::QUALITY_MAGIC);
     return 0;
 }
 
@@ -605,7 +595,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
     if (nTargetClassId == 0xf5) {
       bool bTempleNotDone;
       if (pQuestData->nStateFlag >= 1) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x02);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02);
         if (!bQuestState) {
           return true;
         }
@@ -615,7 +605,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pQuestItem = ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20316671);
       if (pQuestItem) {
         nItemCount = 1;
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x05);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x05);
         if (!bQuestState) {
           return true;
         }
@@ -624,7 +614,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pQuestItem = ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20796571);
       if (pQuestItem) {
         nItemCount++;
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x03);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x03);
         if (!bQuestState) {
           return true;
         }
@@ -633,7 +623,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pQuestItem = ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20726871);
       if (pQuestItem) {
         nItemCount++;
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x06);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x06);
         if (!bQuestState) {
           return true;
         }
@@ -642,7 +632,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pQuestItem = ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20726271);
       if (pQuestItem) {
         nItemCount++;
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x04);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x04);
         if (!bQuestState) {
           return true;
         }
@@ -650,7 +640,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
 
       pQuestItem = ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20326671);
       if (pQuestItem) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x07);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x07);
         if (!bQuestState) {
           bTempleNotDone = (bool)A3Q6::Q23_IsBlackenedTempleNotDone(pQuestData->pGame);
           if (bTempleNotDone) {
@@ -659,7 +649,7 @@ bool __fastcall Q19_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
         }
       }
       if (nItemCount == 4) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_KhalimsWill, QUESTSTATE_Step0x05);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x05);
         if (!bQuestState) {
           return true;
         }
@@ -678,7 +668,7 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (GetClassIdInline(pQuestArgs->pTarget) != 0xf5) {
       return;
     }
-    if (pQuestData->nStateFlag >= 1 && !D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x02)) {
+    if (pQuestData->nStateFlag >= 1 && !D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02)) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 0);
       return;
     }
@@ -691,8 +681,8 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     BOOL bHasBrain = FALSE;
     if (ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pQuestArgs->pPlayer, 0x20326671)) {
       bHasWill = TRUE;
-      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x07)) {
-        D2QuestDataStrc* pBlackenedTempleQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheBlackenedTemple);
+      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x07)) {
+        D2QuestDataStrc* pBlackenedTempleQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheBlackenedTemple);
         bool bTempleNotDone = true;
         if (pBlackenedTempleQuest) {
           bTempleNotDone = !pBlackenedTempleQuest->pQuestSpecificData.pA3Q5->bJerhynAiActive;
@@ -706,7 +696,7 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pQuestArgs->pPlayer, 0x20316671)) {
       nKhalimPartsHeld = 1;
       bHasFlail = TRUE;
-      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x05)) {
+      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x05)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 4);
         return;
       }
@@ -714,7 +704,7 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pQuestArgs->pPlayer, 0x20796571)) {
       nKhalimPartsHeld++;
       bHasEye = TRUE;
-      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x03)) {
+      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x03)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 1);
         return;
       }
@@ -722,7 +712,7 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pQuestArgs->pPlayer, 0x20726871)) {
       nKhalimPartsHeld++;
       bHasHeart = TRUE;
-      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x06)) {
+      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x06)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 2);
         return;
       }
@@ -730,7 +720,7 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pQuestArgs->pPlayer, 0x20726271)) {
       nKhalimPartsHeld++;
       bHasBrain = TRUE;
-      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x04)) {
+      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x04)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 3);
         return;
       }
@@ -760,7 +750,7 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 0xb);
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_KhalimsWill, QUESTSTATE_Step0x02)) {
+    if (D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02)) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xf5, 6);
     }
 }
@@ -769,20 +759,20 @@ void __fastcall Q19_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 // 1.14d mac: 0022d4c6
 bool __fastcall Q19_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2BitBufferStrc * pBitBufferEx, BYTE * pbyStatusCode) {
     *pbyStatusCode = '\0';
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_AbleGoToAct3, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestState) {
       return true;
     }
 
     /* GetQuestState(KhalimsWill, Step0x02): quest-started bit gates the "in
-                         progress" status flag */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_KhalimsWill, QUESTSTATE_Step0x02);
+                         progress" status flag */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x02);
     if (bQuestState || pQuestData->bIsNotIntroduction != '\0' && pQuestData->nStateFlag >= 2) {
       *pbyStatusCode = '\x01';
     }
 
     int nPartsCount = 0;
     if (ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20326671)) {
-      D2QuestDataStrc* pBlackenedTempleQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheBlackenedTemple);
+      D2QuestDataStrc* pBlackenedTempleQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheBlackenedTemple);
       bool bTempleNotDone = true;
       if (pBlackenedTempleQuest) {
         bTempleNotDone = !pBlackenedTempleQuest->pQuestSpecificData.pA3Q5->bJerhynAiActive;
@@ -817,7 +807,7 @@ bool __fastcall Q19_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
       bHasBrain = TRUE;
     }
     if (nPartsCount == 4) {
-      *pbyStatusCode = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_KhalimsWill, QUESTSTATE_Step0x05) ? 0x5 : 0x7;
+      *pbyStatusCode = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_KhalimsWill, eD2QuestState::QUESTSTATE_Step0x05) ? 0x5 : 0x7;
       return true;
     }
     if (nPartsCount) {
@@ -855,12 +845,12 @@ void __fastcall Q19_InitData(D2QuestDataStrc * pQuestData) {
     ::SGAMEDATA* pQuestDataInternal = pQuestData->pGame;
     pQuestData->pNpcMessages = A3Q2::aNpcGossipData;
     pQuestData->nStateFlag = 0;
-    pQuestData->nQuestIdReal = QUEST_KhalimsWill;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_KhalimsWill;
     pQuestData->nInitNo = 0;
     pQuestData->fpStatusFilter = Q19_StatusFilter;
     pQuestData->fpActiveFilter = Q19_ActiveFilter;
     pQuestData->fpSequenceFilter = Q19_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_AbleGoToAct3);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_AbleGoToAct3);
     pQuestData->sStateFunctions.fpQuestStateHandler[0] = Q19_Callback00_NpcActivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xb] = Q19_Callback11_ScrollMessage;
     pQuestData->sStateFunctions.fpQuestStateHandler[3] = Q19_Callback03_ChangedLevel;

@@ -7,9 +7,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(::CELLIST) == 0x38, "SMemAlloc(sizeof(CELLIST)): the 32-bit layout must be the 0x38 bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(TSHashObjectChunk<::CELLIST, HASHKEY_NONE>) == 0x18, "SMemAlloc(sizeof(TSHashObjectChunk<CELLIST>)): the 32-bit chunk must be the 0x18 bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnEHHandlerRoutine
 #define RECON_FPTD_pfnEHHandlerRoutine
 typedef _EXCEPTION_DISPOSITION (*pfnEHHandlerRoutine)(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext);
@@ -775,7 +772,6 @@ template<> __attribute__((noinline)) inline void TSGrowableArray<CELLIST>::Reall
 
 #undef CELLIST_OF_TERM
 #undef CELLIST_TERM_OFFSET
-
 
 template<> void TSGrowableArray<CELLIST>::Reserve(uint32_t nCount, int32_t bRound) {
     nCount = nCount + this->m_count;

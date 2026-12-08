@@ -24,9 +24,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Skills/Skills.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static D2ClassIconWithNameStrc pSpellsClassSkillicon[7] = {
     {
         /* .pD2Archive = */ nullptr,
@@ -461,7 +458,7 @@ void __fastcall SPELLSEL_DrawSkillIconWithQuantity(DC6 * pDC6, short * pSkillId,
             if (iVar1) {
               bIsStackable = D2Common::ITEMS::Items::IsStackable(pPlayerUnit_lcl);
               if (bIsStackable) {
-                nQuantity = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayerUnit_lcl, UNITSTAT_quantity, 0);
+                nQuantity = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayerUnit_lcl, eD2UnitStat::UNITSTAT_quantity, 0);
               }
             }
           }
@@ -476,13 +473,13 @@ void __fastcall SPELLSEL_DrawSkillIconWithQuantity(DC6 * pDC6, short * pSkillId,
               pPlayerUnit_lcl = pAltWeapon;
             }
             if (pPlayerUnit_lcl) {
-              bIsWeaponType = D2Common::ITEMS::Items::ITEMS_IsA(pPlayerUnit_lcl, ITEMTYPE_Weapon);
+              bIsWeaponType = D2Common::ITEMS::Items::ITEMS_IsA(pPlayerUnit_lcl, eD2ItemTypes::ITEMTYPE_Weapon);
               if (bIsWeaponType) {
                 iVar1 = D2Common::ITEMS::Items::ITEM_GetTxtItemTypes_throwable(pPlayerUnit_lcl);
                 if (iVar1) {
                   bIsStackable = D2Common::ITEMS::Items::IsStackable(pPlayerUnit_lcl);
                   if (bIsStackable) {
-                    nQuantity = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayerUnit_lcl, UNITSTAT_quantity, 0);
+                    nQuantity = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayerUnit_lcl, eD2UnitStat::UNITSTAT_quantity, 0);
                   }
                 }
               }
@@ -649,8 +646,8 @@ void __stdcall INPUT_SpellSelectClick(D2UIMouseMsgStrc * pMsg) {
         if (pSkill) {
           int nChargesLeft;
           if (D2Common::Skills::GetOwnerGUID(pSkill) != -1 && D2Common::Skills::SKILLS_GetSkillData(pSkill, nullptr, nullptr, nullptr, &nChargesLeft) && nChargesLeft <= 0) {
-            if (ui::GetUIFlag(UI_SKILLSELECT)) {
-              ui::SetUIFlag(UI_SKILLSELECT, UI_RESET, 0);
+            if (ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT)) {
+              ui::SetUIFlag(eD2UIvars::UI_SKILLSELECT, eD2UIvarsSetType::UI_RESET, 0);
             }
 
             pMsg->dwResult = 0;
@@ -660,7 +657,7 @@ void __stdcall INPUT_SpellSelectClick(D2UIMouseMsgStrc * pMsg) {
           }
 
           GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x3c, (gbSpellSelMouseHandFlag ? 0x80000000 : 0) + gSpellSelGridRegion.aLeftHandSlots[i], gSpellSelGridRegion.aRightHandSlots[i]);
-          ui::SetUIFlag(UI_SKILLSELECT, UI_RESET, 0);
+          ui::SetUIFlag(eD2UIvars::UI_SKILLSELECT, eD2UIvarsSetType::UI_RESET, 0);
           gbSpellSelMouseHandFlag = 0;
           bHandled = TRUE;
           GAME::Game::UI_ResetInputState();
@@ -668,8 +665,8 @@ void __stdcall INPUT_SpellSelectClick(D2UIMouseMsgStrc * pMsg) {
       }
     }
 
-    if (nInitialMouseY <= Inv::ScreenSizeY - 0x31 && !bHandled && ui::GetUIFlag(UI_SKILLSELECT)) {
-      ui::SetUIFlag(UI_SKILLSELECT, UI_RESET, 0);
+    if (nInitialMouseY <= Inv::ScreenSizeY - 0x31 && !bHandled && ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT)) {
+      ui::SetUIFlag(eD2UIvars::UI_SKILLSELECT, eD2UIvarsSetType::UI_RESET, 0);
     }
 
     pMsg->dwResult = 0;
@@ -1136,7 +1133,7 @@ void __stdcall SPELLSEL_ClearWaitingForSkillFlag() {
 int __stdcall SPELLSEL_IsWaitingForSkill() {
     D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
     if (pUnit) {
-      BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable);
+      BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable);
       if (!eState) {
         return BooleanWaitingForSkillingMaybe;
       }
@@ -1240,7 +1237,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
     SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1083), 0x19);
     SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1084), 0x25);
     SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1085), 0x31);
-    if (nD2PlayerClassID == CLASS_AMAZON) {
+    if (nD2PlayerClassID == eD2PlayerClassID::CLASS_AMAZON) {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1088), 0x96);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1089), 0xa2);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1086), 0xae);
@@ -1252,7 +1249,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1086), 0x17f);
       return;
     }
-    if (nD2PlayerClassID == CLASS_PALADIN) {
+    if (nD2PlayerClassID == eD2PlayerClassID::CLASS_PALADIN) {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x108e), 0x9c);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x108f), 0xa8);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1090), 0x108);
@@ -1261,7 +1258,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1086), 0x17e);
       return;
     }
-    if (nD2PlayerClassID == CLASS_NECROMANCER) {
+    if (nD2PlayerClassID == eD2PlayerClassID::CLASS_NECROMANCER) {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1092), 0x9c);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1087), 0xa8);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1093), 0x102);
@@ -1270,7 +1267,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1095), 0x178);
       return;
     }
-    if (nD2PlayerClassID == CLASS_BARBARIAN) {
+    if (nD2PlayerClassID == eD2PlayerClassID::CLASS_BARBARIAN) {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1096), 0xa2);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1097), 0x108);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1098), 0x114);
@@ -1278,7 +1275,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1086), 0x17e);
       return;
     }
-    if (nD2PlayerClassID == CLASS_SORCERESS) {
+    if (nD2PlayerClassID == eD2PlayerClassID::CLASS_SORCERESS) {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1099), 0x9c);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1087), 0xa8);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x109a), 0x108);
@@ -1287,7 +1284,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x1087), 0x17e);
       return;
     }
-    if (nD2PlayerClassID == CLASS_ASSASSIN) {
+    if (nD2PlayerClassID == eD2PlayerClassID::CLASS_ASSASSIN) {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x57f4), 0x96);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x57f5), 0xa2);
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x57f2), 0x108);
@@ -1295,7 +1292,7 @@ void __stdcall DRAW_UI_SkillsWindow_II() {
       SPELLSEL_DrawTabHeader(D2Lang::StrTable::strtable::GetLocaleString(0x57f1), 0x172);
       return;
     }
-    if (nD2PlayerClassID != CLASS_DRUID) {
+    if (nD2PlayerClassID != eD2PlayerClassID::CLASS_DRUID) {
       return;
     }
 
@@ -1505,7 +1502,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
       return;
     }
     if ((int)nClickX > ui::ScreenSizeX - Inv::gnPanelOffsetX - 0x140 && (int)nClickX < ui::ScreenSizeX - Inv::gnPanelOffsetX - 0x58) {
-      nTmpResult = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_newskills, 0);
+      nTmpResult = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, 0);
       if (nTmpResult <= 0) {
         nPrevActiveTab = 0;
         nTmpResult = D2Common::Skills::AmountOfSkillsByClassId(nClassId);
@@ -1518,7 +1515,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
               if (pSkillDesc) {
                 if (nSkillTreeActiveTab == pSkillDesc->skillpage && (nTmpResult = SPELLSEL_GetSkillTreeRowOffset(pSkillDesc->skillrow) , (int)nClickY > nTmpResult - 0x30 && (int)nClickY < nTmpResult) && (nTmpResult = SPELLSEL_GetSkillTreeColumnOffset(pSkillDesc->skillcolumn) , (int)nClickX > nTmpResult && (int)nClickX < nTmpResult + 0x30 && !gaSpellSelSkillTreeState[nPrevActiveTab] && !(pSkillTxt->aFlagBytes[0] & (uint8_t)Fog::BitBuffer::gadwBitMasks[4]))) {
                   GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x3c, (int)pSkillTxt->skill, -1);
-                  ui::SetUIFlag(UI_SKILLTREE, UI_RESET, 0);
+                  ui::SetUIFlag(eD2UIvars::UI_SKILLTREE, eD2UIvarsSetType::UI_RESET, 0);
                 } else {
                   pMsg->bHandled = 1;
                   pMsg->dwResult = 0;
@@ -1551,7 +1548,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
           nSkillTreeActiveTab = 1;
         }
         if (nSkillTreeActiveTab != nPrevActiveTab) {
-          Sound::SOUND_PlaySound(SOUND_CURSOR_SWITCH, nullptr, 0, 0, 0);
+          Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SWITCH, nullptr, 0, 0, 0);
         }
       }
 
@@ -1576,7 +1573,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
 
     nSkillListIdx = SKILLTREE_IsMouseOnSkillNode(nTmpResult, nPrevActiveTab, 0x22, 0x22);
     if (nSkillListIdx) {
-      Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
       gbSpellSelSkillTreeBackground = 1;
     }
 
@@ -1586,7 +1583,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
       return;
     }
     nPrevActiveTab = 0;
-    nTmpResult = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_newskills, 0);
+    nTmpResult = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, 0);
     if (nTmpResult > 0) {
       nTmpResult = D2Common::Skills::AmountOfSkillsByClassId(nClassId);
       if (nTmpResult > 0) {
@@ -1605,7 +1602,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
                   Cursor::UI_HandleCursorMouseMove(pMsg);
                   pMsg->bHandled = 1;
                   pMsg->dwResult = 0;
-                  Sound::SOUND_PlaySound(SOUND_CURSOR_POINT_DROP, nullptr, 0, 0, 0);
+                  Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_POINT_DROP, nullptr, 0, 0, 0);
                   Storm::SMsgBreakHandlerChain(pMsg);
                   return;
                 }
@@ -1677,7 +1674,7 @@ void __stdcall ClickOnScreenSkillWindow(D2UIMouseMsgStrc * pMsg) {
         return;
       }
 
-      nNewSkills = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_newskills, 0);
+      nNewSkills = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, 0);
       if (nNewSkills > 0) {
         skillIdOfClass = 0;
         nSkillCount = D2Common::Skills::AmountOfSkillsByClassId(classId);
@@ -1767,7 +1764,7 @@ void __stdcall ClickOnScreenSkillWindow(D2UIMouseMsgStrc * pMsg) {
 
     nSkillIdx = SKILLTREE_IsMouseOnSkillNode(nNewSkills, skillIdOfClass, 0x22, 0x22);
     if (nSkillIdx) {
-      ui::SetUIFlag(UI_SKILLTREE, UI_TOGGLE, 0);
+      ui::SetUIFlag(eD2UIvars::UI_SKILLTREE, eD2UIvarsSetType::UI_TOGGLE, 0);
     }
 
     consume_click:
@@ -1921,10 +1918,10 @@ void __stdcall DRAW_UI_SkillSkillsWithAvailableSkills() {
     wszNewSkills[7] = L'\0';
     wszNewSkills[8] = L'\0';
     wszNewSkills[9] = L'\0';
-    wsprintfA(szNewSkills, "%i", D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, UNITSTAT_newskills, 0));
+    wsprintfA(szNewSkills, "%i", D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, eD2UnitStat::UNITSTAT_newskills, 0));
     D2Lang::UTF8_ConvertToWideChar(wszNewSkills, szNewSkills, 9);
     D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
-    if ((pUnit && D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) || BooleanWaitingForSkillingMaybe) {
+    if ((pUnit && D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) || BooleanWaitingForSkillingMaybe) {
       D2Win::Src::D2WinFont::DRAW_text(wszNewSkills, ui::ScreenSizeX - Inv::gnPanelOffsetX - 0x34, Inv::ScreenSizeY + Inv::gnPanelOffsetY - 400, 1, 0);
     } else {
       D2Win::Src::D2WinFont::DRAW_text(wszNewSkills, ui::ScreenSizeX - Inv::gnPanelOffsetX - 0x34, Inv::gnPanelOffsetY + Inv::ScreenSizeY - 400, 0, 0);
@@ -1932,7 +1929,7 @@ void __stdcall DRAW_UI_SkillSkillsWithAvailableSkills() {
 
     BOOL bCanSkill;
     int nCurLevel;
-    int32_t nNewSkillPoints = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, UNITSTAT_newskills, 0);
+    int32_t nNewSkillPoints = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, eD2UnitStat::UNITSTAT_newskills, 0);
     for (int i = 0; i < D2Common::Skills::AmountOfSkillsByClassId(nClassId); i++) {
       eD2Skills eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(nClassId, i);
       D2SkillsTxt* pSkillTxt = D2Common::Skills::TXT_Skills_GetLineInline(eSkill);
@@ -2060,7 +2057,7 @@ void __stdcall DRAW_UI_SkillWindow() {
     gnSpellSelSkillTreeClickY = 1;
     SPELLSEL_DrawSkilltreeBackground(pSpellsClassSkilltree[static_cast<uint32_t>(nD2PlayerClassID)].pD2Archive, nSkillTreeActiveTab);
     DRAW_UI_SkillsWindow_II();
-    int32_t nNewSkills = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_newskills, 0);
+    int32_t nNewSkills = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, 0);
     if (nNewSkills > 0) {
       gbSpellSelSkillTreeScrolling = 1;
       gnSpellSelSkillTreeOffsetY = 1;

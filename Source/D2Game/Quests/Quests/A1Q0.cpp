@@ -5,9 +5,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::A1Q0 {
 
 // Q00_Callback_11 (QUEST_SpokeToWarriv, state-handler slot 0x0b). On a dialog/gossip event from Warriv (NPC class 0x9b) with msg index 0 or 1, marks the "spoke to Warriv" flag SET. Sets QUESTSTATE_Completed on QUEST_SpokeToWarriv (used here as a one-shot "already greeted" bit, not a real player-quest completion). Pseudo-quest: Act 1 intro greeting, no reward/journal.
@@ -19,10 +16,10 @@ void __fastcall Q00_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
 
     ::SGAMEDATA* pGameData = pQuestData->pGame;
     D2UnitStrc* pPlayer = pQuestArgs->pPlayer;
-    /* SetQuestState(QUEST_SpokeToWarriv, QUESTSTATE_Completed): set the one-shot
+    /* SetQuestState(eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed): set the one-shot
                          "already greeted Warriv" bit after Warriv's intro dialog. Reused as a flag,
                          not a rewarded completion. */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pPlayer)->pQuestRecord[pGameData->nDifficulty];
-    D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_SpokeToWarriv, QUESTSTATE_Completed);
+    D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed);
 }
 
 using ::D2Common::Units::GetClassIdInline;
@@ -34,13 +31,13 @@ void __fastcall Q00_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     }
 
     ::SGAMEDATA* pGameData = pQuestData->pGame;
-    /* GetQuestState(QUEST_SpokeToWarriv, QUESTSTATE_Completed): test the "already
+    /* GetQuestState(eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed): test the "already
                          greeted Warriv" bit; if clear (0), queue the first-greeting gossip line. */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGameData->nDifficulty];
-    BOOL bQuestState0 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SpokeToWarriv, QUESTSTATE_Completed);
+    BOOL bQuestState0 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState0) {
       return;
     }
-    /* If state is 0, play Wariv's welcome message */ /* Class ID 3 is Paladin */ if (pQuestArgs->pPlayer && pQuestArgs->pPlayer->nClassId == 3) {
+    /* If state is 0, play Wariv's welcome message */ /* Class ID 3 is Paladin */ if (pQuestArgs->pPlayer && pQuestArgs->pPlayer->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_PALADIN) {
       /* Paladin class has a specific dialog contrary to others */ AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x9b, 1);
       return;
     }
@@ -59,8 +56,8 @@ bool __fastcall Q00_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
 bool __fastcall Q00_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     /* If target is Wariv (Act 1) */ if (nTargetClassId == 0x9b) {
       BOOL bIsQuestInState;
-      /* GetQuestState(QUEST_SpokeToWarriv, QUESTSTATE_Completed): Warriv's intro
-                         gossip stays active only while self "greeted" bit is clear. */ /* If state 0 (completed): active */ bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SpokeToWarriv, QUESTSTATE_Completed);
+      /* GetQuestState(eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed): Warriv's intro
+                         gossip stays active only while self "greeted" bit is clear. */ /* If state 0 (completed): active */ bIsQuestInState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed);
       if (!bIsQuestInState) {
         return true;
       }
@@ -77,7 +74,7 @@ void __fastcall Q00_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA1Q0 = 0;
-    pQuestData->nQuestIdReal = QUEST_SpokeToWarriv;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_SpokeToWarriv;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xb] = Q00_Callback11_ScrollMessage;
     pQuestData->pNpcMessages = A1Q0::aNpcGossipData;
     pQuestData->bIsActive = '\x01';

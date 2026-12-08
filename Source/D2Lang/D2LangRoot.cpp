@@ -5,9 +5,6 @@
 #include "Source/D2Lang/D2Lang.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static D2Utf8DecodeRowStrc gaUtf8DecodeTable[7] = {
     {
         /* .wMask = */ 0x80,

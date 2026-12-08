@@ -33,31 +33,7 @@ typedef void (__fastcall *fpForEachClientFn)(struct D2ClientStrc * pClient, void
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2BNetSystemInfoStrc
-#define D2_DEFINED_D2BNetSystemInfoStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2BNetSystemInfoStrc {
-    /* 0x000 */ uint32_t adwHeader[10]; // copied to FF01 pkt+0x01..+0x25
-    /* 0x028 */ char szCompilationData[128]; // SStrCopy 0x80 -> pkt+0x29
-    /* 0x0A8 */ uint32_t dw0xA8; // -> pkt+0xa9
-    /* 0x0AC */ uint32_t dw0xAC; // -> pkt+0x10b; +0xb0 -> pkt+0xad
-    /* 0x0B0 */ uint32_t dw0xB0; // -> pkt+0x10f
-    /* 0x0B4 */ uint32_t dw0xB4; // -> pkt+0xb1
-    /* 0x0B8 */ uint32_t dw0xB8;
-    /* 0x0BC */ uint32_t dw0xBC;
-    /* 0x0C0 */ uint32_t dw0xC0; // -> pkt+0xb9
-    /* 0x0C4 */ uint32_t dw0xC4; // -> pkt+0xe5
-    /* 0x0C8 */ uint32_t dw0xC8; // -> pkt+0xe9
-    /* 0x0CC */ uint32_t dw0xCC; // -> pkt+0xed
-    /* 0x0D0 */ uint32_t dw0xD0; // -> pkt+0xf1
-    /* 0x0D4 */ uint16_t w0xD4; // -> pkt+0xf5
-    /* 0x0D6 */ uint32_t adw0xD6[5]; // unaligned; -> pkt+0xf7..+0x107
-    /* 0x0EA */ uint16_t w0xEA; // not read here
-    /* 0x0EC */ uint32_t dw0xEC; // -> pkt+0xbd
-    /* 0x0F0 */ int32_t aSomeInts[8]; // MOVSD.REP 8 -> pkt+0xc1
-    /* 0x110 */ uint32_t dw0x110; // -> pkt+0xe1
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2BNetSystemInfoStrc
+#include "Source/D2Game/D2Game.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 struct D2Game_Line0x13af {
     /* 0x00 */ int32_t nValue;
@@ -68,19 +44,7 @@ struct D2Game_Line0x13af {
 };
 
 #endif // D2_MODULE_D2Game
-#ifndef D2_DEFINED_D2Packet0x5aEventStructure
-#define D2_DEFINED_D2Packet0x5aEventStructure
-D2_PACKED_BEGIN struct __attribute__((packed)) D2Packet0x5aEventStructure {
-    /* 0x00 */ uint8_t nPacketId;
-    /* 0x01 */ uint8_t nMessageType;
-    /* 0x02 */ uint8_t nColor;
-    /* 0x03 */ uint32_t nArg;
-    /* 0x07 */ uint8_t nArgTypes;
-    /* 0x08 */ char szName1[16];
-    /* 0x18 */ char szName2[16];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2Packet0x5aEventStructure
+#include "Source/D2Game/D2Game.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2PacketD2GS_SC_0xFFFD {
     /* 0x00 */ uint8_t nPacketSubType;

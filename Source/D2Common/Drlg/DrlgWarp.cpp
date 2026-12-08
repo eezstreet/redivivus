@@ -5,7 +5,7 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgActWarpsInfoStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileDataStrc.h"
@@ -18,25 +18,9 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/Fog/Fog.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
-
 
 namespace D2Common::Drlg::DrlgRoom {
 
@@ -50,7 +34,7 @@ int * __fastcall DRLGACTMISC_GetWarpsIdIfExists(D2DrlgStrc * pDrlg, eD2LevelId e
         pLevelDefs = DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(eLevel);
         return pLevelDefs->Warp;
       }
-      if (pWarpsInfo->nLevelId == LEVEL_None) {
+      if (pWarpsInfo->nLevelId == eD2LevelId::LEVEL_None) {
         break;
       }
       if (eLevel == pWarpsInfo->nLevelId) {

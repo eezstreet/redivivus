@@ -15,18 +15,7 @@
 struct UnicodeChar;
 
 // Data types
-#ifndef D2_DEFINED_D2Utf8DecodeRowStrc
-#define D2_DEFINED_D2Utf8DecodeRowStrc
-struct D2Utf8DecodeRowStrc {
-    /* 0x00 */ uint16_t wMask; // AND mask applied to the lead byte
-    /* 0x02 */ uint16_t wExpect; // Expected value of (leadByte & wMask) for this sequence length
-    /* 0x04 */ uint16_t wShift; // Bit shift for the lead byte's payload: 0, 6, 12, 18, 24, 30
-    /* 0x06 */ uint16_t wPad; // Padding to 4-byte alignment; always 0
-    /* 0x08 */ uint32_t dwCodePointMask; // Mask of the code-point bits a sequence of this length can carry
-    /* 0x0C */ uint32_t dwMinValue; // Smallest code point that legally uses this length; rejects overlong encodings
-};
-
-#endif // D2_DEFINED_D2Utf8DecodeRowStrc
+#include "Source/D2Lang/D2Lang.h"
 namespace D2Lang {
 
 // Function declarations

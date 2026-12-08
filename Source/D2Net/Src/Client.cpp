@@ -6,8 +6,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Net/Src/Client.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -23,7 +21,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2PacketsClientStrc) == 0x7bc, "D2_
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2OnePacketClientStrc) == 0x210, "D2_NEW_AT(D2OnePacketClientStrc): the 32-bit layout must be the 0x210 bytes 1.14d allocates");
-
 
 static D2PacketsClientStrc * pD2PacketsClientBuffer = 0; D2_STATIC_GUARD(pD2PacketsClientBuffer, "pD2PacketsClientBuffer");
 HANDLE hClientConnectionThread = 0; D2_GLOBAL_GUARD(hClientConnectionThread, "hClientConnectionThread");

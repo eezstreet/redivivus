@@ -12,9 +12,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Storm/3rdparty/zlib/zutil.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static ZlibHuffCode lenfix[512] = {
     {
         /* .op = */ '`',

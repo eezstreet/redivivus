@@ -25,24 +25,24 @@ static inline void ChangeGoldForPlayerInline(D2UnitStrc * pUnit, eD2UnitStat eUn
       D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eUnitStat, 0, 0);
       return;
     }
-    if (pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       uint32_t nGoldLimit;
       switch (eUnitStat) {
-        case UNITSTAT_gold:
+        case eD2UnitStat::UNITSTAT_gold:
           {
             nGoldLimit = D2Common::Units::GetInventoryGoldLimit(pUnit);
             if (nCurrentGold > (int)nGoldLimit) {
-              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_gold, 0, 0);
+              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0, 0);
               return;
             }
 
             break;
           }
-        case UNITSTAT_goldbank:
+        case eD2UnitStat::UNITSTAT_goldbank:
           {
             nGoldLimit = D2Common::Units::GetStashGoldLimit(pUnit);
             if (nCurrentGold > (int)nGoldLimit) {
-              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_goldbank, 0, 0);
+              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_goldbank, 0, 0);
               return;
             }
 

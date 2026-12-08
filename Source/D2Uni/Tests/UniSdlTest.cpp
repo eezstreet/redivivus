@@ -26,7 +26,7 @@
 #include "Source/D2CMP/Src/CelCmp.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 
 // ---- the game calls the tested paths reach ----
 

@@ -55,23 +55,7 @@ struct IDirectSound {
 };
 
 #endif // D2_DEFINED_IDirectSound
-#ifndef D2_DEFINED_IDirectSoundVtbl
-#define D2_DEFINED_IDirectSoundVtbl
-struct IDirectSoundVtbl {
-    /* 0x00 */ HRESULT (__stdcall *QueryInterface)(void *, GUID *, void * *);
-    /* 0x04 */ ULONG (__stdcall *AddRef)(void *);
-    /* 0x08 */ ULONG (__stdcall *Release)(void *);
-    /* 0x0C */ HRESULT (__stdcall *CreateSoundBuffer)(void *, void *, void * *, void *);
-    /* 0x10 */ HRESULT (__stdcall *GetCaps)(void *, void *);
-    /* 0x14 */ void * DuplicateSoundBuffer;
-    /* 0x18 */ HRESULT (__stdcall *SetCooperativeLevel)(void *, HWND, DWORD);
-    /* 0x1C */ void * Compact;
-    /* 0x20 */ void * GetSpeakerConfig;
-    /* 0x24 */ void * SetSpeakerConfig;
-    /* 0x28 */ void * Initialize;
-};
-
-#endif // D2_DEFINED_IDirectSoundVtbl
+#include "Source/D2Sound/D2Sound.h"
 namespace D2Sound::Src::D2SoundSmp {
 
 // Function declarations

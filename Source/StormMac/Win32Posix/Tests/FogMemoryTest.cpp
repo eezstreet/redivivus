@@ -21,7 +21,7 @@
 #include <string.h>
 
 #include "Source/Fog/Memory.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Storm/Source/SSTR.h"
 

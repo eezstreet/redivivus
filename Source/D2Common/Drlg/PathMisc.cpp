@@ -3,14 +3,11 @@
 #include "Source/D2Common/D2PathTypeArg.h"
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Path/Path.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2DrlgPathNodeStrc) == 0x38, "D2DrlgPathNodeStrc is 0x38 bytes on x86");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 // Direction from a point to one of its 8 neighbours, laid out [dy + 1][dx + 1]; -1 at the centre.
 
@@ -24,8 +21,6 @@ static POINT gPathDirectionOffsetsX[8] = {
     { 0x0, -0x1 },
     { 0x1, -0x1 }
 }; D2_STATIC_GUARD(gPathDirectionOffsetsX, "gPathDirectionOffsetsX");
-
-
 
 namespace D2Common::Drlg::Path {
 
@@ -168,7 +163,7 @@ int32_t __stdcall DRLGPATH_GetWeightedDistancePacked(uint32_t nPackedPos1, uint3
 // Given a triplet of candidate directions (from GetPathDirectionTriplet), checks each against collision and returns the first non-blocked direction. Used by path smoothing and movement.
 // 1.14d mac: 001815fb
 static BOOL __stdcall DRLGPATH_FindNonBlockedDirectionFromTriplet(D2PathPointStrc tPoint, int * pnDirTriplet, int * pnChosenDir, D2PathTypeArg * pPathTypeArg) {
-    if (!(Units::GetTypeInline(pPathTypeArg->pDynamicPath->pOwner) == UNIT_PLAYER || Units::GetTypeInline(pPathTypeArg->pDynamicPath->pOwner) == UNIT_MONSTER)) {
+    if (!(Units::GetTypeInline(pPathTypeArg->pDynamicPath->pOwner) == eD2UnitType::UNIT_PLAYER || Units::GetTypeInline(pPathTypeArg->pDynamicPath->pOwner) == eD2UnitType::UNIT_MONSTER)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x34);
       exit(-1);
     }
@@ -317,12 +312,12 @@ static BOOL __stdcall DRLGPATH_RaycastBresenhamLine(D2PathPointStrc tStartCoord,
 // 1.14d mac: 001819a2
 static BOOL DRLGPATH_CheckTargetReachable(D2PathPointStrc * pTargetPos, D2DynamicPathStrc * pDynamicPath) {
     D2PathPointStrc tPoint;
-    if (!(Units::GetTypeInline(pDynamicPath->pOwner) == UNIT_PLAYER || Units::GetTypeInline(pDynamicPath->pOwner) == UNIT_MONSTER)) {
+    if (!(Units::GetTypeInline(pDynamicPath->pOwner) == eD2UnitType::UNIT_PLAYER || Units::GetTypeInline(pDynamicPath->pOwner) == eD2UnitType::UNIT_MONSTER)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x144);
       exit(-1);
     }
 
-    if (pDynamicPath->ePathType == PATHTYPE_MISSILE) {
+    if (pDynamicPath->ePathType == eD2PathTypes::PATHTYPE_MISSILE) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x145);
       exit(-1);
     }

@@ -42,7 +42,7 @@ namespace D2Common::Drlg::Preset { D2DrlgFileCacheNodeStrc * DRLGPRESET_GetFileC
 #include "Source/D2Client/Game/Msg.h"
 #include "Source/D2Common/Units/Units.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Client/UI/Draw.h"
@@ -51,7 +51,6 @@ namespace D2Common::Drlg::Preset { D2DrlgFileCacheNodeStrc * DRLGPRESET_GetFileC
 #include "Source/D2Client/UI/Draw.h"
 #include "Source/D2Client/Unit/UnitMode.h"
 #include "Source/D2Client/Skills/Skills.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Game/Player/PlayerModes.h"
 #include "Source/D2Game/Player/PlayerMsg.h"
 #include "Source/D2Common/Composit/Composit.h"
@@ -307,7 +306,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
         D2UnitStrc* apPlayers[2] = { nullptr, nullptr };
         D2UnitStrc* (*apTables[2])[128] = { D2Client::UNIT::CUnit::ClientSideUnitHashTables, D2Client::UNIT::CUnit::ServerSideUnitHashTables };
         for (int nTable = 0; nTable < (int)D2C_COUNTOF(apTables); nTable++) {
-            D2UnitStrc** ppTable = apTables[nTable][UNIT_PLAYER];
+            D2UnitStrc** ppTable = apTables[nTable][eD2UnitType::UNIT_PLAYER];
             for (int nBucket = 0; nBucket < 128 && !apPlayers[nTable]; nBucket++)
                 for (D2UnitStrc* pUnit = ppTable[nBucket]; pUnit; pUnit = pUnit->pListNext)
                     { apPlayers[nTable] = pUnit; break; }
@@ -379,9 +378,9 @@ static void HandleLine(char* line, char* reply, int replyMax) {
     // and drew nothing" are different bugs and only the flags separate them.
     if (!strncmp(line, "ui", 2)) {
         static const struct { int id; const char* name; } aFlags[] = {
-            { UI_INVENTORY, "inventory" }, { UI_NPCSHOP, "npcshop" }, { UI_STASH, "stash" },
-            { UI_NPCMENU, "npcmenu" }, { UI_ESCMENU, "escmenu" }, { UI_CONFIG, "config" },
-            { UI_AUTOMAP, "automap" }, { UI_WAYPOINT, "waypoint" }, { UI_QUESTSCREEN, "quest" },
+            { eD2UIvars::UI_INVENTORY, "inventory" }, { eD2UIvars::UI_NPCSHOP, "npcshop" }, { eD2UIvars::UI_STASH, "stash" },
+            { eD2UIvars::UI_NPCMENU, "npcmenu" }, { eD2UIvars::UI_ESCMENU, "escmenu" }, { eD2UIvars::UI_CONFIG, "config" },
+            { eD2UIvars::UI_AUTOMAP, "automap" }, { eD2UIvars::UI_WAYPOINT, "waypoint" }, { eD2UIvars::UI_QUESTSCREEN, "quest" },
         };
         static char uiOut[1024];
         int u = wsprintfA(uiOut, "{\"flags\":{");
@@ -392,7 +391,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
         // does not is indistinguishable from one that opened and drew nothing unless every
         // flag can be read, so print the raw array too - index is the eD2UIvars value.
         u += wsprintfA(uiOut + u, "},\"raw\":\"");
-        for (int i = 0; i <= (int)UI_RECIPESCROLL && u < (int)sizeof(uiOut) - 8; i++)
+        for (int i = 0; i <= (int)eD2UIvars::UI_RECIPESCROLL && u < (int)sizeof(uiOut) - 8; i++)
             u += wsprintfA(uiOut + u, "%d", (&D2Client::UI::Draw::GFX_bShowUIFlag.Game)[i] ? 1 : 0);
         wsprintfA(uiOut + u, "\"}");
         lstrcpynA(reply, uiOut, replyMax);
@@ -566,7 +565,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
         static char aiOut[8192];
         int u = wsprintfA(aiOut, "{\"mon\":[");
         int nSeen = 0, nEmitted = 0, nMoving = 0, nWithPath = 0, nWithTarget = 0;
-        D2UnitStrc** ppTable = D2Client::UNIT::CUnit::ServerSideUnitHashTables[UNIT_MONSTER];
+        D2UnitStrc** ppTable = D2Client::UNIT::CUnit::ServerSideUnitHashTables[eD2UnitType::UNIT_MONSTER];
         for (int nBucket = 0; nBucket < 128; nBucket++) {
             for (D2UnitStrc* pUnit = ppTable[nBucket]; pUnit; pUnit = pUnit->pListNext) {
                 const D2DynamicPathStrc* pPath = pUnit->pPath.pDynamicPath;
@@ -846,7 +845,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
         int n = 0;
         for (int tbl = 0; tbl < 2 && u < (int)sizeof(og) - 120; tbl++) {
             D2UnitStrc* (*pBase)[128] = tbl ? D2Client::UNIT::CUnit::ServerSideUnitHashTables : D2Client::UNIT::CUnit::ClientSideUnitHashTables;
-            D2UnitStrc** pT = pBase[UNIT_OBJECT];
+            D2UnitStrc** pT = pBase[eD2UnitType::UNIT_OBJECT];
             for (int b = 0; b < 128 && u < (int)sizeof(og) - 120; b++) {
                 for (D2UnitStrc* pU = pT[b];
                      pU && !IsBadReadPtr(pU, 0x60); pU = pU->pListNext) {
@@ -1403,9 +1402,9 @@ static void HandleLine(char* line, char* reply, int replyMax) {
             "\"right\":{\"usable\":%d,\"code\":%d,\"can\":%d},"
             "\"left\":{\"usable\":%d,\"code\":%d,\"can\":%d},"
             "\"mouse\":[%d,%d],\"panelY\":%d}",
-            (int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPl, UNITSTAT_hitpoints, 0) >> 8,
-            (int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPl, UNITSTAT_mana, 0) >> 8,
-            (int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPl, UNITSTAT_maxmana, 0) >> 8,
+            (int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPl, eD2UnitStat::UNITSTAT_hitpoints, 0) >> 8,
+            (int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPl, eD2UnitStat::UNITSTAT_mana, 0) >> 8,
+            (int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPl, eD2UnitStat::UNITSTAT_maxmana, 0) >> 8,
             (int)D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom),
             bUsableR, nCodeR,
             pRight ? (int)D2Client::UNIT::PlrSkills::PLRSKILLS_CanUseSkillCheck(pPl, pRight) : -1,
@@ -1490,7 +1489,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
     if (!strncmp(line, "srv", 3) && line[3] != 'c') {
         static char svOut[640];
         D2UnitStrc* pSrv = nullptr;
-        D2UnitStrc** ppTable = D2Client::UNIT::CUnit::ServerSideUnitHashTables[UNIT_PLAYER];
+        D2UnitStrc** ppTable = D2Client::UNIT::CUnit::ServerSideUnitHashTables[eD2UnitType::UNIT_PLAYER];
         for (int nBucket = 0; nBucket < 128 && !pSrv; nBucket++)
             for (D2UnitStrc* pU = ppTable[nBucket]; pU; pU = pU->pListNext) { pSrv = pU; break; }
         if (!pSrv) { lstrcpynA(reply, "{\"err\":\"no server player\"}", replyMax); return; }
@@ -1522,7 +1521,7 @@ static void HandleLine(char* line, char* reply, int replyMax) {
         }
         static char scOut[640];
         D2UnitStrc* pSrv = nullptr;
-        D2UnitStrc** ppTable = D2Client::UNIT::CUnit::ServerSideUnitHashTables[UNIT_PLAYER];
+        D2UnitStrc** ppTable = D2Client::UNIT::CUnit::ServerSideUnitHashTables[eD2UnitType::UNIT_PLAYER];
         for (int nBucket = 0; nBucket < 128 && !pSrv; nBucket++)
             for (D2UnitStrc* pU = ppTable[nBucket]; pU; pU = pU->pListNext) { pSrv = pU; break; }
         ::SGAMEDATA* pGame = D2Game::GAME::Server::QSERVER_GetFirstActiveGame();
@@ -2421,11 +2420,11 @@ static int UnitsReply(char* out, int outMax, int nWantType) {
                 // Object class ids are not memorable and the Objects.txt token is two bytes,
                 // so hunting a shrine by class id is guesswork; this makes the test exact.
                 int bShrine = -1;
-                if (pUnit->eUnitType == UNIT_OBJECT)
+                if (pUnit->eUnitType == eD2UnitType::UNIT_OBJECT)
                     bShrine = D2Common::Units::IsShrine(pUnit) ? 1 : 0;
-                if (pUnit->eUnitType == UNIT_ITEM)
+                if (pUnit->eUnitType == eD2UnitType::UNIT_ITEM)
                     nPage = (int)D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pUnit);
-                if (pUnit->eUnitType == UNIT_MONSTER && D2Common::ITEMS::Items::sgptDataTable &&
+                if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && D2Common::ITEMS::Items::sgptDataTable &&
                     pUnit->nClassId >= 0 && pUnit->nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize) {
                     const D2MonStatsTxt* pRow = &D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats[pUnit->nClassId];
                     bNpc = pRow->npc; bInteract = pRow->interact; bInTown = pRow->inTown;
@@ -2481,13 +2480,13 @@ static void WalkerScanForShop(void) {
     if (!D2Common::ITEMS::Items::sgptDataTable) return;
     D2UnitStrc* (*apTables[2])[128] = { D2Client::UNIT::CUnit::ClientSideUnitHashTables, D2Client::UNIT::CUnit::ServerSideUnitHashTables };
     for (int nTable = 0; nTable < 2; nTable++) {
-        D2UnitStrc** ppTable = apTables[nTable][UNIT_MONSTER];
+        D2UnitStrc** ppTable = apTables[nTable][eD2UnitType::UNIT_MONSTER];
         for (int nBucket = 0; nBucket < 128; nBucket++) {
             for (D2UnitStrc* pUnit = ppTable[nBucket]; pUnit; pUnit = pUnit->pListNext) {
                 if (pUnit->nClassId < 0 || pUnit->nClassId >= (int)D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize) continue;
                 const D2MonStatsTxt* pRow = &D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats[pUnit->nClassId];
                 if (!pRow->interact) continue;
-                if (pUnit->nClassId == 175) continue;          // Warriv: interactable, sells nothing
+                if (pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitWarrivAct2) continue;          // Warriv: interactable, sells nothing
                 // Remember every class already reported, not just the last one: with several
                 // shopkeepers in range a single-slot check re-reports each of them on every
                 // frame and buries the log.
@@ -2696,7 +2695,7 @@ extern "C" void D2CONTROL_Pump(void) {
                           (int)D2Client::UI::npcmenu::gNpcMenuState.nCurrentInteractedNpcGUID);
         int n = 0;
         D2UnitStrc* pNpc = D2Client::UNIT::CUnit::UNITS_FindClientSideUnit(
-            D2Client::UI::npcmenu::gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+            D2Client::UI::npcmenu::gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
         D2InventoryStrc* pInv = pNpc ? pNpc->pInventory : nullptr;
         if (pInv) {
             for (D2UnitStrc* pIt = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pInv);

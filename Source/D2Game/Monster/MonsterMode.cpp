@@ -5,17 +5,12 @@
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -55,9 +50,9 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/D2CMP/D2CMP.h"
@@ -71,12 +66,10 @@
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -103,8 +96,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -135,28 +126,14 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Game/Event/Dispatch/Monster.h"
 #include "Source/D2Game/Quests/Quests/Quest40.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2MonsterPathParamStrc) == 0x24, "D2_NEW_AT(D2MonsterPathParamStrc): the 32-bit layout must be the 0x24 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 namespace D2Game::Monster::MonsterMode {
 
 D2MonsterPathParamStrc * __fastcall GetAiParamFromUnit(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       return pUnit->pUnitData.pUnitDataMonster->pPathParamOrName.pPathParam;
     }
 
@@ -182,7 +159,7 @@ static void __stdcall MONSTERMODE_ConsumeStoredPosition(int * pX, int * pY, char
 using ::D2Common::Units::GetTypeInline;
 // 1.14d mac: 001da750
 void __fastcall ResetEngagedCombatAndStats(D2UnitStrc * pUnit) {
-    D2MonsterPathParamStrc* pAiParam = GetTypeInline(pUnit) == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->pPathParamOrName.pPathParam : nullptr;
+    D2MonsterPathParamStrc* pAiParam = GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->pPathParamOrName.pPathParam : nullptr;
     pAiParam->nPathTypeOverride = 0;
     pAiParam->nVelocityOverride = 0;
     pAiParam->nStepsOverride = '\0';
@@ -226,25 +203,25 @@ static eD2PathTypes __stdcall GetPathCount(eD2PathTypes ePathType, uint8_t nDist
     int32_t nPathSize = D2Common::PATH::DynamicPath::GetPathPointsSize(pDynamicPath);
     if (nPathSize) {
       D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-      pUnit->eUnitFlags |= UNITFLAG_DOUPDATE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DOUPDATE;
       pPathParam->bPathFlag0 = '\0';
       pPathParam->bPathFlag1 = '\0';
       return ePathType;
     }
 
     switch (ePathType) {
-      case PATHTYPE_TOWARD:
+      case eD2PathTypes::PATHTYPE_TOWARD:
 
-      case PATHTYPE_STRAIGHT:
+      case eD2PathTypes::PATHTYPE_STRAIGHT:
 
-      case PATHTYPE_STRAIGHT_STRICT:
+      case eD2PathTypes::PATHTYPE_STRAIGHT_STRICT:
 
-      case PATHTYPE_TOWARD_FINISH:
+      case eD2PathTypes::PATHTYPE_TOWARD_FINISH:
         D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-      pUnit->eUnitFlags |= UNITFLAG_DOUPDATE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DOUPDATE;
       D2Common::PATH::DynamicPath::PATH_SetPathType(pDynamicPath, 0xf);
       D2Common::PATH::DynamicPath::PATH_CalculatePath(pDynamicPath, pUnit, 0);
-      return PATHTYPE_FOLLOW_WALL;
+      return eD2PathTypes::PATHTYPE_FOLLOW_WALL;
     }
 
     return ePathType;
@@ -259,7 +236,7 @@ static void MONSTER_SetVelocityPercent(D2UnitStrc * pUnit, D2MonsterPathParamStr
 
     D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatsByFlags(pUnit, 0x4000);
     if (!pStatList) {
-      pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(!pUnit ? 0 : pUnit->pMemory, 0x4004, 0, UNIT_MONSTER, !pUnit ? -1 : pUnit->nUnitGUID);
+      pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(!pUnit ? 0 : pUnit->pMemory, 0x4004, 0, eD2UnitType::UNIT_MONSTER, !pUnit ? -1 : pUnit->nUnitGUID);
       if (!pStatList) {
         return;
       }
@@ -267,14 +244,14 @@ static void MONSTER_SetVelocityPercent(D2UnitStrc * pUnit, D2MonsterPathParamStr
       D2Common::Stats::StatsEx::STATLIST_AttachStatListToUnit(pUnit, pStatList, 1);
     }
 
-    D2Common::Stats::StatsEx::STATLIST_SetStatValue(pStatList, UNITSTAT_velocitypercent, nVelocityPct, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetStatValue(pStatList, eD2UnitStat::UNITSTAT_velocitypercent, nVelocityPct, 0);
     D2Common::Units::UpdateAnimSpeed(pUnit, ".\\MONSTER\\MonsterMode.cpp", 0x10d);
 }
 
 // Updates per-game path-use counters (pGame->nPathCount[n] and nPathCountCount) after resolving the effective path type and velocity from pPathParam overrides. Calls GetPathCount to compute the path, sets nDistanceToTarget=10 if a target unit exists and the path succeeded, resets pPathParam combat/stat fields. Central accounting point for monster movement pathfinding statistics.
 static void __stdcall AddGamePathCount(int32_t ePathTypeOrEngaged, uint8_t byMonStat2OrDist, ::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nMonStatOrVelocity, D2MonsterPathParamStrc * pPathParam) {
     eD2PathTypes nPathCount;
-    if (pPathParam->nPathTypeOverride != PATHTYPE_IDASTAR) {
+    if (pPathParam->nPathTypeOverride != eD2PathTypes::PATHTYPE_IDASTAR) {
       ePathTypeOrEngaged = pPathParam->nPathTypeOverride;
     }
     if (pPathParam->nVelocityOverride) {
@@ -289,20 +266,20 @@ static void __stdcall AddGamePathCount(int32_t ePathTypeOrEngaged, uint8_t byMon
     pPathParam->nStepsOverride = '\0';
     D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
     int32_t nDistToTarget = -1;
-    if (ePathTypeOrEngaged == PATH_TYPE_NONE) {
-      nPathCount = PATHTYPE_IDASTAR;
+    if (ePathTypeOrEngaged == eD2PathTypes::PATH_TYPE_NONE) {
+      nPathCount = eD2PathTypes::PATHTYPE_IDASTAR;
       nMonStatOrVelocity = 0;
     } else {
       D2UnitStrc* pTargetUnit;
       if (!byMonStat2OrDist) {
         byMonStat2OrDist = 5;
       }
-      if (ePathTypeOrEngaged == PATH_TYPE_BEST) {
-        ePathTypeOrEngaged = static_cast<int32_t>(PATHTYPE_TOWARD_FINISH);
+      if (ePathTypeOrEngaged == eD2PathTypes::PATH_TYPE_BEST) {
+        ePathTypeOrEngaged = static_cast<int32_t>(eD2PathTypes::PATHTYPE_TOWARD_FINISH);
       }
 
       nPathCount = GetPathCount(static_cast<eD2PathTypes>(ePathTypeOrEngaged), byMonStat2OrDist, pUnit, pPathParam);
-      if (nPathCount != PATHTYPE_ASTAR_ALT) {
+      if (nPathCount != eD2PathTypes::PATHTYPE_ASTAR_ALT) {
         pTargetUnit = D2Common::PATH::DynamicPath::GetTargetUnit(pDynamicPath);
         if (pTargetUnit) {
           nDistToTarget = 10;
@@ -313,7 +290,7 @@ static void __stdcall AddGamePathCount(int32_t ePathTypeOrEngaged, uint8_t byMon
     pPathParam->nDistanceToTarget = nDistToTarget;
     pPathParam->nVelocity = nMonStatOrVelocity;
     pGame->nPathCount[static_cast<uint32_t>(nPathCount)]++;
-    if (nPathCount == PATHTYPE_IDASTAR) {
+    if (nPathCount == eD2PathTypes::PATHTYPE_IDASTAR) {
       return;
     }
 
@@ -336,8 +313,8 @@ void __fastcall MONSTERDATA_FreeMonsterMode(::SGAMEDATA * pGame, D2MonsterPathPa
 
 // Inline: the game expands it in MONMODE_ProcessSkillCast; the copy at 005a64f0 has no callers.
 static inline BOOL __fastcall MONSTERMODE_IsActionFrame(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eAnimMode.eMonsterMode == eD2MonsterAnimMode_ns::Sequence) {
-      return ::D2Common::Units::CheckFlagsInline(pUnit, UNITFLAG_SKSRVDOFUNC);
+    if (pUnit && pUnit->eAnimMode.eMonsterMode == eD2MonsterAnimMode::Sequence) {
+      return ::D2Common::Units::CheckFlagsInline(pUnit, eD2UnitFlags::UNITFLAG_SKSRVDOFUNC);
     }
     if (pUnit->nActionFrame == 1) {
       return 1;
@@ -356,7 +333,7 @@ static void __stdcall MONSTERMODE_OnDeath(uint8_t nDirection, ::SGAMEDATA * pGam
       D2Common::Chat::Free(pGame->pMemoryPool, pUnit->pHoverText);
       pUnit->pHoverText = 0;
       D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-      pUnit->eUnitFlags |= UNITFLAG_HASTXTMSG;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_HASTXTMSG;
     }
 
     Ai::AiGeneral::RemoveMinionsFromAiIfFlag1Set2Not(pUnit);
@@ -370,7 +347,7 @@ static void __stdcall MONSTERMODE_OnDeath(uint8_t nDirection, ::SGAMEDATA * pGam
 
     GAME::Targets::MONSTER_FreeUnitNodes(pGame, pUnit);
     if (pUnit) {
-      pUnit->eUnitFlags &= ~(UNITFLAG_UPGRLIFENHITCLASS | UNITFLAG_ISVALIDTARGET | UNITFLAG_CANBEATTACKED);
+      pUnit->eUnitFlags &= ~(eD2UnitFlags::UNITFLAG_UPGRLIFENHITCLASS | eD2UnitFlags::UNITFLAG_ISVALIDTARGET | eD2UnitFlags::UNITFLAG_CANBEATTACKED);
     }
 
     D2Common::Stats::StatsEx::STATLIST_RecalcAfterRemove(pUnit);
@@ -378,7 +355,7 @@ static void __stdcall MONSTERMODE_OnDeath(uint8_t nDirection, ::SGAMEDATA * pGam
     D2Common::DATATBLS::ItemStats::STATES_FilterStatesByContext(pUnit, bIsBoss);
     int nMonClassId = D2Common::DATATBLS::ItemStats::STATES_HasHideFlagState(pUnit);
     if (nMonClassId && pUnit) {
-      pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
     }
 
     D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
@@ -459,7 +436,7 @@ void __stdcall SERVER_ITEM_DecideDrops(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
         if (pMonStats->TCQuestId > '\0' && (uint16_t)pMonStats->TreasureClass[nDifficulty].TreasureClass4 > 0 && pUnitKill) {
           pAttacker = pUnitKill->pTargetUnit;
           if (pAttacker) {
-            if (pAttacker->eUnitType != UNIT_PLAYER) {
+            if (pAttacker->eUnitType != eD2UnitType::UNIT_PLAYER) {
               pEffectiveAttacker = Ai::AiGeneral::GetOwnerUnit(pAttacker);
               _bHasCurseState = D2Common::DATATBLS::ItemStats::STATES_HasExpFlagState(pAttacker);
               if (_bHasCurseState) {
@@ -474,12 +451,12 @@ void __stdcall SERVER_ITEM_DecideDrops(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
                 pAttacker = pEffectiveAttacker;
               }
             }
-            if (pAttacker && pAttacker->eUnitType == UNIT_PLAYER) {
+            if (pAttacker && pAttacker->eUnitType == eD2UnitType::UNIT_PLAYER) {
               pBitBuffer = Quests::QUESTS::GetQuestBitBuffer(pGame, pAttacker);
               if (pBitBuffer) {
-                bQuestFinished = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, QUESTSTATE_FinishedInPreviousGame);
+                bQuestFinished = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
                 if (bQuestFinished != 1) {
-                  _bHasCurseState = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, QUESTSTATE_RewardAwaits);
+                  _bHasCurseState = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, eD2QuestState::QUESTSTATE_RewardAwaits);
                   if (_bHasCurseState != 1) {
                     _bHasCurseState = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, (eD2QuestState)(uint8_t)pMonStats->TCQuestCP);
                     if (_bHasCurseState != 1) {
@@ -492,7 +469,7 @@ void __stdcall SERVER_ITEM_DecideDrops(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
           }
         }
 
-        ITEMS::Items::Drop::SERVER_ITEM_RollItemAndGetTreasureClass(pGame, pUnit, pUnitKill->pTargetUnit, nSelectedTC_00, QUALITY_INVALID, nVictimLevel, bIsItemFindDrop, nullptr, nullptr, 0);
+        ITEMS::Items::Drop::SERVER_ITEM_RollItemAndGetTreasureClass(pGame, pUnit, pUnitKill->pTargetUnit, nSelectedTC_00, eD2ItemQuality::QUALITY_INVALID, nVictimLevel, bIsItemFindDrop, nullptr, nullptr, 0);
         return;
       }
     }
@@ -521,13 +498,13 @@ void __fastcall MONSTERMODE_TryDropTreasure(::SGAMEDATA * pGame, D2ModeChangeStr
       if (FlagBit_D2UnitStrc_eUnitFlags_17(pVictim)) {
         return;
       }
-      /* bonewall */ if (pVictim->nClassId == 0x158) {
+      /* bonewall */ if (pVictim->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitBonewall) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x1f8);
         exit(-1);
       } else {
-        eCollisionFlag = COLLISION_ITEMS;
+        eCollisionFlag = eCollisionFlags::COLLISION_ITEMS;
         eCollision = D2Common::Collision::CheckCollision_BlockPlayerMissile(D2Common::Units::UNITS_GetRoom(pVictim), D2Common::Units::GetXPosFromDynamicPathUnit(pVictim), D2Common::Units::GetYPosFromDynamicPathUnit(pVictim), eCollisionFlag);
-        if (eCollision != COLBIT_NONE) {
+        if (eCollision != eCollisionFlags::COLBIT_NONE) {
           return;
         }
 
@@ -565,12 +542,12 @@ static void SetAiState(D2UnitStrc * pUnit, uint32_t nNewAiState) {
 void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nArg1, int32_t nArg2) {
     D2RoomStrc* pUnitRoom;
     eD2States aPoisonStateSearch[2];
-    int32_t nHpRegen = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hpregen, 0);
+    int32_t nHpRegen = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hpregen, 0);
     if (D2Common::DATATBLS::ItemStats::STATES_HasLifeFlagState(pUnit)) {
-      nHpRegen -= D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_hpregen, 0);
+      nHpRegen -= D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hpregen, 0);
     }
 
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_preventheal) && nHpRegen >= 0) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_preventheal) && nHpRegen >= 0) {
       return;
     }
 
@@ -580,7 +557,7 @@ void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, D2UnitStrc * pUnit, in
       return;
     }
 
-    int nHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0);
+    int nHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0);
     int nMaxHp = D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit);
     if (nHpRegen < 0 && nHp < 0x100) {
       pUnitRoom = D2Common::Units::UNITS_GetRoom(pUnit);
@@ -598,8 +575,8 @@ void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, D2UnitStrc * pUnit, in
       nHp = 0;
     }
 
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_hitpoints, nHp, 0);
-    uint8_t nPrevHpPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_last_sent_hp_pct, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, nHp, 0);
+    uint8_t nPrevHpPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_last_sent_hp_pct, 0);
     uint8_t nHpPct = Monsters::MONSTER_GetHpPercent128(pUnit);
     int nDiff = nPrevHpPct - nHpPct;
     if (nDiff < 0) {
@@ -607,14 +584,14 @@ void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, D2UnitStrc * pUnit, in
     }
     if (nDiff > 4) {
       UNIT::SUnitMsg::UnitQueuePacket0xAB(pUnit, nHpPct);
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_last_sent_hp_pct, nHpPct, 0);
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_last_sent_hp_pct, nHpPct, 0);
     }
-    if (nHp || !pUnit || pUnit->eAnimMode.ePlayerMode == Death || pUnit->eAnimMode.ePlayerMode == Kick) {
+    if (nHp || !pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death || pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Kick) {
       return;
     }
 
     D2StatListExStrc* pStatList = 0;
-    aPoisonStateSearch[0] = STATE_poison;
+    aPoisonStateSearch[0] = eD2States::STATE_poison;
     aPoisonStateSearch[1] = (eD2States)0x3e;
     int i = 0;
     do {
@@ -632,8 +609,8 @@ void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, D2UnitStrc * pUnit, in
       pAttacker = UNIT::SUnit::FindUnitFromTable(pGame, D2Common::Stats::StatsEx::GetOwnerType(pStatList), D2Common::Stats::StatsEx::GetOwnerGUID(pStatList));
     }
 
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
-      D2Common::DATATBLS::ItemStats::SetState(pUnit, STATE_death_delay, 1);
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
+      D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_death_delay, 1);
       return;
     }
 
@@ -747,7 +724,7 @@ static uint32_t MONSTER_HasAnimModeSequence(D2UnitStrc * pUnit, eD2MonsterAnimMo
 
     D2MonStats2Txt* pMonStats2 = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetMonStats2(pUnit->nClassId);
     if (pMonStats2) {
-      return (uint32_t)pMonStats2->A1mv[static_cast<uint32_t>(eAnimMode) >> 3] & Fog::BitBuffer::gadwBitMasks[static_cast<uint32_t>(eAnimMode) & static_cast<uint32_t>(eD2MonsterAnimMode_ns::Cast)];
+      return (uint32_t)pMonStats2->A1mv[static_cast<uint32_t>(eAnimMode) >> 3] & Fog::BitBuffer::gadwBitMasks[static_cast<uint32_t>(eAnimMode) & static_cast<uint32_t>(eD2MonsterAnimMode::Cast)];
     }
 
     return 0;
@@ -792,7 +769,7 @@ void __stdcall MISSILE_SpawnFromMaggot(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
       }
 
       D2Common::PATH::DynamicPath::SetSP1(pDynamicPath, nSpreadX + nTargetX, nSpreadY + nTargetY);
-      SKILLS::SkillsServer::CreatingAMissile(pGame, eMissileId, pUnit, SKILL_Attack, 1, 0, 0, 0, 0, 0);
+      SKILLS::SkillsServer::CreatingAMissile(pGame, eMissileId, pUnit, eD2Skills::SKILL_Attack, 1, 0, 0, 0, 0, 0);
     }
 
     D2Common::PATH::DynamicPath::SetTarget(pDynamicPath, pTarget);
@@ -820,10 +797,10 @@ BOOL __fastcall MONSTER_FireSpecialMissile(::SGAMEDATA * pGame, D2UnitStrc * pUn
     D2DifficultyLevelsTxt* pDifficultyLvl = D2Common::DATATBLS::DataTbls::GetDifficultyLevels((uint32_t)pGame->nDifficulty);
     int32_t nSkillBonus = pDifficultyLvl->MonsterSkillBonus + 1;
     if (FlagBit_D2UnitStrc_eUnitFlags_9(pUnit)) {
-      nSkillBonus = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
+      nSkillBonus = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     }
 
-    D2UnitStrc* pMissileUnit = SKILLS::SkillsServer::CreatingAMissile(pGame, eMissileId, pUnit, SKILL_Attack, nSkillBonus, 0, 0, 0, 0, 1);
+    D2UnitStrc* pMissileUnit = SKILLS::SkillsServer::CreatingAMissile(pGame, eMissileId, pUnit, eD2Skills::SKILL_Attack, nSkillBonus, 0, 0, 0, 0, 1);
     if (pMissileUnit) {
       MISSILE_SpawnFromMaggot(pGame, pUnit, eMissileId);
     }
@@ -849,16 +826,16 @@ static void MONSTERMODE_ApplyDeathAreaDamage(::SGAMEDATA * pGame, D2UnitStrc * p
     D2UnitStrc* pTarget;
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     for (pTarget = pRoom->pUnitList; pTarget; pTarget = pTarget->pRoomNext) {
-      if (GetTypeInline(pTarget) == UNIT_PLAYER && pTarget->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Dead) {
+      if (GetTypeInline(pTarget) == eD2UnitType::UNIT_PLAYER && pTarget->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Dead) {
         nDamage = D2Common::Collision::GetCollisionDistance(pUnit, pTarget);
         if (nDamage <= 2) {
           _bInRange = D2Common::Units::TestCollisionBetweenInteractingUnits(pTarget, pUnit, 0x3c01);
           if (!_bInRange) {
             memset(&sDamage, 0, sizeof(sDamage));
-            nTargetHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_hitpoints, 0) >> 5;
+            nTargetHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_hitpoints, 0) >> 5;
             sDamage.dwPhysDamage = nTargetHp;
             sDamage.wResultFlags = 1;
-            _bInRange = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTarget, STATE_uninterruptable);
+            _bInRange = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTarget, eD2States::STATE_uninterruptable);
             if (!_bInRange) {
               sDamage.wResultFlags |= 4;
             }
@@ -885,7 +862,7 @@ void __stdcall MONMODE_OwnerCastOrDie(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 
     eD2UnitType eOwnerUnitType = pOwner->eUnitType;
     long xValue;
-    if (eOwnerUnitType == UNIT_OBJECT || (int)eOwnerUnitType > 3 && (int)eOwnerUnitType <= 5) {
+    if (eOwnerUnitType == eD2UnitType::UNIT_OBJECT || (int)eOwnerUnitType > 3 && (int)eOwnerUnitType <= 5) {
       xValue = pOwner->pPath.pStaticPath->nPosX;
     } else if (pOwner->pPath.pDynamicPath) {
       xValue = D2Common::PATH::DynamicPath::GetXPos(pOwner->pPath.pDynamicPath);
@@ -896,7 +873,7 @@ void __stdcall MONMODE_OwnerCastOrDie(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     ptSpawn.x = xValue;
     eD2UnitType eOwnerUnitType2 = pOwner->eUnitType;
     long yValue;
-    if (eOwnerUnitType2 == UNIT_OBJECT || (int)eOwnerUnitType2 > 3 && (int)eOwnerUnitType2 <= 5) {
+    if (eOwnerUnitType2 == eD2UnitType::UNIT_OBJECT || (int)eOwnerUnitType2 > 3 && (int)eOwnerUnitType2 <= 5) {
       yValue = pOwner->pPath.pStaticPath->nPosY;
     } else if (pOwner->pPath.pDynamicPath) {
       yValue = D2Common::PATH::DynamicPath::GetYPos(pOwner->pPath.pDynamicPath);
@@ -928,7 +905,7 @@ BOOL __fastcall MONSTER_OnDeathDispatch(::SGAMEDATA * pGame, D2ModeChangeStrc * 
     MonsterRegion::IncreaseMonKillCount(pGame->pMonsterRegion, pUnit);
     D2Common::DUNGEON::Dungeon::SaveKilledUnitGUID(D2Common::Units::UNITS_GetRoom(pUnit), D2Common::Units::GetGUIDInline(pUnit));
     D2MonStatsTxt* pMonStats = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(D2Common::Units::GetClassIdInline(pUnit));
-    if (!D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(pMonStats, TxtMonStatsField0x0c_ns::deathDmg)) {
+    if (!D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(pMonStats, deathDmg)) {
       return 1;
     }
 
@@ -936,14 +913,14 @@ BOOL __fastcall MONSTER_OnDeathDispatch(::SGAMEDATA * pGame, D2ModeChangeStrc * 
       default:
         MONSTERMODE_ApplyDeathAreaDamage(pGame, pUnit);
         return 1;
-      case MonsterUnitBeast:
+      case eD2MonsterClassId::MonsterUnitBeast:
         MONMODE_OwnerCastOrDie(pGame, pUnit);
         return 1;
-      case MonsterUnitRatMan3:
+      case eD2MonsterClassId::MonsterUnitRatMan3:
         {
           int32_t nX = D2Common::Units::GetXPosFromDynamicPathUnitInline(pUnit);
           int32_t nY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pUnit);
-          D2UnitStrc* pMissile = SKILLS::SkillsServer::CreatingAMissile(pGame, MISSILE_Monstercorpseexplode, pUnit, SKILL_Attack, 1, 0, 0, nX, nY, 1);
+          D2UnitStrc* pMissile = SKILLS::SkillsServer::CreatingAMissile(pGame, eMissilesId::MISSILE_Monstercorpseexplode, pUnit, eD2Skills::SKILL_Attack, 1, 0, 0, nX, nY, 1);
           if (!pMissile) {
             return 1;
           }
@@ -956,7 +933,7 @@ BOOL __fastcall MONSTER_OnDeathDispatch(::SGAMEDATA * pGame, D2ModeChangeStrc * 
           D2MonStatsInitStrc sMonStatsInit;
           memset(&sMonStatsInit, 0, sizeof(sMonStatsInit));
           int32_t nClassId = pUnit->nClassId;
-          D2Common::DATATBLS::MonsterTbls::MONSTER_CalculateLevelScaledStats(nClassId, static_cast<int32_t>(pGame->eGameType), pGame->nDifficulty, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0), 1, &sMonStatsInit);
+          D2Common::DATATBLS::MonsterTbls::MONSTER_CalculateLevelScaledStats(nClassId, static_cast<int32_t>(pGame->eGameType), pGame->nDifficulty, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0), 1, &sMonStatsInit);
           int32_t nMaxDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sMonStatsInit.nMaxHP, pDifficultyLevels->MonsterCEDamagePercent, 100);
           int32_t nMinDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMaxDamage, 60, 100);
           D2DamageStrc sDamage;
@@ -1034,7 +1011,7 @@ BOOL __fastcall MONMODE_UpdateDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 // 1.14d mac: 001dcd18
 BOOL __fastcall MONMODE_StartDead(::SGAMEDATA * pGame, D2ModeChangeStrc * pMonsterKill) {
     D2UnitStrc* pUnit = pMonsterKill->pUnit;
-    if (pUnit && pUnit->eAnimMode.ePlayerMode != Death) {
+    if (pUnit && pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       MONSTERMODE_OnDeath(pMonsterKill->nAnimatedMode1, pGame, pUnit);
     }
 
@@ -1057,20 +1034,20 @@ BOOL __fastcall MONMODE_StartNeutral(::SGAMEDATA * pGame, D2ModeChangeStrc * pMo
       return 1;
     }
 
-    eD2States eDeathState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_stunned));
-    if (eDeathState != STATE_none) {
+    eD2States eDeathState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_stunned));
+    if (eDeathState != eD2States::STATE_none) {
       GAME::Event::SetEvent(pGame, pUnit, 2, pGame->dwGameFrame + 0x2d, 0, 0);
       return 1;
     }
 
     D2MonStatsTxt* pDVar1 = nullptr;
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       pDVar1 = pUnit->pUnitData.pUnitDataMonster->pMonStatsTxt;
     }
     if (!pDVar1) {
       return 1;
     }
-    if (pGame->nGameType == SGAMETYPE_BNET_HOST && pGame->eGameType == GAMETYPE_SINGLEPLAYER) {
+    if (pGame->nGameType == eD2HostGameType::SGAMETYPE_BNET_HOST && pGame->eGameType == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       nAiDelay = pDVar1->aidel[0];
     } else {
       nAiDelay = pDVar1->aidel[pGame->nDifficulty];
@@ -1142,7 +1119,7 @@ BOOL __fastcall MONMODE_StartRunning(::SGAMEDATA * pGame, D2ModeChangeStrc * pMo
 // 1.14d mac: 001dcb59
 BOOL __fastcall MONMODE_StartGetHit(::SGAMEDATA * pGame, D2ModeChangeStrc * pMonsterKill) {
     D2UnitStrc* pUnit = pMonsterKill->pUnit;
-    if (!(pUnit && pUnit->eAnimMode.ePlayerMode != Death && pUnit->eAnimMode.ePlayerMode != Kick)) {
+    if (!(pUnit && pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Kick)) {
       return 1;
     }
 
@@ -1268,7 +1245,7 @@ BOOL __fastcall MONMODE_StartKnockback(::SGAMEDATA * pGame, D2ModeChangeStrc * p
     if (!bStatFlagSet) {
       return 0;
     }
-    if (pUnit && pUnit->eAnimMode.ePlayerMode != Death) {
+    if (pUnit && pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       D2DynamicPathStrc* pDynamicPath;
       pDynamicPath = pUnit->pPath.pDynamicPath;
       D2Common::PATH::DynamicPath::PATH_SetPathType(pDynamicPath, 8);
@@ -1291,7 +1268,7 @@ BOOL __fastcall MONMODE_StartSequence(::SGAMEDATA * pGame, D2ModeChangeStrc * pM
     D2UnitStrc* pUnit = pMonsterKill->pUnit;
     UNIT::SUnit::FreeCombatAndChangeAnimMode(pGame, pUnit, 0xe);
     if (pUnit) {
-      pUnit->eUnitFlags &= ~UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     int32_t bResult = SKILLS::SkillsServer::SKILLS_StartCurrentSkill(pGame, pUnit);
@@ -1431,7 +1408,7 @@ D2MonModeTableRowStrc * __fastcall MONMODE_GetModeTableRow(D2UnitStrc * pUnit, u
     }
 }; D2_STATIC_GUARD(gaMonModeTable, "D2Game::Monster::MonsterMode::MONMODE_GetModeTableRow::gaMonModeTable");
 
-    if (!pUnit || pUnit->eUnitType != UNIT_MONSTER) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
       return nullptr;
     }
 
@@ -1443,7 +1420,7 @@ D2MonModeTableRowStrc * __fastcall MONMODE_GetModeTableRow(D2UnitStrc * pUnit, u
 
     if (pMonStatsTxt->SplGetModeChart) {
       switch (static_cast<eD2MonsterClassId>(nMonClassId)) {
-        case MonsterUnitTrappedSoul1:
+        case eD2MonsterClassId::MonsterUnitTrappedSoul1:
           if (nAnimMode == 4) {
             return &gaMonModeTable[18];
           }
@@ -1457,15 +1434,15 @@ D2MonModeTableRowStrc * __fastcall MONMODE_GetModeTableRow(D2UnitStrc * pUnit, u
             return &gaMonModeTable[19];
           }
           break;
-        case MonsterUnitWarrior:
-        case MonsterUnitMaster:
+        case eD2MonsterClassId::MonsterUnitWarrior:
+        case eD2MonsterClassId::MonsterUnitMaster:
           if (nAnimMode == 11) {
             return &gaMonModeTable[20];
           }
           break;
-        case MonsterUnitDiablo:
-        case MonsterUnitDiabloClone:
-        case MonsterUnitUberDiablo:
+        case eD2MonsterClassId::MonsterUnitDiablo:
+        case eD2MonsterClassId::MonsterUnitDiabloClone:
+        case eD2MonsterClassId::MonsterUnitUberDiablo:
           if (nAnimMode == 11) {
             return &gaMonModeTable[16];
           }
@@ -1473,14 +1450,14 @@ D2MonModeTableRowStrc * __fastcall MONMODE_GetModeTableRow(D2UnitStrc * pUnit, u
             return &gaMonModeTable[17];
           }
           break;
-        case MonsterUnitThroneBaal:
+        case eD2MonsterClassId::MonsterUnitThroneBaal:
           if (nAnimMode == 10) {
             return &gaMonModeTable[7];
           }
           break;
-        case MonsterUnitCrab:
-        case MonsterUnitClone:
-        case MonsterUnitUberBaal:
+        case eD2MonsterClassId::MonsterUnitCrab:
+        case eD2MonsterClassId::MonsterUnitClone:
+        case eD2MonsterClassId::MonsterUnitUberBaal:
           if (nAnimMode == 10) {
             return &gaMonModeTable[7];
           }
@@ -1494,7 +1471,7 @@ D2MonModeTableRowStrc * __fastcall MONMODE_GetModeTableRow(D2UnitStrc * pUnit, u
 // 1.14d mac: 001db174
 static BOOL __stdcall MONMODE_RequestNeutral(::SGAMEDATA * pGame, eD2MonsterAnimMode eAnimMode, D2UnitStrc * pUnit) {
     D2Common::Units::SetCurrentSkill(pUnit, nullptr);
-    if (eAnimMode != Death && eAnimMode != eD2MonsterAnimMode_ns::Dead) {
+    if (eAnimMode != eD2MonsterAnimMode::Death && eAnimMode != eD2MonsterAnimMode::Dead) {
       BOOL bIsModeZeroDeath;
       bIsModeZeroDeath = UNIT::SUnit::CheckForModeZeroDeath(pUnit);
       if (bIsModeZeroDeath) {
@@ -1505,7 +1482,7 @@ static BOOL __stdcall MONMODE_RequestNeutral(::SGAMEDATA * pGame, eD2MonsterAnim
     D2ModeChangeStrc sMonsterKill;
     memset(&sMonsterKill, 0, sizeof(sMonsterKill));
     sMonsterKill.pUnit = pUnit;
-    sMonsterKill.nUnitMode = eD2MonsterAnimMode_ns::Neutral;
+    sMonsterKill.nUnitMode = eD2MonsterAnimMode::Neutral;
     MONMODE_StartNeutral(pGame, &sMonsterKill);
     return 0;
 }
@@ -1529,7 +1506,7 @@ void __fastcall MONMODE_EventModeUpdate(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
 
 // 1.14d mac: 001db1da
 void __fastcall MONMODE_EventEndAnimation(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nArg1, int32_t nArg2) {
-    eD2MonsterAnimMode eUnitAnimMode = !pUnit ? Death : pUnit->eAnimMode.eMonsterMode;
+    eD2MonsterAnimMode eUnitAnimMode = !pUnit ? eD2MonsterAnimMode::Death : pUnit->eAnimMode.eMonsterMode;
     D2MonModeTableRowStrc* pDropHandler = MONMODE_GetModeTableRow(pUnit, static_cast<uint32_t>(eUnitAnimMode));
     if (!pDropHandler) {
       MONMODE_RequestNeutral(pGame, eUnitAnimMode, pUnit);
@@ -1548,18 +1525,18 @@ void __fastcall MONMODE_EventEndAnimation(::SGAMEDATA * pGame, D2UnitStrc * pUni
 // 1.14d mac: 001db226
 int32_t __stdcall MONSTERAI_ExecuteLifecycleTransition(::SGAMEDATA * pGame, D2ModeChangeStrc * pMonsterKill, int32_t bResetSkillOnSameMode) {
     D2UnitStrc* pUnit = pMonsterKill->pUnit;
-    if (D2Common::Units::GetTypeInline(pUnit) != UNIT_MONSTER) {
+    if (D2Common::Units::GetTypeInline(pUnit) != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
     D2DynamicPathStrc* pDynPath = pUnit->pPath.pDynamicPath;
     const eD2MonsterAnimMode eTargetMode = pMonsterKill->nUnitMode;
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x753);
       exit(-1);
     }
 
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
       UNIT::SUnit::SetUninterruptableState(pUnit, 0);
       if (UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
         return 1;
@@ -1570,12 +1547,12 @@ int32_t __stdcall MONSTERAI_ExecuteLifecycleTransition(::SGAMEDATA * pGame, D2Mo
       D2Common::PATH::DynamicPath::PATH_AddUnitCollision(pUnit);
     }
 
-    if (pUnit->eAnimMode.eMonsterMode != eD2MonsterAnimMode_ns::Neutral) {
+    if (pUnit->eAnimMode.eMonsterMode != eD2MonsterAnimMode::Neutral) {
       MonsterMode::SetAiState(pUnit, static_cast<uint32_t>(pUnit->eAnimMode.eMonsterMode));
     }
 
     D2MonsterPathParamStrc* pAiParams = nullptr;
-    if (eTargetMode != eD2MonsterAnimMode_ns::GetHit) {
+    if (eTargetMode != eD2MonsterAnimMode::GetHit) {
       if (pMonsterKill->pTargetUnit) {
         D2Common::PATH::DynamicPath::SetTarget(pDynPath, pMonsterKill->pTargetUnit);
       } else {
@@ -1583,7 +1560,7 @@ int32_t __stdcall MONSTERAI_ExecuteLifecycleTransition(::SGAMEDATA * pGame, D2Mo
       }
 
       D2Common::PATH::DynamicPath::SetDistanceWithChecks(pDynPath, 0x14);
-      pAiParams = pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->pPathParamOrName.pPathParam : nullptr;
+      pAiParams = pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->pPathParamOrName.pPathParam : nullptr;
       AddGamePathCount((uint32_t)pMonsterKill->nAnimatedMode2, (uint8_t)pMonsterKill->nMonType2, pGame, pUnit, pMonsterKill->nMonType1, pAiParams);
       Monsters::MONSTER_RecalculateCombatStats(pUnit, static_cast<int32_t>(eTargetMode));
       Monsters::MONSTER_DispatchUModModeStart(pGame, pUnit);
@@ -1603,14 +1580,14 @@ int32_t __stdcall MONSTERAI_ExecuteLifecycleTransition(::SGAMEDATA * pGame, D2Mo
     const BOOL bStarted = pHandler->pfnStart(pGame, pMonsterKill);
     if (!bStarted) {
       D2Common::Units::SetCurrentSkill(pUnit, nullptr);
-      if (eTargetMode != eD2MonsterAnimMode_ns::Death && eTargetMode != eD2MonsterAnimMode_ns::Dead && UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
+      if (eTargetMode != eD2MonsterAnimMode::Death && eTargetMode != eD2MonsterAnimMode::Dead && UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
         return 1;
       }
 
       MONMODE_StartNeutral(pGame, pMonsterKill);
     }
 
-    pUnit->eUnitFlags |= UNITFLAG_MONMODEISCHANGING;
+    pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_MONMODEISCHANGING;
     UNIT::SUnit::InitAnimFrame(pUnit);
     if (pAiParams) {
       MONSTER_SetVelocityPercent(pUnit, pAiParams);
@@ -1637,7 +1614,7 @@ int32_t __stdcall MONSTERAI_ExecuteLifecycleTransition(::SGAMEDATA * pGame, D2Mo
       }
     }
 
-    if (eActualAnimMode == eD2MonsterAnimMode_ns::GetHit) {
+    if (eActualAnimMode == eD2MonsterAnimMode::GetHit) {
       D2Common::PATH::DynamicPath::PATH_SetPathType(pDynPath, 0);
       D2Common::PATH::DynamicPath::OverwriteDistanceAndMaxDistance(pDynPath, 0);
     }
@@ -1656,9 +1633,9 @@ void __stdcall MONMODE_InitModeChange(D2UnitStrc * pUnit, eD2MonsterAnimMode nUn
     memset(pModeChange, 0, sizeof(*pModeChange));
     pModeChange->nUnitMode = nUnitMode;
     pModeChange->pUnit = pUnit;
-    eD2PathTypes ePathType = PATH_TYPE_NONE;
+    eD2PathTypes ePathType = eD2PathTypes::PATH_TYPE_NONE;
     if (MONSTER_HasAnimModeSequence(pUnit, nUnitMode)) {
-      ePathType = PATH_TYPE_BEST;
+      ePathType = eD2PathTypes::PATH_TYPE_BEST;
     }
     pModeChange->nAnimatedMode2 = static_cast<uint8_t>(ePathType);
 }
@@ -1672,7 +1649,7 @@ static void * keep_005a64f0 = (0 ? (MONSTERMODE_IsActionFrame(*(D2UnitStrc * *)0
 // 1.14d mac: 001dd3f3
 void MONMODE_EnterSkill1AndThink(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2ModeChangeStrc sModeChange;
-    MONMODE_InitModeChange(pUnit, eD2MonsterAnimMode_ns::Skill1, &sModeChange);
+    MONMODE_InitModeChange(pUnit, eD2MonsterAnimMode::Skill1, &sModeChange);
     sModeChange.pTargetUnit = UNIT::SUnit::GetTargetEx(pGame, pUnit);
     MONSTERAI_ExecuteLifecycleTransition(pGame, &sModeChange, 1);
     GAME::Event::Dispatch::Monster::MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
@@ -1681,7 +1658,7 @@ void MONMODE_EnterSkill1AndThink(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 // 1.14d mac: 001dd468
 void MONMODE_EnterSkill1AndThink2(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2ModeChangeStrc sModeChange;
-    MONMODE_InitModeChange(pUnit, eD2MonsterAnimMode_ns::Skill1, &sModeChange);
+    MONMODE_InitModeChange(pUnit, eD2MonsterAnimMode::Skill1, &sModeChange);
     sModeChange.pTargetUnit = UNIT::SUnit::GetTargetEx(pGame, pUnit);
     MONSTERAI_ExecuteLifecycleTransition(pGame, &sModeChange, 1);
     GAME::Event::Dispatch::Monster::MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);

@@ -4,8 +4,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -24,7 +22,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2TileLibraryHashRefStrc) == 0x8, "
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TileLibraryHashNodeStrc) == 0x14, "D2_NEW_AT(D2TileLibraryHashNodeStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(::D2TileLibraryHashStrc) == 0x200, "memset(sizeof(D2TileLibraryHashStrc)): the 32-bit table must be the 0x200 bytes 1.14d clears");
-
 
 namespace D2CMP::SRC::FindTiles {
 

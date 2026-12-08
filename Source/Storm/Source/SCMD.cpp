@@ -9,9 +9,6 @@
 #include "Source/Storm/Source/SCMD.data.h"
 static_assert(sizeof(void*) != 4 || sizeof(CMDDEF) == 0x40, "SMemAlloc(sizeof(CMDDEF)): the 32-bit layout must be the 0x40 bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnSCmdErrorCallback
 #define RECON_FPTD_pfnSCmdErrorCallback
 typedef int32_t (__stdcall *pfnSCmdErrorCallback)(uint32_t * pErrorInfo);

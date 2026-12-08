@@ -7,30 +7,16 @@
 #include "Source/D2Common/Stats/StatsEx.inline.h"
 #include "Source/D2Common/Stats/SkillDesc.inline.h"
 #include "Source/D2Common/Items/Items.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2StatListStrc) == 0x3c, "D2_NEW_AT(D2StatListStrc): the 32-bit layout must be the 0x3c bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2StatListExStrc) == 0x64, "D2_NEW_AT(D2StatListExStrc): the 32-bit layout must be the 0x64 bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(D2StatStrc) == 0x8, "D2StatStrc is 0x8 bytes on x86");
-
 
 #ifndef RECON_FPTD_pfnStatChangedCb
 #define RECON_FPTD_pfnStatChangedCb
@@ -190,15 +176,15 @@ static void __stdcall STATLIST_TrackChangedStat(int32_t nShiftedStat, D2StatList
 
     eD2UnitStat nUnitStatId = static_cast<eD2UnitStat>(nShiftedStat >> 0x10 & 0xffff);
     switch (nUnitStatId) {
-      case UNITSTAT_hitpoints:
+      case eD2UnitStat::UNITSTAT_hitpoints:
 
-      case UNITSTAT_mana:
+      case eD2UnitStat::UNITSTAT_mana:
 
-      case UNITSTAT_stamina:
+      case eD2UnitStat::UNITSTAT_stamina:
 
-      case UNITSTAT_experience:
+      case eD2UnitStat::UNITSTAT_experience:
 
-      case UNITSTAT_gold:
+      case eD2UnitStat::UNITSTAT_gold:
         return;
     }
 
@@ -243,7 +229,7 @@ static int32_t __stdcall STATLIST_LookupBaseStatWithMinAccr(D2StatListExStrc * p
     if (pItemStatCostLine && pItemStatCostLine->aItemStatFlags[1] & Fog::BitBuffer::gadwBitMasks[2] && pStatList->sStatList.nFlags & 0x80000000U) {
       D2UnitStrc* pOwner;
       pOwner = pStatList->pOwner;
-      if ((pOwner && pOwner->eUnitType == UNIT_PLAYER || pStatList->pOwner && pStatList->pOwner->eUnitType == UNIT_MONSTER) && nLo < pItemStatCostLine->minaccr) {
+      if ((pOwner && pOwner->eUnitType == eD2UnitType::UNIT_PLAYER || pStatList->pOwner && pStatList->pOwner->eUnitType == eD2UnitType::UNIT_MONSTER) && nLo < pItemStatCostLine->minaccr) {
         nLo = pItemStatCostLine->minaccr << D2_SHIFT_COUNT(pItemStatCostLine->valshift);
       }
     }
@@ -273,7 +259,7 @@ static int32_t __stdcall STATLIST_GetStatValueByKey(D2StatListExStrc * pStatEx, 
     if (pItemStatCostLine && pItemStatCostLine->aItemStatFlags[1] & Fog::BitBuffer::gadwBitMasks[2] && (nListFlags & 0x80000000)) {
       D2UnitStrc* pUnit;
       pUnit = pStatEx->pOwner;
-      if (pUnit && (pUnit->eUnitType == UNIT_PLAYER || pStatEx->pOwner && pStatEx->pOwner->eUnitType == UNIT_MONSTER) && nLo < pItemStatCostLine->minaccr) {
+      if (pUnit && (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pStatEx->pOwner && pStatEx->pOwner->eUnitType == eD2UnitType::UNIT_MONSTER) && nLo < pItemStatCostLine->minaccr) {
         nLo = pItemStatCostLine->minaccr << D2_SHIFT_COUNT(pItemStatCostLine->valshift);
       }
     }
@@ -429,7 +415,7 @@ D2StatListStrc * __stdcall AllocStatList(D2PoolManagerStrc * pMemory, int32_t nF
 
 eD2UnitType __stdcall GetOwnerType(D2StatListExStrc * pStatList) {
     if (!pStatList) {
-      return UNIT_COUNT;
+      return eD2UnitType::UNIT_COUNT;
     }
 
     return pStatList->sStatList.eOwnerType;
@@ -466,7 +452,7 @@ void __stdcall SetState(D2StatListExStrc * pStatsEx, eD2States eState) {
 // 1.14d mac: 00195950
 eD2States __stdcall GetState(D2StatListExStrc * pStatList) {
     if (!pStatList) {
-      return STATE_none;
+      return eD2States::STATE_none;
     }
 
     return pStatList->sStatList.eState;
@@ -561,7 +547,7 @@ D2StatListExStrc * __stdcall GetStatListByState(D2StatListExStrc * pStatsEx, eD2
     if (!pStatsEx) {
       return nullptr;
     }
-    if (eState == STATE_none) {
+    if (eState == eD2States::STATE_none) {
       return nullptr;
     }
     if (pStatsEx->sStatList.nFlags & 0x80000000) {
@@ -660,7 +646,7 @@ D2StatListExStrc * __stdcall GetStatListByStateOrFlagsIfNotExists(D2UnitStrc * p
     if (!(pStatListEx->sStatList.nFlags & 0x80000000U)) {
       return nullptr;
     }
-    if (eState != STATE_none) {
+    if (eState != eD2States::STATE_none) {
       pStatListEx = GetStatListByState(pStatListEx, eState);
       return pStatListEx;
     }
@@ -814,13 +800,13 @@ int32_t __stdcall STATSEX_GetAlignment(D2UnitStrc * pUnit) {
     if (!pUnit->pStatsEx) {
       return 0;
     }
-    if (!(pUnit->eUnitType > UNIT_MONSTER)) {
-      D2StatListExStrc* pStatsEx = GetStatsByState(pUnit, STATE_alignment);
+    if (!(pUnit->eUnitType > eD2UnitType::UNIT_MONSTER)) {
+      D2StatListExStrc* pStatsEx = GetStatsByState(pUnit, eD2States::STATE_alignment);
       if (!pStatsEx) {
         return 0;
       }
 
-      int32_t nAlignment = STATLIST_GetStatValueByIdAndLayer(pStatsEx, UNITSTAT_alignment, 0);
+      int32_t nAlignment = STATLIST_GetStatValueByIdAndLayer(pStatsEx, eD2UnitStat::UNITSTAT_alignment, 0);
       return nAlignment;
     }
 
@@ -887,25 +873,25 @@ void __stdcall STATLIST_SetUnitState(D2UnitStrc * pUnit, eD2States eState, int32
     }
     if (bSet) {
       if (pStatesTxtLine->aFlagBytes[2] & (uint8_t)Fog::BitBuffer::gadwBitMasks[0]) {
-        pUnit->eUnitFlagsEx |= UNITFLAGEX_ISSHAPESHIFTED;
+        pUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISSHAPESHIFTED;
       }
     } else if (pStatesTxtLine->aFlagBytes[2] & (uint8_t)Fog::BitBuffer::gadwBitMasks[0] && !DATATBLS::ItemStats::ITEMSTATS_CheckUnitHasStateFlagIndex(pUnit, 0x10)) {
-      pUnit->eUnitFlagsEx &= ~UNITFLAGEX_ISSHAPESHIFTED;
+      pUnit->eUnitFlagsEx &= ~eD2UnitFlagsEx::UNITFLAGEX_ISSHAPESHIFTED;
     }
 }
 
 // 1.14d mac: 00196ee3
 eD2States __stdcall GetStateBitFlag(D2UnitStrc * pUnit, eD2States eState) {
     if (!pUnit) {
-      return STATE_none;
+      return eD2States::STATE_none;
     }
 
     D2StatListExStrc* pStatList = pUnit->pStatsEx;
     if ((pStatList && pStatList->sStatList.nFlags & 0x80000000U) == 0) {
-      return STATE_none;
+      return eD2States::STATE_none;
     }
 
-    return static_cast<eD2States>(pStatList->pStateFlags[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & STATE_venomclaws]);
+    return static_cast<eD2States>(pStatList->pStateFlags[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & eD2States::STATE_venomclaws]);
 }
 
 // 1.14d mac: 00196f20
@@ -1050,11 +1036,11 @@ int32_t __stdcall STATLIST_GetMaxStaminaFromUnit(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001975ac
 int32_t __stdcall STATLIST_GetMaxDurabilityFromUnit(D2UnitStrc * pUnit) {
-    if (!SERVER_GetUnitStat(pUnit, UNITSTAT_maxdurability, 0)) {
+    if (!SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxdurability, 0)) {
       return 0;
     }
 
-    return STATLIST_GetStatValueByIdAndLayer(pUnit->pStatsEx, UNITSTAT_maxdurability, 0);
+    return STATLIST_GetStatValueByIdAndLayer(pUnit->pStatsEx, eD2UnitStat::UNITSTAT_maxdurability, 0);
 }
 
 // 1.14d mac: 001975f4
@@ -1275,7 +1261,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
         case 1:
           pOwner = pStatList->pOwner;
         if (pOwner) {
-          if (pOwner->eUnitType == UNIT_ITEM) {
+          if (pOwner->eUnitType == eD2UnitType::UNIT_ITEM) {
             nOwnerStat = SERVER_GetUnitStat(pOwner, eStatType, 0);
           }
 
@@ -1288,7 +1274,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
         break;
         case 2:
           eOwnerType = pStatList->sStatList.eOwnerType;
-        if (eOwnerType == UNIT_PLAYER || eOwnerType == UNIT_MONSTER) {
+        if (eOwnerType == eD2UnitType::UNIT_PLAYER || eOwnerType == eD2UnitType::UNIT_MONSTER) {
           wBaseStat = pOpRelation->nOpBaseStat;
           if (wBaseStat != 0xffff) {
             pItemStatCostLine = DATATBLS::ItemStats::TXT_ItemStatCost_GetLine((eD2UnitStat)wBaseStat);
@@ -1311,7 +1297,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
         break;
         case 3:
           eOwnerType = pStatList->sStatList.eOwnerType;
-        if (eOwnerType == UNIT_PLAYER || eOwnerType == UNIT_MONSTER) {
+        if (eOwnerType == eD2UnitType::UNIT_PLAYER || eOwnerType == eD2UnitType::UNIT_MONSTER) {
           wBaseStat = pOpRelation->nOpBaseStat;
           if (wBaseStat != 0xffff) {
             pItemStatCostLine = DATATBLS::ItemStats::TXT_ItemStatCost_GetLine((eD2UnitStat)wBaseStat);
@@ -1336,7 +1322,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
           pOwner = pStatList->sStatList.pUnitAttached;
         if (pOwner) {
           eOwnerType = pOwner->eUnitType;
-          if (eOwnerType == UNIT_PLAYER || eOwnerType == UNIT_MONSTER) {
+          if (eOwnerType == eD2UnitType::UNIT_PLAYER || eOwnerType == eD2UnitType::UNIT_MONSTER) {
             wBaseStat = pOpRelation->nOpBaseStat;
             if (wBaseStat != 0xffff) {
               pItemStatCostLine = DATATBLS::ItemStats::TXT_ItemStatCost_GetLine((eD2UnitStat)wBaseStat);
@@ -1354,7 +1340,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
           pOwner = pStatList->sStatList.pUnitAttached;
         if (pOwner) {
           eOwnerType = pOwner->eUnitType;
-          if (eOwnerType == UNIT_PLAYER || eOwnerType == UNIT_MONSTER) {
+          if (eOwnerType == eD2UnitType::UNIT_PLAYER || eOwnerType == eD2UnitType::UNIT_MONSTER) {
             wBaseStat = pOpRelation->nOpBaseStat;
             if (wBaseStat != 0xffff) {
               pItemStatCostLine = DATATBLS::ItemStats::TXT_ItemStatCost_GetLine((eD2UnitStat)wBaseStat);
@@ -1390,7 +1376,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
         break;
         case 8:
           pOwner = pStatList->pOwner;
-        if (pOwner && pOwner->eUnitType == UNIT_PLAYER) {
+        if (pOwner && pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
           pCharStatsTxt = DATATBLS::DataTbls::INV_GetCharStatsTxtLine(pOwner->nClassId);
           if (pCharStatsTxt) {
             wBaseStat = pOpRelation->nSourceStat;
@@ -1415,7 +1401,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
         break;
         case 9:
           pOwner = pStatList->pOwner;
-        if (pOwner && pOwner->eUnitType == UNIT_PLAYER) {
+        if (pOwner && pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
           pCharStatsTxt = DATATBLS::DataTbls::INV_GetCharStatsTxtLine(pOwner->nClassId);
           if (pCharStatsTxt) {
             pListBaseStats = &pStatList->sStatList.sBaseStats;
@@ -1431,7 +1417,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
             nApplyResult3 = nRelatedStatVal - nApplyResult3;
             pOpRelation = pOpRelationSaved;
             if (nApplyResult3) {
-              if (eStatType == UNITSTAT_maxstamina) {
+              if (eStatType == eD2UnitStat::UNITSTAT_maxstamina) {
                 nCombinedValue += pCharStatsTxt->StaminaPerVitality * nApplyResult3 << 6;
               } else {
                 nCombinedValue += pCharStatsTxt->LifePerVitality * nApplyResult3 << 6;
@@ -1442,7 +1428,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
 
         break;
         case 0xb:
-          if (nOwnerStat && (pOwner = pStatList->pOwner , pOwner != 0) && (pOwner->eUnitType == UNIT_PLAYER || pOwner && pOwner->eUnitType == UNIT_MONSTER)) {
+          if (nOwnerStat && (pOwner = pStatList->pOwner , pOwner != 0) && (pOwner->eUnitType == eD2UnitType::UNIT_PLAYER || pOwner && pOwner->eUnitType == eD2UnitType::UNIT_MONSTER)) {
             add_opstat_percent:
             nApplyResult = STATLIST_CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
             if (nApplyResult) {
@@ -1454,7 +1440,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
         break;
         case 0xd:
           pOwner = pStatList->pOwner;
-        if (pOwner && pOwner->eUnitType == UNIT_ITEM) {
+        if (pOwner && pOwner->eUnitType == eD2UnitType::UNIT_ITEM) {
           nOwnerStat = SERVER_GetUnitStat(pOwner, eStatType, 0);
           goto percent_if_nonzero;
         }
@@ -1499,9 +1485,9 @@ int32_t __fastcall STATLIST_ApplyComplexStatFormula(D2StatListExStrc * pStatList
       }
 
       switch (static_cast<eD2ItemStatOp>(pItemStatCostStat->op)) {
-        case STATOP_BY_STAT:
-        case STATOP_BY_STAT_PERCENT:
-          if (pStatList->sStatList.eOwnerType == UNIT_PLAYER || pStatList->sStatList.eOwnerType == UNIT_MONSTER) {
+        case eD2ItemStatOp::STATOP_BY_STAT:
+        case eD2ItemStatOp::STATOP_BY_STAT_PERCENT:
+          if (pStatList->sStatList.eOwnerType == eD2UnitType::UNIT_PLAYER || pStatList->sStatList.eOwnerType == eD2UnitType::UNIT_MONSTER) {
             uint16_t wOpBase = pOpRelation->nOpBaseStat;
             if (wOpBase != 0xffff && STATLIST_GetStatValueByKey(pStatList, wOpBase << 0x10, nullptr) > 0) {
               bUpdate = FALSE;
@@ -1509,9 +1495,9 @@ int32_t __fastcall STATLIST_ApplyComplexStatFormula(D2StatListExStrc * pStatList
           }
           break;
 
-        case STATOP_BY_ATTACHED_STAT:
-        case STATOP_BY_ATTACHED_STAT_PERCENT:
-          if (pStatList->sStatList.pUnitAttached && (pStatList->sStatList.pUnitAttached->eUnitType == UNIT_PLAYER || pStatList->sStatList.pUnitAttached->eUnitType == UNIT_MONSTER)) {
+        case eD2ItemStatOp::STATOP_BY_ATTACHED_STAT:
+        case eD2ItemStatOp::STATOP_BY_ATTACHED_STAT_PERCENT:
+          if (pStatList->sStatList.pUnitAttached && (pStatList->sStatList.pUnitAttached->eUnitType == eD2UnitType::UNIT_PLAYER || pStatList->sStatList.pUnitAttached->eUnitType == eD2UnitType::UNIT_MONSTER)) {
             uint16_t wOpBase = pOpRelation->nOpBaseStat;
             if (wOpBase != 0xffff && STATSEX_GetCurrentStat(pStatList->sStatList.pUnitAttached, static_cast<eD2UnitStat>(wOpBase), 0) > 0) {
               bUpdate = FALSE;
@@ -1519,24 +1505,24 @@ int32_t __fastcall STATLIST_ApplyComplexStatFormula(D2StatListExStrc * pStatList
           }
           break;
 
-        case STATOP_BY_TIME:
-        case STATOP_BY_TIME_PERCENT:
-          if (pStatList->sStatList.eOwnerType == UNIT_PLAYER || pStatList->sStatList.eOwnerType == UNIT_MONSTER) {
+        case eD2ItemStatOp::STATOP_BY_TIME:
+        case eD2ItemStatOp::STATOP_BY_TIME_PERCENT:
+          if (pStatList->sStatList.eOwnerType == eD2UnitType::UNIT_PLAYER || pStatList->sStatList.eOwnerType == eD2UnitType::UNIT_MONSTER) {
             bUpdate = FALSE;
           }
           break;
 
-        case STATOP_ADD_IF_ITEM_BASE:
-          if (pStatList->sStatList.eOwnerType == UNIT_ITEM) {
+        case eD2ItemStatOp::STATOP_ADD_IF_ITEM_BASE:
+          if (pStatList->sStatList.eOwnerType == eD2UnitType::UNIT_ITEM) {
             bUpdate = FALSE;
           }
           break;
 
-        case STATOP_NONE:
-        case STATOP_PER_LEVEL_ENERGY:
-        case STATOP_PER_LEVEL_VITALITY:
+        case eD2ItemStatOp::STATOP_NONE:
+        case eD2ItemStatOp::STATOP_PER_LEVEL_ENERGY:
+        case eD2ItemStatOp::STATOP_PER_LEVEL_VITALITY:
         case static_cast<eD2ItemStatOp>(10):
-        case STATOP_PERCENT_OF_VALUE:
+        case eD2ItemStatOp::STATOP_PERCENT_OF_VALUE:
           break;
 
         default:
@@ -1770,7 +1756,7 @@ D2StatListExStrc * __stdcall AllocStatListEx(D2UnitStrc * pUnit, uint32_t dwFlag
     D2StatListExStrc* pStatsEx = D2_NEW_POOL_AT(pUnit->pMemory, D2StatListExStrc, ".\\Stats\\StatsEx.cpp", 0x586);
     memset(pStatsEx, 0, sizeof(D2StatListExStrc));
     pStatsEx->sStatList.pMemory = pUnit->pMemory;
-    pStatsEx->sStatList.eOwnerType = !pUnit ? UNIT_COUNT : pUnit->eUnitType;
+    pStatsEx->sStatList.eOwnerType = !pUnit ? eD2UnitType::UNIT_COUNT : pUnit->eUnitType;
     pStatsEx->sStatList.nOwnerGUID = !pUnit ? -1 : pUnit->nUnitGUID;
     pStatsEx->sStatList.nFlags = dwFlags & 1 | 0x80000000;
     pStatsEx->fpCallback = pfnStatChangeCb;
@@ -1899,7 +1885,7 @@ void __stdcall STATLIST_AddStatValue(D2StatListExStrc * pStatsEx, eD2UnitStat eU
     }
 
     STATLIST_PropagateStatChange(pStatsEx, nShiftedStat, nValue, nullptr);
-    if (!(pStatsEx->sStatList.nFlags & 0x80000000U && pStatsEx->sStatList.eOwnerType == UNIT_PLAYER)) {
+    if (!(pStatsEx->sStatList.nFlags & 0x80000000U && pStatsEx->sStatList.eOwnerType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -1940,7 +1926,7 @@ D2_INLINE BOOL __stdcall STATLIST_SetStatValue(D2StatListExStrc * pStatEx, eD2Un
     }
 
     STATLIST_PropagateStatChange(pStatEx, nShiftedStat, nValueDelta, nullptr);
-    if (pStatEx->sStatList.nFlags & 0x80000000U && pStatEx->sStatList.eOwnerType == UNIT_PLAYER) {
+    if (pStatEx->sStatList.nFlags & 0x80000000U && pStatEx->sStatList.eOwnerType == eD2UnitType::UNIT_PLAYER) {
       STATLIST_TrackChangedStat(nShiftedStat, pStatEx);
     }
 
@@ -1988,7 +1974,7 @@ BOOL __stdcall STATLIST_SetStatValueInBaseArray(D2StatListExStrc * pStatList, eD
     }
 
     STATLIST_PropagateStatChange(pStatList, nShiftedStat, nValueDelta, pUnit);
-    if (pStatList->sStatList.nFlags & 0x80000000U && pStatList->sStatList.eOwnerType == UNIT_PLAYER) {
+    if (pStatList->sStatList.nFlags & 0x80000000U && pStatList->sStatList.eOwnerType == eD2UnitType::UNIT_PLAYER) {
       STATLIST_TrackChangedStat(nShiftedStat, pStatList);
     }
 
@@ -2007,7 +1993,7 @@ void __stdcall STATLIST_SetStatValueInBaseArraySafe(D2StatListExStrc * pStatList
 // 1.14d mac: 0019621d
 void __stdcall STATLIST_SetUnitStat(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer) {
     BOOL bChanged = STATLIST_SetStatValue(pUnit->pStatsEx, eUnitStat, nValue, nLayer);
-    if (!(bChanged && pUnit->eUnitType == UNIT_PLAYER)) {
+    if (!(bChanged && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -2037,7 +2023,7 @@ void __stdcall STATLIST_MarkUnitStatsChanged(D2UnitStrc * pUnit) {
       pActiveNext = pActiveStatList->sStatList.pPrevLink;
       if (pActiveStatList->sStatList.nFlags & 4) {
         eState = pActiveStatList->sStatList.eState;
-        if (eState != STATE_none) {
+        if (eState != eD2States::STATE_none) {
           DATATBLS::ItemStats::SetState(pUnit, eState, 0);
         }
         if (!(pActiveStatList->sStatList.nFlags & 0x80000000U)) {
@@ -2162,7 +2148,7 @@ void __stdcall STATLIST_RecalcAfterRemove(D2UnitStrc * pUnit) {
     D2StatListExStrc* pActiveNext = pStatsExRoot->pActiveHead;
     while (pPlayerStatsEx = pActiveNext) {
       pActiveNext = pPlayerStatsEx->sStatList.pPrevLink;
-      if (pPlayerStatsEx->sStatList.eOwnerType != UNIT_ITEM && !(pPlayerStatsEx->sStatList.nFlags & 0x181U)) {
+      if (pPlayerStatsEx->sStatList.eOwnerType != eD2UnitType::UNIT_ITEM && !(pPlayerStatsEx->sStatList.nFlags & 0x181U)) {
         _bIsStateActive = DATATBLS::ItemStats::STATES_DoesStateStayOnDeath(pUnit, static_cast<int>(pPlayerStatsEx->sStatList.eState));
         if (!_bIsStateActive) {
           if (!(pPlayerStatsEx->sStatList.nFlags & 0x80000000U)) {
@@ -2183,32 +2169,32 @@ void __stdcall UpdateResourceStats(D2UnitStrc * pUnit) {
     }
 
     D2StatListExStrc* pStatsEx = pUnit->pStatsEx;
-    int32_t nValue = STATSEX_GetCurrentStat(pUnit, UNITSTAT_stamina, 0);
+    int32_t nValue = STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_stamina, 0);
     int32_t nMaxValue = STATLIST_GetMaxStaminaFromUnit(pUnit);
     if (nValue > nMaxValue) {
       const int32_t nDiff = nMaxValue - nValue;
       if (nDiff) {
-        STATLIST_AddStatValue(pStatsEx, UNITSTAT_stamina, nDiff, 0);
+        STATLIST_AddStatValue(pStatsEx, eD2UnitStat::UNITSTAT_stamina, nDiff, 0);
       }
     }
 
     pStatsEx = pUnit->pStatsEx;
-    nValue = STATSEX_GetCurrentStat(pUnit, UNITSTAT_mana, 0);
+    nValue = STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_mana, 0);
     nMaxValue = STATLIST_GetMaxManaFromUnit(pUnit);
     if (nValue > nMaxValue) {
       const int32_t nDiff = nMaxValue - nValue;
       if (nDiff) {
-        STATLIST_AddStatValue(pStatsEx, UNITSTAT_mana, nDiff, 0);
+        STATLIST_AddStatValue(pStatsEx, eD2UnitStat::UNITSTAT_mana, nDiff, 0);
       }
     }
 
     pStatsEx = pUnit->pStatsEx;
-    nValue = STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0);
+    nValue = STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0);
     nMaxValue = STATLIST_GetMaxLifeFromUnit(pUnit);
     if (nValue > nMaxValue) {
       const int32_t nDiff = nMaxValue - nValue;
       if (nDiff) {
-        STATLIST_AddStatValue(pStatsEx, UNITSTAT_hitpoints, nDiff, 0);
+        STATLIST_AddStatValue(pStatsEx, eD2UnitStat::UNITSTAT_hitpoints, nDiff, 0);
       }
     }
 }
@@ -2216,7 +2202,7 @@ void __stdcall UpdateResourceStats(D2UnitStrc * pUnit) {
 // After a gem/rune is socketed into pUnit2 (worn by pUnit), recalculates all op=6/7 dependent stats on pUnit. Iterates pUnit2's full stat list, finds stats with op-dependent cross-references (opStat1/2/3), recalculates their combined values, and writes them back via STATLIST_SetFullStatValue.
 // 1.14d mac: 001973b3
 void __stdcall ItemUpdateStatsAfterSocketing(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
-    if (!pUnit || !pUnit2 || !(pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER)) {
+    if (!pUnit || !pUnit2 || !(pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pUnit->eUnitType == eD2UnitType::UNIT_MONSTER)) {
       return;
     }
 
@@ -2229,8 +2215,8 @@ void __stdcall ItemUpdateStatsAfterSocketing(D2UnitStrc * pUnit, D2UnitStrc * pU
       uint16_t wStatIndex = pStat->uKey.sKey.wStatIndex;
       D2ItemStatCostTxt* pStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(static_cast<eD2UnitStat>(wStatIndex));
       switch (static_cast<eD2ItemStatOp>(pStatCostTxt->op)) {
-        case STATOP_BY_TIME:
-        case STATOP_BY_TIME_PERCENT: {
+        case eD2ItemStatOp::STATOP_BY_TIME:
+        case eD2ItemStatOp::STATOP_BY_TIME_PERCENT: {
           int32_t nOpStatIdx = 0;
           short* pnOpStat = &pStatCostTxt->opStat1;
           for (; nOpStatIdx < 3; nOpStatIdx++) {
@@ -2326,10 +2312,10 @@ void __stdcall STATLIST_SetItemStatActive(D2UnitStrc * pUnit, D2UnitStrc * pItem
     if (!pStatsEx) {
       return;
     }
-    if (pItem->eUnitType == UNIT_ITEM) {
+    if (pItem->eUnitType == eD2UnitType::UNIT_ITEM) {
       eD2BodyLoc eItemBodyLoc;
       eItemBodyLoc = ITEMS::Items::GetBodyLocation(pItem);
-      if (eItemBodyLoc == BODYLOC_SWAPPED_R_ARM || eItemBodyLoc == BODYLOC_SWAPPED_L_ARM) {
+      if (eItemBodyLoc == eD2BodyLoc::BODYLOC_SWAPPED_R_ARM || eItemBodyLoc == eD2BodyLoc::BODYLOC_SWAPPED_L_ARM) {
         STATLIST_DetachAndRecalc(pStatsEx);
         return;
       }
@@ -2354,7 +2340,7 @@ void __stdcall STATLIST_SetItemStatActive(D2UnitStrc * pUnit, D2UnitStrc * pItem
 
 // 1.14d mac: 00197315
 BOOL __stdcall STATLIST_ToggleStateDisabled(D2UnitStrc * pUnit, eD2States eState, int32_t bDisabled) {
-    if (eState == STATE_none) {
+    if (eState == eD2States::STATE_none) {
       return 0;
     }
 
@@ -2490,7 +2476,7 @@ int32_t __fastcall UNITS_GetStatValueByType(eD2UnitStat eUnitStat, int32_t nQuer
     if (!(pUnitDeref && (int)eUnitStat >= 0 && (int)eUnitStat < ITEMS::Items::sgptDataTable->nTxtItemStatCostSize)) {
       return 0;
     }
-    if (eUnitStat == UNITSTAT_tohit) {
+    if (eUnitStat == eD2UnitStat::UNITSTAT_tohit) {
       nStatValue = Units::GetAttackRate(pUnitDeref);
       return nStatValue;
     }

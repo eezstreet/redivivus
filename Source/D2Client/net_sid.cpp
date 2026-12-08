@@ -2,9 +2,6 @@
 #include "Source/Bnclient/Bnclient.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::_net_sid {
 
 static void __stdcall NET_SID_CLIENT_SHA1Init(uint32_t * pSha1Context) {

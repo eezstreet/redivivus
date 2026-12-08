@@ -64,16 +64,7 @@ struct D2AutomapFileEntryStrc {
 };
 
 #endif // D2_MODULE_D2Client
-#ifndef D2_DEFINED_D2AutomapRelatedTxt
-#define D2_DEFINED_D2AutomapRelatedTxt
-struct D2AutomapRelatedTxt {
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-
-    /* 0x00 */ int nIndex;
-    /* 0x04 */ int nCount;
-};
-
-#endif // D2_DEFINED_D2AutomapRelatedTxt
+#include "Source/D2Common/DataTbls/LvlTbls.h"
 #ifndef D2_DEFINED_D2AutomapStrc
 #define D2_DEFINED_D2AutomapStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2AutomapStrc {
@@ -95,19 +86,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2AutomapUnknown {
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Client
-#ifndef D2_DEFINED_uD2UnitMode
-#define D2_DEFINED_uD2UnitMode
-union uD2UnitMode {
-    /* 0x00 */ eD2PlayerAnimMode ePlayerMode; // match with plrmode..txt
-    /* 0x00 */ eD2MonsterAnimMode eMonsterMode; // match with monmode.txt
-    /* 0x00 */ eD2ObjectAnimMode eObjectMode; // match with objmode.txt
-    /* 0x00 */ eD2ItemAnimMode eItemMode; // holds up information about container
-    /* 0x00 */ eCollisionFlags eMissileCollision; // hold up information about missile collision
-    /* 0x00 */ uint32_t field_1c; // decompiler cast: mode value at +0x1c in caller frame
-    /* 0x00 */ uint32_t field_3; // decompiler cast: mode value at byte offset 3
-};
-
-#endif // D2_DEFINED_uD2UnitMode
+#include "Source/D2Common/D2UnitStrc.h"
 // =============================================================================
 // Global data (co-located with struct definitions)
 // =============================================================================

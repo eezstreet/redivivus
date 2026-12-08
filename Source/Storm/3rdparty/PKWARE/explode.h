@@ -23,37 +23,7 @@ typedef void (*pfnPkwareWrite)(void * pBuf, uint32_t * pnSize, void * pParam);
 #endif
 
 // Data types
-#ifndef D2_DEFINED_TDcmpStruct
-#define D2_DEFINED_TDcmpStruct
-struct TDcmpStruct {
-    /* 0x0000 */ uint32_t offs0000;
-    /* 0x0004 */ uint32_t ctype;
-    /* 0x0008 */ uint32_t outputPos;
-    /* 0x000C */ uint32_t dsize_bits;
-    /* 0x0010 */ uint32_t dsize_mask;
-    /* 0x0014 */ uint32_t bit_buff;
-    /* 0x0018 */ uint32_t extra_bits;
-    /* 0x001C */ uint32_t in_pos;
-    /* 0x0020 */ uint32_t in_bytes;
-    /* 0x0024 */ void * param;
-    /* 0x0028 */ uint32_t (*read_buf)(void *, uint32_t *, void *);
-    /* 0x002C */ void (*write_buf)(void *, uint32_t *, void *);
-    /* 0x0030 */ uint8_t out_buff[8708];
-    /* 0x2234 */ uint8_t in_buff[2048];
-    /* 0x2A34 */ uint8_t DistPosCodes[256];
-    /* 0x2B34 */ uint8_t LengthCodes[256];
-    /* 0x2C34 */ uint8_t offs2C34[256];
-    /* 0x2D34 */ uint8_t offs2D34[256];
-    /* 0x2E34 */ uint8_t offs2E34[128];
-    /* 0x2EB4 */ uint8_t offs2EB4[256];
-    /* 0x2FB4 */ uint8_t ChBitsAsc[256];
-    /* 0x30B4 */ uint8_t DistBits[64];
-    /* 0x30F4 */ uint8_t LenBits[16];
-    /* 0x3104 */ uint8_t ExLenBits[16];
-    /* 0x3114 */ uint16_t LenBase[16];
-};
-
-#endif // D2_DEFINED_TDcmpStruct
+#include "Source/Storm/Storm.h"
 namespace Storm::_3rdparty::PKWARE::explode {
 
 // Function declarations

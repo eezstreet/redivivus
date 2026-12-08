@@ -3,14 +3,11 @@
 #include "Source/D2Common/D2PathTypeArg.h"
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Path/Path.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2DrlgPathNodeStrc) == 0x38, "D2DrlgPathNodeStrc is 0x38 bytes on x86");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 // Direction from a point to one of its 8 neighbours, laid out [dy + 1][dx + 1]; -1 at the centre.
 
@@ -130,8 +127,6 @@ static int gnDrlgMemoryMax[48] = {
     0x1,
     -0x1
 }; D2_STATIC_GUARD(gnDrlgMemoryMax, "gnDrlgMemoryMax");
-
-
 
 namespace D2Common::Drlg::Path {
 
@@ -396,7 +391,6 @@ int32_t __thiscall DRLGPATH_FindPathAStar(D2DrlgRoomCoordsStrc * pRoomCoords, D2
 }
 
 } // namespace D2Common::Drlg::Path
-
 
 namespace D2Common::Drlg::Path {
 

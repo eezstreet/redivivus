@@ -8,8 +8,6 @@
 #include "Source/D2Headers/d2_platform.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2QSSocketStrc) == 0x194, "D2QSSocketStrc is 0x194 bytes on 32-bit");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -23,7 +21,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2QSSocketStrc) == 0x194, "D2_NEW_A
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_fpD2QSSocketPacketHandler
 #define RECON_FPTD_fpD2QSSocketPacketHandler

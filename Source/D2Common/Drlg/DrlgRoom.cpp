@@ -4,7 +4,7 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgActWarpsInfoStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
@@ -19,22 +19,9 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RoomExStrc) == 0xec, "D2_NEW_AT(D2RoomExStrc): the 32-bit layout must be the 0xec bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgOrthStrc) == 0x18, "D2_NEW_AT(D2DrlgOrthStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
 
@@ -45,7 +32,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgOrthStrc) == 0x18, "D2_NEW_AT
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgRoomExRoomTileNodeStrc) == 0x18, "D2_NEW_AT(D2DrlgRoomExRoomTileNodeStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2PresetUnitStrc) == 0x20, "D2_NEW_AT(D2PresetUnitStrc): the 32-bit layout must be the 0x20 bytes 1.14d allocates");
-
 
 namespace D2Common::Drlg::DrlgRoom {
 
@@ -249,7 +235,7 @@ static D2RoomExStrc * __stdcall DRLGSPAWN_FindWaypointRoomAndCoords(int * pX, in
       return pRoomEx;
     }
 
-    while (pPresetUnit->eType != UNIT_OBJECT || pPresetUnit->nClassId >= 0x23d || (pObjectTxt = DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId) , !(pObjectTxt->SubClass & 0x40U))) {
+    while (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId >= 0x23d || (pObjectTxt = DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId) , !(pObjectTxt->SubClass & 0x40U))) {
       pPresetUnit = pPresetUnit->pPresetUnitNext;
       if (!pPresetUnit) {
         return pRoomEx;
@@ -299,7 +285,7 @@ static D2RoomExStrc * DRLGWARP_ValidateWarpFlagsAgainstVis(D2DrlgLevelStrc * pLe
             D2DrlgActWarpsInfoStrc* pWarpsInfo = pLevel->pDrlg->pWarpsInfo;
             eD2LevelId eLevel = static_cast<eD2LevelId>(pLevel->eD2LevelId);
             for (; pWarpsInfo; pWarpsInfo = pWarpsInfo->pNext) {
-              if (pWarpsInfo->nLevelId == LEVEL_None) {
+              if (pWarpsInfo->nLevelId == eD2LevelId::LEVEL_None) {
                 Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a2);
                 exit(-1);
               }
@@ -509,22 +495,22 @@ static BOOL DRLGORTH_CompareByDirectionAndCoord(D2DrlgOrthStrc * pOrthOther, D2D
     }
     if (pOrthOther->neDrlgDirection == pOrthNew->neDrlgDirection) {
       switch (pOrthNew->neDrlgDirection) {
-        case DIRECTION_SOUTHEAST:
+        case eDrlgDirection::DIRECTION_SOUTHEAST:
           if (pOrthOther->psCoordinatesAndSize->WorldPosition.y > pOrthNew->psCoordinatesAndSize->WorldPosition.y) {
             return 1;
           }
           break;
-        case DIRECTION_NORTHEAST:
+        case eDrlgDirection::DIRECTION_NORTHEAST:
           if (pOrthOther->psCoordinatesAndSize->WorldPosition.x < pOrthNew->psCoordinatesAndSize->WorldPosition.x) {
             return 1;
           }
           break;
-        case DIRECTION_SOUTHWEST:
+        case eDrlgDirection::DIRECTION_SOUTHWEST:
           if (pOrthOther->psCoordinatesAndSize->WorldPosition.y < pOrthNew->psCoordinatesAndSize->WorldPosition.y) {
             return 1;
           }
           break;
-        case DIRECTION_NORTHWEST:
+        case eDrlgDirection::DIRECTION_NORTHWEST:
           if (pOrthOther->psCoordinatesAndSize->WorldPosition.x > pOrthNew->psCoordinatesAndSize->WorldPosition.x) {
             return 1;
           }
@@ -783,7 +769,7 @@ eD2LevelId __fastcall GetLevelIdFromPopulatedRoomEx(D2RoomExStrc * pRoomEx) {
       exit(-1);
     }
     if (pRoomEx->eRoomExFlags & 0x800000U) {
-      return LEVEL_None;
+      return eD2LevelId::LEVEL_None;
     }
 
     return static_cast<eD2LevelId>(pRoomEx->pLevel->eD2LevelId);
@@ -1019,7 +1005,7 @@ int * __fastcall DRLGWARP_GetVisArrayFromLevelId(D2DrlgStrc * pDrlg, eD2LevelId 
         pLevelDefs = DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(eLevelId);
         return pLevelDefs->Vis;
       }
-      if (pWarpsInfo->nLevelId == LEVEL_None) {
+      if (pWarpsInfo->nLevelId == eD2LevelId::LEVEL_None) {
         break;
       }
       if (eLevelId == pWarpsInfo->nLevelId) {

@@ -7,9 +7,6 @@
 #include "Source/Bnclient/Bnclient.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Bnclient::SHA1 {
 
 #define rol(value, bits) _rotl(value, bits)

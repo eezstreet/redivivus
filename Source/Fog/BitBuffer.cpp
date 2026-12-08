@@ -1,11 +1,8 @@
 #include "Source/Fog/BitBuffer.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 static uint32_t gdwBitBufferSeed[9] = {
     0x0,

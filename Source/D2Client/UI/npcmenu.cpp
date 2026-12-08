@@ -39,8 +39,6 @@
 #include "Source/D2Client/UI/npcmenu.data.h"
 #include "Source/D2Client/UI/UIWidgetClasses.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef RECON_FPTD_D2NpcMenuOptionFunc
 #define RECON_FPTD_D2NpcMenuOptionFunc
 typedef int (__stdcall *D2NpcMenuOptionFunc)();
@@ -75,84 +73,84 @@ D2SpeechBankStrc gaNpcSpeechData_725498[12] = {
         /* .wStringId = */ 0x18,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x19,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x1a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x1b,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSearchForCain,
+        /* .eQuest = */ eD2Quests::QUEST_TheSearchForCain,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1c,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_ToolsOfTheTrade,
+        /* .eQuest = */ eD2Quests::QUEST_ToolsOfTheTrade,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x20,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x21,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x22,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x23,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechData_725498, "gaNpcSpeechData_725498");
@@ -163,77 +161,77 @@ D2SpeechBankStrc gaNpcSpeechBank_725550[11] = {
         /* .wStringId = */ 0x0,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x3,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_TheSearchForCain,
+        /* .eQuest = */ eD2Quests::QUEST_TheSearchForCain,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x9,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_SistersToTheSlaughter,
+        /* .eQuest = */ eD2Quests::QUEST_SistersToTheSlaughter,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xa,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSearchForCain,
+        /* .eQuest = */ eD2Quests::QUEST_TheSearchForCain,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechBank_725550, "gaNpcSpeechBank_725550");
@@ -242,63 +240,63 @@ D2SpeechBankStrc gaNpcDialogOptionData_7255f8[9] = {
         /* .wStringId = */ 0x2d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x2e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0x2f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0x30,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSearchForCain,
+        /* .eQuest = */ eD2Quests::QUEST_TheSearchForCain,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x31,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x32,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x33,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x34,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_SistersToTheSlaughter,
+        /* .eQuest = */ eD2Quests::QUEST_SistersToTheSlaughter,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x35,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_7255f8, "gaNpcDialogOptionData_7255f8");
@@ -307,49 +305,49 @@ D2SpeechBankStrc gaNpcDialogOptionData_725680[7] = {
         /* .wStringId = */ 0x36,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x36,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x36,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x37,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x38,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x39,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x3a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725680, "gaNpcDialogOptionData_725680");
@@ -358,49 +356,49 @@ D2SpeechBankStrc gaNpcDialogOptionData_7256f0[7] = {
         /* .wStringId = */ 0x129,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x129,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x129,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x12a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x12b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x12c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x12d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_7256f0, "gaNpcDialogOptionData_7256f0");
@@ -409,56 +407,56 @@ D2SpeechBankStrc gaNpcDialogOptionData_725760[8] = {
         /* .wStringId = */ 0x1ca,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1ca,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1cb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1cc,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1cd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1ce,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1cf,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d0,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725760, "gaNpcDialogOptionData_725760");
@@ -467,63 +465,63 @@ D2SpeechBankStrc gaNpcDialogOptionData_7257d8[9] = {
         /* .wStringId = */ 0x24,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x25,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0x26,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0x27,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_TheSearchForCain,
+        /* .eQuest = */ eD2Quests::QUEST_TheSearchForCain,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x28,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x29,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x2a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x2b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x2c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_7257d8, "gaNpcDialogOptionData_7257d8");
@@ -532,91 +530,91 @@ D2SpeechBankStrc gaNpcDialogOptionData_725860[13] = {
         /* .wStringId = */ 0xb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0xd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0xe,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x10,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x11,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x12,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x13,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x14,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x15,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x16,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct2,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct2,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x17,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_SistersToTheSlaughter,
+        /* .eQuest = */ eD2Quests::QUEST_SistersToTheSlaughter,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725860, "gaNpcDialogOptionData_725860");
@@ -625,70 +623,70 @@ D2SpeechBankStrc gaNpcDialogOptionData_725928[10] = {
         /* .wStringId = */ 0xdd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xdd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xde,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xdf,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe0,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe3,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe4,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725928, "gaNpcDialogOptionData_725928");
@@ -697,84 +695,84 @@ D2SpeechBankStrc gaNpcDialogOptionData_7259c0[12] = {
         /* .wStringId = */ 0x11d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x11e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0x11f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0x120,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x121,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x122,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSummoner,
+        /* .eQuest = */ eD2Quests::QUEST_TheSummoner,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x123,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x124,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x125,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x126,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSevenTombs,
+        /* .eQuest = */ eD2Quests::QUEST_TheSevenTombs,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x127,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x128,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_7259c0, "gaNpcDialogOptionData_7259c0");
@@ -786,98 +784,98 @@ D2SpeechBankStrc gaNpcDialogOptionData_725a78[14] = {
         /* .wStringId = */ 0xbe,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xbe,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xbf,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc0,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc3,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc4,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc7,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSevenTombs,
+        /* .eQuest = */ eD2Quests::QUEST_TheSevenTombs,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xc9,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xca,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725a78, "gaNpcDialogOptionData_725a78");
@@ -886,84 +884,84 @@ D2SpeechBankStrc gaNpcDialogOptionData_725b50[12] = {
         /* .wStringId = */ 0xcb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xcc,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0xcd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0xce,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xcf,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd0,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd1,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_RadamentsLair,
+        /* .eQuest = */ eD2Quests::QUEST_RadamentsLair,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd2,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd3,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd4,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725b50, "gaNpcDialogOptionData_725b50");
@@ -972,77 +970,77 @@ D2SpeechBankStrc gaNpcDialogOptionData_725c08[11] = {
         /* .wStringId = */ 0xe6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xe7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0xe8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0xe9,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xea,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xeb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xec,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xed,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xee,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xef,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf0,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725c08, "gaNpcDialogOptionData_725c08");
@@ -1052,70 +1050,70 @@ D2SpeechBankStrc gaNpcSpeechBank_725cb0[10] = {
         /* .wStringId = */ 0xfd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xfd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xff,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_RadamentsLair,
+        /* .eQuest = */ eD2Quests::QUEST_RadamentsLair,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x100,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_RadamentsLair,
+        /* .eQuest = */ eD2Quests::QUEST_RadamentsLair,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x101,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x102,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x103,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x104,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x105,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSevenTombs,
+        /* .eQuest = */ eD2Quests::QUEST_TheSevenTombs,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x106,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechBank_725cb0, "gaNpcSpeechBank_725cb0");
@@ -1124,84 +1122,84 @@ D2SpeechBankStrc gaNpcSpriteFrameData_725d48[12] = {
         /* .wStringId = */ 0x112,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x112,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x113,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x114,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x115,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x116,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x117,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x118,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x119,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x11a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x11b,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x11c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpriteFrameData_725d48, "gaNpcSpriteFrameData_725d48");
@@ -1210,77 +1208,77 @@ D2SpeechBankStrc gaNpcSpriteFrameData_725e00[11] = {
         /* .wStringId = */ 0x107,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x108,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x109,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x10a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x10b,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x10c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x10d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x10e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x10f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x110,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x111,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpriteFrameData_725e00, "gaNpcSpriteFrameData_725e00");
@@ -1289,84 +1287,84 @@ D2SpeechBankStrc gaNpcDialogOptionData_725ea8[12] = {
         /* .wStringId = */ 0xf1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0xf3,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0xf4,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf6,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheSevenTombs,
+        /* .eQuest = */ eD2Quests::QUEST_TheSevenTombs,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xf9,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xfa,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xfb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xfc,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725ea8, "gaNpcDialogOptionData_725ea8");
@@ -1375,49 +1373,49 @@ D2SpeechBankStrc gaNpcDialogOptionData_725f60[7] = {
         /* .wStringId = */ 0xd7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xd9,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xda,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheTaintedSun,
+        /* .eQuest = */ eD2Quests::QUEST_TheTaintedSun,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xdb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0xdc,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct3,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct3,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725f60, "gaNpcDialogOptionData_725f60");
@@ -1426,77 +1424,77 @@ D2SpeechBankStrc gaNpcDialogOptionData_725fd0[11] = {
         /* .wStringId = */ 0x1de,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1df,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0x1e0,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0x1e1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e3,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e4,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1e8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_725fd0, "gaNpcDialogOptionData_725fd0");
@@ -1505,84 +1503,84 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_00726078[12] = {
         /* .wStringId = */ 0x1d1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0x1d3,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0x1d4,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheGuardian,
+        /* .eQuest = */ eD2Quests::QUEST_TheGuardian,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1d9,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1da,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1db,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1dc,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_UnknownDuplicate1,
+        /* .eQuest = */ eD2Quests::QUEST_UnknownDuplicate1,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_00726078, "D2SpeechBankStrc_ARRAY_00726078");
@@ -1592,63 +1590,63 @@ D2SpeechBankStrc gaNpcSpeechBank_726130[9] = {
         /* .wStringId = */ 0x1ea,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1eb,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x1ec,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x1ed,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1ee,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1ef,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1f0,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1f1,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1f2,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechBank_726130, "gaNpcSpeechBank_726130");
@@ -1657,77 +1655,77 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_007261b8[11] = {
         /* .wStringId = */ 0x1f5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1f6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0x1f7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0x1f8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1f9,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1fa,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1fc,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1fd,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1fe,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1ff,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x200,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_007261b8, "D2SpeechBankStrc_ARRAY_007261b8");
@@ -1736,84 +1734,84 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_00726260[12] = {
         /* .wStringId = */ 0x202,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x203,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x204,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x206,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x207,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x208,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x209,
         /* .bQuestCondition = */ '\x01',
         /* .nQuestCompleted = */ 0x0,
-        /* .eQuest = */ QUEST_TheGuardian,
+        /* .eQuest = */ eD2Quests::QUEST_TheGuardian,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x20a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x20b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x20c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x20d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x20e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_00726260, "D2SpeechBankStrc_ARRAY_00726260");
@@ -1822,21 +1820,21 @@ D2SpeechBankStrc gaNpcSpriteFrameData_726314[3] = {
         /* .wStringId = */ 0x298,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x298,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x299,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpriteFrameData_726314, "gaNpcSpriteFrameData_726314");
@@ -1845,21 +1843,21 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_00726344[3] = {
         /* .wStringId = */ 0x29a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x29a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x29b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_00726344, "D2SpeechBankStrc_ARRAY_00726344");
@@ -1868,42 +1866,42 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_00726378[6] = {
         /* .wStringId = */ 0x1c5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1c5,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1c6,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1c7,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1c8,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x1c9,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct4,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct4,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_00726378, "D2SpeechBankStrc_ARRAY_00726378");
@@ -1912,84 +1910,84 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_007263d8[12] = {
         /* .wStringId = */ 0x4e23,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e23,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e24,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e25,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e26,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e27,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e28,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e29,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e2a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e2b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e2c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e2d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_007263d8, "D2SpeechBankStrc_ARRAY_007263d8");
@@ -1998,84 +1996,84 @@ D2SpeechBankStrc gaNpcSpriteFrameData_726490[12] = {
         /* .wStringId = */ 0x4e2e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e2e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e2f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e30,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e31,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e32,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e33,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e34,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e35,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e36,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e37,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e38,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpriteFrameData_726490, "gaNpcSpriteFrameData_726490");
@@ -2085,84 +2083,84 @@ D2SpeechBankStrc gaNpcSpeechBank_726548[12] = {
         /* .wStringId = */ 0x4e39,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e3a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x4e3b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x4e3c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x0
     },
     {
         /* .wStringId = */ 0x4e3d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e3e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e3f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e40,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e41,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e42,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e43,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e44,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechBank_726548, "gaNpcSpeechBank_726548");
@@ -2171,112 +2169,112 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_00726600[16] = {
         /* .wStringId = */ 0x4e45,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e46,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0x4e48,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x1
     },
     {
         /* .wStringId = */ 0x4e49,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x4
     },
     {
         /* .wStringId = */ 0x4e4a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e4b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e4c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e4d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e4e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e4f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e50,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e51,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e52,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e53,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e54,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e47,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x4
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_00726600, "D2SpeechBankStrc_ARRAY_00726600");
@@ -2285,84 +2283,84 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_007266f0[12] = {
         /* .wStringId = */ 0x4e55,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e56,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x6
     },
     {
         /* .wStringId = */ 0x4e58,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x6
     },
     {
         /* .wStringId = */ 0x4e59,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x2
     },
     {
         /* .wStringId = */ 0x4e5a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e5b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e5c,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e5d,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e5e,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e5f,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e60,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e57,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x2
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_007266f0, "D2SpeechBankStrc_ARRAY_007266f0");
@@ -2371,77 +2369,77 @@ D2SpeechBankStrc D2SpeechBankStrc_ARRAY_007267a8[11] = {
         /* .wStringId = */ 0x4e61,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e63,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x5
     },
     {
         /* .wStringId = */ 0x4e64,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x3
     },
     {
         /* .wStringId = */ 0x4e65,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x5
     },
     {
         /* .wStringId = */ 0x4e66,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e67,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e68,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e69,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e6a,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e6b,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x7
     },
     {
         /* .wStringId = */ 0x4e62,
         /* .bQuestCondition = */ '\x00',
         /* .nQuestCompleted = */ 0x1,
-        /* .eQuest = */ QUEST_AbleGoToAct5,
+        /* .eQuest = */ eD2Quests::QUEST_AbleGoToAct5,
         /* .nPlayerClass = */ 0x3
     }
 }; D2_GLOBAL_GUARD(D2SpeechBankStrc_ARRAY_007267a8, "D2SpeechBankStrc_ARRAY_007267a8");
@@ -3621,11 +3619,10 @@ static uint16_t gNpcMenuConfirmDialogStrings[40] = {}; D2_STATIC_GUARD(gNpcMenuC
 
 namespace D2Client::UI::npcmenu {
 
-
 D2UnitStrc * __stdcall GetInteractedUnit() {
     if (gNpcMenuState.bInteractingWithNpc) {
       D2UnitStrc* pUnit;
-      pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       return pUnit;
     }
 
@@ -3664,9 +3661,9 @@ void __stdcall NPCMENU_SelectRandomDialogOption(D2NPCSpeechStrc * pSpeech) {
             return;
           }
 
-          if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, pSpeech->pBank[*pnGossip].eQuest, QUESTSTATE_Completed) == pSpeech->pBank[*pnGossip].nQuestCompleted) {
+          if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, pSpeech->pBank[*pnGossip].eQuest, eD2QuestState::QUESTSTATE_Completed) == pSpeech->pBank[*pnGossip].nQuestCompleted) {
             if (pSpeech->pBank == gaNpcSpeechBank_725cb0 && pSpeech->pBank[*pnGossip].wStringId == 0xff
-                && D2Common::QuestRecord::GetQuestState(gNpcMenuState.pGameQuestRecord, QUEST_TheArcaneSanctuary, QUESTSTATE_JustCompleted) == 1) {
+                && D2Common::QuestRecord::GetQuestState(gNpcMenuState.pGameQuestRecord, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_JustCompleted) == 1) {
               *pnGossip = 2;
             }
             return;
@@ -3750,11 +3747,11 @@ int __fastcall NPCMENU_ScrollCompleteShowNextMessage(void * pUserParam, uint32_t
       uint16_t wDialogStringId;
       wDialogStringId = NPCMENU_FindNextUnhandledMessage(gNpcMenuState.nScrollCompleteMode);
       if (wDialogStringId != 0xffff && gNpcMenuState.bInteractingWithNpc) {
-        pDVar1 = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+        pDVar1 = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
         if (pDVar1) {
           gNpcMenuState.nScrollCompleteMode = wDialogStringId;
           if (gNpcMenuState.bInteractingWithNpc) {
-            pDVar1 = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+            pDVar1 = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
           } else {
             pDVar1 = 0;
           }
@@ -3822,7 +3819,7 @@ int __stdcall NPCMENU_ShowSelectedDialogOption() {
       return 0;
     }
 
-    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     if (pNpcUnit) {
       uint16_t wDialogStringId;
       int nMessageIndex = Dialog::DIALOG_GetSelectedIndex(gNpcMenuState.pGossipDialog) - nDialogBaseOffset;
@@ -3835,7 +3832,7 @@ int __stdcall NPCMENU_ShowSelectedDialogOption() {
       wDialogStringId = D2Common::Text::TEXT_GetMessageByIndex(pOverheadText, nMessageIndex);
       gNpcMenuState.nScrollCompleteMode = wDialogStringId;
       if (gNpcMenuState.bInteractingWithNpc) {
-        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       } else {
         pNpcUnit = 0;
       }
@@ -3855,10 +3852,10 @@ int __stdcall NPCMENU_ShowSelectedDialogOption() {
 int __stdcall NPCMENU_ShowGossipDialog() {
     if (gNpcMenuState.bInteractingWithNpc) {
       D2UnitStrc* pNpcUnit;
-      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       if (pNpcUnit) {
         if (gNpcMenuState.bInteractingWithNpc) {
-          pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+          pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
         } else {
           pNpcUnit = 0;
         }
@@ -3878,10 +3875,10 @@ int __stdcall NPCMENU_ShowGossipDialog() {
 int __stdcall NPCMENU_ShowIntroduceDialog() {
     if (gNpcMenuState.bInteractingWithNpc) {
       D2UnitStrc* pNpcUnit;
-      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       if (pNpcUnit) {
         if (gNpcMenuState.bInteractingWithNpc) {
-          pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+          pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
         } else {
           pNpcUnit = 0;
         }
@@ -3907,10 +3904,10 @@ static int NPCMENU_CalculateDialogPosition(POINT * pPoint) {
       return 0;
     }
 
-    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     if (pNpcUnit) {
       if (gNpcMenuState.bInteractingWithNpc) {
-        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       } else {
         pNpcUnit = 0;
       }
@@ -3968,7 +3965,7 @@ int __stdcall NPCMENU_RequestMercResurrect() {
     }
 
     GAME::Msg::NET_D2GS_CLIENT_Send_INT(0x62, gNpcMenuState.nCurrentInteractedNpcGUID);
-    gNpcMenuState.eNpcUiState = NPCUI_WAIT_SERVER;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_WAIT_SERVER;
     ptDialogPos.x = 0;
     ptDialogPos.y = 0;
     NPCMENU_CalculateDialogPosition(&ptDialogPos);
@@ -3995,7 +3992,7 @@ void __stdcall NPCMENU_HireMerc() {
       gNpcMenuState.pMercListDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_WAIT_SERVER;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_WAIT_SERVER;
     ptDialogPos.x = 0;
     ptDialogPos.y = 0;
     NPCMENU_CalculateDialogPosition(&ptDialogPos);
@@ -4008,7 +4005,7 @@ void __stdcall NPCMENU_HireMerc() {
 }
 
 static BOOL NPCMENU_IsItemIdentified(D2UnitStrc * pUnit) {
-    BOOL BVar1 = D2Common::ITEMS::Items::CheckItemFlag(pUnit, ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp");
+    BOOL BVar1 = D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp");
     return BVar1;
 }
 
@@ -4018,7 +4015,7 @@ static int NPCMENU_CanItemBeRepaired(D2UnitStrc * pUnit) {
     int nMaxStack;
     int nChargeCount;
     eD2ItemTypes eItemType = D2Common::ITEMS::Items::ITEM_GetItemData_wType(pUnit);
-    if (eItemType == ITEMTYPE_Gold) {
+    if (eItemType == eD2ItemTypes::ITEMTYPE_Gold) {
       return 0;
     }
 
@@ -4032,7 +4029,7 @@ static int NPCMENU_CanItemBeRepaired(D2UnitStrc * pUnit) {
       int32_t nMaxDurability;
       nMaxDurability = D2Common::Stats::StatsEx::STATLIST_GetMaxDurabilityFromUnit(pUnit);
       if (nMaxDurability) {
-        nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_durability, 0);
+        nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_durability, 0);
         if (nCurrentDurability < nMaxDurability) {
           return 1;
         }
@@ -4041,7 +4038,7 @@ static int NPCMENU_CanItemBeRepaired(D2UnitStrc * pUnit) {
 
     int nIsStackable = D2Common::ITEMS::Items::IsStackable(pUnit);
     if (nIsStackable) {
-      nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_quantity, 0);
+      nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_quantity, 0);
       nMaxStack = D2Common::ITEMS::Items::ITEM_GetMaxStack(pUnit);
       if (nCurrentDurability < nMaxStack) {
         return 1;
@@ -4078,7 +4075,7 @@ int __stdcall NPCMENU_CainIdentifyOptionCallback() {
     gNpcMenuState.nCurrentNpcGUID = 0;
     Dialog::DIALOG_SetHighlightStyle(gNpcMenuState.pTransactionWaitDialog, 0);
     Dialog::AddStringData(gNpcMenuState.pTransactionWaitDialog, D2Lang::StrTable::strtable::GetLocaleString(0xd19), 0xf, 0, 0, 1, 0, 0);
-    gNpcMenuState.eNpcUiState = NPCUI_WAIT_SERVER;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_WAIT_SERVER;
     gNpcMenuState.nTransactionType = 4;
     gNpcMenuState.nActiveContainer = 0;
     GAME::Msg::NET_D2GS_CLIENT_Send_INT(0x34, gNpcMenuState.nCurrentInteractedNpcGUID);
@@ -4218,7 +4215,7 @@ void __fastcall NPCMENU_ValidateNpcForShop(D2UnitStrc * pUnit) {
       return;
     }
 
-    if (!D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(pUnit->nClassId), TxtMonStatsField0x0c_ns::npc)) {
+    if (!D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(pUnit->nClassId), npc)) {
       return;
     }
 
@@ -4234,7 +4231,7 @@ void __stdcall NPCMENU_Initialize() {
     memset(&gNpcMenuState, 0, sizeof(gNpcMenuState));
     gNpcMenuState.pBitBuffer = D2Common::QuestRecord::CreateBitBuffer(nullptr);
     gNpcMenuState.pGameQuestRecord = D2Common::QuestRecord::CreateBitBuffer(nullptr);
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     sprintf(szDc6Path, "%s\\ui\\panel\\buysell", "DATA\\GLOBAL");
     gpNpcMenuShopInventoryDC6 = Core::Archive::IMAGE_LoadDC6Ex(szDc6Path, 0);
     sprintf(szDc6Path, "%s\\ui\\menu\\goldbtn", "DATA\\GLOBAL");
@@ -4309,7 +4306,7 @@ void __fastcall NPCMENU_SetTransactionMode(D2GSPacketSrv0x50 * pMsg) {
       return;
     }
 
-    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     if (!pNpcUnit) {
       return;
     }
@@ -4348,10 +4345,10 @@ void __stdcall NPCMENU_ExecuteShopTransaction(int32_t bSkipConfirm, uint8_t byMo
         break;
       case 3:
         byTransactionCmd = 0x35;
-        Sound::SOUND_PlaySound(SOUND_CURSOR_AMAZON_SELECT, nullptr, 0, 0, 0);
+        Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_AMAZON_SELECT, nullptr, 0, 0, 0);
         break;
       default:
-        gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
         Inv::INV_ReturnToShopFromRepair();
         return;
     }
@@ -4366,7 +4363,7 @@ void __stdcall NPCMENU_ExecuteShopTransaction(int32_t bSkipConfirm, uint8_t byMo
       }
       gbNpcMenuExecutingTransaction = GetTickCount();
     } else {
-      pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gnNpcMenuTransactionItemGUID, UNIT_ITEM);
+      pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gnNpcMenuTransactionItemGUID, eD2UnitType::UNIT_ITEM);
       if (pUnit) {
         nItemMode = static_cast<uint32_t>(pUnit->eAnimMode.eMissileCollision);
         if (gNpcMenuState.nTransactionType == 2) {
@@ -4374,7 +4371,7 @@ void __stdcall NPCMENU_ExecuteShopTransaction(int32_t bSkipConfirm, uint8_t byMo
           gNpcMenuState.nPreviousGold = D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pInventory) == pUnit;
         }
       } else {
-        gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
         Inv::INV_HandleGambleMessage();
         gbNpcMenuShopTransactionActive = GetTickCount();
         ++gnNpcMenuShopTransactionCost;
@@ -4389,7 +4386,7 @@ void __stdcall NPCMENU_ExecuteShopTransaction(int32_t bSkipConfirm, uint8_t byMo
       Inv::INV_SetRepairMode();
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_TRANSACTION_PENDING;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_TRANSACTION_PENDING;
     gdwNpcMenuLastClickTimestamp = GetTickCount();
     if (byTransactionCmd == 0x32) {
       if (gNpcMenuState.nShopMode) {
@@ -4409,7 +4406,7 @@ void __stdcall NPCMENU_ExecuteShopTransaction(int32_t bSkipConfirm, uint8_t byMo
       if (Inv::INV_GetGambleFlag()) {
         GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT_INT(byTransactionCmd, gNpcMenuState.nCurrentInteractedNpcGUID, gnNpcMenuTransactionItemGUID, (uint16_t)nItemMode, 0x80000000);
       } else if (pUnit) {
-        GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT_INT(0x35, gNpcMenuState.nCurrentInteractedNpcGUID, gnNpcMenuTransactionItemGUID, (uint16_t)nItemMode, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_durability, 0));
+        GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT_INT(0x35, gNpcMenuState.nCurrentInteractedNpcGUID, gnNpcMenuTransactionItemGUID, (uint16_t)nItemMode, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_durability, 0));
       } else {
         GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT_INT(0x35, gNpcMenuState.nCurrentInteractedNpcGUID, gnNpcMenuTransactionItemGUID, (uint16_t)nItemMode, 0);
       }
@@ -4439,7 +4436,7 @@ void __stdcall NPCMENU_CancelShopTransaction() {
       gNpcMenuState.pTransactionWaitDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
     Inv::INV_SelectDefaultNpcButton();
     Inv::INV_HandleShopReturnAction();
     GAME::Select::ClearSelectedUnit();
@@ -4465,7 +4462,7 @@ void __stdcall NPCMENU_HandleTransactionComplete() {
     gbNpcMenuTransactionConfirmed = 0;
     gnNpcMenuTransactionItemGUID = 0;
     eD2GSGameType eGameType = GAME::Game::CLIENT_GetD2GSGameType();
-    if (eGameType != GAMETYPE_SINGLEPLAYER) {
+    if (eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       return;
     }
     if (gNpcMenuState.pTransactionWaitDialog) {
@@ -4473,7 +4470,7 @@ void __stdcall NPCMENU_HandleTransactionComplete() {
       gNpcMenuState.pTransactionWaitDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
     Inv::INV_SelectDefaultNpcButton();
     Inv::INV_HandleShopReturnAction();
     GAME::Select::ClearSelectedUnit();
@@ -4531,8 +4528,8 @@ void __fastcall NPCMENU_OnItemInShop(int32_t nUnitGUID) {
       return;
     }
 
-    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
-    if (!(pNpcUnit && pSelectedUnit->eUnitType == UNIT_ITEM && pSelectedUnit->nUnitGUID == nUnitGUID)) {
+    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
+    if (!(pNpcUnit && pSelectedUnit->eUnitType == eD2UnitType::UNIT_ITEM && pSelectedUnit->nUnitGUID == nUnitGUID)) {
       return;
     }
 
@@ -4546,7 +4543,7 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
     if (!pUnit) {
       return 0;
     }
-    if (D2Common::ITEMS::Items::ITEM_GetItemData_wType(pUnit) == ITEMTYPE_Gold) {
+    if (D2Common::ITEMS::Items::ITEM_GetItemData_wType(pUnit) == eD2ItemTypes::ITEMTYPE_Gold) {
       return 0;
     }
 
@@ -4556,32 +4553,32 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
       if (!gNpcMenuState.bInteractingWithNpc) {
         return 0;
       }
-      if (!UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER)) {
+      if (!UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER)) {
         return 0;
       }
 
       D2UnitStrc* pNpc = GetInteractedUnit();
       const uint32_t nNpcClassId = !pNpc ? -1 : pNpc->nClassId;
       D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-      switch (nNpcClassId) {
-        case 0xf4:
-        case 0xf5:
-        case 0x109:
-          if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
+      switch (static_cast<eD2MonsterClassId>(nNpcClassId)) {
+        case eD2MonsterClassId::MonsterUnitDeckardCain2:
+        case eD2MonsterClassId::MonsterUnitDeckardCain3:
+        case eD2MonsterClassId::MonsterUnitDeckardCain5:
+          if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
             memset(pszBuffer, 0, 2 * sizeof(*pszBuffer));
             return 1;
           }
-          *pTransactionCost = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed) ? 0 : 100;
+          *pTransactionCost = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) ? 0 : 100;
           nStrTableId = 0xd04;
           break;
 
-        case 0x9a:
-        case 0xb2:
-        case 0xfd:
-        case 0x101:
-        case 0x1ff:
+        case eD2MonsterClassId::MonsterUnitCharsi:
+        case eD2MonsterClassId::MonsterUnitFara:
+        case eD2MonsterClassId::MonsterUnitHratli:
+        case eD2MonsterClassId::MonsterUnitHalbu:
+        case eD2MonsterClassId::MonsterUnitLarzuk:
           if (Inv::INV_IsRepairMode()) {
-            if (!D2Common::ITEMS::Items::CheckItemFlag(pUnit, ITEMFLAG_IDENTIFIED, 0x147b, ".\\UI\\npcmenu.cpp")) {
+            if (!D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x147b, ".\\UI\\npcmenu.cpp")) {
               D2Lang::Unicode::UNISYS::AppendToBuffer(pszBuffer, D2Lang::StrTable::strtable::GetLocaleString(0xfb6));
               ui::AppendAsWideChar(pszBuffer, 1);
               return 1;
@@ -4595,19 +4592,19 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
             break;
           }
 
-        case 0x93:
-        case 0x94:
-        case 0xb1:
-        case 0xc7:
-        case 0xca:
-        case 0xf6:
-        case 0xfc:
-        case 0xfe:
-        case 0xff:
-        case 0x195:
-        case 0x200:
-        case 0x201:
-        case 0x202: {
+        case eD2MonsterClassId::MonsterUnitGheed:
+        case eD2MonsterClassId::MonsterUnitAkara:
+        case eD2MonsterClassId::MonsterUnitDrognan:
+        case eD2MonsterClassId::MonsterUnitElzix:
+        case eD2MonsterClassId::MonsterUnitLysander:
+        case eD2MonsterClassId::MonsterUnitDeckardCain4:
+        case eD2MonsterClassId::MonsterUnitAsheara:
+        case eD2MonsterClassId::MonsterUnitAlkor:
+        case eD2MonsterClassId::MonsterUnitOrmus:
+        case eD2MonsterClassId::MonsterUnitJamella:
+        case eD2MonsterClassId::MonsterUnitDrehya1:
+        case eD2MonsterClassId::MonsterUnitMalah:
+        case eD2MonsterClassId::MonsterUnitTown: {
           if (!D2Common::ITEMS::Items::ITEM_CheckItemData_eD2ItemFlag_Monster(pUnit)) {
             return 0;
           }
@@ -4622,7 +4619,7 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
       if (gNpcMenuState.nShopMode) {
         nCostMode = 2;
       }
-      D2UnitStrc* pVendor = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr;
+      D2UnitStrc* pVendor = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr;
       const int nVendorId = !pVendor ? -1 : pVendor->nClassId;
       *pTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pUnit, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nVendorId, nCostMode);
       nStrTableId = 0xd01;
@@ -4648,7 +4645,7 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
 }
 
 uint32_t __stdcall NPCMENU_IsShopActive() {
-    return (uint32_t)(gNpcMenuState.eNpcUiState != NPCUI_NONE);
+    return (uint32_t)(gNpcMenuState.eNpcUiState != eD2NpcUiState::NPCUI_NONE);
 }
 
 static int32_t NPCMENU_FindMenuIndexByNpcId(D2UnitStrc * pNpcUnit) {
@@ -4683,7 +4680,7 @@ BOOL __stdcall NPCMENU_ConfirmTransactionCallback() {
 
       NPCMENU_HireMerc();
     } else {
-      if (gNpcMenuState.eNpcUiState == NPCUI_CONFIRM_TRANSACTION) {
+      if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_CONFIRM_TRANSACTION) {
         if (gNpcMenuState.pTransactionConfirmDialog) {
           Dialog::FreeDialogStrc(gNpcMenuState.pTransactionConfirmDialog);
           gNpcMenuState.pTransactionConfirmDialog = 0;
@@ -4694,7 +4691,7 @@ BOOL __stdcall NPCMENU_ConfirmTransactionCallback() {
       }
 
       GAME::Select::ClearSelectedUnit();
-      if (gNpcMenuState.eNpcUiState == NPCUI_CONFIRM_TRANSACTION) {
+      if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_CONFIRM_TRANSACTION) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x14f9);
         exit(-1);
       }
@@ -4710,7 +4707,7 @@ int __stdcall NPCMENU_ConfirmTransactionReturn() {
       NPCMENU_BuildMercHireMenu();
     } else {
       Inv::INV_ReturnToShopFromRepair();
-      gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
       GAME::Select::ClearSelectedUnit();
     }
 
@@ -4724,7 +4721,7 @@ void __stdcall NPCMENU_ShowTransactionConfirmDialog() {
       exit(-1);
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_CONFIRM_TRANSACTION;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_CONFIRM_TRANSACTION;
     gNpcMenuState.pTransactionConfirmDialog = Dialog::AllocDialogStrc(Cursor::GetMouseX(), Cursor::GetMouseY(), NPCMENU_ConfirmTransactionReturn, nullptr, 0, 1, 1, 0, 0, 0, 1);
     Dialog::DIALOG_SetHighlightStyle(gNpcMenuState.pTransactionConfirmDialog, 1);
     int32_t bService;
@@ -4756,7 +4753,7 @@ void __stdcall NPCMENU_ShowTransactionConfirmDialog() {
     }
 
     if (bShowItem) {
-      D2UnitStrc* pItem = UNIT::CUnit::UNITS_FindClientSideUnit(gnNpcMenuTransactionItemGUID, UNIT_ITEM);
+      D2UnitStrc* pItem = UNIT::CUnit::UNITS_FindClientSideUnit(gnNpcMenuTransactionItemGUID, eD2UnitType::UNIT_ITEM);
       if (!pItem) {
         return;
       }
@@ -4835,8 +4832,8 @@ void __stdcall ResetNPCSpeeches() {
 int __stdcall NPCMENU_IsNpcMenuStateActive() {
     if (gNpcMenuState.bInteractingWithNpc) {
       D2UnitStrc* pNpcUnit;
-      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
-      if (pNpcUnit && gNpcMenuState.eNpcUiState == NPCUI_MENU) {
+      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
+      if (pNpcUnit && gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_MENU) {
         return 1;
       }
     }
@@ -4884,10 +4881,10 @@ int __stdcall NPCMENU_ItemServiceOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     ui::UI_UpdateCursorAnimationTimer();
     Inv::INV_ResetHoverAndContextState();
-    gNpcMenuState.eNpcUiState = NPCUI_ITEM_SERVICE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_ITEM_SERVICE;
     gNpcMenuState.nTransactionType = 0;
     ui::UI_OpenHoradricCubeWithNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
     return 1;
@@ -4926,7 +4923,7 @@ int __stdcall NPCMENU_EnableAnyaPersonalizeOption() {
 // Resets the NPC interaction state for the NPC with GUID nNpcGuid: finds the client-side monster unit, clears the mercenary hire list and the NPC's hire inventory (MERC_ClearHireInventory), and stops the NPC sound if one is playing (SOUND_StopById), clearing gnNpcMenuNpcClassId and gnNpcMenuNpcSoundIndex.
 // Called when an NPC dialog or interaction ends (TEXT_ShowNpcDialog, TEXT_DrawMessageLogAndOverhead, NPCMENU_HandleMenuSelection, UI_HandleNpcInteractionPacket).
 void __fastcall NPCMENU_ClearHireListAndStopNpcSound(int32_t nNpcGuid) {
-    D2UnitStrc* pNpc = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGuid, UNIT_MONSTER);
+    D2UnitStrc* pNpc = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGuid, eD2UnitType::UNIT_MONSTER);
     if (pNpc) {
       Merc::MERC_ClearHireInventory(pNpc);
     }
@@ -4940,7 +4937,7 @@ void __fastcall NPCMENU_ClearHireListAndStopNpcSound(int32_t nNpcGuid) {
 
 // 1.14d mac: 000c778e
 int __fastcall ShopAction(D2UnitStrc * pUnit, D2UnitStrc * pItem, DWORD dwSell, DWORD unk, DWORD dwItemCost, DWORD dwMode, DWORD _2, DWORD _3) {
-    D2UnitStrc* pNpc = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr;
+    D2UnitStrc* pNpc = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr;
     if (!pNpc) {
       return 0;
     }
@@ -4970,7 +4967,7 @@ int __fastcall ShopAction(D2UnitStrc * pUnit, D2UnitStrc * pItem, DWORD dwSell, 
       gNpcMenuState.nPendingUnk = unk;
       gNpcMenuState.nPendingItemCost = dwItemCost;
     } else {
-      if (D2Common::ITEMS::Items::ITEM_GetItemData_wType(pItem) == ITEMTYPE_Gold) {
+      if (D2Common::ITEMS::Items::ITEM_GetItemData_wType(pItem) == eD2ItemTypes::ITEMTYPE_Gold) {
         return 0;
       }
       if (_2 && GetTickCount() - gdwNpcMenuLastClickTimestamp < 500) {
@@ -5025,7 +5022,7 @@ int __fastcall ShopAction(D2UnitStrc * pUnit, D2UnitStrc * pItem, DWORD dwSell, 
           case 0xf6:
           case 0x109:
           case 0x208:
-            if (D2Common::ITEMS::Items::CheckItemFlag(pItem, ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
+            if (D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
               return 0;
             }
             gNpcMenuState.nTransactionType = 4;
@@ -5052,8 +5049,8 @@ int __fastcall ShopAction(D2UnitStrc * pUnit, D2UnitStrc * pItem, DWORD dwSell, 
       gbNpcMenuTransactionConfirmed = D2Common::Units::GetClassIdInline(pItem);
       GAME::Select::SELECT_UpdateUnitSelection(nullptr);
       if (!((gNpcMenuState.nTransactionType == 2 && _2) || (gNpcMenuState.nTransactionType == 1 && _2))) {
-        Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
-        gNpcMenuState.eNpcUiState = NPCUI_CONFIRM_TRANSACTION;
+        Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_CONFIRM_TRANSACTION;
         NPCMENU_ShowTransactionConfirmDialog();
         return 1;
       }
@@ -5076,7 +5073,7 @@ void __fastcall NPCMENU_CloseNpcInteraction(int32_t nNpcGUID) {
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
     if (pPlayer) {
       pPlayer = UNIT::Player::GetPlayerUnit_UI();
-      if (pPlayer && pPlayer->eUnitType == UNIT_PLAYER && pPlayer->pUnitData.pUnitDataPlayer) {
+      if (pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER && pPlayer->pUnitData.pUnitDataPlayer) {
         pPlayer->pUnitData.pUnitDataPlayer->bHasPendingInteract = 0;
         pPlayer->pUnitData.pUnitDataPlayer->eQueuedSkillId = 0;
         pPlayer->pUnitData.pUnitDataPlayer->eTargetUnitType = 0;
@@ -5084,7 +5081,7 @@ void __fastcall NPCMENU_CloseNpcInteraction(int32_t nNpcGUID) {
       }
     }
 
-    pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGUID, UNIT_MONSTER);
+    pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGUID, eD2UnitType::UNIT_MONSTER);
     if (pPlayer) {
       Merc::MERC_ClearHireInventory(pPlayer);
     }
@@ -5094,34 +5091,34 @@ void __fastcall NPCMENU_CloseNpcInteraction(int32_t nNpcGUID) {
 
     gNpcMenuState.nNpcSoundIndex = 0;
     gNpcMenuState.nNpcClassId = 0;
-    pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGUID, UNIT_MONSTER);
+    pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGUID, eD2UnitType::UNIT_MONSTER);
     if (pPlayer) {
-      pPlayer->eUnitFlags |= UNITFLAG_TARGETABLE;
+      pPlayer->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
     }
 
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x30, 1, nNpcGUID);
     Text::TEXT_CloseNpcDialog();
     gNpcMenuState.bInteractingWithNpc = 0;
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     if (!pPlayer) {
       return;
     }
-    if (pPlayer->eUnitType == UNIT_MONSTER && pPlayer->pUnitData.pUnitDataMonster) {
+    if (pPlayer->eUnitType == eD2UnitType::UNIT_MONSTER && pPlayer->pUnitData.pUnitDataMonster) {
       pPlayer->pUnitData.pUnitDataMonster->pAiGeneralOrClientFlags.wClientFlags &= 0xfffe;
     }
 
-    UNIT::UnitMode::UNITMODE_SetAnimMode(pPlayer, eD2PlayerAnimMode_ns::Neutral);
+    UNIT::UnitMode::UNITMODE_SetAnimMode(pPlayer, eD2PlayerAnimMode::Neutral);
 }
 
 // 1.14d mac: 000c8f70
 void __fastcall NPCMENU_CloseScrollAndInteraction(int32_t nNpcGUID) {
     NPCMENU_CloseNpcInteraction(nNpcGUID);
-    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGUID, UNIT_MONSTER);
+    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nNpcGUID, eD2UnitType::UNIT_MONSTER);
     if (!pNpcUnit) {
       return;
     }
 
-    pNpcUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+    pNpcUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
 }
 
 // 1.14d mac: 000c9ca4
@@ -5131,13 +5128,13 @@ int __stdcall NPCMENU_OpenNpcShop() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    D2UnitStrc* pNpc = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+    D2UnitStrc* pNpc = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     if ((pNpc && pNpc->pInventory) == 0) {
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
     } else {
-      gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
       gNpcMenuState.nShopMode = 1;
-      ui::SetUIFlag(UI_NPCSHOP, UI_SET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCSHOP, eD2UIvarsSetType::UI_SET, 0);
       GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 2, gNpcMenuState.nCurrentInteractedNpcGUID, 0);
       NPCMENU_SetShopOwnerUnit(UNIT::Player::GetPlayerUnit_UI());
       NPCMENU_SetShopOpened(0);
@@ -5148,7 +5145,7 @@ int __stdcall NPCMENU_OpenNpcShop() {
 
 // The NPC the player is talking to, as the menu code inlines it at its call sites.
 static inline D2UnitStrc * NPCMENU_GetInteractedNpcInline() {
-    return gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr;
+    return gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr;
 }
 
 // The NPC's row in D2NpcMenuOptions: -1 for no NPC, row 0 for an NPC without one.
@@ -5169,10 +5166,10 @@ static inline int NPCMENU_FindMenuIndexInline(D2UnitStrc * pNpcUnit) {
 
 // 1.14d mac: 000c52ad
 D2_INLINE void __stdcall NPCMENU_CloseAndResetAll() {
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 // 1.14d mac: 000c624e
@@ -5203,40 +5200,40 @@ void __fastcall NPCMENU_HandlePlayerInteractionEnd(D2UnitStrc * pUnit) {
         pCurrentSpeech++;
       } while (nSpeechEntryIdx < D2NPCSpeechCount);
     }
-    pPlayer = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : 0;
+    pPlayer = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : 0;
     if (!pPlayer) {
       return;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     gNpcMenuState.bInteractingWithNpc = 0;
 }
 
 void __stdcall NPCMENU_CloseShopUI() {
-    ui::SetUIFlag(UI_NPCSHOP, UI_RESET, 0);
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    ui::SetUIFlag(eD2UIvars::UI_NPCSHOP, eD2UIvarsSetType::UI_RESET, 0);
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 // 1.14d mac: 000c7710
 void __fastcall CloseNPCInteract() {
-    if (gNpcMenuState.eNpcUiState == NPCUI_MENU) {
+    if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_MENU) {
       gNpcMenuState.nActiveMode = 0;
-      gNpcMenuState.eNpcUiState = NPCUI_NONE;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
       Inv::INV_ResetHoverAndContextState();
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-      ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     } else {
-      if ((uint32_t)(gNpcMenuState.eNpcUiState - NPCUI_SHOP) <= 3) {
+      if ((uint32_t)(gNpcMenuState.eNpcUiState - eD2NpcUiState::NPCUI_SHOP) <= 3) {
         NPCMENU_CloseShopUI();
         Inv::INV_ResetShopState();
       } else {
-        if (gNpcMenuState.eNpcUiState == NPCUI_ITEM_SERVICE) {
+        if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_ITEM_SERVICE) {
           ui::thunk_NPCSHOP_IsRepairTabActive();
         } else {
           if (gNpcMenuState.nActiveMode != '\0') {
@@ -5248,21 +5245,21 @@ void __fastcall CloseNPCInteract() {
     }
 
     NPCMENU_CloseAllDialogs();
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
 }
 
 void __stdcall NPCMENU_CloseCubeUI() {
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 void __stdcall NPCMENU_CloseStashUI() {
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 // 1.14d mac: 000cb060
@@ -5297,7 +5294,7 @@ int __stdcall NPCMENU_CloseConfirmDialogAndInteraction() {
 // 1.14d mac: 000cb509
 static void __stdcall NPCMENU_SendCainIdentifyItems(char bUseGossip, int32_t nSpeechIndex) {
     D2UnitStrc* pNpcUnit;
-    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : 0;
+    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : 0;
     if (!pNpcUnit) {
       NPCMENU_CloseAndResetAll();
       return;
@@ -5315,7 +5312,7 @@ static void __stdcall NPCMENU_SendCainIdentifyItems(char bUseGossip, int32_t nSp
       }
     }
     if (gNpcMenuState.bInteractingWithNpc) {
-      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     } else {
       pNpcUnit = 0;
     }
@@ -5348,22 +5345,22 @@ int __stdcall NPCMENU_CainIdentifyCallback() {
       nPlayerClass = pPlayer->nClassId;
     }
     if (gNpcMenuState.bInteractingWithNpc) {
-      pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       if (pPlayer) {
-        switch (pPlayer->nClassId) {
-          case 0x201:
+        switch (pPlayer->nClassId.eMonsterClass) {
+          case eD2MonsterClassId::MonsterUnitMalah:
             if (nPlayerClass == 4) {
               NPCMENU_SendCainIdentifyItems('\0', 0xf);
               return 1;
             }
             break;
-          case 0x202:
+          case eD2MonsterClassId::MonsterUnitTown:
             if (nPlayerClass == 2) {
               NPCMENU_SendCainIdentifyItems('\0', 0xb);
               return 1;
             }
             break;
-          case 0x203:
+          case eD2MonsterClassId::MonsterUnitQualkehk:
             if (nPlayerClass == 3) {
               NPCMENU_SendCainIdentifyItems('\0', 10);
               return 1;
@@ -5407,16 +5404,16 @@ int __stdcall NPCMENU_TradeOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+    D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     D2InventoryStrc* pNpcInventory = pNpcUnit ? pNpcUnit->pInventory : nullptr;
     if (!pNpcInventory) {
       NPCMENU_CloseAndResetAll();
       return 1;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
     gNpcMenuState.nShopMode = 0;
-    ui::SetUIFlag(UI_NPCSHOP, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCSHOP, eD2UIvarsSetType::UI_SET, 0);
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 1, gNpcMenuState.nCurrentInteractedNpcGUID, 0);
     NPCMENU_SetShopOwnerUnit(UNIT::Player::GetPlayerUnit_UI());
     NPCMENU_SetShopOpened(0);
@@ -5429,7 +5426,7 @@ void DRAW_UI_NPC_INTERACTION() {
     D2UnitStrc* pNpcUnit;
     eD2GSGameType eD2GameType;
     uint32_t bDead = UNIT::Player::IsPlayerDead();
-    if (bDead || !gNpcMenuState.bInteractingWithNpc || (pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) , pNpcUnit && (!gNpcMenuState.bInteractingWithNpc || (pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) , pNpcUnit && pNpcUnit->eAnimMode.ePlayerMode == Kick))) || !gNpcMenuState.bInteractingWithNpc || (pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) , !pNpcUnit)) {
+    if (bDead || !gNpcMenuState.bInteractingWithNpc || (pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) , pNpcUnit && (!gNpcMenuState.bInteractingWithNpc || (pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) , pNpcUnit && pNpcUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Kick))) || !gNpcMenuState.bInteractingWithNpc || (pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) , !pNpcUnit)) {
       NPCMENU_CloseAllDialogs();
       NPCMENU_CloseAndResetAll();
     }
@@ -5456,7 +5453,7 @@ void DRAW_UI_NPC_INTERACTION() {
       pNpcUnit = GetInteractedUnit();
       if (pNpcUnit) {
         pNpcUnit = GetInteractedUnit();
-        if (pNpcUnit && pNpcUnit->nClassId == 0x202 && !gNpcMenuState.nDialogX) {
+        if (pNpcUnit && pNpcUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitTown && !gNpcMenuState.nDialogX) {
           if (!gNpcMenuState.nDialogY) {
             gNpcMenuState.nDialogY = 1;
             int nDelayMs = (D2Common::Seed::RANDOM_RandomNumberSelector(&UNIT::Player::GetPlayerUnit_UI()->sSeed, 0x1e) + 0x78) * 1000; // steer-ok: the original computes the delay before the GetTickCount call
@@ -5472,7 +5469,7 @@ void DRAW_UI_NPC_INTERACTION() {
       }
 
       eD2GameType = GAME::Game::CLIENT_GetD2GSGameType();
-      if (eD2GameType != GAMETYPE_SINGLEPLAYER && gNpcMenuState.nCurrentNpcGUID) {
+      if (eD2GameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER && gNpcMenuState.nCurrentNpcGUID) {
         dwNow = GetTickCount();
         if (gNpcMenuState.nCurrentNpcGUID < dwNow) {
           NPCMENU_CancelShopTransaction();
@@ -5500,7 +5497,7 @@ void DRAW_UI_NPC_INTERACTION() {
           }
         }
 
-        gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
         Inv::INV_HandleGambleMessage();
         gbNpcMenuShopTransactionActive = GetTickCount();
         gnNpcMenuShopTransactionCost++;
@@ -5575,12 +5572,12 @@ int __stdcall NPCMENU_TradeDrawCallback() {
     }
 
     D2UnitStrc* pNpcUnit;
-    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : 0;
+    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : 0;
     if (!pNpcUnit) {
       NPCMENU_CloseAndResetAll();
     } else {
       if (gNpcMenuState.bInteractingWithNpc) {
-        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       } else {
         pNpcUnit = 0;
       }
@@ -5591,7 +5588,7 @@ int __stdcall NPCMENU_TradeDrawCallback() {
         gNpcMenuState.nScrollMessageHead++;
       }
       if (gNpcMenuState.nTradeActionGold == 0xffff) {
-        gNpcMenuState.eNpcUiState = NPCUI_NONE;
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
       } else {
         gNpcMenuState.nActiveMode = 1;
         Text::TEXT_SetScrollCompleteCallback((pfnTextScrollComplete)NPCMENU_OnScrollComplete, nullptr);
@@ -5639,7 +5636,7 @@ void __stdcall NPCMENU_OpenInteractionDialog() {
       return;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     for (int nOption = 0; nOption < NPC::D2NpcMenuOptions[nMenuIndex].nOptionsCount - 1; ++nOption) {
       uint16_t wszOptionText[512];
       for (int nCharIdx = 0; nCharIdx < 512; nCharIdx++) {
@@ -5656,7 +5653,7 @@ void __stdcall NPCMENU_OpenInteractionDialog() {
 
         D2Lang::Unicode::UNISYS::UNICODE_FormatWideString(0x200, wszOptionText, D2Lang::StrTable::strtable::GetLocaleString(0x58a8), pwszMercName, D2Client::Merc::nMercReviveCost);
       } else if (nStringId == 0xd09) {
-        const int nHitpoints = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_hitpoints, 0);
+        const int nHitpoints = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_hitpoints, 0);
         if (nHitpoints >= D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(UNIT::Player::GetPlayerUnit_UI())) {
           continue;
         }
@@ -5677,7 +5674,7 @@ void __stdcall NPCMENU_OpenInteractionDialog() {
         }
       } else if (nStringId == 0xfb4) {
         BOOL bChargeForIdentify = FALSE;
-        if (!D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_Completed) && !D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_TheSearchForCain, QUESTSTATE_RewardAwaits)) {
+        if (!D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) && !D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits)) {
           bChargeForIdentify = TRUE;
         }
 
@@ -5701,12 +5698,12 @@ void __stdcall NPCMENU_OpenInteractionDialog() {
           continue;
         }
       } else if (nStringId == 0x2ba0) {
-        if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_Respec, QUESTSTATE_Completed)) {
+        if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed)) {
           continue;
         }
 
-        if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_Respec, QUESTSTATE_RewardAwaits) != 1) {
-          if (GAME::Game::GetDificulity() != DIFFICULTY_HELL || D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_Respec, QUESTSTATE_RewardAwaits)) {
+        if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits) != 1) {
+          if (GAME::Game::GetDificulity() != eD2Difficulty::DIFFICULTY_HELL || D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)) {
             continue;
           }
         }
@@ -5728,13 +5725,13 @@ namespace D2Client {
 
 int __stdcall NPCMENU_GetCurrentMenuId() {
     GAME::Select::ClearSelectedUnit();
-    Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     UI::Dialog::FreeDialogStrc(UI::npcmenu::gNpcMenuState.pTradeErrorDialog);
     UI::npcmenu::gNpcMenuState.pTradeErrorDialog = 0;
-    if (UI::npcmenu::gNpcMenuState.eNpcUiState == NPCUI_TRADE_REJECTED) {
+    if (UI::npcmenu::gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_TRADE_REJECTED) {
       if (UI::npcmenu::gNpcMenuState.nTransactionType == 5) {
         UI::npcmenu::NPCMENU_CloseNpcInteraction(UI::npcmenu::gNpcMenuState.nCurrentInteractedNpcGUID);
-        UI::ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+        UI::ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
         return 1;
       }
 
@@ -5750,7 +5747,7 @@ int __stdcall NPCMENU_GetCurrentMenuId() {
         exit(-1);
       }
 
-      UI::npcmenu::gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+      UI::npcmenu::gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
       UI::Inv::INV_ExitIdentifyMode();
       return 1;
     }
@@ -5762,7 +5759,7 @@ namespace D2Client::UI::npcmenu {
 
 // 1.14d mac: 000cbf8b
 void __stdcall NPCMENU_ShowMainMenuDialog() {
-    D2UnitStrc* pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr;
+    D2UnitStrc* pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr;
     if (!pNpcUnit) {
       NPCMENU_CloseAndResetAll();
       return;
@@ -5784,14 +5781,14 @@ void __stdcall NPCMENU_ShowMainMenuDialog() {
       wszNpcName[nCharIdx] = L'\0';
     }
 
-    D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszNpcName, UNIT::CUnit::GetName(gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr));
+    D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszNpcName, UNIT::CUnit::GetName(gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr));
     int nNameLength = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszNpcName);
     for (int nCharIdx = 0; nCharIdx < nNameLength; nCharIdx++) {
       wszNpcName[nCharIdx] = ((UnicodeChar*)&wszNpcName[nCharIdx])->toLower().wChar;
     }
 
     Dialog::AddStringData(gNpcMenuState.pMainMenuDialog, wszNpcName, 0x15, 0, 4, 1, nullptr, 0);
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
 
     uint16_t aGreetingStrIds[5];
     uint32_t nGreetings = 0;
@@ -5810,39 +5807,39 @@ void __stdcall NPCMENU_ShowMainMenuDialog() {
 void __stdcall NPCMENU_OpenInteraction(D2UnitStrc * pUnit) {
     GAME::Game::UI_ResetInputState();
     if (!pUnit) {
-      gNpcMenuState.eNpcUiState = NPCUI_NONE;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
       Inv::INV_ResetHoverAndContextState();
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-      ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
-    if (gNpcMenuState.bInteractingWithNpc && UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER)) {
-      gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    if (gNpcMenuState.bInteractingWithNpc && UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER)) {
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
       Inv::INV_ResetHoverAndContextState();
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-      ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     gNpcMenuState.nTransactionType = 0;
-    gNpcMenuState.nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_gold, 0);
+    gNpcMenuState.nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_gold, 0);
     ui::UI_CloseActivePanels(0, 0);
     GAME::Game::UI_ResetInputState();
-    if (gNpcMenuState.bInteractingWithNpc && UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER)) {
+    if (gNpcMenuState.bInteractingWithNpc && UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xdc9);
       exit(-1);
     }
 
     SetInteractedUnitInfo(pUnit);
     if (gNpcMenuState.bInteractingWithNpc) {
-      D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       if (pNpcUnit) {
-        pNpcUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+        pNpcUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
       }
     }
 
-    if (!ui::SetUIFlag(UI_NPCMENU, UI_TOGGLE, 0)) {
+    if (!ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_TOGGLE, 0)) {
       NPCMENU_CloseAndResetAll();
       return;
     }
@@ -5854,7 +5851,7 @@ void __stdcall NPCMENU_OpenInteraction(D2UnitStrc * pUnit) {
     }
 
     eD2Sounds nSoundId = static_cast<eD2Sounds>(GAME::Sound::SOUND_SelectNpcGreetingSound(GetInteractedUnit(), 1));
-    if (nSoundId != SOUND_NONE) {
+    if (nSoundId != eD2Sounds::SOUND_NONE) {
       UNIT::UnitSnd::UNITSND_StopAllSkillSounds(pUnit);
       Sound::SOUND_PlaySound(nSoundId, UNIT::Player::GetPlayerUnit_UI(), 0, 1, 0);
     }
@@ -5871,10 +5868,10 @@ int __stdcall NPCMENU_WarrivGoEastOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 0, gNpcMenuState.nCurrentInteractedNpcGUID, 0x28);
     return 1;
 }
@@ -5888,10 +5885,10 @@ int __stdcall NPCMENU_MeshifSailEastOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 0, gNpcMenuState.nCurrentInteractedNpcGUID, 0x4b);
     return 1;
 }
@@ -5905,10 +5902,10 @@ int __stdcall NPCMENU_TyraelTravelToHarrogathOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 0, gNpcMenuState.nCurrentInteractedNpcGUID, 0x6d);
     return 1;
 }
@@ -5923,10 +5920,10 @@ int __stdcall NPCMENU_MeshifSailWestOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 0, gNpcMenuState.nCurrentInteractedNpcGUID, 0x28);
     return 1;
 }
@@ -5940,10 +5937,10 @@ int __stdcall NPCMENU_WarrivGoWestOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
     Inv::INV_ResetHoverAndContextState();
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 0, gNpcMenuState.nCurrentInteractedNpcGUID, 1);
     return 1;
 }
@@ -5971,13 +5968,13 @@ void __fastcall NPCMENU_HandleQuestItemPacket(uint8_t byUnitType, int32_t nUnitG
     }
 
     if (pInteractedUnit) {
-      pInteractedUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+      pInteractedUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
     }
-    if (gNpcMenuState.eNpcUiState != NPCUI_MENU) {
-      if ((uint32_t)(gNpcMenuState.eNpcUiState - NPCUI_SHOP) <= 3) {
+    if (gNpcMenuState.eNpcUiState != eD2NpcUiState::NPCUI_MENU) {
+      if ((uint32_t)(gNpcMenuState.eNpcUiState - eD2NpcUiState::NPCUI_SHOP) <= 3) {
         NPCMENU_CloseShopUI();
         Inv::INV_ResetShopState();
-      } else if (gNpcMenuState.eNpcUiState == NPCUI_ITEM_SERVICE) {
+      } else if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_ITEM_SERVICE) {
         ui::thunk_NPCSHOP_IsRepairTabActive();
       } else if (gNpcMenuState.nActiveMode != '\0') {
         gNpcMenuState.nActiveMode = '\0';
@@ -5989,7 +5986,7 @@ void __fastcall NPCMENU_HandleQuestItemPacket(uint8_t byUnitType, int32_t nUnitG
     }
 
     NPCMENU_CloseAllDialogs();
-    gNpcMenuState.eNpcUiState = NPCUI_NONE;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
 }
 
 void __stdcall NPCMENU_HandleTradeAccepted() {
@@ -6001,8 +5998,8 @@ void __stdcall NPCMENU_HandleTradeAccepted() {
         case 0:
           {
             Sound::SOUND_PlaySound(static_cast<eD2Sounds>(gNpcMenuState.nLastTransactionGold), nullptr, 0, 0, 0);
-            gNpcMenuState.nLastTransactionGold = static_cast<uint32_t>(SOUND_NONE);
-            pPlayerUnit_lcl = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.tTradePacket.nUnitGUID, UNIT_ITEM);
+            gNpcMenuState.nLastTransactionGold = static_cast<uint32_t>(eD2Sounds::SOUND_NONE);
+            pPlayerUnit_lcl = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.tTradePacket.nUnitGUID, eD2UnitType::UNIT_ITEM);
             if (!pPlayerUnit_lcl) {
               gNpcMenuState.nActiveContainer = 1;
               return;
@@ -6012,8 +6009,8 @@ void __stdcall NPCMENU_HandleTradeAccepted() {
           }
         case 1:
           {
-            Sound::SOUND_PlaySound(SOUND_ITEM_METALSHIELD, nullptr, 0, 0, 0);
-            pPlayerUnit_lcl = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.tTradePacket.nUnitGUID, UNIT_ITEM);
+            Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_METALSHIELD, nullptr, 0, 0, 0);
+            pPlayerUnit_lcl = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.tTradePacket.nUnitGUID, eD2UnitType::UNIT_ITEM);
             if (pPlayerUnit_lcl) {
               gNpcMenuState.nActiveContainer = 1;
               return;
@@ -6038,7 +6035,7 @@ void __stdcall NPCMENU_HandleTradeAccepted() {
       gbNpcMenuTransactionPending = 0;
       gbNpcMenuTransactionConfirmed = 0;
       gnNpcMenuTransactionItemGUID = 0;
-      gNpcMenuState.eNpcUiState = NPCUI_SHOP;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_SHOP;
       Inv::INV_SelectDefaultNpcButton();
       Inv::INV_HandleShopReturnAction();
       return;
@@ -6074,10 +6071,10 @@ void __stdcall NPCMENU_HandleTradeAccepted() {
       break;
     }
 
-    if (gNpcMenuState.eNpcUiState == NPCUI_TRANSACTION_PENDING) {
+    if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_TRANSACTION_PENDING) {
       {
         D2UnitStrc* pTradeItem;
-        gNpcMenuState.eNpcUiState = NPCUI_TRANSACTION_ACCEPTED;
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_TRANSACTION_ACCEPTED;
         Inv::INV_SetIdentifyMode();
         if (gNpcMenuState.pTradeErrorDialog) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1399);
@@ -6140,7 +6137,7 @@ void __stdcall NPCMENU_HandleTradeRejected() {
           break;
         }
 
-        gNpcMenuState.eNpcUiState = NPCUI_TRADE_REJECTED;
+        gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_TRADE_REJECTED;
         if (gNpcMenuState.pTradeErrorDialog) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1413);
           exit(-1);
@@ -6157,7 +6154,7 @@ void __stdcall NPCMENU_HandleTradeRejected() {
     }
     if (gNpcMenuState.bInteractingWithNpc) {
       D2UnitStrc* pNpcUnit;
-      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       if (pNpcUnit) {
         nNpcClass = pNpcUnit->nClassId;
         switch (nNpcClass) {
@@ -6189,7 +6186,7 @@ int __stdcall NPCMENU_MercDrawCallback1() {
     }
     if (gNpcMenuState.pGossipDialog) {
       Dialog::FreeDialogStrc(gNpcMenuState.pGossipDialog);
-      Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
       gNpcMenuState.pGossipDialog = 0;
       NPCMENU_OpenInteractionDialog();
     }
@@ -6206,7 +6203,7 @@ int __stdcall NPCMENU_ConfirmDialogCancelCallback() {
     }
     if (gNpcMenuState.pActionConfirmDialog) {
       Dialog::FreeDialogStrc(gNpcMenuState.pActionConfirmDialog);
-      Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
       gNpcMenuState.pActionConfirmDialog = 0;
       NPCMENU_OpenInteractionDialog();
     }
@@ -6333,7 +6330,7 @@ void __stdcall NPCMENU_ShowNpcActionConfirmDialog(uint16_t nTitleStringId) {
 
 // Sets the NPC UI state to menu, re-points the trade menu at the interacted NPC's D2NPCSpeech entry and reopens the talk dialog (string 3381). Same tail as NPCMENU_TalkOptionCallback; sends nothing.
 int __stdcall NPCMENU_ReopenTalkDialog() {
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     int nNpcSpeechIdx = CheckSpeachVersusInteractedUnit();
     gNpcMenuState.pCurrentSpeech = D2NPCSpeech + nNpcSpeechIdx;
     NPCMENU_ShowTalkDialog(0xd35, nNpcSpeechIdx);
@@ -6382,7 +6379,7 @@ int __stdcall NPCMENU_BuildMercHireMenu() {
     for (int i = 0; i < 300; i++) {
       wszGold[i] = 0;
     }
-    D2Lang::Unicode::UNISYS::UNICODE_FormatWideString(300, wszGold, D2Lang::StrTable::strtable::GetLocaleString(0xd24), D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_goldbank, 0) + D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_gold, 0));
+    D2Lang::Unicode::UNISYS::UNICODE_FormatWideString(300, wszGold, D2Lang::StrTable::strtable::GetLocaleString(0xd24), D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_goldbank, 0) + D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_gold, 0));
     Dialog::AddStringData(gNpcMenuState.pMercListDialog, wszGold, 0x15, 0, 4, 1, nullptr, 0);
     Dialog::AddStringData(gNpcMenuState.pMercListDialog, D2Lang::StrTable::strtable::GetLocaleString(0xd48), 0x13b, 0, 0, 1, NPCMENU_MercListDrawCallback, 1);
 
@@ -6508,13 +6505,13 @@ int __stdcall NPCMENU_BuildMercHireMenu() {
 void __fastcall NPCMENU_HandleTradePacket(D2GSPacketSrv0x2A * pPacket) {
     gNpcMenuState.tTradePacket = *pPacket;
     uint16_t wStatLayer = 0;
-    eD2UnitStat eUnitStat = UNITSTAT_gold;
+    eD2UnitStat eUnitStat = eD2UnitStat::UNITSTAT_gold;
     gNpcMenuState.nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eUnitStat, wStatLayer);
-    if (gNpcMenuState.eNpcUiState == NPCUI_TRANSACTION_PENDING) {
+    if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_TRANSACTION_PENDING) {
       NPCMENU_HandleTradeAccepted();
       return;
     }
-    if (gNpcMenuState.eNpcUiState == NPCUI_WAIT_SERVER) {
+    if (gNpcMenuState.eNpcUiState == eD2NpcUiState::NPCUI_WAIT_SERVER) {
       NPCMENU_HandleTradeRejected();
       return;
     }
@@ -6522,7 +6519,7 @@ void __fastcall NPCMENU_HandleTradePacket(D2GSPacketSrv0x2A * pPacket) {
       return;
     }
 
-    Sound::SOUND_PlaySound(SOUND_ITEM_METALSHIELD, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_METALSHIELD, nullptr, 0, 0, 0);
 }
 
 // Kashya (monstats 150) menu row 11: adds option string 3397 (NPCMenuHire, "Hire") with callback NPCMENU_BuildMercHireMenu (count 2->3). Returns 1.
@@ -6702,33 +6699,33 @@ static void __stdcall NPCMENU_HandleMenuSelection(D2UnitStrc * pUnit, int32_t bR
 
     GAME::Game::UI_ResetInputState();
     if (!pUnit) {
-      gNpcMenuState.eNpcUiState = NPCUI_NONE;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
       Inv::INV_ResetHoverAndContextState();
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-      ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     gNpcMenuState.nTransactionType = 0;
-    gNpcMenuState.nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_gold, 0);
+    gNpcMenuState.nPlayerGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_gold, 0);
     ui::UI_CloseActivePanels(0, 0);
     if (!bReopenMenu) {
-      if (pUnit == (gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr)) {
+      if (pUnit == (gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr)) {
         return;
       }
-      if (gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : nullptr) {
+      if (gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : nullptr) {
         NPCMENU_CloseAndResetAll();
         return;
       }
     } else if (gNpcMenuState.bInteractingWithNpc) {
-      UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     }
 
     gNpcMenuState.bInteractingWithNpc = 1;
     gNpcMenuState.nCurrentInteractedNpcGUID = pUnit->nUnitGUID;
     gNpcMenuState.nCurrentInteractedNpcClassId = pUnit->nClassId;
-    pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
     int nNpcClassId = pUnit->nClassId;
     NPCMENU_CheckQuestDependentCallbacks(gaNpcMenuQuestCallbackTable, nNpcClassId, gNpcMenuState.pBitBuffer, gNPCMenuSelectionPtrTable);
     if (gNpcMenuState.nNpcSoundIndex) {
@@ -6739,30 +6736,30 @@ static void __stdcall NPCMENU_HandleMenuSelection(D2UnitStrc * pUnit, int32_t bR
       gNpcMenuState.nNpcSoundIndex = 0;
     }
 
-    switch ((uint32_t)pUnit->nClassId) {
-      case 0x96:
-        if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), UNITSTAT_level, 0) >= 8) {
+    switch (static_cast<eD2MonsterClassId>((uint32_t)pUnit->nClassId)) {
+      case eD2MonsterClassId::MonsterUnitKashya:
+        if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_level, 0) >= 8) {
           NPCMENU_EnableKashyaHireOption();
         }
         NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0xb);
         break;
-      case 0xc6:
+      case eD2MonsterClassId::MonsterUnitGreiz:
         NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 8);
         break;
-      case 0xfc:
+      case eD2MonsterClassId::MonsterUnitAsheara:
         NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0x18);
         break;
-      case 0x16f:
+      case eD2MonsterClassId::MonsterUnitTyrael:
         NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0x15);
         break;
-      case 0x203:
+      case eD2MonsterClassId::MonsterUnitQualkehk:
         NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0x2b);
         break;
     }
 
-    if (!ui::SetUIFlag(UI_NPCMENU, UI_SET, 0)) {
-      gNpcMenuState.eNpcUiState = NPCUI_NONE;
-      pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+    if (!ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_SET, 0)) {
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
       GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x30, 1, D2Common::Units::GetGUIDInline(pUnit));
       gNpcMenuState.bInteractingWithNpc = 0;
       NPCMENU_ClearHireListAndStopNpcSound(pUnit->nUnitGUID);
@@ -6790,7 +6787,7 @@ static void __stdcall NPCMENU_HandleMenuSelection(D2UnitStrc * pUnit, int32_t bR
     }
 
     eD2Sounds nSoundId = static_cast<eD2Sounds>(GAME::Sound::SOUND_SelectNpcGreetingSound(pUnit, nGreetingMode));
-    if (nSoundId == SOUND_NONE) {
+    if (nSoundId == eD2Sounds::SOUND_NONE) {
       return;
     }
 
@@ -6844,19 +6841,19 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
     int32_t nMenuIndex;
     gNpcMenuState.nTradeActionGold = NPCMENU_FindNextUnhandledMessage(gNpcMenuState.nRepairCostGold);
     if (gNpcMenuState.nRepairCostGold == 0x251) {
-      Sound::SOUND_PlaySound(SOUND_WEAPON_PUNCH_4, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_WEAPON_PUNCH_4, nullptr, 0, 0, 0);
     }
     if (gNpcMenuState.nRepairCostGold == 0x21a) {
-      Sound::SOUND_PlaySound(SOUND_ITEM_WOODSHIELD, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_WOODSHIELD, nullptr, 0, 0, 0);
     }
     if (gNpcMenuState.nActiveMode == '\x01') {
       bool bIsSideNpc;
       if (gNpcMenuState.nTradeActionGold != 0xffff && gNpcMenuState.bInteractingWithNpc) {
-        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
         if (pNpcUnit) {
           gNpcMenuState.nScrollCompleteMode = gNpcMenuState.nTradeActionGold;
           if (gNpcMenuState.bInteractingWithNpc) {
-            pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+            pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
           } else {
             pNpcUnit = 0;
           }
@@ -6878,7 +6875,7 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
       gNpcMenuState.nActiveMode = 0;
       Text::TEXT_SetScrollCompleteCallback(nullptr, nullptr);
       if (gNpcMenuState.bInteractingWithNpc) {
-        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+        pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
       } else {
         pNpcUnit = 0;
       }
@@ -6889,7 +6886,7 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
         if (!bIsSideNpc && nMenuIndex >= 0) {
           pNpcUnit = GetInteractedUnit();
           if (pNpcUnit && nMenuIndex < NPC::D2NpcMenuOptionsCount && NPC::D2NpcMenuOptions[nMenuIndex].bEnabled) {
-            gNpcMenuState.eNpcUiState = NPCUI_MENU;
+            gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
             pNpcUnit = GetInteractedUnit();
             if (pNpcUnit) {
               NPCMENU_HandleMenuSelection(GetInteractedUnit(), 1);
@@ -6902,10 +6899,10 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
         }
       }
 
-      gNpcMenuState.eNpcUiState = NPCUI_NONE;
+      gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
       Inv::INV_ResetHoverAndContextState();
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-      ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
       return 0;
     }
 
@@ -6923,7 +6920,7 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
 int __stdcall NPCMENU_TalkOptionCallback() {
     int nNpcSpeechIdx;
     D2UnitStrc* pNpcUnit;
-    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : 0;
+    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : 0;
     if (!pNpcUnit) {
       NPCMENU_CloseAndResetAll();
       return 0;
@@ -6933,7 +6930,7 @@ int __stdcall NPCMENU_TalkOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     nNpcSpeechIdx = CheckSpeachVersusInteractedUnit();
     gNpcMenuState.pCurrentSpeech = D2NPCSpeech + nNpcSpeechIdx;
     NPCMENU_ShowTalkDialog(0xd35, nNpcSpeechIdx);
@@ -6945,7 +6942,7 @@ int __stdcall NPCMENU_TalkOptionCallback() {
 // 1.14d mac: 000cbbf0
 int __stdcall NPCMENU_AkaraRespecOptionCallback() {
     D2UnitStrc* pNpcUnit;
-    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER) : 0;
+    pNpcUnit = gNpcMenuState.bInteractingWithNpc ? UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER) : 0;
     if (!pNpcUnit) {
       NPCMENU_CloseAndResetAll();
       return 0;
@@ -6955,7 +6952,7 @@ int __stdcall NPCMENU_AkaraRespecOptionCallback() {
       gNpcMenuState.pInteractionDialog = 0;
     }
 
-    gNpcMenuState.eNpcUiState = NPCUI_MENU;
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     CheckSpeachVersusInteractedUnit();
     NPCMENU_ShowNpcActionConfirmDialog(0x2ba0);
     return 1;
@@ -6988,7 +6985,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     D2UnitStrc* pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nUnitGUID, (eD2UnitType)nUpdateType);
     if (!pNpcUnit) {
       pNpcUnit = UNIT::Player::GetPlayerUnit_UI();
-      if (pNpcUnit && pNpcUnit->eUnitType == UNIT_PLAYER && pNpcUnit->pUnitData.pUnitDataPlayer) {
+      if (pNpcUnit && pNpcUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pNpcUnit->pUnitData.pUnitDataPlayer) {
         pNpcUnit->pUnitData.pUnitDataPlayer->bHasPendingInteract = 0;
         pNpcUnit->pUnitData.pUnitDataPlayer->eQueuedSkillId = 0;
         pNpcUnit->pUnitData.pUnitDataPlayer->eTargetUnitType = 0;
@@ -7001,7 +6998,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     }
 
     UNIT::CUnit::CUNIT_IterateMissilesWithCallback((fnUnitIterCallback)NPCMENU_ValidateNpcForShop);
-    pNpcUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+    pNpcUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
     D2Common::QuestRecord::ReadQuestRecordFromBuffer(gNpcMenuState.pBitBuffer, pQuestBuffer, 0x60, 0);
     NPCMENU_InitializeMenuOptions();
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x2f, (uint32_t)nUpdateType, nUnitGUID);
@@ -7009,7 +7006,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     if (gNpcMenuState.bInitialized != '\0') {
       gNpcMenuState.nActiveMode = 1;
       SetInteractedUnitInfo(pNpcUnit);
-      pNpcUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+      pNpcUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
       return;
     }
 
@@ -7034,7 +7031,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
       gNpcMenuState.nCurrentInteractedNpcGUID = pNpcUnit->nUnitGUID;
       gNpcMenuState.nCurrentInteractedNpcClassId = pNpcUnit->nClassId;
       NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-      ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
 
@@ -7054,7 +7051,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     }
 
     nMsgTypeToFind = D2Common::Text::OVERHEAD_GetMessageType1(pOverheadTextPtr, 0);
-    if (pNpcUnit->nClassId != 0x20f) {
+    if (pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitDrehya2) {
       UNIT::CUnit::CLIENT_TurnPlayerToFaceUnit(pNpcUnit);
     }
     if (pNpcUnit->pPath.pDynamicPath) {
@@ -7079,7 +7076,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
         gNpcMenuState.nCurrentInteractedNpcGUID = pNpcUnit->nUnitGUID;
         gNpcMenuState.nCurrentInteractedNpcClassId = pNpcUnit->nClassId;
         NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-        ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+        ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
         return;
       }
 
@@ -7091,7 +7088,7 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     }
 
     NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    ui::SetUIFlag(UI_NPCMENU, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
     gNpcMenuState.nShopMode = 0;
     return;
 }

@@ -25,23 +25,13 @@
 #include "Source/D2Client/UI/CmdTbl.data.h"
 #include "Source/D2Client/UI/Hireables.h"
 #include "Source/D2Common/D2UnitStrc.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2CmdTbl_Line0x50f) == 0x47a, "D2_NEW_AT(D2CmdTbl_Line0x50f): the 32-bit layout must be the 0x47a bytes 1.14d allocates");
-
 
 static int gaKeyBindingsDefault[285] = {
     0x0,
@@ -669,16 +659,16 @@ void __stdcall CMD_ToggleRunMode() {
     }
 
     uint32_t bIsDead = UNIT::Player::IsPlayerDead();
-    if (!(!bIsDead && pUnit->eUnitType == UNIT_PLAYER && pUnit->eAnimMode.ePlayerMode == Walk)) {
+    if (!(!bIsDead && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Walk)) {
       return;
     }
 
-    int nStamina = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_stamina, 0);
+    int nStamina = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_stamina, 0);
     if (!nStamina) {
       return;
     }
 
-    UNIT::UnitMode::UNITMODE_SetAnimMode(pUnit, eD2PlayerAnimMode_ns::Run);
+    UNIT::UnitMode::UNITMODE_SetAnimMode(pUnit, eD2PlayerAnimMode::Run);
     GAME::Msg::NET_D2GS_CLIENT_Send_CMD(0x53);
 }
 
@@ -706,7 +696,7 @@ void __stdcall CMD_ShowEscMenu() {
       return;
     }
 
-    BOOL bEscMenuOpen = ui::GetUIFlag(UI_ESCMENU);
+    BOOL bEscMenuOpen = ui::GetUIFlag(eD2UIvars::UI_ESCMENU);
     if (bEscMenuOpen) {
       EscMenu::ESCMENU_RestoreUIState(1);
       return;
@@ -752,17 +742,17 @@ void __stdcall CMD_CycleNextSkill() {
 
 // 1.14d mac: 000a0e16
 void __stdcall CMD_SwapWeaponSet() {
-    BOOL bUIFlag = ui::GetUIFlag(UI_NPCSHOP);
+    BOOL bUIFlag = ui::GetUIFlag(eD2UIvars::UI_NPCSHOP);
     if (bUIFlag) {
       return;
     }
 
-    bUIFlag = ui::GetUIFlag(UI_MPTRADE);
+    bUIFlag = ui::GetUIFlag(eD2UIvars::UI_MPTRADE);
     if (bUIFlag) {
       return;
     }
 
-    bUIFlag = ui::GetUIFlag(UI_STASH);
+    bUIFlag = ui::GetUIFlag(eD2UIvars::UI_STASH);
     if (bUIFlag) {
       return;
     }
@@ -787,7 +777,7 @@ void __stdcall CMD_ToggleMercInventory() {
       return;
     }
 
-    ui::SetUIFlag(UI_MERCINV, UI_TOGGLE, 1);
+    ui::SetUIFlag(eD2UIvars::UI_MERCINV, eD2UIvarsSetType::UI_TOGGLE, 1);
 }
 
 // 1.14d mac: 000a0fcb

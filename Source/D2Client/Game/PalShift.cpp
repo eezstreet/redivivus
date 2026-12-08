@@ -14,8 +14,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -31,7 +29,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2GamePalShiftGreenBloodStrc) == 0x
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2PalShiftEntryStrc) == 0x1008, "D2_NEW_AT(D2PalShiftEntryStrc): the 32-bit layout must be the 0x1008 bytes 1.14d allocates");
-
 
 static D2MonsterPalShiftSlotStrc * gpMonsterPalShiftList = 0; D2_STATIC_GUARD(gpMonsterPalShiftList, "gpMonsterPalShiftList");
 static D2PalShiftEntryStrc * gpPalShiftEntryListHead = 0; D2_STATIC_GUARD(gpPalShiftEntryListHead, "gpPalShiftEntryListHead");
@@ -228,7 +225,7 @@ void __fastcall PALSHIFT_LoadMonsterPalShift(int32_t nMonsterId) {
 // Returns a pointer into the monster's palette-shift transform table for the given unit's current pal-shift index. Returns null for non-monster units or those without a palette-shift entry. For random transforms (index 8-37) uses PalShift_RandTransform; for blood-palette indices (2-7) returns the green-blood sub-table offset if blood is enabled and the monster uses local blood; otherwise returns the base palette-shift offset. Halts if the random index is out of the 30-entry range.
 // 1.14d mac: 0007428f
 D2GamePalShiftRandTransformStrc * * __fastcall PALSHIFT_GetMonsterTransform(D2UnitStrc * pUnit) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER) {
       D2PalShiftEntryStrc* pPalShiftEntry = gpMonsterPalShiftList[pUnit->nClassId].pPalShift;
       if (!pPalShiftEntry) {
         return nullptr;
@@ -238,9 +235,9 @@ D2GamePalShiftRandTransformStrc * * __fastcall PALSHIFT_GetMonsterTransform(D2Un
       switch (nPalShiftIndex) {
         case 0:
         case 1:
-          switch (pUnit->nClassId) {
-            case 0x16b:
-            case 0x16c:
+          switch (pUnit->nClassId.eMonsterClass) {
+            case eD2MonsterClassId::MonsterUnitNecroSkeleton:
+            case eD2MonsterClassId::MonsterUnitNecroMage:
               return (D2GamePalShiftRandTransformStrc**)&pPalShiftEntry->aPalShifts[nPalShiftIndex * 0x100];
           }
           return nullptr;

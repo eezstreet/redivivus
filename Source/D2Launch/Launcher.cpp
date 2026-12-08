@@ -17,9 +17,6 @@
 #endif
 #include "Source/D2Win/D2WinScrollbar.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnUIMenuInstance
 #define RECON_FPTD_pfnUIMenuInstance
 typedef void (__stdcall *pfnUIMenuInstance)();
@@ -192,42 +189,42 @@ int __fastcall ShowOogErrorDialog(D2OogErrorDataStrc * pErrorData) {
     awszTitle[0] = L'\0';
     awszFooter[0] = L'\0';
     switch (eErrorCode) {
-      case OOG_ERROR_1:
+      case eOogErrorCode::OOG_ERROR_1:
         nTitleStrId = 0x147d;
       nBodyStrId = 0x1443;
       nFooterStrId = 0x1444;
       nPopupType = 2;
       break;
-      case OOG_ERROR_2:
+      case eOogErrorCode::OOG_ERROR_2:
         nTitleStrId = 0x147e;
       nBodyStrId = 0x143f;
       nPopupType = 1;
       break;
-      case OOG_ERROR_3:
+      case eOogErrorCode::OOG_ERROR_3:
 
-      case OOG_ERROR_7:
+      case eOogErrorCode::OOG_ERROR_7:
         nTitleStrId = 0x147f;
-      nBodyStrId = eErrorCode != OOG_ERROR_3 ? 0x2aa0 : 0x1442;
+      nBodyStrId = eErrorCode != eOogErrorCode::OOG_ERROR_3 ? 0x2aa0 : 0x1442;
       nFooterStrId = 0x144a;
       nPopupType = 2;
       break;
-      case OOG_ERROR_LOGIN_FAILED:
+      case eOogErrorCode::OOG_ERROR_LOGIN_FAILED:
 
-      case OOG_ERROR_8:
+      case eOogErrorCode::OOG_ERROR_8:
         nTitleStrId = 0x147f;
-      nBodyStrId = eErrorCode != OOG_ERROR_LOGIN_FAILED ? 0x2aa1 : 0x144f;
+      nBodyStrId = eErrorCode != eOogErrorCode::OOG_ERROR_LOGIN_FAILED ? 0x2aa1 : 0x144f;
       nPopupType = 1;
       break;
-      case OOG_ERROR_5:
+      case eOogErrorCode::OOG_ERROR_5:
 
-      case OOG_ERROR_9:
+      case eOogErrorCode::OOG_ERROR_9:
         nTitleStrId = 0x147f;
       nBodyStrId = 0x1452;
       nPopupType = 1;
       break;
-      case OOG_ERROR_CHAR_NAME_DIALOG:
+      case eOogErrorCode::OOG_ERROR_CHAR_NAME_DIALOG:
 
-      case OOG_ERROR_CHAR_NAME_DIALOG_2:
+      case eOogErrorCode::OOG_ERROR_CHAR_NAME_DIALOG_2:
         Fog::File::CONTAINER_InitializeBuffer(awszCharName, 2, 0x200, D2Lang::Unicode::UNISYS::STRING_ZeroOneWCHAR);
       if (!pErrorData->pCustomData) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2ad);
@@ -236,85 +233,85 @@ int __fastcall ShowOogErrorDialog(D2OogErrorDataStrc * pErrorData) {
 
       D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(awszCharName, (char*)pErrorData->pCustomData, 0x200);
       D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(awszTitle, D2Lang::StrTable::strtable::GetLocaleString(0x147f), 0x200);
-      D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(awszBody, D2Lang::StrTable::strtable::GetLocaleString(pErrorData->eErrorCode != OOG_ERROR_CHAR_NAME_DIALOG ? 0x2aa2 : 0x1450), 0x200);
+      D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(awszBody, D2Lang::StrTable::strtable::GetLocaleString(pErrorData->eErrorCode != eOogErrorCode::OOG_ERROR_CHAR_NAME_DIALOG ? 0x2aa2 : 0x1450), 0x200);
       D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(awszFooter, D2Lang::StrTable::strtable::GetLocaleString(0x1451), 0x200);
       MainMenus::UIMENU_CrashingCantTestIt(awszTitle, awszBody, awszCharName, awszFooter, MainMenus::UIMENU_MainMenu);
       return 0;
-      case OOG_ERROR_11:
+      case eOogErrorCode::OOG_ERROR_11:
         nTitleStrId = 0x147f;
       nBodyStrId = 0x14ec;
       nPopupType = 1;
       break;
-      case OOG_ERROR_GENERIC:
+      case eOogErrorCode::OOG_ERROR_GENERIC:
         nTitleStrId = 0x147f;
       nBodyStrId = 0x1445;
       nFooterStrId = 0x1446;
       nPopupType = 2;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_1:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_1:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x146f;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_2:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_2:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1470;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_3:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_3:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1471;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_4:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_4:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1477;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_5:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_5:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1472;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_6:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_6:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1473;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_7:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_7:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1474;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_CREATE_ACCOUNT_8:
+      case eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_8:
         nTitleStrId = 0x1481;
       nBodyStrId = 0x1475;
       nPopupType = 1;
       pfnOnClose = MainMenus::UIMENU_CreateBattleNetAccount;
       bDisconnectOnClose = 0;
       break;
-      case OOG_ERROR_MAIN_MENU:
+      case eOogErrorCode::OOG_ERROR_MAIN_MENU:
         nTitleStrId = 0x147c;
       nBodyStrId = 0x1458;
       nPopupType = 1;
       bDisconnectOnClose = 0;
       pfnOnClose = MainMenus::UIMENU_MainMenuAgain;
       break;
-      case OOG_ERROR_BNET_ACCOUNT_CHECK:
+      case eOogErrorCode::OOG_ERROR_BNET_ACCOUNT_CHECK:
         nErrorAddress = Storm::Source::SSTR::SStrCmp(gszOogLastIniStringCache, MainMenus::D2IniData_launcher->szLastBnetAccount, 0x7fffffff);
       if (!nErrorAddress) {
         gnBnetAccountLoginFailCount++;
@@ -335,29 +332,29 @@ int __fastcall ShowOogErrorDialog(D2OogErrorDataStrc * pErrorData) {
       }
 
       break;
-      case OOG_ERROR_15:
+      case eOogErrorCode::OOG_ERROR_15:
         nTitleStrId = 0x147c;
       nBodyStrId = 0x1459;
       nPopupType = 1;
       bDisconnectOnClose = 0;
       pfnOnClose = MainMenus::UIMENU_MainMenuAgain;
       break;
-      case OOG_ERROR_CONNECT_16:
+      case eOogErrorCode::OOG_ERROR_CONNECT_16:
         nTitleStrId = 0x1480;
       nBodyStrId = 0x14e5;
       nPopupType = 1;
       break;
-      case OOG_ERROR_CONNECT_17:
+      case eOogErrorCode::OOG_ERROR_CONNECT_17:
         nTitleStrId = 0x1480;
       nBodyStrId = 0x14ea;
       nPopupType = 1;
       break;
-      case OOG_ERROR_CONNECT_18:
+      case eOogErrorCode::OOG_ERROR_CONNECT_18:
         nTitleStrId = 0x1480;
       nBodyStrId = 0x14e3;
       nPopupType = 1;
       break;
-      case OOG_ERROR_CUSTOM_MESSAGE:
+      case eOogErrorCode::OOG_ERROR_CUSTOM_MESSAGE:
         D2Lang::Unicode::UNISYS::STRING_ConvertCharToWchar(awszBody, (char*)pErrorData->pCustomData, 0x200);
       D2Lang::Unicode::UNISYS::WSTRING_PutWideCharIntoBuffer(awszTitle, D2Lang::StrTable::strtable::GetLocaleString(0x147c), 0x200);
       MainMenus::UIMENU_CreatePopupWithContent(awszTitle, awszBody, MainMenus::UIMENU_MainMenuAgain);
@@ -458,7 +455,7 @@ uint32_t __stdcall CLIENT_ConnectToBattleNet() {
       nResult = gpBNetCallbacks->pfnApplyPrepatch((int*)&sOogError.pCustomData);
       if (sOogError.pCustomData) {
         bSkipToOpen = 0;
-        if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET_OPEN_Unsure) {
+        if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET_OPEN_Unsure) {
           bSkipToOpen = 1;
         }
         Storm::Source::SReg::SRegSaveValue("Diablo II", "UseCmdLine", 0, 1);
@@ -483,7 +480,7 @@ uint32_t __stdcall CLIENT_ConnectToBattleNet() {
       }
       if (!nResult) {
         gnBNetConnectInProgress = 0;
-        sOogErrorPrepatchFail.eErrorCode = OOG_ERROR_CONNECT_18;
+        sOogErrorPrepatchFail.eErrorCode = eOogErrorCode::OOG_ERROR_CONNECT_18;
         sOogErrorPrepatchFail.pCustomData = 0;
         nErrorResult = ShowOogErrorDialog(&sOogErrorPrepatchFail);
         return nErrorResult;
@@ -535,28 +532,28 @@ int __fastcall EnterEmailMessagePumper(D2IniConfigStrc * pIniConfig, int32_t bCr
         if (bSocketConnected) {
           switch (nResponseCode) {
             case 2:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_2, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_2, nullptr);
             break;
             case 3:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_3, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_3, nullptr);
             break;
             case 4:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_4, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_4, nullptr);
             break;
             case 5:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_5, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_5, nullptr);
             break;
             case 6:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_6, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_6, nullptr);
             break;
             case 7:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_7, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_7, nullptr);
             break;
             case 8:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_8, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_8, nullptr);
             break;
             default:
-              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_CREATE_ACCOUNT_1, nullptr);
+              LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_CREATE_ACCOUNT_1, nullptr);
             break;
           }
           return 0;
@@ -575,7 +572,7 @@ int __fastcall EnterEmailMessagePumper(D2IniConfigStrc * pIniConfig, int32_t bCr
         if (nResponseCode != 1) {
           bSocketConnected = gpBNetCallbacks->pfnIsSocketConnected();
           if (bSocketConnected) {
-            LAUNCHER_ShowOogErrorDialog_ForEnterEmail(OOG_ERROR_BNET_ACCOUNT_CHECK, nullptr);
+            LAUNCHER_ShowOogErrorDialog_ForEnterEmail(eOogErrorCode::OOG_ERROR_BNET_ACCOUNT_CHECK, nullptr);
             return 0;
           }
         }
@@ -626,7 +623,7 @@ int __fastcall EnterEmailMessagePumper(D2IniConfigStrc * pIniConfig, int32_t bCr
       }
     }
 
-    sConnectTimeoutError.eErrorCode = OOG_ERROR_CONNECT_18;
+    sConnectTimeoutError.eErrorCode = eOogErrorCode::OOG_ERROR_CONNECT_18;
     sConnectTimeoutError.pCustomData = 0;
     ShowOogErrorDialog(&sConnectTimeoutError);
     return 0;

@@ -23,169 +23,18 @@ enum class eD2ItemTypes : uint32_t;
 enum class eD2UnitType : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2ArmTypeTxt
-#define D2_DEFINED_D2ArmTypeTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2ArmTypeTxt {
-    /* 0x00 */ char name[32];
-    /* 0x20 */ char token[4];
-    /* 0x24 */ uint8_t field_0x24;
-    /* 0x25 */ uint8_t field_0x25;
-    /* 0x26 */ uint8_t field_0x26;
-    /* 0x27 */ uint8_t field_0x27;
-    /* 0x28 */ uint8_t field_0x28;
-    /* 0x29 */ uint8_t field_0x29;
-    /* 0x2A */ uint8_t field_0x2a;
-    /* 0x2B */ uint8_t field_0x2b;
-    /* 0x2C */ uint8_t field_0x2c;
-    /* 0x2D */ uint8_t field_0x2d;
-    /* 0x2E */ uint8_t field_0x2e;
-    /* 0x2F */ uint8_t field_0x2f;
-    /* 0x30 */ uint8_t field_0x30;
-    /* 0x31 */ uint8_t field_0x31;
-    /* 0x32 */ uint8_t field_0x32;
-    /* 0x33 */ uint8_t field_0x33;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2ArmTypeTxt
-#ifndef D2_DEFINED_D2BeltsEntryStrc
-#define D2_DEFINED_D2BeltsEntryStrc
-struct D2BeltsEntryStrc {
-    /* 0x00 */ int nLeft;
-    /* 0x04 */ int nRight;
-    /* 0x08 */ int nTop;
-    /* 0x0C */ int nBottom;
-};
-
-#endif // D2_DEFINED_D2BeltsEntryStrc
-#ifndef D2_DEFINED_D2BeltsTxt
-#define D2_DEFINED_D2BeltsTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2BeltsTxt {
-    /* 0x00 */ uint8_t nIndex;
-    /* 0x01 */ uint8_t pad0x01[3];
-    /* 0x04 */ uint8_t nBoxes;
-    /* 0x05 */ uint8_t pad0x05[3];
-    /* 0x08 */ D2BeltsEntryStrc beltBoxes[16];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2BeltsTxt
-#ifndef D2_DEFINED_D2CorpseStrc
-#define D2_DEFINED_D2CorpseStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2CorpseStrc {
-    /* 0x00 */ eD2UnitType eUnitType; // corpse unit type; nCorpseCount counts non-player entries
-    /* 0x04 */ int nUnitGUID; // corpse unit GUID (ROOMCORPSE_GetGUID)
-    /* 0x08 */ uint32_t dwFlags; // third argument of INVENTORY_AddCorpse
-    /* 0x0C */ struct D2CorpseStrc * pNext; // next corpse (+0xc)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2CorpseStrc
-#ifndef D2_DEFINED_D2GridScreenCoordinates
-#define D2_DEFINED_D2GridScreenCoordinates
-struct D2GridScreenCoordinates {
-    /* 0x00 */ uint8_t nGridCols; // Grid column count (low byte of former nGridX int)
-    /* 0x01 */ uint8_t nGridRows; // Grid row count (high byte of former nGridX int)
-    /* 0x02 */ short pad_02; // Padding
-    /* 0x04 */ int nPixelLeft; // Grid left pixel edge (screen X)
-    /* 0x08 */ int nRight;
-    /* 0x0C */ int nTop;
-    /* 0x10 */ int nBottom;
-    /* 0x14 */ uint8_t nCellWidth; // Cell pixel width
-    /* 0x15 */ uint8_t nCellHeight; // Cell pixel height
-    /* 0x16 */ short pad_16; // Padding to maintain size 24
-};
-
-#endif // D2_DEFINED_D2GridScreenCoordinates
-#ifndef D2_DEFINED_D2InventoryEntryStrc
-#define D2_DEFINED_D2InventoryEntryStrc
-struct D2InventoryEntryStrc {
-    /* 0x00 */ int nLeft;
-    /* 0x04 */ int nRight;
-    /* 0x08 */ int nTop;
-    /* 0x0C */ int nBottom;
-    /* 0x10 */ uint8_t nWidth;
-    /* 0x11 */ uint8_t nHeight;
-    /* 0x12 */ uint16_t wPad; // Copied as an opaque 16-bit value in GetBodyDimensions; purpose unknown
-};
-
-#endif // D2_DEFINED_D2InventoryEntryStrc
-#ifndef D2_DEFINED_D2InventoryGridStrc
-#define D2_DEFINED_D2InventoryGridStrc
-struct D2InventoryGridStrc {
-    /* 0x00 */ struct D2UnitStrc * pItem;
-    /* 0x04 */ struct D2UnitStrc * pHeadItem;
-    /* 0x08 */ struct D2UnitStrc * pNeckItem;
-    /* 0x0C */ struct D2UnitStrc * pTorsoItem;
-    /* 0x10 */ struct D2UnitStrc * pRightArmItem;
-    /* 0x14 */ struct D2UnitStrc * pLeftArmItem;
-    /* 0x18 */ struct D2UnitStrc * pRightRingItem;
-    /* 0x1C */ struct D2UnitStrc * pLeftRingItem;
-    /* 0x20 */ struct D2UnitStrc * pBeltItem;
-    /* 0x24 */ struct D2UnitStrc * pFeetItem;
-    /* 0x28 */ struct D2UnitStrc * pGlovesItem;
-    /* 0x2C */ struct D2UnitStrc * pSwappedRightArmItem;
-    /* 0x30 */ struct D2UnitStrc * pSwappedLeftArmItem;
-};
-
-#endif // D2_DEFINED_D2InventoryGridStrc
-#ifndef D2_DEFINED_D2InventorySizesStrc
-#define D2_DEFINED_D2InventorySizesStrc
-struct D2InventorySizesStrc {
-    operator uint16_t() const { return *reinterpret_cast<const uint16_t*>(this); }
-
-    /* 0x00 */ uint8_t Width;
-    /* 0x01 */ uint8_t Height;
-};
-
-#endif // D2_DEFINED_D2InventorySizesStrc
-#ifndef D2_DEFINED_D2InventoryToBeUpdatedStrc
-#define D2_DEFINED_D2InventoryToBeUpdatedStrc
-struct D2InventoryToBeUpdatedStrc {
-    /* 0x00 */ uint32_t nUnitGuid;
-    /* 0x04 */ struct D2InventoryToBeUpdatedStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2InventoryToBeUpdatedStrc
-#ifndef D2_DEFINED_D2InventoryBodyStrc
-#define D2_DEFINED_D2InventoryBodyStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2InventoryBodyStrc {
-    /* 0x00 */ D2InventoryEntryStrc rArm;
-    /* 0x14 */ D2InventoryEntryStrc torso;
-    /* 0x28 */ D2InventoryEntryStrc lArm;
-    /* 0x3C */ D2InventoryEntryStrc head;
-    /* 0x50 */ D2InventoryEntryStrc neck;
-    /* 0x64 */ D2InventoryEntryStrc rHand;
-    /* 0x78 */ D2InventoryEntryStrc lHand;
-    /* 0x8C */ D2InventoryEntryStrc belt;
-    /* 0xA0 */ D2InventoryEntryStrc feet;
-    /* 0xB4 */ D2InventoryEntryStrc gloves;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2InventoryBodyStrc
-#ifndef D2_DEFINED_D2InventoryTxt
-#define D2_DEFINED_D2InventoryTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2InventoryTxt {
-    /* 0x00 */ int invLeft;
-    /* 0x04 */ int invRight;
-    /* 0x08 */ int nTop;
-    /* 0x0C */ int invBottom;
-    /* 0x10 */ D2GridScreenCoordinates sGrid;
-    /* 0x28 */ D2InventoryBodyStrc pBody;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2InventoryTxt
-#ifndef D2_DEFINED_D2ItemsTableStrc
-#define D2_DEFINED_D2ItemsTableStrc
-struct D2ItemsTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2ItemsTxt * pItems;
-    /* 0x08 */ struct D2ItemsTxt * pWeapons;
-    /* 0x0C */ int nWeaponsSize;
-    /* 0x10 */ struct D2ItemsTxt * pArmor;
-    /* 0x14 */ int nArmorSize;
-    /* 0x18 */ struct D2ItemsTxt * pMisc;
-    /* 0x1C */ int nMiscSize;
-};
-
-#endif // D2_DEFINED_D2ItemsTableStrc
+#include "Source/D2Common/DataTbls/TokTbls.h"
+#include "Source/D2Common/DataTbls/BeltsTbls.h"
+#include "Source/D2Common/DataTbls/BeltsTbls.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/DataTbls/ItemTbls.h"
 #ifndef D2_DEFINED_D2ItemTypeDefaultSlotStrc
 #define D2_DEFINED_D2ItemTypeDefaultSlotStrc
 struct D2ItemTypeDefaultSlotStrc {

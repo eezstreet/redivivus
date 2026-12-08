@@ -17,9 +17,6 @@
 #include "Source/Storm/Source/SSignature.inline.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2SsigContextStrc) == 0x78, "SMemAlloc(sizeof(D2SsigContextStrc)): the 32-bit layout must be the 0x78 bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnEHHandlerRoutine
 #define RECON_FPTD_pfnEHHandlerRoutine
 typedef _EXCEPTION_DISPOSITION (*pfnEHHandlerRoutine)(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext);
@@ -468,6 +465,5 @@ namespace Storm::Source::SSignature {
 _EXCEPTION_DISPOSITION __GSHandlerCheck_EH_6c9ef8(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext) {
     return ExceptionContinueSearch;
 }
-
 
 } // namespace Storm::Source::SSignature

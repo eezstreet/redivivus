@@ -19,19 +19,7 @@ struct D2PathTypeArg;
 struct D2SeedStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2PathPointStrc
-#define D2_DEFINED_D2PathPointStrc
-struct D2PathPointStrc {
-    D2PathPointStrc() = default;
-    D2PathPointStrc(uint32_t v) { *reinterpret_cast<uint32_t*>(this) = v; }
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-    D2PathPointStrc(uint16_t a0, uint16_t a1) : nX(a0), nY(a1) {}
-
-    /* 0x00 */ uint16_t nX;
-    /* 0x02 */ uint16_t nY;
-};
-
-#endif // D2_DEFINED_D2PathPointStrc
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2CoordsShort {
     D2CoordsShort() = default;

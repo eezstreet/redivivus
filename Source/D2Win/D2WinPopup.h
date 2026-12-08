@@ -20,14 +20,7 @@ typedef void (__stdcall *pfnVoidNoArgCallback)();
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2WinPopupEntry
-#define D2_DEFINED_D2WinPopupEntry
-D2_PACKED_BEGIN struct __attribute__((packed)) D2WinPopupEntry {
-    /* 0x00 */ uint16_t wszText[64];
-    /* 0x80 */ void (__stdcall *pfnOnClick)(); // called with no arguments by D2WINPOPUP_HandleClick
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2WinPopupEntry
+#include "Source/D2Win/D2Win.h"
 D2_PACKED_BEGIN struct __attribute__((packed)) D2WinPopup {
     /* 0x000 */ D2ControlStrc sControl;
     /* 0x040 */ int nMessageCount;

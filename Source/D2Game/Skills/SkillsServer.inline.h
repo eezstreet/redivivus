@@ -16,7 +16,7 @@ namespace D2Game::SKILLS::SkillsServer {
 // build calls it). The exported SKILLS_SetSrvDoFuncAndAttackTarget keeps its own body, built on this twin.
 static inline BOOL SKILLS_SetSrvDoFuncAndAttackTargetInline(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2UnitStrc* pTarget = UNIT::SUnit::GetTargetEx(pGame, pUnit);

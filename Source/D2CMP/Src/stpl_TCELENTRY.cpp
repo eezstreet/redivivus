@@ -5,9 +5,6 @@
 
 static_assert(sizeof(void*) != 4 || sizeof(::TCELENTRY) == 0x24, "SMemAlloc(sizeof(TCELENTRY)): the 32-bit layout must be the 0x24 bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 template<> TSLink<::TCELENTRY>* TSList<TCELENTRY, TSGetLink<TCELENTRY>>::Link(::TCELENTRY * ptr) {
     if (!ptr) {
       ptr = (::TCELENTRY*)&this->m_terminator;

@@ -188,7 +188,7 @@ void FillGameInfo(const D2QServerGameStatsStrc & tStats, rd_game_info * pOut) {
     CopyField(pOut->description, sizeof(pOut->description), tStats.szDescription);
     const uint32_t nFlags = (uint32_t)tStats.eArenaFlags;
     pOut->difficulty = (nFlags >> 12) & 7;
-    pOut->expansion = (nFlags & ARENAFLAG_Expansion) ? 1 : 0;
+    pOut->expansion = (nFlags & eD2ArenaFlags::ARENAFLAG_Expansion) ? 1 : 0;
     pOut->hardcore = (nFlags & 0x800) ? 1 : 0;
     pOut->ladder = tStats.nLadder ? 1 : 0;
     pOut->players = tStats.nClientCount > 0 ? (uint32_t)tStats.nClientCount : 0;
@@ -543,7 +543,7 @@ RD_SERVER_API rd_result RD_CALL rd_game_create(rd_server * pServer, const rd_gam
     // argument, which only lands in pGame->nLadder.
     uint32_t nFlags = (pParams->difficulty << 12) | 0x04;
     if (pParams->expansion) {
-        nFlags |= ARENAFLAG_Expansion;
+        nFlags |= eD2ArenaFlags::ARENAFLAG_Expansion;
     }
     if (pParams->hardcore) {
         nFlags |= 0x800;

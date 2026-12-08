@@ -18,9 +18,6 @@
 #include "Source/D2Headers/D2Arch.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2BlizzardErrorArgument) == 0x54, "D2BlizzardErrorArgument is 0x54 bytes on 32-bit");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnEHHandlerRoutine
 #define RECON_FPTD_pfnEHHandlerRoutine
 typedef _EXCEPTION_DISPOSITION (*pfnEHHandlerRoutine)(EHExceptionRecord * pExceptionRecord, EHRegistrationNode * pRegistrationNode, _CONTEXT * pContext, void * pDispatcherContext);
@@ -507,7 +504,6 @@ int __fastcall DumpLog(D2CrashReportStrc * pCrashInfo, void * pUserContext) {
 }
 #endif
 
-
 #if defined(_WIN32)
 // Fog's implementation of Storm's Blizzard-error callback: writes Crash.txt (summary, line number,
 // thread context, registers, thread list, attachments) and hands it to ErrorReportingLaunch.
@@ -588,7 +584,6 @@ bool __fastcall CRASH_FillupCrashTxt(char * szSummary, char * szReason, char * *
 }
 #endif
 
-
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 // The POSIX twin of the two bodies above: Crash.txt through crashy's report file
 // (3rdparty/modernstubs/crashy_posix.cpp) - the process record, the summary, the line, the
@@ -657,7 +652,7 @@ void FOG_ErrorHandler(eFOG_ErrorType eErrorType, char * szFile, int32_t nLine, c
     BOOL bIsFatalErrorType;
     uint32_t bDebuggerPresent;
     int32_t nLineSaved;
-    if (eErrorType == ERROR_Deadlock) {
+    if (eErrorType == eFOG_ErrorType::ERROR_Deadlock) {
       szFile = ".\\Src\\ErrorManager.cpp";
     }
 
@@ -670,7 +665,7 @@ void FOG_ErrorHandler(eFOG_ErrorType eErrorType, char * szFile, int32_t nLine, c
 
       LogManager::LogWithCategoryVarArgs("", "%s", "---finished error callback---\n");
       LogManager::ExitOrCrashCleanUpJmp();
-      bIsFatalErrorType = eErrorType == ERROR_AssertionFailure || eErrorType == ERROR_Halt || eErrorType == ERROR_OutOfMemoryError; // steer-ok: the original evaluates the fatal-type test before the debugger check and the message calls
+      bIsFatalErrorType = eErrorType == eFOG_ErrorType::ERROR_AssertionFailure || eErrorType == eFOG_ErrorType::ERROR_Halt || eErrorType == eFOG_ErrorType::ERROR_OutOfMemoryError; // steer-ok: the original evaluates the fatal-type test before the debugger check and the message calls
 
       bDebuggerPresent = _3rdparty::crashy::isDebuggerPresent();
       if ((char)bDebuggerPresent == '\0') {
@@ -691,7 +686,7 @@ void ERROR_UnrecoverableInternalError_Halt(char * szMessage, void * nAddress, in
     // Crash report for the halt (support/d2_crash.cpp).
     D2CRASH_ReportHalt(nLine, (unsigned)(uintptr_t)nAddress);
     Safesock::WSACleanup();
-    FOG_ErrorHandler(ERROR_Halt, "", nLine, "Unrecoverable internal error %08x", nAddress);
+    FOG_ErrorHandler(eFOG_ErrorType::ERROR_Halt, "", nLine, "Unrecoverable internal error %08x", nAddress);
     LogManager::ExitOrCrashCleanUpJmp();
 }
 
@@ -4855,14 +4850,14 @@ void __fastcall ERRORMANAGER_InitErrorManager(char * dwUnused1, char * szText, B
         if (BitBuffer::gadwBitMasks[iBitIdx] != uCookie) {
           nBadAddr = GetInstructionPointer();
           Safesock::WSACleanup();
-          FOG_ErrorHandler(ERROR_Halt, "", 0x576, "Unrecoverable internal error %08x", nBadAddr);
+          FOG_ErrorHandler(eFOG_ErrorType::ERROR_Halt, "", 0x576, "Unrecoverable internal error %08x", nBadAddr);
           LogManager::ExitOrCrashCleanUpJmp();
           exit(-1);
         }
         if (BitBuffer::gadwInvBitMasks[iBitIdx] != ~uCookie) {
           nBadAddr = GetInstructionPointer();
           Safesock::WSACleanup();
-          FOG_ErrorHandler(ERROR_Halt, "", 0x577, "Unrecoverable internal error %08x", nBadAddr);
+          FOG_ErrorHandler(eFOG_ErrorType::ERROR_Halt, "", 0x577, "Unrecoverable internal error %08x", nBadAddr);
           LogManager::ExitOrCrashCleanUpJmp();
           exit(-1);
         }
@@ -4883,7 +4878,6 @@ void __fastcall ERRORMANAGER_InitErrorManager(char * dwUnused1, char * szText, B
 }
 #endif
 
-
 #if !defined(_WIN32)
 // 1.14d mac: 002ef34b
 int ERRORMANAGER_ReturnTrue() {
@@ -4896,7 +4890,6 @@ int ERRORMANAGER_ReturnFalse(void* pOutBuffer, uint32_t* pnBufferSize) {
     return 0;
 }
 #endif
-
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 // The POSIX crash path: a fatal signal (Win32PosixShell.h) is written to the log and to
@@ -4974,4 +4967,4 @@ void __fastcall ERRORMANAGER_InitErrorManager(char * dwUnused1, char * szText, B
 #endif
 
 } // namespace Fog::Src::ErrorManager
-
+

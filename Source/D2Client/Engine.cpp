@@ -28,9 +28,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 D2UIFlagInitStrc gsUIEngineFlagInit[4] = {
     {
         /* .eEventType = */ 0x0,
@@ -179,7 +176,7 @@ void __stdcall INPUT_CharScreenOkDown(D2UIMouseMsgStrc * pMsg) {
     if (UI_IsMouseInRect(UI::Inv::gnPanelOffsetX + 0x110, 0x136 - UI::Inv::gnPanelOffsetY, 0x60, 0x20)) {
       gnCharScreenOkButtonPressed = 1;
       gnCharScreenInputState = 1;
-      Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;
       Storm::SMsgBreakHandlerChain(pMsg);
@@ -285,7 +282,7 @@ void __stdcall INPUT_CharScreenDualButtonDown(D2UIMouseMsgStrc * pMsg) {
     if (UI_IsMouseInRect(UI::Inv::gnPanelOffsetX + 0xce, 0x136 - UI::Inv::gnPanelOffsetY, 0x60, 0x20)) {
       gnCharScreenOkButtonPressed = 1;
       gnCharScreenInputState = 1;
-      Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;
       Storm::SMsgBreakHandlerChain(pMsg);
@@ -295,7 +292,7 @@ void __stdcall INPUT_CharScreenDualButtonDown(D2UIMouseMsgStrc * pMsg) {
     if (UI_IsMouseInRect(UI::Inv::gnPanelOffsetX + 0x152, 0x136 - UI::Inv::gnPanelOffsetY, 0x60, 0x20)) {
       gnConnectionLostScreenState = 1;
       gnCharScreenInputState = 1;
-      Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;
       Storm::SMsgBreakHandlerChain(pMsg);
@@ -373,7 +370,6 @@ void __stdcall LOADER_FreePopupImages() {
 void __fastcall LOADER_SetConnectionLostFlag(BOOL bConnectionLost) {
     gbConnectionLost = bConnectionLost;
 }
-
 
 // Simple UI draw loop used by MessageGameLoop (clear, palette, popup/ok/cancel, cursor).
 // Returns nonzero to exit.
@@ -501,8 +497,8 @@ void __stdcall CLIENT_PreloadMonsterCofsInAdjacentRooms() {
     D2Common::DUNGEON::Dungeon::DRLGROOM_GetAdjacentRoomsList(pRoom, &pAdjacentRooms, (int*)&nRoomCount);
     for (nCount = 0; nCount < nRoomCount; nCount++) {
       for (pUnit = pAdjacentRooms[nCount]->pUnitList; pUnit; pUnit = pUnit->pRoomNext) {
-        if (GetTypeInline(pUnit) == UNIT_MONSTER) {
-          eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_dopplezon);
+        if (GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER) {
+          eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_dopplezon);
           if (eState) {
             Gfx::GFX_LoadUnitModeCof(pUnit, 0);
           }
@@ -520,7 +516,7 @@ void __fastcall CLIENT_UpdateUnitLightRadius(D2UnitStrc * pUnit, int32_t nRadius
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (!(eUnitType == UNIT_PLAYER || eUnitType == UNIT_MONSTER)) {
+    if (!(eUnitType == eD2UnitType::UNIT_PLAYER || eUnitType == eD2UnitType::UNIT_MONSTER)) {
       return;
     }
 
@@ -528,7 +524,7 @@ void __fastcall CLIENT_UpdateUnitLightRadius(D2UnitStrc * pUnit, int32_t nRadius
     if (!pLightMap) {
       return;
     }
-    if (eUnitType == UNIT_PLAYER) {
+    if (eUnitType == eD2UnitType::UNIT_PLAYER) {
       nLightRadius = 0xd;
     } else {
       int32_t bVar1;
@@ -549,7 +545,7 @@ void __fastcall CLIENT_UpdateUnitLightRadius(D2UnitStrc * pUnit, int32_t nRadius
 }
 
 void __fastcall CLIENT_SetUnitLightColor(D2UnitStrc * pUnit, int32_t dwRGB) {
-    if (!(pUnit && (pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER))) {
+    if (!(pUnit && (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pUnit->eUnitType == eD2UnitType::UNIT_MONSTER))) {
       return;
     }
 

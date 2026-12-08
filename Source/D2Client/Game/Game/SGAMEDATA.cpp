@@ -1,9 +1,6 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::GAME::Game {
 
 ::SGAMEDATA * __thiscall ScalarDeletingDestructor(::SGAMEDATA * pThis, uint32_t dwFlags) {

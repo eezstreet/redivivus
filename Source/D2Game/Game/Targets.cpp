@@ -3,30 +3,16 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitNodeStrc) == 0x10, "D2_NEW_AT(D2UnitNodeStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 namespace D2Game::GAME::Targets {
 
 // @sourcefile .\GAME\Targets.cpp
 // 1.14d mac: 001b483f
 void __fastcall TARGETS_AddTargetToTrackingList(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2NodeUnkownStrc * pNodeUnknown) {
-    if (!(pGame && pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->nNodeTableIndex == 0xb)) {
+    if (!(pGame && pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit->nNodeTableIndex == 0xb)) {
       return;
     }
 
@@ -60,7 +46,7 @@ void __fastcall TARGETS_AddTargetToTrackingList(::SGAMEDATA * pGame, D2UnitStrc 
 // @sourcefile .\GAME\Targets.cpp
 // 1.14d mac: 001b4900
 void __fastcall CreateUnitNode(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2NodeUnkownStrc * pUnknown, int32_t nTableIndex) {
-    if (!(pGame && pUnit && pUnit->nNodeTableIndex == 0xb && nTableIndex < 8 && (pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER))) {
+    if (!(pGame && pUnit && pUnit->nNodeTableIndex == 0xb && nTableIndex < 8 && (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pUnit->eUnitType == eD2UnitType::UNIT_MONSTER))) {
       return;
     }
 
@@ -90,7 +76,7 @@ void __fastcall CreateUnitNode(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2NodeUn
 // @sourcefile .\GAME\Targets.cpp
 // 1.14d mac: 001b49d2
 void __fastcall AddNodeToTable(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2NodeUnkownStrc * pNodeUnknown, int32_t nNodeTableIndex) {
-    if (!(pGame && pUnit && pUnit->nNodeTableIndex == 0xb && nNodeTableIndex - 8U <= 1 && (pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER))) {
+    if (!(pGame && pUnit && pUnit->nNodeTableIndex == 0xb && nNodeTableIndex - 8U <= 1 && (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pUnit->eUnitType == eD2UnitType::UNIT_MONSTER))) {
       return;
     }
 
@@ -115,7 +101,7 @@ void __fastcall AddNodeToTable(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2NodeUn
 // @sourcefile .\GAME\Targets.cpp
 // 1.14d mac: 001b4a91
 void __fastcall UNIT_FreeUnitNodes(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    if (!(pGame && pUnit && (pUnit->eUnitType == UNIT_PLAYER || pUnit->eUnitType == UNIT_MONSTER))) {
+    if (!(pGame && pUnit && (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pUnit->eUnitType == eD2UnitType::UNIT_MONSTER))) {
       return;
     }
 
@@ -143,7 +129,7 @@ void __fastcall UNIT_FreeUnitNodes(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 // @sourcefile .\GAME\Targets.cpp
 // 1.14d mac: 001b4b24
 void __fastcall MONSTER_FreeUnitNodes(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    if (!pGame || !pUnit || pUnit->eUnitType != UNIT_PLAYER && pUnit->eUnitType != UNIT_MONSTER) {
+    if (!pGame || !pUnit || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER && pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 

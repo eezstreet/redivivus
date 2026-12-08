@@ -32,15 +32,7 @@ typedef BOOL (__stdcall *fpListEntryCallback)(struct D2ControlMsg * pControlMsg)
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2WinWndHandlerStrc
-#define D2_DEFINED_D2WinWndHandlerStrc
-struct D2WinWndHandlerStrc {
-    /* 0x00 */ int32_t nType; // Handler kind, selecting the branch in D2WIN_RegisterWindowHandler @00506c40: 0 message, 1 command, 2 key down, 3 key up.
-    /* 0x04 */ int32_t nMessage; // Windows message id the handler is registered for, e.g. 0x200 WM_MOUSEMOVE.
-    /* 0x08 */ void (__stdcall *pfnCallback)(struct D2UIMouseMsgStrc *); // Handler. Must stay a POINTER type: emitted as an integer it carries the ORIGINAL binary's address and the call goes nowhere.
-};
-
-#endif // D2_DEFINED_D2WinWndHandlerStrc
+#include "Source/D2Win/D2Win.h"
 namespace D2Win::Forms {
 
 // Function declarations

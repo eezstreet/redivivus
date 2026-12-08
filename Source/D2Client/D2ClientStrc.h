@@ -101,7 +101,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ClientStrc {
     /* 0x074 */ int unk0x74;
     /* 0x078 */ int dwMapSeed;
     /* 0x07C */ uint8_t nSaveAppearanceBuffer[240]; // Rest of save appearance buffer used by LeaveGame/CleanUp
-    /* 0x16C */ int nPlayerType; // Unit type of player (always UNIT_PLAYER)
+    /* 0x16C */ int nPlayerType; // Unit type of player (always eD2UnitType::UNIT_PLAYER)
     /* 0x170 */ int dwPlayerGUID;
     /* 0x174 */ struct D2UnitStrc * pPlayer;
     /* 0x178 */ int dwSave; // Save type flags

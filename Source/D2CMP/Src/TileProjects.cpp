@@ -8,8 +8,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -23,8 +21,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TileProjectStrc) == 0x110, "D2_NEW_AT(D2TileProjectStrc): the 32-bit layout must be the 0x110 bytes 1.14d allocates");
-
-
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TileProjectStrc) == 0x110, "memset(sizeof(D2TileProjectStrc)): the 32-bit layout must be the 0x110 bytes 1.14d clears");
 

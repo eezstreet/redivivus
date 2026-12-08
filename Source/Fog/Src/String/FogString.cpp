@@ -4,9 +4,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Fog/SMem.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Fog::Src::String::FogString {
 
 // 1.14d mac: 002f7185

@@ -57,21 +57,7 @@ typedef void (__stdcall *pfnSMemDumpCallback)(uint32_t dwUserArg, char * szLine)
 struct D2FogHeapBlockHdrStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2FogHeapBlockLinkUnion
-#define D2_DEFINED_D2FogHeapBlockLinkUnion
-union D2FogHeapBlockLinkUnion {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ uint32_t dwHeapSignature;
-    /* 0x00 */ struct { uint16_t wHeapAddr; uint16_t wSignature; } tSignatureWords; // dwHeapSignature as SMEM_AllocateHeap builds it: two word stores, then one dword read
-#if defined(_WIN64) || defined(__LP64__)
-    /* 0x00 */ D2SMemLink pNextFree;
-#else
-    /* 0x00 */ struct D2FogHeapBlockHdrStrc * pNextFree;
-#endif
-};
-
-#endif // D2_DEFINED_D2FogHeapBlockLinkUnion
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 struct D2FogHeapDescStrc {
     /* 0x00 */ struct D2FogHeapDescStrc * pNext; // next heap in bucket chain
@@ -98,26 +84,8 @@ struct D2FogHeapDescStrc {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_D2SMemTablesStrc
-#define D2_DEFINED_D2SMemTablesStrc
-struct D2SMemTablesStrc {
-    /* 0x000 */ uint32_t aLowestSetBitIndex[256]; // size class per 16-byte request granule (SMemSizeClassBucketLookup)
-    /* 0x400 */ uint8_t aUppercaseTable[256]; // case-fold table SMemStringToUppercase indexes with a SIGNED char: bytes 0x80-0xff read the last 128 bytes of aSizeClassTable
-};
-
-#endif // D2_DEFINED_D2SMemTablesStrc
-#ifndef D2_DEFINED_SMemHeapStatsStrc
-#define D2_DEFINED_SMemHeapStatsStrc
-struct SMemHeapStatsStrc {
-    /* 0x00 */ int field_0x0;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ int nIntervalStat0; // cleared every interval by SMemResetHeapStats (00411291)
-    /* 0x0C */ int nIntervalStat1; // cleared every interval by SMemResetHeapStats (00411293)
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ int field_0x14;
-};
-
-#endif // D2_DEFINED_SMemHeapStatsStrc
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 union SMemReallocInPlace_Slotm10 {
     operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
@@ -127,16 +95,7 @@ union SMemReallocInPlace_Slotm10 {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_D2FogHeapBlockHdrStrc
-#define D2_DEFINED_D2FogHeapBlockHdrStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2FogHeapBlockHdrStrc {
-    /* 0x00 */ uint16_t wBlockSize; // total block size in bytes (includes header)
-    /* 0x02 */ uint8_t byPadding; // extra padding bytes between header and user data
-    /* 0x03 */ uint8_t byFlags; // flags: bit0=debug-tail,bit1=free,bit2=large(VirtualAlloc),bit4=prev-free-adjacent,bit6=temp,bit7=leak-protected
-    /* 0x04 */ D2FogHeapBlockLinkUnion uLink; // lo16=upper16(heap ptr),hi16=0x6f6d magic — written from heap+0x0c
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2FogHeapBlockHdrStrc
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2FogLargeBlockHdrStrc {
     /* 0x00 */ uint32_t nSize;

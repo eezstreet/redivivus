@@ -4,7 +4,7 @@
 #include "Source/D2CMP/Src/CelCmp/CELLIST.h"
 #include "Source/D2CMP/Src/CelCmp/TCELENTRY.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2CMP/Src/FastCmp.data.h"
@@ -18,8 +18,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -27,7 +25,6 @@
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_pfnRGBToPaletteIndex
 #define RECON_FPTD_pfnRGBToPaletteIndex

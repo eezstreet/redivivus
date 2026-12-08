@@ -4,8 +4,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -21,7 +19,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2PlayerListStrc) == 0x4, "D2_NEW_A
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2PlayerListSubStrc) == 0xc, "D2_NEW_AT(D2PlayerListSubStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
-
 
 namespace D2Client::UNIT::PlayerList {
 

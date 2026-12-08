@@ -3,9 +3,6 @@
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::ITEMS::Items {
 
 void __fastcall MISSILES_RemoveAll(::SGAMEDATA * pGame) {

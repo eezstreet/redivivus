@@ -1,38 +1,23 @@
 #include "Source/D2Common/Units/UnitFinds.h"
-#include "Source/D2Common/D2MissilesTxt.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Monsters/MONSTERS.h"
 #include "Source/D2Common/DataTbls/MissileTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/DataTbls/FieldTbls.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Units/Units.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitFindsStrc) == 0x3c, "D2_NEW_AT(D2UnitFindsStrc): the 32-bit layout must be the 0x3c bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 #ifndef RECON_FPTD_UNITFINDTEST
 #define RECON_FPTD_UNITFINDTEST
@@ -96,7 +81,7 @@ D2UnitStrc * __stdcall FindUnitInNeighboredRooms(D2RoomStrc * pRoom, eD2UnitType
     DUNGEON::Dungeon::DRLGROOM_GetAdjacentRoomsList(pRoom, &ppAdjacentRooms, (int*)&nRoom);
     for (int nAdjacentRoomIdx = 0; nAdjacentRoomIdx < nRoom; nAdjacentRoomIdx++) {
       for (D2UnitStrc* pUnitIter = ppAdjacentRooms[nAdjacentRoomIdx]->pUnitList; pUnitIter; pUnitIter = pUnitIter->pRoomNext) {
-        if ((!pUnitIter ? UNIT_COUNT : pUnitIter->eUnitType) == eUnitType && (!pUnitIter ? -1 : pUnitIter->nClassId) == nClassId) {
+        if ((!pUnitIter ? eD2UnitType::UNIT_COUNT : pUnitIter->eUnitType) == eUnitType && (!pUnitIter ? -1 : pUnitIter->nClassId) == nClassId) {
           return pUnitIter;
         }
       }
@@ -273,20 +258,20 @@ int32_t __stdcall TestUnit(D2UnitStrc * pUnit, D2UnitFindArgStrc * pUnitFindArg)
     }
 
     switch (pTestUnit->eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         if (!(pArgs->nFlags & 1U)) {
           return 0;
         }
       ePlayerMode = pTestUnit->eAnimMode.ePlayerMode;
       if (pArgs->nFlags & 0x1000U) {
-        if (ePlayerMode != eD2PlayerAnimMode_ns::Dead) {
+        if (ePlayerMode != eD2PlayerAnimMode::Dead) {
           return 0;
         }
       } else {
-        if (ePlayerMode == eD2PlayerAnimMode_ns::Dead) {
+        if (ePlayerMode == eD2PlayerAnimMode::Dead) {
           return 0;
         }
-        if (ePlayerMode == Death) {
+        if (ePlayerMode == eD2MonsterAnimMode::Death) {
           return 0;
         }
       }
@@ -299,7 +284,7 @@ int32_t __stdcall TestUnit(D2UnitStrc * pUnit, D2UnitFindArgStrc * pUnitFindArg)
       break;
       default:
         return 0;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         nSearchFlags = pArgs->nFlags;
       if (!(nSearchFlags & 2)) {
         return 0;
@@ -329,13 +314,13 @@ int32_t __stdcall TestUnit(D2UnitStrc * pUnit, D2UnitFindArgStrc * pUnitFindArg)
       }
 
       break;
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         if (!(pArgs->nFlags & 0x10)) {
         return 0;
       }
 
       break;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         if (!(pArgs->nFlags & 8)) {
           return 0;
         }
@@ -348,7 +333,7 @@ int32_t __stdcall TestUnit(D2UnitStrc * pUnit, D2UnitFindArgStrc * pUnitFindArg)
       }
 
       break;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         if (!(pArgs->nFlags & 0x20)) {
           return 0;
         }
@@ -356,10 +341,10 @@ int32_t __stdcall TestUnit(D2UnitStrc * pUnit, D2UnitFindArgStrc * pUnitFindArg)
     }
 
     nSearchFlags = pArgs->nFlags;
-    if (!(!(nSearchFlags & 0x80) || (bAttackable = CheckFlags(pTestUnit, UNITFLAG_CANBEATTACKED) , bAttackable != 0))) {
+    if (!(!(nSearchFlags & 0x80) || (bAttackable = CheckFlags(pTestUnit, eD2UnitFlags::UNITFLAG_CANBEATTACKED) , bAttackable != 0))) {
       return 0;
     }
-    if (!(!(nSearchFlags & 0x400) || (bValidTarget = CheckFlags(pTestUnit, UNITFLAG_ISVALIDTARGET) , bValidTarget != 0))) {
+    if (!(!(nSearchFlags & 0x400) || (bValidTarget = CheckFlags(pTestUnit, eD2UnitFlags::UNITFLAG_ISVALIDTARGET) , bValidTarget != 0))) {
       return 0;
     }
     if (nSearchFlags & 0x100) {
@@ -375,8 +360,8 @@ int32_t __stdcall TestUnit(D2UnitStrc * pUnit, D2UnitFindArgStrc * pUnitFindArg)
       if (pUnitRoom) {
         bLOSStep = DATATBLS::FieldTbls::FIELDTBLS_StepFieldTowardsPoint(pArgs->pCoords, &nUnitFindArg, &nUnit);
         while (bLOSStep) {
-          eCollision = Collision::CheckCollision_BlockPlayerMissile(pUnitRoom, nUnitFindArg, nUnit, COLLIDE_WALL);
-          if (eCollision == COLBIT_MISSILE_BARRIER) {
+          eCollision = Collision::CheckCollision_BlockPlayerMissile(pUnitRoom, nUnitFindArg, nUnit, eCollisionFlags::COLLIDE_WALL);
+          if (eCollision == eCollisionFlags::COLBIT_MISSILE_BARRIER) {
             return 0;
           }
 

@@ -41,9 +41,6 @@
 #error "D2GFX.cpp: define one of D2_OS_WIN, D2_OS_MAC or D2_BACKEND_POSIX"
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnBinkFrameCallback
 #define RECON_FPTD_fnBinkFrameCallback
 typedef void (__stdcall *fnBinkFrameCallback)();
@@ -305,7 +302,7 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
       // 1.14d mac: 002b4975 reports nothing when the first initialise fails.
       return 0;
 #else
-      Fog::Src::ErrorManager::FOG_ErrorHandler(ERROR_RegistryError, nullptr, 0, "%s", s_Error_1__Diablo_II_is_unable_to_p_0072daf0);
+      Fog::Src::ErrorManager::FOG_ErrorHandler(eFOG_ErrorType::ERROR_RegistryError, nullptr, 0, "%s", s_Error_1__Diablo_II_is_unable_to_p_0072daf0);
       return 0;
 #endif
     }
@@ -314,7 +311,7 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     BOOL bResult = RENDERER_CurrentRenderedFunctions->nfpInitPerspective(&D2GFXRenderedData, &D2GfxHelperStrc_0072da60);
     if (!bResult) {
       if (!RENDERER_CurrentRenderedFunctions->nfpInitialize(hInstance)) {
-        Fog::Src::ErrorManager::FOG_ErrorHandler(ERROR_RegistryError, nullptr, 0, "%s", s_Error_1__Diablo_II_is_unable_to_p_0072daa8);
+        Fog::Src::ErrorManager::FOG_ErrorHandler(eFOG_ErrorType::ERROR_RegistryError, nullptr, 0, "%s", s_Error_1__Diablo_II_is_unable_to_p_0072daa8);
       } else {
         bResult = RENDERER_CurrentRenderedFunctions->nfpInitPerspective(&D2GFXRenderedData, &D2GfxHelperStrc_0072da60);
       }
@@ -871,7 +868,6 @@ void __stdcall EndCutScene(int32_t nResolution) {
 
     D2GFX_SetPalette((LPPALETTEENTRY)0x0);
 }
-
 
 // Start render frame. Dispatches to backend (Glide/D3D/OpenGL) via vtable.
 // bClear=1 clears backbuffer. RGB sets clear color (level-specific darkness).

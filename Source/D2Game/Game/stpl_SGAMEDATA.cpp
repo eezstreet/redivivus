@@ -4,11 +4,8 @@
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 typedef TSHashObject< ::SGAMEDATA, HASHKEY_NONE> SGameHashObject;
 static_assert(sizeof(void*) != 4 || offsetof(SGameHashObject, m_linktoslot) == 4, "the game hash table links SGAMEDATA at +4");
-
 
 template<> void TSExportTableSync<SGAMEDATA, HSGAMEDATA__*, HSGAMEDATALOCK__*, CCritSect, 0>::SyncLeaveLock(int32_t nLockedHandle) {
     if (!nLockedHandle) {

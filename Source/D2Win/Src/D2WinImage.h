@@ -40,16 +40,7 @@ struct D2GfxNinePatchCoordsStrc {
 };
 
 #endif // D2_MODULE_D2Win
-#ifndef D2_DEFINED_D2GfxTileRectStrc
-#define D2_DEFINED_D2GfxTileRectStrc
-struct D2GfxTileRectStrc {
-    /* 0x00 */ int nX0; // Left screen X
-    /* 0x04 */ int nX1; // Right screen X
-    /* 0x08 */ int nY0; // Top screen Y
-    /* 0x0C */ int nY1; // Bottom screen Y
-};
-
-#endif // D2_DEFINED_D2GfxTileRectStrc
+#include "Source/D2Win/D2Win.h"
 namespace D2Win::Src::D2WinImage {
 
 // Function declarations

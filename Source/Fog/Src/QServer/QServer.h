@@ -46,14 +46,7 @@ struct D2QServerClientListStrc {
 };
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_D2QServerClientPacketStrc
-#define D2_DEFINED_D2QServerClientPacketStrc
-struct D2QServerClientPacketStrc {
-    /* 0x00 */ uint32_t nPacketSize; // payload byte count; WriteFile(socket, aBytes, nPacketSize) in BeginAsyncWriteForClient
-    /* 0x04 */ struct D2QServerClientPacketStrc * pQServerClientPacketNext;
-};
-
-#endif // D2_DEFINED_D2QServerClientPacketStrc
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 struct D2QServerField0x20 {
     /* 0x00 */ uint8_t field_0x0;
@@ -238,46 +231,10 @@ struct D2QServerField7StrcWrapper {
 };
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_D2QServerHacklistEntryStrc
-#define D2_DEFINED_D2QServerHacklistEntryStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2QServerHacklistEntryStrc {
-    /* 0x00 */ in_addr ipAddress;
-    /* 0x04 */ int nPrimaryTtlSec;
-    /* 0x08 */ int nSecondaryTtlSec;
-    /* 0x0C */ struct D2QServerHacklistEntryStrc * pNext; // Next hacklist entry
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2QServerHacklistEntryStrc
-#ifndef D2_DEFINED_D2QServerIpConnCountEntryStrc
-#define D2_DEFINED_D2QServerIpConnCountEntryStrc
-struct D2QServerIpConnCountEntryStrc {
-    /* 0x00 */ uint32_t nIpAddress; // IPv4 address key (network order)
-    /* 0x04 */ int nActiveConnectionCount; // Active connection count for this IP
-    /* 0x08 */ struct D2QServerIpConnCountEntryStrc * pNext; // Next node in bucket chain
-};
-
-#endif // D2_DEFINED_D2QServerIpConnCountEntryStrc
-#ifndef D2_DEFINED_D2QServerIpRateEntryStrc
-#define D2_DEFINED_D2QServerIpRateEntryStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2QServerIpRateEntryStrc {
-    /* 0x00 */ in_addr ipAddress;
-    /* 0x04 */ uint32_t dwLastAttemptTick;
-    /* 0x08 */ int nAttemptsInWindow;
-    /* 0x0C */ struct D2QServerIpRateEntryStrc * pNext; // Next IP-rate entry
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2QServerIpRateEntryStrc
-#ifndef D2_DEFINED_D2QServerModePacketNodeStrc
-#define D2_DEFINED_D2QServerModePacketNodeStrc
-struct D2QServerModePacketNodeStrc {
-    /* 0x000 */ int nClientToken;
-    /* 0x004 */ uint8_t aPacketPayload[1456];
-    /* 0x5B4 */ int nPacketPayloadSize;
-    /* 0x5B8 */ uint32_t dwEnqueueTick;
-    /* 0x5BC */ struct D2QServerModePacketNodeStrc * pNext; // Next queued packet node
-};
-
-#endif // D2_DEFINED_D2QServerModePacketNodeStrc
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 struct D2QServerTokenHashMapData {
     /* 0x00 */ int nSizeMaybe;
@@ -285,62 +242,15 @@ struct D2QServerTokenHashMapData {
 };
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_D2SockaddrInStrc
-#define D2_DEFINED_D2SockaddrInStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2SockaddrInStrc {
-    /* 0x00 */ u_short sin_family;
-    /* 0x02 */ u_short sin_port;
-    /* 0x04 */ in_addr sin_addr;
-    /* 0x08 */ char sin_zero[8];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2SockaddrInStrc
-#ifndef D2_DEFINED_D2TSExplicitListHeadStrc
-#define D2_DEFINED_D2TSExplicitListHeadStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2TSExplicitListHeadStrc {
-    /* 0x00 */ int nLinkOffset; // Byte offset of the link node within each element (4 or 16 by list kind); the element's link is (char*)pElement + nLinkOffset, as in D2StormListHead
-    /* 0x04 */ StormLinkStrc sTerminator; // The head's own link: sTerminator.pPrevLink = last link (self when empty), sTerminator.pNext = first element or ~&sTerminator when empty
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2TSExplicitListHeadStrc
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 struct FogCritSectLockStrc {
     /* 0x00 */ LPCRITICAL_SECTION pCriticalSection;
 };
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_D2QServerClientConnectionStrc
-#define D2_DEFINED_D2QServerClientConnectionStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2QServerClientConnectionStrc {
-    /* 0x00 */ int nClientToken;
-    /* 0x04 */ struct D2QServerClientConnectionStrc * pNextByToken;
-    /* 0x08 */ int nRefCount;
-    /* 0x0C */ int bClosePending;
-    /* 0x10 */ SOCKET socket;
-    /* 0x14 */ int nWorkerIndex;
-    /* 0x18 */ in_addr ipAddress;
-    /* 0x1C */ struct D2QServerClientConnectionStrc * pNextByIpHash;
-    /* 0x20 */ uint32_t nServerToken;
-    /* 0x24 */ uint32_t dwSpamWindowStartTick;
-    /* 0x28 */ int nSpamBytesAccum;
-    /* 0x2C */ CRITICAL_SECTION clientLock;
-    /* 0x44 */ _OVERLAPPED ovRead;
-    /* 0x58 */ D2QServerClientReadFlags dwReadFlags;
-    /* 0x5C */ _OVERLAPPED ovWrite;
-    /* 0x70 */ D2QServerClientWriteFlags dwWriteFlags;
-    /* 0x74 */ struct D2QServerClientPacketStrc * pSendQueueHead;
-    /* 0x78 */ D2SockaddrInStrc localSockaddr;
-    /* 0x88 */ D2SockaddrInStrc peerSockaddr;
-    /* 0x98 */ uint32_t dwCreatedTick;
-    /* 0x9C */ uint32_t dwLastRecvTick;
-    /* 0xA0 */ uint32_t dwLastSendTick;
-    /* 0xA4 */ uint32_t dwReservedInitTickA4;
-    /* 0xA8 */ int nBytesRead;
-    /* 0xAC */ uint32_t dwReadTransferSize;
-    /* 0xB0 */ char aRecvBuffer[1460];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2QServerClientConnectionStrc
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 struct D2QServerClientContainerStrc {
     /* 0x00 */ D2QServerClientConnectionStrc client;

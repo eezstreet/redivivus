@@ -27,8 +27,6 @@
 #include "Source/D2Client/Game/View.data.h"
 #include "Source/D2Client/Game/Draw.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -571,7 +569,7 @@ static void SHAKE_UpdateShakeSoundVolume(int32_t nShakeIntensity) {
     }
     if (nTargetVolume) {
       if (!gnSoundShakeVolume) {
-        gnSoundShakeVolume = D2Client::Sound::SOUND_PlaySound(SOUND_BABOONDEMON_HIT_4, nullptr, 0, 0, 0);
+        gnSoundShakeVolume = D2Client::Sound::SOUND_PlaySound(eD2Sounds::SOUND_BABOONDEMON_HIT_4, nullptr, 0, 0, 0);
         if (!gnSoundShakeVolume) {
           return;
         }
@@ -731,12 +729,12 @@ void __fastcall ViewDraw2(D2GameViewStrc * pGameView) {
     pPlayerUnit_lcl = UNIT::Player::GetPlayerUnit_UI();
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pPlayerUnit_lcl);
     eD2LevelId level = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (level == LEVEL_ArcaneSanctuary) {
+    if (level == eD2LevelId::LEVEL_ArcaneSanctuary) {
       DRAW_Overlay_ArcaneStars();
     }
 
     level = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (level == LEVEL_ArreatSummit) {
+    if (level == eD2LevelId::LEVEL_ArreatSummit) {
       DRAW_Background_Ancients(pPlayerUnit_lcl);
     } else {
       if (gpAncientsBgDC6) {

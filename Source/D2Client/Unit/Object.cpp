@@ -23,8 +23,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -38,7 +36,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataObjectStrc) == 0x38, "D2_
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 namespace D2Client::UNIT::Object {
 D2ShrineDispatchEntryStrc aShrineDispatchTable[23] = {
@@ -263,14 +260,14 @@ BOOL __fastcall OBJECT_CheckAutoLight(D2UnitStrc * pUnit, int32_t bSkipCofLoad) 
     int32_t nPeriodOfDay = D2Common::Environment::DRLGENV_GetPeriodOfDayFromAct(GAME::Game::sgpDrlgAct, nullptr);
     if (nPeriodOfDay) {
       if (nPeriodOfDay >= 0x1 && nPeriodOfDay <= 0x3) {
-        if (pUnit->eAnimMode.ePlayerMode == Death) {
-          pUnit->eAnimMode.ePlayerMode = eD2PlayerAnimMode_ns::Neutral;
+        if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
+          pUnit->eAnimMode.ePlayerMode = eD2PlayerAnimMode::Neutral;
           if (!bSkipCofLoad) {
             Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
           }
 
           D2Common::Units::InitAnimMode(pUnit);
-          SetMonsterFlags(pUnit, UNITFLAG_TARGETABLE, (uint32_t)pTxtLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]);
+          SetMonsterFlags(pUnit, eD2UnitFlags::UNITFLAG_TARGETABLE, (uint32_t)pTxtLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]);
         }
 
         OBJECT_SetLightRGB(pUnit, pTxtLine->Lit[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)], pTxtLine->Red, pTxtLine->Green, pTxtLine->Blue);
@@ -280,11 +277,11 @@ BOOL __fastcall OBJECT_CheckAutoLight(D2UnitStrc * pUnit, int32_t bSkipCofLoad) 
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x66);
       exit(-1);
     }
-    if (!(pUnit->eAnimMode.ePlayerMode == Walk || pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Neutral)) {
+    if (!(pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Walk || pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Neutral)) {
       return 0;
     }
 
-    pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(Death);
+    pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Death);
     if (!bSkipCofLoad) {
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
     }
@@ -292,11 +289,11 @@ BOOL __fastcall OBJECT_CheckAutoLight(D2UnitStrc * pUnit, int32_t bSkipCofLoad) 
     D2Common::Units::InitAnimMode(pUnit);
     OBJECT_SetLightRGB(pUnit, pTxtLine->Lit[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)], pTxtLine->Red, pTxtLine->Green, pTxtLine->Blue);
     if (pTxtLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
-      pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
       return 1;
     }
 
-    pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
     return 1;
 }
 
@@ -318,9 +315,9 @@ void __fastcall AllocObjectData(D2UnitStrc * pUnit, D2RoomStrc * pRoom, int32_t 
     pUnit->pUnitData.pUnitDataObject->unk0x14 = 0;
     D2ObjectsTxt* pTxtLine = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nClassId);
     if (pTxtLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
-      pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
     } else {
-      pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
     }
 
     pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine = pTxtLine;
@@ -329,21 +326,21 @@ void __fastcall AllocObjectData(D2UnitStrc * pUnit, D2RoomStrc * pRoom, int32_t 
       D2Common::Units::BlockCollisionPath(pUnit, pRoom, nXPos, nYPos);
     }
     if (pTxtLine->IsAttackable) {
-      pUnit->eUnitFlags |= UNITFLAG_CANBEATTACKED;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_CANBEATTACKED;
     } else {
-      pUnit->eUnitFlags &= ~UNITFLAG_CANBEATTACKED;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_CANBEATTACKED;
     }
 
     D2Common::Unit::DRLGROOM_AddUnitToRoom(pUnit, pRoom);
-    pUnit->eUnitFlags &= ~UNITFLAG_ISVALIDTARGET;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_ISVALIDTARGET;
     D2Common::Units::InitAnimMode(pUnit);
     if (!pTxtLine->BlocksLight[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
-      pUnit->eUnitFlags |= UNITFLAG_DRAWSHADOW;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DRAWSHADOW;
     } else {
-      pUnit->eUnitFlags &= ~UNITFLAG_DRAWSHADOW;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_DRAWSHADOW;
     }
     if (pTxtLine->OrderFlag[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)] == '\x01') {
-      pUnit->eUnitFlags |= UNITFLAG_PREDRAW;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_PREDRAW;
     }
 
     switch (pUnit->nClassId) {
@@ -363,10 +360,10 @@ void __fastcall AllocObjectData(D2UnitStrc * pUnit, D2RoomStrc * pRoom, int32_t 
       case 0x3c:
         {
           eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-          if (eLevelId == LEVEL_Tristram) {
-            pUnit->pUnitData.pUnitDataObject->nShrineId = static_cast<uint8_t>(LEVEL_StonyField);
-          } else if (eLevelId == LEVEL_StonyField) {
-            pUnit->pUnitData.pUnitDataObject->nShrineId = static_cast<uint8_t>(LEVEL_Tristram);
+          if (eLevelId == eD2LevelId::LEVEL_Tristram) {
+            pUnit->pUnitData.pUnitDataObject->nShrineId = static_cast<uint8_t>(eD2LevelId::LEVEL_StonyField);
+          } else if (eLevelId == eD2LevelId::LEVEL_StonyField) {
+            pUnit->pUnitData.pUnitDataObject->nShrineId = static_cast<uint8_t>(eD2LevelId::LEVEL_Tristram);
           }
 
           break;
@@ -390,7 +387,7 @@ void __fastcall OBJECT_AddVisualOverlay(D2UnitStrc * pUnit) {
     uint32_t nObjectClassId = pUnit->nClassId;
     switch (nObjectClassId) {
       case 0x98:
-        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_horadric_light, 3, 0, 0, 0, 0, 0);
+        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_horadric_light, 3, 0, 0, 0, 0, 0);
       return;
       case 0x162:
 
@@ -409,20 +406,20 @@ void __fastcall OBJECT_AddVisualOverlay(D2UnitStrc * pUnit) {
       case 0x1c7:
         break;
       case 0x95:
-        if (pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Neutral) {
+        if (pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Neutral) {
           return;
         }
-      Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_horadric_light, 3, 0, 0, 0, 0, 0);
+      Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_horadric_light, 3, 0, 0, 0, 0, 0);
       return;
       default:
         return;
     }
 
-    if (pUnit->eAnimMode.ePlayerMode != Death) {
+    if (pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       return;
     }
 
-    Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_multigleam, 3, 0, 0, 0, 0, 0);
+    Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_multigleam, 3, 0, 0, 0, 0, 0);
 }
 
 // 1.14d mac: 0011f2e9
@@ -440,14 +437,14 @@ void __fastcall FreeObjectData(D2UnitStrc * pUnit) {
 // 1.14d mac: 00120d25
 static void OBJECT_ToggleDoorState(D2UnitStrc * pUnit) {
     uint8_t byStartFrame;
-    if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Run) {
-      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(Death);
+    if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Run) {
+      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Death);
       byStartFrame = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[0];
       pUnit->nGfxCurrentFrame = (uint32_t)byStartFrame;
     } else {
-      if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Neutral) {
+      if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Neutral) {
         D2Common::Units::RemoveCollision_Vector(pUnit);
-        pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(Walk);
+        pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Walk);
         byStartFrame = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[2];
         pUnit->nGfxCurrentFrame = (uint32_t)byStartFrame;
       } else {
@@ -459,18 +456,18 @@ static void OBJECT_ToggleDoorState(D2UnitStrc * pUnit) {
     Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
     D2Common::Units::InitAnimMode(pUnit);
     if (pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
-      pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
       return;
     }
 
-    pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
 }
 
 // Advances or rewinds a door object's current animation frame toward a target frame derived from its TreasureClass txt data. In Neutral mode (door opening), increments frame toward target; in Run mode (door closing), decrements toward 0. When the target frame is reached, calls OBJECT_ToggleDoorState to flip the door's open/closed state. Halts on unexpected anim mode.
 static void OBJECT_AnimateDoorTransition(D2UnitStrc * pUnit) {
     eD2ObjectAnimMode eMode = pUnit->eAnimMode.eObjectMode;
     int nFrameCount = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->FrameCnt[static_cast<uint32_t>(eMode)];
-    if (eMode == eD2ObjectAnimMode_ns::Operating) {
+    if (eMode == eD2ObjectAnimMode::Operating) {
       if (pUnit->nGfxCurrentFrame == nFrameCount - 0x100) {
         OBJECT_ToggleDoorState(pUnit);
         return;
@@ -483,7 +480,7 @@ static void OBJECT_AnimateDoorTransition(D2UnitStrc * pUnit) {
       return;
     }
 
-    if (eMode == eD2ObjectAnimMode_ns::Special1) {
+    if (eMode == eD2ObjectAnimMode::Special1) {
       int nFrame = pUnit->nGfxCurrentFrame;
       if (nFrame <= 0) {
         OBJECT_ToggleDoorState(pUnit);
@@ -520,7 +517,7 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
       }
 
       if (pUnit->nGfxCurrentFrame >= nFrameCnt - 0x100) {
-        if (pUnit->nClassId == 0xbd && (eAnimMode == Opened || eAnimMode == Special1)) {
+        if (pUnit->nClassId == 0xbd && (eAnimMode == eD2ObjectAnimMode::Opened || eAnimMode == eD2ObjectAnimMode::Special1)) {
           eAnimMode = static_cast<eD2ObjectAnimMode>(static_cast<uint32_t>(eAnimMode) + 1);
           pUnit->eAnimMode.eObjectMode = eAnimMode;
           pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(eAnimMode)] << 8;
@@ -529,13 +526,13 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
           return;
         }
 
-        if (eAnimMode != Operating) {
+        if (eAnimMode != eD2ObjectAnimMode::Operating) {
           return;
         }
 
-        pUnit->eAnimMode.eObjectMode = Opened;
+        pUnit->eAnimMode.eObjectMode = eD2ObjectAnimMode::Opened;
         if (pTxtLine->OrderFlag[2] == 1) {
-          pUnit->eUnitFlags |= UNITFLAG_PREDRAW;
+          pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_PREDRAW;
         }
 
         if (pTxtLine->Parm[7]) {
@@ -546,7 +543,7 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
           }
         }
 
-        pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(Opened)] << 8;
+        pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(eD2ObjectAnimMode::Opened)] << 8;
         Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
         D2Common::Units::InitAnimMode(pUnit);
         if (pTxtLine->Overlay) {
@@ -556,9 +553,9 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
           }
         }
 
-        SetMonsterFlags(pUnit, UNITFLAG_TARGETABLE, pTxtLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.eObjectMode)]);
-        OBJECT_SetLightRGB(pUnit, pTxtLine->Lit[static_cast<uint32_t>(Opened)], pTxtLine->Red, pTxtLine->Green, pTxtLine->Blue);
-        if (!pTxtLine->HasCollision[static_cast<uint32_t>(pUnit->eAnimMode.eObjectMode)] && pTxtLine->HasCollision[static_cast<uint32_t>(Operating)]) {
+        SetMonsterFlags(pUnit, eD2UnitFlags::UNITFLAG_TARGETABLE, pTxtLine->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.eObjectMode)]);
+        OBJECT_SetLightRGB(pUnit, pTxtLine->Lit[static_cast<uint32_t>(eD2ObjectAnimMode::Opened)], pTxtLine->Red, pTxtLine->Green, pTxtLine->Blue);
+        if (!pTxtLine->HasCollision[static_cast<uint32_t>(pUnit->eAnimMode.eObjectMode)] && pTxtLine->HasCollision[static_cast<uint32_t>(eD2ObjectAnimMode::Operating)]) {
           D2Common::Units::RemoveCollision_Vector(pUnit);
         }
         return;
@@ -573,14 +570,14 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
       return;
     }
 
-    if (pUnit->nClassId == 0xbd && eAnimMode == Special1) {
+    if (pUnit->nClassId == 0xbd && eAnimMode == eD2ObjectAnimMode::Special1) {
       pUnit->nGfxCurrentFrame -= pUnit->nAnimSpeed;
       if (pUnit->nGfxCurrentFrame >= 0) {
         return;
       }
 
-      pUnit->eAnimMode.eObjectMode = Special2;
-      pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(Special2)] << 8;
+      pUnit->eAnimMode.eObjectMode = eD2ObjectAnimMode::Special2;
+      pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(eD2ObjectAnimMode::Special2)] << 8;
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
       D2Common::Units::InitAnimMode(pUnit);
       return;
@@ -605,33 +602,33 @@ static void __stdcall OBJECT_HandlePortalOpen(int32_t bTargetable, int32_t nNewA
       exit(-1);
     }
 
-    uint32_t nOpenFrames = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->FrameCnt[static_cast<uint32_t>(eD2ObjectAnimMode_ns::Operating)];
-    uint32_t nCloseFrames = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->FrameCnt[static_cast<uint32_t>(eD2ObjectAnimMode_ns::Special1)];
-    if (nNewAnimMode == eD2ObjectAnimMode_ns::Neutral && pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode_ns::Opened && nCloseFrames != 0x100) {
-      pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(eD2ObjectAnimMode_ns::Neutral)];
-      D2Common::Units::ChangeAnimMode(pUnit, static_cast<int32_t>(eD2ObjectAnimMode_ns::Special1));
+    uint32_t nOpenFrames = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->FrameCnt[static_cast<uint32_t>(eD2ObjectAnimMode::Operating)];
+    uint32_t nCloseFrames = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->FrameCnt[static_cast<uint32_t>(eD2ObjectAnimMode::Special1)];
+    if (nNewAnimMode == eD2ObjectAnimMode::Neutral && pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode::Opened && nCloseFrames != 0x100) {
+      pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(eD2ObjectAnimMode::Neutral)];
+      D2Common::Units::ChangeAnimMode(pUnit, static_cast<int32_t>(eD2ObjectAnimMode::Special1));
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
-      pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
       D2Common::Units::BlockCollisionPath(pUnit, D2Common::Units::UNITS_GetRoom(pUnit), D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), D2Common::Units::GetYPosFromDynamicPathUnit(pUnit));
-    } else if (nNewAnimMode == eD2ObjectAnimMode_ns::Opened && pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode_ns::Neutral && nOpenFrames != 0x100) {
-      D2Common::Units::ChangeAnimMode(pUnit, static_cast<int32_t>(eD2ObjectAnimMode_ns::Operating));
+    } else if (nNewAnimMode == eD2ObjectAnimMode::Opened && pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode::Neutral && nOpenFrames != 0x100) {
+      D2Common::Units::ChangeAnimMode(pUnit, static_cast<int32_t>(eD2ObjectAnimMode::Operating));
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
-      pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
-      pUnit->nGfxCurrentFrame = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[static_cast<uint32_t>(eD2ObjectAnimMode_ns::Opened)];
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
+      pUnit->nGfxCurrentFrame = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[static_cast<uint32_t>(eD2ObjectAnimMode::Opened)];
     } else {
       if (bTargetable) {
-        pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+        pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
       } else {
-        pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+        pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
       }
 
       eD2ObjectAnimMode eCurAnimMode = pUnit->eAnimMode.eObjectMode;
       if (nNewAnimMode != eCurAnimMode) {
-        if (nNewAnimMode == eD2ObjectAnimMode_ns::Special2 || nNewAnimMode == eD2ObjectAnimMode_ns::Opened || nNewAnimMode == eD2ObjectAnimMode_ns::Special3) {
-          if (eCurAnimMode != eD2ObjectAnimMode_ns::Special3 && eCurAnimMode != eD2ObjectAnimMode_ns::Opened && eCurAnimMode != eD2ObjectAnimMode_ns::Special2) {
+        if (nNewAnimMode == eD2ObjectAnimMode::Special2 || nNewAnimMode == eD2ObjectAnimMode::Opened || nNewAnimMode == eD2ObjectAnimMode::Special3) {
+          if (eCurAnimMode != eD2ObjectAnimMode::Special3 && eCurAnimMode != eD2ObjectAnimMode::Opened && eCurAnimMode != eD2ObjectAnimMode::Special2) {
             D2Common::Units::RemoveCollision_Vector(pUnit);
           }
-        } else if (nNewAnimMode == eD2ObjectAnimMode_ns::Neutral && eCurAnimMode != eD2ObjectAnimMode_ns::Neutral) {
+        } else if (nNewAnimMode == eD2ObjectAnimMode::Neutral && eCurAnimMode != eD2ObjectAnimMode::Neutral) {
           D2Common::Units::BlockCollisionPath(pUnit, D2Common::Units::UNITS_GetRoom(pUnit), D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), D2Common::Units::GetYPosFromDynamicPathUnit(pUnit));
         }
 
@@ -643,9 +640,9 @@ static void __stdcall OBJECT_HandlePortalOpen(int32_t bTargetable, int32_t nNewA
     }
 
     if (!pTxtLine->BlocksLight[static_cast<uint32_t>(pUnit->eAnimMode.eObjectMode)]) {
-      pUnit->eUnitFlags |= UNITFLAG_DRAWSHADOW;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DRAWSHADOW;
     } else {
-      pUnit->eUnitFlags &= ~UNITFLAG_DRAWSHADOW;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_DRAWSHADOW;
     }
 }
 
@@ -657,19 +654,19 @@ static void OBJECT_UpdateModeAndProperties(D2UnitStrc * pUnit, D2ServerMessageHa
       int nObjClassId;
       D2Common::Units::ChangeAnimMode(pUnit, pMessage->nItemId);
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
-      if (pDVar1->Overlay && ((nObjClassId = pUnit->nClassId , nObjClassId == 0x162 || nObjClassId == 0x163) || nObjClassId == 0x18d || nObjClassId == 0x195 || nObjClassId == 0x197 || nObjClassId == 0x196 || nObjClassId == 0x164) && pUnit->eAnimMode.ePlayerMode == Death) {
-        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_multigleam, 3, 0, 0, 0, 0, 0);
+      if (pDVar1->Overlay && ((nObjClassId = pUnit->nClassId , nObjClassId == 0x162 || nObjClassId == 0x163) || nObjClassId == 0x18d || nObjClassId == 0x195 || nObjClassId == 0x197 || nObjClassId == 0x196 || nObjClassId == 0x164) && pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
+        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_multigleam, 3, 0, 0, 0, 0, 0);
       }
       if (pDVar1->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
-        pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
+        pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
       } else {
-        pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
+        pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
       }
       if (!pDVar1->HasCollision[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
         D2Common::Units::RemoveCollision_Vector(pUnit);
       }
       if (pDVar1->OrderFlag[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)] == '\x01') {
-        pUnit->eUnitFlags |= UNITFLAG_PREDRAW;
+        pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_PREDRAW;
       }
 
       OBJECT_SetLightRGB(pUnit, pDVar1->Lit[pMessage->nItemId], pDVar1->Red, pDVar1->Green, pDVar1->Blue);
@@ -678,11 +675,11 @@ static void OBJECT_UpdateModeAndProperties(D2UnitStrc * pUnit, D2ServerMessageHa
     UnitSnd::UpdateUnitSfxOnModeChange(pUnit);
     D2Common::Units::InitAnimMode(pUnit);
     if (!pDVar1->BlocksLight[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
-      pUnit->eUnitFlags |= UNITFLAG_DRAWSHADOW;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DRAWSHADOW;
       return;
     }
 
-    pUnit->eUnitFlags &= ~UNITFLAG_DRAWSHADOW;
+    pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_DRAWSHADOW;
 }
 
 // Gloaming shrine (nCode=16) server callback: reverses the activating player's character name string as an Easter egg effect
@@ -710,8 +707,8 @@ void __fastcall OBJECT_SpawnFireballGrid(D2UnitStrc * pUnit, D2UnitStrc * pPlaye
         sSkillArg.nUnitX = (i & 1) ? 5 * i : -5 * i;
         sSkillArg.nUnitY = (j & 1) ? 5 * j : -5 * j;
         sSkillArg.pOwner = pPlayer;
-        sSkillArg.nMissileTxtNo = MISSILE_Fireball;
-        int32_t nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, UNITSTAT_level, 0) / 5;
+        sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Fireball;
+        int32_t nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0) / 5;
         if (nLevel < 1) {
           nLevel = 1;
         } else if (nLevel > 8) {
@@ -737,7 +734,7 @@ void __fastcall OBJECT_SpawnExplosivePotionGrid(D2UnitStrc * pUnit, D2UnitStrc *
       eUnitType = pUnit->eUnitType;
       sSkillArg.nFlags = 0x520;
       int nXValue;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nXValue = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nXValue = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -748,7 +745,7 @@ void __fastcall OBJECT_SpawnExplosivePotionGrid(D2UnitStrc * pUnit, D2UnitStrc *
       sSkillArg.nX = nXValue;
       eUnitType = pUnit->eUnitType;
       int nYValue;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nYValue = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nYValue = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -762,8 +759,8 @@ void __fastcall OBJECT_SpawnExplosivePotionGrid(D2UnitStrc * pUnit, D2UnitStrc *
       sSkillArg.pOwner = pPlayer;
       sSkillArg.pMissile = pUnit;
       sSkillArg.nParticleParam = 1;
-      sSkillArg.nMissileTxtNo = MISSILE_Explosivepotion;
-      nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, UNITSTAT_level, 0) / 5;
+      sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Explosivepotion;
+      nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0) / 5;
       if (nLevel < 1) {
         nLevel = 1;
       } else if (nLevel > 8) {
@@ -789,7 +786,7 @@ void __fastcall OBJECT_SpawnChokingGasGrid(D2UnitStrc * pUnit, D2UnitStrc * pPla
       eUnitType = pUnit->eUnitType;
       sSkillArg.nFlags = 0x520;
       int nXValue;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nXValue = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nXValue = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -800,7 +797,7 @@ void __fastcall OBJECT_SpawnChokingGasGrid(D2UnitStrc * pUnit, D2UnitStrc * pPla
       sSkillArg.nX = nXValue;
       eUnitType = pUnit->eUnitType;
       int nYValue;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nYValue = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nYValue = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -814,8 +811,8 @@ void __fastcall OBJECT_SpawnChokingGasGrid(D2UnitStrc * pUnit, D2UnitStrc * pPla
       sSkillArg.pOwner = pPlayer;
       sSkillArg.pMissile = pUnit;
       sSkillArg.nParticleParam = 1;
-      sSkillArg.nMissileTxtNo = MISSILE_Chokinggaspoition;
-      nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, UNITSTAT_level, 0) / 5;
+      sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Chokinggaspoition;
+      nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0) / 5;
       if (nLevel < 1) {
         nLevel = 1;
       } else if (nLevel > 8) {
@@ -839,7 +836,7 @@ void __fastcall OBJECT_UpdateShrineOverlay(D2UnitStrc * pUnit, D2ShrinesTxt * pS
     D2ShrineDispatchEntryStrc* t2_r0 = &aShrineDispatchTable[nShrineCode];
     if (t2_r0->nOverlayIdActive != -1) {
       Engine::Gfx::GFX_RemoveOverlayById(pUnit, 0, t2_r0->nOverlayIdActive);
-      if (!pUnit || pUnit->eAnimMode.ePlayerMode == Death) {
+      if (!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
         Engine::Gfx::GFX_AddOverlayToUnit(pUnit, static_cast<eOverlayId>(t2_r0->nOverlayIdActive), 3, 0, 0, 0, 0, 0);
       }
     }
@@ -848,7 +845,7 @@ void __fastcall OBJECT_UpdateShrineOverlay(D2UnitStrc * pUnit, D2ShrinesTxt * pS
     }
 
     Engine::Gfx::GFX_RemoveOverlayById(pUnit, 0, t2_r0->nOverlayIdInactive);
-    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode == Death)) {
+    if (!(!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death)) {
       return;
     }
 
@@ -867,7 +864,7 @@ static void __stdcall OBJECT_PlayShrineSound(D2UnitStrc * pUnit, D2UnitStrc * pS
       }
 
       D2ShrineDispatchEntryStrc* t2_r0 = &aShrineDispatchTable[pShrinesTxt->nCode];
-      if (t2_r0->nSoundId == SOUND_NONE) {
+      if (t2_r0->nSoundId == eD2Sounds::SOUND_NONE) {
         return;
       }
 
@@ -892,7 +889,7 @@ static void __stdcall OBJECT_DispatchShrineServerActivate(int * pMessage, D2Unit
     }
 
     int nShrineCode = byShrineCode;
-    D2UnitStrc* pPlayer = CUnit::UNITS_FindClientSideUnit(*pMessage, UNIT_PLAYER);
+    D2UnitStrc* pPlayer = CUnit::UNITS_FindClientSideUnit(*pMessage, eD2UnitType::UNIT_PLAYER);
     if (!pPlayer) {
       return;
     }
@@ -963,18 +960,18 @@ bool __fastcall OBJECT_ClientFn_PeriodicOperate(D2UnitStrc * pUnit) {
     if (!pUnit->eUnitFlagsEx) {
       DVar1 = D2_SeedRoll(&pUnit->sSeed);
       pUnit->dwTickCount = DVar1 & 0x3f;
-      pUnit->eUnitFlagsEx = UNITFLAGEX_HASINV;
+      pUnit->eUnitFlagsEx = eD2UnitFlagsEx::UNITFLAGEX_HASINV;
     }
-    if (!(pUnit->dwTickCount & 0x3f) && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Neutral) {
-      pUnit->eAnimMode.ePlayerMode = eD2PlayerAnimMode_ns::Neutral;
+    if (!(pUnit->dwTickCount & 0x3f) && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Neutral) {
+      pUnit->eAnimMode.ePlayerMode = eD2PlayerAnimMode::Neutral;
       D2Common::Units::InitAnimMode(pUnit);
     }
 
     pUnit->dwTickCount++;
-    if (pUnit->eAnimMode.ePlayerMode == Walk) {
+    if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Walk) {
       DVar1 = D2_SeedRoll(&pUnit->sSeed);
       pUnit->dwTickCount += DVar1 & 0x3f;
-      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(Death);
+      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Death);
       D2Common::Units::InitAnimMode(pUnit);
     }
 
@@ -989,18 +986,18 @@ bool __fastcall OBJECT_ClientFn_PeriodicOperateWithSound(D2UnitStrc * pUnit) {
     if (!pUnit->eUnitFlagsEx) {
       DVar1 = D2_SeedRoll(&pUnit->sSeed);
       pUnit->dwTickCount = DVar1 & 0x3f;
-      pUnit->eUnitFlagsEx = UNITFLAGEX_HASINV;
+      pUnit->eUnitFlagsEx = eD2UnitFlagsEx::UNITFLAGEX_HASINV;
     }
-    if (!(pUnit->dwTickCount & 0x3f) && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Neutral) {
-      pUnit->eAnimMode.ePlayerMode = eD2PlayerAnimMode_ns::Neutral;
+    if (!(pUnit->dwTickCount & 0x3f) && pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Neutral) {
+      pUnit->eAnimMode.ePlayerMode = eD2PlayerAnimMode::Neutral;
       D2Common::Units::InitAnimMode(pUnit);
     }
 
     pUnit->dwTickCount++;
-    if (pUnit->eAnimMode.ePlayerMode == Walk) {
+    if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Walk) {
       DVar1 = D2_SeedRoll(&pUnit->sSeed);
       pUnit->dwTickCount += DVar1 & 0x3f;
-      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(Death);
+      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Death);
       D2Common::Units::InitAnimMode(pUnit);
     }
 
@@ -1021,7 +1018,7 @@ bool __fastcall OBJECT_ClientFn_TimedSpecial1_7to12s(D2UnitStrc * pUnit) {
       D2Common::Units::ChangeAnimMode(pUnit, 3);
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
     }
-    if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Run) {
+    if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Run) {
       D2ObjectsTxt* pDVar1;
       pDVar1 = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine;
       if (pUnit->nGfxCurrentFrame >= (int)(pDVar1->FrameCnt[3] - 0x100)) {
@@ -1062,7 +1059,7 @@ bool __fastcall OBJECT_ClientFn_TimedSpecial1Or2_23to33s(D2UnitStrc * pUnit) {
     }
 
     eD2PlayerAnimMode eAnimMode = pUnit->eAnimMode.ePlayerMode;
-    if (eAnimMode == eD2PlayerAnimMode_ns::Run || eAnimMode == eD2PlayerAnimMode_ns::GetHit) {
+    if (eAnimMode == eD2PlayerAnimMode::Run || eAnimMode == eD2PlayerAnimMode::GetHit) {
       pDVar1 = pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine;
       if (pUnit->nGfxCurrentFrame >= (int)(pDVar1->FrameCnt[static_cast<uint32_t>(eAnimMode)] - 0x100)) {
         pUnit->nGfxCurrentFrame = (uint32_t)pDVar1->Start[0];
@@ -1108,7 +1105,7 @@ bool __fastcall OBJECT_ClientFn_TimedSpecial1_20to30s(D2UnitStrc * pUnit) {
 bool __fastcall OBJECT_ClientFn_OperateCycle_10s(D2UnitStrc * pUnit) {
     int32_t nDelayMs;
     DWORD DVar1 = GetTickCount();
-    if (pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode_ns::Neutral) {
+    if (pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode::Neutral) {
       if (pUnit->dwTickCount < DVar1) {
         pUnit->dwTickCount = DVar1 + 10000;
         pUnit->nGfxCurrentFrame = (uint32_t)pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[1];
@@ -1116,7 +1113,7 @@ bool __fastcall OBJECT_ClientFn_OperateCycle_10s(D2UnitStrc * pUnit) {
         Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
         return true;
       }
-    } else if (pUnit->eAnimMode.eObjectMode >= eD2ObjectAnimMode_ns::Operating && pUnit->dwTickCount < DVar1) {
+    } else if (pUnit->eAnimMode.eObjectMode >= eD2ObjectAnimMode::Operating && pUnit->dwTickCount < DVar1) {
       nDelayMs = D2Game::Seed::SEED_RollRange(&pUnit->sSeed, 0x1194, 0x1d4c);
       pUnit->dwTickCount = nDelayMs + DVar1;
       D2Common::Units::ChangeAnimMode(pUnit, 0);
@@ -1139,7 +1136,7 @@ bool __fastcall OBJECT_ClientFn_Nop_0B(D2UnitStrc * pUnit) {
 bool __fastcall OBJECT_ClientFn_OperateCycle_3s(D2UnitStrc * pUnit) {
     int32_t nDelayMs;
     DWORD DVar1 = GetTickCount();
-    if (pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode_ns::Neutral) {
+    if (pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode::Neutral) {
       if (pUnit->dwTickCount < DVar1) {
         pUnit->dwTickCount = DVar1 + 3000;
         pUnit->nGfxCurrentFrame = (uint32_t)pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[1];
@@ -1147,7 +1144,7 @@ bool __fastcall OBJECT_ClientFn_OperateCycle_3s(D2UnitStrc * pUnit) {
         Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
         return true;
       }
-    } else if (pUnit->eAnimMode.eObjectMode >= eD2ObjectAnimMode_ns::Operating && pUnit->dwTickCount < DVar1) {
+    } else if (pUnit->eAnimMode.eObjectMode >= eD2ObjectAnimMode::Operating && pUnit->dwTickCount < DVar1) {
       nDelayMs = D2Game::Seed::SEED_RollRange(&pUnit->sSeed, 0x9c4, 0x1d4c);
       pUnit->dwTickCount = nDelayMs + DVar1;
       D2Common::Units::ChangeAnimMode(pUnit, 0);
@@ -1192,7 +1189,7 @@ bool __fastcall OBJECT_ClientFn_RemoveWhenPlayerFar(D2UnitStrc * pUnit) {
 // Provenance: 1.14d asm 004bdbf0.
 // 1.14d mac: 001205bb
 bool __fastcall OBJECT_ClientFn_PlayActBossCinematic(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eAnimMode.ePlayerMode != Death) {
+    if (pUnit && pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       UI::QuestLog::QUESTLOG_PlayActBossCinematic();
     }
 
@@ -1203,10 +1200,10 @@ bool __fastcall OBJECT_ClientFn_PlayActBossCinematic(D2UnitStrc * pUnit) {
 // Provenance: 1.14d asm 004bdc10.
 // 1.14d mac: 001205dd
 bool __fastcall OBJECT_ClientFn_RiteOfPassageAncients(D2UnitStrc * pUnit) {
-    if (!pUnit || pUnit->eAnimMode.ePlayerMode == Death) {
+    if (!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       D2UnitStrc* const pPlayer = Player::GetPlayerUnit_UI();
-      if (pPlayer && D2Common::QuestRecord::GetQuestState(UI::npcmenu::GetQuestInfo(), QUEST_RiteOfPassage, QUESTSTATE_Completed)
-          && !D2Common::QuestRecord::GetQuestState(UI::npcmenu::GetQuestInfo(), QUEST_RiteOfPassage, QUESTSTATE_Step0x04)) {
+      if (pPlayer && D2Common::QuestRecord::GetQuestState(UI::npcmenu::GetQuestInfo(), eD2Quests::QUEST_RiteOfPassage, eD2QuestState::QUESTSTATE_Completed)
+          && !D2Common::QuestRecord::GetQuestState(UI::npcmenu::GetQuestInfo(), eD2Quests::QUEST_RiteOfPassage, eD2QuestState::QUESTSTATE_Step0x04)) {
         D2UnitStrc* const pTarget = Player::GetPlayerUnit_UI();
         const int32_t nDistance = D2Common::Collision::GetCollisionDistance(pUnit, pTarget);
         if (nDistance < 25) {
@@ -1214,7 +1211,7 @@ bool __fastcall OBJECT_ClientFn_RiteOfPassageAncients(D2UnitStrc * pUnit) {
             D2Common::PATH::DynamicPath::ZeroPathPointsSize(pPlayer->pPath.pDynamicPath);
           }
 
-          UnitMode::UNITMODE_ExecuteSkillAction(UNITMODEACTION_ITEM_INTERACT, pPlayer, 2, pUnit->nUnitGUID, 0);
+          UnitMode::UNITMODE_ExecuteSkillAction(eD2UnitModeAction::UNITMODEACTION_ITEM_INTERACT, pPlayer, 2, pUnit->nUnitGUID, 0);
           D2Common::Units::ChangeAnimMode(pUnit, 2);
           Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
         }
@@ -1228,7 +1225,7 @@ bool __fastcall OBJECT_ClientFn_RiteOfPassageAncients(D2UnitStrc * pUnit) {
 // Provenance: 1.14d asm 004bdca0.
 // 1.14d mac: 00120467
 bool __fastcall OBJECT_ClientFn_PlayLevelUpCinematic(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eAnimMode.ePlayerMode != Death) {
+    if (pUnit && pUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       UI::QuestLog::QUESTLOG_PlayLevelUpCinematic();
     }
 
@@ -1257,8 +1254,8 @@ bool __fastcall OBJECT_ClientFn_NeutralModeOverlay(D2UnitStrc * pUnit) {
     if (DVar1 <= pUnit->dwTickCount) {
       return true;
     }
-    if (pUnit->eAnimMode.ePlayerMode == Death) {
-      Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_npcalert, 3, 0, 0, 0, 0, 0);
+    if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
+      Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_npcalert, 3, 0, 0, 0, 0, 0);
       DVar1 = GetTickCount();
       pUnit->dwTickCount = DVar1 + 500;
       return true;
@@ -1277,7 +1274,7 @@ bool __fastcall OBJECT_ClientFn_ZooKeeper(D2UnitStrc * pUnit) {
       uint32_t DVar1;
       DVar1 = D2_SeedRoll(&pUnit->sSeed);
       if (DVar1 % 100 < 10) {
-        Sound::SOUND_PlaySound(SOUND_PALADIN_CANTCARRY_2, pUnit, 0, 0, 0);
+        Sound::SOUND_PlaySound(eD2Sounds::SOUND_PALADIN_CANTCARRY_2, pUnit, 0, 0, 0);
       }
 
       DVar1 = D2_SeedRoll(&pUnit->sSeed);
@@ -1292,8 +1289,8 @@ bool __fastcall OBJECT_ClientFn_ZooKeeper(D2UnitStrc * pUnit) {
 // Provenance: 1.14d asm 004bde00.
 // 1.14d mac: 00120797
 bool __fastcall OBJECT_ClientFn_OperateToOpened(D2UnitStrc * pUnit) {
-    if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Neutral && pUnit->nGfxCurrentFrame == (uint32_t)pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[1] << 8) {
-      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(Walk);
+    if (pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Neutral && pUnit->nGfxCurrentFrame == (uint32_t)pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->Start[1] << 8) {
+      pUnit->eAnimMode.ePlayerMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Walk);
       pUnit->nGfxCurrentFrame = 0;
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
       D2Common::Units::InitAnimMode(pUnit);
@@ -1316,7 +1313,7 @@ bool __fastcall OBJECT_ClientFn_Zoo(D2UnitStrc * pUnit) {
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nSpawnY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nSpawnY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -1326,7 +1323,7 @@ bool __fastcall OBJECT_ClientFn_Zoo(D2UnitStrc * pUnit) {
 
     int nSpawnX;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nSpawnX = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nSpawnX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -1347,7 +1344,7 @@ bool __fastcall OBJECT_ExecuteClientFunction(D2UnitStrc * pUnit) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x546);
       exit(-1);
     }
-    if (byClientFn != OBJCLIENTFN_NONE) {
+    if (byClientFn != eD2ObjectClientFn::OBJCLIENTFN_NONE) {
       bool bResult;
       bResult = (*gpObjectClientFunctionDispatchTable[static_cast<uint32_t>(byClientFn)])(pUnit);
       return bResult;
@@ -1362,7 +1359,7 @@ void __fastcall WAYPOINT_HandleActivation(uint8_t * pMessage) {
       exit(-1);
     }
 
-    D2UnitStrc* pUnit = CUnit::UNITS_FindClientSideUnit(*(int32_t*)(pMessage + 3), UNIT_OBJECT);
+    D2UnitStrc* pUnit = CUnit::UNITS_FindClientSideUnit(*(int32_t*)(pMessage + 3), eD2UnitType::UNIT_OBJECT);
     if (!pUnit) {
       return;
     }
@@ -1402,7 +1399,7 @@ void __fastcall SetObjectDataOwnerName(D2UnitStrc * pUnit, char * szOwnerName) {
 
 void __fastcall OBJECT_UpdateAndExecuteClient(D2UnitStrc * pUnit) {
     OBJECT_UpdateAnimation(pUnit);
-    if (pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->ClientFn > OBJCLIENTFN_RANDOM_IDLE_ANIM_SFX) {
+    if (pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->ClientFn > eD2ObjectClientFn::OBJCLIENTFN_RANDOM_IDLE_ANIM_SFX) {
       bool bVar1;
       bVar1 = OBJECT_ExecuteClientFunction(pUnit);
       if (!bVar1) {

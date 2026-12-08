@@ -20,14 +20,4 @@ typedef BOOL (__stdcall *ImageHitArea)(struct D2ControlMsg * pControlMsg);
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2WinImageHitArea
-#define D2_DEFINED_D2WinImageHitArea
-struct D2WinImageHitArea {
-    /* 0x00 */ int nX; // left edge
-    /* 0x04 */ int nY; // bottom edge: hit when nY-nHeight <= y < nY
-    /* 0x08 */ int nWidth;
-    /* 0x0C */ int nHeight;
-    /* 0x10 */ BOOL (__stdcall *pfnOnHit)(struct D2ControlMsg *); // NULL terminates the array
-};
-
-#endif // D2_DEFINED_D2WinImageHitArea
+#include "Source/D2Win/D2Win.h"

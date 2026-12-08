@@ -7,22 +7,16 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillArgStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
@@ -33,7 +27,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Merc.h"
@@ -101,9 +94,9 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -117,12 +110,10 @@
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -149,8 +140,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -192,9 +181,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_AI_Main
 #define RECON_FPTD_AI_Main
@@ -290,7 +276,7 @@ void __fastcall MONSTERAI_CalculateCounterAttackDamage(::SGAMEDATA * pGame, D2Un
       exit(-1);
     }
 
-    int nVictimHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, UNITSTAT_hitpoints, 0);
+    int nVictimHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, eD2UnitStat::UNITSTAT_hitpoints, 0);
     int nDmgMax = max(nVictimHp >> 5, 1); // steer-ok: windef.h min/max macros
 
     uint32_t nDmgMin = nVictimHp >> 3;
@@ -298,9 +284,9 @@ void __fastcall MONSTERAI_CalculateCounterAttackDamage(::SGAMEDATA * pGame, D2Un
       nDmgMin = nDmgMax + 1;
     }
 
-    nVictimHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, UNITSTAT_level, 0);
+    nVictimHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, eD2UnitStat::UNITSTAT_level, 0);
     uint8_t nBase = (uint8_t)(D2Common::Seed::RANDOM_RandomNumberSelector(pSeed, nVictimHp >> 2) + nVictimHp);
-    nVictimHp = (nBase - (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, UNITSTAT_dexterity, 0) >> 1) * 5 - nVictimHp) * 2 - D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, UNITSTAT_armorclass, 0) + 0x7d;
+    nVictimHp = (nBase - (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, eD2UnitStat::UNITSTAT_dexterity, 0) >> 1) * 5 - nVictimHp) * 2 - D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pVictim, eD2UnitStat::UNITSTAT_armorclass, 0) + 0x7d;
     uint32_t nTrapDamageRoll;
     if (nVictimHp < 0x41) {
       nVictimHp = 0x41;
@@ -337,7 +323,7 @@ void __fastcall MONSTERAI_CalculateCounterAttackDamage(::SGAMEDATA * pGame, D2Un
     }
 
     sDamage.wResultFlags = 1;
-    bResult = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pVictim, STATE_uninterruptable);
+    bResult = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pVictim, eD2States::STATE_uninterruptable);
     if (!bResult) {
       sDamage.wResultFlags |= 4;
     }

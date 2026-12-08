@@ -5,21 +5,11 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(D2QuestDataCallbacksStrc) == 0x3c, "Q09_InitData clears 0x3c bytes of state callbacks");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA2Q1Strc) == 0x14, "D2_NEW_AT(D2QuestDataA2Q1Strc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -33,11 +23,11 @@ namespace D2Game::Quests::QUESTS::A2Q1 {
 BOOL __fastcall Q09_NotifyRadamentComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed);
-    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed);
+    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -53,18 +43,18 @@ BOOL __fastcall Q09_NotifyRadamentComplete(::SGAMEDATA * pGame, D2UnitStrc * pUn
 bool __fastcall Q09_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     if (nTargetClassId == 0xb0) {
       BOOL bQuestState;
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestState == 1) {
         return false;
       }
       if (pQuestData->bIsNotIntroduction != '\0' && pQuestData->nStateFlag == 1) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_FinishedInPreviousGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
         if (!bQuestState) {
           return true;
         }
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState == 1) {
         return true;
       }
@@ -101,33 +91,33 @@ void __fastcall Q09_Callback02_NpcDeactivate(D2QuestDataStrc * pQuestData, D2Que
 BOOL __fastcall Q09_UpdateQuestRecord(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 == 1) {
       return 0;
     }
 
-    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits);
+    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar2 == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RadamentsLair);
+    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_RadamentsLair);
     if (!pDVar3) {
       return 0;
     }
     if (pDVar3->nStateFlag == 2) {
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x02);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pDVar3->nStateFlag != 3) {
       return 0;
     }
     if (pDVar3->nStateFlagPrev == 1) {
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x03);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x03);
       return 0;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x04);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x04);
     return 0;
 }
 
@@ -158,12 +148,12 @@ void __fastcall Q09_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bQuestState) {
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
       if (bQuestState) {
         if (pQuestData->nStateFlag != 5) {
           pQuestData->nQuestPacketFlags = '\0';
@@ -180,7 +170,7 @@ void __fastcall Q09_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         }
         if (pQuestData->bIsNotIntroduction == '\0') {
           /* SetQuestRecordState JustCompleted: finalize quest on Atma reward turn-in
-                         (non-intro path) */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_RadamentsLair, QUESTSTATE_JustCompleted);
+                         (non-intro path) */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted);
         }
       } else {
         if (pA2Q1Data->bRewardPending) {
@@ -197,8 +187,8 @@ void __fastcall Q09_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         }
       }
 
-      /* SetQuestState Completed: player collected the Book of Skill from Atma */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
-      /* UnsetQuestState RewardAwaits: book handed over, no longer owed */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      /* SetQuestState Completed: player collected the Book of Skill from Atma */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
+      /* UnsetQuestState RewardAwaits: book handed over, no longer owed */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!pQuestArgs->pPlayer) {
         nErrorLine = -1;
       } else {
@@ -220,9 +210,9 @@ void __fastcall Q09_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     int32_t nTargetClassIdLocal = !pQuestArgs->pTarget ? -1 : pQuestArgs->pTarget->nClassId;
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pGame, pQuestArgs->pPlayer);
-    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
-    BOOL bIsCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
+    BOOL bIsCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bRewardAwaits) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassIdLocal, 3);
       return;
@@ -260,12 +250,12 @@ void __fastcall Q09_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 void __fastcall Q09_SetRadamentRewardOnPartyMember(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState == 1) {
       return;
     }
@@ -276,18 +266,18 @@ void __fastcall Q09_SetRadamentRewardOnPartyMember(::SGAMEDATA * pGame, D2UnitSt
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId == LEVEL_None) {
+    if (eLevelId == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct neAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevelId);
-    if (neAct != ACT_II) {
+    if (neAct != eAct::ACT_II) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x05);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05);
     QUEST_SendQuestInfoToUnit(pGame, pUnit);
 }
 
@@ -296,11 +286,11 @@ void __fastcall Q09_SetRadamentRewardOnPartyMember(::SGAMEDATA * pGame, D2UnitSt
 BOOL __fastcall Q09_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_CannotCompleteQuestInGame);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         QUEST_SendQuestStatePacket(pUnit, 8, 0);
       }
     }
@@ -325,7 +315,7 @@ BOOL __fastcall Q09_CheckRadamentKillAndReward(::SGAMEDATA * pGame, D2UnitStrc *
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     if (pRoom) {
       D2BitBufferStrc* pBitBuffer;
-      pRadamentRoom = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RadamentsLair);
+      pRadamentRoom = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_RadamentsLair);
       if (!pRadamentRoom) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x186);
         exit(-1);
@@ -353,14 +343,14 @@ BOOL __fastcall Q09_CheckRadamentKillAndReward(::SGAMEDATA * pGame, D2UnitStrc *
 
       pQuestData = D2Common::Units::GetPlayerData(pPlayerUnit_lcl);
       pBitBuffer = pQuestData->pQuestRecord[pGame->nDifficulty];
-      /* GetQuestState Completed: skip if book already obtained self game */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, QUESTSTATE_Completed);
+      /* GetQuestState Completed: skip if book already obtained self game */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       /* GetQuestState RewardAwaits: skip if book already owed/awaiting collection */ if (!BVar1) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, QUESTSTATE_RewardAwaits);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (!BVar1 && bPlayerNearKill) {
-          /* SetQuestState JustCompleted (0xd): Radament just slain, eligible player */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, QUESTSTATE_JustCompleted);
-          /* SetQuestState RewardAwaits (1): book is now owed to self player */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, QUESTSTATE_RewardAwaits);
+          /* SetQuestState JustCompleted (0xd): Radament just slain, eligible player */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
+          /* SetQuestState RewardAwaits (1): book is now owed to self player */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pRadamentRoom->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
           /* SetQuestState Step0x05 (9): "reward earned, Book of Skill not yet read"
-                         marker */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x05);
+                         marker */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05);
           pPartyUnit = pPlayerUnit_lcl;
           QUEST_SendQuestInfoToUnit(pRadamentRoom->pGame, pPlayerUnit_lcl);
           nPartyId = UNIT::SUnit::GetPartyId(pPartyUnit);
@@ -390,10 +380,10 @@ uint8_t __fastcall Q09_OnEndCallback(::SGAMEDATA * pGame, D2QuestDataStrc * pQue
 // 1.14d mac: 0022ba27
 BOOL __fastcall Q09_CheckBookOfSkillAndSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitStrc* pBookItem;
-    BOOL BVar3 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pUnit), QUEST_RadamentsLair, QUESTSTATE_Step0x05);
+    BOOL BVar3 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05);
     if (BVar3) {
       D2QuestDataStrc* pQuestData;
-      pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_RadamentsLair);
+      pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_RadamentsLair);
       if (pQuestData) {
         pBookItem = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20737361);
         if (!pBookItem) {
@@ -402,7 +392,7 @@ BOOL __fastcall Q09_CheckBookOfSkillAndSound(::SGAMEDATA * pGame, D2UnitStrc * p
       }
     }
 
-    BVar3 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pUnit), QUEST_RadamentsLair, QUESTSTATE_JustCompleted);
+    BVar3 = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted);
     if (BVar3) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x32, pUnit);
     }
@@ -421,7 +411,7 @@ void __fastcall Q09_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
 
     QUEST_DebugPrint(pQuestData->pGame, "killed radament for quest", "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q1.cpp", 0x1ef);
     QUEST_SetStateFlag(pQuestData, 4, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q1.cpp", 0x1f0);
-    QUEST_SetQuestRecordState(pQuestArgs->pGame, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+    QUEST_SetQuestRecordState(pQuestArgs->pGame, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
     D2QuestDataA2Q1Strc* pDVar1 = pQuestData->pQuestSpecificData.pA2Q1;
     pQuestData->sStateFunctions.fpQuestStateHandler[2] = (QUESTCALLBACKFN)0x0;
     pDVar1->bRadamentKilled = true;
@@ -441,7 +431,7 @@ void __fastcall Q09_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
 
     pQuestArgs->pTarget->dwDropItemCode = 0x20737361;
     for (nBookDropCount = 0; nBookDropCount < pDVar1->nBookOfSkillDropCount; nBookDropCount++) {
-      ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, QUALITY_NORMAL, &nDropItemCode, nullptr, -1, 0);
+      ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, eD2ItemQuality::QUALITY_NORMAL, &nDropItemCode, nullptr, -1, 0);
     }
 }
 
@@ -461,12 +451,12 @@ void __fastcall Q09_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(t2_c0);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState == 1) {
       return;
     }
@@ -509,32 +499,32 @@ void __fastcall Q09_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       D2UnitStrc* pQuestItem;
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x05);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05);
       if (bQuestState == 1) {
         pQuestItem = ITEMS::Items::Drop::HasQuestItem(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20737361);
         if (!pQuestItem) {
           /* UnsetQuestState Completed: book item lost since last game -> wipe completion
-                         so quest can re-trigger */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed);
-          /* UnsetQuestState RewardAwaits (part of book-lost reset cascade) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits);
-          /* UnsetQuestState FinishedInPreviousGame (0xf) (book-lost reset cascade) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_FinishedInPreviousGame);
-          /* UnsetQuestState Step0x05 (book-lost reset cascade complete) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x05);
+                         so quest can re-trigger */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed);
+          /* UnsetQuestState RewardAwaits (part of book-lost reset cascade) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits);
+          /* UnsetQuestState FinishedInPreviousGame (0xf) (book-lost reset cascade) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
+          /* UnsetQuestState Step0x05 (book-lost reset cascade complete) */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05);
         }
       }
 
       /* SetQuestRecordState JustCompleted: refresh on join for an already-Completed
-                         quest */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_RadamentsLair, QUESTSTATE_JustCompleted);
+                         quest */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted);
       pQuestData->bIsNotIntroduction = '\0';
       pQuestData->nStateFlag = 0;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_FinishedInPreviousGame);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
     if (bQuestState == 1) {
       /* GetQuestState RewardAwaits under FinishedInPreviousGame -> set bRewardPending
-                         so Atma still hands over book */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits);
+                         so Atma still hands over book */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState == 1) {
         pQuestData->pQuestSpecificData.pA2Q1->bRewardPending = true;
       }
@@ -544,21 +534,21 @@ void __fastcall Q09_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x04);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x04);
     if (bQuestState == 1) {
       pQuestData->nStateFlagPrev = 2;
       pQuestData->nStateFlag = 3;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x03);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x03);
     if (bQuestState == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Step0x02);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x02);
     if (bQuestState != 1) {
       return;
     }
@@ -581,12 +571,12 @@ void __fastcall Q09_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->sStateFunctions.fpQuestStateHandler[10] = Q09_Callback10_PlayerLeavesGame;
     pQuestData->sStateFunctions.fpQuestStateHandler[2] = Q09_Callback02_NpcDeactivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xd] = Q09_Callback13_PlayerStartedGame;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_TheSummoner);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_TheSummoner);
     pQuestData->fpSequenceFilter = Q09_SequenceFilter;
     pQuestData->pNpcMessages = A2Q1::aNpcGossipData;
     D2QuestDataA2Q1Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA2Q1Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q1.cpp", 0x29e);
     pQuestData->pQuestSpecificData.pA2Q1 = pQuestSpecificData;
-    pQuestData->nQuestIdReal = QUEST_RadamentsLair;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_RadamentsLair;
     pQuestData->fpStatusFilter = 0;
     pQuestData->nInitNo = 4;
     pQuestData->fpActiveFilter = Q09_ActiveFilter;

@@ -54,34 +54,7 @@ struct D2DamageContext {
 };
 
 #endif // D2_MODULE_D2Game
-#ifndef D2_DEFINED_D2DifficultyLevelsTxt
-#define D2_DEFINED_D2DifficultyLevelsTxt
-struct D2DifficultyLevelsTxt {
-    /* 0x00 */ int ResistPenalty;
-    /* 0x04 */ int DeathExpPenalty;
-    /* 0x08 */ int UberCodeOddsNormal;
-    /* 0x0C */ int UberCodeOddsGood;
-    /* 0x10 */ int MonsterSkillBonus;
-    /* 0x14 */ int MonsterFreezeDivisor;
-    /* 0x18 */ int MonsterColdDivisor;
-    /* 0x1C */ int AiCurseDivisor;
-    /* 0x20 */ int UltraCodeOddsNormal;
-    /* 0x24 */ int UltraCodeOddsGood;
-    /* 0x28 */ int LifeStealDivisor;
-    /* 0x2C */ int ManaStealDivisor;
-    /* 0x30 */ int UniqueDamageBonus;
-    /* 0x34 */ int ChampionDamageBonus;
-    /* 0x38 */ int HireableBossDamagePercent;
-    /* 0x3C */ int MonsterCEDamagePercent;
-    /* 0x40 */ int StaticFieldMin;
-    /* 0x44 */ int GambleRare;
-    /* 0x48 */ int GambleSet;
-    /* 0x4C */ int GambleUnique;
-    /* 0x50 */ int GambleUber;
-    /* 0x54 */ int GambleUltra;
-};
-
-#endif // D2_DEFINED_D2DifficultyLevelsTxt
+#include "Source/D2Common/DataTbls/DataTbls.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 struct D2PartyExperienceStrc {
     /* 0x00 */ struct D2UnitStrc * pVictim;

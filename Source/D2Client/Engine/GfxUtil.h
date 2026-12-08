@@ -67,30 +67,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2MonCofComponentTableStrc {
 }; D2_PACKED_END
 static_assert(sizeof(D2MonCofComponentTableStrc) == 0x34, "D2MonCofComponentTableStrc: the precache clears a 0x34-byte table");
 #endif // D2_DEFINED_D2MonCofComponentTableStrc
-#ifndef D2_DEFINED_D2ArmTypeTxt
-#define D2_DEFINED_D2ArmTypeTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2ArmTypeTxt {
-    /* 0x00 */ char name[32];
-    /* 0x20 */ char token[4];
-    /* 0x24 */ uint8_t field_0x24;
-    /* 0x25 */ uint8_t field_0x25;
-    /* 0x26 */ uint8_t field_0x26;
-    /* 0x27 */ uint8_t field_0x27;
-    /* 0x28 */ uint8_t field_0x28;
-    /* 0x29 */ uint8_t field_0x29;
-    /* 0x2A */ uint8_t field_0x2a;
-    /* 0x2B */ uint8_t field_0x2b;
-    /* 0x2C */ uint8_t field_0x2c;
-    /* 0x2D */ uint8_t field_0x2d;
-    /* 0x2E */ uint8_t field_0x2e;
-    /* 0x2F */ uint8_t field_0x2f;
-    /* 0x30 */ uint8_t field_0x30;
-    /* 0x31 */ uint8_t field_0x31;
-    /* 0x32 */ uint8_t field_0x32;
-    /* 0x33 */ uint8_t field_0x33;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2ArmTypeTxt
+#include "Source/D2Common/DataTbls/TokTbls.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 struct D2GfxUtilNodeStrc {
     /* 0x00 */ uint32_t dwParam;

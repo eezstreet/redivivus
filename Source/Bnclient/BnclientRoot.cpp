@@ -11,13 +11,9 @@
 #include "Source/Bnclient/Cache.h"
 #include "Source/Bnclient/Debug.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
-
 
 namespace Bnclient {
 

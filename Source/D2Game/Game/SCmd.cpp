@@ -22,20 +22,15 @@
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatInfoStrc.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
 #include "Source/D2Common/DataTbls/OverlayTbls.h"
@@ -76,7 +71,7 @@
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/Fog/Fog.h"
 #include "Source/Fog/BitBuffer.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -92,12 +87,10 @@
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -124,8 +117,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -149,6 +140,7 @@
 #include "Source/D2Game/Ai/AiGeneral.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Skills/SkillAss.h"
+#include "Source/D2Headers/d2_pool.h"
 
 using ::D2Common::Units::GetGUIDInline;
 
@@ -162,24 +154,9 @@ static_assert(sizeof(void*) != 4 || sizeof(D2Packet0x5aEventStructure) == 0x28, 
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2PacketListStrc) == 0x208, "D2_NEW_AT(D2PacketListStrc): the 32-bit layout must be the 0x208 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2PartyDataStrc) == 0x14, "D2_NEW_AT(D2PartyDataStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpSUnitIterateCallback
 #define RECON_FPTD_fpSUnitIterateCallback
@@ -230,7 +207,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x01_NEWGAME(D2ClientStrc * pClient, uint8_
     aPacketBuf.dwArenaFlags = static_cast<uint32_t>(Arena::ARENA_GetFlags(pGame));
     aPacketBuf.nDifficulty = pGame->nDifficulty;
     aPacketBuf.nExpansion = pGame->bExpansion != 0;
-    aPacketBuf.nLadder = pGame->eGameType != GAMETYPE_SINGLEPLAYER;
+    aPacketBuf.nLadder = pGame->eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER;
     SCMD_QueuePacketForClient(pClient, &aPacketBuf.nPacketId, 8);
 }
 
@@ -301,7 +278,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x0D_UNITCHANGE_XY(D2ClientStrc * pClient, 
     aPacket.wY = wY;
     aPacket.nHitClass = nHitClass;
     aPacket.nHpPercent = nHpPercent;
-    if (nUnitType >= UNIT_COUNT) {
+    if (nUnitType >= eD2UnitType::UNIT_COUNT) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x136);
       exit(-1);
     }
@@ -336,7 +313,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x0F_UNITCHANGE_XYPOS(D2ClientStrc * pClien
     aPacket.nHitClass = nHitClass;
     aPacket.wX2 = wX2;
     aPacket.wY2 = wY2;
-    if (nUnitType >= UNIT_COUNT) {
+    if (nUnitType >= eD2UnitType::UNIT_COUNT) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x166);
       exit(-1);
     }
@@ -355,10 +332,10 @@ void __fastcall NET_D2GS_SERVER_Send_0x68_UNITCHANGE_MONSTERIDPATH(D2ClientStrc 
     sPacket.nMode = nMode;
     sPacket.nTargetType = nTargetUnitType;
     sPacket.dwTargetGUID = dwTargetGUID;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), UNIT_MONSTER, nMonsterGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), eD2UnitType::UNIT_MONSTER, nMonsterGUID);
     D2DynamicPathStrc* pDynamicPath = pUnit->pPath.pDynamicPath;
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitCoord = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitCoord = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -368,7 +345,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x68_UNITCHANGE_MONSTERIDPATH(D2ClientStrc 
 
     sPacket.wX = (uint16_t)nUnitCoord;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitCoord = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitCoord = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -391,7 +368,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x68_UNITCHANGE_MONSTERIDPATH(D2ClientStrc 
       }
     }
 
-    nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_velocitypercent, 0);
+    nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 0);
     nVelocityPct = min(max(nVelocityPct, -0x8000), 0x7fff); // steer-ok: windef.h min/max macros
 
     sPacket.wVelocityPct = (uint16_t)nVelocityPct;
@@ -409,7 +386,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x67_UNITCHANGE_MONSTERXYPATH(D2ClientStrc 
     sPacket.nMoveType = nMoveType;
     sPacket.wX = wX;
     sPacket.wY = wY;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), UNIT_MONSTER, nMonsterGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), eD2UnitType::UNIT_MONSTER, nMonsterGUID);
     if (!pUnit) {
       return;
     }
@@ -434,7 +411,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x67_UNITCHANGE_MONSTERXYPATH(D2ClientStrc 
       }
     }
 
-    int nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_velocitypercent, 0);
+    int nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 0);
     nVelocityPct = min(max(nVelocityPct, -0x8000), 0x7fff); // steer-ok: windef.h min/max macros
 
     sPacket.wVelocityPct = (uint16_t)nVelocityPct;
@@ -452,7 +429,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x68_UNITCHANGE_MONSTERIDPATH_Ex(D2ClientSt
     sPacket.nMode = nMode;
     sPacket.nTargetType = nTargetUnitType;
     sPacket.dwTargetGUID = dwTargetGUID;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), UNIT_MONSTER, nMonsterGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), eD2UnitType::UNIT_MONSTER, nMonsterGUID);
     if (!pUnit) {
       return;
     }
@@ -463,11 +440,11 @@ void __fastcall NET_D2GS_SERVER_Send_0x68_UNITCHANGE_MONSTERIDPATH_Ex(D2ClientSt
     sPacket.nParam1 = nDistance;
     sPacket.nReserved = nHitClass;
     sPacket.nPathType = (uint8_t)D2Common::PATH::DynamicPath::GetPathType(pDynamicPath);
-    if (sPacket.nPathType == PATHTYPE_KNOCKBACK_SERVER) {
-      sPacket.nPathType = static_cast<uint8_t>(PATHTYPE_KNOCKBACK_CLIENT);
+    if (sPacket.nPathType == eD2PathTypes::PATHTYPE_KNOCKBACK_SERVER) {
+      sPacket.nPathType = static_cast<uint8_t>(eD2PathTypes::PATHTYPE_KNOCKBACK_CLIENT);
     }
 
-    int nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_velocitypercent, 0);
+    int nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 0);
     nVelocityPct = min(max(nVelocityPct, -0x8000), 0x7fff);
 
     sPacket.wVelocityPct = (uint16_t)nVelocityPct;
@@ -485,7 +462,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x67_UNITCHANGE_MONSTERXYPATH_Ex(D2ClientSt
     byPacketBuf.nMoveType = nMoveType;
     byPacketBuf.wX = wDestXParam;
     byPacketBuf.wY = wDestY;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), UNIT_MONSTER, nMonsterGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), eD2UnitType::UNIT_MONSTER, nMonsterGUID);
     if (!pUnit) {
       return;
     }
@@ -511,7 +488,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x67_UNITCHANGE_MONSTERXYPATH_Ex(D2ClientSt
       }
     }
 
-    int nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_velocitypercent, 0);
+    int nVelocityPct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 0);
     nVelocityPct = min(max(nVelocityPct, -0x8000), 0x7fff); // steer-ok: windef.h min/max macros
 
     byPacketBuf.wVelocityPct = (uint16_t)nVelocityPct;
@@ -671,7 +648,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x51_NEWOBJECT(D2ClientStrc * pClient, uint
 // 1.14d mac: 001b1184
 void __fastcall NET_D2GS_SERVER_Send_0x0A_REMOVEUNIT(D2ClientStrc * pClient, uint8_t nPacketId, eD2UnitType eUnitType, uint32_t pUnitGUID) {
     D2GSPacketSrv0x0A pktBuf;
-    if ((uint8_t)eUnitType == UNIT_MISSILE) {
+    if ((uint8_t)eUnitType == eD2UnitType::UNIT_MISSILE) {
       return;
     }
 
@@ -920,7 +897,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x21_SETSKILLLEVEL(D2ClientStrc * pClient, 
     }
     if (!pClient) {
       D2UnitStrc* pOwnerUnit;
-      if (pUnit->eUnitType != UNIT_MONSTER) {
+      if (pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
         return;
       }
 
@@ -956,7 +933,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x22_UpdateItemSkill(D2ClientStrc * pClient
     packet.nBaseAmount = nNewQuantity;
     D2UnitStrc* pUnit;
     pUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), (eD2UnitType)eUnitType, nUnitGUID);
-    packet.bBody = pUnit && D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_playerbody);
+    packet.bBody = pUnit && D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_playerbody);
     SCMD_QueuePacketForClient(pClient, &packet.packetId, 0xc);
 }
 
@@ -1115,7 +1092,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x5B_PlayerJoin(D2ClientStrc * pClient, D2U
     }
 
     packet.nCharType = nClassId;
-    packet.nPlayerLevel = (short int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
+    packet.nPlayerLevel = (short int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     packet.nPartyId = UNIT::SUnit::GetPartyId(pUnit);
     packet.nUnused = 0;
     packet.bInParty = 0;
@@ -1127,7 +1104,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x5B_PlayerJoin(D2ClientStrc * pClient, D2U
     size_t nPacketSize = offsetof(D2GSPacketSrv0x5B, szGuildTag) + (szGuildName - packet.szGuildTag) + strlen(szGuildName) + 1;
     packet.nPacketLength = (short int)nPacketSize;
     SCMD_QueuePacketForClient(pClient, &packet.nPacketId, nPacketSize);
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       PLAYER::PlayerPets::PLAYERPETS_SendPetListToClient(pClient, pUnit);
     }
 }
@@ -1220,7 +1197,7 @@ static BOOL __stdcall SCMD_ShouldSendPetLifeUpdate(D2UnitStrc * pRecipient, D2Un
     if (!pPet) {
       return 0;
     }
-    if (pPet->eUnitType != UNIT_MONSTER) {
+    if (pPet->eUnitType != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
@@ -1299,9 +1276,9 @@ static BOOL __stdcall SCMD_DispatchUnitPartyData(D2UnitStrc * pUnit, int32_t nUn
     }
 
     switch (pUnit2->eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         return SCMD_ShouldSendPartyLifeUpdate(pUnit2, nUnitLife, eLevel, pUnit);
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         return SCMD_ShouldSendPetLifeUpdate(pUnit, pUnit2, nUnitLife);
       default:
         return 0;
@@ -1322,7 +1299,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x7F_AllyPartyInfo_0x90_PartyAutoMapInfo(D2
     D2GSPacketSrv0x7F tPacket7F;
     memset(&tPacket7F, 0, sizeof(tPacket7F));
     tPacket7F.nPacketId = 0x7f;
-    if (pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       tPacket7F.nUnitType = 1;
     }
     tPacket7F.nUnitGUID = pUnit->nUnitGUID;
@@ -1367,7 +1344,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x9D_ITEMUNITEX(D2ClientStrc * pClient, D2U
     }
 
     sPacket.nItemGUID = nItemGUIDValue;
-    eD2UnitType eOwnerType = UNIT_COUNT;
+    eD2UnitType eOwnerType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eOwnerType = pUnit->eUnitType;
     }
@@ -1391,7 +1368,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x9D_ITEMUNITEX(D2ClientStrc * pClient, D2U
       exit(-1);
     }
 
-    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, ITEMFLAG_TAGGED | ITEMFLAG_DROW | ITEMFLAG_CURSED | ITEMFLAG_STAFFMODS | ITEMFLAG_MAGICAL | ITEMFLAG_RUNEWORD | ITEMFLAG_CRUDE | ITEMFLAG_PLAYERNAME | ITEMFLAG_SAVED | ITEMFLAG_ETHEREAL | ITEMFLAG_COMPACT | ITEMFLAG_100000 | ITEMFLAG_SERVER | ITEMFLAG_RESTRICT | ITEMFLAG_BEGINNER | ITEMFLAG_BODYPART | ITEMFLAG_HARDCORE | ITEMFLAG_DISABLED | ITEMFLAG_NEW | ITEMFLAG_MONSTER | ITEMFLAG_SOCKETED | ITEMFLAG_SORTED | ITEMFLAG_RESTORED | ITEMFLAG_BROKEN | ITEMFLAG_TAKEN | ITEMFLAG_ADDED | ITEMFLAG_REMOVED | ITEMFLAG_IDENTIFIED | ITEMFLAG_IGNORE | ITEMFLAG_CURSOR | ITEMFLAG_BOUGHT | ITEMFLAG_RELOAD, 0);
+    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, eD2ItemFlag::ITEMFLAG_TAGGED | eD2ItemFlag::ITEMFLAG_DROW | eD2ItemFlag::ITEMFLAG_CURSED | eD2ItemFlag::ITEMFLAG_STAFFMODS | eD2ItemFlag::ITEMFLAG_MAGICAL | eD2ItemFlag::ITEMFLAG_RUNEWORD | eD2ItemFlag::ITEMFLAG_CRUDE | eD2ItemFlag::ITEMFLAG_PLAYERNAME | eD2ItemFlag::ITEMFLAG_SAVED | eD2ItemFlag::ITEMFLAG_ETHEREAL | eD2ItemFlag::ITEMFLAG_COMPACT | eD2ItemFlag::ITEMFLAG_100000 | eD2ItemFlag::ITEMFLAG_SERVER | eD2ItemFlag::ITEMFLAG_RESTRICT | eD2ItemFlag::ITEMFLAG_BEGINNER | eD2ItemFlag::ITEMFLAG_BODYPART | eD2ItemFlag::ITEMFLAG_HARDCORE | eD2ItemFlag::ITEMFLAG_DISABLED | eD2ItemFlag::ITEMFLAG_NEW | eD2ItemFlag::ITEMFLAG_MONSTER | eD2ItemFlag::ITEMFLAG_SOCKETED | eD2ItemFlag::ITEMFLAG_SORTED | eD2ItemFlag::ITEMFLAG_RESTORED | eD2ItemFlag::ITEMFLAG_BROKEN | eD2ItemFlag::ITEMFLAG_TAKEN | eD2ItemFlag::ITEMFLAG_ADDED | eD2ItemFlag::ITEMFLAG_REMOVED | eD2ItemFlag::ITEMFLAG_IDENTIFIED | eD2ItemFlag::ITEMFLAG_IGNORE | eD2ItemFlag::ITEMFLAG_CURSOR | eD2ItemFlag::ITEMFLAG_BOUGHT | eD2ItemFlag::ITEMFLAG_RELOAD, 0);
     D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, eSavedItemFlag, 1);
     sPacket.nPacketSize = (uint8_t)nTotalPacketLen;
     SCMD_QueuePacketForClient(pClient, &sPacket.nPacketId, (uint8_t)nTotalPacketLen);
@@ -1503,7 +1480,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x42_DESTROYHANDITEM(D2ClientStrc * pClient
     D2GSPacketSrv0x42 aPacket;
     memset(&aPacket, 0, sizeof(aPacket));
     aPacket.nPacketId = 'B';
-    eD2UnitType eType = UNIT_COUNT;
+    eD2UnitType eType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eType = pUnit->eUnitType;
     }
@@ -1529,7 +1506,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x47_ITEMUPDATEMODIFIERS(D2ClientStrc * pCl
     D2GSPacketSrv0x47 sPacket;
     memset(&sPacket, 0, sizeof(sPacket));
     sPacket.nPacketId = 0x47;
-    eD2UnitType eType = UNIT_COUNT;
+    eD2UnitType eType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eType = pUnit->eUnitType;
     }
@@ -1552,7 +1529,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x48_ITEMUPDATEREQUIREMENTSMET(D2ClientStrc
     memset(&sPacket, 0, sizeof(sPacket));
     sPacket.byActionByte = byActionByte;
     sPacket.nPacketId = 0x48;
-    eD2UnitType eType = UNIT_COUNT;
+    eD2UnitType eType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eType = pUnit->eUnitType;
     }
@@ -1576,7 +1553,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x7D_SETITEMBROKEN(D2ClientStrc * pClient, 
     D2GSPacketSrv0x7D aPacket;
     memset(&aPacket, 0, sizeof(aPacket));
     aPacket.nPacketId = 0x7d;
-    int32_t nOwnerType = static_cast<int32_t>(UNIT_COUNT);
+    int32_t nOwnerType = static_cast<int32_t>(eD2UnitType::UNIT_COUNT);
     if (pUnit) {
       nOwnerType = static_cast<int32_t>(pUnit->eUnitType);
     }
@@ -1870,7 +1847,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x75_UPDATEROSTER(D2UnitStrc * pUnit, D2Uni
     }
 
     aPacket.dwUnitGUID = nGUID;
-    aPacket.nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTargetUnit, UNITSTAT_level, 0);
+    aPacket.nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTargetUnit, eD2UnitStat::UNITSTAT_level, 0);
     aPacket.nPartyId = UNIT::SUnit::GetPartyId(pTargetUnit);
     aPacket.wFlags = UNIT::PlayerList::PLAYERLIST_GetFlags(pUnit, pTargetUnit);
     aPacket.wIsPartied = UNIT::PlayerList::PLAYERLIST_IsPartied(pUnit, pTargetUnit);
@@ -1900,12 +1877,12 @@ void __fastcall NET_D2GS_SERVER_Send_0x7E_LoadMonsterCof(D2ClientStrc * pClient,
 void __fastcall NET_D2GS_SERVER_Send_0x82_PortalOwnership(::SGAMEDATA * pGame, D2ClientStrc * pClient, uint32_t dwPortalObjGUID, uint32_t dwPortalGUIDArg) {
     uint8_t aPacket[29];
     aPacket[0] = 0x82;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_OBJECT, dwPortalObjGUID);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, dwPortalObjGUID);
     aPacket[5] = 0;
     if (pUnit) {
       uint32_t nOwnerGUID;
       nOwnerGUID = Objects::GetUnitGUIDFromUnitTimerArg(pUnit);
-      pUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, nOwnerGUID);
+      pUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, nOwnerGUID);
       if (pUnit) {
         Storm::Source::SSTR::SStrCopy((char*)(aPacket + 5), D2Common::Units::GetPlayerData(pUnit)->szCharName, 0x10);
         *(uint32_t*)((char*)&aPacket + 1) = pUnit->nUnitGUID;
@@ -2150,11 +2127,11 @@ static_assert(sizeof(D2GSPacketSrv0xAC) == 0x101, "D2GSPacketSrv0xAC is 0x101 by
 
 // Server-to-client packet builder/sender for D2GS message 0xAC (spawn/add a monster on the client). For a UNIT_MONSTER, bit-packs into a temp BitBuffer: animation mode (clamped to Attack2/Block/Kick/Death/Neutral), component/equipment indices, boss/champion/unique/superunique/minion/ghostly type flags, superunique boss number, the UMod list, the monster name seed, pet ownership (owner GUID when the owner is a player whose pet type==7), an optional owner GUID for player-owned units, and the network-visible stat list (only stats flagged ITEMSTATCOSTFLAG_SEND_OTHER, written using each stat's sendBits/sendParamBits). Prepends the 0xAC header (id, GUID, classId, X/Y, hp%, total size) and dispatches via NET_D2GS_SERVER_SendPacket_Helper to the given client. No-op for null/non-monster units. Stack-guarded.
 void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2UnitStrc * pUnit) {
-    eD2UnitType eUnitType = UNIT_COUNT;
+    eD2UnitType eUnitType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eUnitType = pUnit->eUnitType;
     }
-    if (eUnitType != UNIT_MONSTER) {
+    if (eUnitType != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 
@@ -2164,9 +2141,9 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
     tPacket.nClassId = (uint16_t)D2Common::Units::GetClassIdInline(pUnit);
     int nPosX;
     switch (static_cast<eD2UnitType>((int)pUnit->eUnitType)) {
-      case UNIT_OBJECT:
-      case UNIT_ITEM:
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_OBJECT:
+      case eD2UnitType::UNIT_ITEM:
+      case eD2UnitType::UNIT_WARP:
         nPosX = pUnit->pPath.pStaticPath->nPosX;
         break;
       default:
@@ -2177,9 +2154,9 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
     tPacket.nPosX = (uint16_t)nPosX;
     int nPosY;
     switch (static_cast<eD2UnitType>((int)pUnit->eUnitType)) {
-      case UNIT_OBJECT:
-      case UNIT_ITEM:
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_OBJECT:
+      case eD2UnitType::UNIT_ITEM:
+      case eD2UnitType::UNIT_WARP:
         nPosY = pUnit->pPath.pStaticPath->nPosY;
         break;
       default:
@@ -2191,20 +2168,20 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
     tPacket.nLifePercent = Monsters::MONSTER_GetHpPercent128(pUnit);
     D2BitBufferStrc bitBuffer;
     Fog::BitBuffer::InitBitBuffer(&bitBuffer, tPacket.aBitStream, sizeof(tPacket.aBitStream));
-    if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode_ns::Skill1) {
+    if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Skill1) {
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, static_cast<int32_t>(pUnit->eAnimMode.ePlayerMode), 4);
-    } else if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode_ns::Skill2) {
+    } else if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Skill2) {
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, static_cast<int32_t>(pUnit->eAnimMode.ePlayerMode), 4);
-    } else if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode_ns::Dead || pUnit->eAnimMode.ePlayerMode == Death) {
+    } else if (pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Dead || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, static_cast<int32_t>(pUnit->eAnimMode.ePlayerMode), 4);
     } else {
-      Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, static_cast<int32_t>(eD2MonsterAnimMode_ns::Neutral), 4);
+      Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, static_cast<int32_t>(eD2MonsterAnimMode::Neutral), 4);
     }
 
     if (Monster::CheckComponents(pUnit)) {
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, 1, 1);
       uint8_t* pComponents = nullptr;
-      if (pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
         pComponents = pUnit->pUnitData.pUnitDataMonster->Components;
       }
       if (pComponents) {
@@ -2263,7 +2240,7 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, 0, 8);
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, Monsters::GetNameSeed(pUnit), 16);
       D2UnitStrc* pOwner = Ai::AiGeneral::GetOwnerUnit(pUnit);
-      if (pOwner && pOwner->eUnitType == UNIT_PLAYER && PLAYER::PlayerPets::GetOwnersPetType(pOwner, tPacket.nUnitGUID) == 7) {
+      if (pOwner && pOwner->eUnitType == eD2UnitType::UNIT_PLAYER && PLAYER::PlayerPets::GetOwnersPetType(pOwner, tPacket.nUnitGUID) == 7) {
         Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, 1, 1);
         Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, pOwner->nUnitGUID, 32);
       } else {
@@ -2271,7 +2248,7 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
       }
     }
 
-    if (FlagBit_D2UnitStrc_eUnitFlagsEx_10(pUnit) && pUnit->eOwnerType == UNIT_PLAYER) {
+    if (FlagBit_D2UnitStrc_eUnitFlagsEx_10(pUnit) && pUnit->eOwnerType == eD2UnitType::UNIT_PLAYER) {
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, 1, 1);
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, pUnit->nOwnerGUID & 0x8fffffff, 31);
     } else {
@@ -2279,7 +2256,7 @@ void __fastcall NET_D2GS_SERVER_Send_0xAC_AddMonster(D2ClientStrc * pClient, D2U
     }
 
     BOOL bStatsSent = FALSE;
-    D2StatListExStrc* pStatListEx = D2Common::Stats::StatsEx::GetStatList(pUnit, STATE_none, 0x40);
+    D2StatListExStrc* pStatListEx = D2Common::Stats::StatsEx::GetStatList(pUnit, eD2States::STATE_none, 0x40);
     if (pStatListEx) {
       D2StatStrc aStats[16];
       int nStatCount = D2Common::Stats::StatsEx::CopyStatsToBuffer(pStatListEx, aStats, 16);
@@ -2346,7 +2323,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x59_AssignPlayer(D2ClientStrc * pClient, u
     *(uint16_t*)(aPacket + 24) = wSrcPosY;
     SCMD_QueuePacketForClient(pClient, aPacket, sizeof(aPacket));
     D2UnitStrc* pUnit = Clients::CLIENTS_GetControlUnit(pClient, 0);
-    D2UnitStrc* pTargetUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), UNIT_PLAYER, nUnitGUID);
+    D2UnitStrc* pTargetUnit = UNIT::SUnit::FindUnitFromTable(Clients::CLIENT_GetGame(pClient), eD2UnitType::UNIT_PLAYER, nUnitGUID);
     if (pTargetUnit) {
       NET_D2GS_SERVER_Send_0x75_UPDATEROSTER(pUnit, pTargetUnit);
     }
@@ -2368,7 +2345,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x19_STATCHANGE_CONTROL_GOLD_BYTE_DELTA(D2C
     if (nNewValue < 0xff) {
       uint8_t aPacket0x1D[3];
       aPacket0x1D[0] = 0x1d;
-      aPacket0x1D[1] = static_cast<uint8_t>(UNITSTAT_gold);
+      aPacket0x1D[1] = static_cast<uint8_t>(eD2UnitStat::UNITSTAT_gold);
       aPacket0x1D[2] = (uint8_t)nNewValue;
       SCMD_QueuePacketForClient(pClient, aPacket0x1D, 3);
       return;
@@ -2376,7 +2353,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x19_STATCHANGE_CONTROL_GOLD_BYTE_DELTA(D2C
     if (nNewValue < 0xffff) {
       uint8_t aPacket0x1E[4];
       aPacket0x1E[0] = 0x1e;
-      aPacket0x1E[1] = static_cast<uint8_t>(UNITSTAT_gold);
+      aPacket0x1E[1] = static_cast<uint8_t>(eD2UnitStat::UNITSTAT_gold);
       *(uint16_t*)&aPacket0x1E[2] = (uint16_t)nNewValue;
       SCMD_QueuePacketForClient(pClient, aPacket0x1E, 4);
       return;
@@ -2384,7 +2361,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x19_STATCHANGE_CONTROL_GOLD_BYTE_DELTA(D2C
 
     D2GSPacketSrv0x1F aPacket;
     aPacket.nPacketId = 0x1f;
-    aPacket.nStatId = static_cast<uint8_t>(UNITSTAT_gold);
+    aPacket.nStatId = static_cast<uint8_t>(eD2UnitStat::UNITSTAT_gold);
     aPacket.dwValue = nNewValue;
     SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 6);
 }
@@ -2402,7 +2379,7 @@ BOOL __fastcall Send0x9DAllSocketedItems(D2ClientStrc * pClient, D2UnitStrc * pU
     _bHasInv = D2Common::ITEMS::Items::ITEM_GetItemsTxt_bHasInv(pUnit);
     if (_bHasInv) {
       D2UnitStrc* pSocketItem;
-      nRemovedFlag = D2Common::ITEMS::Items::ITEMFLAG_CheckFlag(static_cast<eD2ItemFlag>(eItemFlags), ITEMFLAG_REMOVED);
+      nRemovedFlag = D2Common::ITEMS::Items::ITEMFLAG_CheckFlag(static_cast<eD2ItemFlag>(eItemFlags), eD2ItemFlag::ITEMFLAG_REMOVED);
       if (!nRemovedFlag && pUnit->pInventory) {
         for (pSocketItem = D2Common::INVENTORY::Inventory::INVENTORY_GetFirstItem(pUnit->pInventory); pSocketItem; pSocketItem = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pSocketItem)) {
           pSocketedItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pSocketItem);
@@ -2450,7 +2427,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x9C_ITEMEX(D2ClientStrc * pClient, D2UnitS
       }
 
       sPacket.nFullPacketSize = (uint8_t)nPacketLength;
-      D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pUnit, ITEMFLAG_TAGGED | ITEMFLAG_DROW | ITEMFLAG_CURSED | ITEMFLAG_STAFFMODS | ITEMFLAG_MAGICAL | ITEMFLAG_RUNEWORD | ITEMFLAG_CRUDE | ITEMFLAG_PLAYERNAME | ITEMFLAG_SAVED | ITEMFLAG_ETHEREAL | ITEMFLAG_COMPACT | ITEMFLAG_100000 | ITEMFLAG_SERVER | ITEMFLAG_RESTRICT | ITEMFLAG_BEGINNER | ITEMFLAG_BODYPART | ITEMFLAG_HARDCORE | ITEMFLAG_DISABLED | ITEMFLAG_NEW | ITEMFLAG_MONSTER | ITEMFLAG_SOCKETED | ITEMFLAG_SORTED | ITEMFLAG_RESTORED | ITEMFLAG_BROKEN | ITEMFLAG_TAKEN | ITEMFLAG_ADDED | ITEMFLAG_REMOVED | ITEMFLAG_IDENTIFIED | ITEMFLAG_IGNORE | ITEMFLAG_CURSOR | ITEMFLAG_BOUGHT | ITEMFLAG_RELOAD, 0);
+      D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_TAGGED | eD2ItemFlag::ITEMFLAG_DROW | eD2ItemFlag::ITEMFLAG_CURSED | eD2ItemFlag::ITEMFLAG_STAFFMODS | eD2ItemFlag::ITEMFLAG_MAGICAL | eD2ItemFlag::ITEMFLAG_RUNEWORD | eD2ItemFlag::ITEMFLAG_CRUDE | eD2ItemFlag::ITEMFLAG_PLAYERNAME | eD2ItemFlag::ITEMFLAG_SAVED | eD2ItemFlag::ITEMFLAG_ETHEREAL | eD2ItemFlag::ITEMFLAG_COMPACT | eD2ItemFlag::ITEMFLAG_100000 | eD2ItemFlag::ITEMFLAG_SERVER | eD2ItemFlag::ITEMFLAG_RESTRICT | eD2ItemFlag::ITEMFLAG_BEGINNER | eD2ItemFlag::ITEMFLAG_BODYPART | eD2ItemFlag::ITEMFLAG_HARDCORE | eD2ItemFlag::ITEMFLAG_DISABLED | eD2ItemFlag::ITEMFLAG_NEW | eD2ItemFlag::ITEMFLAG_MONSTER | eD2ItemFlag::ITEMFLAG_SOCKETED | eD2ItemFlag::ITEMFLAG_SORTED | eD2ItemFlag::ITEMFLAG_RESTORED | eD2ItemFlag::ITEMFLAG_BROKEN | eD2ItemFlag::ITEMFLAG_TAKEN | eD2ItemFlag::ITEMFLAG_ADDED | eD2ItemFlag::ITEMFLAG_REMOVED | eD2ItemFlag::ITEMFLAG_IDENTIFIED | eD2ItemFlag::ITEMFLAG_IGNORE | eD2ItemFlag::ITEMFLAG_CURSOR | eD2ItemFlag::ITEMFLAG_BOUGHT | eD2ItemFlag::ITEMFLAG_RELOAD, 0);
       D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pUnit, eSavedItemFlags, 1);
       SCMD_QueuePacketForClient(pClient, &sPacket.nPacketId, (uint32_t)sPacket.nFullPacketSize);
       Send0x9DAllSocketedItems(pClient, pUnit, static_cast<uint32_t>(eItemFlag));
@@ -2561,7 +2538,7 @@ void __fastcall Send0x9CItemSwapInBelt(D2ClientStrc * pClient, D2UnitStrc * pPla
 
 // EDX pPlayer: callers pass the item's owner; overwritten here before any read.
 void __fastcall Send0x9CItemToCursor(D2ClientStrc * pClient, D2UnitStrc * pPlayer, D2UnitStrc * pUnit) {
-    NET_D2GS_SERVER_Send_0x9C_ITEMEX(pClient, pUnit, '\x12', ~(ITEMFLAG_TAGGED | ITEMFLAG_DROW | ITEMFLAG_CURSED | ITEMFLAG_STAFFMODS | ITEMFLAG_MAGICAL | ITEMFLAG_RUNEWORD | ITEMFLAG_CRUDE | ITEMFLAG_PLAYERNAME | ITEMFLAG_SAVED | ITEMFLAG_ETHEREAL | ITEMFLAG_COMPACT | ITEMFLAG_100000 | ITEMFLAG_SERVER | ITEMFLAG_RESTRICT | ITEMFLAG_BEGINNER | ITEMFLAG_BODYPART | ITEMFLAG_HARDCORE | ITEMFLAG_DISABLED | ITEMFLAG_NEW | ITEMFLAG_MONSTER | ITEMFLAG_SOCKETED | ITEMFLAG_SORTED | ITEMFLAG_RESTORED | ITEMFLAG_BROKEN | ITEMFLAG_TAKEN | ITEMFLAG_ADDED | ITEMFLAG_REMOVED | ITEMFLAG_IDENTIFIED | ITEMFLAG_IGNORE | ITEMFLAG_CURSOR | ITEMFLAG_BOUGHT | ITEMFLAG_RELOAD), 0);
+    NET_D2GS_SERVER_Send_0x9C_ITEMEX(pClient, pUnit, '\x12', ~(eD2ItemFlag::ITEMFLAG_TAGGED | eD2ItemFlag::ITEMFLAG_DROW | eD2ItemFlag::ITEMFLAG_CURSED | eD2ItemFlag::ITEMFLAG_STAFFMODS | eD2ItemFlag::ITEMFLAG_MAGICAL | eD2ItemFlag::ITEMFLAG_RUNEWORD | eD2ItemFlag::ITEMFLAG_CRUDE | eD2ItemFlag::ITEMFLAG_PLAYERNAME | eD2ItemFlag::ITEMFLAG_SAVED | eD2ItemFlag::ITEMFLAG_ETHEREAL | eD2ItemFlag::ITEMFLAG_COMPACT | eD2ItemFlag::ITEMFLAG_100000 | eD2ItemFlag::ITEMFLAG_SERVER | eD2ItemFlag::ITEMFLAG_RESTRICT | eD2ItemFlag::ITEMFLAG_BEGINNER | eD2ItemFlag::ITEMFLAG_BODYPART | eD2ItemFlag::ITEMFLAG_HARDCORE | eD2ItemFlag::ITEMFLAG_DISABLED | eD2ItemFlag::ITEMFLAG_NEW | eD2ItemFlag::ITEMFLAG_MONSTER | eD2ItemFlag::ITEMFLAG_SOCKETED | eD2ItemFlag::ITEMFLAG_SORTED | eD2ItemFlag::ITEMFLAG_RESTORED | eD2ItemFlag::ITEMFLAG_BROKEN | eD2ItemFlag::ITEMFLAG_TAKEN | eD2ItemFlag::ITEMFLAG_ADDED | eD2ItemFlag::ITEMFLAG_REMOVED | eD2ItemFlag::ITEMFLAG_IDENTIFIED | eD2ItemFlag::ITEMFLAG_IGNORE | eD2ItemFlag::ITEMFLAG_CURSOR | eD2ItemFlag::ITEMFLAG_BOUGHT | eD2ItemFlag::ITEMFLAG_RELOAD), 0);
 }
 
 // @sourcefile .\GAME\SCmd.cpp
@@ -2578,20 +2555,20 @@ void __fastcall Send0x9CItemHandleInShop(D2ClientStrc * pClient, D2UnitStrc * pP
           nUnidentifiedFlag = 0;
           iVar1 = D2Common::ITEMS::Items::ITEM_CheckItemData_ItemQualityIsMagicOrBetter(pUnit);
           if (iVar1) {
-            bIsIdentified = D2Common::ITEMS::Items::CheckItemFlag(pUnit, ITEMFLAG_IDENTIFIED, 0x9c2, ".\\GAME\\SCmd.cpp");
+            bIsIdentified = D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x9c2, ".\\GAME\\SCmd.cpp");
             if (!bIsIdentified) {
               nUnidentifiedFlag = 1;
             }
           }
 
-          NET_D2GS_SERVER_Send_0x9C_ITEMEX(pClient, pUnit, '\v', ~(ITEMFLAG_TAGGED | ITEMFLAG_DROW | ITEMFLAG_CURSED | ITEMFLAG_STAFFMODS | ITEMFLAG_MAGICAL | ITEMFLAG_RUNEWORD | ITEMFLAG_CRUDE | ITEMFLAG_PLAYERNAME | ITEMFLAG_SAVED | ITEMFLAG_ETHEREAL | ITEMFLAG_COMPACT | ITEMFLAG_100000 | ITEMFLAG_SERVER | ITEMFLAG_RESTRICT | ITEMFLAG_BEGINNER | ITEMFLAG_BODYPART | ITEMFLAG_HARDCORE | ITEMFLAG_DISABLED | ITEMFLAG_NEW | ITEMFLAG_MONSTER | ITEMFLAG_SOCKETED | ITEMFLAG_SORTED | ITEMFLAG_RESTORED | ITEMFLAG_BROKEN | ITEMFLAG_TAKEN | ITEMFLAG_ADDED | ITEMFLAG_REMOVED | ITEMFLAG_IDENTIFIED | ITEMFLAG_IGNORE | ITEMFLAG_CURSOR | ITEMFLAG_BOUGHT | ITEMFLAG_RELOAD), nUnidentifiedFlag);
+          NET_D2GS_SERVER_Send_0x9C_ITEMEX(pClient, pUnit, '\v', ~(eD2ItemFlag::ITEMFLAG_TAGGED | eD2ItemFlag::ITEMFLAG_DROW | eD2ItemFlag::ITEMFLAG_CURSED | eD2ItemFlag::ITEMFLAG_STAFFMODS | eD2ItemFlag::ITEMFLAG_MAGICAL | eD2ItemFlag::ITEMFLAG_RUNEWORD | eD2ItemFlag::ITEMFLAG_CRUDE | eD2ItemFlag::ITEMFLAG_PLAYERNAME | eD2ItemFlag::ITEMFLAG_SAVED | eD2ItemFlag::ITEMFLAG_ETHEREAL | eD2ItemFlag::ITEMFLAG_COMPACT | eD2ItemFlag::ITEMFLAG_100000 | eD2ItemFlag::ITEMFLAG_SERVER | eD2ItemFlag::ITEMFLAG_RESTRICT | eD2ItemFlag::ITEMFLAG_BEGINNER | eD2ItemFlag::ITEMFLAG_BODYPART | eD2ItemFlag::ITEMFLAG_HARDCORE | eD2ItemFlag::ITEMFLAG_DISABLED | eD2ItemFlag::ITEMFLAG_NEW | eD2ItemFlag::ITEMFLAG_MONSTER | eD2ItemFlag::ITEMFLAG_SOCKETED | eD2ItemFlag::ITEMFLAG_SORTED | eD2ItemFlag::ITEMFLAG_RESTORED | eD2ItemFlag::ITEMFLAG_BROKEN | eD2ItemFlag::ITEMFLAG_TAKEN | eD2ItemFlag::ITEMFLAG_ADDED | eD2ItemFlag::ITEMFLAG_REMOVED | eD2ItemFlag::ITEMFLAG_IDENTIFIED | eD2ItemFlag::ITEMFLAG_IGNORE | eD2ItemFlag::ITEMFLAG_CURSOR | eD2ItemFlag::ITEMFLAG_BOUGHT | eD2ItemFlag::ITEMFLAG_RELOAD), nUnidentifiedFlag);
           break;
         }
       case '9':
         {
           eCurrentPage = D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pUnit);
           D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pUnit, static_cast<eInventoryPage>(D2Common::ITEMS::Items::ITEM_GetItemData_ePreviousPage(pUnit)));
-          NET_D2GS_SERVER_Send_0x9C_ITEMEX(pClient, pUnit, '\f', ~(ITEMFLAG_TAGGED | ITEMFLAG_DROW | ITEMFLAG_CURSED | ITEMFLAG_STAFFMODS | ITEMFLAG_MAGICAL | ITEMFLAG_RUNEWORD | ITEMFLAG_CRUDE | ITEMFLAG_PLAYERNAME | ITEMFLAG_SAVED | ITEMFLAG_ETHEREAL | ITEMFLAG_COMPACT | ITEMFLAG_100000 | ITEMFLAG_SERVER | ITEMFLAG_RESTRICT | ITEMFLAG_BEGINNER | ITEMFLAG_BODYPART | ITEMFLAG_HARDCORE | ITEMFLAG_DISABLED | ITEMFLAG_NEW | ITEMFLAG_MONSTER | ITEMFLAG_SOCKETED | ITEMFLAG_SORTED | ITEMFLAG_RESTORED | ITEMFLAG_BROKEN | ITEMFLAG_TAKEN | ITEMFLAG_ADDED | ITEMFLAG_REMOVED | ITEMFLAG_IDENTIFIED | ITEMFLAG_IGNORE | ITEMFLAG_CURSOR | ITEMFLAG_BOUGHT | ITEMFLAG_RELOAD), 0);
+          NET_D2GS_SERVER_Send_0x9C_ITEMEX(pClient, pUnit, '\f', ~(eD2ItemFlag::ITEMFLAG_TAGGED | eD2ItemFlag::ITEMFLAG_DROW | eD2ItemFlag::ITEMFLAG_CURSED | eD2ItemFlag::ITEMFLAG_STAFFMODS | eD2ItemFlag::ITEMFLAG_MAGICAL | eD2ItemFlag::ITEMFLAG_RUNEWORD | eD2ItemFlag::ITEMFLAG_CRUDE | eD2ItemFlag::ITEMFLAG_PLAYERNAME | eD2ItemFlag::ITEMFLAG_SAVED | eD2ItemFlag::ITEMFLAG_ETHEREAL | eD2ItemFlag::ITEMFLAG_COMPACT | eD2ItemFlag::ITEMFLAG_100000 | eD2ItemFlag::ITEMFLAG_SERVER | eD2ItemFlag::ITEMFLAG_RESTRICT | eD2ItemFlag::ITEMFLAG_BEGINNER | eD2ItemFlag::ITEMFLAG_BODYPART | eD2ItemFlag::ITEMFLAG_HARDCORE | eD2ItemFlag::ITEMFLAG_DISABLED | eD2ItemFlag::ITEMFLAG_NEW | eD2ItemFlag::ITEMFLAG_MONSTER | eD2ItemFlag::ITEMFLAG_SOCKETED | eD2ItemFlag::ITEMFLAG_SORTED | eD2ItemFlag::ITEMFLAG_RESTORED | eD2ItemFlag::ITEMFLAG_BROKEN | eD2ItemFlag::ITEMFLAG_TAKEN | eD2ItemFlag::ITEMFLAG_ADDED | eD2ItemFlag::ITEMFLAG_REMOVED | eD2ItemFlag::ITEMFLAG_IDENTIFIED | eD2ItemFlag::ITEMFLAG_IGNORE | eD2ItemFlag::ITEMFLAG_CURSOR | eD2ItemFlag::ITEMFLAG_BOUGHT | eD2ItemFlag::ITEMFLAG_RELOAD), 0);
           D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pUnit, eCurrentPage);
           return;
         }

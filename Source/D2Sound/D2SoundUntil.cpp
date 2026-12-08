@@ -4,8 +4,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -19,7 +17,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2SoundListNodeStrc) == 0x8, "D2_NEW_AT(D2SoundListNodeStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
 
 // The volume conversions, the WAV parser and the 3D attenuation open D2SoundUtil.cpp: they
 // follow D2SoundSmp.cpp's last function in 1.14d (00516570..00516950) and D2SoundStrm.cpp's on
@@ -345,6 +342,5 @@ BOOL __fastcall SOUNDUTIL_GetFileVersionInfo(LPCSTR szText, uint32_t * pnFileVer
     return 1;
 }
 #endif
-
 
 } // namespace D2Sound::D2SoundUntil

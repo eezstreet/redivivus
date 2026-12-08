@@ -20,8 +20,6 @@
 #include "Source/D2Win/D2WinTimer.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2RealmCharListCacheEntryStrc) == 0x10, "SMemAlloc(sizeof(D2RealmCharListCacheEntryStrc)): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -35,7 +33,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2RealmCharListCacheEntryStrc) == 0x1
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2CharSelStrc) == 0x350, "D2_NEW_AT(D2CharSelStrc): the 32-bit layout must be the 0x350 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpD2WinScrollbarOnChange
 #define RECON_FPTD_fpD2WinScrollbarOnChange
@@ -388,7 +385,7 @@ void __stdcall DRAW_LocalCharsInSelectionScreen() {
     if (gpCharSelStatusTextBox) {
       D2Win::Src::D2WinTextBox::D2WINTEXTBOX_ClearAllLines(gpCharSelStatusTextBox);
     }
-    if (!(MainMenus::OogCurrentCharSelectionMode != CHAR_SELECTION_BNET || !gnCharSelBNetLoadState)) {
+    if (!(MainMenus::OogCurrentCharSelectionMode != eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET || !gnCharSelBNetLoadState)) {
       return;
     }
 
@@ -477,7 +474,7 @@ void __stdcall DRAW_LocalCharsInSelectionScreen() {
           } else {
             nDaysUntilExpire = (dwCompFlags - nCopyDwords) / 0x15180;
           }
-          if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET && nDaysUntilExpire <= 0x3c) {
+          if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET && nDaysUntilExpire <= 0x3c) {
             nTextLine = 1;
             if (!nDaysUntilExpire) {
               wExpireStrIndex = 0x2b7e;
@@ -527,7 +524,7 @@ void __stdcall DRAW_LocalCharsInSelectionScreen0() {
     if (gpCharSelStatusTextBox) {
       D2Win::Src::D2WinTextBox::D2WINTEXTBOX_ClearAllLines(gpCharSelStatusTextBox);
     }
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET && gnCharSelBNetLoadState) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET && gnCharSelBNetLoadState) {
       return;
     }
 
@@ -541,7 +538,7 @@ void __stdcall DRAW_LocalCharsInSelectionScreen0() {
           D2Win::Src::D2WinImage::D2WINIMAGE_SetPosition((::D2WinImage*)gpControlCharSelArrows, 0x200, gnCharSlotYPositions[nRow] - 3);
           D2Win::Src::D2WinMain::D2WINMAIN_SetControlActive(gpControlCharSelArrows, 1);
           D2Win::Src::D2WinTextBox::SetText(gaCharSelScreenSlotControls[nRow], D2Lang::StrTable::strtable::GetLocaleString(0x1419), 1, false, 0);
-          if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET && gnCharSelLoadedCharCount) {
+          if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET && gnCharSelLoadedCharCount) {
             D2Win::Src::D2WinTextBox::SetText(gaCharSelScreenSlotControls[nRow], D2Lang::StrTable::strtable::GetLocaleString(0x1416), 0, false, 0);
             D2Win::Src::D2WinTextBox::SetText(gaCharSelScreenSlotControls[nRow], D2Lang::StrTable::strtable::GetLocaleString(0x1417), 0, false, 0);
           } else {
@@ -616,7 +613,7 @@ void __stdcall DRAW_LocalCharsInSelectionScreen0() {
             }
 
             uint32_t nDaysLeft = CHARSEL_GetDaysUntilExpiry(pCharEntry->dwRealmParam);
-            if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET && nDaysLeft <= 60) {
+            if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET && nDaysLeft <= 60) {
               int nColor = 1;
               uint16_t wExpireStrIndex;
               if (!nDaysLeft) {
@@ -703,7 +700,7 @@ static BOOL __stdcall SAVEFILE_ParseSaveData(char * szRealmName, char * szCharac
     if (pNewCharSel->nCharacterFlags & 4) {
       if (pNewCharSel->nCharacterFlags & 8) {
         nClass = static_cast<eD2PlayerClassID>(CHARSEL_ClassHasAlternateDeath(static_cast<int>(nClass)) ? 9 : 8);
-      } else if (Fog::D2CheckExpansionGame() || pNewCharSel->ePlayerClassID < CLASS_DRUID) {
+      } else if (Fog::D2CheckExpansionGame() || pNewCharSel->ePlayerClassID < eD2PlayerClassID::CLASS_DRUID) {
         nMode = 1;
       }
     }
@@ -871,7 +868,7 @@ int __stdcall CHARSEL_UpdateSelectionExpansion() {
       }
 
       D2Win::Src::D2WinMain::D2WINMAIN_SetControlVisible(gpControlCharSelArrows, (uint32_t)!gbCharSelArrowsHidden);
-      if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET && gnCharSelLoadedCharCount) {
+      if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET && gnCharSelLoadedCharCount) {
         D2Win::Src::D2WinMain::D2WINMAIN_SetControlVisible(gpControlCharSelArrows, 0);
       }
 
@@ -961,7 +958,7 @@ BOOL __stdcall CHARSEL_UpdateSelectedCharDisplay() {
       if (gpCharSelPendingEntry->nCharacterFlags & 4) {
         if (gpCharSelPendingEntry->nCharacterFlags & 8) {
           ePlayerClass = (eD2PlayerClassID)(8 + (CHARSEL_ClassHasAlternateDeath((uint32_t)ePlayerClass) != 0));
-        } else if (Fog::D2CheckExpansionGame() || gpCharSelPendingEntry->ePlayerClassID < CLASS_DRUID) {
+        } else if (Fog::D2CheckExpansionGame() || gpCharSelPendingEntry->ePlayerClassID < eD2PlayerClassID::CLASS_DRUID) {
           nMode = 1;
         }
       }
@@ -1075,7 +1072,7 @@ BOOL __stdcall SelectCharHandler(D2ControlMsg * pControlMsg) {
 
     MainMenus::D2IniData_launcher->nDifficulty = 0;
     if (nSelectedCharIndex == gnCharSelLoadMoreEntryIndex) {
-      if (MainMenus::OogCurrentCharSelectionMode != CHAR_SELECTION_BNET || !gnCharSelLoadedCharCount) {
+      if (MainMenus::OogCurrentCharSelectionMode != eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET || !gnCharSelLoadedCharCount) {
         MainMenus::thunk_UIMENU_CreateHeroSinglePlayer(pControlMsg);
         gnCharSelCreateNewButtonClickCount--;
         if ((int32_t)gnCharSelCreateNewButtonClickCount <= 0) {
@@ -1100,7 +1097,7 @@ BOOL __stdcall SelectCharHandler(D2ControlMsg * pControlMsg) {
         return 1;
       }
 
-      if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET || MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET_OPEN_Unsure) {
+      if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET || MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET_OPEN_Unsure) {
         memcpy(MainMenus::D2IniData_launcher->padding_0x35F + 0x42, pSelectedChar->abEquipSlot1, 0x10);
         memcpy(MainMenus::D2IniData_launcher->padding_0x35F + 0x52, pSelectedChar->abEquipSlot2, 0x10);
         MainMenus::D2IniData_launcher->padding_0x35F[0x62] = (uint8_t)pSelectedChar->nLevel;
@@ -1114,12 +1111,12 @@ BOOL __stdcall SelectCharHandler(D2ControlMsg * pControlMsg) {
         }
       }
 
-      if (pSelectedChar->nCharacterFlags & 4 && pSelectedChar->nCharacterFlags & 8 && (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_SP || MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_TCP_IP)) {
+      if (pSelectedChar->nCharacterFlags & 4 && pSelectedChar->nCharacterFlags & 8 && (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_SP || MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_TCP_IP)) {
         MainMenus::MAINMENU_ShowPopupWithCancel(D2Lang::StrTable::strtable::GetLocaleString(0x14b8), MainMenus::FORMS_DestroyList);
         return 1;
       }
 
-      if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_SP || (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_TCP_IP && MainMenus::D2IniData_launcher->nGAMETYPE == GAMETYPE_LAN_HOST)) {
+      if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_SP || (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_TCP_IP && MainMenus::D2IniData_launcher->nGAMETYPE == eD2GSGameType::GAMETYPE_LAN_HOST)) {
         int nDifficultyUnlocked = pSelectedChar->nCharacterFlags >> 8 & 0x1f;
         if ((!(pSelectedChar->nCharacterFlags & 0x20) && nDifficultyUnlocked >= 4) || nDifficultyUnlocked >= 5) {
           UIMENU_SelectDifficultySinglePlayerOrTcpip(nDifficultyUnlocked, pSelectedChar->nCharacterFlags & 0x20);
@@ -1467,7 +1464,7 @@ void __stdcall CHARSEL_ShowWaitTimeout() {
 BOOL __stdcall CHARSEL_InitRealmSelection() {
     uint16_t wErrorStrId;
     gnCharSelBNetLoadState = 0;
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       MainMenus::MAINMENU_QueryAndBuildRealmList();
       int nRealmCount = MainMenus::MAINMENU_GetRealmCount();
       if (nRealmCount != -1) {
@@ -1561,7 +1558,7 @@ int __stdcall CHARSEL_CreateCharEntry(uint16_t * wszCharName, uint16_t * wszComm
 D2_INLINE void __stdcall CHARSEL_AddCreateNewEntry() {
     uint16_t* pwszTitle = D2Lang::StrTable::strtable::GetLocaleString(0x1419);
     uint16_t wCommandStrId = 0x141b;
-    if (MainMenus::OogCurrentCharSelectionMode != CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode != eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       wCommandStrId = 0x141a;
     }
 
@@ -1627,7 +1624,7 @@ void __stdcall CHARSEL_ResetCharListUI() {
 }
 
 void __stdcall UIMENU_ChangeHavingMultipleRealmsAsia123() {
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       if (Fog::D2CheckExpansionGame()) {
         UIMENU_ItsLikeRealmSelectionMenuButOffsetToRightSide();
       } else {
@@ -1670,7 +1667,7 @@ void __stdcall UIMENU_ChangeHavingMultipleRealmsAsia123() {
 BOOL __stdcall ChangeClosedRealmChoice(D2ControlMsg * pControlMsg) {
     Storm::Source::SSTR::SStrCopy(PreferredClosedRealm, PreferedClosedRealm2, 0x7fffffff);
     Storm::Source::SReg::SRegSaveString("Diablo II", "Preferred Realm", 0, PreferredClosedRealm);
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       MainMenus::FORMS_DestroyList();
       CHARSEL_ResetCharListUI();
     }
@@ -1855,12 +1852,12 @@ static void CHARSEL_RequestRealmCharList(char * szRealmName) {
 // 1.14d mac: 002bcb7c
 void __fastcall CHARSEL_LoadCharList(char * szText) {
     gnCharSelLoadedCharCount = 0;
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       D2Win::Src::D2WinTextBox::D2WINTEXTBOX_ClearAllLines(gpControlCharSelList);
       D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpControlCharSelList, szText, 0);
       CHARSEL_RequestRealmCharList(szText);
     } else {
-      if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_SP || MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET_OPEN_Unsure || MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_TCP_IP) {
+      if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_SP || MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET_OPEN_Unsure || MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_TCP_IP) {
         BOOL bIsExpansion;
         CHARSEL_DestroyAllCharEntries();
         bIsExpansion = Fog::D2CheckExpansionGame();
@@ -1963,7 +1960,7 @@ void __stdcall UIMENU_CharacterSelectAllGameTypes() {
     MainMenus::FORMS_DestroyLists();
     D2Win::Src::D2WinMain::D2WINMAIN_SetBackgroundDC6(DC6_CharSelect_charselectbckg);
     MainMenus::D2GFX_SetPaletteForDraw(gaFrontEndPaletteFiles[2], gaFrontEndPaletteFiles[3]);
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       MainMenus::MAINMENU_QueryAndBuildRealmList();
       nSlotIndex = MainMenus::MAINMENU_GetRealmCount();
       switch (nSlotIndex) {
@@ -2011,7 +2008,7 @@ void __stdcall UIMENU_CharacterSelectAllGameTypes() {
     gpControlCharSelArrows = MainMenus::FORMS_CreateAnyFormFromListExEx(0x9f);
     nSlotIndex = 0;
     memset(gaCharSelScreenSlotControls, 0, sizeof(gaCharSelScreenSlotControls));
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       gnCharSelScreenSlotCount = 4;
       nSlotY = 0xf6;
       do {
@@ -2095,7 +2092,7 @@ namespace D2Launch::Launcher {
 
 BOOL __stdcall CHARSEL_OnPressLoadCharListForPreferredRealm(D2ControlMsg * pControlMsg) {
     CharSel::CHARSEL_LoadCharList(PreferredClosedRealm);
-    if (MainMenus::OogCurrentCharSelectionMode == CHAR_SELECTION_BNET) {
+    if (MainMenus::OogCurrentCharSelectionMode == eOogCurrentCharSelectionMode::CHAR_SELECTION_BNET) {
       MainMenus::FORMS_DestroyList();
       CharSel::CHARSEL_ResetCharListUI();
     }

@@ -17,11 +17,9 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -50,7 +48,7 @@
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/SMem.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/globals/globals.h"
@@ -104,12 +102,10 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -140,8 +136,6 @@
 #include "Source/D2Win/Src/D2Comp.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -168,9 +162,6 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Skills/SkillAss.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_UNITFINDTEST
 #define RECON_FPTD_UNITFINDTEST
@@ -249,10 +240,10 @@ static void SetSelectedUnit_I(D2UnitStrc * pUnit) {
       bSameUnitAsLast = 1;
     }
 
-    if (!bSameUnitAsLast && _Selection::bHasSelectedUnit && _Selection::eSelectedUnitType == UNIT_WARP) {
-      D2UnitStrc* pPrevWarp = UNIT::CUnit::UNITS_FindClientSideUnit(_Selection::nSelectedUnitGUID, UNIT_WARP);
+    if (!bSameUnitAsLast && _Selection::bHasSelectedUnit && _Selection::eSelectedUnitType == eD2UnitType::UNIT_WARP) {
+      D2UnitStrc* pPrevWarp = UNIT::CUnit::UNITS_FindClientSideUnit(_Selection::nSelectedUnitGUID, eD2UnitType::UNIT_WARP);
       if (pPrevWarp) {
-        D2Common::DUNGEON::Dungeon::UpdateWarpRoomDeselect(D2Common::Units::UNITS_GetRoom(pPrevWarp), static_cast<eD2LevelId>(pPrevWarp->nClassId));
+        D2Common::DUNGEON::Dungeon::UpdateWarpRoomDeselect(D2Common::Units::UNITS_GetRoom(pPrevWarp), static_cast<eD2LevelId>(static_cast<int32_t>(pPrevWarp->nClassId.eWarpClass)));
         View::SetFlag0x1(Game::D2GameView);
       }
     }
@@ -268,14 +259,14 @@ static void SetSelectedUnit_I(D2UnitStrc * pUnit) {
     _Selection::nSelectedUnitGUID = nUnitGUID;
     _Selection::bHasSelectedUnit = 1;
     switch (_Selection::eSelectedUnitType) {
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_WARP:
         if (!bSameUnitAsLast) {
           D2Common::DUNGEON::Dungeon::UpdateWarpRoomSelect(D2Common::Units::UNITS_GetRoom(pUnit), static_cast<eD2LevelId>(D2Common::Units::GetClassIdInline(pUnit)));
           View::SetFlag0x1(Game::D2GameView);
         }
         break;
-      case UNIT_OBJECT:
-        if (D2Common::Units::IsDoor(pUnit) && pUnit->eAnimMode.eObjectMode != Special2) {
+      case eD2UnitType::UNIT_OBJECT:
+        if (D2Common::Units::IsDoor(pUnit) && pUnit->eAnimMode.eObjectMode != eD2ObjectAnimMode::Special2) {
           const DWORD dwTickCount = GetTickCount();
           if (dwTickCount - pUnit->dwTickCount > 500) {
             sprintf(szDebugString, "msg at %d\n", dwTickCount);
@@ -286,7 +277,7 @@ static void SetSelectedUnit_I(D2UnitStrc * pUnit) {
           }
         }
         break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         if (!bSameUnitAsLast) {
           const int nClassId = pUnit->nClassId;
           D2MonStatsTxt* pMonStats = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLine(nClassId);
@@ -317,7 +308,7 @@ void __stdcall SetCanBeSelectedToFalse() {
 
 // Returns 1 if the player has double-clicked a warp unit. Checks that pUnit2 is a UNIT_WARP, both click points land inside its click area, the player is in moving mode, a queued primary click exists, and the tick-count deadline has not expired. On a valid second click it resets the 500 ms deadline window and returns 1; otherwise records the first click in *pnDoubleClickState and returns 0.
 static BOOL __stdcall SELECT_IsWarpDoubleClicked(int32_t nClick1X, D2UnitStrc * pUnit, int32_t nClick1Y, int32_t nClick2X, int32_t nClick2Y, int * pnDoubleClickState, D2UnitStrc * pUnit2) {
-    if (!(pUnit2 && pUnit2->eUnitType == UNIT_WARP)) {
+    if (!(pUnit2 && pUnit2->eUnitType == eD2UnitType::UNIT_WARP)) {
       return 0;
     }
 
@@ -376,8 +367,8 @@ static BOOL SELECT_HandleMouseInput(int * pnMouseX, int * pnMouseY) {
         }
 
         UI::Text::TEXT_ClearNpcMenuSelection();
-        if (_Selection::bHasSelectedUnit && _Selection::eSelectedUnitType == UNIT_WARP) {
-          D2UnitStrc* pWarp = UNIT::CUnit::UNITS_FindClientSideUnit(_Selection::nSelectedUnitGUID, UNIT_WARP);
+        if (_Selection::bHasSelectedUnit && _Selection::eSelectedUnitType == eD2UnitType::UNIT_WARP) {
+          D2UnitStrc* pWarp = UNIT::CUnit::UNITS_FindClientSideUnit(_Selection::nSelectedUnitGUID, eD2UnitType::UNIT_WARP);
           if (pWarp) {
             D2Common::DUNGEON::Dungeon::UpdateWarpRoomDeselect(D2Common::Units::UNITS_GetRoom(pWarp), static_cast<eD2LevelId>(D2Common::Units::GetClassIdInline(pWarp)));
             View::SetFlag0x1(Game::D2GameView);
@@ -426,7 +417,7 @@ static uint32_t __stdcall SELECT_IsDoorBlockingUnit(D2UnitStrc * pUnit, D2UnitSt
     D2CoordUnsignedStrc ptDoorCoord;
     D2CoordUnsignedStrc ptTargetCoord;
     D2CoordUnsignedStrc ptPlayerCoord;
-    if (!(!pUnit2 || pUnit2->eAnimMode.ePlayerMode == Death)) {
+    if (!(!pUnit2 || pUnit2->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death)) {
       return 0;
     }
 
@@ -462,7 +453,7 @@ static uint32_t __stdcall SELECT_IsUnitBehindDoor(D2UnitStrc * pUnit, D2UnitStrc
     POINT ptDoorCoord;
     POINT ptTargetCoord;
     POINT ptPlayerCoord;
-    if (pUnit2 && pUnit2->eAnimMode.ePlayerMode != Death) {
+    if (pUnit2 && pUnit2->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       return 0;
     }
 
@@ -538,7 +529,7 @@ static D2UnitStrc * __stdcall SKILL_FindTargetInRange(D2SkillStrc * pSkill, D2Un
       }
 
       eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nRadius = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nRadius = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -548,7 +539,7 @@ static D2UnitStrc * __stdcall SKILL_FindTargetInRange(D2SkillStrc * pSkill, D2Un
 
       *pX = nRadius;
       eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nRadius = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nRadius = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -562,8 +553,8 @@ static D2UnitStrc * __stdcall SKILL_FindTargetInRange(D2SkillStrc * pSkill, D2Un
     nFindFlags = pSkillsTxt->aFlagBytes[3] & (uint8_t)Fog::BitBuffer::gadwBitMasks[0] ? 0x3002 : 0x2003;
     UNITFINDTEST nfpUnitTest = 0;
     eD2Skills eSkillId = D2Common::Skills::GetSkillId(pSkill, ".\\GAME\\Select.cpp", 0x301);
-    if (eSkillId == SKILL_IronGolem) {
-      if (pUnit && pUnit->eUnitType == UNIT_ITEM) {
+    if (eSkillId == eD2Skills::SKILL_IronGolem) {
+      if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
         int32_t nItemClassId = pUnit->nClassId;
         bHitTest = D2Common::ITEMS::Items::TXT_Items_GetBitFieldAnd0x02(nItemClassId);
         if (bHitTest) {
@@ -605,7 +596,7 @@ static D2UnitStrc * __stdcall SKILL_FindTargetInRange(D2SkillStrc * pSkill, D2Un
 }
 
 int __fastcall UnitIsOfTypeMonster(D2UnitStrc * pUnit, ::SGAMEDATA * pGame) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
@@ -636,7 +627,7 @@ static D2UnitStrc * __stdcall SELECT_FindTargetInFacingDirection(D2UnitStrc * pP
     for (int i = 0; i < (int)_countof(gaTargetSelectionAngleTable); i++) {
       uint32_t nDirIdx = gaTargetSelectionAngleTable[i] + nDirBase & 7;
       eUnitType = pPlayerUnit_lcl->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nUnitX = pPlayerUnit_lcl->pPath.pStaticPath->nPosX;
       } else if (pPlayerUnit_lcl->pPath.pDynamicPath) {
         nUnitX = D2Common::PATH::DynamicPath::GetXPos(pPlayerUnit_lcl->pPath.pDynamicPath);
@@ -646,7 +637,7 @@ static D2UnitStrc * __stdcall SELECT_FindTargetInFacingDirection(D2UnitStrc * pP
 
       int nX = gnGameSelectPathState[nDirIdx] + nUnitX;
       eUnitType = pPlayerUnit_lcl->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nUnitY = pPlayerUnit_lcl->pPath.pStaticPath->nPosY;
       } else if (pPlayerUnit_lcl->pPath.pDynamicPath) {
         nUnitY = D2Common::PATH::DynamicPath::GetYPos(pPlayerUnit_lcl->pPath.pDynamicPath);
@@ -655,10 +646,10 @@ static D2UnitStrc * __stdcall SELECT_FindTargetInFacingDirection(D2UnitStrc * pP
       }
 
       int nY = gnGameSelectGameState[nDirIdx] + nUnitY;
-      if (D2Common::Collision::CheckCollision_BlockAll_Width(pRoom, nX, nY, COLLISION_UNIT_SIZE_POINT, 0x180) != COLLIDE_NONE) {
+      if (D2Common::Collision::CheckCollision_BlockAll_Width(pRoom, nX, nY, eD2CollisionUnitSize::COLLISION_UNIT_SIZE_POINT, 0x180) != eCollisionFlags::COLLIDE_NONE) {
         pTargetUnit = D2Common::Collision::CallCollisionFunction(pRoom, nX, nY, (fpMissileSrvDoFuncData)UnitIsOfTypeMonster, nullptr, 1);
         if (pTargetUnit && FlagBit_D2UnitStrc_eUnitFlags_2(pTargetUnit)) {
-          if (!(pSkillsTxt->aFlagBytes[2] & (uint8_t)Fog::BitBuffer::gadwBitMasks[4]) || pTargetUnit->eUnitType == UNIT_MONSTER && D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pTargetUnit->nClassId, shiftSel) || UNIT::CUnit::CanInteractWith(pPlayerUnit_lcl, pTargetUnit)) {
+          if (!(pSkillsTxt->aFlagBytes[2] & (uint8_t)Fog::BitBuffer::gadwBitMasks[4]) || pTargetUnit->eUnitType == eD2UnitType::UNIT_MONSTER && D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pTargetUnit->nClassId, shiftSel) || UNIT::CUnit::CanInteractWith(pPlayerUnit_lcl, pTargetUnit)) {
             D2Common::Units::SetTargetUnitForDynamicUnit(pPlayerUnit_lcl, pTargetUnit);
             return pTargetUnit;
           }
@@ -677,7 +668,7 @@ static D2UnitStrc * __stdcall SELECT_GetTargetCoords(int * pnOutX, D2UnitStrc * 
       eD2UnitType eUnitTypeForY;
       eUnitType = pUnit->eUnitType;
       long xValue;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         xValue = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         xValue = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -688,7 +679,7 @@ static D2UnitStrc * __stdcall SELECT_GetTargetCoords(int * pnOutX, D2UnitStrc * 
       ptCoord.x = xValue;
       eUnitTypeForY = pUnit->eUnitType;
       long yValue;
-      if (eUnitTypeForY == UNIT_OBJECT || (int)eUnitTypeForY > 3 && (int)eUnitTypeForY <= 5) {
+      if (eUnitTypeForY == eD2UnitType::UNIT_OBJECT || (int)eUnitTypeForY > 3 && (int)eUnitTypeForY <= 5) {
         yValue = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         yValue = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -707,8 +698,8 @@ static D2UnitStrc * __stdcall SELECT_GetTargetCoords(int * pnOutX, D2UnitStrc * 
       return pUnit;
     }
 
-    eCollisionFlags eCollision = D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, ptCoord.x, ptCoord.y, COLLIDE_BLOCK_PLAYER);
-    if (eCollision == COLLIDE_NONE) {
+    eCollisionFlags eCollision = D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, ptCoord.x, ptCoord.y, eCollisionFlags::COLLIDE_BLOCK_PLAYER);
+    if (eCollision == eCollisionFlags::COLLIDE_NONE) {
       return pUnit;
     }
 
@@ -734,7 +725,7 @@ D2UnitStrc * __fastcall SKILL_ValidateTarget(D2SkillStrc * pSkill, D2UnitStrc * 
     D2UnitStrc* pPlayerUnit_lcl;
     pPlayerUnit_lcl = UNIT::Player::GetPlayerUnit_UI();
     if (pUnit) {
-      if (pUnit->eUnitType == UNIT_PLAYER) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
         nUnitCoord = UNIT::CUnit::IsActive(pUnit);
         if (nUnitCoord) {
           return pUnit;
@@ -754,7 +745,7 @@ D2UnitStrc * __fastcall SKILL_ValidateTarget(D2SkillStrc * pSkill, D2UnitStrc * 
 
     eD2UnitType eUnitType;
     eUnitType = pPlayerUnit_lcl->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitCoord = pPlayerUnit_lcl->pPath.pStaticPath->nPosX;
     } else if (pPlayerUnit_lcl->pPath.pDynamicPath) {
       nUnitCoord = D2Common::PATH::DynamicPath::GetXPos(pPlayerUnit_lcl->pPath.pDynamicPath);
@@ -763,7 +754,7 @@ D2UnitStrc * __fastcall SKILL_ValidateTarget(D2SkillStrc * pSkill, D2UnitStrc * 
     }
     if (*pX == nUnitCoord) {
       eUnitType = pPlayerUnit_lcl->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nUnitCoord = pPlayerUnit_lcl->pPath.pStaticPath->nPosY;
       } else if (pPlayerUnit_lcl->pPath.pDynamicPath) {
         nUnitCoord = D2Common::PATH::DynamicPath::GetYPos(pPlayerUnit_lcl->pPath.pDynamicPath);
@@ -887,7 +878,7 @@ void __stdcall SELECT_UpdateSelectedUnit() {
     pSelectedUnit = GetSelectedUnit();
     if (pSelectedUnit) {
       bHitTest = UNIT::CUnit::HitTestScreen(pSelectedUnit, nMouseX, nMouseY, (D2ObjectsTxt*)0x1);
-      if (bHitTest && (pSelectedUnit->eUnitType != UNIT_ITEM || !gbSuppressItemSelection)) {
+      if (bHitTest && (pSelectedUnit->eUnitType != eD2UnitType::UNIT_ITEM || !gbSuppressItemSelection)) {
         SetSelectedUnit_I(pSelectedUnit);
         return;
       }
@@ -926,7 +917,7 @@ void __stdcall SELECT_UpdateSelectedUnit() {
       nIsActive = nIterCount;
       for (; nIterCount = nIsActive , pCurrentUnit = pIterUnit , pCandidate = pBestUnit , pIterUnit != 0; pIterUnit = pIterUnit->pRoomNext) {
         if (!pIterUnit) {
-          eCurUnitType = UNIT_COUNT;
+          eCurUnitType = eD2UnitType::UNIT_COUNT;
           consider_candidate:
           if (pPrevUnit == pIterUnit) {
             break;
@@ -940,7 +931,7 @@ void __stdcall SELECT_UpdateSelectedUnit() {
           if (pIterUnit != pPlayerUnitLocal) {
             bIsDeadOrDoor = SELECT_IsWarpDoubleClicked(nPlayerScreenX, pPlayerUnitLocal, nPlayerScreenY, nMouseX, nMouseY, &gnSelectedUnitId, pIterUnit);
             pCandidate = pBestUnit;
-            if (!bIsDeadOrDoor && (!pIterUnit || pIterUnit->eUnitType != UNIT_ITEM || !gbSuppressItemSelection)) {
+            if (!bIsDeadOrDoor && (!pIterUnit || pIterUnit->eUnitType != eD2UnitType::UNIT_ITEM || !gbSuppressItemSelection)) {
               bHitTest = UNIT::CUnit::HitTestScreen(pIterUnit, nMouseX, nMouseY, (D2ObjectsTxt*)0x1);
               pCandidate = pBestUnit;
               if (bHitTest) {
@@ -957,24 +948,24 @@ void __stdcall SELECT_UpdateSelectedUnit() {
                   eBestUnitType = pBestUnit->eUnitType;
                   nBestPriority = gnSelectTimeout[static_cast<uint32_t>(eBestUnitType)];
                   nPriority = gnSelectTimeout[static_cast<uint32_t>(eCurUnitType)];
-                  if (eCurUnitType == UNIT_PLAYER) {
+                  if (eCurUnitType == eD2UnitType::UNIT_PLAYER) {
                     nIsActive = UNIT::CUnit::IsActive(pIterUnit);
                     if (nIsActive) {
                       nPriority = 1;
                     }
-                  } else if (eCurUnitType == UNIT_MONSTER) {
+                  } else if (eCurUnitType == eD2UnitType::UNIT_MONSTER) {
                     bIsDeadOrDoor = D2Common::Monsters::MONSTERS::CheckIfMonsterIsDead(pIterUnit);
                     if (bIsDeadOrDoor) {
                       nPriority = -8;
                     }
 
-                    bIsDeadOrDoor = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pIterUnit, STATE_attached);
+                    bIsDeadOrDoor = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pIterUnit, eD2States::STATE_attached);
                     pCandidate = pBestUnit;
                     if (bIsDeadOrDoor) {
                       goto next_unit;
                     }
                   }
-                  if (eBestUnitType == UNIT_MONSTER) {
+                  if (eBestUnitType == eD2UnitType::UNIT_MONSTER) {
                     bIsDeadOrDoor = D2Common::Monsters::MONSTERS::CheckIfMonsterIsDead(pBestUnit);
                     if (bIsDeadOrDoor) {
                       nBestPriority = -8;
@@ -983,8 +974,8 @@ void __stdcall SELECT_UpdateSelectedUnit() {
 
                   pCandidate = pBestUnit;
                   pPlayerUnitLocal = pPlayerUnit_lcl;
-                  if (eCurUnitType != UNIT_OBJECT) {
-                    if (eBestUnitType == UNIT_OBJECT) {
+                  if (eCurUnitType != eD2UnitType::UNIT_OBJECT) {
+                    if (eBestUnitType == eD2UnitType::UNIT_OBJECT) {
                       bIsDeadOrDoor = D2Common::Units::IsDoor(pBestUnit);
                       if (bIsDeadOrDoor) {
                         bHitTest = SELECT_IsDoorBlockingUnit(pIterUnit, pCandidate);
@@ -1015,7 +1006,7 @@ void __stdcall SELECT_UpdateSelectedUnit() {
                       }
                     }
                   } else {
-                    if (eBestUnitType == UNIT_OBJECT) {
+                    if (eBestUnitType == eD2UnitType::UNIT_OBJECT) {
                       goto compare_priority_or_distance;
                     }
 
@@ -1038,7 +1029,7 @@ void __stdcall SELECT_UpdateSelectedUnit() {
           }
         } else {
           eCurUnitType = pIterUnit->eUnitType;
-          if (eCurUnitType != UNIT_MISSILE) {
+          if (eCurUnitType != eD2UnitType::UNIT_MISSILE) {
             goto consider_candidate;
           }
         }

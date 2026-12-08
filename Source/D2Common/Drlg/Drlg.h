@@ -11,9 +11,8 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
-#include "Source/D2Common/D2SeedStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgGridStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
 
@@ -60,27 +59,8 @@ typedef uint8_t (__fastcall *fpLevelDataFn2)(struct D2DrlgLevelStrc * pDrlgLevel
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgActEnvironmentData
-#define D2_DEFINED_D2DrlgActEnvironmentData
-struct D2DrlgActEnvironmentData {
-    /* 0x00 */ int nLenght;
-    /* 0x04 */ int nEnvData;
-    /* 0x08 */ int nLightColorRGB; // Packed RGB: byte[0]=R, byte[1]=G, byte[2]=B for global ambient light
-};
-
-#endif // D2_DEFINED_D2DrlgActEnvironmentData
-#ifndef D2_DEFINED_D2DrlgExitPointStrc
-#define D2_DEFINED_D2DrlgExitPointStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgExitPointStrc {
-    /* 0x00 */ int nWorldX; // Exit point world X
-    /* 0x04 */ int nWorldY; // Exit point world Y
-    /* 0x08 */ uint8_t eType; // Exit type/direction code (e.g. 0..4); written byte-wide, 4=none
-    /* 0x09 */ uint8_t _pad9[3]; // padding
-    /* 0x0C */ int field_C; // unknown (unused in observed exit functions)
-    /* 0x10 */ int field_10; // unknown (unused in observed exit functions)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2DrlgExitPointStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2DrlgFileCacheNodeStrc {
     /* 0x000 */ char szName[260]; // cached DS1 filename (key)
@@ -90,48 +70,10 @@ struct D2DrlgFileCacheNodeStrc {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2DrlgLevelDataList
-#define D2_DEFINED_D2DrlgLevelDataList
-struct D2DrlgLevelDataList {
-    /* 0x00 */ D2DrlgLevelDataEntry aEntry[15];
-};
-
-#endif // D2_DEFINED_D2DrlgLevelDataList
-#ifndef D2_DEFINED_D2DrlgLevelDataPresetArea
-#define D2_DEFINED_D2DrlgLevelDataPresetArea
-struct D2DrlgLevelDataPresetArea {
-    /* 0x00 */ struct D2DrlgMapStrc * pDrlgMap; // Pointer to the main DrlgMap for this preset level. Set in InitializeRoomEx via DRLGPRESET_AllocDrlgMap. Cleared to NULL on free.
-    /* 0x04 */ int nPickedFile; // Index of the randomly picked map file variant (0-based). Set from RANDOM_RandomNumberSelector over LvlPrest.Files count. -1 if only one file variant.
-};
-
-#endif // D2_DEFINED_D2DrlgLevelDataPresetArea
-#ifndef D2_DEFINED_D2DrlgLevelLinkNodeStrc
-#define D2_DEFINED_D2DrlgLevelLinkNodeStrc
-struct D2DrlgLevelLinkNodeStrc {
-    /* 0x00 */ int dwData0; // Unknown field 0 - possibly level ID or flags
-    /* 0x04 */ int dwData1; // Unknown field 1 - possibly direction or target
-    /* 0x08 */ int dwData2; // Unknown field 2 - possibly coordinates or index
-    /* 0x0C */ struct D2DrlgLevelLinkNodeStrc * pNext; // Next node in linked list (confirmed from free loop at 0x642163)
-};
-
-#endif // D2_DEFINED_D2DrlgLevelLinkNodeStrc
-#ifndef D2_DEFINED_D2DrlgLevelPlacementStrc
-#define D2_DEFINED_D2DrlgLevelPlacementStrc
-#pragma pack(push, 1)
-struct D2DrlgLevelPlacementStrc {
-    /* 0x000 */ D2SeedStrc sSeed;
-    /* 0x008 */ D2DrlgCoordsStrc aCoordsAndSize[15];
-    /* 0x0F8 */ struct D2DrlgLevelDataList * pLevelData;
-    /* 0x0FC */ int aCurrentDir[15];
-    /* 0x138 */ int aInitialDir[15];
-    /* 0x174 */ int aStepCounter[15];
-    /* 0x1B0 */ int aFlipState[15];
-    /* 0x1EC */ int nCurrentNode;
-    /* 0x1F0 */ eD2LevelId neD2LevelId;
-};
-#pragma pack(pop)
-
-#endif // D2_DEFINED_D2DrlgLevelPlacementStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2DrlgOutRoomPathNodeStrc {
     /* 0x00 */ int nFCost;
@@ -150,28 +92,8 @@ struct D2DrlgOutRoomPathNodeStrc {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2DrlgPresetTypeIndexStrc
-#define D2_DEFINED_D2DrlgPresetTypeIndexStrc
-struct D2DrlgPresetTypeIndexStrc {
-    /* 0x00 */ int nLevelId;
-    /* 0x04 */ int nFirstIndex;
-    /* 0x08 */ int nLastIndex;
-};
-
-#endif // D2_DEFINED_D2DrlgPresetTypeIndexStrc
-#ifndef D2_DEFINED_D2DrlgPresetTypeStrc
-#define D2_DEFINED_D2DrlgPresetTypeStrc
-struct D2DrlgPresetTypeStrc {
-    /* 0x00 */ int nOrientation;
-    /* 0x04 */ int nType;
-    /* 0x08 */ int nSubIndex;
-    /* 0x0C */ int nUnitId;
-    /* 0x10 */ int eUnitType;
-    /* 0x14 */ int nOffsetX; // added to the room-to-world X before bounds check
-    /* 0x18 */ int nOffsetY; // added to the room-to-world Y before bounds check
-};
-
-#endif // D2_DEFINED_D2DrlgPresetTypeStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2DrlgRoomExNearNodeStrc {
     /* 0x00 */ struct D2RoomExStrc * pRoomEx;
@@ -208,53 +130,9 @@ struct D2DrlgRoomTilesListStrc {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2DrlgWallLayerGridsStrc
-#define D2_DEFINED_D2DrlgWallLayerGridsStrc
-struct D2DrlgWallLayerGridsStrc {
-    /* 0x00 */ struct D2RoomExStrc * pRoomEx; // Target room being processed
-    /* 0x04 */ struct D2DrlgGridStrc * apTileTypeGrids[4]; // Per-wall-layer tile type grids (pDrlgGrid[0..3]); iterated in parallel with apWallGrids up to nWallLayerCount
-    /* 0x14 */ struct D2DrlgGridStrc * apWallGrids[4]; // Per-wall-layer wall flag grids; array of 4, only first nWallLayerCount slots used
-    /* 0x24 */ struct D2DrlgGridStrc * pFloorGrid; // Floor flags grid for the room
-    /* 0x28 */ int nUnk_0x28; // Set to 0 during init; purpose unknown
-    /* 0x2C */ int nWallLayerCount; // Number of wall layers from DS1 file; bounds apWallGrids/apTileTypeGrids iteration loops
-    /* 0x30 */ int nSubTypeLookupId; // LvlDefs txt sub-type entry index (SubWaypoint or SubShrine) for this room
-    /* 0x34 */ int nSubTypeIndex; // Current iteration index within the sub-type set (0-based)
-    /* 0x38 */ int nSubTypeCount; // Number of sub-type entries to process (from room eRoomExFlags bits)
-};
-
-#endif // D2_DEFINED_D2DrlgWallLayerGridsStrc
-#ifndef D2_DEFINED_D2LvlMazeTxt
-#define D2_DEFINED_D2LvlMazeTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlMazeTxt {
-    /* 0x00 */ eD2LevelId Level; // ID from D2LevelsTxt
-    /* 0x04 */ int Rooms[3]; // the minimum number of .ds1 map sections that will make up the maze in Normal, Nightmare and Hell difficulties.
-    /* 0x10 */ int SizeX; // The size in the X\Y direction of any component ds1 map section.
-    /* 0x14 */ int SizeY; // The size in the X\Y direction of any component ds1 map section.
-    /* 0x18 */ int Merge; // Possibly related to how adjacent .ds1s are connected with each other, but what the different values are for is unknown.
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2LvlMazeTxt
-#ifndef D2_DEFINED_D2LvlSubTxt
-#define D2_DEFINED_D2LvlSubTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlSubTxt {
-    /* 0x000 */ int Type;
-    /* 0x004 */ char File[60];
-    /* 0x040 */ int CheckAll;
-    /* 0x044 */ int BordType;
-    /* 0x048 */ int Dt1Mask;
-    /* 0x04C */ int GridSize;
-    /* 0x050 */ struct D2DrlgFileStrc * pDrlgFile;
-    /* 0x054 */ D2DrlgGridStrc pTileTypeGrid[4];
-    /* 0x0A4 */ D2DrlgGridStrc pWallGrid[4];
-    /* 0x0F4 */ D2DrlgGridStrc pFloorGrid;
-    /* 0x108 */ D2DrlgGridStrc pShadowGrid;
-    /* 0x11C */ int Prob[5];
-    /* 0x130 */ int Trials[5];
-    /* 0x144 */ int Max[5];
-    /* 0x158 */ int Expansion;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2LvlSubTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct DrlgVertBorderVariantPair {
     operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
@@ -264,29 +142,7 @@ struct DrlgVertBorderVariantPair {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2DrlgLevelDataWildernessLevel
-#define D2_DEFINED_D2DrlgLevelDataWildernessLevel
-D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgLevelDataWildernessLevel {
-    /* 0x000 */ uint32_t dwFlags; // Flags: 0x04=right border, 0x08=left border, 0x10=mid split, 0x20=has corner fill, 0x40=has preset placed, 0x80=top-left town, 0x100=top-right town, 0x200=left town, 0x400=bottom-left town
-    /* 0x004 */ D2DrlgGridStrc sGridPreset; // Grid for preset level IDs / orientation
-    /* 0x018 */ D2DrlgGridStrc sGridLink; // Grid for vis/link flags between adjacent levels
-    /* 0x02C */ D2DrlgGridStrc sGridOutdoor; // Grid for outdoor placement flags (borders, presets, waypoints, shrines)
-    /* 0x040 */ D2DrlgGridStrc sGridMisc; // Grid for miscellaneous outdoor flags
-    /* 0x054 */ eD2GridCellFlags * pGridCoordsCellFlags; // Coords grid cell flags array (initialized to NULL, part of 5th implicit grid at 0x54)
-    /* 0x058 */ int * pGridCoordsRowOffsets; // Coords grid row offsets array (initialized to NULL)
-    /* 0x05C */ int nGridCoordsWidth; // Coords grid width = WorldSize.x / 8
-    /* 0x060 */ int nGridCoordsHeight; // Coords grid height = WorldSize.y / 8
-    /* 0x064 */ struct D2DrlgVertexStrc * pVertices; // Main vertex circular linked list defining level boundary
-    /* 0x068 */ struct D2DrlgVertexStrc * pAdjacentVertices[6]; // Per-exit adjacent-level vertex lists / path heads, indexed by exit index (0..5)
-    /* 0x080 */ D2DrlgExitPointStrc aExitPoints1[6]; // Per-exit point array (6 exits). Built by DRLGOUTROOM_BuildExitPointArray; source side in FindPathBetweenExits
-    /* 0x0F8 */ D2DrlgExitPointStrc aExitPoints2[6]; // Per-exit point array (6 exits). START coords in DRLGOUTROOM_FindPathBetweenExits
-    /* 0x170 */ D2DrlgExitPointStrc aExitPoints3[6]; // Per-exit point array (6 exits). TARGET coords in DRLGOUTROOM_FindPathBetweenExits
-    /* 0x1E8 */ D2DrlgExitPointStrc aExitPoints4[6]; // Per-exit point array (6 exits). Computed target positions by DRLGOUTROOM_ComputeExitTargetPositions
-    /* 0x260 */ int nExitCount; // Number of exit points (0..6); zeroed then incremented as exits are built
-    /* 0x264 */ struct D2DrlgOrthStrc * pOrthData; // Linked list of orthogonal room connection data, freed by FreeRoomData
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2DrlgLevelDataWildernessLevel
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgOutRoomPathPoolStrc {
     /* 0x0000 */ struct D2DrlgOutRoomPathNodeStrc * pHead;
@@ -295,15 +151,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgOutRoomPathPoolStrc {
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2DrlgPresetTypeTablesStrc
-#define D2_DEFINED_D2DrlgPresetTypeTablesStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgPresetTypeTablesStrc {
-    /* 0x000 */ D2DrlgPresetTypeIndexStrc aIndex[37];
-    /* 0x1BC */ int nAlignPad;
-    /* 0x1C0 */ D2DrlgPresetTypeStrc aTypes[34];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2DrlgPresetTypeTablesStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Drlg {
 
 // Function declarations

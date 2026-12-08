@@ -9,27 +9,13 @@
 #include "Source/D2Game/Player/PlayerMsg.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2ObjectControlStrc) == 0x1114, "D2_NEW_AT(D2ObjectControlStrc): the 32-bit layout must be the 0x1114 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2ObjectRngStrc) == 0x90, "D2_NEW_AT(D2ObjectRngStrc): the 32-bit layout must be the 0x90 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2ObjectControlSub0x1110) == 0x10, "D2_NEW_AT(D2ObjectControlSub0x1110): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpForEachClientFn
 #define RECON_FPTD_fpForEachClientFn
@@ -198,7 +184,7 @@ void __fastcall AllocObjectControlSub0x1110(::SGAMEDATA * pGame, D2UnitStrc * pU
     D2ObjectControlStrc* pObjectControl = pGame->pObjectControl;
     D2ObjectControlSub0x1110* pNewSub = D2_NEW_POOL_AT(pGame->pMemoryPool, D2ObjectControlSub0x1110, ".\\OBJECTS\\objrgn.cpp", 0x177);
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nCoord = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nCoord = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -208,7 +194,7 @@ void __fastcall AllocObjectControlSub0x1110(::SGAMEDATA * pGame, D2UnitStrc * pU
 
     pNewSub->sCoords.x = nCoord;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nCoord = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nCoord = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -236,7 +222,7 @@ void __fastcall Objects_InitFn17_Waypoint(D2ObjectInitFnArg * pInitArg) {
       do {
         if (pSub0x1110->pRoom == pInitArg->pRoom || pInitArg->pRoom && (nCoord = pSub0x1110->sCoords.x , nCoord >= pInitArg->pRoom->sCoords.dwXStart) && nCoord < pInitArg->pRoom->sCoords.dwXSize + pInitArg->pRoom->sCoords.dwXStart && (nCoord = pSub0x1110->sCoords.y , nCoord >= pInitArg->pRoom->sCoords.dwYStart && nCoord < pInitArg->pRoom->sCoords.dwYSize + pInitArg->pRoom->sCoords.dwYStart)) {
           pUnit = pInitArg->pObject;
-          if (!pUnit || pUnit->eAnimMode.ePlayerMode == Death) {
+          if (!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
             D2Common::Units::ChangeAnimMode(pUnit, 1);
             if (!pInitArg->pObject) {
               dwUnitClassId = -1;
@@ -421,7 +407,7 @@ int32_t __fastcall OBJECTRGN_GetTrapMonsterClassId(D2ObjectModeArg * pObjectMode
       anActMonIds[4] = 0x17f;
       anActMonIds[5] = 0x183;
       int32_t* pActMonIdTable = &nDefaultMonId;
-      if (eActNo == ACT_II) {
+      if (eActNo == eAct::ACT_II) {
         pActMonIdTable = &nAct2MonId;
       }
 

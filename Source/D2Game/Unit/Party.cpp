@@ -10,27 +10,13 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Unit/Party.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitPartyControl) == 0x8, "D2_NEW_AT(D2UnitPartyControl): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitPartyControlSub) == 0xc, "D2_NEW_AT(D2UnitPartyControlSub): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitPartyControlSubSub) == 0x8, "D2_NEW_AT(D2UnitPartyControlSubSub): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnPartyMemberFilter
 #define RECON_FPTD_pfnPartyMemberFilter
@@ -50,24 +36,24 @@ void __fastcall ChangeGoldForPlayer(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, i
       D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eUnitStat, 0, 0);
       return;
     }
-    if (pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       uint32_t nGoldLimit;
       switch (eUnitStat) {
-        case UNITSTAT_gold:
+        case eD2UnitStat::UNITSTAT_gold:
           {
             nGoldLimit = D2Common::Units::GetInventoryGoldLimit(pUnit);
             if (nCurrentGold > (int)nGoldLimit) {
-              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_gold, 0, 0);
+              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0, 0);
               return;
             }
 
             break;
           }
-        case UNITSTAT_goldbank:
+        case eD2UnitStat::UNITSTAT_goldbank:
           {
             nGoldLimit = D2Common::Units::GetStashGoldLimit(pUnit);
             if (nCurrentGold > (int)nGoldLimit) {
-              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_goldbank, 0, 0);
+              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_goldbank, 0, 0);
               return;
             }
 
@@ -206,7 +192,7 @@ static void __stdcall PARTY_FreePartyMembers(D2UnitPartyControlSub * pPartyContr
             return;
           }
 
-          pMember = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pSub->nUnitGUID);
+          pMember = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pSub->nUnitGUID);
           if (!pMember) {
             break;
           }
@@ -305,7 +291,7 @@ int __fastcall PARTY_AddUnitToParty(::SGAMEDATA * pGame, int16_t nPartyId, D2Uni
     } else {
       nUnitGUID = pUnit->nUnitGUID;
     }
-    if (pFoundSub && pUnit && pUnit->eUnitType == UNIT_PLAYER) {
+    if (pFoundSub && pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       bAlreadyInParty = CheckUnitGUIDInAllPartyControlSubs(nUnitGUID, pFoundSub);
       if (bAlreadyInParty) {
         return 1;
@@ -323,7 +309,7 @@ int __fastcall PARTY_AddUnitToParty(::SGAMEDATA * pGame, int16_t nPartyId, D2Uni
       pFoundSub->pSub = pNewSubSub;
       GAME::SCmd::NET_D2GS_SERVER_Send_0x8D_AssignPlayerToParty_Sender(pGame, pUnit);
       for (pNewSubSub = pNewSubSub->pNext; pNewSubSub; pNewSubSub = pNewSubSub->pNext) {
-        pExistingMember = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pNewSubSub->nUnitGUID);
+        pExistingMember = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pNewSubSub->nUnitGUID);
         if (pExistingMember) {
           PLAYER::PlayerScreen::PARTYSCREEN_ClearHostileRelation(pGame, pUnit, pExistingMember);
           PLAYER::PlayerScreen::PARTYSCREEN_ClearHostileRelation(pGame, pExistingMember, pUnit);
@@ -336,7 +322,7 @@ int __fastcall PARTY_AddUnitToParty(::SGAMEDATA * pGame, int16_t nPartyId, D2Uni
     if (!pFoundSub) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xfe);
       exit(-1);
-    } else if (!pUnit || pUnit->eUnitType != UNIT_PLAYER) {
+    } else if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xff);
       exit(-1);
     }
@@ -389,7 +375,7 @@ void __fastcall ExecuteFunctionForEveryPartyMember(::SGAMEDATA * pGame, uint16_t
     }
 
     for (pSubSub = pFoundSub->pSub; pSubSub; pSubSub = pSubSub->pNext) {
-      pUnit = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pSubSub->nUnitGUID);
+      pUnit = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pSubSub->nUnitGUID);
       if (pUnit) {
         (*fpFunction)(pGame, pUnit, pArgs);
       }
@@ -422,7 +408,7 @@ void __fastcall PARTY_IteratePartyMembersInSameLevel(::SGAMEDATA * pGame, D2Unit
 
     for (pSubSub = pControl->pSub; pSubSub; pSubSub = pSubSub->pNext) {
       D2UnitStrc* pOtherUnit;
-      pOtherUnit = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pSubSub->nUnitGUID);
+      pOtherUnit = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pSubSub->nUnitGUID);
       if (pOtherUnit) {
         pOtherRoom = D2Common::Units::UNITS_GetRoom(pOtherUnit);
         if (pOtherRoom) {
@@ -438,7 +424,7 @@ void __fastcall PARTY_IteratePartyMembersInSameLevel(::SGAMEDATA * pGame, D2Unit
 // 1.14d mac: 002772a8
 static inline void __stdcall GoldCalculations(D2UnitStrc * pUnit, int * pnGoldAccepted, int * pnGoldOverflow, int32_t nGoldAmount) {
     uint32_t nGoldLimit = D2Common::Units::GetInventoryGoldLimit(pUnit);
-    int nCurrentGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_gold, 0);
+    int nCurrentGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0);
     *pnGoldOverflow = 0;
     *pnGoldAccepted = nGoldAmount;
     if (nCurrentGold + nGoldAmount > (int)nGoldLimit) {
@@ -464,7 +450,7 @@ void __fastcall BroadcastAutomapAllyPartyInfo(::SGAMEDATA * pGame, D2UnitStrc * 
 
     for (pSubSub = pPartySub->pSub; pSubSub; pSubSub = pSubSub->pNext) {
       D2UnitStrc* pAllyUnit;
-      pAllyUnit = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pSubSub->nUnitGUID);
+      pAllyUnit = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pSubSub->nUnitGUID);
       if (pAllyUnit && pAllyUnit != pUnit) {
         GAME::SCmd::NET_D2GS_SERVER_Send_0x7F_AllyPartyInfo_0x90_PartyAutoMapInfo(pClient, pAllyUnit);
       }
@@ -484,7 +470,7 @@ int16_t __fastcall GetPartyIdFromUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     if (pUnit->pInventory) {
       nSearchGUID = D2Common::INVENTORY::Inventory::INVENTORY_GetOwnerGUID(pUnit->pInventory);
     }
-    if (pUnit->eUnitType != UNIT_PLAYER) {
+    if (pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x27b);
       exit(-1);
     }
@@ -523,7 +509,7 @@ void __fastcall PARTY_RemoveUnitFromParty(::SGAMEDATA * pGame, D2UnitStrc * pUni
     D2UnitPartyControlSubSub* pSubSub;
     D2UnitPartyControlSubSub* pPrevSubSub = 0;
     nUnitGUID = GetGUIDInline(pUnit);
-    if (GetTypeInline(pUnit) != UNIT_PLAYER) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x130);
       exit(-1);
     }
@@ -578,7 +564,7 @@ DWORD __fastcall PARTY_SplitGoldToPartyMembers(::SGAMEDATA * pGame, D2UnitStrc *
     int nGoldOverflow;
     if ((int)nLivingMembers <= 1) {
       GoldCalculations(pUnit, &nGoldAccepted, &nGoldOverflow, nAmount);
-      ChangeGoldForPlayerInline(pUnit, UNITSTAT_gold, nGoldAccepted);
+      ChangeGoldForPlayerInline(pUnit, eD2UnitStat::UNITSTAT_gold, nGoldAccepted);
       return nGoldOverflow;
     }
 
@@ -586,28 +572,28 @@ DWORD __fastcall PARTY_SplitGoldToPartyMembers(::SGAMEDATA * pGame, D2UnitStrc *
     D2UnitPartyControlSub* pParty = FindPartyControlSub(pGame, nPartyId);
     if (!pParty) {
       GoldCalculations(pUnit, &nGoldAccepted, &nGoldOverflow, nAmount);
-      ChangeGoldForPlayer(pUnit, UNITSTAT_gold, nGoldAccepted);
+      ChangeGoldForPlayer(pUnit, eD2UnitStat::UNITSTAT_gold, nGoldAccepted);
       return nGoldOverflow;
     }
 
     const int nShare = nAmount / (int)nLivingMembers;
     const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(pUnit));
     for (D2UnitPartyControlSubSub* pMember = pParty->pSub; pMember; pMember = pMember->pNext) {
-      D2UnitStrc* pPartyMember = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pMember->nUnitGUID);
+      D2UnitStrc* pPartyMember = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pMember->nUnitGUID);
       if (pPartyMember && pPartyMember != pUnit) {
         D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pPartyMember);
-        if (pRoom && D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eLevelId && D2Common::Units::GetAnimMode(pUnit) != Death && D2Common::Units::GetAnimMode(pUnit) != eD2PlayerAnimMode_ns::Dead) {
+        if (pRoom && D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eLevelId && D2Common::Units::GetAnimMode(pUnit) != eD2MonsterAnimMode::Death && D2Common::Units::GetAnimMode(pUnit) != eD2PlayerAnimMode::Dead) {
           nGoldAccepted = 0;
           nGoldOverflow = 0;
           GoldCalculations(pPartyMember, &nGoldAccepted, &nGoldOverflow, nShare);
-          ChangeGoldForPlayer(pPartyMember, UNITSTAT_gold, nGoldAccepted);
+          ChangeGoldForPlayer(pPartyMember, eD2UnitStat::UNITSTAT_gold, nGoldAccepted);
           nAmount += nGoldOverflow - nShare;
         }
       }
     }
 
     GoldCalculations(pUnit, &nGoldAccepted, &nGoldOverflow, nAmount);
-    ChangeGoldForPlayer(pUnit, UNITSTAT_gold, nGoldAccepted);
+    ChangeGoldForPlayer(pUnit, eD2UnitStat::UNITSTAT_gold, nGoldAccepted);
     return nGoldOverflow;
 }
 

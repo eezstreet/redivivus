@@ -18,17 +18,7 @@ struct D2DrlgTileDataStrc;
 struct D2RoomExStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgAnimTileGridStrc
-#define D2_DEFINED_D2DrlgAnimTileGridStrc
-struct D2DrlgAnimTileGridStrc {
-    /* 0x00 */ struct D2DrlgTileDataStrc * * ppTileData; // Array of tile data pointers (one per animation frame)
-    /* 0x04 */ int nFrames; // Number of animation frames
-    /* 0x08 */ int nCurrentFrame; // Current animation frame index
-    /* 0x0C */ int nFrameStep; // per-tick frame advance (8.8) added to nCurrentFrame by AnimateTile; AllocAnimatedTiles third argument, 0x50 when zero
-    /* 0x10 */ struct D2DrlgAnimTileGridStrc * pNext; // Next animated tile in linked list
-};
-
-#endif // D2_DEFINED_D2DrlgAnimTileGridStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Drlg::DrlgAnim {
 
 // Function declarations

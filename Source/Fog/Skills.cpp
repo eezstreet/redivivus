@@ -3,9 +3,6 @@
 #include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnSkillCalcMethod
 #define RECON_FPTD_fnSkillCalcMethod
 typedef int (__fastcall *fnSkillCalcMethod)(int32_t nCalcCode, void * pContext);
@@ -54,49 +51,49 @@ uint32_t __stdcall FOG_EvaluateCalcExpression(uint32_t * pFormula, int nFormulaS
       do {
         eD2SkillCalcOp nOp = static_cast<eD2SkillCalcOp>(*pCode++);
         switch (nOp) {
-          case AST_Callback_Param_UInt8:
+          case eD2SkillCalcOp::AST_Callback_Param_UInt8:
             if (!pFunction || pCode - pStart >= nFormulaSize) {
               return 0;
             }
             SKILLS_PushValue(&tStack, pFunction(*pCode, pContext));
             pCode += sizeof(uint8_t);
             break;
-          case AST_Callback_Param_UInt16:
+          case eD2SkillCalcOp::AST_Callback_Param_UInt16:
             if (!pFunction || pCode - pStart >= nFormulaSize) {
               return 0;
             }
             SKILLS_PushValue(&tStack, pFunction(*(int16_t*)pCode, pContext));
             pCode += sizeof(int16_t);
             break;
-          case AST_Callback_Param_UInt32:
+          case eD2SkillCalcOp::AST_Callback_Param_UInt32:
             if (!pFunction || pCode - pStart >= nFormulaSize) {
               return 0;
             }
             SKILLS_PushValue(&tStack, pFunction(*(int32_t*)pCode, pContext));
             pCode += sizeof(int32_t);
             break;
-          case AST_Raw_Int8:
+          case eD2SkillCalcOp::AST_Raw_Int8:
             if (pCode - pStart >= nFormulaSize) {
               return 0;
             }
             SKILLS_PushValue(&tStack, *(int8_t*)pCode);
             pCode += sizeof(int8_t);
             break;
-          case AST_Raw_Int16:
+          case eD2SkillCalcOp::AST_Raw_Int16:
             if (pCode - pStart >= nFormulaSize) {
               return 0;
             }
             SKILLS_PushValue(&tStack, *(int16_t*)pCode);
             pCode += sizeof(int16_t);
             break;
-          case AST_Raw_Int32:
+          case eD2SkillCalcOp::AST_Raw_Int32:
             if (pCode - pStart >= nFormulaSize) {
               return 0;
             }
             SKILLS_PushValue(&tStack, *(int32_t*)pCode);
             pCode += sizeof(int32_t);
             break;
-          case AST_CallbackTable: {
+          case eD2SkillCalcOp::AST_CallbackTable: {
             int nIndex = *pCode++;
             if (nIndex >= nFunctionArraySize) {
               SKILLS_PushValue(&tStack, 0);
@@ -128,25 +125,25 @@ uint32_t __stdcall FOG_EvaluateCalcExpression(uint32_t * pFormula, int nFormulaS
             SKILLS_PushValue(&tStack, 0);
             break;
           }
-          case AST_Addition: {
+          case eD2SkillCalcOp::AST_Addition: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft + nRight);
             break;
           }
-          case AST_Substraction: {
+          case eD2SkillCalcOp::AST_Substraction: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft - nRight);
             break;
           }
-          case AST_Multiplication: {
+          case eD2SkillCalcOp::AST_Multiplication: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft * nRight);
             break;
           }
-          case AST_Division: {
+          case eD2SkillCalcOp::AST_Division: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             if (nRight) {
@@ -156,17 +153,17 @@ uint32_t __stdcall FOG_EvaluateCalcExpression(uint32_t * pFormula, int nFormulaS
             }
             break;
           }
-          case AST_Negate:
+          case eD2SkillCalcOp::AST_Negate:
             SKILLS_PushValue(&tStack, -SKILLS_PopValue(&tStack));
             break;
-          case AST_Ternary: {
+          case eD2SkillCalcOp::AST_Ternary: {
             int nFalse = SKILLS_PopValue(&tStack);
             int nTrue = SKILLS_PopValue(&tStack);
             int nCondition = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nCondition ? nTrue : nFalse);
             break;
           }
-          case AST_Power: {
+          case eD2SkillCalcOp::AST_Power: {
             int nExponent = SKILLS_PopValue(&tStack);
             int nBase = SKILLS_PopValue(&tStack);
             int nResult = nBase;
@@ -180,37 +177,37 @@ uint32_t __stdcall FOG_EvaluateCalcExpression(uint32_t * pFormula, int nFormulaS
             SKILLS_PushValue(&tStack, nResult);
             break;
           }
-          case AST_LessThan: {
+          case eD2SkillCalcOp::AST_LessThan: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft < nRight);
             break;
           }
-          case AST_LessOrEqualThan: {
+          case eD2SkillCalcOp::AST_LessOrEqualThan: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft <= nRight);
             break;
           }
-          case AST_GreaterThan: {
+          case eD2SkillCalcOp::AST_GreaterThan: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft > nRight);
             break;
           }
-          case AST_GreaterOrEqualThan: {
+          case eD2SkillCalcOp::AST_GreaterOrEqualThan: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft >= nRight);
             break;
           }
-          case AST_Equal: {
+          case eD2SkillCalcOp::AST_Equal: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft == nRight);
             break;
           }
-          case AST_NotEqual: {
+          case eD2SkillCalcOp::AST_NotEqual: {
             int nRight = SKILLS_PopValue(&tStack);
             int nLeft = SKILLS_PopValue(&tStack);
             SKILLS_PushValue(&tStack, nLeft != nRight);
@@ -451,7 +448,6 @@ static inline int SKILLS_PendingOpPrecedesInline(uint8_t bPrevToken, uint8_t bTo
     0x0
 }; D2_STATIC_GUARD(gaCalcOpcodePrecedence, "Fog::Skills::SKILLS_PendingOpPrecedesInline::gaCalcOpcodePrecedence");
 
-
     if (bPrevToken == 1 || bToken == 1 || bPrevToken >= 0x17) {
       return 0;
     }
@@ -584,7 +580,7 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
     for (;;) {
       int nToken;
       {
-        uint8_t byToken = static_cast<uint8_t>(TOKEN_PAREN_OPEN);
+        uint8_t byToken = static_cast<uint8_t>(eD2SkillCalcToken::TOKEN_PAREN_OPEN);
         szCursor = SKILLS_ParseSkillDescription(&sOpStack, szCursor, &byToken, &nTokenValue, pDescTable, pfnGetLinkerIndex);
         if (!szCursor) {
           break;
@@ -594,15 +590,15 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
       }
 
       switch (static_cast<eD2SkillCalcToken>(nToken)) {
-        case TOKEN_PAREN_OPEN:
+        case eD2SkillCalcToken::TOKEN_PAREN_OPEN:
           if (sOpStack.nTop >= 64) {
             *pbByteCodeOutput = 0;
             return 0;
           }
 
-          sOpStack.abTokenTypes[sOpStack.nTop++] = static_cast<uint8_t>(AST_Parenthesis_Open);
+          sOpStack.abTokenTypes[sOpStack.nTop++] = static_cast<uint8_t>(eD2SkillCalcOp::AST_Parenthesis_Open);
           break;
-        case TOKEN_PAREN_CLOSE: {
+        case eD2SkillCalcToken::TOKEN_PAREN_CLOSE: {
           int nTop = sOpStack.nTop;
           if (nTop <= 0) {
             *pbByteCodeOutput = 0;
@@ -612,7 +608,7 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
           uint8_t* pTokenTypes = &sOpStack.abTokenTypes[-1];
           do {
             eD2SkillCalcOp nOp = static_cast<eD2SkillCalcOp>(pTokenTypes[nTop]);
-            if (nOp == AST_Parenthesis_Open) {
+            if (nOp == eD2SkillCalcOp::AST_Parenthesis_Open) {
               break;
             }
 
@@ -626,7 +622,7 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
             sOpStack.nPrecedenceDepth = sOpStack.nPrecedenceDepth + 1 - nOperands;
             *pbWritePtr = static_cast<uint8_t>(nOp);
             pbWritePtr++;
-            if (nOp == AST_CallbackTable) {
+            if (nOp == eD2SkillCalcOp::AST_CallbackTable) {
               if (pbWritePtr - pbByteCodeOutput >= nMaxOutputSize) {
                 *pbByteCodeOutput = 0;
                 return 0;
@@ -647,9 +643,9 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
 
           {
             eD2SkillCalcOp nOp = static_cast<eD2SkillCalcOp>(pTokenTypes[nTop]);
-            if (nOp == AST_Parenthesis_Open) {
+            if (nOp == eD2SkillCalcOp::AST_Parenthesis_Open) {
               --nTop;
-            } else if (nOp == AST_CallbackTable) {
+            } else if (nOp == eD2SkillCalcOp::AST_CallbackTable) {
               --nTop;
             } else {
               *pbByteCodeOutput = 0;
@@ -660,21 +656,21 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
           }
           break;
         }
-        case TOKEN_CUSTOM_RAW_CONSTANT:
+        case eD2SkillCalcToken::TOKEN_CUSTOM_RAW_CONSTANT:
           pbWritePtr = SKILLS_WriteValueToBuffer(pbWritePtr, pbByteCodeOutput, nMaxOutputSize, &sOpStack, nTokenValue);
           bLastWasValue = 1;
           break;
-        case TOKEN_CUSTOM_FUNCTION_PARAMETER_CONSTANT:
+        case eD2SkillCalcToken::TOKEN_CUSTOM_FUNCTION_PARAMETER_CONSTANT:
           pbWritePtr = SKILLS_WriteValueToBuffer2(pbWritePtr, pbByteCodeOutput, nMaxOutputSize, &sOpStack, nTokenValue);
           bLastWasValue = 1;
           bHasVarRef = 1;
           break;
-        case TOKEN_CUSTOM_FUNCTION_TABLE:
+        case eD2SkillCalcToken::TOKEN_CUSTOM_FUNCTION_TABLE:
           if (sOpStack.nTop >= 64) {
             *pbByteCodeOutput = 0;
             pbWritePtr = nullptr;
           } else {
-            sOpStack.abTokenTypes[sOpStack.nTop] = static_cast<uint8_t>(AST_CallbackTable);
+            sOpStack.abTokenTypes[sOpStack.nTop] = static_cast<uint8_t>(eD2SkillCalcOp::AST_CallbackTable);
             sOpStack.adwTokenValues[sOpStack.nTop] = nTokenValue;
             sOpStack.nTop++;
           }
@@ -682,63 +678,63 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
           bLastWasValue = 1;
           bHasVarRef = 1;
           break;
-        case TOKEN_PLUS:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Addition), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_PLUS:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Addition), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_MINUS:
+        case eD2SkillCalcToken::TOKEN_MINUS:
           if (bLastWasValue) {
-            pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Substraction), nullptr, 0);
+            pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Substraction), nullptr, 0);
           } else {
-            pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Negate), nullptr, 0);
+            pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Negate), nullptr, 0);
           }
 
           bLastWasValue = 0;
           break;
-        case TOKEN_ASTERISK:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Multiplication), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_ASTERISK:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Multiplication), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_SLASH:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Division), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_SLASH:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Division), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_CIRCUM:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Power), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_CIRCUM:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Power), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_LESS:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_LessThan), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_LESS:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_LessThan), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_LESS_OR_EQ:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_LessOrEqualThan), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_LESS_OR_EQ:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_LessOrEqualThan), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_GREATER_OR_EQ:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_GreaterThan), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_GREATER_OR_EQ:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_GreaterThan), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_GREATER:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_GreaterOrEqualThan), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_GREATER:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_GreaterOrEqualThan), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_LOGIC_EQUALS:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Equal), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_LOGIC_EQUALS:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Equal), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_LOGIC_DIFFERENT:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_NotEqual), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_LOGIC_DIFFERENT:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_NotEqual), nullptr, 0);
           bLastWasValue = 0;
           break;
-        case TOKEN_QUESTION_MARK:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Ternary), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_QUESTION_MARK:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Ternary), nullptr, 0);
           break;
-        case TOKEN_COLON:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Ternary_Colon), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_COLON:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Ternary_Colon), nullptr, 0);
           break;
-        case TOKEN_COMMA:
-          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_Callback_Param_Separator), nullptr, 0);
+        case eD2SkillCalcToken::TOKEN_COMMA:
+          pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_Callback_Param_Separator), nullptr, 0);
           break;
         default:
           break;
@@ -750,12 +746,12 @@ int __stdcall SKILLS_ParseCalcExpression(char * szExpressionString, uint8_t * pb
       }
     }
 
-    pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_None), nullptr, 0);
+    pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_None), nullptr, 0);
     if (pbWritePtr) {
       if (!bHasVarRef) {
         uint32_t nConstValue = FOG_EvaluateCalcExpression((uint32_t*)pbByteCodeOutput, (int)(pbWritePtr - pbByteCodeOutput), nullptr, nullptr, 0, nullptr);
         pbWritePtr = SKILLS_WriteValueToBuffer(pbByteCodeOutput, pbByteCodeOutput, nMaxOutputSize, &sOpStack, nConstValue);
-        pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(AST_None), nullptr, 0);
+        pbWritePtr = SKILLS_EmitFormulaBytecode(pbWritePtr, &sOpStack, pbByteCodeOutput, nMaxOutputSize, static_cast<uint8_t>(eD2SkillCalcOp::AST_None), nullptr, 0);
       }
 
       return (int)(pbWritePtr - pbByteCodeOutput);

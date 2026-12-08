@@ -12,7 +12,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Environment.h"
@@ -39,7 +38,7 @@
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Game/Unit/sunitproxy.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/D2CMP/D2CMP.h"
@@ -47,12 +46,10 @@
 #include "Source/D2CMP/Src/LRUCache.h"
 #include "Source/D2CMP/Src/Tilecmp.h"
 #include "Source/D2Common/Composit/Composit.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -78,8 +75,6 @@
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -97,15 +92,11 @@
 #include "Source/Storm/StormRoot.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Objects/ObjectsMode.h"
 #include "Source/D2Game/Player/PlayerModes.h"
 #include "Source/D2Game/Unit/Item.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Game::GAME::Level {
 
@@ -130,7 +121,7 @@ static void __stdcall DispatchUnitUpdate(::SGAMEDATA * pGame, D2ClientStrc * pCl
     if (FlagBit_D2UnitStrc_eUnitFlags_4(pUnit)) {
       pPlayerUnit_lcl = Clients::CLIENTS_GetControlUnit(pClient, 0);
       if (pPlayerUnit_lcl != pUnit) {
-        if (eUnitType == UNIT_MISSILE) {
+        if (eUnitType == eD2UnitType::UNIT_MISSILE) {
           return;
         }
 
@@ -140,16 +131,16 @@ static void __stdcall DispatchUnitUpdate(::SGAMEDATA * pGame, D2ClientStrc * pCl
     }
 
     switch (pUnit->eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         PLAYER::PlayerModes::PacketUpdateForClient(pGame, pUnit, pClient, nIsNew);
       return;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         UNIT::PacketUpdateForClient(pGame, pUnit, pClient, nIsNew);
       return;
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         Objects::ObjectsMode::PacketUpdateForClient(pGame, pUnit, pClient);
       return;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         ITEMS::ItemMode::PacketUpdateForClient(pUnit, pClient);
     }
 }
@@ -175,7 +166,7 @@ void __fastcall SendAdjacentRoomUpdates(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
     D2ClientStrc* pRoomEnd = pClient;
     ::SGAMEDATA* pGameSave;
     uint8_t bActNo = Clients::GetAct(pClient);
-    if (pGame->pAct[bActNo]->eLevelIdFirst == LEVEL_None) {
+    if (pGame->pAct[bActNo]->eLevelIdFirst == eD2LevelId::LEVEL_None) {
       return;
     }
     if (!pRoom) {
@@ -245,12 +236,12 @@ static inline void LEVEL_RemoveRoomMonsterTimers(::SGAMEDATA * pGame, D2RoomStrc
     for (D2UnitStrc* pRoomUnit = pRoom->pUnitList; pRoomUnit; pRoomUnit = pRoomUnit->pRoomNext) {
       eD2UnitType eUnitType;
       if (!pRoomUnit) {
-        eUnitType = UNIT_COUNT;
+        eUnitType = eD2UnitType::UNIT_COUNT;
       } else {
         eUnitType = pRoomUnit->eUnitType;
       }
       switch (eUnitType) {
-        case UNIT_MONSTER:
+        case eD2UnitType::UNIT_MONSTER:
           {
             Monster::MONSTER_RemoveAiAndRegenTimers(pGame, pRoomUnit);
             break;
@@ -279,12 +270,12 @@ void __fastcall CLIENT_RevealRoomAndSendUnits(::SGAMEDATA * pGame, D2RoomStrc * 
       if ((uint32_t)pRoom->nClientsCount <= 1) {
         for (pRoomUnit = pRoom->pUnitList; pRoomUnit; pRoomUnit = pRoomUnit->pRoomNext) {
           if (!pRoomUnit) {
-            eUnitType = UNIT_COUNT;
+            eUnitType = eD2UnitType::UNIT_COUNT;
           } else {
             eUnitType = pRoomUnit->eUnitType;
           }
           switch (eUnitType) {
-            case UNIT_MONSTER:
+            case eD2UnitType::UNIT_MONSTER:
               {
                 Monster::MONSTERAI_RescheduleThink(pGameSave, pRoomUnit);
                 break;
@@ -420,7 +411,7 @@ void __fastcall CLIENT_WarpToAct(::SGAMEDATA * pGame, D2ClientStrc * pClient, eD
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1af);
         exit(-1);
       }
-      if (!pGameSave->bExpansion && pUnit->eUnitType == UNIT_PLAYER) {
+      if (!pGameSave->bExpansion && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
         PLAYER::PlayerPets::PETS_FreeAllPetsByType(pGameSave, pUnit);
       }
 
@@ -465,10 +456,10 @@ void __fastcall CLIENT_WarpToAct(::SGAMEDATA * pGame, D2ClientStrc * pClient, eD
       TellClientToLoadAct(pGameSave, pClient);
       Clients::CLIENT_SetRoom(pClient, pSpawnRoom);
       D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-      pUnit->eUnitFlagsEx |= UNITFLAGEX_TELEPORTED;
+      pUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_TELEPORTED;
       UNIT::SUnit::UNITS_UpdateRoomClientVisibility(pGameSave, pUnit, nullptr);
       D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-      if (pUnit->eUnitType != UNIT_PLAYER) {
+      if (pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
         return;
       }
 
@@ -489,7 +480,7 @@ void __fastcall InitLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2LevelId eL
       exit(-1);
     }
 
-    eD2LevelId eCurLevelId = LEVEL_None;
+    eD2LevelId eCurLevelId = eD2LevelId::LEVEL_None;
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     if (pRoom) {
       eCurLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
@@ -536,7 +527,7 @@ void __fastcall ProcessUnitUpdateFlags(::SGAMEDATA * pGame) {
     do {
       D2DrlgActStrc* pDrlgAct;
       pDrlgAct = *act;
-      if (pDrlgAct && pDrlgAct->eLevelIdFirst != LEVEL_None) {
+      if (pDrlgAct && pDrlgAct->eLevelIdFirst != eD2LevelId::LEVEL_None) {
         for (pRoom = D2Common::DUNGEON::Dungeon::DRLGROOM_GetRoomFromAct(pDrlgAct); pRoom; pRoom = pRoom->pDrlgRoomNext) {
           for (pUnit = pRoom->pUnitUpdate; pUnit; pUnit = pUnit->pChangeNextUnit) {
             UNIT::SUnit::UNITS_ClearUpdateData(pGame, pUnit);
@@ -545,7 +536,7 @@ void __fastcall ProcessUnitUpdateFlags(::SGAMEDATA * pGame) {
           D2Common::Unit::ROOM_ClearUnitUpdateList(pRoom);
         }
 
-        (*act)->eLevelIdFirst = LEVEL_None;
+        (*act)->eLevelIdFirst = eD2LevelId::LEVEL_None;
       }
 
       act++;

@@ -20,8 +20,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -35,7 +33,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2RendererCoreStrc) == 0x18, "D2_NE
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 RGBQUAD prgbq_00989c40[256] = {}; D2_GLOBAL_GUARD(prgbq_00989c40, "prgbq_00989c40");
 static BYTE * gpGlidePaletteTableData[72] = {}; D2_STATIC_GUARD(gpGlidePaletteTableData, "gpGlidePaletteTableData");
@@ -565,6 +562,5 @@ void __fastcall PlayerSmacker(D2SmackerContextStrc * pContext) {
       }
     }
 }
-
 
 } // namespace D2Gdi::Renderer::Windowed

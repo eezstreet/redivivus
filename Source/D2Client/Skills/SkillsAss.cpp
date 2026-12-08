@@ -19,9 +19,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::SKILLS::SkillsAss {
 
 // 1.14d mac: 00085ae9
@@ -39,7 +36,7 @@ D2_INLINE BOOL __fastcall Skills_CltStFunc_CheckTargetLivingAndOutOfTown(D2UnitS
 
     pRoom = D2Common::Units::UNITS_GetRoom(pUnit_00);
     bIsInTown = D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom);
-    if (!bIsInTown && pUnit_00->eUnitType <= UNIT_MONSTER) {
+    if (!bIsInTown && pUnit_00->eUnitType <= eD2UnitType::UNIT_MONSTER) {
       uint32_t bCanInteract;
       bCanInteract = UNIT::CUnit::CanInteractWith(pUnit, pUnit_00);
       return (uint32_t)(bCanInteract != 0);
@@ -54,7 +51,7 @@ BOOL __fastcall Skills_CltDoFunc_Ass_Melee_TargetValidate(D2UnitStrc * pUnit, eD
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     return 1;
@@ -161,7 +158,7 @@ BOOL __fastcall Skills_CltDoFunc_Ass_AuraLevel_SpawnMissileRandom(D2UnitStrc * p
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     eMissilesId eMissileId = static_cast<eMissilesId>(SKILLSASS_GetCltMissileByAuraLevel(pUnit, eSkill));
@@ -205,7 +202,7 @@ BOOL __fastcall SKILLSASS_CltSetChargeUpState(D2UnitStrc * pUnit, eD2Skills eSki
       return 0;
     }
 
-    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_inferno);
+    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_inferno);
     if (!eState) {
       nPrgOverlay = pSkillTxt->prgoverlay;
       if (nPrgOverlay > 0 && (int)nPrgOverlay < D2Common::ITEMS::Items::sgptDataTable->nTxtOverlaySize) {
@@ -216,9 +213,9 @@ BOOL __fastcall SKILLSASS_CltSetChargeUpState(D2UnitStrc * pUnit, eD2Skills eSki
       }
     }
 
-    D2StatListExStrc* pStatListEx = D2Common::Stats::StatsEx::GetStatsByState(pUnit, STATE_inferno);
+    D2StatListExStrc* pStatListEx = D2Common::Stats::StatsEx::GetStatsByState(pUnit, eD2States::STATE_inferno);
     if (!pStatListEx) {
-      pStatListEx = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(nullptr, 2, 0x14, !pUnit ? UNIT_COUNT : pUnit->eUnitType, !pUnit ? -1 : pUnit->nUnitGUID);
+      pStatListEx = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(nullptr, 2, 0x14, !pUnit ? eD2UnitType::UNIT_COUNT : pUnit->eUnitType, !pUnit ? -1 : pUnit->nUnitGUID);
       if (!pStatListEx) {
         return 0;
       }
@@ -231,8 +228,8 @@ BOOL __fastcall SKILLSASS_CltSetChargeUpState(D2UnitStrc * pUnit, eD2Skills eSki
       D2Common::Skills::SKILL_SetParam1(pSkill, 0);
       D2Common::Stats::StatsEx::STATLIST_AttachStatListToUnit(pUnit, pStatListEx, 1);
       D2Common::Stats::StatsEx::STATLIST_SetExpireFunction(pStatListEx, SKILLSASS_StatExpireCallback_ClearState);
-      D2Common::Stats::StatsEx::SetState(pStatListEx, STATE_inferno);
-      D2Common::DATATBLS::ItemStats::SetState(pUnit, STATE_inferno, 1);
+      D2Common::Stats::StatsEx::SetState(pStatListEx, eD2States::STATE_inferno);
+      D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_inferno, 1);
     } else {
       D2Common::Units::SetSequenceFrame(pUnit, pSkillTxt->seqinput - 1);
       pUnit->nFrameCount = 0x800;
@@ -273,7 +270,7 @@ BOOL __fastcall Skills_CltDoFunc_Ass_AuraLevel_SpawnMissileCharge(D2UnitStrc * p
     }
 
     if (pUnit) {
-      pUnit->eUnitFlags &= ~UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     int32_t nTargetX;
@@ -303,7 +300,7 @@ BOOL __fastcall Skills_CltDoFunc_Ass_AuraLevel_SpawnMissileCharge(D2UnitStrc * p
       D2Common::Skills::SKILL_SetParam1(pSkill, nChargeCount - 1);
     }
 
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_inferno)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_inferno)) {
       D2Common::Units::SetSequenceFrame(pUnit, pSkillTxt->seqinput - 1);
       pUnit->nFrameCount = 0x800;
     }
@@ -342,7 +339,7 @@ BOOL __fastcall Skills_CltDoFunc_Ass_AuraLevel_CastAttackTarget(D2UnitStrc * pUn
 
     Skills::CastAttackWithDistanceCheck(pUnit, eMissileId, eSkill, nSkillLvl);
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     return 1;

@@ -4,9 +4,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/UIWidgetClasses.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::UI {
 
 ::UIWidget * __thiscall Constructor(::UIWidget * pThis) {

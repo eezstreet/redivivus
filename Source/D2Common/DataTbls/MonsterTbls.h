@@ -28,32 +28,8 @@ struct D2SuperUniquesTxt;
 struct D2UnitStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2ItemsTableStrc
-#define D2_DEFINED_D2ItemsTableStrc
-struct D2ItemsTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2ItemsTxt * pItems;
-    /* 0x08 */ struct D2ItemsTxt * pWeapons;
-    /* 0x0C */ int nWeaponsSize;
-    /* 0x10 */ struct D2ItemsTxt * pArmor;
-    /* 0x14 */ int nArmorSize;
-    /* 0x18 */ struct D2ItemsTxt * pMisc;
-    /* 0x1C */ int nMiscSize;
-};
-
-#endif // D2_DEFINED_D2ItemsTableStrc
-#ifndef D2_DEFINED_D2MonItemPercentTxt
-#define D2_DEFINED_D2MonItemPercentTxt
-struct D2MonItemPercentTxt {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ char HeartPercent; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x01 */ char BodyPartPercent; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x02 */ char TreasureClassPercent; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x03 */ char ComponentPercent; // d2bs binfields FIELDTYPE_CHAR
-};
-
-#endif // D2_DEFINED_D2MonItemPercentTxt
+#include "Source/D2Common/DataTbls/ItemTbls.h"
+#include "Source/D2Common/D2Common.h"
 #ifndef D2_DEFINED_D2MonStats2Txt
 #define D2_DEFINED_D2MonStats2Txt
 D2_PACKED_BEGIN struct __attribute__((packed)) D2MonStats2Txt {
@@ -120,7 +96,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2MonStats2Txt {
     /* 0x108 */ uint8_t byInfernoLen; // InfernoLen - number of inferno (channeled) sub-anims (struct+0x108)
     /* 0x109 */ uint8_t byInfernoAnim; // InfernoAnim - inferno animation rate (struct+0x109)
     /* 0x10A */ uint8_t byInfernoRollback; // InfernoRollback - inferno rollback frame (struct+0x10a)
-    /* 0x10B */ char byResurrectMode; // ResurrectMode - mode code resurrected monster plays in (FIELDTYPE_CODE_CHAR via pTxtMonModeLink, struct+0x10b)
+    /* 0x10B */ char byResurrectMode; // ResurrectMode - mode code resurrected monster plays in (eD2BinFieldInputType::FIELDTYPE_CODE_CHAR via pTxtMonModeLink, struct+0x10b)
     /* 0x10C */ uint16_t wResurrectSkill; // ResurrectSkill — skill used when resurrecting
     /* 0x10E */ short nHtTop; // htTop — hit-test box top
     /* 0x110 */ short nHtLeft; // htLeft — hit-test box left
@@ -199,14 +175,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2TreasureClassExTxt {
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2UniqueNameTablesStrc
-#define D2_DEFINED_D2UniqueNameTablesStrc
-struct D2UniqueNameTablesStrc {
-    /* 0x00 */ uint16_t * apTable[4];
-    /* 0x10 */ int anSize[4];
-};
-
-#endif // D2_DEFINED_D2UniqueNameTablesStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::DATATBLS::MonsterTbls {
 
 // Function declarations

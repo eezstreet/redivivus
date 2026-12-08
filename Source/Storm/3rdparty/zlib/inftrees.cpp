@@ -6,9 +6,6 @@
 #include "Source/Storm/3rdparty/zlib/inflate.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm::_3rdparty::zlib::inftrees {
 
 // Build Huffman decoding table from bit lengths. Generates lookup tables for inflate decompression. Uses intermediate code arrays and calculates bit-level offsets for dynamic Huffman tree construction.

@@ -17,14 +17,7 @@ struct D2ControlMsg;
 struct D2WinAccountList;
 
 // Data types
-#ifndef D2_DEFINED_D2WinAccountListEntry
-#define D2_DEFINED_D2WinAccountListEntry
-struct D2WinAccountListEntry {
-    /* 0x00 */ char szAccountName[52]; // strncpy 0x32 chars (D2WINACCOUNTLIST_AddAccount 005078e1)
-    /* 0x34 */ struct D2WinAccountListEntry * pNext; // next entry, new entries are pushed at the head (005078ec)
-};
-
-#endif // D2_DEFINED_D2WinAccountListEntry
+#include "Source/D2Win/D2Win.h"
 namespace D2Win::Src::D2WinAccountList {
 
 // Function declarations

@@ -7,8 +7,6 @@
 #include "Source/D2Client/D2ControlStrc.h"
 #include "Source/D2Win/D2WinProgressBar.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -18,7 +16,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinProgressBar) == 0x44, "D2_NEW_AT(D2WinProgressBar): the 32-bit layout must be the 0x44 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_Draw
 #define RECON_FPTD_Draw
@@ -39,7 +36,7 @@ BOOL __fastcall Draw(::D2WinProgressBar * pProgressBar) {
     int32_t pFloatToLongHighWord;
     int32_t nBarWidth64;
     DWORD dwColor;
-    if (pProgressBar->sControl.neD2FormType != FORM_ProgressBar) {
+    if (pProgressBar->sControl.neD2FormType != eD2FormType::FORM_ProgressBar) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x4f);
       exit(-1);
     }
@@ -63,7 +60,7 @@ BOOL __fastcall Draw(::D2WinProgressBar * pProgressBar) {
     uint32_t uVar1;
     ::D2WinProgressBar* pNewBar = D2_NEW_AT(::D2WinProgressBar, ".\\Src\\D2WinProgressBar.cpp", 0x1a);
     memset(pNewBar, 0, sizeof(*pNewBar));
-    pNewBar->sControl.neD2FormType = FORM_ProgressBar;
+    pNewBar->sControl.neD2FormType = eD2FormType::FORM_ProgressBar;
     pNewBar->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     uVar1 = pNewBar->sControl.dwState | Fog::BitBuffer::gadwBitMasks[2];
     pNewBar->fCurrentProgress = 0.0;

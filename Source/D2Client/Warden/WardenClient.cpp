@@ -9,9 +9,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Sound.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnWardenCreateInterface
 #define RECON_FPTD_pfnWardenCreateInterface
 typedef D2WardenModuleObjectStrc * (__fastcall *pfnWardenCreateInterface)(::WardenClient * pClient);

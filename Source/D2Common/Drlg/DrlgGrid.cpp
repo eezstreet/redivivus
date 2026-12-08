@@ -1,28 +1,16 @@
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/D2RoomExStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgMapStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
 #include "Source/D2Common/Drlg/DrlgLogic.h"
 #include "Source/D2Common/Drlg/DrlgRoom.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
+#include "Source/D2Headers/d2_pool.h"
 
 namespace D2Common::Drlg::DrlgGrid {
-
 
 // 1.14d mac: 0014e712
 void __fastcall OverwriteFlag(int * pFlag, int32_t nFlag) {

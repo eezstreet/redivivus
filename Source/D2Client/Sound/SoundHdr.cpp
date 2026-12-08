@@ -29,8 +29,6 @@ static_assert(sizeof(D2SoundsTxt) == 0x8e, "D2SoundsTxt: the 32-bit record must 
 static_assert(sizeof(void*) != 4 || sizeof(::D2SoundEnvironTxt) == 0x58, "D2SoundEnvironTxt: the 32-bit record must be the 0x58 bytes the bin field table fills per row");
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef RECON_FPTD_fpRequiredUserAction
 #define RECON_FPTD_fpRequiredUserAction
 typedef BOOL (*fpRequiredUserAction)();
@@ -144,12 +142,12 @@ static void SOUNDHDR_CompleteAsyncLoad(D2SoundsTxt * pSoundHdr) {
 eD2LevelId __stdcall SOUND_GetCurrentLevelId() {
     D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
     if (!pUnit) {
-      return LEVEL_None;
+      return eD2LevelId::LEVEL_None;
     }
 
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     if (!pRoom) {
-      return LEVEL_None;
+      return eD2LevelId::LEVEL_None;
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
@@ -160,8 +158,8 @@ eD2LevelId __stdcall SOUND_GetCurrentLevelId() {
 uint32_t __stdcall GetSoundEnv() {
     D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
     D2RoomStrc* pRoom = pUnit ? D2Common::Units::UNITS_GetRoom(pUnit) : nullptr;
-    eD2LevelId eLevel = pRoom ? D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) : LEVEL_None;
-    if (eLevel == LEVEL_None) {
+    eD2LevelId eLevel = pRoom ? D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) : eD2LevelId::LEVEL_None;
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return 0;
     }
 
@@ -286,55 +284,55 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
     int nSong;
     uint32_t* pFileSize;
     D2BinFieldInputStrc sounds[24] = {
-      {"Filename", FIELDTYPE_ASCII, 0x3b, 0, 0},
-      {"Volume", FIELDTYPE_CHAR, 0, 0x3c, 0},
-      {"Group Size", FIELDTYPE_CHAR, 0, 0x3d, 0},
-      {"Loop", FIELDTYPE_CHAR, 0, 0x3e, 0},
-      {"Fade In", FIELDTYPE_CHAR, 0, 0x3f, 0},
-      {"Fade Out", FIELDTYPE_CHAR, 0, 0x40, 0},
-      {"Defer Inst", FIELDTYPE_CHAR, 0, 0x41, 0},
-      {"Stop Inst", FIELDTYPE_CHAR, 0, 0x42, 0},
-      {"Duration", FIELDTYPE_SHORT, 0, 0x43, 0},
-      {"Compound", FIELDTYPE_SHORT, 0, 0x45, 0},
-      {"Falloff", FIELDTYPE_INT, 0, 0x47, 0},
-      {"Reverb", FIELDTYPE_CHAR, 0, 0x4b, 0},
-      {"Cache", FIELDTYPE_CHAR, 0, 0x4c, 0},
-      {"Async Only", FIELDTYPE_CHAR, 0, 0x4d, 0},
-      {"Priority", FIELDTYPE_CHAR, 0, 0x4e, 0},
-      {"Stream", FIELDTYPE_CHAR, 0, 0x4f, 0},
-      {"Stereo", FIELDTYPE_CHAR, 0, 0x50, 0},
-      {"Tracking", FIELDTYPE_CHAR, 0, 0x51, 0},
-      {"Solo", FIELDTYPE_CHAR, 0, 0x52, 0},
-      {"Music Vol", FIELDTYPE_CHAR, 0, 0x53, 0},
-      {"Block 1", FIELDTYPE_INT, 0, 0x54, 0},
-      {"Block 2", FIELDTYPE_INT, 0, 0x58, 0},
-      {"Block 3", FIELDTYPE_INT, 0, 0x5c, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"Filename", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0, 0},
+      {"Volume", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3c, 0},
+      {"Group Size", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3d, 0},
+      {"Loop", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3e, 0},
+      {"Fade In", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3f, 0},
+      {"Fade Out", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x40, 0},
+      {"Defer Inst", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x41, 0},
+      {"Stop Inst", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x42, 0},
+      {"Duration", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x43, 0},
+      {"Compound", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x45, 0},
+      {"Falloff", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x47, 0},
+      {"Reverb", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4b, 0},
+      {"Cache", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4c, 0},
+      {"Async Only", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4d, 0},
+      {"Priority", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4e, 0},
+      {"Stream", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4f, 0},
+      {"Stereo", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0},
+      {"Tracking", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x51, 0},
+      {"Solo", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x52, 0},
+      {"Music Vol", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x53, 0},
+      {"Block 1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0},
+      {"Block 2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x58, 0},
+      {"Block 3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     D2BinFieldInputStrc soundenviron[23] = {
-      {"Song", FIELDTYPE_INT, 0, 0, 0},
-      {"Day Ambience", FIELDTYPE_INT, 0, 4, 0},
-      {"Night Ambience", FIELDTYPE_INT, 0, 8, 0},
-      {"Day Event", FIELDTYPE_INT, 0, 0xc, 0},
-      {"Night Event", FIELDTYPE_INT, 0, 0x10, 0},
-      {"Event Delay", FIELDTYPE_INT, 0, 0x14, 0},
-      {"Indoors", FIELDTYPE_CHAR, 0, 0x18, 0},
-      {"Material 1", FIELDTYPE_INT, 0, 0x1c, 0},
-      {"Material 2", FIELDTYPE_INT, 0, 0x20, 0},
-      {"EAX Environ", FIELDTYPE_INT, 0, 0x24, 0},
-      {"EAX Env Size", FIELDTYPE_INT, 0, 0x28, 0},
-      {"EAX Env Diff", FIELDTYPE_INT, 0, 0x2c, 0},
-      {"EAX Room Vol", FIELDTYPE_INT, 0, 0x30, 0},
-      {"EAX Room HF", FIELDTYPE_INT, 0, 0x34, 0},
-      {"EAX Decay Time", FIELDTYPE_INT, 0, 0x38, 0},
-      {"EAX Decay HF", FIELDTYPE_INT, 0, 0x3c, 0},
-      {"EAX Reflect", FIELDTYPE_INT, 0, 0x40, 0},
-      {"EAX Reflect Delay", FIELDTYPE_INT, 0, 0x44, 0},
-      {"EAX Reverb", FIELDTYPE_INT, 0, 0x48, 0},
-      {"EAX Rev Delay", FIELDTYPE_INT, 0, 0x4c, 0},
-      {"EAX Room Roll", FIELDTYPE_INT, 0, 0x50, 0},
-      {"EAX Air Absorb", FIELDTYPE_INT, 0, 0x54, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"Song", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
+      {"Day Ambience", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
+      {"Night Ambience", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
+      {"Day Event", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
+      {"Night Event", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
+      {"Event Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14, 0},
+      {"Indoors", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18, 0},
+      {"Material 1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
+      {"Material 2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
+      {"EAX Environ", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
+      {"EAX Env Size", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
+      {"EAX Env Diff", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
+      {"EAX Room Vol", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
+      {"EAX Room HF", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
+      {"EAX Decay Time", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
+      {"EAX Decay HF", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
+      {"EAX Reflect", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
+      {"EAX Reflect Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
+      {"EAX Reverb", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
+      {"EAX Rev Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
+      {"EAX Room Roll", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0},
+      {"EAX Air Absorb", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     if (pTxtSounds) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xfc);
@@ -483,7 +481,7 @@ void __fastcall SOUNDHDR_AdjustReferenceCount(int32_t nSoundId, int32_t nDelta) 
 // 1.14d mac: 00095475
 void __fastcall SOUNDHDR_ClearReferenceCounts(eD2Sounds eSound) {
     int nSoundsCount = nTxtSoundsSize;
-    D2SoundsTxt* pSound = eSound != SOUND_NONE && pTxtSounds && (int)eSound >= 0 && (int)eSound < nTxtSoundsSize ? pTxtSounds + eSound : nullptr;
+    D2SoundsTxt* pSound = eSound != eD2Sounds::SOUND_NONE && pTxtSounds && (int)eSound >= 0 && (int)eSound < nTxtSoundsSize ? pTxtSounds + eSound : nullptr;
     if (!pSound) {
       return;
     }
@@ -1076,7 +1074,7 @@ void __fastcall ExitGamePlayCutScene(int32_t nCutsceneId) {
 
         bExitCutsceneActive = '\x01';
         DRAW_WORLD_ClearWarpFadeTimer();
-        UI::ui::SetUIFlag(UI_NODRAW, UI_SET, 0);
+        UI::ui::SetUIFlag(eD2UIvars::UI_NODRAW, eD2UIvarsSetType::UI_SET, 0);
         dwResult = D2Win::D2GFX::BeginCutSceneAtResolutionMode0();
         if (dwResult) {
           if (gbCutsceneActive != '\0') {
@@ -1090,7 +1088,7 @@ void __fastcall ExitGamePlayCutScene(int32_t nCutsceneId) {
         if (nCurrentCutsceneId != 5 || geCutsceneCurrentSoundId == '\0') {
           dwResult = D2gfx::D2GFX::D2GFX_GetResolutionMode();
           D2Win::D2GFX::SetResolutionModeWithEndCutScene(dwResult);
-          UI::ui::SetUIFlag(UI_NODRAW, UI_RESET, 0);
+          UI::ui::SetUIFlag(eD2UIvars::UI_NODRAW, eD2UIvarsSetType::UI_RESET, 0);
           bExitCutsceneActive = '\0';
           bMpqLoaded = bVideoLoaded;
           goto check_chained_cutscene;
@@ -1130,7 +1128,7 @@ void __fastcall ExitGamePlayCutScene(int32_t nCutsceneId) {
 
         dwResult = D2gfx::D2GFX::D2GFX_GetResolutionMode();
         D2Win::D2GFX::SetResolutionModeWithEndCutScene(dwResult);
-        UI::ui::SetUIFlag(UI_NODRAW, UI_RESET, 0);
+        UI::ui::SetUIFlag(eD2UIvars::UI_NODRAW, eD2UIvarsSetType::UI_RESET, 0);
         bExitCutsceneActive = '\0';
         geCutsceneCurrentSoundId = '\0';
         D2Win::Src::D2WinPalette::D2WINPAL_LoadActPalette(4);

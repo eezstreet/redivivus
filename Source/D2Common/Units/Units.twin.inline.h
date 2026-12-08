@@ -14,9 +14,9 @@ namespace D2Common::Units {
 static D2_FORCEINLINE int32_t GetXPosFromDynamicPathUnitInline(D2UnitStrc * pUnit) {
   int32_t nUnitType = static_cast<int32_t>(pUnit->eUnitType);
   switch (static_cast<eD2UnitType>(nUnitType)) {
-    case UNIT_OBJECT:
-    case UNIT_ITEM:
-    case UNIT_WARP:
+    case eD2UnitType::UNIT_OBJECT:
+    case eD2UnitType::UNIT_ITEM:
+    case eD2UnitType::UNIT_WARP:
       return pUnit->pPath.pStaticPath->nPosX;
   }
 
@@ -31,9 +31,9 @@ static D2_FORCEINLINE int32_t GetXPosFromDynamicPathUnitInline(D2UnitStrc * pUni
 static D2_FORCEINLINE int32_t GetYPosFromDynamicPathUnitInline(D2UnitStrc * pUnit) {
   int32_t nUnitType = static_cast<int32_t>(pUnit->eUnitType);
   switch (static_cast<eD2UnitType>(nUnitType)) {
-    case UNIT_OBJECT:
-    case UNIT_ITEM:
-    case UNIT_WARP:
+    case eD2UnitType::UNIT_OBJECT:
+    case eD2UnitType::UNIT_ITEM:
+    case eD2UnitType::UNIT_WARP:
       return pUnit->pPath.pStaticPath->nPosY;
   }
 
@@ -50,7 +50,7 @@ static D2_FORCEINLINE int32_t GetYPosFromDynamicPathUnitInline(D2UnitStrc * pUni
 // register and frame choices in unrelated functions of every TU that includes it.
 static inline eD2UnitType GetTypeInline(D2UnitStrc * pUnit) {
     if (!pUnit) {
-      return UNIT_COUNT;
+      return eD2UnitType::UNIT_COUNT;
     }
 
     return pUnit->eUnitType;
@@ -85,10 +85,10 @@ static inline int32_t GetClassIdInline(D2UnitStrc * pUnit) {
 
 // GetAnimMode as the game inlines it at its call sites. The mode word is one union for every
 // unit type, so this returns the raw mode and callers compare it with the enumerators of the
-// unit type they hold (eD2ItemAnimMode_ns for an item, eD2ObjectAnimMode_ns for an object).
+// unit type they hold (eD2ItemAnimMode for an item, eD2ObjectAnimMode for an object).
 static inline uint32_t GetAnimModeInline(D2UnitStrc * pUnit) {
     if (!pUnit) {
-      return static_cast<uint32_t>(Death);
+      return static_cast<uint32_t>(eD2MonsterAnimMode::Death);
     }
 
     return static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode);

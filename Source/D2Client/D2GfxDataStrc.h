@@ -28,7 +28,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2GfxDataStrc {
     /* 0x08 */ eD2UnitType eUnitType; // Unit type (player/monster/object/missile/item)
     /* 0x0C */ int nClassId; // Unit class ID
     /* 0x10 */ int nMode; // Animation mode index
-    /* 0x14 */ int nOverlayId; // Overlay texture ID (used for UNIT_WARP/overlays)
+    /* 0x14 */ int nOverlayId; // Overlay texture ID (used for eD2UnitType::UNIT_WARP/overlays)
     /* 0x18 */ union {
         /* 0x18 */ uint32_t nUnitToken; // Four-character COF token for the unit, the first of the token group with nCompositToken / nArmorToken / nModeToken. GFXUTIL_GetUnitToken @004daa00 returns it in EAX as a dword (MOV EAX,[EAX+0x10] / [EAX+0x20]); it was typed void * and its one caller round-tripped the dword through a float conversion.
         /* 0x18 */ char szUnitToken[4]; // the same token read byte by byte: SPRITECACHE_LoadDC6 @005fe610 builds the path from the bytes at +0x18..+0x1a (MOVZX byte loads)
@@ -45,7 +45,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2GfxDataStrc {
     /* 0x34 */ struct DC6 * pDC6; // DC6 sprite file pointer
     /* 0x38 */ int bLoaded; // Sprite loaded/valid flag
     /* 0x3C */ struct DC6Block * pDC6Block; // DC6 frame block (specific frame data, loaded by sprite cache)
-    /* 0x40 */ int nDirection; // direction in 1/64 turns (0..0x3f): scaled nDirection*nDirections>>6 to a sprite direction (SPRITECACHE_GetOrLoadSprite/PrecacheSpriteSync), bounded < 0x40 in CELCMP_GetDC6BlockFromGfxData; used directly as the frame for UNIT_ITEM in LoadCelFileAndCache
+    /* 0x40 */ int nDirection; // direction in 1/64 turns (0..0x3f): scaled nDirection*nDirections>>6 to a sprite direction (SPRITECACHE_GetOrLoadSprite/PrecacheSpriteSync), bounded < 0x40 in CELCMP_GetDC6BlockFromGfxData; used directly as the frame for eD2UnitType::UNIT_ITEM in LoadCelFileAndCache
     /* 0x44 */ uint32_t dwRenderFlags; // Rendering flags: bit1=apply palette color transform
 }; D2_PACKED_END
 

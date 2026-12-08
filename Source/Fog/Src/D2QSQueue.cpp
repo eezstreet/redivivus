@@ -5,8 +5,6 @@
 #include "Source/D2Headers/d2_platform.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2QSQueueEntryStrc) == 8, "D2_ALLOC_AT(... + sizeof(D2QSQueueEntryStrc)): the 32-bit layout must be the 8 bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -14,7 +12,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2QSQueueEntryStrc) == 8, "D2_ALLOC_A
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
-
 
 namespace Fog::Src::D2QSQueue {
 

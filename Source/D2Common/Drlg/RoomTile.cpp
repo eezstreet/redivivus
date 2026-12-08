@@ -17,10 +17,9 @@
 #include "Source/D2Common/Drlg/D2DrlgFileStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileGridStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
 #include "Source/D2Common/Drlg/DrlgAnim.h"
 #include "Source/D2Common/Drlg/DrlgLogic.h"
 #include "Source/D2Common/Drlg/DrlgVer.h"
@@ -38,29 +37,15 @@
 #include "Source/D2Common/Drlg/OutPlace.data.h"
 #include "Source/D2Common/Skills/Skills.inline.h"
 #include "Source/D2Common/Drlg/Outdoors.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgTileLinkStrc) == 0xc, "D2_NEW_AT(D2DrlgTileLinkStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgTileGridStrc) == 0x2c, "D2_NEW_AT(D2DrlgTileGridStrc): the 32-bit layout must be the 0x2c bytes 1.14d allocates");
-
 
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -89,7 +74,6 @@ typedef int (__fastcall *fpLevelDataFn1)(D2DrlgLevelPlacementStrc * pLevelUnknow
 #define RECON_FPTD_fpLevelDataFn2
 typedef uint8_t (__fastcall *fpLevelDataFn2)(D2DrlgLevelStrc * pDrlgLevel, int nNodeIndex, int * param_1_00);
 #endif
-
 
 namespace D2Common::Drlg {
 
@@ -198,16 +182,16 @@ static void __stdcall CreatesPresets(D2DrlgTileDataStrc * pTileData, int nWorldX
         BOOL bUseMonStats = 0;
         BOOL bAdd = 1;
         switch (eUnitType) {
-          case UNIT_MONSTER:
+          case eD2UnitType::UNIT_MONSTER:
             nClassId = DATATBLS::MonsterTbls::CheckMonStatId(nClassId);
             bUseMonStats = 1;
             break;
 
-          case UNIT_OBJECT:
+          case eD2UnitType::UNIT_OBJECT:
             bUseMonStats = 0;
             switch (nClassId) {
-              case 91:
-              case 92:
+              case 0x5b:
+              case 0x5c:
                 bAdd = Seed::UNIT_GetModuloFromSeed(&pRoomEx->sSeed, 3);
                 break;
             }
@@ -441,7 +425,7 @@ static BOOL __stdcall DRLGROOMTILE_CreateExitWarp(D2RoomExStrc * pRoomEx, int32_
       Transform::CoordsRoomToWorld(&nTileType, &nY);
       nTileType += pWarpInfo->OffsetX;
       nY += pWarpInfo->OffsetY;
-      DrlgRoom::AllocPresetUnit(pRoomEx, pRoomEx->pLevel->pDrlg->pMemoryPool, UNIT_WARP, pWarpInfo->Id, 0, nTileType, nY);
+      DrlgRoom::AllocPresetUnit(pRoomEx, pRoomEx->pLevel->pDrlg->pMemoryPool, eD2UnitType::UNIT_WARP, pWarpInfo->Id, 0, nTileType, nY);
       return 1;
     }
 
@@ -809,10 +793,10 @@ static void __stdcall DRLGROOMTILE_ProcessTile(D2RoomExStrc * pRoom, eD2GridCell
     }
 
     if (nTileType == 0 && nMainIndex == 30 && (nSubIndex == 0 || nSubIndex == 1)) {
-      nFlags |= CELLFLAGS_0x80000000;
+      nFlags |= eD2GridCellFlags::CELLFLAGS_0x80000000;
     }
 
-    eD2GridCellFlags nHidden = nFlags & CELLFLAGS_0x80000000;
+    eD2GridCellFlags nHidden = nFlags & eD2GridCellFlags::CELLFLAGS_0x80000000;
     if (static_cast<uint32_t>(nHidden)) {
       switch (nTileType) {
         case 10:
@@ -826,9 +810,9 @@ static void __stdcall DRLGROOMTILE_ProcessTile(D2RoomExStrc * pRoom, eD2GridCell
         case 8:
         case 9:
           switch (static_cast<eD2LevelId>(pRoom->pLevel->eD2LevelId)) {
-            case LEVEL_FrozenTundra:
-            case LEVEL_FrigidHighlands:
-            case LEVEL_ArreatPlateau:
+            case eD2LevelId::LEVEL_FrozenTundra:
+            case eD2LevelId::LEVEL_FrigidHighlands:
+            case eD2LevelId::LEVEL_ArreatPlateau:
               break;
 
             default:
@@ -839,34 +823,34 @@ static void __stdcall DRLGROOMTILE_ProcessTile(D2RoomExStrc * pRoom, eD2GridCell
       }
     }
 
-    if (nFlags & CELLFLAGS_0x04) {
-      if (nFlags & CELLFLAGS_0x02) {
+    if (nFlags & eD2GridCellFlags::CELLFLAGS_0x04) {
+      if (nFlags & eD2GridCellFlags::CELLFLAGS_0x02) {
         if (nMainIndex == 30 && (nSubIndex == 0 || nSubIndex == 1)) {
-          nFlags &= ~CELLFLAGS_0x80;
+          nFlags &= ~eD2GridCellFlags::CELLFLAGS_0x80;
         }
 
         DRLGROOMTILE_UpdateOrAddTile(pMemory, pRoom, 0, static_cast<uint32_t>(nFlags), nX, nY);
         return;
       }
 
-      if (nFlags & CELLFLAGS_0x01) {
+      if (nFlags & eD2GridCellFlags::CELLFLAGS_0x01) {
         DRLGROOMTILE_UpdateOrAddTile(pMemory, pRoom, nTileType, static_cast<uint32_t>(nFlags), nX, nY);
         return;
       }
 
-      if ((nFlags & CELLFLAGS_0x8000000) && !nHidden) {
+      if ((nFlags & eD2GridCellFlags::CELLFLAGS_0x8000000) && !nHidden) {
         DRLGROOMTILE_UpdateOrAddTile(pMemory, pRoom, 13, static_cast<uint32_t>(nFlags), nX, nY);
         return;
       }
     }
 
-    if (nFlags & CELLFLAGS_0x02) {
+    if (nFlags & eD2GridCellFlags::CELLFLAGS_0x02) {
       DRLGROOMTILE_CreateFloorTileData(pRoom, nullptr, nX, nY, static_cast<uint32_t>(nFlags), DRLG_FindHTile(pRoom, 0, static_cast<uint32_t>(nFlags)));
     } else if (bFillBlankFloor && DrlgRoom::AreXYInsideCoordinates(&pRoom->sCoords, nX, nY)) {
-      uint32_t nBlankFlags = static_cast<uint32_t>(nFlags & ~CELLFLAGS_0x80 | CELLFLAGS_0x80000000);
+      uint32_t nBlankFlags = static_cast<uint32_t>(nFlags & ~eD2GridCellFlags::CELLFLAGS_0x80 | eD2GridCellFlags::CELLFLAGS_0x80000000);
 
       D2TileLibraryEntryStrc* pTileLibEntry;
-      if (pRoom->pLevel->eD2LevelId != LEVEL_ArcaneSanctuary) {
+      if (pRoom->pLevel->eD2LevelId != eD2LevelId::LEVEL_ArcaneSanctuary) {
         pTileLibEntry = DRLG_FindHTile(pRoom, 0, 0x1e00000);
       } else {
         pTileLibEntry = DRLG_FindHTile(pRoom, 0, 0x1e00100);
@@ -875,15 +859,15 @@ static void __stdcall DRLGROOMTILE_ProcessTile(D2RoomExStrc * pRoom, eD2GridCell
       DRLGROOMTILE_CreateFloorTileData(pRoom, nullptr, nX, nY, nBlankFlags, pTileLibEntry);
     }
 
-    if (nFlags & CELLFLAGS_0x01) {
+    if (nFlags & eD2GridCellFlags::CELLFLAGS_0x01) {
       D2TileLibraryEntryStrc* pWallTileLibEntry = DRLG_FindHTile(pRoom, nTileType, static_cast<uint32_t>(nFlags));
       D2DrlgTileDataStrc* pWallTileData = DRLGROOMTILE_CreateWallTileData(pRoom, nullptr, nX, nY, static_cast<uint32_t>(nFlags), pWallTileLibEntry, nTileType);
-      if ((nTileType == 11 || nTileType == 10) && pRoom->pLevel->eD2LevelId != LEVEL_MatronsDen) {
+      if ((nTileType == 11 || nTileType == 10) && pRoom->pLevel->eD2LevelId != eD2LevelId::LEVEL_MatronsDen) {
         DRLGROOMTILE_SetupWarpTile(pRoom, pWallTileData, static_cast<uint32_t>(nFlags), nTileType);
       }
     }
 
-    if (nFlags & CELLFLAGS_0x8000000) {
+    if (nFlags & eD2GridCellFlags::CELLFLAGS_0x8000000) {
       DRLGROOMTILE_CreateShadowTileData(pRoom, nullptr, nX, nY, static_cast<uint32_t>(nFlags), DRLG_FindHTile(pRoom, 13, static_cast<uint32_t>(nFlags)));
     }
 }
@@ -901,7 +885,7 @@ void __fastcall InitRoomTiles(D2RoomExStrc * pRoomEx, D2DrlgGridStrc * pGrid, D2
     for (int nTileOffsetY = 0; nTileOffsetY < nTileCountY; ++nTileOffsetY) {
       for (int nTileOffsetX = 0; nTileOffsetX < nTileCountX; ++nTileOffsetX) {
         eD2GridCellFlags nFlags = static_cast<eD2GridCellFlags>(DrlgGrid::GetGridFlags(pGrid, nTileOffsetX, nTileOffsetY));
-        eD2GridCellFlags nCellFlags = pOtherGrid ? static_cast<eD2GridCellFlags>(DrlgGrid::GetGridFlags(pOtherGrid, nTileOffsetX, nTileOffsetY)) : CELLFLAGS_NONE;
+        eD2GridCellFlags nCellFlags = pOtherGrid ? static_cast<eD2GridCellFlags>(DrlgGrid::GetGridFlags(pOtherGrid, nTileOffsetX, nTileOffsetY)) : eD2GridCellFlags::CELLFLAGS_NONE;
         DRLGROOMTILE_ProcessTile(pRoomEx, nFlags, pMemory, nRoomX + nTileOffsetX, nRoomY + nTileOffsetY, nTileParam, static_cast<int32_t>(nCellFlags));
       }
     }
@@ -918,15 +902,15 @@ void __fastcall DRLGROOMTILE_CountTilesFromGrid(D2RoomExStrc * pRoomEx, D2DrlgGr
     for (int nY = 0; nY < nHeight; ++nY) {
       for (int nX = 0; nX < nWidth; ++nX) {
         eD2GridCellFlags* pCellFlags = DrlgGrid::GetOffset(pGrid, nX, nY);
-        if (*pCellFlags & CELLFLAGS_0x01) {
+        if (*pCellFlags & eD2GridCellFlags::CELLFLAGS_0x01) {
           pRoomTiles->nWallTilesCount++;
         }
-        if (*pCellFlags & CELLFLAGS_0x02) {
+        if (*pCellFlags & eD2GridCellFlags::CELLFLAGS_0x02) {
           pRoomTiles->nFloorTilesCount++;
         } else if (bCountFloors && DrlgRoom::AreXYInsideCoordinates(&pRoomEx->sCoords, nX + nWorldPosX, nY + nWorldPosY)) {
           pRoomTiles->nFloorTilesCount++;
         }
-        if (*pCellFlags & CELLFLAGS_0x8000000) {
+        if (*pCellFlags & eD2GridCellFlags::CELLFLAGS_0x8000000) {
           pRoomTiles->nRoofTilesCount++;
         }
       }

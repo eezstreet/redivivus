@@ -23,34 +23,7 @@ typedef void (*pfnPkwareWrite)(void * pBuf, uint32_t * pnSize, void * pParam);
 #endif
 
 // Data types
-#ifndef D2_DEFINED_TCmpStruct
-#define D2_DEFINED_TCmpStruct
-struct TCmpStruct {
-    /* 0x0000 */ uint32_t distance;
-    /* 0x0004 */ uint32_t out_bytes;
-    /* 0x0008 */ uint32_t out_bits;
-    /* 0x000C */ uint32_t dsize_bits;
-    /* 0x0010 */ uint32_t dsize_mask;
-    /* 0x0014 */ uint32_t ctype;
-    /* 0x0018 */ uint32_t dsize_bytes;
-    /* 0x001C */ uint8_t dist_bits[64];
-    /* 0x005C */ uint8_t dist_codes[64];
-    /* 0x009C */ uint8_t nChBits[774];
-    /* 0x03A2 */ uint16_t nChCodes[774];
-    /* 0x09AE */ uint16_t offs09AE;
-    /* 0x09B0 */ void * param;
-    /* 0x09B4 */ uint32_t (*read_buf)(void *, uint32_t *, void *);
-    /* 0x09B8 */ void (*write_buf)(void *, uint32_t *, void *);
-    /* 0x09BC */ uint16_t offs09BC[516];
-    /* 0x0DC4 */ uint32_t offs0DC4;
-    /* 0x0DC8 */ uint16_t phash_to_index[2304];
-    /* 0x1FC8 */ uint16_t phash_to_index_end;
-    /* 0x1FCA */ uint8_t out_buff[2050];
-    /* 0x27CC */ uint8_t work_buff[8708];
-    /* 0x49D0 */ uint16_t phash_offs[8708];
-};
-
-#endif // D2_DEFINED_TCmpStruct
+#include "Source/Storm/Storm.h"
 namespace Storm::_3rdparty::PKWARE::implode {
 
 // Function declarations

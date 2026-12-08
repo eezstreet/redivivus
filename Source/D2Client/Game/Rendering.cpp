@@ -9,9 +9,6 @@
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static uint32_t gbFPSStatsEnabled = 0; D2_STATIC_GUARD(gbFPSStatsEnabled, "gbFPSStatsEnabled");
 static uint32_t gbHideExtendedFPSStats = 0; D2_STATIC_GUARD(gbHideExtendedFPSStats, "gbHideExtendedFPSStats");
 

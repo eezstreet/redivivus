@@ -17,17 +17,7 @@ struct D2DrlgLevelDataWildernessLevel;
 struct D2DrlgLevelStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2Act5SpecialPresetStrc
-#define D2_DEFINED_D2Act5SpecialPresetStrc
-struct D2Act5SpecialPresetStrc {
-    /* 0x00 */ int eLevelId;
-    /* 0x04 */ int nPresetArg; // last-but-one argument of SpawnOutdoorLevelPresetEx
-    /* 0x08 */ int bFarSide;
-    /* 0x0C */ int nLvlPrestVert; // used when the level is not wider than tall
-    /* 0x10 */ int nLvlPrestHorz; // used when the level is wider than tall
-};
-
-#endif // D2_DEFINED_D2Act5SpecialPresetStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Drlg::OutSiege {
 
 // Function declarations

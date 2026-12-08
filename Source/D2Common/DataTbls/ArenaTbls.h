@@ -30,28 +30,16 @@ struct D2ArenaTxt {
 };
 
 #endif // D2_DEFINED_D2ArenaTxt
-#ifndef D2_DEFINED_D2CharItemStrc
-#define D2_DEFINED_D2CharItemStrc
-struct D2CharItemStrc {
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-
-    /* 0x00 */ int dwItemCode;
-    /* 0x04 */ char nBodyLoc;
-    /* 0x05 */ uint8_t nItemCount;
-    /* 0x06 */ uint8_t field_0x6;
-    /* 0x07 */ uint8_t field_0x7;
-};
-
-#endif // D2_DEFINED_D2CharItemStrc
+#include "Source/D2Common/D2CharStatsTxt.h"
 D2_PACKED_BEGIN struct __attribute__((packed)) D2CharTemplateTxt {
     /* 0x00 */ char Name[29];
     /* 0x1D */ uint8_t field_0x1d;
-    /* 0x1E */ uint8_t _class; // CharTemplate.txt column 'class' - character class id, linked through pTxtPlayerClassLink (FIELDTYPE_CODE_CHAR). Unsigned: GetClassFromCharTemplateTxt reads it with MOVZX (00665809). Underscore-prefixed: 'class' is a C++ keyword.
+    /* 0x1E */ uint8_t _class; // CharTemplate.txt column 'class' - character class id, linked through pTxtPlayerClassLink (eD2BinFieldInputType::FIELDTYPE_CODE_CHAR). Unsigned: GetClassFromCharTemplateTxt reads it with MOVZX (00665809). Underscore-prefixed: 'class' is a C++ keyword.
     /* 0x1F */ uint8_t level; // Unsigned: TXT_BuildCharTemplateLevelIndex reads it with MOVZX (00664b36) as an index into sgCharTemplateLevelIndex.
     /* 0x20 */ char act;
     /* 0x21 */ char str;
     /* 0x22 */ char dex;
-    /* 0x23 */ char _int; // CharTemplate.txt column 'int' - the stat D2 displays as Energy (UNITSTAT_energy); a Diablo 1 Magic/Intelligence holdover. Underscore-prefixed: 'int' is a C++ keyword.
+    /* 0x23 */ char _int; // CharTemplate.txt column 'int' - the stat D2 displays as Energy (eD2UnitStat::UNITSTAT_energy); a Diablo 1 eSkillEType::Magic/Intelligence holdover. Underscore-prefixed: 'int' is a C++ keyword.
     /* 0x24 */ char vit;
     /* 0x25 */ char Mana;
     /* 0x26 */ char Hitpoints;

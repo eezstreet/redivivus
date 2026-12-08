@@ -3,7 +3,6 @@
 // the 1.14d Mac object between oglFloorCache.cpp and oglPerspective.cpp (002e0c38-002e1ddf), with its own
 // static data 00552b20-00552b50: the AGL, CoreGraphics and Carbon event side of the renderer.
 
-
 #include "Source/D2OpenGL/Src/oglMac.h"
 #include "Source/D2OpenGL/Src/oglCore.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -28,7 +27,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -50,10 +49,6 @@
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -107,7 +102,6 @@ using namespace D2OpenGL::oglSmack;
 using namespace D2OpenGL::oglSprite;
 using namespace D2OpenGL::oglVertex;
 using namespace D2OpenGL::MacDisplayDevice;
-
 
 // 1.14d mac: 00334b88
 static __attribute__((used)) int INT_ARRAY_00334b88[5] = { 0x1, 0x2, 0x4, 0x1a, 0x0 }; D2_STATIC_GUARD(INT_ARRAY_00334b88, "D2OpenGL::oglMac::OGL_MacOpenWindow::INT_ARRAY_00334b88");
@@ -833,5 +827,3 @@ OSStatus OGL_MacWindowEventHandler(EventHandlerCallRef hCallRef, EventRef hEvent
 #endif  // defined(_WIN32) || !D2_BACKEND_POSIX
 
 } // namespace D2OpenGL::oglMac
-
-

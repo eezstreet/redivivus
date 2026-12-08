@@ -48,8 +48,6 @@ static void RECORD_ReadBlock(HANDLE hFile, D2GameRecordStrc * pBlock, int nEntri
 }
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -63,7 +61,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2GameRecordStrc) == 0x1f4c, "D2_NE
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 static D2GameRecordStrc * gpCurrentGameRecord = (D2GameRecordStrc *)&gsGameRecordContext; D2_STATIC_GUARD(gpCurrentGameRecord, "gpCurrentGameRecord");
 D2GameRecordStrc gsGameRecordContext = {}; D2_GLOBAL_GUARD(gsGameRecordContext, "gsGameRecordContext");

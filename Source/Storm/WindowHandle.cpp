@@ -9,9 +9,6 @@
 #include "Source/Storm/WindowHandle.data.h"
 static_assert(sizeof(void*) != 4 || sizeof(StormWndRecStrc) == 0xc, "SMemAlloc(sizeof(StormWndRecStrc)): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnStormMsgIdleCallback
 #define RECON_FPTD_pfnStormMsgIdleCallback
 typedef int (__stdcall *pfnStormMsgIdleCallback)(int nIdleIteration);

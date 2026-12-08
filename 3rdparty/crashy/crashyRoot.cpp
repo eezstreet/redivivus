@@ -21,23 +21,9 @@
 #include "Source/Storm/Storm.h"
 #include "Source/Fog/Engine/Application.data.h"
 
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #if defined(_WIN32)
 static char gszSystemGlobalString[1024] = {}; D2_STATIC_GUARD(gszSystemGlobalString, "gszSystemGlobalString");
 #endif
-
-
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
-
-
 
 // Hex address field of the crash-dump lines: 8 digits on x86, the full pointer on x64.
 #if (defined(_WIN64) || defined(__LP64__))
@@ -83,8 +69,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2ImagehlpSymbol64BufStrc) == 0x420, 
 #error "Debug.cpp: no DbgHelp calling form for this architecture"
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -98,7 +82,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2ImagehlpSymbol64BufStrc) == 0x420, 
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2FogModuleNodeStrc) == 0x210, "D2_NEW_AT(D2FogModuleNodeStrc): the 32-bit layout must be the 0x210 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnEnumerateLoadedModules64
 #define RECON_FPTD_pfnEnumerateLoadedModules64
@@ -330,8 +313,6 @@ char gszCrashLogTempDir[1024] = {}; D2_GLOBAL_GUARD(gszCrashLogTempDir, "gszCras
 static HANDLE hDebugThread; D2_STATIC_GUARD_BSS(hDebugThread, "hDebugThread");
 static DWORD dwDebugThreadId; D2_STATIC_GUARD_BSS(dwDebugThreadId, "dwDebugThreadId");
 
-
-
 #if !defined(_WIN32)
 #endif
 
@@ -343,9 +324,6 @@ static DWORD dwDebugThreadId; D2_STATIC_GUARD_BSS(dwDebugThreadId, "dwDebugThrea
 #else
 #error "File.cpp: no register dump format for this architecture"
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_CONTAINER_TypeInitialValue
 #define RECON_FPTD_CONTAINER_TypeInitialValue
@@ -363,8 +341,6 @@ typedef int (__fastcall *pfnFogExceptionFilter)(D2CrashReportStrc * pExceptionRe
 pfnFogExceptionFilter gpCurrentExceptionFilter = (pfnFogExceptionFilter)0; D2_GLOBAL_GUARD(gpCurrentExceptionFilter, "gpCurrentExceptionFilter");
 void * gpCurrentExceptionContext = 0; D2_GLOBAL_GUARD(gpCurrentExceptionContext, "gpCurrentExceptionContext");
 
-
-
 static_assert(sizeof(void*) != 4 || sizeof(D2FogDebugModuleEntryStrc) == 0x228, "module list slots are copied whole: 0x228 bytes on 32-bit");
 static_assert(sizeof(D2FogAddressInfoStrc) == 0x348, "the resolved-address record CRASH_FormatStackTrace keeps in its frame");
 
@@ -375,9 +351,6 @@ static_assert(sizeof(D2FogAddressInfoStrc) == 0x348, "the resolved-address recor
 #else
 #error "Application.cpp: no CONTEXT flags for this architecture"
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_pfnEnumProcessModules
 #define RECON_FPTD_pfnEnumProcessModules
@@ -410,8 +383,6 @@ namespace Fog::Engine::Application {
 static int __stdcall DEBUG_UnwindStackFrames(CONTEXT * pContext, DWORD dwThreadId, struct D2CrashFrameStrc * pFrameArray, uint32_t nSkipFrames);
 } // namespace Fog::Engine::Application
 #endif
-
-
 
 // crashy's own report file and process calls: the modern builds take them from 3rdparty/modernstubs.
 #if defined(_WIN32)
@@ -813,13 +784,13 @@ bool __fastcall ErrorReportingLaunch(char * szText, D2BlizzardErrorArgument * pA
       if (bExists) {
         szCmdLine[0] = '\0';
         memset(szCmdLine + 1, 0, 0xfff);
-        if (pArg->nFlags & FLAGS_auto) {
+        if (pArg->nFlags & eD2BlizzardErrorFlags::FLAGS_auto) {
           File::STRING_AppendStringToString(szCmdLine, 0x1000, " -auto");
         }
-        if (pArg->nFlags & FLAGS_nocancel) {
+        if (pArg->nFlags & eD2BlizzardErrorFlags::FLAGS_nocancel) {
           File::STRING_AppendStringToString(szCmdLine, 0x1000, " -nocancel");
         }
-        if (pArg->nFlags & FLAGS_simple) {
+        if (pArg->nFlags & eD2BlizzardErrorFlags::FLAGS_simple) {
           File::STRING_AppendStringToString(szCmdLine, 0x1000, " -simple");
         }
         if (pArg->szFrom) {

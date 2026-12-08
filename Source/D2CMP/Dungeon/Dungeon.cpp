@@ -5,9 +5,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2CMP::DUNGEON::Dungeon {
 
 // Tail-calls TileProjects::Alloc (already int* returning) and passes its result straight through unmodified to RET.

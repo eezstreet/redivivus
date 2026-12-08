@@ -4,9 +4,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::Quest37 {
 
 // Quest 37 (Anya rescue / Prison of Ice) NPC-gossip callback. When a specific NPC (monster stats IDs 0x93, 0x94, 0x96, or 0x9a — Act V town NPCs) delivers one of two expected message indices, marks that NPC as spoken-with via PLAYER_SetSpokenWithNPC to advance the intro-dialogue tracking.
@@ -104,7 +101,7 @@ bool __fastcall Q37_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
 bool __fastcall Q37_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     ::SGAMEDATA* pGame = pQuestData->pGame;
     D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_DenOfEvil, QUESTSTATE_Completed);
+    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestCompleted != 1 && nTargetClassId == 0x94) {
       bQuestCompleted = PLAYER::PlayerIntro::PLAYER_CheckIfSpokenWithNPC(pUnit, pQuestData->pGame, 0x94);
       if (!bQuestCompleted) {
@@ -126,7 +123,7 @@ void __fastcall Q37_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA1Q1 = 0;
-    pQuestData->nQuestIdReal = QUEST_ActIntroduced;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_ActIntroduced;
     pQuestData->fpStatusFilter = Q37_StatusFilter;
     pQuestData->fpActiveFilter = Q37_ActiveFilter;
 }

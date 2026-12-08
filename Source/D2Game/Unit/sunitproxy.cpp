@@ -19,16 +19,7 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2SUnitProxyStrc_Line0x85) == 0x14, "D2_NEW_AT(D2SUnitProxyStrc_Line0x85): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
 
@@ -36,15 +27,10 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcArrayStrc) == 0x1100, "D2_
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcControlStrc) == 0x14, "D2_NEW_AT(D2GameNpcControlStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2NpcPlayerInteractionStrc) == 0xc, "D2_NEW_AT(D2NpcPlayerInteractionStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcStrc) == 0x44, "SUNITPROXY_AllocNpcControl steps the NPC array 0x44 bytes per entry");
 static_assert(sizeof(void*) != 4 || sizeof(::D2NpcTradeItemStrc) == 0xc, "the NPC trade tables hold 0xc-byte rows");
 static_assert(sizeof(void*) != 4 || sizeof(::D2ItemsTxt) == 0x1a8, "SUNITPROXY_BuildNpcItemTables steps items.txt 0x1a8 bytes per row");
-
 
 #ifndef RECON_FPTD_fpSUnitIterateCallback
 #define RECON_FPTD_fpSUnitIterateCallback
@@ -66,7 +52,7 @@ static uint8_t gbaNpcItemTableBuilt[17] = {}; D2_STATIC_GUARD(gbaNpcItemTableBui
 namespace D2Game::UNIT::sunitproxy {
 
 D2MonsterAiStrc * __fastcall GetMonsterAI(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       return pUnit->pUnitData.pUnitDataMonster->pMonsterAi;
     }
 
@@ -884,11 +870,11 @@ void __fastcall SUNITPROXY_ProcessNpcItemQueue(::SGAMEDATA * pGame, D2UnitStrc *
       if (pMemoryToFree->nEntryType == 1) {
         BVar1 = ITEMS::ItemMode::SERVER_ItemToInventory(".\\UNIT\\sunitproxy.cpp", 0x3cb, pGame, pNpcUnit, !pMemoryToFree->pUnit ? -1 : pMemoryToFree->pUnit->nUnitGUID, 0, 0, 1, 1, nullptr);
         if (!BVar1) {
-          if (D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pMemoryToFree->pUnit) == INVPAGE_TRADEGRID1) {
-            D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pMemoryToFree->pUnit, INVPAGE_TRADEGRID2);
+          if (D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pMemoryToFree->pUnit) == eInventoryPage::INVPAGE_TRADEGRID1) {
+            D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pMemoryToFree->pUnit, eInventoryPage::INVPAGE_TRADEGRID2);
             BVar1 = ITEMS::ItemMode::SERVER_ItemToInventory(".\\UNIT\\sunitproxy.cpp", 0x3d1, pGame, pNpcUnit, !pMemoryToFree->pUnit ? -1 : pMemoryToFree->pUnit->nUnitGUID, 0, 0, 1, 1, nullptr);
-          } else if (D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pMemoryToFree->pUnit) == INVPAGE_TRADEGRID2) {
-            D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pMemoryToFree->pUnit, INVPAGE_TRADEGRID1);
+          } else if (D2Common::ITEMS::Items::ITEM_GetContainingInventoryPage(pMemoryToFree->pUnit) == eInventoryPage::INVPAGE_TRADEGRID2) {
+            D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pMemoryToFree->pUnit, eInventoryPage::INVPAGE_TRADEGRID1);
             BVar1 = ITEMS::ItemMode::SERVER_ItemToInventory(".\\UNIT\\sunitproxy.cpp", 0x3d9, pGame, pNpcUnit, !pMemoryToFree->pUnit ? -1 : pMemoryToFree->pUnit->nUnitGUID, 0, 0, 1, 1, nullptr);
           }
         }
@@ -1142,53 +1128,53 @@ void __stdcall SUNITPROXY_InitAllNpcItemTables() {
     for (int32_t nMonIdx = 0; nMonIdx < nMonStatsCount; ++nMonIdx) {
       if (D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(nMonIdx), interact)) {
         switch (static_cast<eD2MonsterClassId>(nMonIdx)) {
-          case MonsterUnitHalbu:
+          case eD2MonsterClassId::MonsterUnitHalbu:
             SUNITPROXY_BuildNpcItemTables(12);
             break;
-          case MonsterUnitAlkor:
+          case eD2MonsterClassId::MonsterUnitAlkor:
             SUNITPROXY_BuildNpcItemTables(7);
             break;
-          case MonsterUnitCharsi:
+          case eD2MonsterClassId::MonsterUnitCharsi:
             SUNITPROXY_BuildNpcItemTables(2);
             break;
-          case MonsterUnitFara:
+          case eD2MonsterClassId::MonsterUnitFara:
             SUNITPROXY_BuildNpcItemTables(3);
             break;
-          case MonsterUnitAsheara:
+          case eD2MonsterClassId::MonsterUnitAsheara:
             SUNITPROXY_BuildNpcItemTables(10);
             break;
-          case MonsterUnitHratli:
+          case eD2MonsterClassId::MonsterUnitHratli:
             SUNITPROXY_BuildNpcItemTables(6);
             break;
-          case MonsterUnitAkara:
+          case eD2MonsterClassId::MonsterUnitAkara:
             SUNITPROXY_BuildNpcItemTables(0);
             break;
-          case MonsterUnitDrognan:
+          case eD2MonsterClassId::MonsterUnitDrognan:
             SUNITPROXY_BuildNpcItemTables(5);
             break;
-          case MonsterUnitLysander:
+          case eD2MonsterClassId::MonsterUnitLysander:
             SUNITPROXY_BuildNpcItemTables(4);
             break;
-          case MonsterUnitOrmus:
+          case eD2MonsterClassId::MonsterUnitOrmus:
             SUNITPROXY_BuildNpcItemTables(8);
             break;
-          case MonsterUnitGheed:
+          case eD2MonsterClassId::MonsterUnitGheed:
             SUNITPROXY_BuildNpcItemTables(1);
             break;
-          case MonsterUnitElzix:
+          case eD2MonsterClassId::MonsterUnitElzix:
             SUNITPROXY_BuildNpcItemTables(9);
             break;
-          case MonsterUnitJamella:
+          case eD2MonsterClassId::MonsterUnitJamella:
             SUNITPROXY_BuildNpcItemTables(13);
             break;
-          case MonsterUnitDrehya1:
-          case MonsterUnitTown:
+          case eD2MonsterClassId::MonsterUnitDrehya1:
+          case eD2MonsterClassId::MonsterUnitTown:
             SUNITPROXY_BuildNpcItemTables(16);
             break;
-          case MonsterUnitMalah:
+          case eD2MonsterClassId::MonsterUnitMalah:
             SUNITPROXY_BuildNpcItemTables(14);
             break;
-          case MonsterUnitLarzuk:
+          case eD2MonsterClassId::MonsterUnitLarzuk:
             SUNITPROXY_BuildNpcItemTables(15);
             break;
         }
@@ -1280,7 +1266,7 @@ void __stdcall SUNITPROXY_UpdateNpcProxiesForAct(::SGAMEDATA * pGame, char nAct,
       D2NpcTradeStateStrc* pTrade = &pNpc->sTrade;
       if (pTrade && pTrade->nAct == (uint8_t)nAct && pTrade->bHasStore == 1 && pNpc->bTrading == 1 && pTrade->bStoreFilled == 1) {
         if (bResult) {
-          pLiveUnit = SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pNpc->nNpcGUID);
+          pLiveUnit = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pNpc->nNpcGUID);
           if (!pLiveUnit || GetClassIdInline(pLiveUnit) != pNpc->nMonStatsId) {
             SUNITPROXY_FreeNpcProxyData(pGame, pNpc);
             pTrade->bStoreFilled = 0;
@@ -1315,41 +1301,41 @@ void __fastcall IterateNpcIntroUnits(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD
     sArgs.eLevelId = eLevel;
     sArgs.nCount = 0;
     switch (eLevel) {
-      case LEVEL_RogueEncampment:
+      case eD2LevelId::LEVEL_RogueEncampment:
         SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)SUNITPROXY_CountPlayerInLevel, &sArgs);
         SUNITPROXY_UpdateNpcProxiesForAct(pGame, 0, !sArgs.nCount);
         break;
-      case LEVEL_LutGholein:
+      case eD2LevelId::LEVEL_LutGholein:
         SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)SUNITPROXY_CountPlayerInLevel, &sArgs);
         SUNITPROXY_UpdateNpcProxiesForAct(pGame, 1, !sArgs.nCount);
         break;
-      case LEVEL_KurastDocktown:
+      case eD2LevelId::LEVEL_KurastDocktown:
         SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)SUNITPROXY_CountPlayerInLevel, &sArgs);
         SUNITPROXY_UpdateNpcProxiesForAct(pGame, 2, !sArgs.nCount);
         break;
-      case LEVEL_ThePandemoniumFortress:
+      case eD2LevelId::LEVEL_ThePandemoniumFortress:
         SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)SUNITPROXY_CountPlayerInLevel, &sArgs);
         SUNITPROXY_UpdateNpcProxiesForAct(pGame, 3, !sArgs.nCount);
         break;
-      case LEVEL_Harrogath:
+      case eD2LevelId::LEVEL_Harrogath:
         SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)SUNITPROXY_CountPlayerInLevel, &sArgs);
         SUNITPROXY_UpdateNpcProxiesForAct(pGame, 4, !sArgs.nCount);
         break;
     }
 
     switch (eLevelIdTwo) {
-      case LEVEL_RogueEncampment:
-        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, ACT_I);
+      case eD2LevelId::LEVEL_RogueEncampment:
+        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, eAct::ACT_I);
         return;
-      case LEVEL_LutGholein:
-        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, ACT_II);
+      case eD2LevelId::LEVEL_LutGholein:
+        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, eAct::ACT_II);
         Quests::QUESTS::A1Q4::ForceStartQuest(pGame, pUnit);
         return;
-      case LEVEL_KurastDocktown:
-        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, ACT_III);
+      case eD2LevelId::LEVEL_KurastDocktown:
+        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, eAct::ACT_III);
         return;
-      case LEVEL_Harrogath:
-        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, ACT_V);
+      case eD2LevelId::LEVEL_Harrogath:
+        Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, eAct::ACT_V);
     }
 }
 
@@ -1357,7 +1343,7 @@ void __fastcall IterateNpcIntroUnits(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD
 void __fastcall SUNITPROXY_OnClientRemoved(::SGAMEDATA * pGame, D2UnitStrc * pPlayer) {
     D2LevelPlayerCountArgStrc sArgs;
     char nActByte;
-    if (pGame->nGameType == SGAMETYPE_SINGLEPLAYER) {
+    if (pGame->nGameType == eD2HostGameType::SGAMETYPE_SINGLEPLAYER) {
       return;
     }
 
@@ -1369,18 +1355,18 @@ void __fastcall SUNITPROXY_OnClientRemoved(::SGAMEDATA * pGame, D2UnitStrc * pPl
     sArgs.eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     sArgs.nCount = 0;
     switch (sArgs.eLevelId) {
-      case LEVEL_RogueEncampment:
+      case eD2LevelId::LEVEL_RogueEncampment:
         nActByte = '\0';
       break;
       default:
         return;
-      case LEVEL_LutGholein:
+      case eD2LevelId::LEVEL_LutGholein:
         nActByte = '\x01';
       break;
-      case LEVEL_KurastDocktown:
+      case eD2LevelId::LEVEL_KurastDocktown:
         nActByte = '\x02';
       break;
-      case LEVEL_ThePandemoniumFortress:
+      case eD2LevelId::LEVEL_ThePandemoniumFortress:
         nActByte = '\x03';
     }
 

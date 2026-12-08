@@ -12,8 +12,6 @@
 static_assert(offsetof(::COGLAGPTextures, pFreeTail) == offsetof(::CD2Textures, pFreeTail), "COGLAGPTextures is handed to the CD2TEXTURES_* functions as its CD2Textures base");
 static_assert(sizeof(void*) != 4 || sizeof(::COGLAGPTextures) == 0xA31C, "COGLAGPTextures: the 32-bit layout of the 1.14d Mac build");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -28,13 +26,11 @@ static_assert(sizeof(void*) != 4 || sizeof(::COGLAGPTextures) == 0xA31C, "COGLAG
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2AGPTextureRecordStrc) == 0x10, "D2_NEW_AT(D2AGPTextureRecordStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
 
-
 uint32_t UINT_ARRAY_005e9ee0[256] = {}; D2_GLOBAL_GUARD(UINT_ARRAY_005e9ee0, "UINT_ARRAY_005e9ee0");
 uint16_t USHORT_ARRAY_005ea2e0[256] = {}; D2_GLOBAL_GUARD(USHORT_ARRAY_005ea2e0, "USHORT_ARRAY_005ea2e0");
 BOOL BOOL_005c8a64 = 0; D2_GLOBAL_GUARD(BOOL_005c8a64, "BOOL_005c8a64");
 
 namespace D2OpenGL::COGLAGPTextures {
-
 
 static __attribute__((used)) uint32_t DAT_005eabec; D2_STATIC_GUARD_BSS(DAT_005eabec, "D2OpenGL::COGLAGPTextures::BindTexture::DAT_005eabec");
 static __attribute__((used)) uint32_t DAT_00552e00; D2_STATIC_GUARD_BSS(DAT_00552e00, "D2OpenGL::COGLAGPTextures::COGLAGPTEXTURES_AcquireSlot::DAT_00552e00");
@@ -42,7 +38,6 @@ static __attribute__((used)) uint32_t DAT_00552e00; D2_STATIC_GUARD_BSS(DAT_0055
 static int s_anBucketWidth[6] = { 0x10, 0x20, 0x40, 0x80, 0xa0, 0x100 };
 static int s_anBucketHeight[6] = { 0x10, 0x20, 0x40, 0x80, 0x50, 0x100 };
 static int s_anBucketCount[6] = { 0x200, 0x800, 0x800, 0x100, 0x100, 0x40 };
-
 
 // True only if GL_APPLE_client_storage, GL_APPLE_texture_range and GL_EXT_texture_rectangle are present and the version check passes.
 // The PPC 1.10 Beta Carbon function with these three strings pushes COGLAGPTextures.cpp (coverage/file-evidence.tsv).

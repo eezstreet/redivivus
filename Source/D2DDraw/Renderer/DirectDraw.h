@@ -254,21 +254,8 @@ typedef unsigned long COLORREF;
 
 #endif // _WIN32
 
-#ifndef D2_DEFINED_D2ddDebugFont
-#define D2_DEFINED_D2ddDebugFont
-struct D2ddDebugFont {
-    /* 0x0000 */ uint8_t field_0x0;
-    /* 0x0001 */ uint8_t _pad_0x0001[12287];
-};
-
-#endif // D2_DEFINED_D2ddDebugFont
-#ifndef D2_DEFINED_D2RendererCoreStrc
-#define D2_DEFINED_D2RendererCoreStrc
-struct D2RendererCoreStrc {
-    /* 0x00 */ CRITICAL_SECTION sLock; // The renderer's lock; each renderer (gdi/dd/d3d/gl Core.cpp) allocates exactly 0x18 bytes for it and only Enter/LeaveCriticalSection touch it
-};
-
-#endif // D2_DEFINED_D2RendererCoreStrc
+#include "Source/D2DDraw/D2DDraw.h"
+#include "Source/D2DDraw/D2DDraw.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2DDraw)
 struct DDCOLORKEY {
     operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
@@ -278,28 +265,7 @@ struct DDCOLORKEY {
 };
 
 #endif // D2_MODULE_D2DDraw
-#ifndef D2_DEFINED_DDSURFACEDESC
-#define D2_DEFINED_DDSURFACEDESC
-struct DDSURFACEDESC {
-    /* 0x00 */ DWORD dwSize;
-    /* 0x04 */ DWORD dwFlags;
-    /* 0x08 */ DWORD dwHeight;
-    /* 0x0C */ DWORD dwWidth;
-    /* 0x10 */ DWORD lPitch; // union with dwLinearSize
-    /* 0x14 */ DWORD dwBackBufferCount;
-    /* 0x18 */ DWORD dwMipMapCount; // union with dwZBufferBitDepth / dwRefreshRate
-    /* 0x1C */ DWORD dwAlphaBitDepth;
-    /* 0x20 */ DWORD dwReserved;
-    /* 0x24 */ void * lpSurface;
-    /* 0x28 */ uint8_t ddckCKDestOverlay[8];
-    /* 0x30 */ uint8_t ddckCKDestBlt[8];
-    /* 0x38 */ uint8_t ddckCKSrcOverlay[8];
-    /* 0x40 */ uint8_t ddckCKSrcBlt[8];
-    /* 0x48 */ uint8_t ddpfPixelFormat[32];
-    /* 0x68 */ DWORD ddsCaps;
-};
-
-#endif // D2_DEFINED_DDSURFACEDESC
+#include "Source/D2DDraw/D2DDraw.h"
 #ifndef D2_DEFINED_IDirectDraw
 #define D2_DEFINED_IDirectDraw
 struct IDirectDraw {
@@ -314,19 +280,7 @@ struct IDirectDrawPalette {
 };
 
 #endif // D2_DEFINED_IDirectDrawPalette
-#ifndef D2_DEFINED_IDirectDrawPaletteVtbl
-#define D2_DEFINED_IDirectDrawPaletteVtbl
-struct IDirectDrawPaletteVtbl {
-    /* 0x00 */ HRESULT (__stdcall *QueryInterface)(struct IDirectDrawPalette *, void *, void * *);
-    /* 0x04 */ ULONG (__stdcall *AddRef)(struct IDirectDrawPalette *);
-    /* 0x08 */ ULONG (__stdcall *Release)(struct IDirectDrawPalette *);
-    /* 0x0C */ HRESULT (__stdcall *GetCaps)(struct IDirectDrawPalette *, DWORD *);
-    /* 0x10 */ HRESULT (__stdcall *GetEntries)(struct IDirectDrawPalette *, DWORD, DWORD, DWORD, PALETTEENTRY *);
-    /* 0x14 */ HRESULT (__stdcall *Initialize)(struct IDirectDrawPalette *, struct IDirectDraw1 *, DWORD, PALETTEENTRY *);
-    /* 0x18 */ HRESULT (__stdcall *SetEntries)(struct IDirectDrawPalette *, DWORD, DWORD, DWORD, PALETTEENTRY *);
-};
-
-#endif // D2_DEFINED_IDirectDrawPaletteVtbl
+#include "Source/D2DDraw/D2DDraw.h"
 #ifndef D2_DEFINED_IDirectDrawSurface1
 #define D2_DEFINED_IDirectDrawSurface1
 struct IDirectDrawSurface1 {
@@ -334,84 +288,8 @@ struct IDirectDrawSurface1 {
 };
 
 #endif // D2_DEFINED_IDirectDrawSurface1
-#ifndef D2_DEFINED_IDirectDrawSurface1Vtbl
-#define D2_DEFINED_IDirectDrawSurface1Vtbl
-struct IDirectDrawSurface1Vtbl {
-    /* 0x00 */ HRESULT (__stdcall *QueryInterface)(struct IDirectDrawSurface1 *, void *, void * *);
-    /* 0x04 */ ULONG (__stdcall *AddRef)(struct IDirectDrawSurface1 *);
-    /* 0x08 */ ULONG (__stdcall *Release)(struct IDirectDrawSurface1 *);
-    /* 0x0C */ HRESULT (__stdcall *AddAttachedSurface)(struct IDirectDrawSurface1 *, struct IDirectDrawSurface1 *);
-    /* 0x10 */ HRESULT (__stdcall *AddOverlayDirtyRect)(struct IDirectDrawSurface1 *, RECT *);
-    /* 0x14 */ HRESULT (__stdcall *Blt)(struct IDirectDrawSurface1 *, RECT *, struct IDirectDrawSurface1 *, RECT *, DWORD, void *);
-    /* 0x18 */ HRESULT (__stdcall *BltBatch)(struct IDirectDrawSurface1 *, void *, DWORD, DWORD);
-    /* 0x1C */ HRESULT (__stdcall *BltFast)(struct IDirectDrawSurface1 *, DWORD, DWORD, struct IDirectDrawSurface1 *, RECT *, DWORD);
-    /* 0x20 */ HRESULT (__stdcall *DeleteAttachedSurface)(struct IDirectDrawSurface1 *, DWORD, struct IDirectDrawSurface1 *);
-    /* 0x24 */ HRESULT (__stdcall *EnumAttachedSurfaces)(struct IDirectDrawSurface1 *, LPVOID, void *);
-    /* 0x28 */ HRESULT (__stdcall *EnumOverlayZOrders)(struct IDirectDrawSurface1 *, DWORD, LPVOID, void *);
-    /* 0x2C */ HRESULT (__stdcall *Flip)(struct IDirectDrawSurface1 *, struct IDirectDrawSurface1 *, DWORD);
-    /* 0x30 */ HRESULT (__stdcall *GetAttachedSurface)(struct IDirectDrawSurface1 *, struct DDSCAPS *, struct IDirectDrawSurface1 * *);
-    /* 0x34 */ HRESULT (__stdcall *GetBltStatus)(struct IDirectDrawSurface1 *, DWORD);
-    /* 0x38 */ HRESULT (__stdcall *GetCaps)(struct IDirectDrawSurface1 *, struct DDSCAPS *);
-    /* 0x3C */ HRESULT (__stdcall *GetClipper)(struct IDirectDrawSurface1 *, void * *);
-    /* 0x40 */ HRESULT (__stdcall *GetColorKey)(struct IDirectDrawSurface1 *, DWORD, void *);
-    /* 0x44 */ HRESULT (__stdcall *GetDC)(struct IDirectDrawSurface1 *, HDC *);
-    /* 0x48 */ HRESULT (__stdcall *GetFlipStatus)(struct IDirectDrawSurface1 *, DWORD);
-    /* 0x4C */ HRESULT (__stdcall *GetOverlayPosition)(struct IDirectDrawSurface1 *, long *, long *);
-    /* 0x50 */ HRESULT (__stdcall *GetPalette)(struct IDirectDrawSurface1 *, struct IDirectDrawPalette * *);
-    /* 0x54 */ HRESULT (__stdcall *GetPixelFormat)(struct IDirectDrawSurface1 *, void *);
-    /* 0x58 */ HRESULT (__stdcall *GetSurfaceDesc)(struct IDirectDrawSurface1 *, struct DDSURFACEDESC *);
-    /* 0x5C */ HRESULT (__stdcall *Initialize)(struct IDirectDrawSurface1 *, struct IDirectDraw1 *, struct DDSURFACEDESC *);
-    /* 0x60 */ HRESULT (__stdcall *IsLost)(struct IDirectDrawSurface1 *);
-    /* 0x64 */ HRESULT (__stdcall *Lock)(struct IDirectDrawSurface1 *, RECT *, struct DDSURFACEDESC *, DWORD, HANDLE);
-    /* 0x68 */ HRESULT (__stdcall *ReleaseDC)(struct IDirectDrawSurface1 *, HDC);
-    /* 0x6C */ HRESULT (__stdcall *Restore)(struct IDirectDrawSurface1 *);
-    /* 0x70 */ HRESULT (__stdcall *SetClipper)(struct IDirectDrawSurface1 *, void *);
-    /* 0x74 */ HRESULT (__stdcall *SetColorKey)(struct IDirectDrawSurface1 *, DWORD, void *);
-    /* 0x78 */ HRESULT (__stdcall *SetOverlayPosition)(struct IDirectDrawSurface1 *, long, long);
-    /* 0x7C */ HRESULT (__stdcall *SetPalette)(struct IDirectDrawSurface1 *, struct IDirectDrawPalette *);
-    /* 0x80 */ HRESULT (__stdcall *Unlock)(struct IDirectDrawSurface1 *, LPVOID);
-    /* 0x84 */ HRESULT (__stdcall *UpdateOverlay)(struct IDirectDrawSurface1 *, RECT *, struct IDirectDrawSurface1 *, RECT *, DWORD, void *);
-    /* 0x88 */ HRESULT (__stdcall *UpdateOverlayDisplay)(struct IDirectDrawSurface1 *, DWORD);
-    /* 0x8C */ HRESULT (__stdcall *UpdateOverlayZOrder)(struct IDirectDrawSurface1 *, DWORD, struct IDirectDrawSurface1 *);
-};
-
-#endif // D2_DEFINED_IDirectDrawSurface1Vtbl
-#ifndef D2_DEFINED_IDirectDrawVtbl
-#define D2_DEFINED_IDirectDrawVtbl
-struct IDirectDrawVtbl {
-    /* 0x00 */ HRESULT (__stdcall *QueryInterface)(struct IDirectDraw *, IID *, LPVOID *);
-    /* 0x04 */ ULONG (__stdcall *AddRef)(struct IDirectDraw *);
-    /* 0x08 */ ULONG (__stdcall *Release)(struct IDirectDraw *);
-    /* 0x0C */ void * Compact;
-    /* 0x10 */ void * CreateClipper;
-    /* 0x14 */ void * CreatePalette;
-    /* 0x18 */ HRESULT (__stdcall *CreateSurface)(void *, void *, void * *, void *);
-    /* 0x1C */ void * DuplicateSurface;
-    /* 0x20 */ HRESULT (__stdcall *EnumDisplayModes)(void *, DWORD, void *, void *, void *);
-    /* 0x24 */ void * EnumSurfaces;
-    /* 0x28 */ void * FlipToGDISurface;
-    /* 0x2C */ HRESULT (__stdcall *GetCaps)(void *, void *, void *);
-    /* 0x30 */ void * GetDisplayMode;
-    /* 0x34 */ void * GetFourCCCodes;
-    /* 0x38 */ void * GetGDISurface;
-    /* 0x3C */ void * GetMonitorFrequency;
-    /* 0x40 */ void * GetScanLine;
-    /* 0x44 */ void * GetVerticalBlankStatus;
-    /* 0x48 */ void * Initialize;
-    /* 0x4C */ void * RestoreDisplayMode;
-    /* 0x50 */ HRESULT (__stdcall *SetCooperativeLevel)(void *, HWND, DWORD);
-    /* 0x54 */ HRESULT (__stdcall *SetDisplayMode)(void *, DWORD, DWORD, DWORD, DWORD, DWORD);
-    /* 0x58 */ void * WaitForVerticalBlank;
-    /* 0x5C */ HRESULT (__stdcall *GetAvailableVidMem)(void *, void *, DWORD *, DWORD *);
-    /* 0x60 */ void * GetSurfaceFromDC;
-    /* 0x64 */ void * RestoreAllSurfaces;
-    /* 0x68 */ void * TestCooperativeLevel;
-    /* 0x6C */ HRESULT (__stdcall *GetDeviceIdentifier)(void *, void *, DWORD);
-    /* 0x70 */ void * StartModeTest;
-    /* 0x74 */ void * EvaluateMode;
-};
-
-#endif // D2_DEFINED_IDirectDrawVtbl
+#include "Source/D2DDraw/D2DDraw.h"
+#include "Source/D2DDraw/D2DDraw.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2DDraw)
 D2_PACKED_BEGIN struct __attribute__((packed)) DDBLTFX {
     /* 0x00 */ DWORD dwSize;

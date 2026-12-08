@@ -13,28 +13,8 @@
 #include "Source/D2Headers/d2_platform.h"
 
 // Data types
-#ifndef D2_DEFINED_D2MercSaveDataStrc
-#define D2_DEFINED_D2MercSaveDataStrc
-struct D2MercSaveDataStrc {
-    /* 0x00 */ uint32_t dwFlags;
-    /* 0x04 */ uint32_t dwSeed;
-    /* 0x08 */ uint16_t wNameIndex;
-    /* 0x0A */ uint16_t wHirelingId;
-    /* 0x0C */ uint32_t dwExperience;
-    /* 0x10 */ uint32_t adwUnknown10[4];
-};
-
-#endif // D2_DEFINED_D2MercSaveDataStrc
-#ifndef D2_DEFINED_D2SaveHandSkillStrc
-#define D2_DEFINED_D2SaveHandSkillStrc
-struct D2SaveHandSkillStrc {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ short nSkillId;
-    /* 0x02 */ short nItemIndex;
-};
-
-#endif // D2_DEFINED_D2SaveHandSkillStrc
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveHeaderStrc {
     /* 0x00 */ uint32_t dwMagic;
@@ -64,49 +44,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveHeaderStrc {
 }; D2_PACKED_END
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_D2SaveHotKeyStrc
-#define D2_DEFINED_D2SaveHotKeyStrc
-struct D2SaveHotKeyStrc {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ uint16_t nSkillIdAndHand;
-    /* 0x02 */ short nItemIndex;
-};
-
-#endif // D2_DEFINED_D2SaveHotKeyStrc
-#ifndef D2_DEFINED_D2SaveFileHeaderStrc
-#define D2_DEFINED_D2SaveFileHeaderStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveFileHeaderStrc {
-    /* 0x00 */ uint32_t dwHeader;
-    /* 0x04 */ uint32_t dwFileVersion;
-    /* 0x08 */ uint32_t nFileSize; // total .d2s file size; file-bound (save header), 4 bytes on disk
-    /* 0x0C */ uint32_t dwChecksum;
-    /* 0x10 */ uint32_t dwWeaponSwapFlags; // flags dword: bit 0 = weapon set swapped
-    /* 0x14 */ char szCharacterName[16];
-    /* 0x24 */ uint32_t dwCharacterStatus;
-    /* 0x28 */ uint8_t nPlayerClassId;
-    /* 0x29 */ uint8_t nConst16;
-    /* 0x2A */ uint8_t nMaxSkillsCount;
-    /* 0x2B */ uint8_t bCharacterLevel;
-    /* 0x2C */ __time32_t nCreateTime;
-    /* 0x30 */ int nTime32;
-    /* 0x34 */ int nTimeEx;
-    /* 0x38 */ D2SaveHotKeyStrc pHotKeys[16];
-    /* 0x78 */ D2SaveHandSkillStrc pLeftHand;
-    /* 0x7C */ D2SaveHandSkillStrc pRightHand;
-    /* 0x80 */ D2SaveHandSkillStrc pLeftSwapHand;
-    /* 0x84 */ D2SaveHandSkillStrc pRightSwapHand;
-    /* 0x88 */ char pAppearance1[16];
-    /* 0x98 */ char pAppearance2[16];
-    /* 0xA8 */ uint8_t pDifficulty[3];
-    /* 0xAB */ int nInitSeed;
-    /* 0xAF */ D2MercSaveDataStrc sMerc; // Reserved merc block padding (copied by LoadMerc but never written by SaveMercData)
-    /* 0xCF */ uint8_t nGuildInfo[3];
-    /* 0xD2 */ uint8_t nReserved[125]; // Unused header padding bytes (zeroed on save, never read)
-}; D2_PACKED_END
-static_assert(sizeof(D2SaveFileHeaderStrc) == 0x14F, "the .d2s header is 0x14F bytes on every ABI");
-
-#endif // D2_DEFINED_D2SaveFileHeaderStrc
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 namespace Fog::Save {
 
 // Function declarations

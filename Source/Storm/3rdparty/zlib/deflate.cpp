@@ -10,9 +10,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/Storm/3rdparty/zlib/zutil.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static D2SSCompDeflateBlockEntryStrc configuration_table[10] = {
     {
         /* .good_length = */ 0x0,

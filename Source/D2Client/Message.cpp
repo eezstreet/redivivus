@@ -10,10 +10,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
-
 namespace D2Client::_Message {
 
 LRESULT __stdcall WndProcB(HWND hWnd, uint32_t uMsg, WPARAM wParam, LPARAM lParam) {
@@ -76,7 +72,7 @@ int32_t __fastcall MessageGameLoop(::fpGameLoopFunction nfpGameLoopFunction) {
             return nCallbackResult;
           }
         }
-        if (!gnLastMouseButtonEventType && eD2GSGameType_007a0610 != GAMETYPE_OBNET_HOST && eD2GSGameType_007a0610 != GAMETYPE_LAN_HOST) {
+        if (!gnLastMouseButtonEventType && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_OBNET_HOST && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_LAN_HOST) {
           /* DWORD dwMilliseconds for Sleep */ Sleep(10);
         }
       }

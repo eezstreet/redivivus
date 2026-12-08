@@ -27,9 +27,6 @@
 #endif
 static_assert(sizeof(void*) != 4 || sizeof(_STARTUPINFOA) == 0x44, "_STARTUPINFOA is 0x44 bytes on x86");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnGetTickCount
 #define RECON_FPTD_fnGetTickCount
 typedef DWORD (__stdcall *fnGetTickCount)();
@@ -44,7 +41,7 @@ typedef int (__stdcall *fpD2WinEditBoxFilter)(::D2WinEditBox * pEditBox, int nTe
 #endif
 
 static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e920 = {
-    /* .neD2FormType = */ FORM_Button,
+    /* .neD2FormType = */ eD2FormType::FORM_Button,
     /* .aParams = */ { 0x1b1, 0x1b1, 0x60, 0x20 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x13ef,
@@ -55,7 +52,7 @@ static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e920 = {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e920, "FORMS_PredefinedFormStrc_0070e920");
 static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e950 = {
-    /* .neD2FormType = */ FORM_Button,
+    /* .neD2FormType = */ eD2FormType::FORM_Button,
     /* .aParams = */ { 0x29f, 0x1b1, 0x60, 0x20 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x13ee,
@@ -66,7 +63,7 @@ static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e950 = {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e950, "FORMS_PredefinedFormStrc_0070e950");
 static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e980 = {
-    /* .neD2FormType = */ FORM_Button,
+    /* .neD2FormType = */ eD2FormType::FORM_Button,
     /* .aParams = */ { 0x228, 0x1b1, 0x60, 0x20 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x14c3,
@@ -243,7 +240,7 @@ D2_INLINE char * __fastcall OOGUTIL_GetStringEnd(char * szText) {
 uint32_t __fastcall OOGUTIL_CheckCharacterLevel(uint8_t * pszLevelChars) {
     uint8_t byLevelDigit = *pszLevelChars;
     int nMaxLevelDiff = (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus >> 8 & 0x1f) / 5 + 1;
-    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore) {
+    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) {
       if ((int)(byLevelDigit - 0x33) <= nMaxLevelDiff && byLevelDigit >= 0x33) {
         return 0;
       }
@@ -409,31 +406,31 @@ void __fastcall OOGMENU_DisplayGameDetails(D2McpGameInfoStrc * pGameInfo) {
       if (pGameInfo->aszPlayerName[i][0]) {
         D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsiSimple(gpOogGameListDetailsPanelControl, pGameInfo->aszPlayerName[i]);
         switch (static_cast<eD2PlayerClassID>(pGameInfo->awPlayerClass[i])) {
-          case CLASS_AMAZON:
+          case eD2PlayerClassID::CLASS_AMAZON:
             sprintf(szLine, "Level %d Amazon", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
-          case CLASS_SORCERESS:
+          case eD2PlayerClassID::CLASS_SORCERESS:
             sprintf(szLine, "Level %d Sorceress", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
-          case CLASS_NECROMANCER:
+          case eD2PlayerClassID::CLASS_NECROMANCER:
             sprintf(szLine, "Level %d Necromancer", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
-          case CLASS_PALADIN:
+          case eD2PlayerClassID::CLASS_PALADIN:
             sprintf(szLine, "Level %d Paladin", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
-          case CLASS_BARBARIAN:
+          case eD2PlayerClassID::CLASS_BARBARIAN:
             sprintf(szLine, "Level %d Barbarian", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
-          case CLASS_DRUID:
+          case eD2PlayerClassID::CLASS_DRUID:
             sprintf(szLine, "Level %d Druid", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
-          case CLASS_ASSASSIN:
+          case eD2PlayerClassID::CLASS_ASSASSIN:
             sprintf(szLine, "Level %d Assassin", pGameInfo->awPlayerLevel[i]);
             D2Win::Src::D2WinTextBox::D2WINTEXTBOX_SetTextFromAnsi(gpOogGameListDetailsPanelControl, szLine, 5);
             break;
@@ -750,7 +747,7 @@ BOOL __stdcall OOGUTIL_OnPressWaitInLineCancel(D2ControlMsg * pControlMsg) {
 // character, 0x400 for a classic one. 00442a80 is the out-of-line copy, with no callers; the
 // game-list filters expand it, as the Mac does. Not file-static: the copy takes the status in ECX.
 D2_INLINE BOOL __fastcall OOGUTIL_CanJoinNightmare(eD2PlayerStatus wPlayerStatus) {
-    if (wPlayerStatus & PLAYERSTATUS_Expansion) {
+    if (wPlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
       return (wPlayerStatus & 0x1f00u) >= 0x500;
     }
     return (wPlayerStatus & 0x1f00u) >= 0x400;
@@ -759,7 +756,7 @@ D2_INLINE BOOL __fastcall OOGUTIL_CanJoinNightmare(eD2PlayerStatus wPlayerStatus
 // True when the character's progress bits (0x1f00) open Hell: 0xa00 for an expansion character,
 // 0x800 for a classic one. 00442ab0 is the out-of-line copy, with no callers.
 D2_INLINE BOOL __fastcall OOGUTIL_CanJoinHell(eD2PlayerStatus wPlayerStatus) {
-    if (wPlayerStatus & PLAYERSTATUS_Expansion) {
+    if (wPlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
       return (wPlayerStatus & 0x1f00u) >= 0xa00;
     }
     return (wPlayerStatus & 0x1f00u) >= 0x800;
@@ -769,11 +766,11 @@ D2_INLINE BOOL __fastcall OOGUTIL_CanJoinHell(eD2PlayerStatus wPlayerStatus) {
 int32_t __fastcall OOGUTIL_HandleGameListEntry(char * szText1, char * szText2, D2LanGameEntryStrc * pEntry) {
     uint32_t dwFilterMin = 0;
     uint32_t dwFilterMax = 0;
-    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore) {
+    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) {
       dwFilterMin = 4;
       dwFilterMax = 4;
     }
-    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Expansion) {
+    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
       dwFilterMin |= 8;
       dwFilterMax |= 8;
     }
@@ -929,7 +926,7 @@ static void __stdcall OOGUTIL_SetProfileUser(int nHardcoreFlag, int nExpansionFl
 void __stdcall UIMENU_PlayerProfileLabels() {
     // Static local variables (originally global data)
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e860 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1a9, 0x81, 0xd9, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -940,7 +937,7 @@ void __stdcall UIMENU_PlayerProfileLabels() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e860, "D2Multi::OOGUtilities::UIMENU_PlayerProfileLabels::FORMS_PredefinedFormStrc_0070e860");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e890 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x2bc, 0x81, 0xd9, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -951,7 +948,7 @@ void __stdcall UIMENU_PlayerProfileLabels() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e890, "D2Multi::OOGUtilities::UIMENU_PlayerProfileLabels::FORMS_PredefinedFormStrc_0070e890");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e8c0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1a9, 0xb4, 0xd9, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -962,7 +959,7 @@ void __stdcall UIMENU_PlayerProfileLabels() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e8c0, "D2Multi::OOGUtilities::UIMENU_PlayerProfileLabels::FORMS_PredefinedFormStrc_0070e8c0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e8f0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1a9, 0xe6, 0xd9, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -973,7 +970,7 @@ void __stdcall UIMENU_PlayerProfileLabels() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e8f0, "D2Multi::OOGUtilities::UIMENU_PlayerProfileLabels::FORMS_PredefinedFormStrc_0070e8f0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e9b0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x190, 0x70, 0x190, 0x16 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1102,7 +1099,7 @@ BOOL __stdcall OOGUTIL_OnPressProfileOK(D2ControlMsg * pControlMsg) {
 int __stdcall UIMENU_DialogWindowChatCommands() {
     // Static local variables (originally global data)
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e9e0 = {
-    /* .neD2FormType = */ FORM_Image,
+    /* .neD2FormType = */ eD2FormType::FORM_Image,
     /* .aParams = */ { 0x19f, 0x1bf, 0x175, 0x175 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1113,7 +1110,7 @@ int __stdcall UIMENU_DialogWindowChatCommands() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e9e0, "D2Multi::OOGUtilities::UIMENU_DialogWindowChatCommands::FORMS_PredefinedFormStrc_0070e9e0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070ea10 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x190, 0x70, 0x190, 0x16 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1124,7 +1121,7 @@ int __stdcall UIMENU_DialogWindowChatCommands() {
     /* .nFlagsOrType = */ 0x2
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070ea10, "D2Multi::OOGUtilities::UIMENU_DialogWindowChatCommands::FORMS_PredefinedFormStrc_0070ea10");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070ea40 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1bf, 0x18e, 0x122, 0x10d },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1135,7 +1132,7 @@ int __stdcall UIMENU_DialogWindowChatCommands() {
     /* .nFlagsOrType = */ 0x4
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070ea40, "D2Multi::OOGUtilities::UIMENU_DialogWindowChatCommands::FORMS_PredefinedFormStrc_0070ea40");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070ea70 = {
-    /* .neD2FormType = */ FORM_Button,
+    /* .neD2FormType = */ eD2FormType::FORM_Button,
     /* .aParams = */ { 0x29f, 0x1b1, 0x60, 0x20 },
     /* .nExtraParam = */ 0xd,
     /* .nLabelAsLocaleStringId = */ 0x13ee,
@@ -1451,11 +1448,11 @@ int __stdcall OOGUTIL_DestroyChatCommandsDialog() {
 void __stdcall OOGUTIL_RequestGameListFromServer() {
     uint32_t dwFilterMin = 0;
     uint32_t dwFilterMax = 0;
-    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore) {
+    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) {
       dwFilterMin = 4;
       dwFilterMax = 4;
     }
-    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Expansion) {
+    if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
       dwFilterMin |= 8;
       dwFilterMax |= 8;
     }
@@ -1507,7 +1504,7 @@ void __stdcall OOGMENU_RequestGameList() {
     nGameListDifficultyFilter = 0;
     if (D2IniData_multiplayer->nScreenToShow == 2) {
       memset(aRequestBuf, 0, sizeof(aRequestBuf));
-      if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore) {
+      if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) {
         aRequestBuf[5] |= 0x800;
       }
 
@@ -1639,7 +1636,7 @@ void __stdcall OOGUTIL_LoadLevelRestrictionSetting() {
 void __stdcall UIMENU_WaitInLine() {
     // Static local variables (originally global data)
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070eaa0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1f0, 0x79, 0xc8, 0x16 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1650,7 +1647,7 @@ void __stdcall UIMENU_WaitInLine() {
     /* .nFlagsOrType = */ 0x2
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070eaa0, "D2Multi::OOGUtilities::UIMENU_WaitInLine::FORMS_PredefinedFormStrc_0070eaa0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070ead0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1ab, 0xea, 0x12c, 0x64 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1661,7 +1658,7 @@ void __stdcall UIMENU_WaitInLine() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070ead0, "D2Multi::OOGUtilities::UIMENU_WaitInLine::FORMS_PredefinedFormStrc_0070ead0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070eb30 = {
-    /* .neD2FormType = */ FORM_Button,
+    /* .neD2FormType = */ eD2FormType::FORM_Button,
     /* .aParams = */ { 0x1b1, 0x1b1, 0x60, 0x20 },
     /* .nExtraParam = */ 0xd,
     /* .nLabelAsLocaleStringId = */ 0x13ef,
@@ -1672,7 +1669,7 @@ void __stdcall UIMENU_WaitInLine() {
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070eb30, "D2Multi::OOGUtilities::UIMENU_WaitInLine::FORMS_PredefinedFormStrc_0070eb30");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070eb60 = {
-    /* .neD2FormType = */ FORM_Timer,
+    /* .neD2FormType = */ eD2FormType::FORM_Timer,
     /* .aParams = */ { 0x2, 0x0, 0x0, 0x0 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1833,13 +1830,13 @@ BOOL __stdcall NET_MCP_CLIENT_PrepareGameCreatePacket(D2ControlStrc * pControl) 
       }
 
       if (!D2MCPClient::McpConnect::HasPeerName()) {
-        BOOL bHardcore = static_cast<BOOL>(D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore);
-        BOOL bExpansion = static_cast<BOOL>(D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Expansion);
+        BOOL bHardcore = static_cast<BOOL>(D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore);
+        BOOL bExpansion = static_cast<BOOL>(D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion);
         if (bHardcore) {
-          D2IniData_multiplayer->eArenaFlags |= ARENAFLAG_Hardcore;
+          D2IniData_multiplayer->eArenaFlags |= eD2ArenaFlags::ARENAFLAG_Hardcore;
         }
         if (bExpansion) {
-          D2IniData_multiplayer->eArenaFlags |= ARENAFLAG_Expansion;
+          D2IniData_multiplayer->eArenaFlags |= eD2ArenaFlags::ARENAFLAG_Expansion;
         }
 
         szDifficultyAndDescription[0] = (bHardcore ? 3 : 0) + CreateGameDifflevel + '1';
@@ -1851,10 +1848,10 @@ BOOL __stdcall NET_MCP_CLIENT_PrepareGameCreatePacket(D2ControlStrc * pControl) 
         if (D2IniData_multiplayer->nDifficulty == 2) {
           nFlags |= 2;
         }
-        if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore) {
+        if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) {
           nFlags |= 4;
         }
-        if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Expansion) {
+        if (D2IniData_multiplayer->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
           nFlags |= 8;
         }
 
@@ -1912,7 +1909,7 @@ BOOL __stdcall NET_MCP_CLIENT_PrepareGameCreatePacket(D2ControlStrc * pControl) 
 void __fastcall OOGUTIL_CreateEditProfileDialog(char * szCharacterName, int nHardcoreFlag, int nExpansionFlag) {
     // Static local variables (originally global data)
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e680 = {
-    /* .neD2FormType = */ FORM_Image,
+    /* .neD2FormType = */ eD2FormType::FORM_Image,
     /* .aParams = */ { 0x19f, 0x1bf, 0x175, 0x175 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1923,7 +1920,7 @@ void __fastcall OOGUTIL_CreateEditProfileDialog(char * szCharacterName, int nHar
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e680, "D2Multi::OOGUtilities::OOGUTIL_CreateEditProfileDialog::FORMS_PredefinedFormStrc_0070e680");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e6b0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1b0, 0x93, 0x9b, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1934,7 +1931,7 @@ void __fastcall OOGUTIL_CreateEditProfileDialog(char * szCharacterName, int nHar
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e6b0, "D2Multi::OOGUtilities::OOGUTIL_CreateEditProfileDialog::FORMS_PredefinedFormStrc_0070e6b0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e6e0 = {
-    /* .neD2FormType = */ FORM_EditBox,
+    /* .neD2FormType = */ eD2FormType::FORM_EditBox,
     /* .aParams = */ { 0x2c3, 0x9b, 0x37, 0x14 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1945,7 +1942,7 @@ void __fastcall OOGUTIL_CreateEditProfileDialog(char * szCharacterName, int nHar
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e6e0, "D2Multi::OOGUtilities::OOGUTIL_CreateEditProfileDialog::FORMS_PredefinedFormStrc_0070e6e0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e710 = {
-    /* .neD2FormType = */ FORM_EditBox,
+    /* .neD2FormType = */ eD2FormType::FORM_EditBox,
     /* .aParams = */ { 0x1b0, 0xcf, 0x103, 0x14 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -1956,7 +1953,7 @@ void __fastcall OOGUTIL_CreateEditProfileDialog(char * szCharacterName, int nHar
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e710, "D2Multi::OOGUtilities::OOGUTIL_CreateEditProfileDialog::FORMS_PredefinedFormStrc_0070e710");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e740 = {
-    /* .neD2FormType = */ FORM_EditBox,
+    /* .neD2FormType = */ eD2FormType::FORM_EditBox,
     /* .aParams = */ { 0x1b0, 0x183, 0x147, 0x96 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -2021,7 +2018,7 @@ void __fastcall OOGUTIL_CreateEditProfileDialog(char * szCharacterName, int nHar
 void __fastcall OOGUTIL_CreateViewProfileDialog(char * szUserName, char * szCharacterName, int nHardcoreFlag, int nExpansionFlag) {
     // Static local variables (originally global data)
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e770 = {
-    /* .neD2FormType = */ FORM_Image,
+    /* .neD2FormType = */ eD2FormType::FORM_Image,
     /* .aParams = */ { 0x19f, 0x1bf, 0x175, 0x175 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -2032,7 +2029,7 @@ void __fastcall OOGUTIL_CreateViewProfileDialog(char * szUserName, char * szChar
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e770, "D2Multi::OOGUtilities::OOGUTIL_CreateViewProfileDialog::FORMS_PredefinedFormStrc_0070e770");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e7a0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1b0, 0x93, 0x9b, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -2043,7 +2040,7 @@ void __fastcall OOGUTIL_CreateViewProfileDialog(char * szUserName, char * szChar
     /* .nFlagsOrType = */ 0x0
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e7a0, "D2Multi::OOGUtilities::OOGUTIL_CreateViewProfileDialog::FORMS_PredefinedFormStrc_0070e7a0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e7d0 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x2c3, 0x93, 0x37, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -2054,7 +2051,7 @@ void __fastcall OOGUTIL_CreateViewProfileDialog(char * szUserName, char * szChar
     /* .nFlagsOrType = */ 0x22
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e7d0, "D2Multi::OOGUtilities::OOGUTIL_CreateViewProfileDialog::FORMS_PredefinedFormStrc_0070e7d0");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e800 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1b0, 0xc7, 0x103, 0xc },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,
@@ -2065,7 +2062,7 @@ void __fastcall OOGUTIL_CreateViewProfileDialog(char * szUserName, char * szChar
     /* .nFlagsOrType = */ 0x20
 }; D2_STATIC_GUARD(FORMS_PredefinedFormStrc_0070e800, "D2Multi::OOGUtilities::OOGUTIL_CreateViewProfileDialog::FORMS_PredefinedFormStrc_0070e800");
     static FORMS_PredefinedFormStrc FORMS_PredefinedFormStrc_0070e830 = {
-    /* .neD2FormType = */ FORM_TextBox,
+    /* .neD2FormType = */ eD2FormType::FORM_TextBox,
     /* .aParams = */ { 0x1b0, 0x183, 0x147, 0x96 },
     /* .nExtraParam = */ 0x0,
     /* .nLabelAsLocaleStringId = */ 0x0,

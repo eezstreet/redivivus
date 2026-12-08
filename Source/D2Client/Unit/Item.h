@@ -61,39 +61,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketSrv0x7C {
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Client
-#ifndef D2_DEFINED_D2ItemRatioTxt
-#define D2_DEFINED_D2ItemRatioTxt
-struct D2ItemRatioTxt {
-    /* 0x00 */ int Unique; // d2bs binfields FIELDTYPE_INT
-    /* 0x04 */ int UniqueDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x08 */ int UniqueMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x0C */ int Rare; // d2bs binfields FIELDTYPE_INT
-    /* 0x10 */ int RareDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x14 */ int RareMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x18 */ int Set; // d2bs binfields FIELDTYPE_INT
-    /* 0x1C */ int SetDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x20 */ int SetMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x24 */ int Magic; // d2bs binfields FIELDTYPE_INT
-    /* 0x28 */ int MagicDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x2C */ int MagicMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x30 */ int HiQuality; // d2bs binfields FIELDTYPE_INT
-    /* 0x34 */ int HiQualityDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x38 */ int Normal; // d2bs binfields FIELDTYPE_INT
-    /* 0x3C */ int NormalDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x40 */ short Version; // d2bs binfields FIELDTYPE_SHORT
-    /* 0x42 */ char Uber; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x43 */ char Class_Specific; // d2bs binfields FIELDTYPE_CHAR
-};
-
-#endif // D2_DEFINED_D2ItemRatioTxt
-#ifndef D2_DEFINED_D2ItemsEventMethodStrc
-#define D2_DEFINED_D2ItemsEventMethodStrc
-struct D2ItemsEventMethodStrc {
-    /* 0x00 */ int (__fastcall *pfnMethod)(int32_t, int32_t, uint32_t, void *); // Skill-calc operator. All 11 handlers across the two tables are __fastcall with RET 0x8: two operands in ECX/EDX, a third operand and the context pointer on the stack. The old fnSkillCalcMethod (2 params) belongs to SKILLS_CompileSkillFormula's pFunction parameter, not to this slot.
-    /* 0x04 */ int nArgCount; // Number of stack args to pop before call (0=none, 1=one, 2=two, 3=three+return)
-};
-
-#endif // D2_DEFINED_D2ItemsEventMethodStrc
+#include "Source/D2Common/DataTbls/ItemTbls.h"
+#include "Source/D2Common/Items/Items.h"
 #ifndef D2_DEFINED_D2ItemSpellStrc
 #define D2_DEFINED_D2ItemSpellStrc
 struct D2ItemSpellStrc {
@@ -102,20 +71,7 @@ struct D2ItemSpellStrc {
 };
 
 #endif // D2_DEFINED_D2ItemSpellStrc
-#ifndef D2_DEFINED_D2ItemsTableStrc
-#define D2_DEFINED_D2ItemsTableStrc
-struct D2ItemsTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2ItemsTxt * pItems;
-    /* 0x08 */ struct D2ItemsTxt * pWeapons;
-    /* 0x0C */ int nWeaponsSize;
-    /* 0x10 */ struct D2ItemsTxt * pArmor;
-    /* 0x14 */ int nArmorSize;
-    /* 0x18 */ struct D2ItemsTxt * pMisc;
-    /* 0x1C */ int nMiscSize;
-};
-
-#endif // D2_DEFINED_D2ItemsTableStrc
+#include "Source/D2Common/DataTbls/ItemTbls.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 struct D2ItemTypeBaseIdEntryStrc {
     operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
@@ -125,42 +81,9 @@ struct D2ItemTypeBaseIdEntryStrc {
 };
 
 #endif // D2_MODULE_D2Client
-#ifndef D2_DEFINED_D2ItemTypeDefaultSlotStrc
-#define D2_DEFINED_D2ItemTypeDefaultSlotStrc
-struct D2ItemTypeDefaultSlotStrc {
-    /* 0x00 */ int nItemTypeEquiv;
-    /* 0x04 */ char szItemCode[4];
-};
-
-#endif // D2_DEFINED_D2ItemTypeDefaultSlotStrc
-#ifndef D2_DEFINED_D2ItemWeaponClassCodeStrc
-#define D2_DEFINED_D2ItemWeaponClassCodeStrc
-struct D2ItemWeaponClassCodeStrc {
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-
-    /* 0x00 */ uint32_t dwCode; // ItemsTxt wclass code, e.g. 'bow ', '1hs '
-    /* 0x04 */ uint32_t nWeaponClass; // value ITEM_GetWeaponAnimClass returns for that code
-};
-
-#endif // D2_DEFINED_D2ItemWeaponClassCodeStrc
-#ifndef D2_DEFINED_D2UnitDataItemDetailsStrc
-#define D2_DEFINED_D2UnitDataItemDetailsStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataItemDetailsStrc {
-    /* 0x00 */ uint32_t classId;
-    /* 0x04 */ uint16_t x;
-    /* 0x06 */ uint16_t y;
-    /* 0x08 */ uint8_t nAnimMode;
-    /* 0x09 */ uint8_t reserved_09;
-    /* 0x0A */ uint8_t reserved_0A;
-    /* 0x0B */ uint8_t reserved_0B;
-    /* 0x0C */ eD2ItemFlag flags;
-    /* 0x10 */ uint8_t nInvPage;
-    /* 0x11 */ uint8_t nBodyLoc;
-    /* 0x12 */ uint16_t reserved_12_13;
-    /* 0x14 */ uint32_t usedSockets;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2UnitDataItemDetailsStrc
+#include "Source/D2Common/Inventory/Inventory.h"
+#include "Source/D2Common/Items/Items.h"
+#include "Source/D2Common/Items/Items.h"
 #ifndef D2_DEFINED_Item
 #define D2_DEFINED_Item
 struct Item {

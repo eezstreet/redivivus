@@ -3,7 +3,6 @@
 #include "Source/D2Client/UI/EscMenu.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
 #include "3rdparty/crashy/Report.h"
 #include "Source/Storm/Storm.h"
 #include "Source/Storm/Source/SMem.h"
@@ -59,12 +58,10 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -97,8 +94,7 @@
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -121,9 +117,6 @@
 #include "Source/D2Client/UI/Spinner/SpinnerImplementation.h"
 #include "Source/D2Client/UI/UIWidget.h"
 #include "Source/Fog/Debug.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_fpSpinnerRepeatAction
 #define RECON_FPTD_fpSpinnerRepeatAction

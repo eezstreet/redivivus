@@ -21,16 +21,4 @@ D2_PACKED_BEGIN struct __attribute__((packed)) BigData {
     /* 0x158 */ TSGrowableArray_Uc sOutBuffer; // byte output buffer at +0x158 filled by SBigToBinary*/ToStr*/ToStream*
 }; D2_PACKED_END
 
-#ifndef D2_DEFINED_D2Srp
-#define D2_DEFINED_D2Srp
-struct D2Srp {
-    /* 0x00 */ int bInitialized; // 1 once N/g set
-    /* 0x04 */ struct BigData * pGenerator; // SRP generator g bignum (47; built from SRP_SetParameters p1/p2, PowMod base)
-    /* 0x08 */ struct BigData * pModulusN; // SRP modulus N bignum (32 bytes; PowMod/MulMod modulus, B reduced by it)
-    /* 0x0C */ uint8_t aRandomPoolA[20]; // SHA1 random pool seed/A
-    /* 0x20 */ uint8_t aRandomPoolB[20]; // SHA1 random pool counter/B
-    /* 0x34 */ uint8_t aOutputBuffer[20]; // SHA1 output block for session-key bytes
-    /* 0x48 */ uint32_t nBytesAvailable; // bytes left in output buffer
-};
-
-#endif // D2_DEFINED_D2Srp
+#include "Source/Storm/Storm.h"

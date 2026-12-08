@@ -11,8 +11,6 @@
 #include "Source/D2Win/D2Win.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -22,7 +20,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinButton) == 0x274, "D2_NEW_AT(D2WinButton): the 32-bit layout must be the 0x274 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_OnPress
 #define RECON_FPTD_OnPress
@@ -37,7 +34,7 @@ namespace D2Win::Src::D2WinButton {
 
 // 1.14d mac: 00043804
 BOOL __fastcall FORMS_DestroyD2WinButton(::D2WinButton * pButton) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x59);
       exit(-1);
     }
@@ -49,7 +46,7 @@ BOOL __fastcall FORMS_DestroyD2WinButton(::D2WinButton * pButton) {
 // Provenance: asm 00500960; 5 readers, all on gUIGameListLevelRestrictionCheckbox (00798c40): OOGUTIL_RefreshGameList 0044373c, OOGUTIL_RefreshGameListWithDelay 004451c6, NET_MCP_CLIENT_PrepareGameCreatePacket 00445771/0044599f, OOGUTIL_OnPressLevelRestrictionCheckbox 00445556.
 // 1.14d mac: 00043842
 BOOL __fastcall D2WINBUTTON_IsPressed(::D2WinButton * pButton) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x65);
       exit(-1);
     }
@@ -64,7 +61,7 @@ BOOL __fastcall D2WINBUTTON_IsPressed(::D2WinButton * pButton) {
 // Provenance: asm 005009a0..005009c7; callers pass 0/1 in EDX.
 // 1.14d mac: 00043890
 void __fastcall D2WINBUTTON_SetPressed(::D2WinButton * pButton, BOOL bPressed) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x72);
       exit(-1);
     }
@@ -76,7 +73,7 @@ void __fastcall D2WINBUTTON_SetPressed(::D2WinButton * pButton, BOOL bPressed) {
 // Sets button text (wide string), font ID (field 0x18), and text color (field 0x99).
 // 1.14d mac: 000438d9
 void __fastcall D2WINBUTTON_SetTextWithFont(::D2WinButton * pButton, int32_t nFontId, uint16_t * wszText, int32_t nTextColor) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x84);
       exit(-1);
     }
@@ -89,7 +86,7 @@ void __fastcall D2WINBUTTON_SetTextWithFont(::D2WinButton * pButton, int32_t nFo
 // Sets button bounding box: x, y, width, height (fields 3-6).
 // 1.14d mac: 0004393a
 void __fastcall D2WINBUTTON_SetBounds(::D2WinButton * pButton, int32_t nX, int32_t nY, int32_t nWidth, int32_t nHeight) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xab);
       exit(-1);
     }
@@ -104,7 +101,7 @@ void __fastcall D2WINBUTTON_SetBounds(::D2WinButton * pButton, int32_t nX, int32
 // 1.14d mac: 00043992
 void __fastcall D2WINBUTTON_InvokeClickCallback(D2ControlMsg * ppButton) {
     D2ControlStrc* pDVar1 = ppButton->pControl;
-    if (pDVar1->neD2FormType != FORM_Button) {
+    if (pDVar1->neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xbc);
       exit(-1);
     }
@@ -134,7 +131,7 @@ void __fastcall D2WINBUTTON_InvokeClickCallback(D2ControlMsg * ppButton) {
 // Sets the active image index (field 0x17) for multi-state button controls.
 // 1.14d mac: 00043a05
 void __fastcall D2WINBUTTON_SetImageIndex(::D2WinButton * pButton, int32_t nImageIndex) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd6);
       exit(-1);
     }
@@ -145,7 +142,7 @@ void __fastcall D2WINBUTTON_SetImageIndex(::D2WinButton * pButton, int32_t nImag
 // Handles mouse wheel input for scrollable buttons. Checks scroll up/down flags (bits 3-4 of field 0x10), invokes wheel callback (field 0xd) if delta is non-zero. Uses global recursion counter.
 // 1.14d mac: 00043a4b
 BOOL __fastcall D2WINBUTTON_HandleMouseWheel(::D2WinButton * pButton, int32_t nWheelDelta) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe2);
       exit(-1);
     }
@@ -171,7 +168,7 @@ BOOL __fastcall D2WINBUTTON_HandleMouseWheel(::D2WinButton * pButton, int32_t nW
 // Sets custom user data field (field 0x9c) for application-specific button state.
 // 1.14d mac: 00043ae7
 void __fastcall D2WINBUTTON_SetCustomData(::D2WinButton * pButton, int32_t nCustomData) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x100);
       exit(-1);
     }
@@ -238,7 +235,7 @@ static void __stdcall D2WINBUTTON_DrawText(::D2WinButton * pButton, int nOffsetY
 
 // 1.14d mac: 00042fc3 D2Win::Src::D2WinButton::Draw
 BOOL __fastcall Draw(::D2WinButton * pButton) {
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x14d);
       exit(-1);
     }
@@ -336,7 +333,7 @@ BOOL __fastcall Draw(::D2WinButton * pButton) {
 
 BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
     ::D2WinButton* pButton = (::D2WinButton*)pControlMsg->pControl;
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1fd);
       exit(-1);
     }
@@ -379,7 +376,7 @@ BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
 BOOL __stdcall Mouse(D2ControlMsg * pControlMsg) {
     BOOL bCallbackResult;
     ::D2WinButton* pButton = (::D2WinButton*)pControlMsg->pControl;
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x232);
       exit(-1);
     }
@@ -419,7 +416,7 @@ BOOL __stdcall Mouse(D2ControlMsg * pControlMsg) {
 // 1.14d mac: 0004374f
 BOOL __stdcall D2WINBUTTON_HandleHotkey(D2ControlMsg * pControlMsg) {
     ::D2WinButton* pButton = (::D2WinButton*)pControlMsg->pControl;
-    if (pButton->sControl.neD2FormType != FORM_Button) {
+    if (pButton->sControl.neD2FormType != eD2FormType::FORM_Button) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x259);
       exit(-1);
     }
@@ -454,7 +451,7 @@ BOOL __stdcall D2WINBUTTON_HandleHotkey(D2ControlMsg * pControlMsg) {
 ::D2WinButton * __fastcall D2WinButton(int32_t nPosX, int32_t nPosY, int32_t nSizeX, int32_t nSizeY, DC6 * pDC6, OnPress pfnOnPress, int32_t nHotkeyVK, int32_t nInitialImageIndex, int32_t nButtonFlags, int32_t wLabelStringId, ::Mouse pMouse) {
     ::D2WinButton* pNewButton = D2_NEW_AT(::D2WinButton, ".\\Src\\D2WinButton.cpp", 0x24);
     memset(pNewButton, 0, sizeof(*pNewButton));
-    pNewButton->sControl.neD2FormType = FORM_Button;
+    pNewButton->sControl.neD2FormType = eD2FormType::FORM_Button;
     pNewButton->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     pNewButton->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[2];
     pNewButton->sControl.pDC6 = pDC6;

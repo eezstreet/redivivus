@@ -5,19 +5,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA4Q1Strc) == 0x1c, "D2_NEW_AT(D2QuestDataA4Q1Strc): the 32-bit layout must be the 0x1c bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -30,17 +20,17 @@ namespace D2Game::Quests::QUESTS::A4Q1 {
 // 1.14d mac: 0023540b
 bool __fastcall Q26_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     if (pQuestData->bIsNotIntroduction != '\0') {
-      BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
+      BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
       if (BVar1) {
         return false;
       }
       if (nTargetClassId == 0x16f) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (BVar1 == 1 || pQuestData->nStateFlag == 1) {
           return true;
         }
       } else if (nTargetClassId == 0x196) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x05);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x05);
         if (!BVar1) {
           return true;
         }
@@ -54,12 +44,12 @@ bool __fastcall Q26_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
 BOOL __fastcall Q26_PlayerUpdateFallenAngelState(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheFallenAngel);
+    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheFallenAngel);
     if (!pDVar3) {
       return 0;
     }
@@ -67,7 +57,7 @@ BOOL __fastcall Q26_PlayerUpdateFallenAngelState(::SGAMEDATA * pGame, D2UnitStrc
     D2QuestSpecificDataUnion t2_c4 = pDVar3->pQuestSpecificData;
     if (pDVar3->nStateFlag == 2) {
       /* SetQuestState(rec=0x19 FallenAngel, Step0x02) — mirror global stateflag==2
-                         (intro/Jerhyn portal step) into self player's record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x02);
+                         (intro/Jerhyn portal step) into self player's record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pDVar3->nStateFlag != 3) {
@@ -75,12 +65,12 @@ BOOL __fastcall Q26_PlayerUpdateFallenAngelState(::SGAMEDATA * pGame, D2UnitStrc
     }
     if (t2_c4.pA4Q1->bHasStep4) {
       /* SetQuestState(rec=0x19 FallenAngel, Step0x04) — stateflag==3 &
-                         Jerhyn-AI-active: player record marks the post-Jerhyn-talk substep */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x04);
+                         Jerhyn-AI-active: player record marks the post-Jerhyn-talk substep */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x04);
       return 0;
     }
 
     /* SetQuestState(rec=0x19 FallenAngel, Step0x03) — stateflag==3 & Jerhyn-AI
-                         NOT active: player record marks the pre-talk substep */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x03);
+                         NOT active: player record marks the pre-talk substep */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x03);
     return 0;
 }
 
@@ -111,11 +101,11 @@ bool __fastcall Q26_SequenceFilter(D2QuestDataStrc * pQuestData) {
 BOOL __fastcall Q26_PlayerNotifyCompleted(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
-    if (BVar2 || (BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_FinishedInPreviousGame) , BVar2 != 0)) {
-      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_JustCompleted);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
+    if (BVar2 || (BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , BVar2 != 0)) {
+      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!BVar2) {
-        BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_CannotCompleteQuestInGame);
+        BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!BVar2) {
           return 0;
         }
@@ -152,9 +142,9 @@ void __fastcall Q26_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         return;
       }
       if (sMsgIdx == 0x2a4) {
-        _bRewardOrCompletion = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+        _bRewardOrCompletion = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (_bRewardOrCompletion) {
-          _bRewardOrCompletion = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+          _bRewardOrCompletion = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
           if (_bRewardOrCompletion) {
             if (pQuestData->nStateFlag != 5) {
               QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a4q1.cpp", 0xde);
@@ -172,15 +162,15 @@ void __fastcall Q26_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
             eQuest = pQuestData->nQuestIdReal;
             pQuestData->sStateFunctions.fpQuestStateHandler[2] = (QUESTCALLBACKFN)0x0;
             /* SetQuestRecordState(quest, JustCompleted=0xd) — turn-in: broadcast "just
-                         finished now" so the completion fanfare/UI fires self game */ QUEST_SetQuestRecordState(pQuestArgs->pGame, eQuest, QUESTSTATE_JustCompleted);
+                         finished now" so the completion fanfare/UI fires self game */ QUEST_SetQuestRecordState(pQuestArgs->pGame, eQuest, eD2QuestState::QUESTSTATE_JustCompleted);
           }
 
           /* SetQuestState(rec=0x19 FallenAngel, Completed=0) — turn-in: permanently
-                         mark quest done in player record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+                         mark quest done in player record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
           /* UnsetQuestState(rec=0x19 FallenAngel, RewardAwaits=1) — turn-in: clear the
-                         "reward pending" flag now that reward (+2 skills) is granted */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+                         "reward pending" flag now that reward (+2 skills) is granted */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
           D2Common::QuestRecord::UnsetQuestStepStates(pBitBuffer, pQuestData->nQuestIdReal);
-          D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pQuestArgs->pPlayer, UNITSTAT_newskills, 2, 0);
+          D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pQuestArgs->pPlayer, eD2UnitStat::UNITSTAT_newskills, 2, 0);
           SendQuestState(pQuestArgs->pPlayer, 0x16);
           if (!pQuestArgs->pPlayer) {
             nErrorLine = -1;
@@ -197,7 +187,7 @@ void __fastcall Q26_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       pA2Q4Data->bTalkedToIzualNpc = 1;
       pA2Q4Data->bIzualTalked = 1;
       /* SetQuestState(rec=0x19 FallenAngel, Step0x05) — Izual-spirit (0x196) talked
-                         (msg 0x2a3); ActiveFilter then stops offering Izual gossip */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Step0x05);
+                         (msg 0x2a3); ActiveFilter then stops offering Izual gossip */ D2Common::QuestRecord::SetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Step0x05);
       if (pQuestData->nStateFlagPrev != 4) {
         pQuestData->nQuestPacketFlags = '\0';
         QUEST_SetStateAndBroadcast(pQuestData, 4, nullptr, (::fpExecuteOnUnitFunction)Q26_PlayerNotifyCompleted, 1);
@@ -219,14 +209,14 @@ void __fastcall Q26_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
-    BOOL bStep0x05Set = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bStep0x05Set = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
     if (!pQuestArgs->pTarget) {
       nTargetClassId = -1;
     } else {
       nTargetClassId = pQuestArgs->pTarget->nClassId;
       if (nTargetClassId == 0x196) {
-        bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Step0x05);
+        bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Step0x05);
         if (!bJustCompleted) {
           AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x196, 3);
           return;
@@ -234,7 +224,7 @@ void __fastcall Q26_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       }
     }
 
-    bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+    bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bJustCompleted) {
       nGossipMsgIdx = 3;
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, nGossipMsgIdx);
@@ -271,11 +261,11 @@ void __fastcall Q26_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 BOOL __fastcall Q26_PartyMember_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 != 1) {
-      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (BVar2 != 1) {
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_CannotCompleteQuestInGame);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         QUEST_SendQuestStatePacket(pUnit, 0x16, 0);
       }
     }
@@ -286,7 +276,7 @@ BOOL __fastcall Q26_PartyMember_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStr
 // 1.14d mac: 00236187
 BOOL __fastcall Q26_PartyMember_PlayCompleteSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheFallenAngel, QUESTSTATE_JustCompleted);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_JustCompleted);
     if (BVar2) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x4a, pUnit);
     }
@@ -298,12 +288,12 @@ BOOL __fastcall Q26_PartyMember_PlayCompleteSound(::SGAMEDATA * pGame, D2UnitStr
 void __fastcall Q26_PartyMember_SetCompleted(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return;
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar1) {
       return;
     }
@@ -314,24 +304,24 @@ void __fastcall Q26_PartyMember_SetCompleted(::SGAMEDATA * pGame, D2UnitStrc * p
     }
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == LEVEL_None) {
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (eActNo != ACT_IV) {
+    if (eActNo != eAct::ACT_IV) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
-    D2Common::QuestRecord::UnsetQuestStepStates(pBitBuffer, QUEST_TheFallenAngel);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
+    D2Common::QuestRecord::UnsetQuestStepStates(pBitBuffer, eD2Quests::QUEST_TheFallenAngel);
 }
 
 // 1.14d mac: 00239c44
 BOOL __fastcall Q26_PropagateCompletionToParty(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pUnit);
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheFallenAngel, QUESTSTATE_JustCompleted);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_JustCompleted);
     if (BVar2) {
       uint16_t nPartyId;
       nPartyId = UNIT::SUnit::GetPartyId(pUnit);
@@ -363,11 +353,11 @@ uint8_t __fastcall Q26_QuestUpdate_SpawnIzual(::SGAMEDATA * pGame, D2QuestDataSt
       pQuestSpecificData->bIzualLocationSet = 0;
       pRoom = D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(pGame->pAct[3], pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y);
       if (pRoom) {
-        pIzualUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y, 0x196, eD2MonsterAnimMode_ns::Skill1, -1, 0);
+        pIzualUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y, 0x196, eD2MonsterAnimMode::Skill1, -1, 0);
         if (!pIzualUnit) {
-          pIzualUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y, 0x196, eD2MonsterAnimMode_ns::Skill1, 3, 0);
+          pIzualUnit = Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y, 0x196, eD2MonsterAnimMode::Skill1, 3, 0);
           if (!pIzualUnit) {
-            Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y, 0x196, eD2MonsterAnimMode_ns::Skill1, 5, 0);
+            Monster::Create::SpawnMonsterAtRoomPos(pGame, pRoom, pQuestSpecificData->ptIzualDeath.x, pQuestSpecificData->ptIzualDeath.y, 0x196, eD2MonsterAnimMode::Skill1, 5, 0);
           }
         }
       }
@@ -388,7 +378,7 @@ BOOL __fastcall Q26_PlayerCheckNearIzual(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     uint32_t nAdjacentRoomCount;
     int bIsNearIzual;
     D2RoomStrc* pPlayerRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheFallenAngel);
+    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheFallenAngel);
     if (!pPlayerData) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1c4);
       exit(-1);
@@ -419,14 +409,14 @@ BOOL __fastcall Q26_PlayerCheckNearIzual(::SGAMEDATA * pGame, D2UnitStrc * pUnit
 
       pIzualRoom = D2Common::Units::GetPlayerData(pUnit);
       pBitBuffer = pIzualRoom->pQuestRecord[pGame->nDifficulty];
-      _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
+      _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
       if (!_bQuestState) {
-        _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+        _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (!_bQuestState && bIsNearIzual) {
           /* SetQuestState(rec=0x19 FallenAngel, JustCompleted=0xd) — Izual died nearby:
-                         credit self player as having completed it now */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_JustCompleted);
+                         credit self player as having completed it now */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_JustCompleted);
           /* SetQuestState(rec=0x19 FallenAngel, RewardAwaits=1) — nearby player: mark
-                         reward (+2 skills) pending until Jerhyn turn-in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+                         reward (+2 skills) pending until Jerhyn turn-in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
         }
       }
     }
@@ -454,14 +444,14 @@ void __fastcall Q26_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
         pPlayerData = pQuestArgs->pGame;
         pGame = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
         pBitBuffer = pGame->pQuestRecord[pPlayerData->nDifficulty];
-        _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Completed);
+        _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Completed);
         if (!_bQuestState) {
-          _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+          _bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
           if (!_bQuestState) {
             /* SetQuestState(rec=0x19 FallenAngel, JustCompleted=0xd) — killer player:
-                         Izual slain, credit completion self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_JustCompleted);
+                         Izual slain, credit completion self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_JustCompleted);
             /* SetQuestState(rec=0x19 FallenAngel, RewardAwaits=1) — killer player: mark
-                         reward (+2 skills) pending until Jerhyn turn-in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_RewardAwaits);
+                         reward (+2 skills) pending until Jerhyn turn-in */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_RewardAwaits);
             /* UnsetQuestStepStates(rec FallenAngel) — killer player: clear Step0x02..05
                          progress bits now that the quest is effectively done */ D2Common::QuestRecord::UnsetQuestStepStates(pBitBuffer, pQuestData->nQuestIdReal);
           }
@@ -498,7 +488,7 @@ void __fastcall Q26_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
     D2UnitStrc* t2_c0 = pQuestArgs->pPlayer;
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, t2_c0);
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pQuestRecord, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pQuestRecord, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return;
     }
@@ -537,18 +527,18 @@ void __fastcall Q26_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1) {
       return;
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_FinishedInPreviousGame);
+    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
     if (BVar1) {
       return;
     }
 
     /* GetQuestState(rec=0x19 FallenAngel, Step0x04) — saved "post-Jerhyn-talk"
-                         substep: restore stateflag=3 + bJerhynAiActive (prev=2) */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x04);
+                         substep: restore stateflag=3 + bJerhynAiActive (prev=2) */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x04);
     if (BVar1 == 1) {
       pQuestData->pQuestSpecificData.pA4Q1->bHasStep4 = 1;
       pQuestData->nStateFlagPrev = 2;
@@ -557,7 +547,7 @@ void __fastcall Q26_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     }
 
     /* GetQuestState(rec=0x19 FallenAngel, Step0x03) — saved "pre-talk" substep:
-                         restore stateflag=3 (prev=1) */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x03);
+                         restore stateflag=3 (prev=1) */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x03);
     if (BVar1 == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
@@ -565,7 +555,7 @@ void __fastcall Q26_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     }
 
     /* GetQuestState(rec=0x19 FallenAngel, Step0x02) — saved "Jerhyn-portal"
-                         substep: restore stateflag=2 (prev=1) */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheFallenAngel, QUESTSTATE_Step0x02);
+                         substep: restore stateflag=2 (prev=1) */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheFallenAngel, eD2QuestState::QUESTSTATE_Step0x02);
     if (BVar1 != 1) {
       return;
     }
@@ -590,14 +580,14 @@ void __fastcall Q26_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->sStateFunctions.fpQuestStateHandler[2] = Q26_Callback02_NpcDeactivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xb] = Q26_Callback11_ScrollMessage;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xd] = Q26_Callback13_PlayerStartedGame;
-    pQuestData->nQuestIdReal = QUEST_TheFallenAngel;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_TheFallenAngel;
     pQuestData->nInitNo = 4;
     pQuestData->fpStatusFilter = 0;
     pQuestData->fpActiveFilter = Q26_ActiveFilter;
     D2QuestDataA4Q1Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA4Q1Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a4q1.cpp", 0x2a0);
     pQuestData->pQuestSpecificData.pA4Q1 = pQuestSpecificData;
     pQuestData->fpSequenceFilter = Q26_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_SpokeToTyrael);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_SpokeToTyrael);
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
 }
 

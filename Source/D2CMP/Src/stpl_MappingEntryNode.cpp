@@ -2,9 +2,6 @@
 #include "Source/D2Common/Chat/Ignorelist/MappingEntryNode.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 template<> void TSHashTable<MappingEntryNode, HASHKEY_STRI>::Clear_Unref_00604070() {
     ((TSHashTable<::CELLIST, HASHKEY_NONE>*)this)->InternalClear(0);
 }

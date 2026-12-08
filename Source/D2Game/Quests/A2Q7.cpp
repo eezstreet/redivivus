@@ -12,19 +12,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA2Q7Strc) == 0x1, "D2_NEW_AT(D2QuestDataA2Q7Strc): the 32-bit layout must be the 0x1 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpSUnitIterateCallback
 #define RECON_FPTD_fpSUnitIterateCallback
@@ -36,7 +26,7 @@ namespace D2Game::Quests::QUESTS::A2Q7 {
 // Q14 predicate: true if The Seven Tombs is introduced and stateFlag != 0 (any progress made).
 // 1.14d mac: 0022722e
 uint8_t __fastcall Q14_IsSevenTombsAtState1(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSevenTombs);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSevenTombs);
     if (pQuestData && pQuestData->bIsNotIntroduction != '\0' && pQuestData->nStateFlag == 1) {
       return '\x01';
     }
@@ -47,7 +37,7 @@ uint8_t __fastcall Q14_IsSevenTombsAtState1(::SGAMEDATA * pGame) {
 // Q14 accessor: returns the "town/Duriel portal already created" flag from A2Q6 data (field_0x0B). Returns 1 (treat as created) if quest not introduced. Used to gate the stairs-to-tombs operate and portal creation.
 // 1.14d mac: 002299da
 uint8_t __fastcall Q14_GetPortalCreatedFlag(D2QuestArgStrc * pQuestArgs) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pQuestArgs->pGame, QUESTINT_TheSevenTombs);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pQuestArgs->pGame, eD2QuestsInternal::QUESTINT_TheSevenTombs);
     if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
       return pQuestData->pQuestSpecificData.pA2Q6->bPortalCreated;
     }
@@ -72,7 +62,7 @@ void __fastcall Q14_CheckUnitDistanceToTyrael(::SGAMEDATA * pGame, D2UnitStrc * 
 // Returns a full 32-bit value: every return path writes all of EAX (MOV EAX,imm32 / XOR EAX,EAX / MOVZX EAX,<narrow>).
 // pNpc (EDX) is stored as D2QuestDataA2Q6Strc.pTyraelSpawnAnchor (+0x40) before the unit scan; the only caller passes its own unit.
 BOOL __fastcall Q14_IsNpcStationary(::SGAMEDATA * pGame, D2UnitStrc * pNpc) {
-    D2QuestDataStrc* pSevenTombsData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSevenTombs);
+    D2QuestDataStrc* pSevenTombsData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSevenTombs);
     if (pSevenTombsData) {
       D2QuestDataA2Q6Strc* pA2Q6Data = pSevenTombsData->pQuestSpecificData.pA2Q6;
       if (pA2Q6Data->bCompletedPlayerJoined) {
@@ -92,7 +82,7 @@ BOOL __fastcall Q14_IsNpcStationary(::SGAMEDATA * pGame, D2UnitStrc * pNpc) {
 // Q14 predicate: true if The Seven Tombs is introduced and stateFlag < 4 (not yet at the Duriel-killed/Tyrael step).
 // 1.14d mac: 0022a45c
 bool __fastcall Q14_IsSevenTombsLessThanState4(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pDVar1 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSevenTombs);
+    D2QuestDataStrc* pDVar1 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSevenTombs);
     if (pDVar1 && pDVar1->bIsNotIntroduction != '\0' && pDVar1->nStateFlag < 4) {
       return false;
     }
@@ -105,9 +95,9 @@ bool __fastcall Q14_IsSevenTombsLessThanState4(::SGAMEDATA * pGame) {
 BOOL __fastcall Q14_GetTyraelSpawnCoords(::SGAMEDATA * pGame, POINT * pPoint, D2RoomStrc * * ppSpawnRoom) {
     LONG nSpawnY;
     LONG nSpawnX;
-    D2QuestDataStrc* pSevenTombsData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheSevenTombs);
+    D2QuestDataStrc* pSevenTombsData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheSevenTombs);
     if ((pSevenTombsData && pSevenTombsData->pQuestSpecificData.pA2Q6->bPortalSpawnInProgress == 1) != 0) {
-      D2RoomStrc* pSpawnRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[1], LEVEL_LutGholein, 0xc, (int*)&nSpawnX, (int*)&nSpawnY, 3);
+      D2RoomStrc* pSpawnRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[1], eD2LevelId::LEVEL_LutGholein, 0xc, (int*)&nSpawnX, (int*)&nSpawnY, 3);
       if (!pSpawnRoom) {
         return 0;
       }
@@ -128,7 +118,7 @@ BOOL __fastcall Q14_GetTyraelSpawnCoords(::SGAMEDATA * pGame, POINT * pPoint, D2
 // Q14: set/clear the Izual(Tyrael) placement flag in A2Q6 data, only while the quest is introduced and field_0x0E unset. cParam==0 -> mark located (bIzualLocationSet=1) and set pIzualUnit sentinel (8 single-player / 9 multiplayer); cParam!=0 -> clear bIzualLocationSet. No quest-record state change.
 // 1.14d mac: 0022a556
 void __fastcall Q14_SetTyraelState(D2QuestDataStrc * pQuestData, char bClear) {
-    D2QuestDataStrc* pA4Q1Data = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheSevenTombs);
+    D2QuestDataStrc* pA4Q1Data = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheSevenTombs);
     if (!(pA4Q1Data && pA4Q1Data->bIsNotIntroduction != '\0')) {
       return;
     }
@@ -138,7 +128,7 @@ void __fastcall Q14_SetTyraelState(D2QuestDataStrc * pQuestData, char bClear) {
       return;
     }
     if (bClear == '\0') {
-      if (pA4Q1Data->pGame->nGameType == SGAMETYPE_SINGLEPLAYER) {
+      if (pA4Q1Data->pGame->nGameType == eD2HostGameType::SGAMETYPE_SINGLEPLAYER) {
         pSevenTombsData->bIzualLocationSet = 1;
         pSevenTombsData->nStatusCode = 8;
         return;
@@ -175,11 +165,11 @@ void __fastcall Q15_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pQuestRecord = pPlayerData->pQuestRecord[pGame->nDifficulty];
     if (nMessageIndex != 0x3b && nMessageIndex != 0x3c) {
-      D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_Act2Guard4Gossip, QUESTSTATE_Completed);
+      D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_Completed);
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_Act2Guard4Gossip, QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_JustCompleted);
     pQuestData->sStateFunctions.fpQuestStateHandler[2] = Q15_Callback02_NpcDeactivate;
 }
 
@@ -192,22 +182,22 @@ void __fastcall Q15_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2BitBufferStrc* pBitBuffer = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_Act2Guard4Gossip, QUESTSTATE_Completed)) {
-      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_Completed)
-          || D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_JustCompleted)
-          || D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_RadamentsLair, QUESTSTATE_RewardAwaits)
-          || QUEST_GetQuestRecordState(pQuestArgs->pGame, QUEST_RadamentsLair, 0xd)) {
+    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_Completed)) {
+      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Completed)
+          || D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted)
+          || D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_RewardAwaits)
+          || QUEST_GetQuestRecordState(pQuestArgs->pGame, eD2Quests::QUEST_RadamentsLair, 0xd)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x179, D2_SeedRoll(&pQuestArgs->pPlayer->sSeed) % 3 + 2);
         return;
       }
 
-      D2QuestDataStrc* pRadamentsQuestData = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_RadamentsLair);
+      D2QuestDataStrc* pRadamentsQuestData = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_RadamentsLair);
       if (pRadamentsQuestData && !pRadamentsQuestData->bIsNotIntroduction) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x179, D2Common::Seed::UNIT_GetModuloFromSeed(&pQuestArgs->pPlayer->sSeed, 3) + 2);
         return;
       }
 
-      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_Act2Guard4Gossip, QUESTSTATE_JustCompleted)) {
+      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_JustCompleted)) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x179, D2Common::Seed::UNIT_GetModuloFromSeed(&pQuestArgs->pPlayer->sSeed, 2));
         return;
       }
@@ -239,21 +229,21 @@ bool __fastcall Q15_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pGame = pQuestData->pGame;
       pPlayerData = D2Common::Units::GetPlayerData(pUnit);
       pQuestRecord = pPlayerData->pQuestRecord[pGame->nDifficulty];
-      /* GetQuestState(QUEST_Act2Guard4Gossip=0x1e, Completed=0) -> if neither
-                         Completed nor JustCompleted, Jerhyn gossip is active */ bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_Act2Guard4Gossip, QUESTSTATE_Completed);
-      /* GetQuestState(QUEST_Act2Guard4Gossip=0x1e, JustCompleted=0xd) -> second half
+      /* GetQuestState(eD2Quests::QUEST_Act2Guard4Gossip=0x1e, Completed=0) -> if neither
+                         Completed nor JustCompleted, Jerhyn gossip is active */ bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_Completed);
+      /* GetQuestState(eD2Quests::QUEST_Act2Guard4Gossip=0x1e, JustCompleted=0xd) -> second half
                          of the "not yet spoken" test */ if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_Act2Guard4Gossip, QUESTSTATE_JustCompleted);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_JustCompleted);
         if (!bQuestState) {
           return true;
         }
       }
 
-      /* GetQuestState(QUEST_RadamentsLair=0x9, JustCompleted=0xd) -> Radament just
-                         done makes Jerhyn gossip active again */ bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_RadamentsLair, QUESTSTATE_JustCompleted);
-      /* GetQuestState(QUEST_Act2Guard4Gossip=0x1e, Completed=0) -> ...but only if
+      /* GetQuestState(eD2Quests::QUEST_RadamentsLair=0x9, JustCompleted=0xd) -> Radament just
+                         done makes Jerhyn gossip active again */ bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_JustCompleted);
+      /* GetQuestState(eD2Quests::QUEST_Act2Guard4Gossip=0x1e, Completed=0) -> ...but only if
                          Jerhyn not already marked Completed */ if (bQuestState == 1) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_Act2Guard4Gossip, QUESTSTATE_Completed);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_Act2Guard4Gossip, eD2QuestState::QUESTSTATE_Completed);
         if (!bQuestState) {
           return true;
         }
@@ -278,7 +268,7 @@ void __fastcall Q15_InitData(D2QuestDataStrc * pQuestData) {
     D2QuestDataA2Q7Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA2Q7Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q7.cpp", 0xc2);
     pQuestData->pQuestSpecificData.pA2Q7 = pQuestSpecificData;
     pQuestSpecificData->bGossipAwaits = '\0';
-    pQuestData->nQuestIdReal = QUEST_Act2Guard4Gossip;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_Act2Guard4Gossip;
     pQuestData->fpStatusFilter = Q15_StatusFilter;
     pQuestData->fpActiveFilter = Q15_ActiveFilter;
 }

@@ -11,10 +11,9 @@
 #include "Source/D2Common/Drlg/D2DrlgFileStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileGridStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
 #include "Source/D2Common/Drlg/DrlgAnim.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/DrlgLogic.h"
@@ -33,13 +32,7 @@
 #include "Source/D2Common/Drlg/Drlg.data.h"
 #include "Source/D2Common/Drlg/OutPlace.data.h"
 #include "Source/D2Common/Skills/Skills.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -49,13 +42,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
 static_assert(sizeof(void*) != 4 || sizeof(D2CoordStrc) == 0x8, "D2CoordStrc is 0x8 bytes on x86");
 
 #ifndef RECON_FPTD_fAutoMap
@@ -77,7 +63,6 @@ typedef int (__fastcall *fpLevelDataFn1)(D2DrlgLevelPlacementStrc * pLevelUnknow
 #define RECON_FPTD_fpLevelDataFn2
 typedef uint8_t (__fastcall *fpLevelDataFn2)(D2DrlgLevelStrc * pDrlgLevel, int nNodeIndex, int * param_1_00);
 #endif
-
 
 namespace D2Common::Drlg::OutJung {
 
@@ -107,7 +92,7 @@ void __fastcall BuildJungle(D2DrlgLevelStrc * pLevel) {
         return;
     }
 
-    D2LevelDefsTxt* pSpiderForestDefs = DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(LEVEL_SpiderForest);
+    D2LevelDefsTxt* pSpiderForestDefs = DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(eD2LevelId::LEVEL_SpiderForest);
     int nDifficulty = (int)pLevel->pDrlg->nDifficulty;
     int nLevelWidthCells = pSpiderForestDefs->SizeX[nDifficulty] / 32;
     int nLevelHeightCells = pSpiderForestDefs->SizeY[nDifficulty] / 32;

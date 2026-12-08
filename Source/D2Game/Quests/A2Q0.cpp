@@ -3,19 +3,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA2Q0Strc) == 0x84, "D2_NEW_AT(D2QuestDataA2Q0Strc): the 32-bit layout must be the 0x84 bytes 1.14d allocates");
-
 
 namespace D2Game::Quests::QUESTS::A2Q0 {
 
@@ -29,8 +19,8 @@ void __fastcall Q08_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       if (nMessageIndex == 0xfd) {
         pPlayerData = pQuestArgs->pGame;
         D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pPlayerData->nDifficulty];
-        D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_SpokeToJerhyn, QUESTSTATE_Completed);
-        QUEST_SetQuestRecordState(pQuestArgs->pGame, QUEST_SpokeToJerhyn, QUESTSTATE_JustCompleted);
+        D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed);
+        QUEST_SetQuestRecordState(pQuestArgs->pGame, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_JustCompleted);
       }
     } else if (nNPCNo == 0xf4 && nMessageIndex == 0x7d) {
       D2QuestDataA2Q0Strc* pQuestDataEx = pQuestData->pQuestSpecificData.pA2Q0; // steer-ok: the original loads pQuestSpecificData before the GUID null test
@@ -55,17 +45,17 @@ void __fastcall Q08_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* const pQuestRecord = pPlayerData->pQuestRecord[pGame->nDifficulty];
     if (nTargetClassId == 0xc9) {
-      /* GetQuestState(rec, QUEST_SpokeToJerhyn, QUESTSTATE_Completed=0) — if NOT
-                         done, show Jerhyn's gossip line */ BVar1 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SpokeToJerhyn, QUESTSTATE_Completed);
+      /* GetQuestState(rec, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed=0) — if NOT
+                         done, show Jerhyn's gossip line */ BVar1 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed);
       if (!BVar1) {
         AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0xc9, 0);
         return;
       }
     } else if (nTargetClassId == 0xf4) {
       pA2Q0Data = pQuestData->pQuestSpecificData.pA2Q0;
-      /* GetQuestState(rec, QUEST_TheSearchForCain,
+      /* GetQuestState(rec, eD2Quests::QUEST_TheSearchForCain,
                          QUESTSTATE_CannotCompleteQuestInGame=0xe) — Cain-search closed-out self
-                         game; gate Meshif boat gossip */ BVar1 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheSearchForCain, QUESTSTATE_CannotCompleteQuestInGame);
+                         game; gate Meshif boat gossip */ BVar1 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
       if (BVar1 == 1) {
         int32_t nPlayerGUID;
         if (!pQuestArgs->pPlayer) {
@@ -94,8 +84,8 @@ bool __fastcall Q08_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
 bool __fastcall Q08_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     if (nTargetClassId == 0xc9) {
       BOOL BVar1;
-      /* GetQuestState(pBitBuffer, QUEST_SpokeToJerhyn, QUESTSTATE_Completed=0) —
-                         active iff not yet completed */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SpokeToJerhyn, QUESTSTATE_Completed);
+      /* GetQuestState(pBitBuffer, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed=0) —
+                         active iff not yet completed */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed);
       /* If not state completed: active */ if (!BVar1) {
         return true;
       }
@@ -115,15 +105,15 @@ void __fastcall Q08_Callback10_PlayerLeavesGame(D2QuestDataStrc * pQuestData, D2
 // 1.14d mac: 0022205e
 void __fastcall Q08_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
-    /* GetQuestState(rec, QUEST_SpokeToJerhyn, QUESTSTATE_Completed=0) — if
+    /* GetQuestState(rec, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed=0) — if
                          already done, re-fire JustCompleted */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SpokeToJerhyn, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
       return;
     }
 
-    /* SetQuestRecordState(game, QUEST_SpokeToJerhyn, QUESTSTATE_JustCompleted=0xd)
-                         — re-open Warriv->Act3 travel */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_SpokeToJerhyn, QUESTSTATE_JustCompleted);
+    /* SetQuestRecordState(game, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_JustCompleted=0xd)
+                         — re-open Warriv->Act3 travel */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_SpokeToJerhyn, eD2QuestState::QUESTSTATE_JustCompleted);
 }
 
 // A2Q0 QUEST_SpokeToJerhyn — InitData (quest registration). Zeroes state-fn table, wires handlers: [0]=Callback_00 (talk/gossip), [0x0a]=Callback_10 (player leave), [0x0b]=Callback_11 (Jerhyn-complete + Meshif add), [0x0d]=Callback_13 (rejoin re-sync). Sets NPC gossip table (Jerhyn 0xc9 / string 0xfd), nQuestIdReal=QUEST_SpokeToJerhyn, status+active filters; allocs 0x84-byte A2Q0 quest data and zeroes its GUID player-count.
@@ -140,7 +130,7 @@ void __fastcall Q08_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA2Q0 = 0;
-    pQuestData->nQuestIdReal = QUEST_SpokeToJerhyn;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_SpokeToJerhyn;
     pQuestData->fpStatusFilter = Q08_StatusFilter;
     pQuestData->fpActiveFilter = Q08_ActiveFilter;
     D2QuestDataA2Q0Strc* pQuestSpecificData = D2_NEW_POOL_AT(pSVar1->pMemoryPool, D2QuestDataA2Q0Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q0.cpp", 0xac);

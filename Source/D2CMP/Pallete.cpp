@@ -5,9 +5,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnTileEntryEnum
 #define RECON_FPTD_pfnTileEntryEnum
 typedef void (__fastcall *pfnTileEntryEnum)(D2TileLibraryEntryStrc * pTileEntry, void * pContext);

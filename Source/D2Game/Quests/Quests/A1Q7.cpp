@@ -10,9 +10,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::A1Q7 {
 
 using ::D2Common::Units::GetClassIdInline;
@@ -28,22 +25,22 @@ void __fastcall Q07_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       return;
     }
 
-    D2QuestDataStrc* pQ1Data = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_DenOfEvil);
-    int bDenJustCompleted = QUEST_GetQuestRecordState(pQuestArgs->pGame, QUEST_DenOfEvil, 0xd);
+    D2QuestDataStrc* pQ1Data = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_DenOfEvil);
+    int bDenJustCompleted = QUEST_GetQuestRecordState(pQuestArgs->pGame, eD2Quests::QUEST_DenOfEvil, 0xd);
     if (!bDenJustCompleted && pQ1Data->bIsNotIntroduction != '\0') {
       D2UnitDataPlayerStrc* pPlayerData;
       pGame = pQuestArgs->pGame;
       pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
       pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-      /* GetQuestState(player, Q1 DenOfEvil, QUESTSTATE_Completed=0): is Q1 fully done
-                         for self player? */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
+      /* GetQuestState(player, Q1 DenOfEvil, eD2QuestState::QUESTSTATE_Completed=0): is Q1 fully done
+                         for self player? */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
       if (!bQuestState) {
-        /* GetQuestState(player, Q1 DenOfEvil, QUESTSTATE_JustCompleted=0xd): Q1 just
-                         turned in self session? */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_JustCompleted);
+        /* GetQuestState(player, Q1 DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted=0xd): Q1 just
+                         turned in self session? */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted);
         if (!bQuestState) {
-          /* GetQuestState(player, Q1 DenOfEvil, QUESTSTATE_RewardAwaits=1): Q1 done,
+          /* GetQuestState(player, Q1 DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits=1): Q1 done,
                          reward (skill point) not yet collected? If none of these 3 set -> Q1 still
-                         open -> emit unfinished-Q1 gossip. */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+                         open -> emit unfinished-Q1 gossip. */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
           if (!bQuestState) {
             nGossipVariantMod2 = D2Common::Seed::UNIT_GetModuloFromSeed(&pQuestArgs->pPlayer->sSeed, 2);
             AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x10a, nGossipVariantMod2);
@@ -80,25 +77,25 @@ bool __fastcall Q07_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
     D2BitBufferStrc* pPlayerBitBuffer;
     if (nTargetClassId == 0x10a) {
       D2QuestDataStrc* pQ1Data;
-      pQ1Data = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_DenOfEvil);
+      pQ1Data = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_DenOfEvil);
       /* If not introduction to Q1 */ if (pQ1Data->bIsNotIntroduction != '\0') {
         /* QUEST_GetQuestRecordState(Q1 DenOfEvil, 0xd): game-wide JustCompleted-in-game
                          flag; if set, gossip inactive. */ /* Check if game quest state for Q1 contains 13 (completed and reward used in
-                         same game ?) */ nQ1RecordState = QUEST_GetQuestRecordState(pQuestData->pGame, QUEST_DenOfEvil, 0xd);
+                         same game ?) */ nQ1RecordState = QUEST_GetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_DenOfEvil, 0xd);
         /* If yes ? */ if (!nQ1RecordState) {
           pGame = pQuestData->pGame;
           pPlayerData = D2Common::Units::GetPlayerData(pUnit);
           pPlayerBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-          /* GetQuestState(player, Q1 DenOfEvil, QUESTSTATE_Completed=0): Q1 fully done
-                         for self player? */ bQuestState = D2Common::QuestRecord::GetQuestState(pPlayerBitBuffer, QUEST_DenOfEvil, QUESTSTATE_Completed);
+          /* GetQuestState(player, Q1 DenOfEvil, eD2QuestState::QUESTSTATE_Completed=0): Q1 fully done
+                         for self player? */ bQuestState = D2Common::QuestRecord::GetQuestState(pPlayerBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed);
           /* If NPC quest 1 state is different of just completed, completed, reward
                          awaits: active.
                          Otherwise: inactive */ if (!bQuestState) {
-            /* GetQuestState(player, Q1 DenOfEvil, QUESTSTATE_JustCompleted=0xd): Q1 just
-                         turned in self session? */ bQuestState = D2Common::QuestRecord::GetQuestState(pPlayerBitBuffer, QUEST_DenOfEvil, QUESTSTATE_JustCompleted);
+            /* GetQuestState(player, Q1 DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted=0xd): Q1 just
+                         turned in self session? */ bQuestState = D2Common::QuestRecord::GetQuestState(pPlayerBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_JustCompleted);
             if (!bQuestState) {
-              /* GetQuestState(player, Q1 DenOfEvil, QUESTSTATE_RewardAwaits=1): Q1 done,
-                         reward unclaimed? All 3 zero -> Q1 still open -> gossip ACTIVE. */ bQuestState = D2Common::QuestRecord::GetQuestState(pPlayerBitBuffer, QUEST_DenOfEvil, QUESTSTATE_RewardAwaits);
+              /* GetQuestState(player, Q1 DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits=1): Q1 done,
+                         reward unclaimed? All 3 zero -> Q1 still open -> gossip ACTIVE. */ bQuestState = D2Common::QuestRecord::GetQuestState(pPlayerBitBuffer, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_RewardAwaits);
               if (!bQuestState) {
                 return true;
               }
@@ -121,7 +118,7 @@ void __fastcall Q07_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->bIsActive = '\x01';
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
-    pQuestData->nQuestIdReal = QUEST_UnknownDuplicate2;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_UnknownDuplicate2;
     pQuestData->fpStatusFilter = Q07_StatusFilter;
     pQuestData->fpActiveFilter = Q07_ActiveFilter;
 }

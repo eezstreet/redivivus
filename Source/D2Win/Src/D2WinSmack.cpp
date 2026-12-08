@@ -8,8 +8,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Win/Src/D2WinSmack.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -19,7 +17,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinSmack) == 0x150, "D2_NEW_AT(D2WinSmack): the 32-bit layout must be the 0x150 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_OnPress
 #define RECON_FPTD_OnPress
@@ -80,7 +77,7 @@ char * __stdcall D2COMP_GetTitleFromProgress(int nCharClass, int32_t nActsComple
 // Loads and decodes Smacker video file into D2WinSmack control. Copies file path to field 0x40, closes previous smacker context, decodes new smacker to field 0x140. Stores path in global gpSmackerVideoBuffer and flags in gbSmackerVideoFlags.
 // 1.14d mac: 0004d123
 BOOL __stdcall D2WINSMACK_LoadAndDecodeSmacker(::D2WinSmack * pSmack, char * szFilePath, int32_t nFlags) {
-    if (pSmack->sControl.neD2FormType != FORM_Smack) {
+    if (pSmack->sControl.neD2FormType != eD2FormType::FORM_Smack) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x53);
       exit(-1);
     }
@@ -96,7 +93,7 @@ BOOL __stdcall D2WINSMACK_LoadAndDecodeSmacker(::D2WinSmack * pSmack, char * szF
 // Closes smacker context and optionally deletes temporary file. Checks form type is FORM_Smack (9), closes smacker context at pContext field, deletes file at field 0x40 if gbSmackerKeepTempFile is zero.
 // 1.14d mac: 0004d1cc
 BOOL __stdcall D2WINSMACK_CloseAndDeleteFile(::D2WinSmack * pSmack) {
-    if (pSmack->sControl.neD2FormType != FORM_Smack) {
+    if (pSmack->sControl.neD2FormType != eD2FormType::FORM_Smack) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x66);
       exit(-1);
     }
@@ -111,7 +108,7 @@ BOOL __stdcall D2WINSMACK_CloseAndDeleteFile(::D2WinSmack * pSmack) {
 
 // 1.14d mac: 0004d230
 BOOL __fastcall FORMS_DestroyD2WinSmack(::D2WinSmack * pSmack) {
-    if (pSmack->sControl.neD2FormType != FORM_Smack) {
+    if (pSmack->sControl.neD2FormType != eD2FormType::FORM_Smack) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8c);
       exit(-1);
     }
@@ -122,7 +119,7 @@ BOOL __fastcall FORMS_DestroyD2WinSmack(::D2WinSmack * pSmack) {
 
 // 1.14d mac: 0004d029 D2Win::Src::D2WinSmack::Draw
 BOOL __fastcall Draw(::D2WinSmack * pSmack) {
-    if (pSmack->sControl.neD2FormType != FORM_Smack) {
+    if (pSmack->sControl.neD2FormType != eD2FormType::FORM_Smack) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa4);
       exit(-1);
     }
@@ -148,7 +145,7 @@ BOOL __fastcall Draw(::D2WinSmack * pSmack) {
 BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
     BOOL bOnPressResult;
     ::D2WinSmack* pSmack = (::D2WinSmack*)pControlMsg->pControl;
-    if (pSmack->sControl.neD2FormType != FORM_Smack) {
+    if (pSmack->sControl.neD2FormType != eD2FormType::FORM_Smack) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xc0);
       exit(-1);
     }
@@ -171,7 +168,7 @@ BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
 ::D2WinSmack * __fastcall D2WinSmack(int32_t nPosX, int32_t nPosY, int32_t nWidth, int32_t nHeight, OnPress pfnOnPress) {
     ::D2WinSmack* pSmack = D2_NEW_AT(::D2WinSmack, ".\\Src\\D2WinSmack.cpp", 0x23);
     memset(pSmack, 0, sizeof(*pSmack));
-    pSmack->sControl.neD2FormType = FORM_Smack;
+    pSmack->sControl.neD2FormType = eD2FormType::FORM_Smack;
     pSmack->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     pSmack->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[2];
     pSmack->sControl.dwSizeX = nWidth;

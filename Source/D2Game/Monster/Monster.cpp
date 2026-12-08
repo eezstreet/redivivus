@@ -23,9 +23,6 @@
 #include "Source/D2Game/Monster/Monster.data.h"
 #include "Source/D2Game/Unit/Monster.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
 typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
@@ -71,7 +68,7 @@ D2MonPropTxt * __fastcall MONSTER_GetMonPropTxtRecord(int32_t nClassId) {
 
 // 1.14d mac: 001d6e83
 void __fastcall SetAiState(D2UnitStrc * pMonster, int nAiState) {
-    if (!(pMonster && pMonster->eUnitType == UNIT_MONSTER && pMonster->pUnitData.pUnitDataMonster)) {
+    if (!(pMonster && pMonster->eUnitType == eD2UnitType::UNIT_MONSTER && pMonster->pUnitData.pUnitDataMonster)) {
       return;
     }
 
@@ -79,7 +76,7 @@ void __fastcall SetAiState(D2UnitStrc * pMonster, int nAiState) {
 }
 
 int __fastcall GetAiState(D2UnitStrc * pUnit) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : 0)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : 0)) {
       return 1;
     }
 
@@ -88,7 +85,7 @@ int __fastcall GetAiState(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001d6ec1
 void __fastcall SetLevelId(D2UnitStrc * pUnit, eD2LevelId eLevel) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
       return;
     }
 
@@ -97,8 +94,8 @@ void __fastcall SetLevelId(D2UnitStrc * pUnit, eD2LevelId eLevel) {
 
 // 1.14d mac: 001d6edf
 eD2LevelId __fastcall GetMonsterArea(D2UnitStrc * pUnit) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : 0)) {
-      return LEVEL_None;
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : 0)) {
+      return eD2LevelId::LEVEL_None;
     }
 
     return pUnit->pUnitData.pUnitDataMonster->eLevelId;
@@ -106,7 +103,7 @@ eD2LevelId __fastcall GetMonsterArea(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001d6efc
 uint32_t __fastcall GetMonsterFlags(D2UnitStrc * pUnit, uint16_t eFlag) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : 0)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : 0)) {
       return 0;
     }
 
@@ -115,7 +112,7 @@ uint32_t __fastcall GetMonsterFlags(D2UnitStrc * pUnit, uint16_t eFlag) {
 
 // 1.14d mac: 001d6f24
 void __fastcall SetUnsetSummonerFlags(D2UnitStrc * pUnit, uint16_t nSummonerFlag, BOOL bSetUnset) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER)) {
       return;
     }
 
@@ -138,7 +135,7 @@ void __fastcall MONSTER_SetVelocityAndTransition(::SGAMEDATA * pGame, D2UnitStrc
     eD2MonsterAnimMode nUnitMode;
     D2ModeChangeStrc killData;
     if (!pUnit) {
-      nUnitMode = Death;
+      nUnitMode = eD2MonsterAnimMode::Death;
     } else {
       int32_t nClassId;
       nClassId = pUnit->nClassId;
@@ -193,7 +190,7 @@ void __fastcall MONSTER_FreeAllResources(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     if (pUnit->pHoverText) {
       D2Common::Chat::Free(pGame->pMemoryPool, pUnit->pHoverText);
     }
-    if (pUnit->eUnitType == UNIT_MONSTER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
       D2UnitDataMonsterStrc* pMonsterData = pUnit->pUnitData.pUnitDataMonster;
       if (pMonsterData) {
         Ai::AiGeneral::FreeMonsterAi(pGame, pMonsterData->pAiGeneralOrClientFlags.pAiGeneral);
@@ -231,27 +228,27 @@ void __fastcall MONSTERAI_RescheduleThink(::SGAMEDATA * pGame, D2UnitStrc * pUni
     }
 
     eD2MonsterAnimMode eMonAnimMode = pUnit->eAnimMode.eMonsterMode;
-    if (eMonAnimMode == eD2MonsterAnimMode_ns::Neutral) {
+    if (eMonAnimMode == eD2MonsterAnimMode::Neutral) {
       GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0);
       GAME::Event::SetEvent(pGame, pUnit, 2, pGame->dwGameFrame + 2, 0, 0);
     } else {
-      if (eMonAnimMode == eD2MonsterAnimMode_ns::Dead) {
+      if (eMonAnimMode == eD2MonsterAnimMode::Dead) {
         return;
       }
-      if (eMonAnimMode == Death) {
+      if (eMonAnimMode == eD2MonsterAnimMode::Death) {
         return;
       }
     }
 
     eD2MonsterClassId nMonBaseId = static_cast<eD2MonsterClassId>(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetBaseId(pUnit));
     switch (static_cast<eD2MonsterClassId>(dummy_ClampIndex(static_cast<int>(nMonBaseId)))) {
-      case MonsterUnitCarrionBird1:
+      case eD2MonsterClassId::MonsterUnitCarrionBird1:
 
-      case MonsterUnitGloam1:
+      case eD2MonsterClassId::MonsterUnitGloam1:
 
-      case MonsterUnitDesertWing:
+      case eD2MonsterClassId::MonsterUnitDesertWing:
 
-      case MonsterUnitDweller:
+      case eD2MonsterClassId::MonsterUnitDweller:
         GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0);
       GAME::Event::SetEvent(pGame, pUnit, 2, pGame->dwGameFrame + 2, 0, 0);
     }
@@ -287,7 +284,7 @@ void __fastcall MONSTER_InitLevelDifficultyScaling(::SGAMEDATA * pGame, D2Monste
     }
 
     memset(pMonsterLevelData, 0, sizeof(*pMonsterLevelData));
-    if (!((pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
+    if (!((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
       return;
     }
 
@@ -323,18 +320,18 @@ void __fastcall MONSTER_InitLevelDifficultyScaling(::SGAMEDATA * pGame, D2Monste
 // Randomises the 16 visual component slots of a monster unit. Two paths: if pMonRegionField is 0 or its byte[3] is 0, iterates all 16 component indices via GetComponentsData and seeds each slot by RNG (power-of-two fast-path uses bitmask; otherwise modulo). Writes results into pUnitData->szCharName+4. If pMonRegionField has a count in byte[3], uses RANDOM_RandomNumberSelector to pick one appearance entry from the pMonRegionField table and writes it into pUnitData->sSeed/nPlayerGUID/nModSeed fields. No-ops on null unit or non-monster.
 // 1.14d mac: 001d7ef2
 void __fastcall MONSTER_RollComponentAppearance(D2MonsterRegionFieldStrc * pMonRegionField, D2UnitStrc * pUnit) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 
     if (pMonRegionField && pMonRegionField->pad > 0) {
       D2MonsterRegionFieldSubStrc* pVariant = &pMonRegionField->aArray[D2Common::Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, (uint32_t)pMonRegionField->pad)];
-      D2MonsterRegionFieldSubStrc* pComponents = (D2MonsterRegionFieldSubStrc*)(pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->Components : nullptr);
+      D2MonsterRegionFieldSubStrc* pComponents = (D2MonsterRegionFieldSubStrc*)(pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->Components : nullptr);
       if (pComponents) {
         *pComponents = *pVariant;
       }
     } else {
-      uint8_t* pComponents = pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->Components : nullptr;
+      uint8_t* pComponents = pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster ? pUnit->pUnitData.pUnitDataMonster->Components : nullptr;
       int32_t nComponent = 0;
       int32_t nCount = 16;
       do {
@@ -347,7 +344,7 @@ void __fastcall MONSTER_RollComponentAppearance(D2MonsterRegionFieldStrc * pMonR
 // 2022.01.09 - dzik
 BOOL __fastcall CheckComponents(D2UnitStrc * pUnit) {
     const uint8_t* pComponents;
-    if (!pUnit || pUnit->eUnitType != UNIT_MONSTER) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
       pComponents = nullptr;
     } else {
       D2UnitDataMonsterStrc* pMonsterData = pUnit->pUnitData.pUnitDataMonster;
@@ -376,7 +373,7 @@ void __fastcall MONSTER_CreateAndEquipItem(::SGAMEDATA * pGame, D2UnitStrc * pUn
     bool bEquipSuccess;
     int32_t nItemClassId;
     int32_t nDurStatLayer;
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return;
     }
     if (!pUnit->pInventory) {
@@ -394,7 +391,7 @@ void __fastcall MONSTER_CreateAndEquipItem(::SGAMEDATA * pGame, D2UnitStrc * pUn
       return;
     }
 
-    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItemUnit, ITEMFLAG_MONSTER, 1);
+    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItemUnit, eD2ItemFlag::ITEMFLAG_MONSTER, 1);
     D2Common::ITEMS::Items::SetBodyLoc(pItemUnit, static_cast<eD2BodyLoc>(pItemCodeEntry->nBodyLoc));
     if (pItemCodeEntry->nBodyLoc == '\0') {
       return;
@@ -408,7 +405,7 @@ void __fastcall MONSTER_CreateAndEquipItem(::SGAMEDATA * pGame, D2UnitStrc * pUn
       return;
     }
 
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pItemUnit, UNITSTAT_durability, D2Common::Stats::StatsEx::STATLIST_GetMaxDurabilityFromUnit(pItemUnit), 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pItemUnit, eD2UnitStat::UNITSTAT_durability, D2Common::Stats::StatsEx::STATLIST_GetMaxDurabilityFromUnit(pItemUnit), 0);
 }
 
 // Server-side: fully initializes a spawned monster's stats/skills/inventory. Bails unless pUnit is a valid UNIT_MONSTER with MonStats/MonStatsEx records. Rolls component appearance, applies act-boss name bytes (classId 0x137/0x138), computes level/difficulty scaling (player-count multipliers), then SETs resistances, block, attack/velocity/animrate, HP (rolled min..max + player% bonus, capped 0x7FFFFF, x256), armorclass, experience and HP-regen via STATLIST_SetUnitStat. Applies difficulty scaling, attaches a second stat list, creates player or NPC inventory, builds the skills list (8 skills from MonStatsEx with level bonus + mode), sets CANBEATTACKED/PETIGNORE flags, rolls up-to-6 random monster properties (MonProp txt, per-difficulty chance), and equips summon items. Halts on bad HP-regen value.
@@ -446,7 +443,7 @@ static void __stdcall MONSTER_InitStats(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
 
     eD2UnitType eUnitType = MONSTER_GetUnitType(pUnit);
     int nClassId = pUnit->nClassId;
-    if (eUnitType != UNIT_MONSTER) {
+    if (eUnitType != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 
@@ -466,11 +463,11 @@ static void __stdcall MONSTER_InitStats(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
     }
 
     MONSTER_RollComponentAppearance(pMonRegionField, pUnit);
-    switch (nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? nClassId : -1) {
-      case 0x137:
+    switch (static_cast<eD2MonsterClassId>(nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? nClassId : -1)) {
+      case eD2MonsterClassId::MonsterUnitAbyssKnight:
         UNIT::Monster::SetComponent(pUnit, 10, (uint8_t)D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, 4));
         break;
-      case 0x138:
+      case eD2MonsterClassId::MonsterUnitOblivionKnight1:
         {
           uint8_t nComponent = (uint8_t)D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, 4);
           UNIT::Monster::SetComponent(pUnit, 10, nComponent);
@@ -497,20 +494,20 @@ static void __stdcall MONSTER_InitStats(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
     }
 
     D2Common::Stats::StatsEx::AllocStatListEx(pUnit, 0, (fpStatListExChangeCb)ITEMS::ItemMode::STATSLISTEX_FunctionCallback, pGame);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_level, nMonLevel, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_monster_playercount, nPlayerCount, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_damageresist, pMonStatsTxt->aResDm[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_magicresist, pMonStatsTxt->aResMa[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_fireresist, pMonStatsTxt->aResFi[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_lightresist, pMonStatsTxt->aResLi[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_coldresist, pMonStatsTxt->aResCo[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_poisonresist, pMonStatsTxt->aResPo[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_toblock, pMonStatsTxt->aToBlock[nDifficulty], 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_attackrate, 100, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_velocitypercent, 75, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_other_animrate, 100, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_last_sent_hp_pct, 0x80, 0);
-    BOOL bMultiplayer = pGame->nGameType != SGAMETYPE_BNET_HOST || pGame->eGameType != GAMETYPE_SINGLEPLAYER;
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, nMonLevel, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_monster_playercount, nPlayerCount, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_damageresist, pMonStatsTxt->aResDm[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_magicresist, pMonStatsTxt->aResMa[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_fireresist, pMonStatsTxt->aResFi[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_lightresist, pMonStatsTxt->aResLi[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_coldresist, pMonStatsTxt->aResCo[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_poisonresist, pMonStatsTxt->aResPo[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_toblock, pMonStatsTxt->aToBlock[nDifficulty], 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_attackrate, 100, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, 75, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_other_animrate, 100, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_last_sent_hp_pct, 0x80, 0);
+    BOOL bMultiplayer = pGame->nGameType != eD2HostGameType::SGAMETYPE_BNET_HOST || pGame->eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER;
     D2MonStatsInitStrc sMonStats;
     memset(&sMonStats, 0, sizeof(sMonStats));
     D2Common::DATATBLS::MonsterTbls::MONSTER_CalculateLevelScaledStats(!pUnit ? -1 : pUnit->nClassId, bMultiplayer, nDifficulty, nMonLevel, 7, &sMonStats);
@@ -521,10 +518,10 @@ static void __stdcall MONSTER_InitStats(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
     }
 
     int nMaxHp = nHitpoints << 8;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_maxhp, nMaxHp, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_hitpoints, nMaxHp, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_armorclass, sMonStats.nAC, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_experience, sMonStats.nExp + D2Common::DATATBLS::DataTbls::D2ApplyPercent(sMonStats.nExp, monLevelData.nPlayerMultiplyer2, 100), 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxhp, nMaxHp, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, nMaxHp, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_armorclass, sMonStats.nAC, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_experience, sMonStats.nExp + D2Common::DATATBLS::DataTbls::D2ApplyPercent(sMonStats.nExp, monLevelData.nPlayerMultiplyer2, 100), 0);
     int nRegen = pMonStatsTxt->DamageRegen;
     if (nRegen < 0) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xde);
@@ -544,9 +541,9 @@ static void __stdcall MONSTER_InitStats(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
       }
     }
 
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_hpregen, nHpRegen, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hpregen, nHpRegen, 0);
     D2Common::Monsters::MONSTERS::MONSTER_ApplyDifficultyScaling(pUnit, pGame->bExpansion, pGame->nDifficulty);
-    D2StatListExStrc* pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 1, 0, UNIT_MONSTER, !pUnit ? -1 : pUnit->nUnitGUID);
+    D2StatListExStrc* pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 1, 0, eD2UnitType::UNIT_MONSTER, !pUnit ? -1 : pUnit->nUnitGUID);
     D2Common::Stats::StatsEx::STATLIST_AttachStatListToUnit(pUnit, pStatList, 1);
     if (pMonStatsTxt->aFlagBytes[3] & (uint8_t)Fog::BitBuffer::gadwBitMasks[0]) {
       if (pMonStatsTxt->aFlagBytes[1] & (uint8_t)Fog::BitBuffer::gadwBitMasks[1]) {
@@ -572,10 +569,10 @@ static void __stdcall MONSTER_InitStats(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
 
     D2Common::Monsters::MONSTERS::MONSTERS_OnInitMonster_NoOp(pUnit, monLevelData.nMonsterSkillBonus);
     if (pMonStats2Txt->aFlagBytes[1] & (uint8_t)Fog::BitBuffer::gadwBitMasks[1]) {
-      pUnit->eUnitFlags |= UNITFLAG_CANBEATTACKED;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_CANBEATTACKED;
     }
     if (pMonStatsTxt->aFlagBytes[2] & (uint8_t)Fog::BitBuffer::gadwBitMasks[3]) {
-      pUnit->eUnitFlags |= UNITFLAG_PETIGNORE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_PETIGNORE;
     }
 
     D2MonPropTxt* pMonPropTxt = MONSTER_GetMonPropTxtRecord(pUnit->nClassId);
@@ -603,12 +600,12 @@ void __fastcall STRUCT_FillDataMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, 
     D2UnitDataMonsterStrc* pUnitDataMonster;
     int32_t nClassId;
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_ISVALIDTARGET | UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISVALIDTARGET | eD2UnitFlags::UNITFLAG_TARGETABLE;
       pUnit->nUnitGUID = dwUnitGUID;
     }
 
     GAME::Event::EVENT_ClearTimerList(pGame, pUnit);
-    if (!pUnit || pUnit->eUnitType != UNIT_MONSTER) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER) {
       pUnitDataMonster = 0;
     } else {
       pUnitDataMonster = pUnit->pUnitData.pUnitDataMonster;
@@ -629,7 +626,7 @@ void __fastcall STRUCT_FillDataMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, 
     pUnitDataMonster->pMonStatsTxt = pMonStatsTxt;
     D2MonsterRegionFieldStrc* pSpawnCountResult = MonsterRegion::InitializeSpawnCount(pGame->pMonsterRegion, pRoom, pUnit);
     MONSTER_InitStats(pGame, pRoom, pSpawnCountResult, pUnit);
-    if (!pUnit || pUnit->eUnitType != UNIT_MONSTER || !pUnit->pUnitData.pUnitDataMonster) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER || !pUnit->pUnitData.pUnitDataMonster) {
       pAiGeneralInit = 0;
     } else {
       pAiGeneralInit = pUnit->pUnitData.pUnitDataMonster->pAiGeneralOrClientFlags.pAiGeneral;
@@ -638,18 +635,18 @@ void __fastcall STRUCT_FillDataMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, 
     AI::AttachCorrectAiFunctionToMonster(pGame, pUnit, pAiGeneralInit, 0);
     eD2LevelId eRoomLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     if (pUnit) {
-      if (pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
         pUnit->pUnitData.pUnitDataMonster->eLevelId = eRoomLevelId;
       }
 
       eAnimMode = pUnit->eAnimMode.eMonsterMode;
-      if (eAnimMode != Death && eAnimMode != eD2MonsterAnimMode_ns::Dead) {
+      if (eAnimMode != eD2MonsterAnimMode::Death && eAnimMode != eD2MonsterAnimMode::Dead) {
         Quests::QUESTS::AttachToUnit(pGame, pUnit, pRoom, 1);
         UNIT::SUnit::InitAnimFrame(pUnit);
         return;
       }
     } else {
-      eAnimMode = Death;
+      eAnimMode = eD2MonsterAnimMode::Death;
     }
 
     UNIT::SUnit::FreeCombatAndChangeAnimMode(pGame, pUnit, static_cast<DWORD>(eAnimMode));
@@ -658,7 +655,7 @@ void __fastcall STRUCT_FillDataMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, 
 
 // 1.14d mac: 001d8004
 BOOL __fastcall MONSTER_TransformMonsterClass(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWORD nMonStatId, DWORD nUpdateFlags) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER) {
       D2MonStatsTxt* pMonStatsTxt;
       if (!(pMonStatsTxt = (int)nMonStatId >= 0 && (int)nMonStatId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nMonStatId : nullptr)) {
         return 0;

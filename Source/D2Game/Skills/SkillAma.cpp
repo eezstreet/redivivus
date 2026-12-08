@@ -32,9 +32,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::SKILLS::SkillAma {
 
 // 1.14d mac: 00245d19
@@ -78,7 +75,7 @@ BOOL __fastcall SKILLAMA_SrvStFn06_PowerStrike(::SGAMEDATA * pGame, D2UnitStrc *
     sDamage.wResultFlags = UNIT::SUnitDmg::DAMAGE_CalculateHitCheck(pGame, pUnit, pUnit2, 0, 0);
     if (sDamage.wResultFlags & 1U) {
       sDamage.dwEnDmgPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
-      if ((uint8_t)pSkillsTxt->EType > ELEMENTAL_NONE) {
+      if ((uint8_t)pSkillsTxt->EType > eD2ElementalDamageType::ELEMENTAL_NONE) {
         sDamage.dwConvPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[3], eSkill, nSkillLvl);
         if (sDamage.dwConvPct > 0) {
           sDamage.nConvType = static_cast<uint8_t>(pSkillsTxt->EType);
@@ -96,14 +93,14 @@ BOOL __fastcall SKILLAMA_SrvStFn06_PowerStrike(::SGAMEDATA * pGame, D2UnitStrc *
 static void __stdcall UseQuanityAndDurability(::SGAMEDATA * pGame, int32_t nChancePct, int32_t nDurabilityLoss, D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     int nCurrentDurability;
     uint32_t sNewSeed;
-    uint32_t bIsWeapon = D2Common::ITEMS::Items::ITEMS_IsA(pUnit2, ITEMTYPE_Weapon);
+    uint32_t bIsWeapon = D2Common::ITEMS::Items::ITEMS_IsA(pUnit2, eD2ItemTypes::ITEMTYPE_Weapon);
     if (!bIsWeapon) {
       return;
     }
 
     BOOL fIsStackableCheck = D2Common::ITEMS::Items::IsStackable(pUnit2);
     if (fIsStackableCheck) {
-      nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit2, UNITSTAT_quantity, 0);
+      nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit2, eD2UnitStat::UNITSTAT_quantity, 0);
       if (nCurrentDurability > 0) {
         sNewSeed = D2_SeedRoll(&pUnit->sSeed);
         if ((int)(sNewSeed % 100) < nChancePct) {
@@ -116,10 +113,10 @@ static void __stdcall UseQuanityAndDurability(::SGAMEDATA * pGame, int32_t nChan
       if (bIsWeapon) {
         sNewSeed = D2_SeedRoll(&pUnit->sSeed);
         if ((int)(sNewSeed % 100) < nChancePct) {
-          nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit2, UNITSTAT_durability, 0);
+          nCurrentDurability = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit2, eD2UnitStat::UNITSTAT_durability, 0);
           bIsWeapon = nCurrentDurability - nDurabilityLoss;
           if ((int)bIsWeapon >= 0 && bIsWeapon) {
-            D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit2, UNITSTAT_durability, bIsWeapon, 0);
+            D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit2, eD2UnitStat::UNITSTAT_durability, bIsWeapon, 0);
             GAME::SCmd::NET_D2GS_SERVER_Send_0x3E_UpdateItemStats(UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\SKILLS\\SkillAma.cpp", 0x9b), pUnit2, true, 0x48, bIsWeapon, 0);
             return;
           }
@@ -154,7 +151,7 @@ BOOL __fastcall SKILLAMA_SrvStFn07_Impale(::SGAMEDATA * pGame, D2UnitStrc * pUni
       if (sDamage.wResultFlags & 1U) {
         nCalcVal = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
         sDamage.dwPhysDamage = UNIT::SUnitDmg::DAMAGE_CalculatePhysicalDamage(pUnit, 1, nullptr, 0, 0, nCalcVal, 0, pSkillsTxt->SrcDam);
-        if ((uint8_t)pSkillsTxt->EType > ELEMENTAL_NONE) {
+        if ((uint8_t)pSkillsTxt->EType > eD2ElementalDamageType::ELEMENTAL_NONE) {
           sDamage.dwConvPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[3], eSkill, nSkillLvl);
           if (sDamage.dwConvPct > 0) {
             sDamage.nConvType = static_cast<uint8_t>(pSkillsTxt->EType);
@@ -296,7 +293,7 @@ BOOL __fastcall SKILLAMA_SrvStFn37_MultiStrike(::SGAMEDATA * pGame, D2UnitStrc *
 
     nMeleeRangePlusFour = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
     D2Common::Skills::SKILL_SetParam1(pSkill, nMeleeRangePlusFour);
-    eD2UnitType eTargetType = UNIT_COUNT;
+    eD2UnitType eTargetType = eD2UnitType::UNIT_COUNT;
     if (pTarget) {
       eTargetType = pTarget->eUnitType;
     }
@@ -342,7 +339,7 @@ BOOL __fastcall SKILLAMA_SrvStFn10_LightningStrike(::SGAMEDATA * pGame, D2UnitSt
       nDamageRoll = D2Common::Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, nMaxDmg - nMinDmg);
       sDamage.dwLtngDamage = nDamageRoll + nMinDmg;
       sDamage.dwEnDmgPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
-      if ((uint8_t)pSkillsTxt->EType > ELEMENTAL_NONE) {
+      if ((uint8_t)pSkillsTxt->EType > eD2ElementalDamageType::ELEMENTAL_NONE) {
         sDamage.dwConvPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[3], eSkill, nSkillLvl);
         if (sDamage.dwConvPct > 0) {
           sDamage.nConvType = static_cast<uint8_t>(pSkillsTxt->EType);
@@ -415,13 +412,13 @@ BOOL __fastcall Skills_SrvDoFunc_007_Jab(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     int nUnitType = !pUnit ? 6 : static_cast<int>(pUnit->eUnitType);
     uint32_t nToHitBonusExtra = D2Common::Skills::SKILLS_CalcToHit(pUnit, eSkill, nSkillLvl);
     if (nUnitType == 1) {
-      Monsters::MONSTER_RecalculateCombatStats(pUnit, static_cast<int32_t>(eD2MonsterAnimMode_ns::Skill1));
+      Monsters::MONSTER_RecalculateCombatStats(pUnit, static_cast<int32_t>(eD2MonsterAnimMode::Skill1));
     }
 
     sDamage.wResultFlags = UNIT::SUnitDmg::DAMAGE_CalculateHitCheck(pGame, pUnit, pTarget, nToHitBonusExtra, 0);
     if (sDamage.wResultFlags & 1U) {
       sDamage.dwEnDmgPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
-      if ((uint8_t)pSkillsTxt->EType > ELEMENTAL_NONE) {
+      if ((uint8_t)pSkillsTxt->EType > eD2ElementalDamageType::ELEMENTAL_NONE) {
         sDamage.dwConvPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[3], eSkill, nSkillLvl);
         if (sDamage.dwConvPct > 0) {
           sDamage.nConvType = static_cast<uint8_t>(pSkillsTxt->EType);
@@ -455,7 +452,7 @@ BOOL __fastcall Skills_SrvDoFunc_008_MultipleShot(::SGAMEDATA * pGame, D2UnitStr
     uint32_t nTargetY;
     uint32_t nTargetX;
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2SkillsTxt* pSkillTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
@@ -464,7 +461,7 @@ BOOL __fastcall Skills_SrvDoFunc_008_MultipleShot(::SGAMEDATA * pGame, D2UnitStr
     if (bHasTargetPos) {
       uint32_t nArrowSpread = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl);
       eD2UnitType eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nDirX = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nDirX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -474,7 +471,7 @@ BOOL __fastcall Skills_SrvDoFunc_008_MultipleShot(::SGAMEDATA * pGame, D2UnitStr
 
       nDirX = nTargetX - nDirX;
       eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nDirY = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nDirY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -500,7 +497,7 @@ BOOL __fastcall Skills_SrvDoFunc_008_MultipleShot(::SGAMEDATA * pGame, D2UnitStr
       }
 
       nCenterCount = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[2], eSkill, nSkillLvl);
-      if (nCenterCount == SKILL_Attack) {
+      if (nCenterCount == eD2Skills::SKILL_Attack) {
         nCenterCount = nArrowSpread;
       }
 
@@ -522,8 +519,8 @@ BOOL __fastcall Skills_SrvDoFunc_008_MultipleShot(::SGAMEDATA * pGame, D2UnitStr
           MISSILES::Missiles::CreatingMissile(pGame, &sSkillArg);
           nTargetX += nDirX;
           nTargetY += nDirY;
-          eSkill = static_cast<eD2Skills>(static_cast<uint32_t>(eSkill) - static_cast<uint32_t>(SKILL_Kick));
-        } while (eSkill != SKILL_Attack);
+          eSkill = static_cast<eD2Skills>(static_cast<uint32_t>(eSkill) - static_cast<uint32_t>(eD2Skills::SKILL_Kick));
+        } while (eSkill != eD2Skills::SKILL_Attack);
       }
 
       sSkillArg.nFlags &= -65537;
@@ -535,8 +532,8 @@ BOOL __fastcall Skills_SrvDoFunc_008_MultipleShot(::SGAMEDATA * pGame, D2UnitStr
           MISSILES::Missiles::CreatingMissile(pGame, &sSkillArg);
           nTargetX += nDirX;
           nTargetY += nDirY;
-          eSkill = static_cast<eD2Skills>(static_cast<uint32_t>(eSkill) - static_cast<uint32_t>(SKILL_Kick));
-        } while (eSkill != SKILL_Attack);
+          eSkill = static_cast<eD2Skills>(static_cast<uint32_t>(eSkill) - static_cast<uint32_t>(eD2Skills::SKILL_Kick));
+        } while (eSkill != eD2Skills::SKILL_Attack);
       }
 
       sSkillArg.nFlags |= 0x10000;
@@ -565,15 +562,15 @@ void __fastcall SKILLS_AmazonDamagePercentCallback(D2UnitStrc * pUnit, intptr_t 
       return;
     }
 
-    int nCurDamagePercent = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_damagepercent, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_damagepercent, nCurDamagePercent + (int32_t)nDamagePercent, 0);
+    int nCurDamagePercent = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_damagepercent, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_damagepercent, nCurDamagePercent + (int32_t)nDamagePercent, 0);
 }
 
 // Server SrvDoFunc for Guided Arrow (skill 010). Sets UNITFLAG_SKSRVDOFUNC on the caster, selects srvmissilea or srvmissileb depending on weapon class, then spawns the Guided Arrow missile. If a damage-percent calc value is present, attaches the AmazonDamagePercentCallback. Encodes the direction delta (cursor minus caster position) into the missile's TargetY field for homing.
 // 1.14d mac: 002471af
 BOOL __fastcall Skills_SrvDoFunc_010_GuidedArrowLaunch(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2SkillsTxt* pSkillTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
@@ -638,7 +635,7 @@ BOOL __fastcall Skills_SrvDoFunc_010_GuidedArrowLaunch(::SGAMEDATA * pGame, D2Un
 // 1.14d mac: 00247441
 BOOL __fastcall Skills_SrvDoFunc_011_ChargedStrike(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2SkillsTxt* pSkillTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
@@ -778,7 +775,7 @@ BOOL __fastcall Skills_SrvDoFunc_013_MultiHitAttack(::SGAMEDATA * pGame, D2UnitS
       sDamage.wResultFlags = UNIT::SUnitDmg::DAMAGE_CalculateHitCheck(pGame, pUnit, pNextTarget, D2Common::Skills::SKILLS_CalcToHit(pUnit, eSkill, nSkillLvl), 0);
       if (sDamage.wResultFlags & 1U) {
         sDamage.dwEnDmgPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[1], eSkill, nSkillLvl);
-        if ((uint8_t)pSkillTxt->EType > ELEMENTAL_NONE) {
+        if ((uint8_t)pSkillTxt->EType > eD2ElementalDamageType::ELEMENTAL_NONE) {
           sDamage.dwConvPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[3], eSkill, nSkillLvl);
           if (sDamage.dwConvPct > 0) {
             sDamage.nConvType = static_cast<uint8_t>(pSkillTxt->EType);
@@ -838,7 +835,7 @@ BOOL __fastcall Skills_SrvDoFunc_014_LightningStrike(::SGAMEDATA * pGame, D2Unit
     int32_t nSearchRadius = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl);
     uint32_t nAfterGUID = pTarget->nUnitGUID;
     eD2UnitType eUnitType = pTarget->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetY = pTarget->pPath.pStaticPath->nPosY;
     } else if (pTarget->pPath.pDynamicPath) {
       nTargetY = D2Common::PATH::DynamicPath::GetYPos(pTarget->pPath.pDynamicPath);
@@ -847,7 +844,7 @@ BOOL __fastcall Skills_SrvDoFunc_014_LightningStrike(::SGAMEDATA * pGame, D2Unit
     }
 
     eUnitType = pTarget->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetX = pTarget->pPath.pStaticPath->nPosX;
     } else if (pTarget->pPath.pDynamicPath) {
       nTargetX = D2Common::PATH::DynamicPath::GetXPos(pTarget->pPath.pDynamicPath);
@@ -903,7 +900,7 @@ BOOL __fastcall Skills_SrvDoFunc_015_SummonDecoy(::SGAMEDATA * pGame, D2UnitStrc
       byPetType = 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2MonsterCastPetStrc sSummonParams;
@@ -922,10 +919,10 @@ BOOL __fastcall Skills_SrvDoFunc_015_SummonDecoy(::SGAMEDATA * pGame, D2UnitStrc
     D2Common::Units::StoreOwner(pSummon, pUnit);
     int32_t nDecoyHp = D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit);
     nDecoyHp = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nDecoyHp, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[2], eSkill, nSkillLvl), 100);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pSummon, UNITSTAT_hitpoints, nDecoyHp, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pSummon, UNITSTAT_maxhp, nDecoyHp, 0);
-    const int nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pSummon, UNITSTAT_level, nLevel, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pSummon, eD2UnitStat::UNITSTAT_hitpoints, nDecoyHp, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pSummon, eD2UnitStat::UNITSTAT_maxhp, nDecoyHp, 0);
+    const int nLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pSummon, eD2UnitStat::UNITSTAT_level, nLevel, 0);
     SkillNec::SKILLS_SetSummonBaseStats(pGame, pUnit, pSummon, 0, nSkillLvl);
     SkillNec::SKILLNEC_ApplySummonBuffs(pGame, pUnit, pSummon, eSkill, nSkillLvl, 0);
     const int32_t nDuration = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[1], eSkill, nSkillLvl);
@@ -946,7 +943,7 @@ BOOL __fastcall Skills_SrvDoFunc_016_SummonValkyrie(::SGAMEDATA * pGame, D2UnitS
     if (!pUnit) {
       return 0;
     }
-    if (pUnit->eUnitType != UNIT_PLAYER) {
+    if (pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       return 0;
     }
 
@@ -961,7 +958,7 @@ BOOL __fastcall Skills_SrvDoFunc_016_SummonValkyrie(::SGAMEDATA * pGame, D2UnitS
       byPetType = 0;
     }
 
-    pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+    pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     D2MonsterCastPetStrc sSummonParams;
     memset(&sSummonParams, 0, sizeof(sSummonParams));
     sSummonParams.classId = nClassId;
@@ -979,7 +976,7 @@ BOOL __fastcall Skills_SrvDoFunc_016_SummonValkyrie(::SGAMEDATA * pGame, D2UnitS
     SkillNec::SKILLNEC_ApplySummonBuffs(pGame, pUnit, pValkyrie, eSkill, nSkillLvl, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[1], eSkill, nSkillLvl));
     GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pValkyrie, UNITEVENTCALLBACK_AITHINK, 0);
     GAME::Event::SetEvent(pGame, pValkyrie, 2, pGame->dwGameFrame + 0x14, 0, 0);
-    D2Common::DATATBLS::ItemStats::SetState(pValkyrie, STATE_valkyrie, 1);
+    D2Common::DATATBLS::ItemStats::SetState(pValkyrie, eD2States::STATE_valkyrie, 1);
     D2Common::Units::StoreOwner(pValkyrie, pUnit);
     GAME::Targets::CreateUnitNode(pGame, pValkyrie, nullptr, pUnit->nNodeTableIndex);
     return 1;

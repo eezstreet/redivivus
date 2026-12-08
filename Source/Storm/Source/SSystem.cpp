@@ -9,9 +9,6 @@
 #include "Source/Storm/Source/SErr.data.h"
 #include "Source/Storm/Source/SFile.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm::Source::SSystem {
 
 void __stdcall SSYSTEM_Initialize() {

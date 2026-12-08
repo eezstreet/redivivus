@@ -14,9 +14,6 @@ static_assert(sizeof(void*) != 4 || sizeof(TDcmpStruct) == 0x3134, "SMemAlloc(si
 static_assert(sizeof(void*) != 4 || sizeof(D2CompressHuffNodeStrc) == 0x18, "eh vector iterator sizeof(D2CompressHuffNodeStrc): the 32-bit layout must be the 0x18-byte element 1.14d steps by");
 static_assert(sizeof(void*) != 4 || sizeof(D2BitStreamReaderStrc) == 0xc, "the bit reader is {pCur, dwBitBuffer, nBitCount} on 32-bit");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnPkwareRead
 #define RECON_FPTD_pfnPkwareRead
 typedef uint32_t (*pfnPkwareRead)(void * pBuf, uint32_t * pnSize, void * pParam);
@@ -3572,7 +3569,6 @@ void __thiscall COMPRESS_EncodeSymbol(D2CompressEncoderStrc * pEncoder, int nSym
     pParent->pSibling = pNewNode;
     COMPRESS_UpdateFrequencies(pEncoder, pNewNode);
 }
-
 
 void __fastcall COMPRESS_DestroyEncoderContext(D2CompressEncoderStrc * pEncoder) {
     StormLinkStrc** pPrevLink;

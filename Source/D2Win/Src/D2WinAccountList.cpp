@@ -9,8 +9,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Win/D2WinAccountList.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -27,7 +25,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2WinAccountListEntry) == 0x38, "D2
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinAccountList) == 0x58, "D2_NEW_AT(D2WinAccountList): the 32-bit layout must be the 0x58 bytes 1.14d allocates");
 
-
 #ifndef RECON_FPTD_Draw
 #define RECON_FPTD_Draw
 typedef BOOL (__fastcall *Draw)(D2ControlStrc * pControl);
@@ -39,7 +36,7 @@ namespace D2Win::Src::D2WinAccountList {
 // 1.14d mac: 000426bf
 void __fastcall D2WINACCOUNTLIST_FreeAllEntries(::D2WinAccountList * pAccountList) {
     D2WinAccountListEntry* pNextEntry;
-    if (pAccountList->sControl.neD2FormType != FORM_AccountList) {
+    if (pAccountList->sControl.neD2FormType != eD2FormType::FORM_AccountList) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5d);
       exit(-1);
     }
@@ -54,7 +51,7 @@ void __fastcall D2WINACCOUNTLIST_FreeAllEntries(::D2WinAccountList * pAccountLis
 
 // Adds account name to account list. Allocates 0x38 byte entry, copies account name (max 50 chars), prepends to linked list at field 0x10. Validates form type FORM_AccountList (12).
 void __fastcall D2WINACCOUNTLIST_AddAccount(::D2WinAccountList * pAccountList, char * szAccountName) {
-    if (pAccountList->sControl.neD2FormType != FORM_AccountList) {
+    if (pAccountList->sControl.neD2FormType != eD2FormType::FORM_AccountList) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x72);
       exit(-1);
     }
@@ -70,7 +67,7 @@ BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
     D2WinAccountListEntry* pCurEntry;
     int nEntryIdx;
     ::D2WinAccountList* pAccountList = (::D2WinAccountList*)pControlMsg->pControl;
-    if (pAccountList->sControl.neD2FormType != FORM_AccountList) {
+    if (pAccountList->sControl.neD2FormType != eD2FormType::FORM_AccountList) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x10d);
       exit(-1);
     }
@@ -103,7 +100,7 @@ BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
 
 // 1.14d mac: 00042677
 BOOL __fastcall FORMS_DestroyD2WinAccountList(::D2WinAccountList * pAccountList) {
-    if (pAccountList->sControl.neD2FormType != FORM_AccountList) {
+    if (pAccountList->sControl.neD2FormType != eD2FormType::FORM_AccountList) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x50);
       exit(-1);
     }
@@ -114,7 +111,7 @@ BOOL __fastcall FORMS_DestroyD2WinAccountList(::D2WinAccountList * pAccountList)
 
 // 1.14d mac: 0004239f D2Win::Src::D2WinAccountList::Draw
 BOOL __fastcall Draw(::D2WinAccountList * pAccountList) {
-    if (pAccountList->sControl.neD2FormType != FORM_AccountList) {
+    if (pAccountList->sControl.neD2FormType != eD2FormType::FORM_AccountList) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd0);
       exit(-1);
     }
@@ -152,7 +149,7 @@ BOOL __fastcall Draw(::D2WinAccountList * pAccountList) {
     uint32_t dwControlState;
     ::D2WinAccountList* pNewList = D2_NEW_AT(::D2WinAccountList, ".\\Src\\D2WinAccountList.cpp", 0x24);
     memset(pNewList, 0, sizeof(*pNewList));
-    pNewList->sControl.neD2FormType = FORM_AccountList;
+    pNewList->sControl.neD2FormType = eD2FormType::FORM_AccountList;
     pNewList->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     dwControlState = pNewList->sControl.dwState | Fog::BitBuffer::gadwBitMasks[2];
     pNewList->nUserData = nUserData;

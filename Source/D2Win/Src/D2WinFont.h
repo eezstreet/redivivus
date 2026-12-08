@@ -20,47 +20,10 @@ struct D2FontTableHeaderStrc;
 struct D2FontGlyphStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2FontCacheEntryStrc
-#define D2_DEFINED_D2FontCacheEntryStrc
-struct D2FontCacheEntryStrc {
-    /* 0x00 */ struct DC6 * pFontDC6; // struct DC6* font sprite image, freed by IMAGE_FreeImage
-    /* 0x04 */ void * pFontTable; // Allocated font table/cache data, freed by FreeClientMemory
-    /* 0x08 */ struct D2FontTableHeaderStrc * pFontTableHeader; // The loaded font .tbl (same buffer as pFontTable): +8 glyph count, +0xa line height
-    /* 0x0C */ struct D2FontGlyphStrc * pGlyphs; // Glyph array of the loaded .tbl, pFontTableHeader + 0xc (was misnamed szFontTablePath: it is not a path)
-    /* 0x10 */ uint32_t dwLRUTimestamp; // GetTickCount >> 10, used for LRU eviction
-};
-
-#endif // D2_DEFINED_D2FontCacheEntryStrc
-#ifndef D2_DEFINED_D2FontGlyphStrc
-#define D2_DEFINED_D2FontGlyphStrc
-struct D2FontGlyphStrc {
-    /* 0x00 */ uint16_t wCharCode; // sorted key for the binary search
-    /* 0x02 */ uint8_t abUnverified[12];
-};
-
-#endif // D2_DEFINED_D2FontGlyphStrc
-#ifndef D2_DEFINED_D2FontTableHeaderStrc
-#define D2_DEFINED_D2FontTableHeaderStrc
-struct D2FontTableHeaderStrc {
-    /* 0x00 */ uint8_t abUnverified[8]; // signature and version bytes; no 1.14d reader found
-    /* 0x08 */ uint16_t nGlyphCount; // glyph entries after the header (binary search bound in D2WINFONT_LookupGlyphEntry)
-    /* 0x0A */ uint8_t nLineHeight; // read by every line-height computation in D2WinFont
-    /* 0x0B */ uint8_t nUnverified0b;
-};
-
-#endif // D2_DEFINED_D2FontTableHeaderStrc
-#ifndef D2_DEFINED_D2TooltipTextStrc
-#define D2_DEFINED_D2TooltipTextStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2TooltipTextStrc {
-    /* 0x000 */ uint16_t wszString[1024];
-    /* 0x800 */ int nX;
-    /* 0x804 */ int nY;
-    /* 0x808 */ int nColor;
-    /* 0x80C */ int nCenterFlag;
-    /* 0x810 */ int nLoadProgress;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2TooltipTextStrc
+#include "Source/D2Win/D2Win.h"
+#include "Source/D2Win/D2Win.h"
+#include "Source/D2Win/D2Win.h"
+#include "Source/D2Win/D2Win.h"
 // =============================================================================
 // Global data (co-located with struct definitions)
 // =============================================================================

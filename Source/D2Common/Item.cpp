@@ -9,9 +9,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/ItemTbls.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static int gaSetItemBonusStates[6] = { 0xa5, 0xa6, 0xa7, 0xa8, 0xa9, 0xaa }; D2_STATIC_GUARD(gaSetItemBonusStates, "gaSetItemBonusStates");
 
 namespace D2Common {
@@ -93,7 +90,7 @@ static inline int ITEM_CountSetPieces(uint32_t nEquippedMask) {
 // Enables/disables the partial-set-bonus states on a set item according to how many set pieces are currently equipped. Only acts on quality==5 (set) items whose setitems.txt addFunc is nonzero. For addFunc==1 it iterates the set's other members and toggles each gaSetItemBonusStates entry disabled/enabled via STATLIST_ToggleStateDisabled based on the corresponding bit in nEquippedMask (the equipped-pieces bitmask). For addFunc==2 it derives a piece count and enables the first N bonus states while disabling the rest. Returns 1 if a set-bonus update was applied, 0 otherwise.
 // 1.14d mac: 0017b3db
 BOOL __fastcall ITEM_UpdateSetItemStates(D2UnitStrc * pUnit, uint32_t nEquippedMask) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return FALSE;
     }
     if (ITEMS::Items::GetItemQuality(pUnit) != 5) {
@@ -152,13 +149,13 @@ BOOL __fastcall ITEM_ManageSetBonusStatList(D2UnitStrc * pUnit, D2UnitStrc * pUn
     if (!pUnit) {
       return 0;
     }
-    if (!pUnit2 || pUnit2->eUnitType != UNIT_ITEM) {
+    if (!pUnit2 || pUnit2->eUnitType != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (ITEMS::Items::GetItemQuality(pUnit2) != 5) {
       return 0;
     }
-    if (pUnit->eUnitType == UNIT_ITEM && ITEMS::Items::ITEM_CheckItemData_ItemQualityIsMagicOrBetter(pUnit)) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_ITEM && ITEMS::Items::ITEM_CheckItemData_ItemQualityIsMagicOrBetter(pUnit)) {
       return 0;
     }
 
@@ -179,7 +176,7 @@ BOOL __fastcall ITEM_ManageSetBonusStatList(D2UnitStrc * pUnit, D2UnitStrc * pUn
       eState = static_cast<eD2States>(gaSetItemBonusStates[nSlot]);
       pStatList = Stats::StatsEx::GetStatsByState(pUnit, eState);
       if (pStatList) {
-        if (nSetId == Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, UNITSTAT_value, 0)) {
+        if (nSetId == Stats::StatsEx::STATLIST_GetBaseStatValue(pStatList, eD2UnitStat::UNITSTAT_value, 0)) {
           if (!nMode) {
             Stats::StatsEx::STATLIST_RemoveAllStats(pStatList);
           }
@@ -202,7 +199,7 @@ BOOL __fastcall ITEM_ManageSetBonusStatList(D2UnitStrc * pUnit, D2UnitStrc * pUn
     apply_or_remove_set_bonus:
     switch (nMode) {
       case 0:
-        Stats::StatsEx::STATLIST_AddStatValue(pStatList, UNITSTAT_value, nSetId, 0);
+        Stats::StatsEx::STATLIST_AddStatValue(pStatList, eD2UnitStat::UNITSTAT_value, nSetId, 0);
         ITEMS::ItemMods::ITEMMOD_ApplySetBonuses(pUnit, pUnit2, static_cast<int32_t>(eState));
         return 1;
       case 1:
@@ -218,7 +215,7 @@ BOOL __stdcall ITEM_ProcessSetItemEquip(D2UnitStrc * pUnit, D2UnitStrc * pUnit2,
     if (!pUnit) {
       return 0;
     }
-    if (!(pUnit2 && pUnit2->eUnitType == UNIT_ITEM && pUnit->pInventory)) {
+    if (!(pUnit2 && pUnit2->eUnitType == eD2UnitType::UNIT_ITEM && pUnit->pInventory)) {
       return 0;
     }
 

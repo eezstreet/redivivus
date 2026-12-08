@@ -8,8 +8,6 @@
 #include "Source/D2Win/D2Win.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -19,7 +17,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinAnimImage) == 0x60, "D2_NEW_AT(D2WinAnimImage): the 32-bit layout must be the 0x60 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_OnPress
 #define RECON_FPTD_OnPress
@@ -48,7 +45,7 @@ BOOL __fastcall FORMS_DestroyD2WinAnimImage(::D2WinAnimImage * pWinAnimImage) {
 // Returns the current animation state (field 0x14) from D2WinAnimImage. Validates form type is FORM_Image (2).
 // 1.14d mac: 0003e8dd
 int32_t __fastcall D2WINANIMIMAGE_GetCurrentState(::D2WinAnimImage * pAnimImage) {
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x50);
       exit(-1);
     }
@@ -60,7 +57,7 @@ int32_t __fastcall D2WINANIMIMAGE_GetCurrentState(::D2WinAnimImage * pAnimImage)
 // 1.14d mac: 0003e91c
 BOOL __fastcall D2WINANIMIMAGE_TryAdvanceToPlaying(::D2WinAnimImage * pAnimImage) {
     DWORD dwTick;
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5c);
       exit(-1);
     }
@@ -83,7 +80,7 @@ BOOL __fastcall D2WINANIMIMAGE_HitTest(::D2WinAnimImage * pAnimImage) {
     D2GfxDataStrc sGfxData;
     int nPosX;
     int nPosY;
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x73);
       exit(-1);
     }
@@ -115,7 +112,7 @@ BOOL __fastcall D2WINANIMIMAGE_HitTest(::D2WinAnimImage * pAnimImage) {
 
 // Per-frame animation update. Advances frame counter, handles state transitions (looping vs one-shot), invokes frame change callbacks. Returns 1 on success.
 static BOOL D2WINANIMIMAGE_UpdateFrame(::D2WinAnimImage * pAnimImage) {
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x9a);
       exit(-1);
     }
@@ -188,7 +185,7 @@ BOOL __fastcall Draw(::D2WinAnimImage * pAnimImage) {
     int nFrameCount;
     DC6** pOverlayEntry;
     int32_t nLine;
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf9);
       exit(-1);
     }
@@ -280,7 +277,7 @@ BOOL __fastcall Draw(::D2WinAnimImage * pAnimImage) {
 BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
     BOOL nOnPressResult;
     ::D2WinAnimImage* pAnimImage = (::D2WinAnimImage*)pControlMsg->pControl;
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x15a);
       exit(-1);
     }
@@ -305,7 +302,7 @@ BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
 // Provenance: asm 00500810 (RET 8); callers pass 0 for create-account forms 6 and 7 (004303a2, 004325c5).
 // 1.14d mac: 0003e987
 BOOL __stdcall D2WINANIMIMAGE_SetAnimate(::D2WinAnimImage * pAnimImage, BOOL bAnimate) {
-    if (pAnimImage->sControl.neD2FormType != FORM_Image) {
+    if (pAnimImage->sControl.neD2FormType != eD2FormType::FORM_Image) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x183);
       exit(-1);
     }
@@ -321,7 +318,7 @@ BOOL __stdcall D2WINANIMIMAGE_SetAnimate(::D2WinAnimImage * pAnimImage, BOOL bAn
     DWORD dwTick;
     ::D2WinAnimImage* pNewAnimImage = D2_NEW_AT(::D2WinAnimImage, ".\\D2WinAnimImage.cpp", 0x1c);
     memset(pNewAnimImage, 0, sizeof(*pNewAnimImage));
-    pNewAnimImage->sControl.neD2FormType = FORM_Image;
+    pNewAnimImage->sControl.neD2FormType = eD2FormType::FORM_Image;
     pNewAnimImage->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     dwState = pNewAnimImage->sControl.dwState | Fog::BitBuffer::gadwBitMasks[2];
     pNewAnimImage->sControl.pDC6 = pDC6;

@@ -14,22 +14,9 @@
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2InventoryStrc) == 0x40, "D2_NEW_AT(D2InventoryStrc): the 32-bit layout must be the 0x40 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
@@ -38,7 +25,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2InventoryStrc) == 0x40, "D2_NEW_A
 static_assert(sizeof(void*) != 4 || sizeof(::D2InventoryToBeUpdatedStrc) == 0x8, "D2_NEW_AT(D2InventoryToBeUpdatedStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2CorpseStrc) == 0x10, "D2_NEW_AT(D2CorpseStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
 
 static D2InventorySizesStrc gsInventoryBodyLocGridSize = {
     /* .Width = */ 0xd,
@@ -54,7 +40,7 @@ namespace D2Common::INVENTORY::Inventory {
 
 // The item data of an item unit, NULL for anything else.
 static inline D2UnitDataItemStrc * GetItemDataOrNullInline(D2UnitStrc * pUnit) {
-    return (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) ? pUnit->pUnitData.pUnitDataItem : nullptr;
+    return (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) ? pUnit->pUnitData.pUnitDataItem : nullptr;
 }
 
 // The inventory node inside an item's data, NULL when pUnit is not an item.
@@ -68,7 +54,7 @@ static inline D2ItemInventoryNodeStrc * GetItemInvNodeInline(D2UnitStrc * pUnit)
 // Returns the item's inventory node (&pItemData->pInventory, D2UnitDataItemStrc +0x5c), not a D2InventoryStrc; NULL when pUnit is not an item or has no item data. Provenance: 1.14d asm 0063a7f0 ADD EAX,0x5c.
 static D2ItemInventoryNodeStrc * INVENTORY_GetItemInventoryNode(D2UnitStrc * pUnit) {
     /* Please note that an item can have an inventory, its called sockets (or a
-                         cube) */ if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
+                         cube) */ if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
       return &pUnit->pUnitData.pUnitDataItem->sInvNode;
     }
 
@@ -77,7 +63,7 @@ static D2ItemInventoryNodeStrc * INVENTORY_GetItemInventoryNode(D2UnitStrc * pUn
 
 // Unlinks an item unit from a doubly-linked inventory list. Updates prev/next pointers in D2UnitDataItemStrc at offsets 0x60/0x64.
 static void INVENTORY_UnlinkItemFromList(D2UnitStrc * * pItemListHead, D2UnitStrc * pItem) {
-    if ((pItem ? pItem->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if ((pItem ? pItem->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return;
     }
 
@@ -96,7 +82,7 @@ static void INVENTORY_UnlinkItemFromList(D2UnitStrc * * pItemListHead, D2UnitStr
       if (*pItemListHead == pItem) {
         *pItemListHead = pNode->pNextItem;
       }
-    } else if (pPrev->eUnitType == UNIT_ITEM) {
+    } else if (pPrev->eUnitType == eD2UnitType::UNIT_ITEM) {
       D2UnitDataItemStrc* pPrevData = pPrev->pUnitData.pUnitDataItem;
       if (pPrevData) {
         D2ItemInventoryNodeStrc* pPrevNode = &pPrevData->sInvNode;
@@ -111,7 +97,7 @@ static void INVENTORY_UnlinkItemFromList(D2UnitStrc * * pItemListHead, D2UnitStr
       if (pItemListHead[1] == pItem) {
         pItemListHead[1] = pNode->pPrevItem;
       }
-    } else if (pNext->eUnitType == UNIT_ITEM) {
+    } else if (pNext->eUnitType == eD2UnitType::UNIT_ITEM) {
       D2UnitDataItemStrc* pNextData = pNext->pUnitData.pUnitDataItem;
       if (pNextData) {
         D2ItemInventoryNodeStrc* pNextNode = &pNextData->sInvNode;
@@ -151,7 +137,7 @@ static void __stdcall INVENTORY_FillGridRect(D2InventoryGridInfoStrc * pGridInfo
 // Unlinks pItem from the doubly-linked page list (prev/next pointers in D2UnitDataItemStrc) and clears the corresponding grid-cell slots in pPageList->pGridCells. When bUseWidthHeight is non-zero, clears all width×height cells occupied by the item; otherwise clears only the single origin cell. Resets eInventoryGrid to INVENTORY_GRID_BODYLOC and nulls the prev/next links.
 // @sourcefile .\INVENTORY\Inventory.cpp
 static void __stdcall INVENTORY_RemoveItemFromGrid(D2UnitStrc * pItem, D2InventoryGridInfoStrc * pPageList, int bUseWidthHeight) {
-    if ((pItem ? pItem->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if ((pItem ? pItem->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return;
     }
 
@@ -170,7 +156,7 @@ static void __stdcall INVENTORY_RemoveItemFromGrid(D2UnitStrc * pItem, D2Invento
       if (pPageList->pFirstItem == pItem) {
         pPageList->pFirstItem = pNode->pNextItemInPage;
       }
-    } else if (pPrev->eUnitType == UNIT_ITEM) {
+    } else if (pPrev->eUnitType == eD2UnitType::UNIT_ITEM) {
       D2UnitDataItemStrc* pPrevData = pPrev->pUnitData.pUnitDataItem;
       if (pPrevData) {
         D2ItemInventoryNodeStrc* pPrevNode = &pPrevData->sInvNode;
@@ -185,7 +171,7 @@ static void __stdcall INVENTORY_RemoveItemFromGrid(D2UnitStrc * pItem, D2Invento
       if (pPageList->pLastItem == pItem) {
         pPageList->pLastItem = pNode->pPrevItemInPage;
       }
-    } else if (pNext->eUnitType == UNIT_ITEM) {
+    } else if (pNext->eUnitType == eD2UnitType::UNIT_ITEM) {
       D2UnitDataItemStrc* pNextData = pNext->pUnitData.pUnitDataItem;
       if (pNextData) {
         D2ItemInventoryNodeStrc* pNextNode = &pNextData->sInvNode;
@@ -217,13 +203,13 @@ static void __stdcall INVENTORY_RemoveItemFromGrid(D2UnitStrc * pItem, D2Invento
 
     pNode->pNextItemInPage = 0;
     pNode->pPrevItemInPage = 0;
-    pNode->eInventoryGrid = INVENTORY_GRID_BODYLOC;
+    pNode->eInventoryGrid = eD2InventoryGrid::INVENTORY_GRID_BODYLOC;
 }
 
 // Removes an item unit from its owning D2InventoryStrc. Validates inventory signature (0x1020304), removes the item from its grid slot, clears the cursor-item pointer or unlinks it from the item list, zeroes the item's inventory/grid references, clears the owner's stat bonuses via STATLIST_RemoveFromOwnerAndRecalc, and clears dwPrimaryWeaponGUID if it matched. Returns 1 on success, 0 on any validation failure.
 // 1.14d mac: 001670b9
 BOOL __fastcall INVENTORY_RemoveItemFromInventory(D2UnitStrc * pItem) {
-    if (Units::GetTypeInline(pItem) == UNIT_ITEM) {
+    if (Units::GetTypeInline(pItem) == eD2UnitType::UNIT_ITEM) {
       D2ItemInventoryNodeStrc* pItemNode = GetItemInvNodeInline(pItem);
       if (!pItemNode) {
         return 0;
@@ -250,8 +236,8 @@ BOOL __fastcall INVENTORY_RemoveItemFromInventory(D2UnitStrc * pItem) {
       }
 
       pItemNode->pInventory = nullptr;
-      pItemNode->eInventoryGrid = INVENTORY_GRID_BODYLOC;
-      pItemNode->eInventoryGridType = INVENTORY_GRID_TYPE_NONE;
+      pItemNode->eInventoryGrid = eD2InventoryGrid::INVENTORY_GRID_BODYLOC;
+      pItemNode->eInventoryGridType = eD2InventoryGridType::INVENTORY_GRID_TYPE_NONE;
       ITEMS::Items::ITEM_SetItemData_nPlayerGUID(pItem, -1);
       if (pInventory->pOwner) {
         Stats::StatsEx::STATLIST_RemoveFromOwnerAndRecalc(pInventory->pOwner, pItem);
@@ -348,7 +334,7 @@ BOOL __stdcall INVENTORY_CheckDoItemBelongToInventory(D2InventoryStrc * pInvento
     if (!pUnit) {
       return 0;
     }
-    if (pUnit->eUnitType != UNIT_ITEM) {
+    if (pUnit->eUnitType != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (!pUnit->pUnitData.pUnitDataItem) {
@@ -368,7 +354,7 @@ D2UnitStrc * __stdcall INVENTORY_RemoveItem(D2InventoryStrc * pInventory, D2Unit
     if (!pInventory) {
       return nullptr;
     }
-    if (!(pItem && pItem->eUnitType == UNIT_ITEM)) {
+    if (!(pItem && pItem->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return nullptr;
     }
 
@@ -430,7 +416,7 @@ static D2InventoryGridInfoStrc * __stdcall ReinitializeInventoryGrid(int32_t nNe
 // Links pItem onto the tail of pInventoryStrc's item linked list (pFirstItem/pLastItem chain). Validates that pItem is a unit of type UNIT_ITEM (eUnitType==4) with valid pUnitData and pStatsEx. Sets pUnitDataItem->pInventory to the previous last item and pStatsEx to the inventory pointer.
 // 1.14d mac: 001676b1
 static void INVENTORY_AppendItemToList(D2InventoryStrc * pInventoryStrc, D2UnitStrc * pItem) {
-    if ((pItem ? pItem->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if ((pItem ? pItem->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return;
     }
 
@@ -446,7 +432,7 @@ static void INVENTORY_AppendItemToList(D2InventoryStrc * pInventoryStrc, D2UnitS
 
     D2UnitStrc* pPrevLastItem = pInventoryStrc->pLastItem;
     if (pPrevLastItem) {
-      if (pPrevLastItem->eUnitType == UNIT_ITEM) {
+      if (pPrevLastItem->eUnitType == eD2UnitType::UNIT_ITEM) {
         D2UnitDataItemStrc* pLastData = pPrevLastItem->pUnitData.pUnitDataItem;
         if (pLastData) {
           D2ItemInventoryNodeStrc* pLastNode = &pLastData->sInvNode;
@@ -465,7 +451,7 @@ static void INVENTORY_AppendItemToList(D2InventoryStrc * pInventoryStrc, D2UnitS
 }
 
 static void __stdcall INVENTORY_InsertItemInPageList(D2InventoryStrc * pInventory, D2UnitStrc * pItem, D2InventoryGridInfoStrc * pGridInfo) {
-    if ((pItem ? pItem->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if ((pItem ? pItem->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return;
     }
 
@@ -481,7 +467,7 @@ static void __stdcall INVENTORY_InsertItemInPageList(D2InventoryStrc * pInventor
 
     D2UnitStrc* pLastUnit = pGridInfo->pLastItem;
     if (pLastUnit) {
-      if (pLastUnit->eUnitType == UNIT_ITEM) {
+      if (pLastUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
         D2UnitDataItemStrc* pLastData = pLastUnit->pUnitData.pUnitDataItem;
         if (pLastData) {
           D2ItemInventoryNodeStrc* pLastNode = &pLastData->sInvNode;
@@ -520,7 +506,7 @@ static BOOL __stdcall INVENTORY_PlaceItemInGrid(D2InventoryStrc * pInventory, D2
 
     D2InventoryGridInfoStrc* pGridInfo;
     D2GridScreenCoordinates sGridDims;
-    if (nInventoryGrid >= INVENTORY_GRID_INVENTORY) {
+    if (nInventoryGrid >= eD2InventoryGrid::INVENTORY_GRID_INVENTORY) {
       DATATBLS::TokTbls::GetGridDimensions(nInventoryPage, 0, &sGridDims);
       if (nX < 0 || nX + nWidth > sGridDims.nGridCols || nY < 0 || nY + nHeight > sGridDims.nGridRows) {
         return 0;
@@ -531,11 +517,11 @@ static BOOL __stdcall INVENTORY_PlaceItemInGrid(D2InventoryStrc * pInventory, D2
       nWidth = 1;
       nHeight = 1;
       switch (static_cast<eD2InventoryGrid>(nInventoryGrid)) {
-        case INVENTORY_GRID_BODYLOC:
-          pGridInfo = ReinitializeInventoryGrid(static_cast<int32_t>(INVENTORY_GRID_BODYLOC), &gsInventoryBodyLocGridSize, pInventory);
+        case eD2InventoryGrid::INVENTORY_GRID_BODYLOC:
+          pGridInfo = ReinitializeInventoryGrid(static_cast<int32_t>(eD2InventoryGrid::INVENTORY_GRID_BODYLOC), &gsInventoryBodyLocGridSize, pInventory);
           break;
-        case INVENTORY_GRID_BELT:
-          pGridInfo = ReinitializeInventoryGrid(static_cast<int32_t>(INVENTORY_GRID_BELT), &g_InventorySizesDefaultConfig, pInventory);
+        case eD2InventoryGrid::INVENTORY_GRID_BELT:
+          pGridInfo = ReinitializeInventoryGrid(static_cast<int32_t>(eD2InventoryGrid::INVENTORY_GRID_BELT), &g_InventorySizesDefaultConfig, pInventory);
           break;
         default:
           return 0;
@@ -549,8 +535,8 @@ static BOOL __stdcall INVENTORY_PlaceItemInGrid(D2InventoryStrc * pInventory, D2
       return 0;
     }
 
-    if (Units::GetAnimModeInline(pUnit) == eD2ItemAnimMode_ns::Ground && Units::UNITS_GetRoom(pUnit)) {
-      if (Units::CheckFlagWithMask(pUnit, static_cast<uint32_t>(UNITFLAGEX_SERVERUNIT))) {
+    if (Units::GetAnimModeInline(pUnit) == eD2ItemAnimMode::Ground && Units::UNITS_GetRoom(pUnit)) {
+      if (Units::CheckFlagWithMask(pUnit, static_cast<uint32_t>(eD2UnitFlagsEx::UNITFLAGEX_SERVERUNIT))) {
         DUNGEON::Dungeon::AllocDrlgDelete(Units::UNITS_GetRoom(pUnit), pUnit->eUnitType, pUnit->nUnitGUID);
       }
 
@@ -569,25 +555,25 @@ static BOOL __stdcall INVENTORY_PlaceItemInGrid(D2InventoryStrc * pInventory, D2
     Units::SetXForStaticUnit(pUnit, nX);
     Units::SetYForStaticUnit(pUnit, nY);
 
-    if (pInventory->pOwner && pInventory->pOwner->eUnitType == UNIT_PLAYER) {
+    if (pInventory->pOwner && pInventory->pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
       ITEMS::Items::ITEM_SetItemData_nPlayerGUID(pUnit, pInventory->pOwner->nUnitGUID);
     } else {
       ITEMS::Items::ITEM_SetItemData_nPlayerGUID(pUnit, -1);
     }
 
-    if (nInventoryGrid >= INVENTORY_GRID_INVENTORY) {
-      ITEMS::Items::ITEM_SetItemData_ePage(pUnit, static_cast<eInventoryPage>(nInventoryGrid - INVENTORY_GRID_INVENTORY));
+    if (nInventoryGrid >= eD2InventoryGrid::INVENTORY_GRID_INVENTORY) {
+      ITEMS::Items::ITEM_SetItemData_ePage(pUnit, static_cast<eInventoryPage>(nInventoryGrid - eD2InventoryGrid::INVENTORY_GRID_INVENTORY));
     }
 
     switch (static_cast<eD2InventoryGrid>(nInventoryGrid)) {
-      case INVENTORY_GRID_BODYLOC:
-        pNode->eInventoryGridType = nX >= 11 ? INVENTORY_GRID_TYPE_SWAPPED : INVENTORY_GRID_TYPE_BODYLOC;
+      case eD2InventoryGrid::INVENTORY_GRID_BODYLOC:
+        pNode->eInventoryGridType = nX >= 11 ? eD2InventoryGridType::INVENTORY_GRID_TYPE_SWAPPED : eD2InventoryGridType::INVENTORY_GRID_TYPE_BODYLOC;
         break;
-      case INVENTORY_GRID_BELT:
-        pNode->eInventoryGridType = INVENTORY_GRID_TYPE_BELT;
+      case eD2InventoryGrid::INVENTORY_GRID_BELT:
+        pNode->eInventoryGridType = eD2InventoryGridType::INVENTORY_GRID_TYPE_BELT;
         break;
       default:
-        pNode->eInventoryGridType = INVENTORY_GRID_TYPE_INVENTORY;
+        pNode->eInventoryGridType = eD2InventoryGridType::INVENTORY_GRID_TYPE_INVENTORY;
         break;
     }
 
@@ -609,7 +595,7 @@ BOOL __stdcall PutItemInInventory(D2InventoryStrc * pInventory, D2UnitStrc * pUn
     }
 
     eD2UnitType eItemType;
-    if (!pUnit || (eItemType = pUnit->eUnitType) != UNIT_ITEM) {
+    if (!pUnit || (eItemType = pUnit->eUnitType) != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (Units::GetTypeInline(pOwner) != eItemType) {
@@ -625,8 +611,8 @@ BOOL __stdcall PutItemInInventory(D2InventoryStrc * pInventory, D2UnitStrc * pUn
     INVENTORY_AppendItemToList(pInventory, pUnit);
     Units::SetXForStaticUnit(pUnit, pInventory->nItemCount);
     Units::SetYForStaticUnit(pUnit, 0);
-    pItemNode->eInventoryGrid = INVENTORY_GRID_BODYLOC;
-    pItemNode->eInventoryGridType = INVENTORY_GRID_TYPE_INVENTORY;
+    pItemNode->eInventoryGrid = eD2InventoryGrid::INVENTORY_GRID_BODYLOC;
+    pItemNode->eInventoryGridType = eD2InventoryGridType::INVENTORY_GRID_TYPE_INVENTORY;
     ++pInventory->nItemCount;
     ITEMS::Items::ITEM_SetItemData_nPlayerGUID(pUnit, -1);
     return 1;
@@ -757,7 +743,7 @@ static BOOL __stdcall INVENTORY_FindPlacementSlot(D2InventoryStrc * pInventory, 
       return FALSE;
     }
 
-    if (pInventory->pOwner && pInventory->pOwner->eUnitType == UNIT_PLAYER) {
+    if (pInventory->pOwner && pInventory->pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
       return INVENTORY_FindBestPlacementWithScore(pGridInfo, pnOutX, pnOutY, byWidth, byHeight);
     }
 
@@ -809,7 +795,7 @@ static BOOL __stdcall INVENTORY_FindGridPositionByOwner(D2InventoryStrc * pInven
       return FALSE;
     }
 
-    if (pInventory->pOwner && pInventory->pOwner->eUnitType == UNIT_PLAYER) {
+    if (pInventory->pOwner && pInventory->pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
       return INVENTORY_FindBestGridPosition(pGridInfo, pnOutX, pnOutY, byWidth, byHeight);
     }
 
@@ -821,7 +807,7 @@ static BOOL __stdcall INVENTORY_FindGridPositionByOwner2(D2InventoryStrc * pInve
       return FALSE;
     }
 
-    if (pInventory->pOwner && pInventory->pOwner->eUnitType == UNIT_PLAYER) {
+    if (pInventory->pOwner && pInventory->pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
       return INVENTORY_FindBestGridPosition(pGridInfo, pnOutX, pnOutY, byWidth, byHeight);
     }
 
@@ -833,7 +819,7 @@ static BOOL __stdcall INVENTORY_FindGridPositionByOwner3(D2InventoryStrc * pInve
       return FALSE;
     }
 
-    if (pInventory->pOwner && pInventory->pOwner->eUnitType == UNIT_PLAYER) {
+    if (pInventory->pOwner && pInventory->pOwner->eUnitType == eD2UnitType::UNIT_PLAYER) {
       return INVENTORY_FindBestGridPosition(pGridInfo, pnOutX, pnOutY, byWidth, byHeight);
     }
 
@@ -851,8 +837,8 @@ int __stdcall INVENTORY_FindItemGridPosition(D2InventoryStrc * pInventory, D2Uni
       return 0;
     }
 
-    const int nUnitType = static_cast<int>(pUnit ? pUnit->eUnitType : UNIT_COUNT);
-    if (nUnitType != UNIT_ITEM || !GetItemInvNodeInline(pUnit)) {
+    const int nUnitType = static_cast<int>(pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT);
+    if (nUnitType != eD2UnitType::UNIT_ITEM || !GetItemInvNodeInline(pUnit)) {
       return 0;
     }
 
@@ -893,12 +879,12 @@ BOOL __stdcall INVENTORY_AutoPlaceItemInGrid(D2InventoryStrc * pInventory, D2Uni
     if (!pInventory) {
       return 0;
     }
-    if (Units::GetTypeInline(pUnit) == UNIT_ITEM) {
+    if (Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_ITEM) {
       if (!INVENTORY_FindItemGridPosition(pInventory, pUnit, eInvPage, &nFoundX, &nFoundY, nPage)) {
         return 0;
       }
 
-      return INVENTORY_PlaceItemInGrid(pInventory, pUnit, nFoundX, nFoundY, nPage + INVENTORY_GRID_INVENTORY, eInvPage);
+      return INVENTORY_PlaceItemInGrid(pInventory, pUnit, nFoundX, nFoundY, nPage + eD2InventoryGrid::INVENTORY_GRID_INVENTORY, eInvPage);
     }
 
     return 0;
@@ -915,7 +901,7 @@ BOOL __stdcall INVENTORY_CheckGridCollisions(D2InventoryStrc * pInventory, D2Uni
     if (pInventory->nSignatureMagic != 0x1020304) {
       return 0;
     }
-    if (Units::GetTypeInline(pUnit) != UNIT_ITEM) {
+    if (Units::GetTypeInline(pUnit) != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (nPage == 0xff) {
@@ -978,7 +964,7 @@ BOOL __stdcall INVENTORY_CheckGridOccupancy(D2InventoryStrc * pInventory, D2Unit
     if (pInventory->nSignatureMagic != 0x1020304) {
       return 0;
     }
-    if (!pUnit || pUnit->eUnitType != UNIT_ITEM) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (nPageByte == 0xff) {
@@ -1142,7 +1128,7 @@ D2UnitStrc * __stdcall GetEquipedWeapon(D2InventoryStrc * pInventory) {
     pGridInfo = ReinitializeInventoryGrid(0, &gsInventoryBodyLocGridSize, pInventory);
     if (pGridInfo) {
       pUnit = pGridInfo->pGridCells[5];
-      if (pUnit && ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Weapon) && GetGUIDInline(pUnit) == pInventory->dwPrimaryWeaponGUID) {
+      if (pUnit && ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Weapon) && GetGUIDInline(pUnit) == pInventory->dwPrimaryWeaponGUID) {
         return pUnit;
       }
     }
@@ -1151,7 +1137,7 @@ D2UnitStrc * __stdcall GetEquipedWeapon(D2InventoryStrc * pInventory) {
       pGridInfo = ReinitializeInventoryGrid(0, &gsInventoryBodyLocGridSize, pInventory);
       if (pGridInfo) {
         pUnit = pGridInfo->pGridCells[4];
-        if (pUnit && ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Weapon) && GetGUIDInline(pUnit) == pInventory->dwPrimaryWeaponGUID) {
+        if (pUnit && ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Weapon) && GetGUIDInline(pUnit) == pInventory->dwPrimaryWeaponGUID) {
           return pUnit;
         }
       }
@@ -1172,19 +1158,19 @@ D2UnitStrc * __stdcall GetPrimaryWeapon(D2InventoryStrc * pInventory) {
       return nullptr;
     }
 
-    D2UnitStrc* pItem = INVENTORY_GetItemByGridOffset(pInventory, static_cast<int32_t>(BODYLOC_L_ARM));
+    D2UnitStrc* pItem = INVENTORY_GetItemByGridOffset(pInventory, static_cast<int32_t>(eD2BodyLoc::BODYLOC_L_ARM));
     D2UnitStrc* pLeftItem;
     if (pItem) {
       pLeftItem = pItem;
-      if (!ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Weapon)) {
+      if (!ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Weapon)) {
         pLeftItem = nullptr;
       }
     } else {
       pLeftItem = nullptr;
     }
 
-    D2UnitStrc* pRightItem = INVENTORY_GetItemByGridOffset(pInventory, static_cast<int32_t>(BODYLOC_R_ARM));
-    if (!pRightItem || !ITEMS::Items::ITEMS_IsA(pRightItem, ITEMTYPE_Weapon)) {
+    D2UnitStrc* pRightItem = INVENTORY_GetItemByGridOffset(pInventory, static_cast<int32_t>(eD2BodyLoc::BODYLOC_R_ARM));
+    if (!pRightItem || !ITEMS::Items::ITEMS_IsA(pRightItem, eD2ItemTypes::ITEMTYPE_Weapon)) {
       pRightItem = nullptr;
     }
     if (pLeftItem && Units::GetGUIDInline(pLeftItem) == pInventory->dwPrimaryWeaponGUID) {
@@ -1236,7 +1222,7 @@ D2UnitStrc * __stdcall INVENTORY_FindWornItemByType(D2InventoryStrc * pInventory
 
 // 1.14d mac: 00168810
 uint32_t __stdcall INVENTORY_IsItemLocationValid(D2InventoryStrc * pInventory, D2UnitStrc * pItem) {
-    if (pInventory && pInventory->nSignatureMagic == 0x1020304 && pItem && pItem->eUnitType == UNIT_ITEM) {
+    if (pInventory && pInventory->nSignatureMagic == 0x1020304 && pItem && pItem->eUnitType == eD2UnitType::UNIT_ITEM) {
       uint32_t nXPos;
       nXPos = Units::GetXPosFromDynamicPathUnit(pItem);
       return (int)nXPos >= 11 ? 0 : nXPos;
@@ -1247,7 +1233,7 @@ uint32_t __stdcall INVENTORY_IsItemLocationValid(D2InventoryStrc * pInventory, D
 
 // 1.14d mac: 00168842
 int32_t __stdcall INVENTORY_GetItemXPosition(D2InventoryStrc * pInventory, D2UnitStrc * pUnit) {
-    if (pInventory && pInventory->nSignatureMagic == 0x1020304 && pUnit && pUnit->eUnitType == UNIT_ITEM) {
+    if (pInventory && pInventory->nSignatureMagic == 0x1020304 && pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
       int32_t nXPos;
       nXPos = Units::GetXPosFromDynamicPathUnit(pUnit);
       return nXPos;
@@ -1265,11 +1251,11 @@ void __stdcall INVENTORY_SetCursorItem(D2InventoryStrc * pInventory, D2UnitStrc 
     if (!pItem) {
       D2UnitStrc* pCursorItem_lcl;
       pCursorItem_lcl = pInventory->pCursorItem;
-      if (pCursorItem_lcl && pCursorItem_lcl->eUnitType == UNIT_ITEM && pCursorItem_lcl->pUnitData.pUnitDataItem && (ppInventory = &pCursorItem_lcl->pUnitData.pUnitDataItem->sInvNode , ppInventory != 0)) {
+      if (pCursorItem_lcl && pCursorItem_lcl->eUnitType == eD2UnitType::UNIT_ITEM && pCursorItem_lcl->pUnitData.pUnitDataItem && (ppInventory = &pCursorItem_lcl->pUnitData.pUnitDataItem->sInvNode , ppInventory != 0)) {
         INVENTORY_RemoveItemFromInventory(pCursorItem_lcl);
         return;
       }
-    } else if (pItem->eUnitType == UNIT_ITEM && pItem->pUnitData.pUnitDataItem && (ppInventory = &pItem->pUnitData.pUnitDataItem->sInvNode , ppInventory != 0)) {
+    } else if (pItem->eUnitType == eD2UnitType::UNIT_ITEM && pItem->pUnitData.pUnitDataItem && (ppInventory = &pItem->pUnitData.pUnitDataItem->sInvNode , ppInventory != 0)) {
       pInventory->pCursorItem = pItem;
       ppInventory->pInventory = pInventory;
     }
@@ -1301,7 +1287,7 @@ D2UnitStrc * __stdcall INVENTORY_FindBackpackItemForStack(D2InventoryStrc * pInv
 
     D2UnitStrc* pItem = pInventory->pOwner;
     D2GridScreenCoordinates* pGridDims = 0;
-    if (pItem && pItem->eUnitType == UNIT_PLAYER) {
+    if (pItem && pItem->eUnitType == eD2UnitType::UNIT_PLAYER) {
       int32_t neInventoryPage;
       neInventoryPage = Units::UNITS_GetInventoryRecordId(pItem, '\0', 1);
       DATATBLS::TokTbls::GetGridDimensions(neInventoryPage, 0, &sGridDims);
@@ -1316,7 +1302,7 @@ D2UnitStrc * __stdcall INVENTORY_FindBackpackItemForStack(D2InventoryStrc * pInv
     pItem = pStashGridInfo->pFirstItem;
     if (pUnit2) {
       while (pItem && pItem != pUnit2) {
-        if (pItem->eUnitType != UNIT_ITEM) {
+        if (pItem->eUnitType != eD2UnitType::UNIT_ITEM) {
           return nullptr;
         }
 
@@ -1335,10 +1321,10 @@ D2UnitStrc * __stdcall INVENTORY_FindBackpackItemForStack(D2InventoryStrc * pInv
     }
 
     while (pItem) {
-      if (ITEMS::Items::ITEMS_AreStackablesEqual(pItem, pUnit1) && Stats::StatsEx::STATSEX_GetCurrentStat(pItem, UNITSTAT_quantity, 0) < ITEMS::Items::ITEM_GetMaxStack(pItem)) {
+      if (ITEMS::Items::ITEMS_AreStackablesEqual(pItem, pUnit1) && Stats::StatsEx::STATSEX_GetCurrentStat(pItem, eD2UnitStat::UNITSTAT_quantity, 0) < ITEMS::Items::ITEM_GetMaxStack(pItem)) {
         return pItem;
       }
-      if (pItem->eUnitType != UNIT_ITEM) {
+      if (pItem->eUnitType != eD2UnitType::UNIT_ITEM) {
         return nullptr;
       }
 
@@ -1377,7 +1363,7 @@ D2UnitStrc * __stdcall INVENTORY_FindEquippedItemForStack(D2InventoryStrc * pInv
     D2UnitStrc* pItem = pMainGridInfo->pFirstItem;
     if (pUnit2) {
       while (pItem && pItem != pUnit2) {
-        if (pItem->eUnitType != UNIT_ITEM) {
+        if (pItem->eUnitType != eD2UnitType::UNIT_ITEM) {
           return nullptr;
         }
 
@@ -1396,10 +1382,10 @@ D2UnitStrc * __stdcall INVENTORY_FindEquippedItemForStack(D2InventoryStrc * pInv
     }
 
     while (pItem) {
-      if (ITEMS::Items::ITEMS_AreStackablesEqual(pItem, pUnit1) && Stats::StatsEx::STATSEX_GetCurrentStat(pItem, UNITSTAT_quantity, 0) < ITEMS::Items::ITEM_GetMaxStack(pItem)) {
+      if (ITEMS::Items::ITEMS_AreStackablesEqual(pItem, pUnit1) && Stats::StatsEx::STATSEX_GetCurrentStat(pItem, eD2UnitStat::UNITSTAT_quantity, 0) < ITEMS::Items::ITEM_GetMaxStack(pItem)) {
         return pItem;
       }
-      if (pItem->eUnitType != UNIT_ITEM) {
+      if (pItem->eUnitType != eD2UnitType::UNIT_ITEM) {
         return nullptr;
       }
 
@@ -1432,7 +1418,7 @@ D2UnitStrc * __stdcall INVENTORY_FindMatchingScrollBook(D2InventoryStrc * pInven
 
     D2UnitStrc* pItem = pInventory->pOwner;
     D2GridScreenCoordinates* pGridDims = 0;
-    if (pItem && pItem->eUnitType == UNIT_PLAYER) {
+    if (pItem && pItem->eUnitType == eD2UnitType::UNIT_PLAYER) {
       int32_t neInventoryPage;
       neInventoryPage = Units::UNITS_GetInventoryRecordId(pItem, '\0', 1);
       DATATBLS::TokTbls::GetGridDimensions(neInventoryPage, 0, &sGridDims);
@@ -1447,7 +1433,7 @@ D2UnitStrc * __stdcall INVENTORY_FindMatchingScrollBook(D2InventoryStrc * pInven
     pItem = pStashGridInfo->pFirstItem;
     if (pStartAfterItem) {
       while (pItem && pItem != pStartAfterItem) {
-        if (pItem->eUnitType != UNIT_ITEM) {
+        if (pItem->eUnitType != eD2UnitType::UNIT_ITEM) {
           return nullptr;
         }
 
@@ -1466,10 +1452,10 @@ D2UnitStrc * __stdcall INVENTORY_FindMatchingScrollBook(D2InventoryStrc * pInven
     }
 
     while (pItem) {
-      if (ITEMS::Items::ITEM_GetItemData_wType(pItem) == ITEMTYPE_Book && ITEMS::Items::GetMagicSuffix(pItem, 0) == ITEMS::Items::GetMagicSuffix(pScrollItem, 0) && Stats::StatsEx::STATSEX_GetCurrentStat(pItem, UNITSTAT_quantity, 0) < ITEMS::Items::ITEM_GetMaxStack(pItem)) {
+      if (ITEMS::Items::ITEM_GetItemData_wType(pItem) == eD2ItemTypes::ITEMTYPE_Book && ITEMS::Items::GetMagicSuffix(pItem, 0) == ITEMS::Items::GetMagicSuffix(pScrollItem, 0) && Stats::StatsEx::STATSEX_GetCurrentStat(pItem, eD2UnitStat::UNITSTAT_quantity, 0) < ITEMS::Items::ITEM_GetMaxStack(pItem)) {
         return pItem;
       }
-      if (pItem->eUnitType != UNIT_ITEM) {
+      if (pItem->eUnitType != eD2UnitType::UNIT_ITEM) {
         return nullptr;
       }
 
@@ -1505,7 +1491,7 @@ static BOOL INVENTORY_PlaceItemInBeltSlot(int * pnBeltType, D2InventoryStrc * pI
 BOOL __stdcall INVENTORY_CanPlaceItemInBelt(D2InventoryStrc * pInventory, D2UnitStrc * pUnit, uint32_t nBeltSlot) {
     char byItemHeight;
     char pUnitSlot;
-    if (!(pUnit && pUnit->eUnitType == UNIT_ITEM)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return 0;
     }
 
@@ -1542,7 +1528,7 @@ BOOL __stdcall INVENTORY_CanAutoBeltItem(D2InventoryStrc * pInventory, D2UnitStr
     if (pInventory->nSignatureMagic != 0x1020304) {
       return 0;
     }
-    if ((pItem ? pItem->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if ((pItem ? pItem->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
 
@@ -1589,7 +1575,7 @@ BOOL __stdcall INVENTORY_FindBeltSlotForPotion(D2InventoryStrc * pInventory, D2U
     if (!pInventory) {
       return 0;
     }
-    if (pInventory->nSignatureMagic != 0x1020304 || (pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_ITEM) {
+    if (pInventory->nSignatureMagic != 0x1020304 || (pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (!ITEMS::Items::ITEM_GetTxtItemTypes_beltable(pUnit)) {
@@ -1642,7 +1628,7 @@ BOOL __stdcall INVENTORY_FindBeltSlotForPotion(D2InventoryStrc * pInventory, D2U
 int __stdcall INVENTORY_PlacePotionInBelt(D2InventoryStrc * pInventory, D2UnitStrc * pUnit) {
     int32_t nBeltSlot = 0;
     BOOL bFoundSlot = INVENTORY_FindBeltSlotForPotion(pInventory, pUnit, &nBeltSlot);
-    if (!bFoundSlot || !pInventory || !pUnit || pUnit->eUnitType != UNIT_ITEM) {
+    if (!bFoundSlot || !pInventory || !pUnit || pUnit->eUnitType != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
     if (nBeltSlot < 0) {
@@ -1686,7 +1672,7 @@ BOOL __stdcall INVENTORY_CheckBeltSlotAndGetItem(D2InventoryStrc * pInventory, D
     if (!pGridInfo) {
       return 0;
     }
-    if (!(pItemUnit && pItemUnit->eUnitType == UNIT_ITEM)) {
+    if (!(pItemUnit && pItemUnit->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return 0;
     }
 
@@ -1739,7 +1725,7 @@ BOOL __stdcall INVENTORY_GetEquippedShield(D2InventoryStrc * pInventory, D2UnitS
 
     _BVar1 = ITEMS::Items::ITEM_CheckIfItemIsNotBrokenAndNotDisabled(pUnit);
     if (_BVar1) {
-      _bIsShield = ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_AnyShield);
+      _bIsShield = ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_AnyShield);
       if (_bIsShield) {
         goto return_shield;
       }
@@ -1760,7 +1746,7 @@ BOOL __stdcall INVENTORY_GetEquippedShield(D2InventoryStrc * pInventory, D2UnitS
       return 0;
     }
 
-    _bIsShield = ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_AnyShield);
+    _bIsShield = ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_AnyShield);
     if (_bIsShield) {
       return_shield:
       if (ppUnit) {
@@ -1797,7 +1783,7 @@ BOOL __stdcall INVENTORY_GetEquippedWeaponInfo(D2InventoryStrc * pInventory, D2U
 
     BOOL BVar1 = ITEMS::Items::ITEM_CheckIfItemIsNotBrokenAndNotDisabled(pItem);
     if (BVar1) {
-      bIsWeapon = ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Weapon);
+      bIsWeapon = ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Weapon);
       if (bIsWeapon) {
         *ppUnit = pItem;
         *eBodyLoc = 4;
@@ -1821,7 +1807,7 @@ BOOL __stdcall INVENTORY_GetEquippedWeaponInfo(D2InventoryStrc * pInventory, D2U
 
     BVar1 = ITEMS::Items::ITEM_CheckIfItemIsNotBrokenAndNotDisabled(pItem);
     if (BVar1) {
-      bIsWeapon = ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Weapon);
+      bIsWeapon = ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Weapon);
       if (bIsWeapon) {
         *ppUnit = pItem;
         *eBodyLoc = 5;
@@ -1920,7 +1906,7 @@ BOOL __stdcall SERVER_IsInToBeUpdatedList(D2InventoryStrc * pInventory, int32_t 
 // @sourcefile .\INVENTORY\Inventory.cpp
 // 1.14d mac: 00169300
 void __stdcall UpsertToUpdateList(D2InventoryStrc * pInventory, D2UnitStrc * pItem) {
-    if (!(pInventory && pInventory->nSignatureMagic == 0x1020304 && pItem && pItem->eUnitType == UNIT_ITEM)) {
+    if (!(pInventory && pInventory->nSignatureMagic == 0x1020304 && pItem && pItem->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return;
     }
 
@@ -1991,7 +1977,7 @@ D2UnitStrc * __stdcall INVENTORY_FindItemByType(D2InventoryStrc * pInventory, in
 
     D2UnitStrc* pCurItem = pInventory->pOwner;
     D2GridScreenCoordinates* pGridDims = 0;
-    if (pCurItem && pCurItem->eUnitType == UNIT_PLAYER) {
+    if (pCurItem && pCurItem->eUnitType == eD2UnitType::UNIT_PLAYER) {
       int32_t neInventoryPage;
       neInventoryPage = Units::UNITS_GetInventoryRecordId(pCurItem, '\0', 1);
       DATATBLS::TokTbls::GetGridDimensions(neInventoryPage, 0, &sGridDims);
@@ -2013,7 +1999,7 @@ D2UnitStrc * __stdcall INVENTORY_FindItemByType(D2InventoryStrc * pInventory, in
         if (pCurItem == pAfterItem) {
           break;
         }
-        if (pCurItem->eUnitType != UNIT_ITEM) {
+        if (pCurItem->eUnitType != eD2UnitType::UNIT_ITEM) {
           return nullptr;
         }
 
@@ -2042,7 +2028,7 @@ D2UnitStrc * __stdcall INVENTORY_FindItemByType(D2InventoryStrc * pInventory, in
       if (ITEMS::Items::ITEMS_IsA(pCurItem, static_cast<eD2ItemTypes>(nItemType))) {
         return pCurItem;
       }
-      if (pCurItem->eUnitType != UNIT_ITEM) {
+      if (pCurItem->eUnitType != eD2UnitType::UNIT_ITEM) {
         return nullptr;
       }
 
@@ -2063,7 +2049,7 @@ D2UnitStrc * __stdcall INVENTORY_FindItemByType(D2InventoryStrc * pInventory, in
 }
 
 D2_INLINE void __fastcall INVENTORY_SetOrClearCursorItem(D2InventoryStrc * pInventory, D2UnitStrc * pUnit, BOOL bSet) {
-    if (pInventory && pInventory->nSignatureMagic == 0x1020304 && pUnit && pUnit->eUnitType == UNIT_ITEM) {
+    if (pInventory && pInventory->nSignatureMagic == 0x1020304 && pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
       int32_t nUnitGUID = GetGUIDInline(pUnit);
       if (bSet) {
         pInventory->dwPrimaryWeaponGUID = nUnitGUID;
@@ -2078,15 +2064,15 @@ void __stdcall INVENTORY_UpdatePrimaryWeapon(D2InventoryStrc * pInventory, D2Uni
     if (!pInventory) {
       return;
     }
-    if (Units::GetTypeInline(pUnit) != UNIT_ITEM) {
+    if (Units::GetTypeInline(pUnit) != eD2UnitType::UNIT_ITEM) {
       return;
     }
-    if (!ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Weapon)) {
+    if (!ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Weapon)) {
       return;
     }
 
     eD2BodyLoc eBodyLoc = ITEMS::Items::GetBodyLocation(pUnit);
-    if (eBodyLoc != BODYLOC_R_ARM && eBodyLoc != BODYLOC_L_ARM) {
+    if (eBodyLoc != eD2BodyLoc::BODYLOC_R_ARM && eBodyLoc != eD2BodyLoc::BODYLOC_L_ARM) {
       return;
     }
 
@@ -2100,11 +2086,11 @@ void __stdcall INVENTORY_UpdatePrimaryWeapon(D2InventoryStrc * pInventory, D2Uni
       INVENTORY_SetOrClearCursorItem(pInventory, pUnit, TRUE);
       return;
     }
-    if (!ITEMS::Items::ITEMS_IsA(pEquipedWeapon, ITEMTYPE_Weapon)) {
+    if (!ITEMS::Items::ITEMS_IsA(pEquipedWeapon, eD2ItemTypes::ITEMTYPE_Weapon)) {
       INVENTORY_SetOrClearCursorItem(pInventory, pUnit, TRUE);
       return;
     }
-    if (ITEMS::Items::ITEMS_IsA(pEquipedWeapon, ITEMTYPE_MissilePotion)) {
+    if (ITEMS::Items::ITEMS_IsA(pEquipedWeapon, eD2ItemTypes::ITEMTYPE_MissilePotion)) {
       INVENTORY_SetOrClearCursorItem(pInventory, pUnit, TRUE);
       return;
     }
@@ -2115,23 +2101,23 @@ void __stdcall INVENTORY_UpdatePrimaryWeapon(D2InventoryStrc * pInventory, D2Uni
 // 1.14d mac: 001695eb
 void __stdcall INVENTORY_SwapPrimaryWeaponOnRemoval(D2InventoryStrc * pInventory, D2UnitStrc * pUnit) {
     D2UnitStrc* pOtherArmWeapon;
-    if (!(pInventory && (pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_ITEM)) {
+    if (!(pInventory && (pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_ITEM)) {
       return;
     }
 
-    uint32_t bIsWeapon = ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Weapon);
+    uint32_t bIsWeapon = ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Weapon);
     if (!bIsWeapon) {
       return;
     }
-    if (pInventory->nSignatureMagic == 0x1020304 && pUnit->eUnitType == UNIT_ITEM && pInventory->dwPrimaryWeaponGUID == GetGUIDInline(pUnit)) {
+    if (pInventory->nSignatureMagic == 0x1020304 && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && pInventory->dwPrimaryWeaponGUID == GetGUIDInline(pUnit)) {
       pInventory->dwPrimaryWeaponGUID = -1;
     }
 
     int32_t eOtherArmLoc = static_cast<int32_t>(ITEMS::Items::GetBodyLocation(pUnit));
-    if (eOtherArmLoc == BODYLOC_R_ARM) {
+    if (eOtherArmLoc == eD2BodyLoc::BODYLOC_R_ARM) {
       pOtherArmWeapon = INVENTORY_GetItemByGridOffset(pInventory, 5);
     } else {
-      if (eOtherArmLoc != BODYLOC_L_ARM) {
+      if (eOtherArmLoc != eD2BodyLoc::BODYLOC_L_ARM) {
         return;
       }
 
@@ -2142,7 +2128,7 @@ void __stdcall INVENTORY_SwapPrimaryWeaponOnRemoval(D2InventoryStrc * pInventory
     }
 
     BOOL bIsNotBroken = ITEMS::Items::ITEM_CheckIfItemIsNotBrokenAndNotDisabled(pOtherArmWeapon);
-    if (!(bIsNotBroken && pInventory->nSignatureMagic == 0x1020304 && pOtherArmWeapon->eUnitType == UNIT_ITEM)) {
+    if (!(bIsNotBroken && pInventory->nSignatureMagic == 0x1020304 && pOtherArmWeapon->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return;
     }
 
@@ -2236,7 +2222,7 @@ void __stdcall INVENTORY_AddCorpse(D2InventoryStrc * pInventory, int32_t nUnitGU
     } else {
       nPrevTail->pNext = pCorpse;
     }
-    if (pCorpse->eUnitType == UNIT_PLAYER) {
+    if (pCorpse->eUnitType == eD2UnitType::UNIT_PLAYER) {
       return;
     }
 
@@ -2282,7 +2268,7 @@ BOOL __stdcall INVENTORY_RemoveCorpse(D2InventoryStrc * pInventory, int32_t nGUI
         pInventory->pCorpseLast = pPrev;
       }
     }
-    if (pMemoryToFree->eUnitType != UNIT_PLAYER) {
+    if (pMemoryToFree->eUnitType != eD2UnitType::UNIT_PLAYER) {
       pInventory->nCorpseCount--;
     }
 
@@ -2343,7 +2329,7 @@ int32_t __stdcall CORPSE_GetMercClassId(D2CorpseStrc * pCorpse) {
 // 1.14d mac: 0016988f
 eD2UnitType __stdcall CORPSE_GetData(D2CorpseStrc * pRoom) {
     if (!pRoom) {
-      return UNIT_PLAYER;
+      return eD2UnitType::UNIT_PLAYER;
     }
 
     return pRoom->eUnitType;
@@ -3524,11 +3510,11 @@ void __stdcall INVENTORY_InitializeItemTypeTable() {
       D2ItemsTableStrc* pItemsTable = DATATBLS::ItemTbls::TXT_Items_GetSize();
 
       gaItemTypeBaseIdTable[2] = 0x2074696c;
-      gaItemTypeBaseIdTable[3] = static_cast<uint32_t>(ITEMTYPE_Armor);
+      gaItemTypeBaseIdTable[3] = static_cast<uint32_t>(eD2ItemTypes::ITEMTYPE_Armor);
       gaItemTypeBaseIdTable[4] = 0x2064656d;
-      gaItemTypeBaseIdTable[5] = static_cast<uint32_t>(ITEMTYPE_Armor);
+      gaItemTypeBaseIdTable[5] = static_cast<uint32_t>(eD2ItemTypes::ITEMTYPE_Armor);
       gaItemTypeBaseIdTable[6] = 0x20797668;
-      gaItemTypeBaseIdTable[7] = static_cast<uint32_t>(ITEMTYPE_Armor);
+      gaItemTypeBaseIdTable[7] = static_cast<uint32_t>(eD2ItemTypes::ITEMTYPE_Armor);
 
       int nTableCount = 4;
       for (int nItemIndex = 0; nItemIndex < pItemsTable->nSize; nItemIndex++) {
@@ -3542,11 +3528,11 @@ void __stdcall INVENTORY_InitializeItemTypeTable() {
         }
 
         int bAdd = 1;
-        if (!(ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_Weapon)
-            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_Armor)
-            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_AnyShield)
-            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_Helm))
-            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_Circlet)) {
+        if (!(ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_Weapon)
+            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_Armor)
+            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_AnyShield)
+            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_Helm))
+            || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_Circlet)) {
           bAdd = 0;
         }
 
@@ -3560,8 +3546,8 @@ void __stdcall INVENTORY_InitializeItemTypeTable() {
 
         if (!bFound && bAdd == 1) {
           int nSlot = nTableCount;
-          while (ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(geItemTypeEnumDefault[nSlot].nItemTypeEquiv), ITEMTYPE_Weapon) && ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_Weapon)
-              || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(geItemTypeEnumDefault[nSlot].nItemTypeEquiv), ITEMTYPE_AnyArmor) && ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), ITEMTYPE_AnyArmor)
+          while (ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(geItemTypeEnumDefault[nSlot].nItemTypeEquiv), eD2ItemTypes::ITEMTYPE_Weapon) && ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_Weapon)
+              || ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(geItemTypeEnumDefault[nSlot].nItemTypeEquiv), eD2ItemTypes::ITEMTYPE_AnyArmor) && ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_AnyArmor)
               || gaItemTypeBaseIdTable[nSlot * 2]) {
             nSlot++;
           }
@@ -3620,7 +3606,7 @@ static void __stdcall INVENTORY_UpdateCompositeWeaponGfx(char * pComponentGfx, c
     }
 
     eD2BodyLoc eBodyLoc = ITEMS::Items::GetBodyLocation(pUnit2);
-    if (!(eBodyLoc == BODYLOC_R_ARM || eBodyLoc == BODYLOC_L_ARM)) {
+    if (!(eBodyLoc == eD2BodyLoc::BODYLOC_R_ARM || eBodyLoc == eD2BodyLoc::BODYLOC_L_ARM)) {
       return;
     }
 
@@ -3750,16 +3736,16 @@ static BOOL INVENTORY_CanDualWieldItems(D2UnitStrc * pUnit, D2UnitStrc * pItem1,
       return 0;
     }
 
-    if (ITEMS::Items::ITEMS_IsA(pItem1, ITEMTYPE_Weapon) && ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Weapon)) {
+    if (ITEMS::Items::ITEMS_IsA(pItem1, eD2ItemTypes::ITEMTYPE_Weapon) && ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Weapon)) {
       if (!pCharUnit) {
         return 0;
       }
 
-      if (pCharUnit->eUnitType == UNIT_MONSTER) {
+      if (pCharUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
         switch (DATATBLS::MonsterTbls::ValidateClassId(pCharUnit->nClassId)) {
           case 0x1a1:
           case 0x1a2:
-            return ITEMS::Items::ITEMS_IsA(pItem1, ITEMTYPE_HandtoHand) && ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_HandtoHand);
+            return ITEMS::Items::ITEMS_IsA(pItem1, eD2ItemTypes::ITEMTYPE_HandtoHand) && ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_HandtoHand);
           case 0x21c:
           case 0x21d:
           case 0x21e:
@@ -3769,22 +3755,22 @@ static BOOL INVENTORY_CanDualWieldItems(D2UnitStrc * pUnit, D2UnitStrc * pItem1,
         return 0;
       }
 
-      if (pCharUnit->eUnitType != UNIT_PLAYER) {
+      if (pCharUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
         return 0;
       }
 
-      if (pCharUnit->nClassId == 4) {
+      if (pCharUnit->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_BARBARIAN) {
         return 1;
       }
 
-      if (pCharUnit->nClassId == 6 && ITEMS::Items::ITEMS_IsA(pItem1, ITEMTYPE_HandtoHand) && ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_HandtoHand)) {
+      if (pCharUnit->nClassId == 6 && ITEMS::Items::ITEMS_IsA(pItem1, eD2ItemTypes::ITEMTYPE_HandtoHand) && ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_HandtoHand)) {
         return 1;
       }
 
       return 0;
     }
 
-    return ITEMS::Items::ITEMS_IsA(pItem1, ITEMTYPE_Weapon) || ITEMS::Items::ITEMS_IsA(pUnit, ITEMTYPE_Weapon);
+    return ITEMS::Items::ITEMS_IsA(pItem1, eD2ItemTypes::ITEMTYPE_Weapon) || ITEMS::Items::ITEMS_IsA(pUnit, eD2ItemTypes::ITEMTYPE_Weapon);
 }
 
 // Determines the equip-swap action code (0-7) when equipping pNewItem into a weapon slot on pUnit1, given the current items pUnit (paired slot) and pUnit2 (current slot). Returns: 0=equip empty, 1=replace, 2=can't dual-wield, 3=move to stash, 4=two-hander blocks, 5=dual-wield swap, 6=socket insert, 7=move to stash (page check). Used by INVENTORY_GetEquipActionForBodySlot to decide what happens when a weapon slot changes.
@@ -3855,20 +3841,20 @@ int32_t __stdcall INVENTORY_GetEquipActionForBodySlot(D2UnitStrc * pUnit, eD2Bod
     }
 
     switch (static_cast<eD2BodyLoc>(nBodyLoc)) {
-      case BODYLOC_NONE:
+      case eD2BodyLoc::BODYLOC_NONE:
         return 0;
-      case BODYLOC_R_ARM:
+      case eD2BodyLoc::BODYLOC_R_ARM:
 
-      case BODYLOC_L_ARM:
-        uVar1 = nBodyLoc != BODYLOC_L_ARM ? 5 : 4;
+      case eD2BodyLoc::BODYLOC_L_ARM:
+        uVar1 = nBodyLoc != eD2BodyLoc::BODYLOC_L_ARM ? 5 : 4;
       pCurrentSlotItem = INVENTORY_GetItemByGridOffset(pInventory, nBodyLoc);
       pPairedSlotItem = INVENTORY_GetItemByGridOffset(pInventory, uVar1);
       uVar1 = INVENTORY_GetEquipSwapAction(pUnit, uVar1, pItem, pCurrentSlotItem, pPairedSlotItem);
       return uVar1;
-      case BODYLOC_SWAPPED_R_ARM:
+      case eD2BodyLoc::BODYLOC_SWAPPED_R_ARM:
 
-      case BODYLOC_SWAPPED_L_ARM:
-        nPairedBodyLoc = nBodyLoc != BODYLOC_SWAPPED_L_ARM ? 0xc : 0xb;
+      case eD2BodyLoc::BODYLOC_SWAPPED_L_ARM:
+        nPairedBodyLoc = nBodyLoc != eD2BodyLoc::BODYLOC_SWAPPED_L_ARM ? 0xc : 0xb;
       pCurrentSlotItem = INVENTORY_GetItemByGridOffset(pInventory, nBodyLoc);
       pPairedSlotItem = INVENTORY_GetItemByGridOffset(pInventory, nPairedBodyLoc);
       uVar1 = INVENTORY_GetEquipSwapAction(pUnit, nPairedBodyLoc, pItem, pCurrentSlotItem, pPairedSlotItem);
@@ -3890,7 +3876,7 @@ D2_INLINE D2UnitStrc * __stdcall INVENTORY_GetNextItem(D2UnitStrc * pUnit) {
     if (!pUnit) {
       return nullptr;
     }
-    if (GetTypeInline(pUnit) != UNIT_ITEM) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_ITEM) {
       return nullptr;
     }
 
@@ -3909,7 +3895,7 @@ D2_INLINE D2UnitStrc * __stdcall GetCarriedItem(D2UnitStrc * pUnit) {
       return nullptr;
     }
 
-    return GetTypeInline(pUnit) != UNIT_ITEM ? nullptr : pUnit;
+    return GetTypeInline(pUnit) != eD2UnitType::UNIT_ITEM ? nullptr : pUnit;
 }
 
 // 1.14d mac: 0016a184
@@ -3917,7 +3903,7 @@ int32_t __stdcall ITEM_GetGUID(D2UnitStrc * pUnit) {
     if (!pUnit) {
       return 0;
     }
-    if (pUnit->eUnitType != UNIT_ITEM) {
+    if (pUnit->eUnitType != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
 
@@ -3930,7 +3916,7 @@ int32_t __stdcall ITEM_GetItemData_eD2InventoryGridType(D2UnitStrc * pUnit) {
     if (!pUnit) {
       return 0;
     }
-    if (GetTypeInline(pUnit) != UNIT_ITEM) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_ITEM) {
       return 0;
     }
 
@@ -3943,14 +3929,14 @@ int32_t __stdcall ITEM_GetItemData_eD2InventoryGridType(D2UnitStrc * pUnit) {
 }
 
 static inline D2UnitDataItemStrc * GetItemDataInline(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
         return pUnit->pUnitData.pUnitDataItem;
     }
     return nullptr;
 }
 
 D2UnitStrc * __stdcall INVENTORY_IsItemOwnedBy(D2InventoryStrc * pInventory, D2UnitStrc * pUnit) {
-    if (pInventory && GetTypeInline(pUnit) == UNIT_ITEM && GetItemDataInline(pUnit)) {
+    if (pInventory && GetTypeInline(pUnit) == eD2UnitType::UNIT_ITEM && GetItemDataInline(pUnit)) {
       D2ItemInventoryNodeStrc* ppTradeCopyInventory;
       ppTradeCopyInventory = &GetItemDataInline(pUnit)->sInvNode;
       if (ppTradeCopyInventory) {
@@ -3980,10 +3966,6 @@ BOOL __stdcall FreeRecursiveInventorysWithChilds(D2InventoryStrc * pInventory) {
 
     return 1;
 }
-
-
-
-
 
 // Copies the backpack grid (grid index 2) cell array from pUnit's inventory into pInventory. Looks up the inventory page dimensions via GetInventoryPage + GetGridDimensions, ensures both grids exist and have matching Width x Height, then memcpys the source cell pointer array. Returns 1 on success, 0 if either inventory is invalid, grids are missing, or dimensions mismatch.
 // 1.14d mac: 0016a2f2 D2Common::INVENTORY::Inventory::CopyInventory
@@ -4071,7 +4053,7 @@ static BOOL __stdcall INVENTORY_CanTradeItemsFit(D2UnitStrc * pUnit, D2Inventory
     while (pItem) {
       D2UnitStrc* pCarriedItem = GetCarriedItem(pItem);
       D2UnitStrc* pNextItem = INVENTORY_GetNextItem(pItem);
-      if (ITEMS::Items::ITEM_GetContainingInventoryPage(pCarriedItem) == INVPAGE_TRADEGRID2 && !INVENTORY_ReserveGridCells(pInventory, pUnit, pCarriedItem)) {
+      if (ITEMS::Items::ITEM_GetContainingInventoryPage(pCarriedItem) == eInventoryPage::INVPAGE_TRADEGRID2 && !INVENTORY_ReserveGridCells(pInventory, pUnit, pCarriedItem)) {
         return 0;
       }
 
@@ -4147,7 +4129,7 @@ void __stdcall SaveCharAppearance(D2UnitStrc * pUnit, char * pArray1, char * pAr
     }
 
     do {
-      if (pItem->eUnitType == UNIT_ITEM && pItem->eAnimMode.eItemMode == eD2ItemAnimMode_ns::Equipment) {
+      if (pItem->eUnitType == eD2UnitType::UNIT_ITEM && pItem->eAnimMode.eItemMode == eD2ItemAnimMode::Equipment) {
         D2ItemsTxt* pItemsTxt = DATATBLS::ItemTbls::TXT_Items_GetLine(Units::GetClassIdInline(pItem));
         if (!pItemsTxt) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1446);
@@ -4155,8 +4137,8 @@ void __stdcall SaveCharAppearance(D2UnitStrc * pUnit, char * pArray1, char * pAr
         }
 
         const uint8_t nBodyLoc = static_cast<uint8_t>(ITEMS::Items::GetBodyLocation(pItem));
-        if (nBodyLoc != BODYLOC_HEAD && nBodyLoc != BODYLOC_R_ARM && nBodyLoc != BODYLOC_L_ARM) {
-          if (nBodyLoc == BODYLOC_TORSO) {
+        if (nBodyLoc != eD2BodyLoc::BODYLOC_HEAD && nBodyLoc != eD2BodyLoc::BODYLOC_R_ARM && nBodyLoc != eD2BodyLoc::BODYLOC_L_ARM) {
+          if (nBodyLoc == eD2BodyLoc::BODYLOC_TORSO) {
             D2ItemComponentsStrc sBodyComponents;
             ITEM_GetBodyComponents(pItem, &sBodyComponents);
             for (uint32_t nBodyPart = 0; nBodyPart < 0x10; ++nBodyPart) {
@@ -4184,7 +4166,7 @@ void __stdcall SaveCharAppearance(D2UnitStrc * pUnit, char * pArray1, char * pAr
               }
             }
           }
-        } else if (!ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>((int)pItemsTxt->wType), ITEMTYPE_Circlet)) {
+        } else if (!ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>((int)pItemsTxt->wType), eD2ItemTypes::ITEMTYPE_Circlet)) {
           INVENTORY_SetEquippedItemAppearance(pUnit, pArray1, pArray2, pItem);
         }
       }

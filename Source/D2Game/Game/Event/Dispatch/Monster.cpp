@@ -6,10 +6,7 @@
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -37,7 +34,7 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Src/Codec.h"
@@ -46,12 +43,10 @@
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -78,8 +73,6 @@
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -102,9 +95,6 @@
 #include "Source/D2Common/DataTbls/MonsterTbls.twin.inline.h"
 #include "Source/D2Game/Game/Event/Dispatch/Monster.inline.h"
 #include "Source/D2Game/D2ObjectOperateFnArg.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Game::GAME::Event::Dispatch::Monster {
 
@@ -129,7 +119,7 @@ void __fastcall MONMODE_UpdateHoverTextExpiry(::SGAMEDATA * pGame, D2UnitStrc * 
       D2Common::Chat::Free(pGame->pMemoryPool, pHover);
       pUnit->pHoverText = 0;
       D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-      pUnit->eUnitFlags |= UNITFLAG_HASTXTMSG;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_HASTXTMSG;
       return;
     }
 
@@ -156,7 +146,7 @@ D2_INLINE void __fastcall MONSTEREVENT_DefaultCallback(::SGAMEDATA * pGame, D2Un
       case UNITEVENTCALLBACK_REMOVESTATE:
         break;
       default:
-        if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_freeze) && !UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
+        if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_freeze) && !UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
           return;
         }
         break;
@@ -215,23 +205,23 @@ void __fastcall MONSTER_EndOfFrameAiDispatch(::SGAMEDATA * pGame, D2UnitStrc * p
     0x1
 }; D2_STATIC_GUARD(UnknownModeValueArray, "D2Game::GAME::Event::Dispatch::Monster::MONSTER_EndOfFrameAiDispatch::UnknownModeValueArray");
 
-    const eD2MonsterAnimMode eAnimMode = !pUnit ? eD2MonsterAnimMode_ns::Death : pUnit->eAnimMode.eMonsterMode;
-    const int32_t nClassBaseId = D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER ? MONSTER_GetClassBaseIdInline(pUnit->nClassId) : -1;
+    const eD2MonsterAnimMode eAnimMode = !pUnit ? eD2MonsterAnimMode::Death : pUnit->eAnimMode.eMonsterMode;
+    const int32_t nClassBaseId = D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER ? MONSTER_GetClassBaseIdInline(pUnit->nClassId) : -1;
     const int32_t nBaseId = D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(nClassBaseId);
     const D2MonStatsTxt* pMonStatsTxt = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(nClassBaseId);
     if (pMonStatsTxt->SplEndGeneric) {
-      if (nBaseId == MonsterUnitCarrionBird1) {
-        if (eAnimMode == eD2MonsterAnimMode_ns::Skill1) {
+      if (nBaseId == eD2MonsterClassId::MonsterUnitCarrionBird1) {
+        if (eAnimMode == eD2MonsterAnimMode::Skill1) {
           MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
           return;
         }
-      } else if (nBaseId == MonsterUnitDweller) {
-        if (eAnimMode == eD2MonsterAnimMode_ns::Sequence) {
+      } else if (nBaseId == eD2MonsterClassId::MonsterUnitDweller) {
+        if (eAnimMode == eD2MonsterAnimMode::Sequence) {
           MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
           return;
         }
-      } else if (nBaseId == MonsterUnitDesertWing) {
-        if (eAnimMode == eD2MonsterAnimMode_ns::Skill3 || eAnimMode == eD2MonsterAnimMode_ns::Skill4) {
+      } else if (nBaseId == eD2MonsterClassId::MonsterUnitDesertWing) {
+        if (eAnimMode == eD2MonsterAnimMode::Skill3 || eAnimMode == eD2MonsterAnimMode::Skill4) {
           MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
           return;
         }
@@ -239,24 +229,24 @@ void __fastcall MONSTER_EndOfFrameAiDispatch(::SGAMEDATA * pGame, D2UnitStrc * p
         // monstats lines 230 and 231 (firebeast, iceglobe) have no enumerator
         MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
         return;
-      } else if (nBaseId == MonsterUnitGloam1) {
-        if (eAnimMode == eD2MonsterAnimMode_ns::Walk) {
+      } else if (nBaseId == eD2MonsterClassId::MonsterUnitGloam1) {
+        if (eAnimMode == eD2MonsterAnimMode::Walk) {
           MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
           return;
         }
-      } else if (nBaseId == MonsterUnitTrappedSoul1) {
+      } else if (nBaseId == eD2MonsterClassId::MonsterUnitTrappedSoul1) {
         MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
         return;
       }
     }
 
     if (UnknownModeValueArray[static_cast<uint32_t>(eAnimMode)]) {
-      D2Common::Units::ChangeAnimMode(pUnit, static_cast<int32_t>(eD2MonsterAnimMode_ns::Neutral));
+      D2Common::Units::ChangeAnimMode(pUnit, static_cast<int32_t>(eD2MonsterAnimMode::Neutral));
       MONSTEREVENT_DefaultCallback(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0, 0);
       return;
     }
 
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
       UNIT::SUnit::SetUninterruptableState(pUnit, 0);
       if (UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
         return;
@@ -266,9 +256,9 @@ void __fastcall MONSTER_EndOfFrameAiDispatch(::SGAMEDATA * pGame, D2UnitStrc * p
     D2Common::Units::SetCurrentSkill(pUnit, nullptr);
     D2ModeChangeStrc sModeChange;
     memset(&sModeChange, 0, sizeof(sModeChange));
-    sModeChange.nUnitMode = eD2MonsterAnimMode_ns::Neutral;
+    sModeChange.nUnitMode = eD2MonsterAnimMode::Neutral;
     sModeChange.pUnit = pUnit;
-    sModeChange.nAnimatedMode2 = static_cast<uint8_t>(PATH_TYPE_NONE);
+    sModeChange.nAnimatedMode2 = static_cast<uint8_t>(eD2PathTypes::PATH_TYPE_NONE);
     sModeChange.pTargetUnit = UNIT::SUnit::GetTargetEx(pGame, pUnit);
     D2Game::Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &sModeChange, 1);
 }
@@ -279,7 +269,7 @@ void __fastcall MONMODE_EndTrappedSoulAttack(::SGAMEDATA * pGame, D2UnitStrc * p
     D2Common::Units::SetCurrentSkill(pUnit, nullptr);
     D2ModeChangeStrc sMonsterKill;
     memset(&sMonsterKill, 0, sizeof(sMonsterKill));
-    sMonsterKill.nUnitMode = eD2MonsterAnimMode_ns::Skill1;
+    sMonsterKill.nUnitMode = eD2MonsterAnimMode::Skill1;
     sMonsterKill.pUnit = pUnit;
     int32_t byAnimMode2 = 'd';
     if (pUnit) {
@@ -293,7 +283,7 @@ void __fastcall MONMODE_EndTrappedSoulAttack(::SGAMEDATA * pGame, D2UnitStrc * p
     sMonsterKill.nAnimatedMode2 = byAnimMode2;
     sMonsterKill.pTargetUnit = UNIT::SUnit::GetTargetEx(pGame, pUnit);
     D2Game::Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &sMonsterKill, 1);
-    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_freeze);
+    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_freeze);
     if (eState) {
       eState = UNIT::SUnit::CheckForModeZeroDeath(pUnit);
       if (!eState) {
@@ -312,7 +302,7 @@ void __fastcall MONMODE_EndTrappedSoulSkill(::SGAMEDATA * pGame, D2UnitStrc * pU
     D2Common::Units::SetCurrentSkill(pUnit, nullptr);
     D2ModeChangeStrc sMonsterKill;
     memset(&sMonsterKill, 0, sizeof(sMonsterKill));
-    sMonsterKill.nUnitMode = eD2MonsterAnimMode_ns::Skill1;
+    sMonsterKill.nUnitMode = eD2MonsterAnimMode::Skill1;
     sMonsterKill.pUnit = pUnit;
     int32_t byAnimMode2 = 'd';
     if (pUnit) {
@@ -326,7 +316,7 @@ void __fastcall MONMODE_EndTrappedSoulSkill(::SGAMEDATA * pGame, D2UnitStrc * pU
     sMonsterKill.nAnimatedMode2 = byAnimMode2;
     sMonsterKill.pTargetUnit = UNIT::SUnit::GetTargetEx(pGame, pUnit);
     D2Game::Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &sMonsterKill, 1);
-    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_freeze);
+    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_freeze);
     if (eState) {
       eState = UNIT::SUnit::CheckForModeZeroDeath(pUnit);
       if (!eState) {
@@ -341,12 +331,12 @@ void __fastcall MONMODE_EndTrappedSoulSkill(::SGAMEDATA * pGame, D2UnitStrc * pU
 
 // 1.14d mac: 001dcadb
 BOOL __fastcall MONMODE_ProcessWalkWithTrails(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_blaze);
+    BOOL eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_blaze);
     if (eState) {
       SKILLS::SkillSor::BlazePath(pGame, pUnit);
     }
 
-    eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_spiderlay);
+    eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_spiderlay);
     if (eState) {
       SKILLS::SkillMonst::SKILLMONST_SpiderLayTrail(pGame, pUnit);
     }
@@ -376,14 +366,14 @@ BOOL __fastcall MONMODE_ProcessRunMovement(::SGAMEDATA * pGame, D2UnitStrc * pUn
 void __fastcall MONMODE_EndKnockback(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2Common::PATH::DynamicPath::PATH_RestoreVelocityAndPathType(pUnit->pPath.pDynamicPath);
     const int32_t nClassId = pUnit->nClassId;
-    if (!D2Common::DATATBLS::MonsterTbls::GetSomeMonsterStatFlag(nClassId, static_cast<uint32_t>(eD2MonsterAnimMode_ns::GetHit))) {
+    if (!D2Common::DATATBLS::MonsterTbls::GetSomeMonsterStatFlag(nClassId, static_cast<uint32_t>(eD2MonsterAnimMode::GetHit))) {
       SetEvent(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, pGame->dwGameFrame + 1, 0, 0);
       return;
     }
 
-    if (D2Common::Units::GetTypeInline(pUnit) == UNIT_MONSTER && D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetBaseIdInline(nClassId)) == MonsterUnitSandLeaper) {
+    if (D2Common::Units::GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetBaseIdInline(nClassId)) == eD2MonsterClassId::MonsterUnitSandLeaper) {
       int32_t nFrame;
-      if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_stunned)) {
+      if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_stunned)) {
         nFrame = pGame->dwGameFrame + 45;
       } else {
         nFrame = pGame->dwGameFrame + 15;
@@ -395,9 +385,9 @@ void __fastcall MONMODE_EndKnockback(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2Common::Units::SetCurrentSkill(pUnit, nullptr);
     D2ModeChangeStrc sModeChange;
     memset(&sModeChange, 0, sizeof(sModeChange));
-    sModeChange.nUnitMode = eD2MonsterAnimMode_ns::GetHit;
+    sModeChange.nUnitMode = eD2MonsterAnimMode::GetHit;
     sModeChange.pUnit = pUnit;
-    sModeChange.nAnimatedMode2 = static_cast<uint8_t>(PATH_TYPE_NONE);
+    sModeChange.nAnimatedMode2 = static_cast<uint8_t>(eD2PathTypes::PATH_TYPE_NONE);
     pUnit->dwLastHitClass = 0xa0;
     D2Game::Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &sModeChange, 1);
 }

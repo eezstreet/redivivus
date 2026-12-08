@@ -4,18 +4,13 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
@@ -49,7 +44,7 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -59,12 +54,10 @@
 #include "Source/D2CMP/Src/Tilecmp.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -91,8 +84,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -115,26 +106,12 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Skills/SkillAss.h"
 #include "Source/D2Game/Player/PlayerPets.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2PetListStrc) == 0xc, "D2_ALLOC_POOL_AT(n * sizeof(D2PetListStrc)): the 32-bit layout must be the 0xc bytes 1.14d allocates per pet type");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataPlayerPetsStrc) == 0x4, "D2_NEW_AT(D2UnitDataPlayerPetsStrc): the 32-bit layout must be the 0x4 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2PetStrc) == 0x18, "D2_NEW_AT(D2PetStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpSUnitIterateCallback
 #define RECON_FPTD_fpSUnitIterateCallback
@@ -173,7 +150,7 @@ static D2_FORCEINLINE uint32_t FlagBit_D2UnitStrc_eUnitFlagsEx_8(D2UnitStrc * p)
 static void KillHandlerPet(DWORD nUid, ::SGAMEDATA * pGame) {
     D2ModeChangeStrc killData;
     D2PetArgStrc sPetArgs;
-    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, nUid);
+    D2UnitStrc* pUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, nUid);
     if (!pUnit) {
       return;
     }
@@ -183,7 +160,7 @@ static void KillHandlerPet(DWORD nUid, ::SGAMEDATA * pGame) {
     }
 
     int32_t nClassId = pUnit->nClassId;
-    pUnit->eUnitFlags |= UNITFLAG_NOXP;
+    pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_NOXP;
     D2MonStatsTxt* pMonStatsTxt = nClassId >= 0 && nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nClassId : nullptr;
     uint32_t nKillable = 0;
     if (pMonStatsTxt) {
@@ -192,7 +169,7 @@ static void KillHandlerPet(DWORD nUid, ::SGAMEDATA * pGame) {
     if (nKillable) {
       UNIT::SUnitDmg::SERVER_KillMonster(pGame, pUnit, nullptr, 0);
     } else {
-      Monster::MonsterMode::MONMODE_InitModeChange(pUnit, Death, &killData);
+      Monster::MonsterMode::MONMODE_InitModeChange(pUnit, eD2MonsterAnimMode::Death, &killData);
       killData.pTargetUnit = UNIT::SUnit::GetOwnerUnit(pGame, pUnit);
       Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &killData, 1);
     }
@@ -224,12 +201,12 @@ static void __stdcall PETS_FreeOrKillPetList(D2UnitStrc * pUnit, D2PetListStrc *
     for (pPetStrc = pPetList->pPets; pPetStrc; pPetStrc = pNext) {
       pNext = pPetStrc->pNext;
       if (bIsHireable) {
-        pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPetStrc->nPetGUID);
+        pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPetStrc->nPetGUID);
         if (pPetUnit) {
           memset(&sPetArgs, 0, sizeof(sPetArgs));
           sPetArgs.nPetGUID = pPetStrc->nPetGUID;
           UNIT::SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)Send0x7aSummonLog, &sPetArgs);
-          D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pPetUnit), UNIT_MONSTER, !pPetUnit ? -1 : pPetUnit->nUnitGUID);
+          D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pPetUnit), eD2UnitType::UNIT_MONSTER, !pPetUnit ? -1 : pPetUnit->nUnitGUID);
           if (!bKillForRevive) {
             UNIT::SUnit::FreeServerUnit(pGame, pPetUnit);
           } else if (!(pPetStrc->nFlags & 1)) {
@@ -237,7 +214,7 @@ static void __stdcall PETS_FreeOrKillPetList(D2UnitStrc * pUnit, D2PetListStrc *
             pPetList->pPets = pPetStrc;
             pPetRoom = D2Common::Units::UNITS_GetRoom(pPetUnit);
             if (pPetRoom) {
-              Monster::MonsterMode::MONMODE_InitModeChange(pPetUnit, Death, &killData);
+              Monster::MonsterMode::MONMODE_InitModeChange(pPetUnit, eD2MonsterAnimMode::Death, &killData);
               killData.pTargetUnit = UNIT::SUnit::GetOwnerUnit(pGame, pPetUnit);
               Monster::MonsterMode::MONSTERAI_ExecuteLifecycleTransition(pGame, &killData, 1);
             }
@@ -361,12 +338,12 @@ static void __stdcall KillingPets(::SGAMEDATA * pGame, uint32_t nTargetGUID, D2P
     memset(petPacketArgs, 0, sizeof(petPacketArgs));
     petPacketArgs[0] = nTargetGUID;
     UNIT::SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)Send0x7aSummonLog, petPacketArgs);
-    D2UnitStrc* pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pMemoryToFree->nPetGUID);
+    D2UnitStrc* pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pMemoryToFree->nPetGUID);
     if (pPetUnit) {
       if (bKill) {
         KillHandlerPet(pMemoryToFree->nPetGUID, pGame);
       } else {
-        pPetUnit->eUnitFlags &= ~UNITFLAG_ISREVIVE;
+        pPetUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_ISREVIVE;
       }
     }
 
@@ -569,7 +546,7 @@ static void __stdcall PETS_TeleportToRoom(D2UnitStrc * pUnit, ::SGAMEDATA * pGam
     pUnit->nAct = static_cast<eAct>(eNewAct);
     pUnit->pDrlgAct = pGame->pAct[eNewAct];
     D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
-    pUnit->eUnitFlagsEx |= UNITFLAGEX_TELEPORTED;
+    pUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_TELEPORTED;
     D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
     Monster::MONSTERAI_RescheduleThink(pGame, pUnit);
     BVar2 = D2Common::Monsters::MONSTERS::CheckIfMonsterIsDead(pUnit);
@@ -585,7 +562,7 @@ static void __stdcall ROOM_SpawnPetsFromSaveData(D2RoomStrc * pRoom, uint16_t wP
     D2PetStrc* pPetNode;
     for (pPetNode = (D2PetStrc*)*ppPetListHead; pPetNode; pPetNode = pPetNode->pNext) {
       if (!(pPetNode->nFlags & 1)) {
-        pUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPetNode->nPetGUID);
+        pUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPetNode->nPetGUID);
         if (pUnit) {
           PETS_TeleportToRoom(pUnit, pGame, wPosX, wPosY, pRoom);
         }
@@ -623,7 +600,7 @@ void __fastcall PetsForEach(::SGAMEDATA * pGame, D2UnitStrc * pUnit, pfnPetForEa
         if (pPetListHead) {
           for (pCurPetNode = *pPetListHead; pCurPetNode; pCurPetNode = pCurPetNode->pNext) {
             if (!(pCurPetNode->nFlags & 1)) {
-              pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pCurPetNode->nPetGUID);
+              pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pCurPetNode->nPetGUID);
               if (pPetUnit) {
                 pfnCallback(pGame, pUnit, pPetUnit, pCallbackArg);
               }
@@ -657,7 +634,7 @@ D2UnitStrc * __fastcall SERVER_GetUnitPetByTypeId(::SGAMEDATA * pGame, D2UnitStr
           return nullptr;
         }
 
-        pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPet->nPetGUID);
+        pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPet->nPetGUID);
         return pFoundUnit;
       }
     }
@@ -722,7 +699,7 @@ void __fastcall PLAYERPETS_SendPetListToClient(D2ClientStrc * pClient, D2UnitStr
       if (pDVar1) {
         for (pPetNode = pDVar1->pPets; pPetNode; pPetNode = pPetNode->pNext) {
           if (!(pPetNode->nFlags & 1)) {
-            pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPetNode->nPetGUID);
+            pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPetNode->nPetGUID);
             if (pPetUnit) {
               nClassId = pPetUnit->nClassId;
               if (nPetTypeIdx != 7) {
@@ -877,10 +854,10 @@ static void __stdcall PETS_RemoveDistantPets(::SGAMEDATA * pGame, D2UnitStrc * p
     while (pCurPetNode = pPetNode) {
       pPetNode = pCurPetNode->pNext;
       if (!(pCurPetNode->nFlags & 1)) {
-        pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pCurPetNode->nPetGUID);
+        pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pCurPetNode->nPetGUID);
         if (pPetUnit) {
           eUnitType = pPetUnit->eUnitType;
-          if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+          if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
             nPetPosY = pPetUnit->pPath.pStaticPath->nPosY;
           } else if (pPetUnit->pPath.pDynamicPath) {
             nPetPosY = D2Common::PATH::DynamicPath::GetYPos(pPetUnit->pPath.pDynamicPath);
@@ -889,7 +866,7 @@ static void __stdcall PETS_RemoveDistantPets(::SGAMEDATA * pGame, D2UnitStrc * p
           }
 
           eCurUnitType = pPetUnit->eUnitType;
-          if (eCurUnitType == UNIT_OBJECT || (int)eCurUnitType > 3 && (int)eCurUnitType <= 5) {
+          if (eCurUnitType == eD2UnitType::UNIT_OBJECT || (int)eCurUnitType > 3 && (int)eCurUnitType <= 5) {
             nPetPosX = pPetUnit->pPath.pStaticPath->nPosX;
           } else if (pPetUnit->pPath.pDynamicPath) {
             nPetPosX = D2Common::PATH::DynamicPath::GetXPos(pPetUnit->pPath.pDynamicPath);
@@ -898,7 +875,7 @@ static void __stdcall PETS_RemoveDistantPets(::SGAMEDATA * pGame, D2UnitStrc * p
           }
 
           eCurUnitType = pUnit->eUnitType;
-          if (eCurUnitType == UNIT_OBJECT || (int)eCurUnitType > 3 && (int)eCurUnitType <= 5) {
+          if (eCurUnitType == eD2UnitType::UNIT_OBJECT || (int)eCurUnitType > 3 && (int)eCurUnitType <= 5) {
             nDist = pUnit->pPath.pStaticPath->nPosY;
           } else if (pUnit->pPath.pDynamicPath) {
             nDist = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -907,7 +884,7 @@ static void __stdcall PETS_RemoveDistantPets(::SGAMEDATA * pGame, D2UnitStrc * p
           }
 
           eCurUnitType = pUnit->eUnitType;
-          if (eCurUnitType == UNIT_OBJECT || (int)eCurUnitType > 3 && (int)eCurUnitType <= 5) {
+          if (eCurUnitType == eD2UnitType::UNIT_OBJECT || (int)eCurUnitType > 3 && (int)eCurUnitType <= 5) {
             nOwnerX = pUnit->pPath.pStaticPath->nPosX;
           } else if (pUnit->pPath.pDynamicPath) {
             nOwnerX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -988,7 +965,7 @@ static void __stdcall PETS_RemoveDeadPets(D2UnitStrc * pUnit, D2UnitDataPlayerPe
           pNextNode = pPetListEntry->pPets;
           while (pPetNode = pNextNode) {
             pNextNode = pPetNode->pNext;
-            pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPetNode->nPetGUID);
+            pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPetNode->nPetGUID);
             if (!pPetUnit || (bIsDead = UNIT::SUnit::CheckForModeZeroDeath(pPetUnit) , bIsDead != 0)) {
               RemovePetByGuidAndNotify(pGame, pUnit, pPetNode->nPetGUID, 0);
             }
@@ -1019,7 +996,7 @@ void __fastcall SendAllyInfo(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
         if (pPetTypeTxt && pPetTypeTxt->aFlagBytes[0] & (uint8_t)Fog::BitBuffer::gadwBitMasks[2]) {
           for (D2PetStrc* pPet = pPetList->pPets; pPet; pPet = pPet->pNext) {
             if (!(pPet->nFlags & 1)) {
-              D2UnitStrc* pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPet->nPetGUID);
+              D2UnitStrc* pPetUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPet->nPetGUID);
               if (pPetUnit) {
                 GAME::SCmd::NET_D2GS_SERVER_Send_0x7F_AllyPartyInfo_0x90_PartyAutoMapInfo(pClient, pPetUnit);
               }
@@ -1032,7 +1009,7 @@ void __fastcall SendAllyInfo(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 
 // Removes all existing pets that share the same PetType group as the incoming pet type nParam. Iterates every PetType entry; for each whose group field matches and whose index differs from nParam, calls SERVER_GetUnitPetByTypeId and then RemovePetByGuidAndNotify in a loop until no more pets of that type remain. Enforces the "only one pet per group" constraint before a new summon is registered.
 static void __stdcall PLAYERPETS_RemoveConflictingPetsByGroup(ePetType nPetType, ::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    if (!pUnit || pUnit->eUnitType != UNIT_PLAYER) {
+    if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       return;
     }
 
@@ -1061,7 +1038,7 @@ static void __stdcall PLAYERPETS_RemoveConflictingPetsByGroup(ePetType nPetType,
             if (!pPetList || !pPetList->pPets) {
               break;
             }
-            pOtherPet = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pPetList->pPets->nPetGUID);
+            pOtherPet = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pPetList->pPets->nPetGUID);
           }
         }
       }
@@ -1098,7 +1075,7 @@ void __fastcall PETS_RecalculateAllPetLimits(::SGAMEDATA * pGame, D2UnitStrc * p
     int nPetMaxByType[256];
     D2SkillStrc* pNextSkillIter;
     D2UnitStrc* pUnitOwner;
-    if (!(pUnit && pUnit->eUnitType == UNIT_PLAYER)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -1296,7 +1273,7 @@ static BOOL __stdcall KillPetOnRecast(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
 // Handles re-cast of a summoning skill onto an existing pet unit (pPet may be null for a fresh summon). Removes conflicting pets by group, trims excess via PETS_SetMaxAndTrimExcess, checks for valid recast via KillPetOnRecast, then iterates all units calling SummonAndAssign to bind the new/existing minion to the owner. pPet==null summons a fresh minion; non-null re-assigns the specified monster.
 // 1.14d mac: 001f9b42
 void __fastcall SKILL_ResummonPet(::SGAMEDATA * pGame, D2UnitStrc * pOwner, D2UnitStrc * pPet, int32_t nPetTypeId, int32_t nSkillCalc) {
-    if (D2Common::Units::GetTypeInline(pOwner) != UNIT_PLAYER) {
+    if (D2Common::Units::GetTypeInline(pOwner) != eD2UnitType::UNIT_PLAYER) {
       return;
     }
 
@@ -1392,7 +1369,7 @@ void __fastcall RecastPetAndAssign(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D2
 }
 
 uint32_t __fastcall GetCarry1FlagOfitem(D2UnitStrc * pUnit) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_ITEM)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return 0;
     }
 

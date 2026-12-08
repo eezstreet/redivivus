@@ -14,9 +14,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpSUnitIterateCallback
 #define RECON_FPTD_fpSUnitIterateCallback
 typedef void (__fastcall *fpSUnitIterateCallback)(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArgs);
@@ -362,7 +359,7 @@ void __fastcall PARTYSCREEN_SetHostileForPlayer(::SGAMEDATA * pGame, D2UnitStrc 
       return;
     }
 
-    int32_t nUnitLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_level, 0);
+    int32_t nUnitLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
     if (nUnitLevel < 9) {
       return;
     }
@@ -395,7 +392,7 @@ static void __stdcall PARTYSCREEN_SetHostileWithParty(::SGAMEDATA * pGame, D2Uni
       return;
     }
 
-    int32_t nTargetLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit2, UNITSTAT_level, 0);
+    int32_t nTargetLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit2, eD2UnitStat::UNITSTAT_level, 0);
     if (nTargetLevel < 9) {
       return;
     }
@@ -407,7 +404,7 @@ static void __stdcall PARTYSCREEN_SetHostileWithParty(::SGAMEDATA * pGame, D2Uni
 // 1.14d mac: 001f6113
 void __fastcall PARTYSCREEN_ToggleHostile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pTarget, uint32_t bWantHostile, int * pnError) {
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    if (!pRoom || !D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom) || D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_level, 0) < 9 || D2Common::Stats::StatsEx::SERVER_GetUnitStat(pTarget, UNITSTAT_level, 0) < 9) {
+    if (!pRoom || !D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom) || D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, 0) < 9 || D2Common::Stats::StatsEx::SERVER_GetUnitStat(pTarget, eD2UnitStat::UNITSTAT_level, 0) < 9) {
       *pnError = 1;
       return;
     }
@@ -419,7 +416,7 @@ void __fastcall PARTYSCREEN_ToggleHostile(::SGAMEDATA * pGame, D2UnitStrc * pUni
       UNIT::PlayerList::PARTY_SendRelationshipForPlayer(pGame, pTarget, pUnit);
       return;
     }
-    if (!UNIT::PlayerList::PLAYERLIST_GetFlagsMasked(pUnit, pTarget, 8) && D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_level, 0) < 9) {
+    if (!UNIT::PlayerList::PLAYERLIST_GetFlagsMasked(pUnit, pTarget, 8) && D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_level, 0) < 9) {
       return;
     }
 
@@ -469,27 +466,27 @@ eD2ServerIncomingStatus __fastcall PARTYSCREEN_DispatchAction(::SGAMEDATA * pGam
 }; D2_STATIC_GUARD(gaPartyScreenActionTable, "D2Game::PLAYER::PlayerScreen::PARTYSCREEN_DispatchAction::gaPartyScreenActionTable");
 
     int nError = 0;
-    D2UnitStrc* pActingUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, dwTargetUnitId);
+    D2UnitStrc* pActingUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, dwTargetUnitId);
     if (!pActingUnit) {
-      return SERVERSTATUS_OK;
+      return eD2ServerIncomingStatus::SERVERSTATUS_OK;
     }
     if (gaPartyScreenActionTable[nActionIndex]) {
       if (IsBadCodePtr((FARPROC)gaPartyScreenActionTable[nActionIndex])) {
-        return SERVERSTATUS_BAD_PARAMS;
+        return eD2ServerIncomingStatus::SERVERSTATUS_BAD_PARAMS;
       }
 
       (*gaPartyScreenActionTable[nActionIndex])(pGame, pUnit, pActingUnit, dwArg, &nError);
       if (nError) {
-        return SERVERSTATUS_BAD_PARAMS;
+        return eD2ServerIncomingStatus::SERVERSTATUS_BAD_PARAMS;
       }
     }
 
-    return SERVERSTATUS_OK;
+    return eD2ServerIncomingStatus::SERVERSTATUS_OK;
 }
 
 // 1.14d mac: 00276564
 int __fastcall PARTYSCREEN_ClearHostileRelation(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pTarget) {
-    if ((pUnit && pUnit->eUnitType == UNIT_PLAYER) == 0) {
+    if ((pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) == 0) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x15);
       exit(-1);
     } else {
@@ -501,7 +498,7 @@ int __fastcall PARTYSCREEN_ClearHostileRelation(::SGAMEDATA * pGame, D2UnitStrc 
 
 // 1.14d mac: 002765e1
 void __fastcall PARTYSCREEN_SetHostileRelation(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pTarget) {
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) != UNIT_PLAYER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x24);
       exit(-1);
     }

@@ -23,19 +23,7 @@ struct SGAMEDATA;
 enum class eD2LevelId : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2CharItemStrc
-#define D2_DEFINED_D2CharItemStrc
-struct D2CharItemStrc {
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-
-    /* 0x00 */ int dwItemCode;
-    /* 0x04 */ char nBodyLoc;
-    /* 0x05 */ uint8_t nItemCount;
-    /* 0x06 */ uint8_t field_0x6;
-    /* 0x07 */ uint8_t field_0x7;
-};
-
-#endif // D2_DEFINED_D2CharItemStrc
+#include "Source/D2Common/D2CharStatsTxt.h"
 #ifndef D2_DEFINED_D2PartyDataStrc
 #define D2_DEFINED_D2PartyDataStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2PartyDataStrc {

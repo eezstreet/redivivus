@@ -11,25 +11,11 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Game/Event.data.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TimerListStrc) == 0x7088, "D2_NEW_AT(D2TimerListStrc): the 32-bit layout must be the 0x7088 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2TimerQueueStrc) == 0xa20, "D2_NEW_AT(D2TimerQueueStrc): the 32-bit layout must be the 0xa20 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpTimerFunctionUnit
 #define RECON_FPTD_fpTimerFunctionUnit
@@ -182,7 +168,7 @@ static D2TimerStrc * EVENT_AllocTimerToUnit(::SGAMEDATA * pGame, D2UnitStrc * pU
 
     pTimer->pPrevTimerOnUnit = 0;
     UNIT::SUnit::SetTimerListIfUnitExists(pUnit, pTimer);
-    eD2UnitType eUnitType = UNIT_COUNT;
+    eD2UnitType eUnitType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eUnitType = pUnit->eUnitType;
     }
@@ -587,7 +573,7 @@ static void __stdcall EVENT_TriggerTimerInternal(fpTimerFunctionUnit nfpTimerFun
     pNewTimer->nArg2 = static_cast<int32_t>(nArg2);
     pNewTimer->nfpTimerFunction = nfpTimerFunction;
     if (!pUnit) {
-      eUnitType = UNIT_COUNT;
+      eUnitType = eD2UnitType::UNIT_COUNT;
     } else {
       eUnitType = pUnit->eUnitType;
     }
@@ -631,9 +617,9 @@ static void __stdcall SetEventInternal(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
     if (nFrame <= pGame->dwGameFrame) {
       nFrame = pGame->dwGameFrame + 1;
     }
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && eTimerType == UNITEVENTCALLBACK_AITHINK) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && eTimerType == UNITEVENTCALLBACK_AITHINK) {
       BOOL eState;
-      eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable);
+      eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable);
       if (eState) {
         UNIT::SUnit::SetUninterruptableState(pUnit, 0);
       }

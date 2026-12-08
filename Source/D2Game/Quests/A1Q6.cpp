@@ -8,19 +8,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA1Q6Strc) == 0x198, "D2_NEW_AT(D2QuestDataA1Q6Strc): the 32-bit layout must be the 0x198 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -32,7 +22,7 @@ namespace D2Game::Quests::QUESTS::A1Q6 {
 // A1Q6 object init-fn 47. Registers this object's GUID into the A1Q6 quest-specific GUID list (dedup, max 8 entries), bumps the count, runs A1Q5 Countess death-effect, then fires game event 7 (delayed +10 frames) if the recorded flags warrant it. List/event bookkeeping; no GetQuestState/SetQuestState.
 // 1.14d mac: 0021f2ac
 void __fastcall Objects_InitFn47_CountessChest(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_ForgottenTower);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_ForgottenTower);
     if (!pQuestData) {
       return;
     }
@@ -61,11 +51,11 @@ void __fastcall Objects_InitFn47_CountessChest(D2ObjectInitFnArg * pInitArg) {
 BOOL __fastcall Q06_NotifyQuestStateToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
-    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
+    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -98,35 +88,35 @@ void __fastcall Q06_Callback02_NpcDeactivate(D2QuestDataStrc * pQuestData, D2Que
 BOOL __fastcall Q06_SyncQuestStepToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 == 1) {
       return 0;
     }
 
-    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar2 == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_SistersToTheSlaughter);
+    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_SistersToTheSlaughter);
     if (!pDVar3) {
       return 0;
     }
     if (pDVar3->nStateFlag == 2) {
       /* SetQuestState(Step0x02): server stateFlag==2 -> record progress bit Step0x02
-                         ("entered Catacombs / quest in progress") */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Step0x02);
+                         ("entered Catacombs / quest in progress") */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pDVar3->nStateFlag != 3) {
       return 0;
     }
     if (pDVar3->nStateFlagPrev == 1) {
-      /* SetQuestState(Step0x03): stateFlag==3 with prev set -> record Step0x03 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Step0x03);
+      /* SetQuestState(Step0x03): stateFlag==3 with prev set -> record Step0x03 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Step0x03);
       return 0;
     }
 
     /* SetQuestState(Step0x04): stateFlag==3 with prev==0 -> record Step0x04 (deeper
-                         progress variant) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Step0x04);
+                         progress variant) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Step0x04);
     return 0;
 }
 
@@ -169,20 +159,20 @@ void __fastcall Q06_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         pGame = pQuestArgs->pGame;
         pPlayerData = D2Common::Units::GetPlayerData(t2_c0);
         pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (bQuestState) {
-          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
+          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
           if (bQuestState) {
             pQuestData->nQuestPacketFlags = '\0';
             QUEST_SetStateAndBroadcast(pQuestData, 0xd, nullptr, (::fpExecuteOnUnitFunction)Q06_NotifyQuestStateToPlayer, 0);
             QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q6.cpp", 0xd6);
             /* SetQuestRecordState(JustCompleted): stamp JustCompleted into the server-side
-                         quest record (all players) — Warriv reward turn-in (Act2 travel granted) */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
+                         quest record (all players) — Warriv reward turn-in (Act2 travel granted) */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
           }
 
           /* UnsetQuestState(RewardAwaits): clear the "reward awaits" bit now that the
-                         player has collected from Warriv */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
-          /* SetQuestState(Completed): mark Sisters-to-the-Slaughter fully Completed in self player's record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+                         player has collected from Warriv */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
+          /* SetQuestState(Completed): mark Sisters-to-the-Slaughter fully Completed in self player's record */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
           if (!pQuestArgs->pPlayer) {
             nPlayerGUID = -1;
           } else {
@@ -217,9 +207,9 @@ void __fastcall Q06_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
-    BOOL bParticipated = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bParticipated = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
+    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (!pQuestArgs->pTarget) {
       nNPCClassId = -1;
     } else {
@@ -233,8 +223,8 @@ void __fastcall Q06_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       nPlayerGUIDLocal = pQuestArgs->pPlayer->nUnitGUID;
     }
 
-    switch (nNPCClassId) {
-      case 0x94:
+    switch (static_cast<eD2MonsterClassId>(nNPCClassId)) {
+      case eD2MonsterClassId::MonsterUnitAkara:
         {
           bFound = QUESTGUID_SearchForValueInIntArray32(&pQuestSpecific->sQuestGUIDAkara, nPlayerGUIDLocal);
           if (bFound) {
@@ -244,7 +234,7 @@ void __fastcall Q06_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 
           break;
         }
-      case 0x96:
+      case eD2MonsterClassId::MonsterUnitKashya:
         {
           bFound = QUESTGUID_SearchForValueInIntArray32(&pQuestSpecific->sQuestGUIDKashya, nPlayerGUIDLocal);
           if (bFound) {
@@ -254,7 +244,7 @@ void __fastcall Q06_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 
           break;
         }
-      case 0x109:
+      case eD2MonsterClassId::MonsterUnitDeckardCain5:
         {
           bFound = QUESTGUID_SearchForValueInIntArray32(&pQuestSpecific->sQuestGUIDCain, nPlayerGUIDLocal);
           if (bFound) {
@@ -344,10 +334,10 @@ void __fastcall Q06_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
     }
 
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed) == 1) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed) == 1) {
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits) == 1) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits) == 1) {
       return;
     }
 
@@ -360,9 +350,9 @@ void __fastcall Q06_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
 BOOL __fastcall Q06_PlayCompletionSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
       if (bQuestState) {
         UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x21, pUnit);
       }
@@ -392,9 +382,9 @@ void __fastcall Q06_Callback10_PlayerLeavesGame(D2QuestDataStrc * pQuestData, D2
 // 1.14d mac: 0021f45e
 static void __stdcall Q06_SetQuestCompletedAndReward(D2BitBufferStrc * pBitBuffer, ::SGAMEDATA * pQuestControl, D2UnitStrc * pUnit) {
     /* SetQuestState(JustCompleted): mark quest just-completed for self player
-                         (drives completion sound + UI) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
+                         (drives completion sound + UI) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
     /* SetQuestState(RewardAwaits): flag reward pending so Warriv offers Act2
-                         travel; SetClientStatus then unlocks act progress */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+                         travel; SetClientStatus then unlocks act progress */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
     GAME::Clients::SetClientStatus(UNIT::SUnit::SUNIT_GetClient(pUnit, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q6.cpp", 0x1c3), 1, (uint32_t)pQuestControl->nDifficulty);
 }
 
@@ -407,14 +397,14 @@ BOOL __fastcall Q06_OnPlayerEnterCatacombsL4(::SGAMEDATA * pGame, D2UnitStrc * p
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
       D2QuestDataA1Q6Strc* pQuestGUID;
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_FinishedInPreviousGame);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
       if (bQuestState != 1 && pRoom) {
         eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-        if (eLevelId == LEVEL_CatacombsLevel4) {
-          pA1Q6QuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_SistersToTheSlaughter);
+        if (eLevelId == eD2LevelId::LEVEL_CatacombsLevel4) {
+          pA1Q6QuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_SistersToTheSlaughter);
           pQuestGUID = pA1Q6QuestData->pQuestSpecificData.pA1Q6;
           if (!pUnit) {
             nUnitGUID = -1;
@@ -438,12 +428,12 @@ BOOL __fastcall Q06_OnPlayerEnterCatacombsL4(::SGAMEDATA * pGame, D2UnitStrc * p
 void __fastcall Q06_RegisterActIPlayerForCompletion(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     int nPlayerGUID;
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pGame, pUnit);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState == 1) {
       return;
     }
@@ -454,16 +444,16 @@ void __fastcall Q06_RegisterActIPlayerForCompletion(::SGAMEDATA * pGame, D2UnitS
     }
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == LEVEL_None) {
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct eUnitAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (eUnitAct != ACT_I) {
+    if (eUnitAct != eAct::ACT_I) {
       return;
     }
 
-    D2QuestDataStrc* pA1Q6QuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_SistersToTheSlaughter);
+    D2QuestDataStrc* pA1Q6QuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_SistersToTheSlaughter);
     D2QuestDataA1Q6Strc* pQuestGUID = pA1Q6QuestData->pQuestSpecificData.pA1Q6;
     if (!pUnit) {
       nPlayerGUID = -1;
@@ -482,11 +472,11 @@ void __fastcall Q06_RegisterActIPlayerForCompletion(::SGAMEDATA * pGame, D2UnitS
 BOOL __fastcall Q06_SetCannotCompleteInGame(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_CannotCompleteQuestInGame);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         QUEST_SendQuestStatePacket(pUnit, 6, 0);
       }
     }
@@ -498,7 +488,7 @@ BOOL __fastcall Q06_SetCannotCompleteInGame(::SGAMEDATA * pGame, D2UnitStrc * pU
 // 1.14d mac: 002207df
 BOOL __fastcall Q06_PropagateRewardToParty(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pUnit);
-    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SistersToTheSlaughter, QUESTSTATE_JustCompleted);
+    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bJustCompleted) {
       uint16_t nPartyId;
       nPartyId = UNIT::SUnit::GetPartyId(pUnit);
@@ -519,10 +509,10 @@ BOOL __fastcall Q06_SpawnReturnPortal(::SGAMEDATA * pGame, D2UnitStrc * pUnit, v
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId == LEVEL_CatacombsLevel4) {
+    if (eLevelId == eD2LevelId::LEVEL_CatacombsLevel4) {
       POINT ptPlayerCoords;
       D2Common::Units::GetCoords(pUnit, &ptPlayerCoords);
-      SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, pUnit, pRoom, ptPlayerCoords.x, ptPlayerCoords.y, LEVEL_RogueEncampment, nullptr, 0x3b, 0);
+      SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, pUnit, pRoom, ptPlayerCoords.x, ptPlayerCoords.y, eD2LevelId::LEVEL_RogueEncampment, nullptr, 0x3b, 0);
       return 1;
     }
 
@@ -537,7 +527,7 @@ uint8_t __fastcall Q06_TimerSpawnPortalAndNotify(::SGAMEDATA * pGame, D2QuestDat
     if (pDVar1->nDeathEventCounter == 10) {
       ::fpExecuteOnUnitFunction pfnCallback;
       pfnCallback = Q06_SpawnReturnPortal;
-      UNIT::SUnit::IteratePlayerOrMonsterUnits(pGame, 0, UNIT::SUnit::FindUnitFromTable(pGame, UNIT_MONSTER, pDVar1->nAndarielGUID), pfnCallback);
+      UNIT::SUnit::IteratePlayerOrMonsterUnits(pGame, 0, UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pDVar1->nAndarielGUID), pfnCallback);
       return '\0';
     }
     if (pDVar1->nDeathEventCounter == 0xc) {
@@ -586,10 +576,10 @@ void __fastcall Q06_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
       if (pQuestArgs->pPlayer) {
         pGame = pQuestData->pGame;
         D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pQuestArgs->pPlayer);
-        bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
         if (!bQuestState) {
           pGame2 = pQuestData->pGame;
-          bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame2, pQuestArgs->pPlayer), QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+          bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame2, pQuestArgs->pPlayer), eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
           if (!bQuestState) {
             pGame2 = pQuestData->pGame;
             Q06_SetQuestCompletedAndReward(GetQuestBitBuffer(pGame2, pQuestArgs->pPlayer), pQuestData->pGame, pQuestArgs->pPlayer);
@@ -598,7 +588,7 @@ void __fastcall Q06_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
               pQuestSeed = GetQuestControlSeed(pQuestData->pGame);
               sNextSeed = D2_SeedRoll(pQuestSeed);
               pQuestArgs->pTarget->dwDropItemCode = gaNpcGossipData_Q37[sNextSeed % 7];
-              ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, QUALITY_NORMAL, &nDropItemGUID2, nullptr, -1, 0);
+              ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, eD2ItemQuality::QUALITY_NORMAL, &nDropItemGUID2, nullptr, -1, 0);
               iQ37DropCount--;
             } while (iQ37DropCount);
 
@@ -606,7 +596,7 @@ void __fastcall Q06_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
             iQ37DropCount = 0;
             sNextSeed = D2_SeedRoll(pQuestSeed);
             pQuestArgs->pTarget->dwDropItemCode = gaNpcGossipData_Q06[sNextSeed % 7];
-            ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, QUALITY_NORMAL, &nDropItemGUID2, nullptr, -1, 0);
+            ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, eD2ItemQuality::QUALITY_NORMAL, &nDropItemGUID2, nullptr, -1, 0);
             pQuestArgs->pTarget->dwDropItemCode = 0;
           }
         }
@@ -647,18 +637,18 @@ bool __fastcall Q06_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
         return true;
       }
 
-      BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+      BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
       /* If quest is not in state Completed or Rewards Available: active */ if (BVar1 != 1 && pQuestData->nStateFlag == 1) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (!BVar1) {
           return true;
         }
       }
     } else {
       /* If target is Wariv */ if (nTargetClassId == 0x9b) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Completed);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed);
         /* If quest is not in state completed */ if (BVar1 != 1) {
-          /* Active if reward awaits, inactive otherwise */ if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_RewardAwaits) == 1) {
+          /* Active if reward awaits, inactive otherwise */ if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_RewardAwaits) == 1) {
             return true;
           }
           return false;
@@ -696,31 +686,31 @@ void __fastcall Q06_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1) {
       return;
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_FinishedInPreviousGame);
+    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
     if (BVar1) {
       return;
     }
 
-    /* GetQuestState(Step0x04): on load, if set -> rebuild stateFlag=3 / prev=2 */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Step0x04);
+    /* GetQuestState(Step0x04): on load, if set -> rebuild stateFlag=3 / prev=2 */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Step0x04);
     if (BVar1 == 1) {
       pQuestData->nStateFlagPrev = 2;
       pQuestData->nStateFlag = 3;
       return;
     }
 
-    /* GetQuestState(Step0x03): on load, if set -> rebuild stateFlag=3 / prev=1 */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Step0x03);
+    /* GetQuestState(Step0x03): on load, if set -> rebuild stateFlag=3 / prev=1 */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Step0x03);
     if (BVar1 == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
       return;
     }
 
-    /* GetQuestState(Step0x02): on load, if set -> rebuild stateFlag=2 / prev=1 */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SistersToTheSlaughter, QUESTSTATE_Step0x02);
+    /* GetQuestState(Step0x02): on load, if set -> rebuild stateFlag=2 / prev=1 */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Step0x02);
     if (BVar1 != 1) {
       return;
     }
@@ -742,7 +732,7 @@ void __fastcall Q06_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->sStateFunctions.fpQuestStateHandler[2] = Q06_Callback02_NpcDeactivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xd] = Q06_Callback13_PlayerStartedGame;
     pQuestData->fpSequenceFilter = Q06_SequenceFilter;
-    pQuestData->nQuestIdReal = QUEST_SistersToTheSlaughter;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_SistersToTheSlaughter;
     pQuestData->pNpcMessages = A1Q6::aNpcGossipData;
     pQuestData->bIsActive = '\x01';
     pQuestData->nStateFlagPrev = 0;
@@ -751,7 +741,7 @@ void __fastcall Q06_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->pQuestSpecificData.pA1Q6 = pQuestSpecificData;
     pQuestData->nInitNo = 4;
     pQuestData->fpStatusFilter = 0;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_PrisonOfIce);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_PrisonOfIce);
     pQuestData->fpActiveFilter = Q06_ActiveFilter;
     pQuestSpecificData->nAndarielGUID = 0;
     pQuestSpecificData->nPortalTimer = 0;

@@ -56,8 +56,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2ImagehlpSymbol64BufStrc) == 0x420, 
 #error "Debug.cpp: no DbgHelp calling form for this architecture"
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -71,7 +69,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2ImagehlpSymbol64BufStrc) == 0x420, 
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2FogModuleNodeStrc) == 0x210, "D2_NEW_AT(D2FogModuleNodeStrc): the 32-bit layout must be the 0x210 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnEnumerateLoadedModules64
 #define RECON_FPTD_pfnEnumerateLoadedModules64
@@ -1115,6 +1112,5 @@ BOOL __stdcall DEBUG_LoadStackCrawlDbgHelp() {
 
 #if defined(_WIN32)
 #endif
-
 
 } // namespace Fog::Debug

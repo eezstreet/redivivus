@@ -27,8 +27,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -244,7 +242,6 @@ void __stdcall RENDERER_GLIDE_FreeLightingTable() {
     D2_FREE_AT(gpGlideLightingTable, ".\\Src\\glVertex.cpp", 0x1e);
     gpGlideLightingTable = 0;
 }
-
 
 void __stdcall RENDERER_GLIDE_BuildLightingTable() {
     int nAccum;

@@ -10,7 +10,6 @@
 #include "Source/D2Lang/Unicode/UNISYS.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "3rdparty/crashy/Report.h"
 #include "Source/Fog/Fog.h"
@@ -70,12 +69,10 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -106,8 +103,6 @@
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -131,8 +126,6 @@
 #include "Source/D2Client/UI/UIWidget.h"
 #include "Source/D2Launch/Src/MainMenus.h"
 #include "Source/Fog/Debug.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
@@ -729,8 +722,6 @@ EditBoxWrapperClass::EditBoxWrapperClass(int nPosX, int nPosY, int nWidth, int n
 namespace D2Client::UI::Editbox::EditBoxWrapper {
 
 } // namespace D2Client::UI::Editbox::EditBoxWrapper
-
-
 
 #if !defined(_WIN32) && D2_OS_MAC
 namespace D2Client::UI::Editbox {

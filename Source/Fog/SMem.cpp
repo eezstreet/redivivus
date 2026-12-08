@@ -4,9 +4,6 @@
 #include "Source/Fog/SMem.data.h"
 static_assert(sizeof(void*) != 4 || sizeof(SMemHeapStatsStrc) == 0x18, "gaSMemHeapStats is 4096 records of 0x18 bytes on 32-bit");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 D2SMemTablesStrc gaLowestSetBitIndex = {
     /* .aLowestSetBitIndex = */ {
         0xffffffff,

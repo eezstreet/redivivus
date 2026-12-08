@@ -7,22 +7,16 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillArgStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
@@ -33,7 +27,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Merc.h"
@@ -101,9 +94,9 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -117,12 +110,10 @@
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -149,8 +140,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -195,9 +184,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_AI_Main
 #define RECON_FPTD_AI_Main
@@ -275,7 +261,7 @@ D2UnitStrc * __fastcall AI_FindClosestAllyOfSameType(int nUnusedCtx, D2UnitStrc 
     int32_t nBaseIdCandidate;
     BOOL BVar1;
     uint32_t pDistSqAsPtr;
-    if (pCandidate && pCandidate->eUnitType == UNIT_MONSTER && pUnit != pCandidate) {
+    if (pCandidate && pCandidate->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit != pCandidate) {
       int32_t nBaseIdUnit;
       nBaseIdUnit = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetBaseId(pUnit);
       nBaseIdCandidate = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetBaseId(pCandidate);
@@ -345,11 +331,11 @@ uint32_t __fastcall AI_CanSwitchAi(D2UnitStrc * pUnit, D2MonStatsTxt * pMonStats
 // Assigns or switches the active AI function for a monster unit. Validates pGame/pUnit/pMonsterAiGeneral and that nFunctionId < 0x12. If the monster is in STATE_uninterruptable, halts with an error. If the current fpFunction differs from the table entry or there is no secondary function, resets dwArg0/1/2, calls ResetAiGeneralStrc, looks up the new AI entry, runs its fpInit initializer (populating a scratch D2AiParamStrc), then sets fpFunction to fpMain (or AI_Function1_Idle if null). If a valid secondary function exists, installs it instead without reinitializing.
 // 1.14d mac: 001a41b8
 void __fastcall AttachCorrectAiFunctionToMonster(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiGeneralStrc * pMonsterAiGeneral, int32_t nFunctionId) {
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_uninterruptable)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a6);
       exit(-1);
     }
-    if (!pGame || !pUnit || !pMonsterAiGeneral || nFunctionId >= 0x12 || D2Common::Units::GetTypeInline(pUnit) != UNIT_MONSTER) {
+    if (!pGame || !pUnit || !pMonsterAiGeneral || nFunctionId >= 0x12 || D2Common::Units::GetTypeInline(pUnit) != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 
@@ -406,7 +392,7 @@ BOOL __fastcall MonsterNeedsToOpenDoor(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
     D2MonsterAiParameterStruct params;
     if (pAiParam->pMonStats->aFlagBytes[0] & (uint8_t)Fog::BitBuffer::gadwBitMasks[3]) {
       eCollisionFlags eCollision = D2Common::PATH::DynamicPath::CheckAndGetCollisionFlag(pUnit->pPath.pDynamicPath);
-      if ((eCollision & COLLIDE_DOOR) != COLLIDE_NONE) {
+      if ((eCollision & eCollisionFlags::COLLIDE_DOOR) != eCollisionFlags::COLLIDE_NONE) {
         params.pBestUnit = 0;
         params.nBestDistance = 9;
         ForEach(pGame, pUnit, &params, nullptr, 8);
@@ -457,7 +443,7 @@ BOOL __fastcall SUMMON_CheckOwnerAlive(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
     }
 
     nMonsterId = AI::GetDistance(pUnit, pOwner);
-    if (nMonsterId <= 1 && pAi->eOwnerType == UNIT_PLAYER) {
+    if (nMonsterId <= 1 && pAi->eOwnerType == eD2UnitType::UNIT_PLAYER) {
       nMonsterId = WalkTowardsUnitOffset(pGame, pUnit, pOwner, '\x13', 1);
       if (nMonsterId) {
         return 1;
@@ -483,7 +469,7 @@ BOOL __fastcall SUMMON_CheckOwnerAlive(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
 BOOL __fastcall CheckStunnedOpenDoorAndParent(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
     bool bOpenedDoor;
     bool bOwnerAlive;
-    BOOL eStunState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_stunned);
+    BOOL eStunState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_stunned);
     if (eStunState) {
       PlanNextAiMove(pGame, pUnit, 3);
       return 1;
@@ -515,7 +501,7 @@ BOOL __fastcall MonsterIsBossHasCloseByPlayerTarget(::SGAMEDATA * pGame, D2UnitS
 
     isBoss = TRUE;
     react_to_close_player:
-    /* 0xfa == 250 == summoner */ if ((pUnit && (nClassId = pUnit->nClassId , nClassId >= 0) && nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize && nClassId == 0xfa || isBoss) && (uint32_t)pAiParam->nDistanceToTarget < 0x14 && pAiParam->pTarget && pAiParam->pTarget->eUnitType == UNIT_PLAYER) {
+    /* 0xfa == 250 == summoner */ if ((pUnit && (nClassId = pUnit->nClassId , nClassId >= 0) && nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize && nClassId == 0xfa || isBoss) && (uint32_t)pAiParam->nDistanceToTarget < 0x14 && pAiParam->pTarget && pAiParam->pTarget->eUnitType == eD2UnitType::UNIT_PLAYER) {
       bBossCheck = GetFlagBit(pAiParam->pMonsterAiGeneral, 0x10);
       if (!bBossCheck) {
         UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x10, nullptr);
@@ -568,18 +554,18 @@ BOOL __fastcall CheckIfBossNeedsToTeleport(::SGAMEDATA * pGame, D2UnitStrc * pUn
       if (Monsters::Spawn::SPAWN_FindRandomPositionForMonster(pGame, pRoom, pRoomCoordList, nBaseMonId, &nSpawnX, &nSpawnY, 0)) {
         D2RoomStrc* pTargetRoom = D2Common::Collision::DRLGROOM_FindBetterNearbyRoom(pRoom, nSpawnX, nSpawnY);
         if (pTargetRoom && !D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pTargetRoom)) {
-          if (nLifePct < 0x1e && (int)D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, 100) < 0x19 && !D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_preventheal)) {
-            int nHeal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_level, 0) << 8;
-            const int nCurrentHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0);
+          if (nLifePct < 0x1e && (int)D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, 100) < 0x19 && !D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_preventheal)) {
+            int nHeal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0) << 8;
+            const int nCurrentHp = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0);
             const int32_t nMaxHp = D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit);
             if (nCurrentHp + nHeal > nMaxHp) {
               nHeal = nMaxHp - nCurrentHp;
             }
 
-            D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, UNITSTAT_hitpoints, nHeal, 0);
+            D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, nHeal, 0);
           }
 
-          SERVER_UNIT_CastSkill(pGame, pUnit, 4, SKILL_MonTeleport, nullptr, nSpawnX, nSpawnY);
+          SERVER_UNIT_CastSkill(pGame, pUnit, 4, eD2Skills::SKILL_MonTeleport, nullptr, nSpawnX, nSpawnY);
           return 1;
         }
       }
@@ -712,889 +698,889 @@ D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, i
     // Static local variables (originally global data)
     static D2AiListStrc arrGeneralAiList[148] = {
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_None,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Idle,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Skeleton,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Zombie,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Bighead,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BloodHawk,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Fallen,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Brute,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SandRaider,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Wraith,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_CorruptRogue,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Baboon,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Goatman,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_FallenShaman,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_QuillRat,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_MULTILAYER,
+        /* .eAIType = */ D2AITypes::AI_MULTILAYER,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SandMaggot,
         /* .fpSecondary = */ &D2Game::Monster::AI::SandMaggotAi_CastDelayedSkill
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ClawViper,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SandLeaper,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_PantherWoman,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Swarm,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Scarab,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Mummy,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_GreaterMummy,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Vulture,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Mosquito,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_WillOWisp,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Arach,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ThornHulk,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Vampire,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BatDemon,
         /* .fpSecondary = */ &D2Game::Monster::AI::BatDemonAi_HandleThrowCompletion
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Fetish,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_NpcOutOfTown,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Npc,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_HellMeteor,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AndarielAi_DecideSkillCast,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_CorruptArcher,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_CorruptLancer,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SkeletonBow,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_MaggotLarva,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_PinHead,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_MaggotEgg,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Towner,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Vendor,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_SpawnTimerInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_FoulCrowNest,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Duriel,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_SpawnTimerInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Sarcophagus,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ElementalBeast,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_FlyingScimitar,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ZakarumZealot,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ZakarumPriest,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Mephisto,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Diablo,
         /* .fpSecondary = */ &D2Game::Monster::AI::DiabloAi_ResetInfernoAndReattach
     },
     {
-        /* .eAIType = */ AI_HIDDEN,
+        /* .eAIType = */ D2AITypes::AI_HIDDEN,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_FrogDemon,
         /* .fpSecondary = */ &D2Game::Monster::AI::AITHINK_Fn2_FrogDemon
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Summoner,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_NpcStationary,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Izual,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Tentacle,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TentacleHead,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Navi,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_BloodRaven,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BloodRaven,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_GoodNpcRanged,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Hireable,
         /* .fpSecondary = */ &D2Game::Monster::AI::NihlathakMercAi_ClearInfernoState
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_TownRogue,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_GargoyleTrap,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SkeletonMage,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_FetishShaman,
         /* .fpSecondary = */ &D2Game::Monster::AI::FetishShamanAi_ClearInfernoState
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SandMaggotQueen,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_NecroPet,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_VileMother,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_VileDog,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_FingerMage,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Regurgitator,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_DoomKnight,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_AbyssKnight,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_OblivionKnight,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_QuillMother,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_EvilHole,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TrapMissile,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TrapRightArrow,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TrapLeftArrow,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TrapPoison,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_JarJar,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_InvisoSpawner,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_MosquitoNest,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ &D2Game::Monster::AI::AI_Fn0_BoneWall,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_BoneWall,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_HighPriest,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Hydra,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TrapMelee,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_7TIllusion,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Megademon,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Griswold,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_DarkWanderer,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_TrapNova,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_ArcaneTower,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_DesertTurret,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_PantherJavelin,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_FetishBlowgun,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Spirit,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Smith,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_TrappedSoul,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Buffy,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_SentryTimerInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_AssassinSentry,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_BladeCreeper,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BladeCreeper,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_InvisoPet,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_SentryTimerInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_DeathSentry,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_ShadowWarrior,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ShadowWarrior,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_ShadowMaster,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ShadowMaster,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_Raven,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Raven,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_DruidWolf,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Totem,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_VineInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Vines,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_VineInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_CycleOfLife,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_DruidBear,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SiegeTower,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_ReanimatedHorde,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SiegeBeast,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Minion,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SuicideMinion,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Succubus,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SuccubusWitch,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Overseer,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_SpawnTimerInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_MinionSpawner,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_Imp,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Imp,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Catapult,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_FrozenHorror,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BloodLord,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_CatapultSpotter,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_NpcBarb,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_NpcBarb,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_Nihlathak,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Nihlathak,
         /* .fpSecondary = */ &D2Game::Monster::AI::NihlathakMercAi_ClearInfernoState
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_GenericSpawner,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_GenericSpawner,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_DeathMauler,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Wussie,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_AncientStatue,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Ancient,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_BaalThrone,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_BaalThrone,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::Baal::AI_Fn1_BaalCrab,
         /* .fpSecondary = */ &D2Game::Monster::AI::Baal::BaalCrabAi_ResetInfernoAndReattach
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BaalTaunt,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_PutridDefiler,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BaalToStairs,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BaalTentacle,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::Baal::AI_Fn1_BaalCrabClone,
         /* .fpSecondary = */ &D2Game::Monster::AI::Baal::BaalCrabAi_ResetInfernoAndReattach
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_BaalMinion,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ClawViperEx,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_ShadowMasterNoInit,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_ShadowMaster,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_UberIzual,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::Baal::AI_Fn1_UberBaal,
         /* .fpSecondary = */ &D2Game::Monster::AI::Baal::BaalCrabAi_ResetInfernoAndReattach
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_UberMephisto,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_UberDiablo,
         /* .fpSecondary = */ &D2Game::Monster::AI::DiabloAi_ResetInfernoAndReattach
@@ -1602,109 +1588,109 @@ D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, i
 }; D2_STATIC_GUARD(arrGeneralAiList, "D2Game::Monster::AI::MONSTERAI_GetAiFunctionFromTable::arrGeneralAiList");
     static D2AiListStrc arrSpecialStateAiList[18] = {
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ nullptr,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Idle,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::HirelingFarWander,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AI_Function0_AttachedCasterInit,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Function1_SummonMaster,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_Hireable,
         /* .fpSecondary = */ &D2Game::Monster::AI::NihlathakMercAi_ClearInfernoState
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_GoodNpcRanged,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialHireNoOwner,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_NecroPet,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialTownRogue,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_MinionReset,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialDimVision,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AI_Fn0_SpecialTerror,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialTerror,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_DEFAULT,
+        /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialTaunt,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialCountess,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::HirelingRandomMoveCheck,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_SuicideMinion,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_BASIC,
+        /* .eAIType = */ D2AITypes::AI_BASIC,
         /* .fpInit = */ &D2Game::Monster::AI::AITHINK_Fn0_SpecialMounting,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialMounting,
         /* .fpSecondary = */ nullptr
     },
     {
-        /* .eAIType = */ AI_ADVANCED,
+        /* .eAIType = */ D2AITypes::AI_ADVANCED,
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_SpecialDimVision,
         /* .fpSecondary = */ nullptr
@@ -1713,7 +1699,7 @@ D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, i
 
     BOOL _bCanSwitchAI;
     bool bCanSwitchAI;
-    D2MonStatsTxt* pMonStatsTxt = !pUnit || pUnit->eUnitType != UNIT_MONSTER || !pUnit->pUnitData.pUnitDataMonster ? 0 : pUnit->pUnitData.pUnitDataMonster->pMonStatsTxt;
+    D2MonStatsTxt* pMonStatsTxt = !pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER || !pUnit->pUnitData.pUnitDataMonster ? 0 : pUnit->pUnitData.pUnitDataMonster->pMonStatsTxt;
     if (!nFunctionId) {
       short int wAiIndex = pMonStatsTxt->AI;
       if (wAiIndex >= 0 && (uint16_t)wAiIndex < 148) {
@@ -1761,21 +1747,21 @@ uint32_t __fastcall AiDecideTarget(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Ai
     struct D2AiGeneralStrc* t2_c0 = pAiParam->pMonsterAiGeneral;
     D2AiListStrc* pAiListEntry = MONSTERAI_GetAiFunctionFromTable(pUnit, t2_c0->nFunctionId);
     switch (pAiListEntry->eAIType) {
-      case AI_DEFAULT:
+      case D2AITypes::AI_DEFAULT:
         return 0;
-      case AI_BASIC:
+      case D2AITypes::AI_BASIC:
         pTarget = MONSTERAI_GetTarget_WithWander(pGame, pUnit, pAiParam->pMonsterAiGeneral, &pAiParam->nDistanceToTarget, &pAiParam->bEngagedInCombat);
       pAiParam->pTarget = pTarget;
       return (uint32_t)!pTarget;
-      case AI_ADVANCED:
+      case D2AITypes::AI_ADVANCED:
         pTarget = MONSTERAI_FindBestTarget(pGame, pUnit, pAiParam->pMonsterAiGeneral, &pAiParam->nDistanceToTarget, &pAiParam->bEngagedInCombat);
       pAiParam->pTarget = pTarget;
       return 0;
-      case AI_MULTILAYER:
+      case D2AITypes::AI_MULTILAYER:
         pTarget = MONSTERAI_GetTarget_Hidden(pGame, pUnit, pAiParam->pMonsterAiGeneral, (D2AiParamStrc*)&pAiParam->nDistanceToTarget, &pAiParam->bEngagedInCombat);
       pAiParam->pTarget = pTarget;
       return (uint32_t)!pTarget;
-      case AI_HIDDEN:
+      case D2AITypes::AI_HIDDEN:
         pTarget = MONSTERAI_GetTarget_Hidden(pGame, pUnit, pAiParam->pMonsterAiGeneral, (D2AiParamStrc*)&pAiParam->nDistanceToTarget, &pAiParam->bEngagedInCombat);
       pAiParam->pTarget = pTarget;
       return 0;

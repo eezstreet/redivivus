@@ -25,23 +25,8 @@ struct SGAMEDATA;
 struct D2PathPosStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2MapAIStrc
-#define D2_DEFINED_D2MapAIStrc
-struct D2MapAIStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2PathPosStrc * pPosition;
-};
-
-#endif // D2_DEFINED_D2MapAIStrc
-#ifndef D2_DEFINED_D2PathPosStrc
-#define D2_DEFINED_D2PathPosStrc
-struct D2PathPosStrc {
-    /* 0x00 */ int nDirection;
-    /* 0x04 */ int nXpos;
-    /* 0x08 */ int nYpos;
-};
-
-#endif // D2_DEFINED_D2PathPosStrc
+#include "Source/D2Common/Drlg/Preset.h"
+#include "Source/D2Common/Drlg/Preset.h"
 namespace D2Game::Quests::QUESTS::A5Q3 {
 
 // Function declarations

@@ -42,34 +42,8 @@ struct _SID_IDENTIFIER_AUTHORITY {
 
 #endif // _WIN32
 
-#ifndef D2_DEFINED_D2BlizzardErrorArgument
-#define D2_DEFINED_D2BlizzardErrorArgument
-D2_PACKED_BEGIN struct __attribute__((packed)) D2BlizzardErrorArgument {
-    /* 0x00 */ char * szProduct;
-    /* 0x04 */ char * szLocale;
-    /* 0x08 */ char * szFrom;
-    /* 0x0C */ eD2BlizzardErrorFlags nFlags;
-    /* 0x0D */ uint8_t field_0xd;
-    /* 0x0E */ uint8_t field_0xe;
-    /* 0x0F */ uint8_t field_0xf;
-    /* 0x10 */ char * szAttachment[16];
-    /* 0x50 */ int nAttachmentCount;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2BlizzardErrorArgument
-#ifndef D2_DEFINED_D2CrashReportStrc
-#define D2_DEFINED_D2CrashReportStrc
-struct D2CrashReportStrc {
-    /* 0x00 */ char * pszExceptionName;
-    /* 0x04 */ char * pszMessage; // 512-byte buffer, first byte cleared
-    /* 0x08 */ void * * apFrameAddrs; // EDX of CRASH_FormatStackTrace
-    /* 0x0C */ int32_t nNumFrames;
-    /* 0x10 */ int32_t nSkipFrames;
-    /* 0x14 */ DWORD dwThreadId;
-    /* 0x18 */ struct _EXCEPTION_POINTERS * pExceptionPointers;
-};
-
-#endif // D2_DEFINED_D2CrashReportStrc
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 namespace Fog::Src::ErrorManager {
 
 // Function declarations

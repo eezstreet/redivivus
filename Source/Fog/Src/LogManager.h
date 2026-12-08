@@ -23,19 +23,7 @@ struct _CONTEXT;
 #endif // _WIN32
 
 // Data types
-#ifndef D2_DEFINED_D2HighResTimestampStrc
-#define D2_DEFINED_D2HighResTimestampStrc
-struct D2HighResTimestampStrc {
-    D2HighResTimestampStrc() = default;
-    D2HighResTimestampStrc(uint64_t v) { *reinterpret_cast<uint64_t*>(this) = v; }
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-    D2HighResTimestampStrc(uint32_t a0, DWORD a1) : nSeconds(a0), dwTick(a1) {}
-
-    /* 0x00 */ uint32_t nSeconds; // _time32(NULL) at the refresh
-    /* 0x04 */ DWORD dwTick; // GetTickCount() at the same refresh
-};
-
-#endif // D2_DEFINED_D2HighResTimestampStrc
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2LogRecordStrc {
     /* 0x00 */ StormLinkStrc tLink;

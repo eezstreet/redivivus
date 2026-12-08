@@ -13,9 +13,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::Quest40 {
 
 uint32_t __fastcall TXT_SuperUniquesHardcoded_GetSuperUniqueIndex(uint32_t nHardcodedIndex) {
@@ -34,7 +31,7 @@ void __fastcall Q40_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (!pQuestArgs->pTarget) {
       nMonStatsId = static_cast<eD2MonsterClassId>(-1);
     } else {
-      nMonStatsId = static_cast<eD2MonsterClassId>(pQuestArgs->pTarget->nClassId);
+      nMonStatsId = pQuestArgs->pTarget->nClassId.eMonsterClass;
     }
 
     D2UnitStrc* pUnit = pQuestArgs->pPlayer;
@@ -47,19 +44,19 @@ void __fastcall Q40_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     int nGossipMsgAlt = 7;
     int nGossipMsgIdx = 7;
     switch (nMonStatsId) {
-      case MonsterUnitDrehya1:
+      case eD2MonsterClassId::MonsterUnitDrehya1:
 
-      case MonsterUnitDeckardCain6:
+      case eD2MonsterClassId::MonsterUnitDeckardCain6:
         break;
-      case MonsterUnitMalah:
+      case eD2MonsterClassId::MonsterUnitMalah:
         nGossipMsgAlt = 4;
       nGossipMsgIdx = 1;
       break;
-      case MonsterUnitTown:
+      case eD2MonsterClassId::MonsterUnitTown:
         nGossipMsgAlt = 6;
       nGossipMsgIdx = 2;
       break;
-      case MonsterUnitQualkehk:
+      case eD2MonsterClassId::MonsterUnitQualkehk:
         nGossipMsgAlt = 5;
       nGossipMsgIdx = 3;
       break;
@@ -108,31 +105,31 @@ void __fastcall Q40_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     eD2MonsterClassId nMonStatsId = static_cast<eD2MonsterClassId>(pQuestArgs->sQuestArgs.sLevelChange.nOldLevel);
     uint16_t nMsgIndex = pQuestArgs->sQuestArgs.sNpcMessage.nMessageIndex;
     switch (nMonStatsId) {
-      case MonsterUnitDeckardCain6:
+      case eD2MonsterClassId::MonsterUnitDeckardCain6:
         if (nMsgIndex == 0x4e23) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitDrehya1:
+      case eD2MonsterClassId::MonsterUnitDrehya1:
         if (nMsgIndex == 0x4e2e) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitMalah:
+      case eD2MonsterClassId::MonsterUnitMalah:
         if (nMsgIndex == 0x4e47 || nMsgIndex == 0x4e46 || nMsgIndex == 0x4e45) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
-          D2QuestDataStrc* pSiegeQuestData = GetQuestDataByQuestNoInternal(pQuestArgs->pGame, QUESTINT_SiegeOnHaggorath);
+          D2QuestDataStrc* pSiegeQuestData = GetQuestDataByQuestNoInternal(pQuestArgs->pGame, eD2QuestsInternal::QUESTINT_SiegeOnHaggorath);
           if (pSiegeQuestData && !pSiegeQuestData->nStateFlag && pSiegeQuestData->bIsNotIntroduction) {
             pSiegeQuestData->nStateFlag = 1;
           }
         }
         break;
-      case MonsterUnitTown:
+      case eD2MonsterClassId::MonsterUnitTown:
         if (nMsgIndex == 0x4e56 || nMsgIndex == 0x4e55 || nMsgIndex == 0x4e57) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitQualkehk:
+      case eD2MonsterClassId::MonsterUnitQualkehk:
         if (nMsgIndex == 0x4e63 || nMsgIndex == 0x4e62 || nMsgIndex == 0x4e61) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
@@ -151,7 +148,7 @@ void __fastcall Q40_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA1Q1 = 0;
-    pQuestData->nQuestIdReal = QUEST_ActIntroduced;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_ActIntroduced;
     pQuestData->fpStatusFilter = Q40_StatusFilter;
     pQuestData->fpActiveFilter = Q40_ActiveFilter;
 }
@@ -166,7 +163,7 @@ void __fastcall Objects_InitFn66_DrehyaStartInTown(D2ObjectInitFnArg * pInitArg)
     D2DrlgFileStrc* pDrlgFile;
     D2QuestDataA5Q3Strc* pA5Q3SpecificData;
     D2QuestDataA5Q3Strc* pQuestSpecificA1Q4;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_PrisonOfIce);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_PrisonOfIce);
     if (pQuestData) {
       D2MapAIStrc** ppDrlgMapAi;
       pQuestSpecificA1Q4 = pQuestData->pQuestSpecificData.pA5Q3;
@@ -205,7 +202,7 @@ void __fastcall Objects_InitFn66_DrehyaStartInTown(D2ObjectInitFnArg * pInitArg)
 
     pSpawnedUnit = pInitArg->pObject;
     ::SGAMEDATA* pGameLocal = pInitArg->pGame;
-    pQuestData = GetQuestDataByQuestNoInternal(pGameLocal, QUESTINT_BetrayalOfHaggorath);
+    pQuestData = GetQuestDataByQuestNoInternal(pGameLocal, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
     if (!(pQuestData && pQuestData->pQuestSpecificData.pA5Q4->bNotifiedCompletion)) {
       return;
     }

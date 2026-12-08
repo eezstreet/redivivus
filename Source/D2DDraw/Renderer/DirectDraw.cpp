@@ -26,8 +26,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(DDBLTFX) == 0x64, "DDBLTFX: dwSize and the clear after it must be the 0x64 bytes 1.14d uses");
 static_assert(sizeof(void*) != 4 || sizeof(DDSURFACEDESC) == 0x6c, "DDSURFACEDESC: dwSize and the clear after it must be the 0x6c bytes 1.14d uses");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -41,8 +39,6 @@ static_assert(sizeof(void*) != 4 || sizeof(DDSURFACEDESC) == 0x6c, "DDSURFACEDES
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RendererCoreStrc) == 0x18, "D2_NEW_AT(D2RendererCoreStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
-
-
 
 #ifndef RECON_FPTD_fnBinkFrameCallback
 #define RECON_FPTD_fnBinkFrameCallback
@@ -824,7 +820,6 @@ BOOL __fastcall InitPerspective(D2GfxSettingsStrc * pSettings, ::D2GfxHelperStrc
     /* LPCRITICAL_SECTION lpCriticalSection for InitializeCriticalSection */ InitializeCriticalSection(&RENDERER_SelectedRendererCore->sLock);
     return 1;
 }
-
 
 BOOL __fastcall DrawShadowTile(D2TileLibraryEntryStrc * pTile, int32_t nPosX, int32_t nPosY, int32_t nDrawMode, int32_t nScreenPanels) {
     BOOL bAnyDrawn = 0;

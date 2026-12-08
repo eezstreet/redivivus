@@ -5,9 +5,6 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -26,19 +23,17 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Src/Codec.h"
 #include "Source/D2CMP/Src/LRUCache.h"
 #include "Source/D2CMP/Src/Tilecmp.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -64,8 +59,6 @@
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -84,9 +77,6 @@
 #include "Source/Storm/StormRoot.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Game::MISSILES::MissilesMode::SrvDoFunc {
 
@@ -117,7 +107,7 @@ static BOOL __stdcall fpMissileDoSrvFuncHandler(::SGAMEDATA * pGame, D2UnitStrc 
       return 0;
     }
     if (pMissileTxt->NextHit != '\0') {
-      eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit2, STATE_justhit);
+      eState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit2, eD2States::STATE_justhit);
       if (eState) {
         return 0;
       }
@@ -141,7 +131,7 @@ static BOOL __stdcall fpMissileDoSrvFuncHandler(::SGAMEDATA * pGame, D2UnitStrc 
 
 // 1.14d mac: 001cc4b4
 int32_t __fastcall fpMissileSrvDoFuncData_MonsterOnly(D2UnitStrc * pUnit, D2MissileSrvCollideCtxStrc * pCtx) {
-    if (pCtx && pCtx->pMissileTxt && pUnit && pUnit->eUnitType == UNIT_MONSTER) {
+    if (pCtx && pCtx->pMissileTxt && pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
       BOOL nResult;
       nResult = fpMissileDoSrvFuncHandler(pCtx->pGame, pCtx->pMissile, pCtx->pOwner, pCtx->pMissileTxt, pUnit);
       return (uint32_t)(nResult != 0);
@@ -156,15 +146,15 @@ int32_t __fastcall fpMissileSrvDoFuncData_PlayerOrAllyMonster(D2UnitStrc * pUnit
       return 0;
     }
 
-    eD2UnitType eUnitType = UNIT_COUNT;
+    eD2UnitType eUnitType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eUnitType = pUnit->eUnitType;
     }
 
     switch (eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         if (D2Common::Stats::StatsEx::STATSEX_GetAlignment(pUnit) != 2) {
           return 0;
         }
@@ -189,7 +179,7 @@ int32_t __fastcall fpMissileSrvDoFuncData_PlayerOrMonster(D2UnitStrc * pUnit, D2
 
 // 1.14d mac: 001cc54e
 int32_t __fastcall fpMissileSrvDoFuncData_MissileFlagCheck(D2UnitStrc * pUnit, D2MissileSrvCollideCtxStrc * pCtx) {
-    if (pUnit && pUnit->eUnitType == UNIT_MISSILE) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MISSILE) {
       int nClassId;
       nClassId = pUnit->nClassId;
       D2MissilesTxt* pMissilesTxt;

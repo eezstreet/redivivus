@@ -1,22 +1,16 @@
 #include "Source/D2CMP/Src/Codec.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2CMP/D2CMP.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Headers/D2Arch.h"
 #include "Source/D2CMP/Src/Codec.data.h"
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || offsetof(D2CelFileCacheEntryStrc, adwDirectionOffsets) == 0x1c, "D2CelFileCacheEntryStrc: the direction offsets sit at 0x1c in 1.14d");
 static_assert(sizeof(void*) != 4 || offsetof(D2CelDecodeStateStrc, aDirOffsets) == 0xc, "D2CelDecodeStateStrc: the direction offsets sit at 0xc in 1.14d");
 static_assert(sizeof(void*) != 4 || offsetof(D2CodecFrameIterStrc, nBlockWidth) - offsetof(D2CodecFrameIterStrc, nColumnPos) == 0x10, "D2CodecFrameIterStrc: the per-row cursor is the four ints 1.14d clears");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
 
 static uint32_t g_aCodecBitMaskLookupTable[48] = {
     0x0,

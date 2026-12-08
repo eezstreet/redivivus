@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 
 // Forward declarations
 struct D2DrlgLevelStrc;

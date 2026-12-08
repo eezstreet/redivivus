@@ -7,9 +7,6 @@
 #include <string.h>
 #include <stdio.h>
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm::Source::SReg {
 
 // The registry is gone. What SReg stored there is kept in the settings ini (SIni::File),
@@ -28,7 +25,6 @@ void SectionName(uint32_t dwFlags, char * pszSubKey, char * szSection, size_t cb
     }
     SSTR::SStrPack(szSection, pszSubKey, (int32_t)cbSection);
 }
-
 
 }  // namespace
 

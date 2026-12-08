@@ -13,9 +13,6 @@
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Seed.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common::Drlg::TileSub {
 
 static void __stdcall DRLGOUTDOOR_ApplySubstitutionGroup(D2UnkOutdoorStrc * pUnkOutdoor, D2LvlSubTxt * pLvlSub) {

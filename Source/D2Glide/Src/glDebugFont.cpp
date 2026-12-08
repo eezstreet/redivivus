@@ -27,8 +27,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 // One debug-font glyph: 8 x 16 texels, one byte each.
 enum { DEBUG_GLYPH_WIDTH = 8, DEBUG_GLYPH_HEIGHT = 16 };
 

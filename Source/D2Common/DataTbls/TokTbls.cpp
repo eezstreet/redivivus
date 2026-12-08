@@ -6,19 +6,10 @@
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/TokTbls.data.h"
+#include "Source/D2Headers/d2_pool.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 static_assert(sizeof(void*) != 4 || sizeof(D2ObjModeTxt) == 0x34, "D2ObjModeTxt is 0x34 bytes on x86");
 static_assert(sizeof(void*) != 4 || sizeof(D2ObjTypeTxt) == 0x34, "D2ObjTypeTxt is 0x34 bytes on x86");
-
 
 static D2MonModeTxt * pTxtMonMode1 = 0; D2_STATIC_GUARD(pTxtMonMode1, "pTxtMonMode1");
 static D2MonModeTxt * pTxtMonMode2 = 0; D2_STATIC_GUARD(pTxtMonMode2, "pTxtMonMode2");
@@ -43,9 +34,9 @@ void __fastcall TXT_AllocTxt_plrmode_plrtype(D2PoolManagerStrc * pMemory) {
     int nTxtPlrModeSize;
     int nTxtPlrTypeSize;
     D2BinFieldInputStrc plr[3] = {
-      {"name", FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"token", FIELDTYPE_RAW4, 0, 0x20, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
+      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     D2PlrTypeModeTxt* pTxtPlrType = (D2PlrTypeModeTxt*)DataTbls::CompileTxt(pMemory, "plrtype", plr, &nTxtPlrTypeSize, 0x34);
     D2PlrTypeModeTxt* pTxtPlrMode = (D2PlrTypeModeTxt*)DataTbls::CompileTxt(pMemory, "plrmode", plr, &nTxtPlrModeSize, 0x34);
@@ -72,25 +63,25 @@ void __fastcall TXT_AllocTxt_plrmode_plrtype(D2PoolManagerStrc * pMemory) {
 void __fastcall TXT_AllocTxt_monmode(D2PoolManagerStrc * pMemory) {
     uint32_t nMonModeSize;
     D2BinFieldInputStrc monmode[19] = {
-      {"name", FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"token", FIELDTYPE_RAW4, 0, 0x20, 0},
-      {"DT_Dir", FIELDTYPE_BYTE, 0, 0x24, 0},
-      {"NU_Dir", FIELDTYPE_BYTE, 0, 0x25, 0},
-      {"WL_Dir", FIELDTYPE_BYTE, 0, 0x26, 0},
-      {"GH_Dir", FIELDTYPE_BYTE, 0, 0x27, 0},
-      {"A1_Dir", FIELDTYPE_BYTE, 0, 0x28, 0},
-      {"A2_Dir", FIELDTYPE_BYTE, 0, 0x29, 0},
-      {"BL_Dir", FIELDTYPE_BYTE, 0, 0x2a, 0},
-      {"SC_Dir", FIELDTYPE_BYTE, 0, 0x2b, 0},
-      {"S1_Dir", FIELDTYPE_BYTE, 0, 0x2c, 0},
-      {"S2_Dir", FIELDTYPE_BYTE, 0, 0x2d, 0},
-      {"S3_Dir", FIELDTYPE_BYTE, 0, 0x2e, 0},
-      {"S4_Dir", FIELDTYPE_BYTE, 0, 0x2f, 0},
-      {"DD_Dir", FIELDTYPE_BYTE, 0, 0x30, 0},
-      {"KB_Dir", FIELDTYPE_BYTE, 0, 0x31, 0},
-      {"SQ_Dir", FIELDTYPE_BYTE, 0, 0x32, 0},
-      {"RN_Dir", FIELDTYPE_BYTE, 0, 0x33, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
+      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
+      {"DT_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x24, 0},
+      {"NU_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x25, 0},
+      {"WL_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x26, 0},
+      {"GH_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x27, 0},
+      {"A1_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x28, 0},
+      {"A2_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x29, 0},
+      {"BL_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2a, 0},
+      {"SC_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2b, 0},
+      {"S1_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2c, 0},
+      {"S2_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2d, 0},
+      {"S3_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2e, 0},
+      {"S4_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2f, 0},
+      {"DD_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x30, 0},
+      {"KB_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x31, 0},
+      {"SQ_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x32, 0},
+      {"RN_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x33, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     pTxtMonMode1 = (D2MonModeTxt*)DataTbls::CompileTxt(pMemory, "monmode", monmode, (int*)&nMonModeSize, 0x34);
     nTxtMonModeSize = nMonModeSize;
@@ -105,9 +96,9 @@ void __fastcall TXT_AllocTxt_objtype_objmode(D2PoolManagerStrc * pMemory) {
     int nObjModeSize;
     int nObjTypeSize;
     D2BinFieldInputStrc obj[3] = {
-      {"name", FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"token", FIELDTYPE_RAW4, 0, 0x20, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
+      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     D2ObjTypeTxt* pTxtObjType_lcl = (D2ObjTypeTxt*)DataTbls::CompileTxt(pMemory, "objtype", obj, &nObjTypeSize, 0x34);
     D2ObjModeTxt* pTxtObjMode_lcl = (D2ObjModeTxt*)DataTbls::CompileTxt(pMemory, "objmode", obj, &nObjModeSize, 0x34);
@@ -132,9 +123,9 @@ void __fastcall TXT_AllocTxt_objtype_objmode(D2PoolManagerStrc * pMemory) {
 // 1.14d mac: 0014b674
 void __fastcall TXT_AllocTxt_composit(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc composit[3] = {
-      {"name", FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"token", FIELDTYPE_RAW4, 0, 0x20, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
+      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     pTxtComposit = (D2CompositTxt*)DataTbls::CompileTxt(pMemory, "composit", composit, nullptr, 0x34);
 }
@@ -142,9 +133,9 @@ void __fastcall TXT_AllocTxt_composit(D2PoolManagerStrc * pMemory) {
 // 1.14d mac: 0014b736
 void __fastcall TXT_AllocTxt_armtype(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc armtype[3] = {
-      {"name", FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"token", FIELDTYPE_RAW4, 0, 0x20, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
+      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     pTxtArmType = (D2ArmTypeTxt*)DataTbls::CompileTxt(pMemory, "armtype", armtype, nullptr, 0x34);
 }

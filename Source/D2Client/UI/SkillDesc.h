@@ -40,44 +40,8 @@ struct D2ElemDmgStatTripleStrc {
 };
 
 #endif // D2_DEFINED_D2ElemDmgStatTripleStrc
-#ifndef D2_DEFINED_D2GemsTxt
-#define D2_DEFINED_D2GemsTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2GemsTxt {
-    /* 0x00 */ char name[32]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x20 */ char letter[6]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x26 */ uint8_t field_0x26;
-    /* 0x27 */ uint8_t field_0x27;
-    /* 0x28 */ int code; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x2C */ uint8_t field_0x2c;
-    /* 0x2D */ uint8_t field_0x2d;
-    /* 0x2E */ char nummods; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x2F */ char transform; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x30 */ D2MagixAffixModStrc aWeaponMods[3]; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x60 */ D2MagixAffixModStrc aHelmMods[3]; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x90 */ D2MagixAffixModStrc aShieldMods[3]; // d2bs binfields FIELDTYPE_NAME_INT
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2GemsTxt
-#ifndef D2_DEFINED_D2MonStatsInitStrc
-#define D2_DEFINED_D2MonStatsInitStrc
-struct D2MonStatsInitStrc {
-    /* 0x00 */ int nMinHP;
-    /* 0x04 */ int nMaxHP;
-    /* 0x08 */ int nAC;
-    /* 0x0C */ int nTH; // to-hit, rewritten by each attack group (flags 0x8/0x10/0x20)
-    /* 0x10 */ int nExp;
-    /* 0x14 */ int nA1MinD;
-    /* 0x18 */ int nA1MaxD;
-    /* 0x1C */ int nA2MinD;
-    /* 0x20 */ int nA2MaxD;
-    /* 0x24 */ int nS1MinD;
-    /* 0x28 */ int nS1MaxD;
-    /* 0x2C */ int nElMinD;
-    /* 0x30 */ int nElMaxD;
-    /* 0x34 */ int nElDur;
-};
-
-#endif // D2_DEFINED_D2MonStatsInitStrc
+#include "Source/D2Common/DataTbls/ItemTbls.h"
+#include "Source/D2Common/DataTbls/MonsterTbls.h"
 #ifndef D2_DEFINED_D2SkillChargeDescStrc
 #define D2_DEFINED_D2SkillChargeDescStrc
 struct D2SkillChargeDescStrc {

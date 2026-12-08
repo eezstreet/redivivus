@@ -11,12 +11,9 @@
 #include "Source/D2Win/Src/D2WinPalette.data.h"
 #include "Source/D2Headers/D2MinMax.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 static uint32_t gbPaletteGammaShiftEnabled = 0x1; D2_STATIC_GUARD(gbPaletteGammaShiftEnabled, "gbPaletteGammaShiftEnabled");
 static int gnPaletteGammaShiftState = 0; D2_STATIC_GUARD(gnPaletteGammaShiftState, "gnPaletteGammaShiftState");

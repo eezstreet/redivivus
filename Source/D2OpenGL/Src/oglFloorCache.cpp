@@ -3,7 +3,6 @@
 // the 1.14d Mac object after oglEngine.cpp (002e07ec-002e0c38), with its own static data from
 // 005526cc; the Windows beta draws the floor tiles in the same place, ahead of its floor-cache code.
 
-
 #include "Source/D2OpenGL/Src/oglFloorCache.h"
 #include "Source/D2OpenGL/Src/oglCore.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -28,7 +27,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -50,10 +49,6 @@
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -78,7 +73,6 @@ using namespace D2OpenGL::oglSmack;
 using namespace D2OpenGL::oglSprite;
 using namespace D2OpenGL::oglVertex;
 using namespace D2OpenGL::MacDisplayDevice;
-
 
 // 1.14d mac: 00334b70
 static __attribute__((used)) float FLOAT_ARRAY_00334b70[2] = { 80, 128 }; D2_STATIC_GUARD(FLOAT_ARRAY_00334b70, "D2OpenGL::oglFloorCache::OGL_DrawGroundTile::FLOAT_ARRAY_00334b70");

@@ -1,5 +1,5 @@
 #include "Source/Fog/Memory.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Fog/Src/LogManager.h"
 #include "Source/Fog/Src/String/FogString.h"
@@ -9,8 +9,6 @@
 #include "Source/D2Headers/D2Arch.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2MemoryManagerStrc) == 0xbea4, "the pool system is cleared whole: 0xbea4 bytes on 32-bit");
 static_assert(sizeof(void*) != 4 || sizeof(D2PoolBlockStrc) == 0x18, "malloc(... + sizeof(D2PoolBlockStrc)): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 // The out-of-memory report prints the memory status as 64-bit values split into DWORD halves.
 // 32-bit: GlobalMemoryStatus, DWORD-sized fields, high half 0 (the 1.14d code).
@@ -26,7 +24,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2PoolBlockStrc) == 0x18, "malloc(...
 #else
 #error "Memory.cpp: no memory status query for this architecture"
 #endif
-
 
 #ifndef RECON_FPTD_pfnBlizzardError
 #define RECON_FPTD_pfnBlizzardError
@@ -921,7 +918,7 @@ void * __fastcall ReAlloc(D2PoolManagerStrc * pMemory, void * pMemoryToRealloc, 
 void * __fastcall AllocClientMemory(size_t nAllocSize, char * szFile, int32_t nLine, int32_t nNull) {
     void* pMemory = Memory::Alloc(nullptr, nAllocSize, szFile, nLine);
     if (!pMemory) {
-      Src::ErrorManager::FOG_ErrorHandler(ERROR_OutOfMemoryError, szFile, nLine, "");
+      Src::ErrorManager::FOG_ErrorHandler(eFOG_ErrorType::ERROR_OutOfMemoryError, szFile, nLine, "");
     }
 
     return pMemory;
@@ -939,7 +936,7 @@ BOOL __fastcall FreeClientMemory(void * pMemoryToFree, char * szFile, int32_t nL
 void * __fastcall AllocServerMemory(D2PoolManagerStrc * pPoolManagerStrc, size_t nSize, char * szFile, int32_t nLine, int32_t nNull) {
     void* pMemory = Memory::Alloc(gpServerMemHeap ? (D2PoolManagerStrc*)pPoolManagerStrc : nullptr, nSize, szFile, nLine);
     if (!pMemory) {
-      Src::ErrorManager::FOG_ErrorHandler(ERROR_OutOfMemoryError, szFile, nLine, "");
+      Src::ErrorManager::FOG_ErrorHandler(eFOG_ErrorType::ERROR_OutOfMemoryError, szFile, nLine, "");
     }
 
     return pMemory;
@@ -957,7 +954,7 @@ BOOL __fastcall FreeServerMemory(D2PoolManagerStrc * pPoolManagerStrc, void * pM
 void * __fastcall ReAllocServerMemory(D2PoolManagerStrc * pPoolManagerStrc, void * pMemory, size_t nNewSize, char * szFile, int nLine, int nUnused) {
     void* pResult = ReAlloc(gpServerMemHeap ? (D2PoolManagerStrc*)pPoolManagerStrc : nullptr, pMemory, nNewSize, szFile, nLine);
     if (!pResult) {
-      Src::ErrorManager::FOG_ErrorHandler(ERROR_OutOfMemoryError, szFile, nLine, "");
+      Src::ErrorManager::FOG_ErrorHandler(eFOG_ErrorType::ERROR_OutOfMemoryError, szFile, nLine, "");
     }
 
     return pResult;

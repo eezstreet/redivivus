@@ -42,13 +42,9 @@
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -60,7 +56,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/DrlgRoom.h"
@@ -94,12 +89,11 @@
 #include "Source/D2Lang/Unicode/UNISYS.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
 #include "Source/D2Win/Src/D2WinPalette.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Storm/Storm.h"
@@ -155,12 +149,10 @@
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -189,8 +181,6 @@
 #include "Source/D2Win/Src/D2Comp.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -217,8 +207,6 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Skills/SkillAss.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef RECON_FPTD_fnUnitIterCallback
 #define RECON_FPTD_fnUnitIterCallback
@@ -296,8 +284,8 @@ D2UnitStrc * __fastcall MISSILE_GetOwnerUnit(D2UnitStrc * pUnit) {
       eD2UnitType eUnitType;
       eUnitType = pUnit->eOwnerType;
       nUnitGUID = pUnit->nOwnerGUID;
-      if (eUnitType == UNIT_MISSILE) {
-        pOwnerUnit = FindUnit(CUNIT_GetClientSideHashTable(UNIT_MISSILE), nUnitGUID & 0x7f, UNIT_MISSILE, nUnitGUID);
+      if (eUnitType == eD2UnitType::UNIT_MISSILE) {
+        pOwnerUnit = FindUnit(CUNIT_GetClientSideHashTable(eD2UnitType::UNIT_MISSILE), nUnitGUID & 0x7f, eD2UnitType::UNIT_MISSILE, nUnitGUID);
         return pOwnerUnit;
       }
 
@@ -378,7 +366,7 @@ static uint32_t InsertIntoHashTable(D2UnitStrc * pUnit) {
 }
 
 static void CLIENT_SendIdlePlayerMessage(D2UnitStrc * pUnit) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_PLAYER)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -388,8 +376,8 @@ static void CLIENT_SendIdlePlayerMessage(D2UnitStrc * pUnit) {
     }
 
     switch (eAnimMode) {
-      case eD2PlayerAnimMode_ns::Neutral:
-      case TownNeutral:
+      case eD2PlayerAnimMode::Neutral:
+      case eD2PlayerAnimMode::TownNeutral:
         Player::PlayerMessage(7, pUnit, nullptr, 1);
         break;
     }
@@ -472,7 +460,7 @@ BOOL __fastcall WARP_IsPointInClickArea(D2UnitStrc * pUnit, int32_t nClickX, int
     int iVar1;
     int nPosY;
     int32_t nPosX;
-    if (pUnit->eUnitType != UNIT_WARP) {
+    if (pUnit->eUnitType != eD2UnitType::UNIT_WARP) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x58b);
       exit(-1);
     }
@@ -586,7 +574,7 @@ int __fastcall SKILL_SelectProc_IsConvertibleCorpse(D2UnitStrc * pUnit, D2UnitSt
     if (!bCanBeConverted) {
       return 0;
     }
-    if (GetTypeInline(pTargetUnit) != UNIT_MONSTER) {
+    if (GetTypeInline(pTargetUnit) != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
@@ -628,7 +616,7 @@ static uint32_t __stdcall SKILL_ExecuteSelectProc(D2UnitStrc * pUnit, eD2Skills 
 // pTargetUnit is the hovered unit (HitTestScreen sets ESI from it at 00466913) and must be a monster (dwUnitType == 1 at 00464316); pUnit is the player whose left then right skill's SelectProc is tried.
 // @sourcefile .\UNIT\CUnit.cpp
 static uint32_t SKILL_CheckActiveSkillSelectProc(D2UnitStrc * pUnit, D2UnitStrc * pTargetUnit) {
-    if ((pTargetUnit ? pTargetUnit->eUnitType : UNIT_COUNT) != UNIT_MONSTER) {
+    if ((pTargetUnit ? pTargetUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return 0;
     }
 
@@ -648,7 +636,7 @@ static uint32_t SKILL_CheckActiveSkillSelectProc(D2UnitStrc * pUnit, D2UnitStrc 
 // 1.14d mac: 000fe994
 uint32_t __fastcall IsSelected(D2UnitStrc * pUnit) {
     D2UnitStrc* pSelectedUnit = GAME::Select::GetSelectedUnit();
-    if (pSelectedUnit && pSelectedUnit->eUnitType == UNIT_OBJECT) {
+    if (pSelectedUnit && pSelectedUnit->eUnitType == eD2UnitType::UNIT_OBJECT) {
       D2ObjectsTxt* pObjectsTxt;
       pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pSelectedUnit->nClassId);
       if (pObjectsTxt->SubClass & 0x80U) {
@@ -678,7 +666,7 @@ void __fastcall FacePlayer(D2UnitStrc * pUnit) {
 
     D2Common::Units::ChangeAnimMode(pUnit, 1);
     eD2UnitType eUnitType = pPlayer->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetY = pPlayer->pPath.pStaticPath->nPosY;
     } else if (pPlayer->pPath.pDynamicPath) {
       nTargetY = D2Common::PATH::DynamicPath::GetYPos(pPlayer->pPath.pDynamicPath);
@@ -696,7 +684,7 @@ void __fastcall CLIENT_TurnPlayerToFaceUnit(D2UnitStrc * pUnit) {
     int nTargetY;
     int32_t nTargetX;
     D2UnitStrc* pPlayer = pPlayerUnit;
-    if (!(pPlayer && (pPlayer->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Neutral || pPlayer->eAnimMode.ePlayerMode == TownNeutral))) {
+    if (!(pPlayer && (pPlayer->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Neutral || pPlayer->eAnimMode.ePlayerMode == eD2PlayerAnimMode::TownNeutral))) {
       return;
     }
 
@@ -707,7 +695,7 @@ void __fastcall CLIENT_TurnPlayerToFaceUnit(D2UnitStrc * pUnit) {
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nTargetY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -750,47 +738,47 @@ BOOL __fastcall PlayerCanBeInterrupted(D2UnitStrc * pUnit, D2SkillStrc * pSkill)
     if (D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pUnit->pInventory)) {
       return 0;
     }
-    if (pUnit->eUnitType != UNIT_PLAYER) {
+    if (pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       return 0;
     }
 
     switch (static_cast<eD2PlayerAnimMode>(pUnit->eAnimMode.ePlayerMode)) {
-      case static_cast<eD2PlayerAnimMode>(static_cast<uint32_t>(Death)):
+      case static_cast<eD2PlayerAnimMode>(static_cast<uint32_t>(eD2MonsterAnimMode::Death)):
 
-      case eD2PlayerAnimMode_ns::GetHit:
+      case eD2PlayerAnimMode::GetHit:
 
-      case eD2PlayerAnimMode_ns::Attack1:
+      case eD2PlayerAnimMode::Attack1:
 
-      case eD2PlayerAnimMode_ns::Attack2:
+      case eD2PlayerAnimMode::Attack2:
 
-      case eD2PlayerAnimMode_ns::Block:
+      case eD2PlayerAnimMode::Block:
 
-      case eD2PlayerAnimMode_ns::Cast:
+      case eD2PlayerAnimMode::Cast:
 
-      case Throw:
+      case eD2PlayerAnimMode::Throw:
 
-      case Kick:
+      case eD2PlayerAnimMode::Kick:
 
-      case eD2PlayerAnimMode_ns::Dead:
+      case eD2PlayerAnimMode::Dead:
 
-      case KnockBack:
+      case eD2PlayerAnimMode::KnockBack:
         return 0;
-      case eD2PlayerAnimMode_ns::Sequence:
+      case eD2PlayerAnimMode::Sequence:
         return SKILL_IsSequenceInputReady(pUnit, pSkill);
-      case eD2PlayerAnimMode_ns::Skill1:
-        if (pUnit->nClassId == CLASS_PALADIN) {
+      case eD2PlayerAnimMode::Skill1:
+        if (pUnit->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_PALADIN) {
           return 0;
         }
       break;
-      case eD2PlayerAnimMode_ns::Skill2:
-        if (pUnit->nClassId == CLASS_ASSASSIN) {
+      case eD2PlayerAnimMode::Skill2:
+        if (pUnit->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_ASSASSIN) {
           return 0;
         }
       break;
-      case eD2PlayerAnimMode_ns::Skill3:
+      case eD2PlayerAnimMode::Skill3:
 
-      case eD2PlayerAnimMode_ns::Skill4:
-        if (pUnit->nClassId == CLASS_BARBARIAN || pUnit->nClassId == CLASS_ASSASSIN || pUnit->nClassId == CLASS_DRUID) {
+      case eD2PlayerAnimMode::Skill4:
+        if (pUnit->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_BARBARIAN || pUnit->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_ASSASSIN || pUnit->nClassId.ePlayerClass == eD2PlayerClassID::CLASS_DRUID) {
           return 0;
         }
       break;
@@ -823,15 +811,15 @@ void __stdcall UpdateObjectAutoLightOnPeriodChange() {
 
     gnCachedPeriodOfDay = nPeriodOfDay;
     const int nBucketCount = 128;
-    const intptr_t nServerObjectsEnd = reinterpret_cast<intptr_t>(ServerSideUnitHashTables[static_cast<uint32_t>(UNIT_OBJECT)] + nBucketCount);
-    const intptr_t nClientObjectsEnd = reinterpret_cast<intptr_t>(ClientSideUnitHashTables[static_cast<uint32_t>(UNIT_OBJECT)] + nBucketCount);
+    const intptr_t nServerObjectsEnd = reinterpret_cast<intptr_t>(ServerSideUnitHashTables[static_cast<uint32_t>(eD2UnitType::UNIT_OBJECT)] + nBucketCount);
+    const intptr_t nClientObjectsEnd = reinterpret_cast<intptr_t>(ClientSideUnitHashTables[static_cast<uint32_t>(eD2UnitType::UNIT_OBJECT)] + nBucketCount);
 
-    for (D2UnitStrc** ppObjListBucket = ServerSideUnitHashTables[static_cast<uint32_t>(UNIT_OBJECT)];
+    for (D2UnitStrc** ppObjListBucket = ServerSideUnitHashTables[static_cast<uint32_t>(eD2UnitType::UNIT_OBJECT)];
          reinterpret_cast<intptr_t>(ppObjListBucket) < nServerObjectsEnd; ++ppObjListBucket) {
       D2UnitStrc* pObject = *ppObjListBucket;
       while (pObject) {
         D2UnitStrc* const pNextObject = pObject->pListNext;
-        if (pObject->eUnitType != UNIT_OBJECT) {
+        if (pObject->eUnitType != eD2UnitType::UNIT_OBJECT) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x88c);
           exit(-1);
         }
@@ -841,12 +829,12 @@ void __stdcall UpdateObjectAutoLightOnPeriodChange() {
       }
     }
 
-    for (D2UnitStrc** ppDynamicLightObjBucket = ClientSideUnitHashTables[static_cast<uint32_t>(UNIT_OBJECT)];
+    for (D2UnitStrc** ppDynamicLightObjBucket = ClientSideUnitHashTables[static_cast<uint32_t>(eD2UnitType::UNIT_OBJECT)];
          reinterpret_cast<intptr_t>(ppDynamicLightObjBucket) < nClientObjectsEnd; ++ppDynamicLightObjBucket) {
       D2UnitStrc* pObject = *ppDynamicLightObjBucket;
       while (pObject) {
         D2UnitStrc* const pNextObject = pObject->pListNext;
-        if (pObject->eUnitType != UNIT_OBJECT) {
+        if (pObject->eUnitType != eD2UnitType::UNIT_OBJECT) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x896);
           exit(-1);
         }
@@ -879,17 +867,17 @@ void __fastcall SetServerCmd(D2UnitStrc * pUnit, D2ServerCmdStrc * pServerCmd) {
 
 // 1.14d mac: 000ffd77
 void __fastcall CUNIT_ClearDeadSetAttackable(D2UnitStrc * pUnit) {
-    eD2UnitFlags eUnitFlags = pUnit->eUnitFlags & ~UNITFLAG_ISDEAD;
+    eD2UnitFlags eUnitFlags = pUnit->eUnitFlags & ~eD2UnitFlags::UNITFLAG_ISDEAD;
     pUnit->eUnitFlags = eUnitFlags;
-    if (pUnit->eUnitType == UNIT_MONSTER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
       BOOL bCanAttack;
-      bCanAttack = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pUnit->nClassId, TXTMonStats2Field0x04DWORD_ns::isAtt);
+      bCanAttack = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pUnit->nClassId, isAtt);
       if (!bCanAttack) {
         return;
       }
     }
 
-    pUnit->eUnitFlags = eUnitFlags | UNITFLAG_CANBEATTACKED;
+    pUnit->eUnitFlags = eUnitFlags | eD2UnitFlags::UNITFLAG_CANBEATTACKED;
 }
 
 // 1.14d mac: 000ffe00
@@ -898,24 +886,24 @@ void __fastcall SetDeadFlag(D2UnitStrc * pUnit) {
       return;
     }
 
-    pUnit->eUnitFlags |= UNITFLAG_ISDEAD;
+    pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISDEAD;
 }
 
 // 1.14d mac: 000fccde
 int __fastcall IsActive(D2UnitStrc * pUnit) {
-    if (pUnit->eUnitFlags & UNITFLAG_ISDEAD) {
+    if (pUnit->eUnitFlags & eD2UnitFlags::UNITFLAG_ISDEAD) {
       return 1;
     }
 
     eD2PlayerAnimMode nAnimMode = pUnit->eAnimMode.ePlayerMode;
     switch (pUnit->eUnitType) {
-      case UNIT_PLAYER:
-        if (nAnimMode == Death || nAnimMode == eD2PlayerAnimMode_ns::Dead) {
+      case eD2UnitType::UNIT_PLAYER:
+        if (nAnimMode == eD2MonsterAnimMode::Death || nAnimMode == eD2PlayerAnimMode::Dead) {
           return 1;
         }
         break;
-      case UNIT_MONSTER:
-        if (nAnimMode == Death || nAnimMode == Kick) {
+      case eD2UnitType::UNIT_MONSTER:
+        if (nAnimMode == eD2MonsterAnimMode::Death || nAnimMode == eD2PlayerAnimMode::Kick) {
           return 1;
         }
         break;
@@ -935,29 +923,29 @@ int32_t __fastcall IsAlive(D2UnitStrc * pUnit) {
     if (pUnit) {
     eD2ObjectAnimMode nAnimMode = pUnit->eAnimMode.eObjectMode;
     switch (pUnit->eUnitType) {
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(GetClassIdInline(pUnit));
-      if (pObjectsTxt->DrawUnder & 2U || nAnimMode == Opened && pObjectsTxt->DrawUnder & 1U) {
+      if (pObjectsTxt->DrawUnder & 2U || nAnimMode == eD2ObjectAnimMode::Opened && pObjectsTxt->DrawUnder & 1U) {
         return 1;
       }
 
       break;
-      case UNIT_ITEM:
-        return (uint32_t)(nAnimMode == Special1);
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_ITEM:
+        return (uint32_t)(nAnimMode == eD2ObjectAnimMode::Special1);
+      case eD2UnitType::UNIT_MONSTER:
         _bIsUnflatDead = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(pUnit->nClassId, unflatDead);
       if (!_bIsUnflatDead && nAnimMode == 0xc) {
         return 1;
       }
 
       break;
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         if (nAnimMode == 0x11) {
           return 1;
         }
       break;
-      case UNIT_MISSILE:
-        if (pUnit->eUnitFlags & UNITFLAG_ISDEAD) {
+      case eD2UnitType::UNIT_MISSILE:
+        if (pUnit->eUnitFlags & eD2UnitFlags::UNITFLAG_ISDEAD) {
           return 1;
         }
       break;
@@ -1025,7 +1013,7 @@ static D2UnitStrc * CUNIT_IterateUntilWarp(int * pUnit) {
       if (!(D2UnitStrc*)pUnit) {
         return nullptr;
       }
-      if (((D2UnitStrc*)pUnit)->eUnitType == UNIT_WARP) {
+      if (((D2UnitStrc*)pUnit)->eUnitType == eD2UnitType::UNIT_WARP) {
         break;
       }
 
@@ -1037,9 +1025,9 @@ static D2UnitStrc * CUNIT_IterateUntilWarp(int * pUnit) {
 
 // 1.14d mac: 0010007e
 uint16_t * __fastcall ROOM_GetWarpDestinationName(D2RoomStrc * pRoom, D2UnitStrc * pWarpUnit) {
-    eD2LevelId eDestLevel = !pWarpUnit ? static_cast<eD2LevelId>(0xFFFFFFFFu) : static_cast<eD2LevelId>(pWarpUnit->nClassId);
+    eD2LevelId eDestLevel = !pWarpUnit ? static_cast<eD2LevelId>(0xFFFFFFFFu) : static_cast<eD2LevelId>(static_cast<int32_t>(pWarpUnit->nClassId.eWarpClass));
     eDestLevel = D2Common::DUNGEON::Dungeon::GetWarpDestinationLevel(pRoom, eDestLevel);
-    if (eDestLevel != LEVEL_None) {
+    if (eDestLevel != eD2LevelId::LEVEL_None) {
       D2LevelsTxt* pLevelsTxt;
       pLevelsTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eDestLevel);
       return pLevelsTxt->wszLevelWarp;
@@ -1061,8 +1049,8 @@ uint16_t * __fastcall GetName(D2UnitStrc * pUnit) {
     }
 
     switch (pUnit->eUnitType) {
-      case UNIT_OBJECT: {
-        if (pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->OpenWarp && pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode_ns::Opened) {
+      case eD2UnitType::UNIT_OBJECT: {
+        if (pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->OpenWarp && pUnit->eAnimMode.eObjectMode == eD2ObjectAnimMode::Opened) {
           pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
           pWarpUnit = CUNIT_IterateUntilWarp((int*)pRoom->pUnitList);
           if (pWarpUnit) {
@@ -1083,11 +1071,11 @@ uint16_t * __fastcall GetName(D2UnitStrc * pUnit) {
         if (pUnit->pUnitData.pUnitDataObject->pTxtObjectsLine->IsDoor) {
           eD2ObjectAnimMode eMode = pUnit->eAnimMode.eObjectMode;
           uint16_t nStrId = 0xc9b;
-          if (eMode == eD2ObjectAnimMode_ns::Special3 || eMode == eD2ObjectAnimMode_ns::Special2) {
+          if (eMode == eD2ObjectAnimMode::Special3 || eMode == eD2ObjectAnimMode::Special2) {
             nStrId = 0xc9c;
-          } else if (eMode == eD2ObjectAnimMode_ns::Neutral) {
+          } else if (eMode == eD2ObjectAnimMode::Neutral) {
             nStrId = 0xc99;
-          } else if (eMode == eD2ObjectAnimMode_ns::Special4) {
+          } else if (eMode == eD2ObjectAnimMode::Special4) {
             nStrId = 0xc9d;
           }
 
@@ -1105,7 +1093,7 @@ uint16_t * __fastcall GetName(D2UnitStrc * pUnit) {
 
         return pObjectData->pTxtObjectsLine->NameWideString;
       }
-      case UNIT_MONSTER: {
+      case eD2UnitType::UNIT_MONSTER: {
         uint16_t* pwszName = Player::PLAYER_GetMonsterOwnerId(pUnit);
         if (!D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(pwszName)) {
           return D2Lang::StrTable::strtable::GetLocaleString(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLine(pUnit->nClassId)->NameStr);
@@ -1113,11 +1101,11 @@ uint16_t * __fastcall GetName(D2UnitStrc * pUnit) {
 
         return pwszName;
       }
-      case UNIT_PLAYER:
-      case UNIT_MISSILE:
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_PLAYER:
+      case eD2UnitType::UNIT_MISSILE:
+      case eD2UnitType::UNIT_WARP:
         return nullptr;
-      case UNIT_ITEM: {
+      case eD2UnitType::UNIT_ITEM: {
         const uint32_t nClassId = pUnit->nClassId; // steer-ok: the asm keeps the class id in esi (a named local), not a scratch register
         return D2Lang::StrTable::strtable::GetLocaleString(D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(nClassId)->wNameStr);
       }
@@ -1137,7 +1125,7 @@ uint32_t __fastcall DecrementGfxTimer(D2UnitStrc * pUnit) {
     }
 
     pUnit->pGfxDataCopy--;
-    BOOL eAttachedState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_attached);
+    BOOL eAttachedState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_attached);
     return (uint32_t)!eAttachedState;
 }
 
@@ -1212,11 +1200,11 @@ static uint32_t __stdcall CUNIT_IsItemInAnyInventory(D2UnitStrc * pExcludeUnit, 
 // The life and mana steal overlays come with their own sound.
 static inline void CUNIT_PlayOverlaySound(D2UnitStrc * pUnit, eOverlayId eOverlay) {
     switch (eOverlay) {
-      case OVERLAY_steallife:
-        Sound::SOUND_PlaySound(SOUND_EXPLOSION_MEDIUM_3, pUnit, 0, 0, 0);
+      case eOverlayId::OVERLAY_steallife:
+        Sound::SOUND_PlaySound(eD2Sounds::SOUND_EXPLOSION_MEDIUM_3, pUnit, 0, 0, 0);
         break;
-      case OVERLAY_stealmana:
-        Sound::SOUND_PlaySound(SOUND_EXPLOSION_LARGE_1, pUnit, 0, 0, 0);
+      case eOverlayId::OVERLAY_stealmana:
+        Sound::SOUND_PlaySound(eD2Sounds::SOUND_EXPLOSION_LARGE_1, pUnit, 0, 0, 0);
         break;
     }
 }
@@ -1245,7 +1233,7 @@ using ::D2Common::Units::GetGUIDInline;
 // 1.14d mac: 000ff2f2
 uint32_t __fastcall SKILL_IsTargetOwnedPet(D2UnitStrc * pUnit, int * pnSkillParams) {
     BOOL bHasPetSkill = FALSE;
-    if (!pUnit || !pnSkillParams || GetTypeInline(pUnit) != UNIT_PLAYER && *pnSkillParams != 1) {
+    if (!pUnit || !pnSkillParams || GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER && *pnSkillParams != 1) {
       return 0;
     }
 
@@ -1280,7 +1268,7 @@ uint32_t __fastcall SKILL_IsTargetAlliedUnit(D2UnitStrc * pUnit, int * pnSkillPa
     if (!pUnit || !pnSkillParams) {
       return 0;
     }
-    if (GetTypeInline(pUnit) != UNIT_PLAYER && *pnSkillParams && *pnSkillParams != 1) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_PLAYER && *pnSkillParams && *pnSkillParams != 1) {
       return 0;
     }
 
@@ -1326,12 +1314,12 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
     D2SkillStrc* pSkill;
     D2SkillStrc* pUnitSkill;
     eD2UnitType eUnitType;
-    if (eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER) {
+    if (eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xbaa);
       exit(-1);
     }
     if (!pDynamicPath) {
-      eUnitType = UNIT_COUNT;
+      eUnitType = eD2UnitType::UNIT_COUNT;
       nUnitGUID = -1;
     } else {
       eUnitType = pDynamicPath->eUnitType;
@@ -1437,25 +1425,25 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
         {
           goto clear_path_flag;
         }
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         {
-          if (nAnimMode != eD2PlayerAnimMode_ns::Neutral) {
-            if (nAnimMode != Walk) {
-              if (nAnimMode != eD2PlayerAnimMode_ns::Skill3 || eCurrentMode != eD2PlayerAnimMode_ns::Neutral) {
+          if (nAnimMode != eD2PlayerAnimMode::Neutral) {
+            if (nAnimMode != eD2MonsterAnimMode::Walk) {
+              if (nAnimMode != eD2PlayerAnimMode::Skill3 || eCurrentMode != eD2PlayerAnimMode::Neutral) {
                 goto clear_path_flag;
               }
 
-              nAnimMode = eD2PlayerAnimMode_ns::Skill3;
+              nAnimMode = eD2PlayerAnimMode::Skill3;
             } else {
               switch (eCurrentMode) {
                 default:
                   {
                     goto clear_path_flag;
                   }
-                case eD2PlayerAnimMode_ns::Neutral:
+                case eD2PlayerAnimMode::Neutral:
                   {
                     LAB_004652d3:
-                    nAnimMode = static_cast<eD2PlayerAnimMode>(Walk);
+                    nAnimMode = static_cast<eD2PlayerAnimMode>(eD2MonsterAnimMode::Walk);
                     break;
                   }
               }
@@ -1466,11 +1454,11 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
                 {
                   goto clear_path_flag;
                 }
-              case static_cast<eD2PlayerAnimMode>(static_cast<uint32_t>(Walk)):
-                case eD2PlayerAnimMode_ns::Skill3:
+              case static_cast<eD2PlayerAnimMode>(static_cast<uint32_t>(eD2MonsterAnimMode::Walk)):
+                case eD2PlayerAnimMode::Skill3:
                   {
                     LAB_004652e8:
-                    nAnimMode = eD2PlayerAnimMode_ns::Neutral;
+                    nAnimMode = eD2PlayerAnimMode::Neutral;
                     break;
                   }
             }
@@ -1478,13 +1466,13 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
 
           goto LAB_004653bb;
         }
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         {
           switch (static_cast<eD2PlayerAnimMode>(nAnimMode)) {
-            case static_cast<eD2PlayerAnimMode>(static_cast<uint32_t>(Walk)):
+            case static_cast<eD2PlayerAnimMode>(static_cast<uint32_t>(eD2MonsterAnimMode::Walk)):
 
-            case TownWalk:
-              if (eCurrentMode != eD2PlayerAnimMode_ns::Neutral && eCurrentMode != TownNeutral) {
+            case eD2PlayerAnimMode::TownWalk:
+              if (eCurrentMode != eD2PlayerAnimMode::Neutral && eCurrentMode != eD2PlayerAnimMode::TownNeutral) {
                 goto clear_path_flag;
               }
             pRoom = D2Common::Units::UNITS_GetRoom(pDynamicPath);
@@ -1493,18 +1481,18 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
               goto LAB_004652d3;
             }
 
-            nAnimMode = TownWalk;
+            nAnimMode = eD2PlayerAnimMode::TownWalk;
             break;
-            case eD2PlayerAnimMode_ns::Run:
-              if (eCurrentMode != eD2PlayerAnimMode_ns::Neutral && eCurrentMode != eD2PlayerAnimMode_ns::Run && eCurrentMode != TownNeutral) {
+            case eD2PlayerAnimMode::Run:
+              if (eCurrentMode != eD2PlayerAnimMode::Neutral && eCurrentMode != eD2PlayerAnimMode::Run && eCurrentMode != eD2PlayerAnimMode::TownNeutral) {
                 goto clear_path_flag;
               }
-            nAnimMode = eD2PlayerAnimMode_ns::Run;
+            nAnimMode = eD2PlayerAnimMode::Run;
             break;
-            case eD2PlayerAnimMode_ns::Neutral:
+            case eD2PlayerAnimMode::Neutral:
 
-            case TownNeutral:
-              if (eCurrentMode < Walk || eCurrentMode > eD2PlayerAnimMode_ns::Run && eCurrentMode != TownWalk) {
+            case eD2PlayerAnimMode::TownNeutral:
+              if (eCurrentMode < eD2MonsterAnimMode::Walk || eCurrentMode > eD2PlayerAnimMode::Run && eCurrentMode != eD2PlayerAnimMode::TownWalk) {
                 goto clear_path_flag;
               }
             pRoom = D2Common::Units::UNITS_GetRoom(pDynamicPath);
@@ -1513,10 +1501,10 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
               goto LAB_004652e8;
             }
 
-            nAnimMode = TownNeutral;
+            nAnimMode = eD2PlayerAnimMode::TownNeutral;
             break;
             default:
-              if (eCurrentMode != KnockBack) {
+              if (eCurrentMode != eD2PlayerAnimMode::KnockBack) {
                 pSkill = D2Common::Units::GetCurrentSkill(pDynamicPath);
                 pUnitSkill = D2Common::Units::GetCurrentSkill(pUnit);
                 if (pSkill && (!pUnitSkill || (nSkillFlagsLocal = D2Common::Skills::SKILL_GetFlags(pUnitSkill) , !(nSkillFlagsLocal & 1)) || (nSkillFlagsLocal = D2Common::Skills::SKILL_GetFlags(pUnitSkill) , (nSkillFlagsLocal & 2) != 0))) {
@@ -1531,7 +1519,7 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
                 goto clear_path_flag;
               }
             break;
-            case eD2PlayerAnimMode_ns::Sequence:
+            case eD2PlayerAnimMode::Sequence:
               goto clear_path_flag;
           }
 
@@ -1546,7 +1534,7 @@ void __fastcall CLIENT_SyncPathFromServer(D2UnitStrc * pDynamicPath) {
 
 // 1.14d mac: 0010066b
 int16_t __fastcall GetPlayerUnitPartyId(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       int16_t nPartyId;
       nPartyId = GAME::Roster::GetUnitPartyId(pUnit);
       return nPartyId;
@@ -1614,29 +1602,29 @@ void __fastcall CLIENT_TeleportUnitToPosition(D2UnitStrc * pUnit, int32_t nX, in
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x168);
         exit(-1);
       }
-      if (pUnit->eUnitFlags & UNITFLAG_ISDEAD) {
+      if (pUnit->eUnitFlags & eD2UnitFlags::UNITFLAG_ISDEAD) {
         return;
       }
 
       eUnitAnimMode = pUnit->eAnimMode.ePlayerMode;
       switch (pUnit->eUnitType) {
-        case UNIT_PLAYER:
+        case eD2UnitType::UNIT_PLAYER:
           {
-            if (eUnitAnimMode == Death) {
+            if (eUnitAnimMode == eD2MonsterAnimMode::Death) {
               return;
             }
-            if (eUnitAnimMode == eD2PlayerAnimMode_ns::Dead) {
+            if (eUnitAnimMode == eD2PlayerAnimMode::Dead) {
               return;
             }
 
             break;
           }
-        case UNIT_MONSTER:
+        case eD2UnitType::UNIT_MONSTER:
           {
-            if (eUnitAnimMode == Death) {
+            if (eUnitAnimMode == eD2MonsterAnimMode::Death) {
               return;
             }
-            if (eUnitAnimMode != Kick) {
+            if (eUnitAnimMode != eD2PlayerAnimMode::Kick) {
               break;
             }
 
@@ -1650,7 +1638,7 @@ void __fastcall CLIENT_TeleportUnitToPosition(D2UnitStrc * pUnit, int32_t nX, in
           pSkill = D2Common::Units::GetCurrentSkill(pUnit);
           if (!pSkill || (pSkillsTxt = D2Common::Skills::GetSkillsTxt(pSkill) , !pSkillsTxt) || !(pSkillsTxt->aFlagBytes[4] & (uint8_t)Fog::BitBuffer::gadwBitMasks[6])) {
             if (bWarpFade) {
-              if (pUnit->eUnitType != UNIT_PLAYER) {
+              if (pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
                 Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x17d);
                 exit(-1);
               }
@@ -1720,7 +1708,7 @@ static void CLIENT_PlaySkillVisualEffect(D2UnitStrc * pUnit, int32_t nEffectId) 
     int nHydraOverlay;
     switch (nEffectId) {
       case 0x14d:
-        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_light_cast_2, 2, 0, 0, 0, 0, 0);
+        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_light_cast_2, 2, 0, 0, 0, 0, 0);
         break;
       case 0x154:
         Engine::Particle::AllocParticle(pUnit);
@@ -1741,7 +1729,7 @@ static void CLIENT_PlaySkillVisualEffect(D2UnitStrc * pUnit, int32_t nEffectId) 
       case 0x15f:
       case 0x160:
       case 0x161:
-        nHydraOverlay = (!pUnit ? -1 : pUnit->nClassId) - OVERLAY_hydra_end2;
+        nHydraOverlay = (!pUnit ? -1 : pUnit->nClassId) - eOverlayId::OVERLAY_hydra_end2;
         Engine::Gfx::GFX_AddOverlayToUnit(pUnit, static_cast<eOverlayId>(nHydraOverlay), 4, 0, nHydraOverlay + 3, 0, 0, 0);
         break;
       case 0x196:
@@ -1754,18 +1742,18 @@ static void CLIENT_PlaySkillVisualEffect(D2UnitStrc * pUnit, int32_t nEffectId) 
       case 0x1a1:
       case 0x1a2:
         if (pUnit) {
-          Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_feralrage5, 2, 0, 0, 0, 0, 0);
+          Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_feralrage5, 2, 0, 0, 0, 0, 0);
         }
         break;
       case 0x209:
         Source::ClientEngine::CLIENT_SpawnWorldstoneShakeParticle(pUnit);
         break;
       case 0x21f:
-        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_poisonhit, 3, 0, 0, 0, 0, 0);
+        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_poisonhit, 3, 0, 0, 0, 0, 0);
         break;
       case 0xf2:
       case 0x2c0:
-        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_mephisto, 3, 0, 0, 0, 0, 0);
+        Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_mephisto, 3, 0, 0, 0, 0, 0);
         break;
     }
 }
@@ -1794,7 +1782,7 @@ static void FreeAny(D2UnitStrc * pUnit) {
     UnitSnd::IterateUnitSfxData(pUnit, 0);
     UnitSnd::MuteOrUnmuteUnitSounds(pUnit, -1);
     switch (pUnit->eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         if (pUnit->pHoverText) {
           UI::Text::TEXT_FreeHoverText(pUnit->pHoverText);
           pUnit->pHoverText = 0;
@@ -1802,7 +1790,7 @@ static void FreeAny(D2UnitStrc * pUnit) {
       Player::CLIENT_FreePlayerUnit(pUnit);
       UnitSnd::IterateUnitSfxData(pUnit, 1);
       break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         if (pUnit->pHoverText) {
           UI::Text::TEXT_FreeHoverText(pUnit->pHoverText);
           pUnit->pHoverText = 0;
@@ -1810,12 +1798,12 @@ static void FreeAny(D2UnitStrc * pUnit) {
       Monster::FreeMonster(pUnit);
       UnitSnd::IterateUnitSfxData(pUnit, 1);
       break;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         ITEM_FreeItemUnit(pUnit);
       D2Common::ITEMS::Items::ITEMDATA_Free(nullptr, pUnit);
       D2Common::Units::FreeStaticPath(pUnit);
       break;
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         if (pUnit->pHoverText) {
           UI::Text::TEXT_FreeHoverText(pUnit->pHoverText);
           pUnit->pHoverText = 0;
@@ -1824,10 +1812,10 @@ static void FreeAny(D2UnitStrc * pUnit) {
       D2Common::Units::FreeStaticPath(pUnit);
       UnitSnd::IterateUnitSfxData(pUnit, 1);
       break;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         Missile::MISSILE_FreeClientMissile(pUnit);
       break;
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_WARP:
         CUNIT_RemoveWarpFromRoom(pUnit);
       D2Common::Units::FreeStaticPath(pUnit);
     }
@@ -1849,7 +1837,7 @@ static void FreeAny(D2UnitStrc * pUnit) {
 // 1.14d mac: 000fdc2f
 void __stdcall FreeAllUnits() {
     // Static local variables (originally global data)
-    static eD2UnitType gFreeUnitsOrder[6] = { UNIT_MONSTER, UNIT_PLAYER, UNIT_OBJECT, UNIT_MISSILE, UNIT_ITEM, UNIT_WARP }; D2_STATIC_GUARD(gFreeUnitsOrder, "D2Client::UNIT::CUnit::FreeAllUnits::gFreeUnitsOrder");
+    static eD2UnitType gFreeUnitsOrder[6] = { eD2UnitType::UNIT_MONSTER, eD2UnitType::UNIT_PLAYER, eD2UnitType::UNIT_OBJECT, eD2UnitType::UNIT_MISSILE, eD2UnitType::UNIT_ITEM, eD2UnitType::UNIT_WARP }; D2_STATIC_GUARD(gFreeUnitsOrder, "D2Client::UNIT::CUnit::FreeAllUnits::gFreeUnitsOrder");
 
     int nTableOffset;
     int nBucket;
@@ -1939,7 +1927,7 @@ void __stdcall CLIENT_UpdateUnitGfxState() {
     CUNIT_IterateHashTableWithCallback(ClientSideUnitHashTables[1], (fnUnitIterCallback)CLIENT_ClearChangedStatFlags_Thunk);
     CUNIT_IterateHashTableWithCallback(ServerSideUnitHashTables[4], (fnUnitIterCallback)CLIENT_ClearChangedStatFlags_Thunk);
     CUNIT_IterateHashTableWithCallback(ServerSideUnitHashTables[0], (fnUnitIterCallback)CLIENT_ClearChangedStatFlags_Thunk);
-    if (eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER) {
+    if (eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       return;
     }
 
@@ -1981,9 +1969,9 @@ uint32_t __fastcall CanInteractWith(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     DWORD nUnitGUID1;
     eD2PlayerAnimMode eAnimMode2;
     eD2UnitType eUnitType2;
-    eUnitType2 = UNIT_COUNT;
+    eUnitType2 = eD2UnitType::UNIT_COUNT;
     if (!pUnit) {
-      eUnitType1 = UNIT_COUNT;
+      eUnitType1 = eD2UnitType::UNIT_COUNT;
       nUnitGUID1 = -1;
     } else {
       eUnitType1 = pUnit->eUnitType;
@@ -2002,33 +1990,33 @@ uint32_t __fastcall CanInteractWith(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     bCheckResult = D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom);
     if (!bCheckResult) {
       DWORD nOwnerGUID;
-      if (eUnitType1 == UNIT_MONSTER) {
+      if (eUnitType1 == eD2UnitType::UNIT_MONSTER) {
         nOwnerGUID = GAME::RosterPets::GetRosterOwnerGUID(nUnitGUID1);
         if (nOwnerGUID != -1) {
-          eUnitType1 = UNIT_PLAYER;
+          eUnitType1 = eD2UnitType::UNIT_PLAYER;
           nUnitGUID1 = nOwnerGUID;
         }
-        if (pUnit && FlagBit_D2UnitStrc_eUnitFlagsEx_10(pUnit) && pUnit2->eOwnerType == UNIT_PLAYER) {
+        if (pUnit && FlagBit_D2UnitStrc_eUnitFlagsEx_10(pUnit) && pUnit2->eOwnerType == eD2UnitType::UNIT_PLAYER) {
           nUnitGUID1 = pUnit->nOwnerGUID;
-          eUnitType1 = UNIT_PLAYER;
+          eUnitType1 = eD2UnitType::UNIT_PLAYER;
         }
       }
-      if (eUnitType2 == UNIT_MONSTER) {
+      if (eUnitType2 == eD2UnitType::UNIT_MONSTER) {
         nOwnerGUID = GAME::RosterPets::GetRosterOwnerGUID(nUnitGUID2);
         if (nOwnerGUID != -1) {
-          eUnitType2 = UNIT_PLAYER;
+          eUnitType2 = eD2UnitType::UNIT_PLAYER;
           nUnitGUID2 = nOwnerGUID;
         }
-        if (pUnit2 && FlagBit_D2UnitStrc_eUnitFlagsEx_10(pUnit2) && pUnit2->eOwnerType == UNIT_PLAYER) {
+        if (pUnit2 && FlagBit_D2UnitStrc_eUnitFlagsEx_10(pUnit2) && pUnit2->eOwnerType == eD2UnitType::UNIT_PLAYER) {
           nUnitGUID2 = pUnit2->nOwnerGUID;
-          eUnitType2 = UNIT_PLAYER;
+          eUnitType2 = eD2UnitType::UNIT_PLAYER;
         }
       }
       if (eUnitType1 == eUnitType2 && nUnitGUID1 == nUnitGUID2) {
         return 0;
       }
-      if (eUnitType1 == UNIT_PLAYER && eUnitType2 == UNIT_PLAYER) {
-        if (pUnit2 && pUnit2->eUnitType == UNIT_PLAYER) {
+      if (eUnitType1 == eD2UnitType::UNIT_PLAYER && eUnitType2 == eD2UnitType::UNIT_PLAYER) {
+        if (pUnit2 && pUnit2->eUnitType == eD2UnitType::UNIT_PLAYER) {
           bIsActive = IsActive(pUnit2);
           if (bIsActive) {
             bCheckResult = GAME::Roster::ROSTER_CheckPlayerCanLoot(nUnitGUID1, pUnit2->nUnitGUID);
@@ -2041,7 +2029,7 @@ uint32_t __fastcall CanInteractWith(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
         nPartyFlag = PlayerList::GetFlag(nUnitGUID1, nUnitGUID2, 8);
         return nPartyFlag;
       }
-      if (eUnitType2 == UNIT_MONSTER) {
+      if (eUnitType2 == eD2UnitType::UNIT_MONSTER) {
         if (!pUnit2) {
           nClassId2 = -1;
         } else {
@@ -2063,13 +2051,13 @@ uint32_t __fastcall CanInteractWith(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
           return 0;
         }
       }
-      if (eUnitType1 == UNIT_PLAYER) {
+      if (eUnitType1 == eD2UnitType::UNIT_PLAYER) {
         switch (eUnitType2) {
-          case UNIT_ITEM:
+          case eD2UnitType::UNIT_ITEM:
             {
               return 1;
             }
-          case UNIT_OBJECT:
+          case eD2UnitType::UNIT_OBJECT:
             {
               return 1;
             }
@@ -2079,12 +2067,12 @@ uint32_t __fastcall CanInteractWith(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
       bCheckResult = D2Common::PATH::Path::IsAllyOf(pUnit, pUnit2);
       return (uint32_t)!bCheckResult;
     }
-    if (!(!pUnit2 || pUnit2->eUnitType != UNIT_PLAYER)) {
-      if (!(pUnit2->eUnitFlags & UNITFLAG_ISDEAD)) {
+    if (!(!pUnit2 || pUnit2->eUnitType != eD2UnitType::UNIT_PLAYER)) {
+      if (!(pUnit2->eUnitFlags & eD2UnitFlags::UNITFLAG_ISDEAD)) {
         eAnimMode2 = pUnit2->eAnimMode.ePlayerMode;
-        if (eAnimMode2 != Death) {
+        if (eAnimMode2 != eD2MonsterAnimMode::Death) {
           bIsDead = false;
-          if (eAnimMode2 == eD2PlayerAnimMode_ns::Dead) {
+          if (eAnimMode2 == eD2PlayerAnimMode::Dead) {
             bIsDead = true;
           }
           if (!bIsDead) {
@@ -2100,7 +2088,7 @@ uint32_t __fastcall CanInteractWith(D2UnitStrc * pUnit, D2UnitStrc * pUnit2) {
     }
 
     check_foreign_pet:
-    if (pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit2 && pUnit2->eUnitType == UNIT_MONSTER && (nUnitGUID2 = GAME::RosterPets::GetRosterOwnerGUID(pUnit2->nUnitGUID) , nUnitGUID2 != -1) && (nPartyFlag = SKILL_IsTargetOwnedPet(pUnit, (int*)pUnit2) , !nPartyFlag)) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit2 && pUnit2->eUnitType == eD2UnitType::UNIT_MONSTER && (nUnitGUID2 = GAME::RosterPets::GetRosterOwnerGUID(pUnit2->nUnitGUID) , nUnitGUID2 != -1) && (nPartyFlag = SKILL_IsTargetOwnedPet(pUnit, (int*)pUnit2) , !nPartyFlag)) {
       return 0;
     }
     return 1;
@@ -2129,7 +2117,7 @@ static void RemoveObject(int32_t nUnitGUID, eD2UnitType eUnitType, D2UnitStrc * 
     } else {
       pPrevUnit->pListNext = pUnit->pListNext;
     }
-    if (pUnit->eUnitType == UNIT_ITEM) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_ITEM) {
       UI::Inv::INV_ClearItemDescription(pUnit);
     }
 
@@ -2181,9 +2169,9 @@ static D2UnitStrc * __stdcall InitCommonData(D2UnitStrc * pUnit, int32_t nUnitGU
     D2RoomStrc* pRoom = nullptr;
     if (pUnit) {
       if (bIsExpansion) {
-        pUnit->eUnitFlagsEx |= UNITFLAGEX_ISEXPANSION;
+        pUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISEXPANSION;
       } else {
-        pUnit->eUnitFlagsEx &= ~UNITFLAGEX_ISEXPANSION;
+        pUnit->eUnitFlagsEx &= ~eD2UnitFlagsEx::UNITFLAGEX_ISEXPANSION;
       }
     }
 
@@ -2199,7 +2187,7 @@ static D2UnitStrc * __stdcall InitCommonData(D2UnitStrc * pUnit, int32_t nUnitGU
     }
 
     D2Common::Seed::SEED_InitDefault(&pUnit->sSeed);
-    if (eUnitType == UNIT_ITEM) {
+    if (eUnitType == eD2UnitType::UNIT_ITEM) {
       D2Common::ITEMS::Items::STRUCT_CreateDataItem(nullptr, pUnit);
       D2Common::ITEMS::Items::ResetItemSeed(pUnit);
     }
@@ -2211,41 +2199,41 @@ static D2UnitStrc * __stdcall InitCommonData(D2UnitStrc * pUnit, int32_t nUnitGU
     }
 
     switch (eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         Player::JoinRoomSetup(pUnit, pRoom, nX, nY);
         break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x202);
         exit(-1);
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         D2Common::Units::AllocStaticPath(pUnit);
         Object::AllocObjectData(pUnit, pRoom, nX, nY, nClassId, (uint8_t)nObjectAnimMode);
         break;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         D2Common::Units::AllocStaticPath(pUnit);
         ITEM_SetAnimModeAndPlace(pUnit, pRoom, nX, nY, nItemAnimMode, 1);
         break;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         Missile::MISSILE_InitMissileUnit(pUnit, pRoom, nX, nY, nClassId);
         break;
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_WARP:
         D2Common::Units::AllocStaticPath(pUnit);
-        pUnit->eUnitFlags |= UNITFLAG_DRAWSHADOW | UNITFLAG_TARGETABLE;
+        pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DRAWSHADOW | eD2UnitFlags::UNITFLAG_TARGETABLE;
         D2Common::Units::InitializeStaticPath(pUnit, pRoom, nX, nY);
         D2Common::Units::BlockCollisionPath(pUnit, pRoom, nX, nY);
         D2Common::Unit::DRLGROOM_AddUnitToRoom(pUnit, pRoom);
         break;
     }
 
-    if (eUnitType != UNIT_WARP) {
+    if (eUnitType != eD2UnitType::UNIT_WARP) {
       GAME::Wall2::WALL2_InitUnitGfx(pUnit);
-      if (eUnitType == UNIT_PLAYER || eUnitType == UNIT_MONSTER) {
+      if (eUnitType == eD2UnitType::UNIT_PLAYER || eUnitType == eD2UnitType::UNIT_MONSTER) {
         D2Common::Units::UpdateAnimSpeed(pUnit, ".\\UNIT\\CUnit.cpp", 0x21d);
       }
     }
 
     D2UnitStrc* pFinalUnit = FinalizeCreation(pUnit);
-    if (pFinalUnit && eUnitType == UNIT_OBJECT) {
+    if (pFinalUnit && eUnitType == eD2UnitType::UNIT_OBJECT) {
       Object::OBJECT_AddVisualOverlay(pFinalUnit);
     }
 
@@ -2271,7 +2259,7 @@ D2UnitStrc * __fastcall UNIT_CreatePlayer(int32_t nUnitGuid, int32_t nClassId, i
     uint32_t nNewSeed;
     D2RoomStrc* pRoom;
     uint32_t sNextSeed;
-    D2UnitStrc* pUnit = D2Common::Units::AllocUnit(nullptr, UNIT_PLAYER);
+    D2UnitStrc* pUnit = D2Common::Units::AllocUnit(nullptr, eD2UnitType::UNIT_PLAYER);
     if (!pUnit) {
       return nullptr;
     }
@@ -2279,14 +2267,14 @@ D2UnitStrc * __fastcall UNIT_CreatePlayer(int32_t nUnitGuid, int32_t nClassId, i
     const BOOL bIsExpansion = GAME::Game::CLIENT_CheckExpansion();
     if (pUnit) {
       if (bIsExpansion) {
-        pUnit->eUnitFlagsEx |= UNITFLAGEX_ISEXPANSION;
+        pUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISEXPANSION;
       } else {
-        pUnit->eUnitFlagsEx &= ~UNITFLAGEX_ISEXPANSION;
+        pUnit->eUnitFlagsEx &= ~eD2UnitFlagsEx::UNITFLAGEX_ISEXPANSION;
       }
     }
 
     pUnit->nClassId = nClassId;
-    pUnit->eUnitType = UNIT_PLAYER;
+    pUnit->eUnitType = eD2UnitType::UNIT_PLAYER;
     pUnit->nUnitGUID = nUnitGuid;
     pUnit->dwTickCount = 0;
     pUnit->pMemory = 0;
@@ -2342,7 +2330,7 @@ D2UnitStrc * __fastcall CreateObject(int32_t nUnitGUID, int32_t nClassId, int32_
 D2UnitStrc * __fastcall UNIT_CreateMonster(D2CreateMonsterUnitStrc * pCreateData, uint8_t * pItemSeed, uint8_t * pMonUModList, uint32_t nNameSeed, int16_t nBossId, int32_t bClientUnit) {
     const uint32_t nUnitGUID = pCreateData->nUnitGUID;
     if (nUnitGUID == GAME::RosterPets::GetRosterPetGUID(pPlayerUnit, 7, 1)) {
-      D2UnitStrc* pPet = FindUnit(ServerSideUnitHashTables[static_cast<uint32_t>(UNIT_MONSTER)], nUnitGUID & 0x7f, UNIT_MONSTER, nUnitGUID);
+      D2UnitStrc* pPet = FindUnit(ServerSideUnitHashTables[static_cast<uint32_t>(eD2UnitType::UNIT_MONSTER)], nUnitGUID & 0x7f, eD2UnitType::UNIT_MONSTER, nUnitGUID);
       if (pPet) {
         Engine::Gfx::FreeGfxInfo(pPet);
         GAME::Wall2::WALL2_InitUnitGfx(pPet);
@@ -2367,15 +2355,15 @@ D2UnitStrc * __fastcall UNIT_CreateMonster(D2CreateMonsterUnitStrc * pCreateData
       return nullptr;
     }
 
-    D2UnitStrc* pUnit = D2Common::Units::AllocUnit(nullptr, UNIT_MONSTER);
+    D2UnitStrc* pUnit = D2Common::Units::AllocUnit(nullptr, eD2UnitType::UNIT_MONSTER);
     D2UnitStrc* pMonster = pUnit;
     if (bClientUnit && pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_ISCLIENTUNIT | UNITFLAG_ISASYNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISCLIENTUNIT | eD2UnitFlags::UNITFLAG_ISASYNC;
     }
 
     const int32_t nX = pCreateData->nX;
     const int32_t nY = pCreateData->nY;
-    pUnit->eUnitType = UNIT_MONSTER;
+    pUnit->eUnitType = eD2UnitType::UNIT_MONSTER;
     pUnit->nClassId = pCreateData->nMonstatId;
     pUnit->nUnitGUID = pCreateData->nUnitGUID;
     pUnit->pMemory = 0;
@@ -2409,7 +2397,7 @@ D2UnitStrc * __fastcall UNIT_CreateMonster(D2CreateMonsterUnitStrc * pCreateData
       pDstUModList[8] = pMonUModList[8];
     }
 
-    if (pItemSeed && pUnit->eUnitType == UNIT_MONSTER) {
+    if (pItemSeed && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
       D2UnitDataMonsterStrc* pMonsterData = pUnit->pUnitData.pUnitDataMonster;
       if (pMonsterData && pMonsterData->Components) {
         memcpy(pMonsterData->Components, pItemSeed, sizeof(pMonsterData->Components));
@@ -2425,7 +2413,7 @@ D2UnitStrc * __fastcall UNIT_CreateMonster(D2CreateMonsterUnitStrc * pCreateData
       nPalShiftIdx = pMonStatsTxt->TransLvl + 2;
     }
 
-    if (Monster::IsMonsterUnique(pUnit) && !D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(nClassId, TXTMonStats2Field0x04DWORD_ns::noUniqueShift)) {
+    if (Monster::IsMonsterUnique(pUnit) && !D2Common::DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(nClassId, noUniqueShift)) {
       nPalShiftIdx = GAME::PalShift::PALSHIFT_GenerateShiftDuration(pUnit, (uint16_t)nNameSeed);
     }
 
@@ -2479,7 +2467,7 @@ D2UnitStrc * __fastcall CreateMissileOrMonster(int32_t nMonstatId, int32_t nX, i
     if (nNextGUID == -1) {
       nNextGUID = 0;
     }
-    if (eUnitType == UNIT_MONSTER) {
+    if (eUnitType == eD2UnitType::UNIT_MONSTER) {
       D2CreateMonsterUnitStrc sCreateData;
       memset(&sCreateData, 0, sizeof(sCreateData));
       sCreateData.nUnitGUID = nNextGUID;
@@ -2496,7 +2484,7 @@ D2UnitStrc * __fastcall CreateMissileOrMonster(int32_t nMonstatId, int32_t nX, i
       return nullptr;
     }
 
-    pCreatedUnit->eUnitFlags |= UNITFLAG_ISCLIENTUNIT | UNITFLAG_ISASYNC;
+    pCreatedUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISCLIENTUNIT | eD2UnitFlags::UNITFLAG_ISASYNC;
     pCreatedUnit = InitCommonData(pCreatedUnit, nNextGUID, nMonstatId, nX, nY, eUnitType, nItemAnimMode, 0);
     return pCreatedUnit;
 }
@@ -2608,10 +2596,10 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
       if (FlagBit_D2UnitStrc_eUnitFlags_1(pUnit)) {
         bSelectable = 1;
       } else {
-        if (pUnit->eUnitType == UNIT_MONSTER) {
+        if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
           nResult = IsActive(pUnit);
           if (nResult) {
-            uResult = D2Common::Units::CheckFlags(pUnitTmp, UNITFLAG_CANBEATTACKED);
+            uResult = D2Common::Units::CheckFlags(pUnitTmp, eD2UnitFlags::UNITFLAG_CANBEATTACKED);
             if (uResult) {
               bSelectable = 1;
             }
@@ -2651,9 +2639,9 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
     int32_t nOriginY;
     nOriginY = D2Common::Units::GetScreenY(pUnit);
     switch (eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         goto check_gfx_bounds;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         pMonStats2 = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetMonStats2(nClassId);
       if (pMonStats2->aFlagBytes[0] & (uint8_t)Fog::BitBuffer::gadwBitMasks[0]) {
         rcBounds.left = pMonStats2->nHtLeft + nScreenX;
@@ -2673,7 +2661,7 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
       }
 
       break;
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nClassId);
       bInRect = Engine::Gfx::GFX_IsUnitInsideBounds(pUnit, nScreenX, nOriginY, nClickXSaved, nClickY);
       if (!bInRect && !pObjectsTxt->IsDoor && !pObjectsTxt->CollisionSubst) {
@@ -2681,17 +2669,17 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
       }
 
       break;
-      case UNIT_ITEM:
-        if (pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Run) {
+      case eD2UnitType::UNIT_ITEM:
+        if (pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Run) {
           return 0;
         }
-      bInRect = UI::ui::GetUIFlag(UI_HOLDALT);
+      bInRect = UI::ui::GetUIFlag(eD2UIvars::UI_HOLDALT);
       if (bInRect) {
         return 0;
       }
 
       break;
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_WARP:
         uResult = WARP_IsPointInClickArea(pUnit, nClickXSaved, nClickY);
       return uResult;
       default:
@@ -2701,9 +2689,9 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
 
     bool bMultiPiece;
     bMultiPiece = false;
-    if (eUnitType != UNIT_PLAYER) {
-      if (eUnitType != UNIT_MONSTER) {
-        if (eUnitType != UNIT_OBJECT) {
+    if (eUnitType != eD2UnitType::UNIT_PLAYER) {
+      if (eUnitType != eD2UnitType::UNIT_MONSTER) {
+        if (eUnitType != eD2UnitType::UNIT_OBJECT) {
           goto test_frame_bounds;
         }
         if (!pObjectsTxt) {
@@ -2712,7 +2700,7 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
         }
         if (pObjectsTxt->IsDoor) {
           ePlayerAnimMode = pUnit->eAnimMode.ePlayerMode;
-          if (ePlayerAnimMode == Walk || ePlayerAnimMode == eD2PlayerAnimMode_ns::GetHit || ePlayerAnimMode == TownNeutral) {
+          if (ePlayerAnimMode == eD2MonsterAnimMode::Walk || ePlayerAnimMode == eD2PlayerAnimMode::GetHit || ePlayerAnimMode == eD2PlayerAnimMode::TownNeutral) {
             uResult = CUNIT_IsClickInSpriteBounds(nClickY, pUnitSaved, pObjectsTxt, nClickXSaved);
             return uResult;
           }
@@ -2744,7 +2732,7 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
     rcBounds.top = 0;
     rcBounds.right = 0;
     rcBounds.bottom = 0;
-    if (!(pUnit->eUnitType != UNIT_PLAYER || pUnit->nClassId != 4 || pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Sequence)) {
+    if (!(pUnit->eUnitType != eD2UnitType::UNIT_PLAYER || pUnit->nClassId.ePlayerClass != eD2PlayerClassID::CLASS_BARBARIAN || pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Sequence)) {
       return 1;
     }
     if (bMultiPiece) {
@@ -2782,7 +2770,7 @@ void __fastcall CleanupInventory(D2UnitStrc * pUnit, int32_t bCheckInventory) {
     while (pEntry) {
       D2UnitStrc* pNext = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pEntry);
       uint32_t nItemGUID = D2Common::INVENTORY::Inventory::ITEM_GetGUID(pEntry);
-      D2UnitStrc* pItem = FindUnit(ServerSideUnitHashTables[static_cast<uint32_t>(UNIT_ITEM)], nItemGUID & 0x7f, UNIT_ITEM, nItemGUID);
+      D2UnitStrc* pItem = FindUnit(ServerSideUnitHashTables[static_cast<uint32_t>(eD2UnitType::UNIT_ITEM)], nItemGUID & 0x7f, eD2UnitType::UNIT_ITEM, nItemGUID);
       if (pItem) {
         BOOL bRemove = TRUE;
         if (bCheckInventory) {
@@ -2818,7 +2806,7 @@ static void * keep_004667f0 = (0 ? (ROOM_SpawnPresetUnitAtCoords(*(D2RoomStrc * 
 namespace D2Client::UNIT::Player {
 
 uint16_t * __fastcall PLAYER_GetMonsterOwnerId(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       return pUnit->pUnitData.pUnitDataMonster->pPathParamOrName.wszMonsterName;
     }
 
@@ -2827,7 +2815,7 @@ uint16_t * __fastcall PLAYER_GetMonsterOwnerId(D2UnitStrc * pUnit) {
 
 static void __stdcall PLAYER_PlaceUnitInRoom(int32_t nX, D2RoomStrc * pRoom, D2UnitStrc * pUnit, int32_t nY) {
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_DRAWSHADOW | UNITFLAG_TARGETABLE;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_DRAWSHADOW | eD2UnitFlags::UNITFLAG_TARGETABLE;
     }
 
     D2Common::Units::InitializeStaticPath(pUnit, pRoom, nX, nY);
@@ -2839,7 +2827,7 @@ static void __stdcall PLAYER_PlaceUnitInRoom(int32_t nX, D2RoomStrc * pRoom, D2U
 void __fastcall CLIENT_UpdateMonsterAllegiance(D2UnitStrc * pUnit, uint8_t byOldAllegiance, uint8_t byNewAllegiance) {
     int nOldAllegiance = byOldAllegiance;
     int nNewAllegiance = byNewAllegiance;
-    if (!(pUnit && pUnit->eUnitType == UNIT_MONSTER && nOldAllegiance != nNewAllegiance)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && nOldAllegiance != nNewAllegiance)) {
       return;
     }
 
@@ -2887,9 +2875,9 @@ void __stdcall CUNIT_UpdateClientFramesAndAI(D2UnitStrc * * pUnitHashTable) {
         Path::CLIENT_UpdateUnitFrame(pCurUnit);
         D2UnitStrc* pUnit = CUnit::FindUnit(CUnit::ClientSideUnitHashTables[static_cast<uint32_t>(eCurUnitType)], nUnitGUID & 0x7f, eCurUnitType, nUnitGUID);
         if (pUnit) {
-          if (pUnit->eUnitType == UNIT_MONSTER) {
+          if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
             Source::ClientEngine::CLIENT_DispatchMonsterAiBehavior(pUnit);
-          } else if (pUnit->eUnitType == UNIT_OBJECT) {
+          } else if (pUnit->eUnitType == eD2UnitType::UNIT_OBJECT) {
             Object::OBJECT_ExecuteClientFunction(pUnit);
           }
         }
@@ -2929,7 +2917,7 @@ uint32_t __stdcall IsPlayerDead() {
       return 1;
     }
 
-    return (uint32_t)(CUnit::pPlayerUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Dead);
+    return (uint32_t)(CUnit::pPlayerUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Dead);
 }
 
 static void * keep_00463bc0 = (0 ? (PLAYER_PlaceUnitInRoom(*(int32_t *)0, *(D2RoomStrc * *)0, *(D2UnitStrc * *)0, *(int32_t *)0), (void *)0) : (void *)0);

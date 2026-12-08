@@ -10,9 +10,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Monster::MonsterMsg {
 
 // Sends a skill-cast network message (0x4C or 0x4D) to pClient for a monster (pMonster) casting its current skill. If pTarget is near the client, sends 0x4C (unit-targeted cast) with target GUID; otherwise sends 0x4D (XY-targeted cast) using pMonster's SP1 path position. Skill ID and level are read from pMonster's active skill. EDI is callee-saved here (PUSH EDI on entry, then overwritten), not a parameter.
@@ -26,7 +23,7 @@ static void __stdcall SendCastSkillMsg(D2ClientStrc * pClient, D2UnitStrc * pTar
     uint8_t nSkillLevel = (uint8_t)D2Common::Skills::GetSkillLevel(pMonster, pSkill, 1);
     uint32_t nMonsterGUID = !pMonster ? -1 : pMonster->nUnitGUID;
     if (pTarget && GAME::Clients::IsUnitNearClient(pTarget, pClient)) {
-      GAME::SCmd::NET_D2GS_SERVER_Send_0x4C_UnitCastSkill_Target_0x4D_UnitCastSkill_XY(pClient, 1, nMonsterGUID, static_cast<uint8_t>(!pTarget ? UNIT_COUNT : pTarget->eUnitType), !pTarget ? -1 : pTarget->nUnitGUID, eSkillId, 0, nSkillLevel, 0);
+      GAME::SCmd::NET_D2GS_SERVER_Send_0x4C_UnitCastSkill_Target_0x4D_UnitCastSkill_XY(pClient, 1, nMonsterGUID, static_cast<uint8_t>(!pTarget ? eD2UnitType::UNIT_COUNT : pTarget->eUnitType), !pTarget ? -1 : pTarget->nUnitGUID, eSkillId, 0, nSkillLevel, 0);
     } else {
       GAME::SCmd::NET_D2GS_SERVER_Send_0x4D_SKILL_XY(pClient, 1, nMonsterGUID, D2Common::PATH::DynamicPath::GetXSP1(pMonster->pPath.pDynamicPath), D2Common::PATH::DynamicPath::GetYSP1(pMonster->pPath.pDynamicPath), (uint16_t)eSkillId, 0, nSkillLevel, 0);
     }
@@ -154,7 +151,7 @@ void __fastcall MONSTER_SendUpdateToClient(::SGAMEDATA * pGame, D2UnitStrc * pUn
     if ((pTargetUnit && !GAME::Clients::IsUnitNearClient(pTargetUnit, pClientSide)) || !pModeFields[0]) {
       pTargetUnit = nullptr;
     }
-    if (eAnimMode == eD2MonsterAnimMode_ns::Sequence || D2Common::Units::GetCurrentSkill(pUnit)) {
+    if (eAnimMode == eD2MonsterAnimMode::Sequence || D2Common::Units::GetCurrentSkill(pUnit)) {
       SendCastSkillMsg(pClientSide, pTargetUnit, pUnit);
       return;
     }
@@ -175,8 +172,8 @@ void __fastcall MONSTER_SendUpdateToClient(::SGAMEDATA * pGame, D2UnitStrc * pUn
       nTargetY = pTargetUnit->nUnitGUID;
       dwTmp = 0x68;
       switch (eAnimMode) {
-        case Walk:
-        case eD2MonsterAnimMode_ns::Run:
+        case eD2MonsterAnimMode::Walk:
+        case eD2MonsterAnimMode::Run:
           {
             int nPathType = D2Common::PATH::DynamicPath::GetPathType(pDynamicPath);
             if (nPathType >= 5 && nPathType <= 6) {
@@ -201,25 +198,25 @@ void __fastcall MONSTER_SendUpdateToClient(::SGAMEDATA * pGame, D2UnitStrc * pUn
     }
 
     switch (eAnimMode) {
-      case eD2MonsterAnimMode_ns::Block:
+      case eD2MonsterAnimMode::Block:
         if (!pTargetUnit) {
           wTargetX = 0;
           nTargetY = -1;
         }
         break;
-      case Death:
+      case eD2MonsterAnimMode::Death:
         byMoveParam1 = D2Common::PATH::DynamicPath::GetDirection(pDynamicPath);
         byExtraParam = (uint8_t)pUnit->dwLastHitClass;
         break;
-      case eD2MonsterAnimMode_ns::Dead:
+      case eD2MonsterAnimMode::Dead:
         byMoveParam1 = D2Common::PATH::DynamicPath::GetDirection(pDynamicPath);
         break;
-      case Knockback:
+      case eD2MonsterAnimMode::Knockback:
         byMoveParam1 = D2Common::PATH::DynamicPath::GetDistance(pDynamicPath);
         byExtraParam = Monsters::MONSTER_GetHpPercent128(pUnit);
         byExtraParam2 = (uint8_t)pUnit->dwLastHitClass;
         break;
-      case eD2MonsterAnimMode_ns::GetHit:
+      case eD2MonsterAnimMode::GetHit:
         byMoveParam1 = Monsters::MONSTER_GetHpPercent128(pUnit);
         if (byMoveParam1 > 1) {
           byMoveParam1--;
@@ -234,14 +231,14 @@ void __fastcall MONSTER_SendUpdateToClient(::SGAMEDATA * pGame, D2UnitStrc * pUn
         break;
     }
 
-    if (eAnimMode == eD2MonsterAnimMode_ns::Neutral) {
+    if (eAnimMode == eD2MonsterAnimMode::Neutral) {
       byMoveParam1 = Monsters::MONSTER_GetHpPercent128(pUnit);
       uint32_t dwGUID = pUnit->nUnitGUID;
       GAME::SCmd::NET_D2GS_SERVER_Send_0x6D_UNITCHANGE_MONSTERNEUTRAL(pClientSide, dwGUID, (uint16_t)D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), (uint16_t)D2Common::Units::GetYPosFromDynamicPathUnit(pUnit), byMoveParam1);
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_pierce_idx, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, UNITSTAT_pierce_idx, 0) + 1, 0);
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_pierce_idx, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_pierce_idx, 0) + 1, 0);
       return;
     }
-    if (eAnimMode == Knockback) {
+    if (eAnimMode == eD2MonsterAnimMode::Knockback) {
       uint32_t dwGUID = pUnit->nUnitGUID;
       if (dwTmp == 0x68) {
         GAME::SCmd::NET_D2GS_SERVER_Send_0x68_UNITCHANGE_MONSTERIDPATH_Ex(pClientSide, 0x68, dwGUID, (uint8_t)byMoveParam2, (uint8_t)(uint16_t)wTargetX, nTargetY, byMoveParam1, byExtraParam, byExtraParam2);

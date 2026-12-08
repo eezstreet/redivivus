@@ -7,7 +7,7 @@
 #endif
 
 #include "Source/D2Common/Stats/StatsEx.h"
-#include "Source/D2Common/D2SkillsTxt.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2Common.globals.h"
 
 // SKILLS_ValidateSkillDescIndex (00627af0), an inline function of the original's headers.

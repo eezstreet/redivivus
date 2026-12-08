@@ -46,7 +46,7 @@ static D2_FORCEINLINE BOOL ITEMMOD_HasAffixOrAffixGroupInline(D2UnitStrc * pItem
 // rare item generators expand it in place (the asm has the loop inline; VC8 keeps a plain inline loop
 // out of line).
 static D2_FORCEINLINE void ITEMMOD_ApplyMagicAffixStatsInline(D2UnitStrc * pItem) {
-    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, ITEMFLAG_IDENTIFIED, 0);
+    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0);
     for (int nSlot = 0; nSlot < 3; ++nSlot) {
       D2MagicAffixTxt* pPrefixTxt = D2Common::DATATBLS::ItemTbls::TXT_magicaffixes_GetLine(D2Common::ITEMS::Items::GetMagicPrefix(pItem, nSlot));
       if (pPrefixTxt) {

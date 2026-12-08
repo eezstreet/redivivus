@@ -31,54 +31,9 @@ enum class eDrlgDirection : uint32_t;
 struct D2LvlWarpTxt;
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgOutdoorRoomStrc
-#define D2_DEFINED_D2DrlgOutdoorRoomStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgOutdoorRoomStrc {
-    /* 0x00 */ D2DrlgGridStrc pOrientationGrid; // Orientation/shadow grid for outdoor tiles
-    /* 0x14 */ D2DrlgGridStrc pWallGrid; // Wall grid for outdoor tiles
-    /* 0x28 */ D2DrlgGridStrc pFloorGrid; // Floor grid for outdoor tiles
-    /* 0x3C */ D2DrlgGridStrc pCellGrid; // Cell/shadow grid for outdoor tiles
-    /* 0x50 */ uint8_t * pVertex; // struct D2DrlgVertexStrc* - vertex linked list for path/border
-    /* 0x54 */ int dwFlags; // Outdoor room flags (bit 0x80 = border)
-    /* 0x58 */ int dwFlagsEx; // Extended outdoor room flags
-    /* 0x5C */ int field_5C; // Unknown
-    /* 0x60 */ int field_60; // Unknown
-    /* 0x64 */ int nSubType; // SubType from LevelDefs.txt
-    /* 0x68 */ int nSubTheme; // SubTheme from LevelDefs.txt
-    /* 0x6C */ int nSubThemePicked; // Random subtheme variant picked (0-31)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2DrlgOutdoorRoomStrc
-#ifndef D2_DEFINED_D2DrlgRoomExRoomTileNodeStrc
-#define D2_DEFINED_D2DrlgRoomExRoomTileNodeStrc
-struct D2DrlgRoomExRoomTileNodeStrc {
-    /* 0x00 */ struct D2RoomExStrc * pRoomEx; // room on the other side of the warp; DRLGROOMEX_AllocRoomTile stores the linked room, DRLGWARP_GetWarpDestinationRoom follows it
-    /* 0x04 */ struct D2DrlgRoomExRoomTileNodeStrc * pRoomTileNext;
-    /* 0x08 */ BOOL bEnabled; // AllocRoomTile sets 1; GetShadows returns no warp record while 0
-    /* 0x0C */ struct D2DrlgTileDataStrc * pTileListSetOnSelect; // tile list (linked via D2DrlgTileDataStrc.pNext) whose nFlags bit 8 DRLGWARP_UpdateWarpRoomExSelect sets
-    /* 0x10 */ struct D2LvlWarpTxt * pLvlWarpTxt; // struct D2LvlWarpTxt* for the currently-selected warp tile (Id at +0, LitVersion at +0x24, Direction at +44 all confirmed)
-    /* 0x14 */ struct D2DrlgTileDataStrc * pTileListClearedOnSelect; // tile list whose nFlags bit 8 DRLGWARP_UpdateWarpRoomExSelect clears
-};
-
-#endif // D2_DEFINED_D2DrlgRoomExRoomTileNodeStrc
-#ifndef D2_DEFINED_D2LvlWarpTxt
-#define D2_DEFINED_D2LvlWarpTxt
-struct D2LvlWarpTxt {
-    /* 0x00 */ int Id;
-    /* 0x04 */ int SelectX;
-    /* 0x08 */ int SelectY;
-    /* 0x0C */ int SelectDX;
-    /* 0x10 */ int SelectDY;
-    /* 0x14 */ int ExitWalkX;
-    /* 0x18 */ int ExitWalkY;
-    /* 0x1C */ int OffsetX;
-    /* 0x20 */ int OffsetY;
-    /* 0x24 */ int LitVersion;
-    /* 0x28 */ int Tiles;
-    /* 0x2C */ int Direction;
-};
-
-#endif // D2_DEFINED_D2LvlWarpTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Drlg::DrlgRoom {
 
 // Function declarations

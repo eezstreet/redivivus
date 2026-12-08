@@ -4,12 +4,9 @@
 #include "Source/D2Net/D2Net.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 namespace D2Net::SRC::D2Net {
 
@@ -20,7 +17,7 @@ uint32_t __fastcall NET_D2GS_CLIENT_ExtractPacketSize(LPCRITICAL_SECTION * lpCri
     uint32_t nPacketSize;
     /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection((LPCRITICAL_SECTION)lpCriticalSection);
     D2OnePacketClientStrc* pPacket = *pD2OnePacketClient;
-    if (!pPacket || ::D2Net::Game::Server::nD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYERUNCAPPED && (dwTick = GetTickCount() , dwTick - pPacket->nTickCount < 500)) {
+    if (!pPacket || ::D2Net::Game::Server::nD2GSConnectionType == eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED && (dwTick = GetTickCount() , dwTick - pPacket->nTickCount < 500)) {
       nPacketSize = -1;
     } else {
       if (nSize >= 0x204) {
@@ -50,6 +47,5 @@ BOOL __fastcall NET_D2GS_CLIENT_FreeAllClientD2Packets(LPCRITICAL_SECTION lpCrit
     LeaveCriticalSection(lpCriticalSection);
     return TRUE;
 }
-
 
 } // namespace D2Net::SRC::D2Net

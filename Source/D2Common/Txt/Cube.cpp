@@ -8,9 +8,6 @@
 #include "Source/D2Common/DataTbls/ArenaTbls.data.h"
 #include "Source/D2Common/DataTbls/FieldTbls.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common::Txt::Cube {
 int nTxtCubeMainSize = 0; D2_GLOBAL_GUARD(nTxtCubeMainSize, "D2Common::Txt::Cube::nTxtCubeMainSize");
 } // namespace D2Common::Txt::Cube
@@ -100,7 +97,7 @@ static D2_FORCEINLINE BOOL CUBE_FindUniqueOrSetInputItem(D2CubeInputStrc * pInpu
     if (nLinkIndex >= 0) {
       DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(DATATBLS::MonsterTbls::sgtDataTable.pTxtUniqueItems[nLinkIndex].dwItemCode, pnItemClassId);
       pInput->wFlagsAndUpgrade |= 0x41;
-      pInput->nQuality = static_cast<uint8_t>(QUALITY_UNIQUE);
+      pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_UNIQUE);
       pInput->nUniqueItemId = nLinkIndex + 1;
       pInput->nItemClassId = *pnItemClassId;
       return TRUE;
@@ -117,7 +114,7 @@ static D2_FORCEINLINE BOOL CUBE_FindUniqueOrSetInputItem(D2CubeInputStrc * pInpu
 
     DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(DATATBLS::MonsterTbls::sgtDataTable.pTxtSetItems[nSetIndex].dwItemCode, pnItemClassId);
     pInput->wFlagsAndUpgrade |= 0x41;
-    pInput->nQuality = static_cast<uint8_t>(QUALITY_SET);
+    pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_SET);
     pInput->nUniqueItemId = nSetIndex + 1;
     pInput->nItemClassId = *pnItemClassId;
     return TRUE;
@@ -190,23 +187,23 @@ static BOOL __stdcall CUBE_ParseInputItem(char * pszField, D2CubeInputStrc * pIn
 
         pInput->nQuantity = atoi(pszValue);
       } else if (!strcmp(pszToken, "low")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_LOW);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_LOW);
       } else if (!strcmp(pszToken, "nor")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_NORMAL);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_NORMAL);
       } else if (!strcmp(pszToken, "hiq")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_SUPERIOR);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_SUPERIOR);
       } else if (!strcmp(pszToken, "mag")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_MAGIC);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_MAGIC);
       } else if (!strcmp(pszToken, "set")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_SET);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_SET);
       } else if (!strcmp(pszToken, "rar")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_RARE);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_RARE);
       } else if (!strcmp(pszToken, "uni")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_UNIQUE);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_UNIQUE);
       } else if (!strcmp(pszToken, "crf")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_CRAFTED);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_CRAFTED);
       } else if (!strcmp(pszToken, "tmp")) {
-        pInput->nQuality = static_cast<uint8_t>(QUALITY_TAMPERED);
+        pInput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_TAMPERED);
       } else if (!strcmp(pszToken, "nos")) {
         pInput->wFlagsAndUpgrade |= 4;
       } else if (!strcmp(pszToken, "sock")) {
@@ -275,7 +272,7 @@ static D2_FORCEINLINE BOOL CUBE_SetOutputItemByName(D2CubeOutputStrc * pOutput, 
       DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(DATATBLS::MonsterTbls::sgtDataTable.pTxtUniqueItems[nLinkIndex].dwItemCode, &nItemClassId);
       pOutput->wFlagsAndUpgrade |= 8;
       pOutput->nType = 0xfc;
-      pOutput->nQuality = static_cast<uint8_t>(QUALITY_UNIQUE);
+      pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_UNIQUE);
       pOutput->nUniqueItemId = nLinkIndex + 1;
       pOutput->nItemClassId = nItemClassId;
       pOutput->nILvl = DATATBLS::MonsterTbls::sgtDataTable.pTxtUniqueItems[nLinkIndex].lvl;
@@ -292,7 +289,7 @@ static D2_FORCEINLINE BOOL CUBE_SetOutputItemByName(D2CubeOutputStrc * pOutput, 
       DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(DATATBLS::MonsterTbls::sgtDataTable.pTxtSetItems[nLinkIndex].dwItemCode, &nItemClassId);
       pOutput->wFlagsAndUpgrade |= 8;
       pOutput->nType = 0xfc;
-      pOutput->nQuality = static_cast<uint8_t>(QUALITY_SET);
+      pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_SET);
       pOutput->nUniqueItemId = nLinkIndex + 1;
       pOutput->nItemClassId = nItemClassId;
       pOutput->nILvl = DATATBLS::MonsterTbls::sgtDataTable.pTxtSetItems[nLinkIndex].lvl;
@@ -368,23 +365,23 @@ static BOOL __stdcall CUBE_ParseOutputItem(D2CubeOutputStrc * pOutput, char * ps
           *pSuffix = atoi(CUBE_NextToken(&pszNext, ","));
           ++pSuffix;
         } else if (!strcmp(pszToken, "low")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_LOW);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_LOW);
         } else if (!strcmp(pszToken, "nor")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_NORMAL);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_NORMAL);
         } else if (!strcmp(pszToken, "hiq")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_SUPERIOR);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_SUPERIOR);
         } else if (!strcmp(pszToken, "mag")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_MAGIC);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_MAGIC);
         } else if (!strcmp(pszToken, "set")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_SET);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_SET);
         } else if (!strcmp(pszToken, "rar")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_RARE);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_RARE);
         } else if (!strcmp(pszToken, "uni")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_UNIQUE);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_UNIQUE);
         } else if (!strcmp(pszToken, "crf")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_CRAFTED);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_CRAFTED);
         } else if (!strcmp(pszToken, "tmp")) {
-          pOutput->nQuality = static_cast<uint8_t>(QUALITY_TAMPERED);
+          pOutput->nQuality = static_cast<uint8_t>(eD2ItemQuality::QUALITY_TAMPERED);
         } else if (!strcmp(pszToken, "eth")) {
           pOutput->wFlagsAndUpgrade |= 4;
         } else if (!strcmp(pszToken, "sock")) {
@@ -471,110 +468,110 @@ void __fastcall CUBE_LoadCubeMainTable(D2PoolManagerStrc * pMemory) {
     void* pFileData;
     char szFilePath[260];
     D2BinFieldInputStrc cubemain[104] = {
-      {"enabled", FIELDTYPE_CHAR, 0, 0, 0},
-      {"ladder", FIELDTYPE_CHAR, 0, 1, 0},
-      {"min diff", FIELDTYPE_CHAR, 0, 2, 0},
-      {"op", FIELDTYPE_CHAR, 0, 4, 0},
-      {"param", FIELDTYPE_INT, 0, 8, (void*)DATATBLS_LinkerItemStatCost},
-      {"value", FIELDTYPE_INT, 0, 0xc, 0},
-      {"class", FIELDTYPE_CODE_CHAR, 0, 3, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPlayerClassLink},
-      {"numinputs", FIELDTYPE_CHAR, 0, 0x10, 0},
-      {"version", FIELDTYPE_SHORT, 0, 0x12, 0},
-      {"input 1", FIELDTYPE_LINKER_BIT, 0, 0, (void*)CUBE_ParseInputItemField},
-      {"input 2", FIELDTYPE_LINKER_BIT, 0, 1, (void*)CUBE_ParseInputItemField},
-      {"input 3", FIELDTYPE_LINKER_BIT, 0, 2, (void*)CUBE_ParseInputItemField},
-      {"input 4", FIELDTYPE_LINKER_BIT, 0, 3, (void*)CUBE_ParseInputItemField},
-      {"input 5", FIELDTYPE_LINKER_BIT, 0, 4, (void*)CUBE_ParseInputItemField},
-      {"input 6", FIELDTYPE_LINKER_BIT, 0, 5, (void*)CUBE_ParseInputItemField},
-      {"input 7", FIELDTYPE_LINKER_BIT, 0, 6, (void*)CUBE_ParseInputItemField},
-      {"output", FIELDTYPE_LINKER_BIT, 0, 0, (void*)CUBE_ParseOutputItemField},
-      {"lvl", FIELDTYPE_CHAR, 0, 0x55, 0},
-      {"plvl", FIELDTYPE_CHAR, 0, 0x56, 0},
-      {"ilvl", FIELDTYPE_CHAR, 0, 0x57, 0},
-      {"mod 1", FIELDTYPE_NAME_INT, 0, 100, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"mod 1 chance", FIELDTYPE_CHAR, 0, 0x6e, 0},
-      {"mod 1 param", FIELDTYPE_SHORT, 0, 0x68, 0},
-      {"mod 1 min", FIELDTYPE_SHORT, 0, 0x6a, 0},
-      {"mod 1 max", FIELDTYPE_SHORT, 0, 0x6c, 0},
-      {"mod 2", FIELDTYPE_NAME_INT, 0, 0x70, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"mod 2 chance", FIELDTYPE_CHAR, 0, 0x7a, 0},
-      {"mod 2 param", FIELDTYPE_SHORT, 0, 0x74, 0},
-      {"mod 2 min", FIELDTYPE_SHORT, 0, 0x76, 0},
-      {"mod 2 max", FIELDTYPE_SHORT, 0, 0x78, 0},
-      {"mod 3", FIELDTYPE_NAME_INT, 0, 0x7c, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"mod 3 chance", FIELDTYPE_CHAR, 0, 0x86, 0},
-      {"mod 3 param", FIELDTYPE_SHORT, 0, 0x80, 0},
-      {"mod 3 min", FIELDTYPE_SHORT, 0, 0x82, 0},
-      {"mod 3 max", FIELDTYPE_SHORT, 0, 0x84, 0},
-      {"mod 4", FIELDTYPE_NAME_INT, 0, 0x88, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"mod 4 chance", FIELDTYPE_CHAR, 0, 0x92, 0},
-      {"mod 4 param", FIELDTYPE_SHORT, 0, 0x8c, 0},
-      {"mod 4 min", FIELDTYPE_SHORT, 0, 0x8e, 0},
-      {"mod 4 max", FIELDTYPE_SHORT, 0, 0x90, 0},
-      {"mod 5", FIELDTYPE_NAME_INT, 0, 0x94, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"mod 5 chance", FIELDTYPE_CHAR, 0, 0x9e, 0},
-      {"mod 5 param", FIELDTYPE_SHORT, 0, 0x98, 0},
-      {"mod 5 min", FIELDTYPE_SHORT, 0, 0x9a, 0},
-      {"mod 5 max", FIELDTYPE_SHORT, 0, 0x9c, 0},
-      {"output b", FIELDTYPE_LINKER_BIT, 0, 1, (void*)CUBE_ParseOutputItemField},
-      {"b lvl", FIELDTYPE_CHAR, 0, 0xa9, 0},
-      {"b plvl", FIELDTYPE_CHAR, 0, 0xaa, 0},
-      {"b ilvl", FIELDTYPE_CHAR, 0, 0xab, 0},
-      {"b mod 1", FIELDTYPE_NAME_INT, 0, 0xb8, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"b mod 1 chance", FIELDTYPE_CHAR, 0, 0xc2, 0},
-      {"b mod 1 param", FIELDTYPE_SHORT, 0, 0xbc, 0},
-      {"b mod 1 min", FIELDTYPE_SHORT, 0, 0xbe, 0},
-      {"b mod 1 max", FIELDTYPE_SHORT, 0, 0xc0, 0},
-      {"b mod 2", FIELDTYPE_NAME_INT, 0, 0xc4, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"b mod 2 chance", FIELDTYPE_CHAR, 0, 0xce, 0},
-      {"b mod 2 param", FIELDTYPE_SHORT, 0, 200, 0},
-      {"b mod 2 min", FIELDTYPE_SHORT, 0, 0xca, 0},
-      {"b mod 2 max", FIELDTYPE_SHORT, 0, 0xcc, 0},
-      {"b mod 3", FIELDTYPE_NAME_INT, 0, 0xd0, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"b mod 3 chance", FIELDTYPE_CHAR, 0, 0xda, 0},
-      {"b mod 3 param", FIELDTYPE_SHORT, 0, 0xd4, 0},
-      {"b mod 3 min", FIELDTYPE_SHORT, 0, 0xd6, 0},
-      {"b mod 3 max", FIELDTYPE_SHORT, 0, 0xd8, 0},
-      {"b mod 4", FIELDTYPE_NAME_INT, 0, 0xdc, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"b mod 4 chance", FIELDTYPE_CHAR, 0, 0xe6, 0},
-      {"b mod 4 param", FIELDTYPE_SHORT, 0, 0xe0, 0},
-      {"b mod 4 min", FIELDTYPE_SHORT, 0, 0xe2, 0},
-      {"b mod 4 max", FIELDTYPE_SHORT, 0, 0xe4, 0},
-      {"b mod 5", FIELDTYPE_NAME_INT, 0, 0xe8, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"b mod 5 chance", FIELDTYPE_CHAR, 0, 0xf2, 0},
-      {"b mod 5 param", FIELDTYPE_SHORT, 0, 0xec, 0},
-      {"b mod 5 min", FIELDTYPE_SHORT, 0, 0xee, 0},
-      {"b mod 5 max", FIELDTYPE_SHORT, 0, 0xf0, 0},
-      {"output c", FIELDTYPE_LINKER_BIT, 0, 2, (void*)CUBE_ParseOutputItemField},
-      {"c lvl", FIELDTYPE_CHAR, 0, 0xfd, 0},
-      {"c plvl", FIELDTYPE_CHAR, 0, 0xfe, 0},
-      {"c ilvl", FIELDTYPE_CHAR, 0, 0xff, 0},
-      {"c mod 1", FIELDTYPE_NAME_INT, 0, 0x10c, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"c mod 1 chance", FIELDTYPE_CHAR, 0, 0x116, 0},
-      {"c mod 1 param", FIELDTYPE_SHORT, 0, 0x110, 0},
-      {"c mod 1 min", FIELDTYPE_SHORT, 0, 0x112, 0},
-      {"c mod 1 max", FIELDTYPE_SHORT, 0, 0x114, 0},
-      {"c mod 2", FIELDTYPE_NAME_INT, 0, 0x118, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"c mod 2 chance", FIELDTYPE_CHAR, 0, 0x122, 0},
-      {"c mod 2 param", FIELDTYPE_SHORT, 0, 0x11c, 0},
-      {"c mod 2 min", FIELDTYPE_SHORT, 0, 0x11e, 0},
-      {"c mod 2 max", FIELDTYPE_SHORT, 0, 0x120, 0},
-      {"c mod 3", FIELDTYPE_NAME_INT, 0, 0x124, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"c mod 3 chance", FIELDTYPE_CHAR, 0, 0x12e, 0},
-      {"c mod 3 param", FIELDTYPE_SHORT, 0, 0x128, 0},
-      {"c mod 3 min", FIELDTYPE_SHORT, 0, 0x12a, 0},
-      {"c mod 3 max", FIELDTYPE_SHORT, 0, 300, 0},
-      {"c mod 4", FIELDTYPE_NAME_INT, 0, 0x130, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"c mod 4 chance", FIELDTYPE_CHAR, 0, 0x13a, 0},
-      {"c mod 4 param", FIELDTYPE_SHORT, 0, 0x134, 0},
-      {"c mod 4 min", FIELDTYPE_SHORT, 0, 0x136, 0},
-      {"c mod 4 max", FIELDTYPE_SHORT, 0, 0x138, 0},
-      {"c mod 5", FIELDTYPE_NAME_INT, 0, 0x13c, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
-      {"c mod 5 chance", FIELDTYPE_CHAR, 0, 0x146, 0},
-      {"c mod 5 param", FIELDTYPE_SHORT, 0, 0x140, 0},
-      {"c mod 5 min", FIELDTYPE_SHORT, 0, 0x142, 0},
-      {"c mod 5 max", FIELDTYPE_SHORT, 0, 0x144, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"enabled", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0, 0},
+      {"ladder", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 1, 0},
+      {"min diff", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 2, 0},
+      {"op", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 4, 0},
+      {"param", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, (void*)DATATBLS_LinkerItemStatCost},
+      {"value", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
+      {"class", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 3, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPlayerClassLink},
+      {"numinputs", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x10, 0},
+      {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x12, 0},
+      {"input 1", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 0, (void*)CUBE_ParseInputItemField},
+      {"input 2", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 1, (void*)CUBE_ParseInputItemField},
+      {"input 3", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 2, (void*)CUBE_ParseInputItemField},
+      {"input 4", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 3, (void*)CUBE_ParseInputItemField},
+      {"input 5", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 4, (void*)CUBE_ParseInputItemField},
+      {"input 6", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 5, (void*)CUBE_ParseInputItemField},
+      {"input 7", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 6, (void*)CUBE_ParseInputItemField},
+      {"output", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 0, (void*)CUBE_ParseOutputItemField},
+      {"lvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x55, 0},
+      {"plvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x56, 0},
+      {"ilvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x57, 0},
+      {"mod 1", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 100, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"mod 1 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x6e, 0},
+      {"mod 1 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x68, 0},
+      {"mod 1 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x6a, 0},
+      {"mod 1 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x6c, 0},
+      {"mod 2", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x70, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"mod 2 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x7a, 0},
+      {"mod 2 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x74, 0},
+      {"mod 2 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x76, 0},
+      {"mod 2 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x78, 0},
+      {"mod 3", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x7c, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"mod 3 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x86, 0},
+      {"mod 3 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x80, 0},
+      {"mod 3 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x82, 0},
+      {"mod 3 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x84, 0},
+      {"mod 4", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x88, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"mod 4 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x92, 0},
+      {"mod 4 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x8c, 0},
+      {"mod 4 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x8e, 0},
+      {"mod 4 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x90, 0},
+      {"mod 5", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x94, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"mod 5 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x9e, 0},
+      {"mod 5 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x98, 0},
+      {"mod 5 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x9a, 0},
+      {"mod 5 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x9c, 0},
+      {"output b", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 1, (void*)CUBE_ParseOutputItemField},
+      {"b lvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xa9, 0},
+      {"b plvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xaa, 0},
+      {"b ilvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xab, 0},
+      {"b mod 1", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0xb8, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"b mod 1 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc2, 0},
+      {"b mod 1 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xbc, 0},
+      {"b mod 1 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xbe, 0},
+      {"b mod 1 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xc0, 0},
+      {"b mod 2", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0xc4, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"b mod 2 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xce, 0},
+      {"b mod 2 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 200, 0},
+      {"b mod 2 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xca, 0},
+      {"b mod 2 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xcc, 0},
+      {"b mod 3", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0xd0, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"b mod 3 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xda, 0},
+      {"b mod 3 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xd4, 0},
+      {"b mod 3 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xd6, 0},
+      {"b mod 3 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xd8, 0},
+      {"b mod 4", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0xdc, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"b mod 4 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xe6, 0},
+      {"b mod 4 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xe0, 0},
+      {"b mod 4 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xe2, 0},
+      {"b mod 4 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xe4, 0},
+      {"b mod 5", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0xe8, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"b mod 5 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xf2, 0},
+      {"b mod 5 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xec, 0},
+      {"b mod 5 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xee, 0},
+      {"b mod 5 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xf0, 0},
+      {"output c", eD2BinFieldInputType::FIELDTYPE_LINKER_BIT, 0, 2, (void*)CUBE_ParseOutputItemField},
+      {"c lvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xfd, 0},
+      {"c plvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xfe, 0},
+      {"c ilvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xff, 0},
+      {"c mod 1", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x10c, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"c mod 1 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x116, 0},
+      {"c mod 1 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x110, 0},
+      {"c mod 1 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x112, 0},
+      {"c mod 1 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x114, 0},
+      {"c mod 2", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x118, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"c mod 2 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x122, 0},
+      {"c mod 2 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x11c, 0},
+      {"c mod 2 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x11e, 0},
+      {"c mod 2 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x120, 0},
+      {"c mod 3", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x124, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"c mod 3 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x12e, 0},
+      {"c mod 3 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x128, 0},
+      {"c mod 3 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x12a, 0},
+      {"c mod 3 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 300, 0},
+      {"c mod 4", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x130, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"c mod 4 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13a, 0},
+      {"c mod 4 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x134, 0},
+      {"c mod 4 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x136, 0},
+      {"c mod 4 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x138, 0},
+      {"c mod 5", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x13c, &DATATBLS::MonsterTbls::sgtDataTable.pTxtPropertiesLink},
+      {"c mod 5 chance", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x146, 0},
+      {"c mod 5 param", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x140, 0},
+      {"c mod 5 min", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x142, 0},
+      {"c mod 5 max", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x144, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     wsprintfA(szFilePath, "%s\\%s", "DATA\\GLOBAL\\EXCEL", "cubeserver.bin");
     _bFileExists = Fog::Src::ArchiveFile::CheckIfFileExists(pMemory, szFilePath, (D2MPQFileStrc**)&pFileData, 1);

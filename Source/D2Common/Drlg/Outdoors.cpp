@@ -3,7 +3,7 @@
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/DrlgRoom.h"
@@ -22,25 +22,11 @@
 #include "Source/D2Common/Seed.inline.h"
 #include "Source/D2Common/Drlg/Outdoors.inline.h"
 #include "Source/D2Common/D2CoordStrc.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgLevelLinkNodeStrc) == 0x10, "D2_NEW_AT(D2DrlgLevelLinkNodeStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgLevelDataWildernessLevel) == 0x268, "D2_NEW_AT(D2DrlgLevelDataWildernessLevel): the 32-bit layout must be the 0x268 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpDrlgOutdoorValidateBorderCell
 #define RECON_FPTD_fpDrlgOutdoorValidateBorderCell
@@ -198,9 +184,6 @@ void __stdcall DRLGOUTDOOR_ApplySubTileToGrid(int nBaseX, int nBaseY, D2UnkOutdo
       }
     }
 }
-
-
-
 
 // Shuffles candidate border subtile positions using current level seed, then tries each until `ValidateSubTilePlacement` approves and calls `ApplySubTileToGrid`. Defaults to random variant (pRect[5]) and returns as soon as a placement succeeds when the level flag indicates only one patch per run.
 BOOL __stdcall DRLGOUTDOOR_PlaceRandomBorderSubTiles(D2UnkOutdoorStrc * pOutdoorCtx, D2LvlSubTxt * pLevelPtr, int * pRect) {
@@ -631,11 +614,11 @@ void __fastcall SpawnAct12Waypoint(D2DrlgLevelStrc * pLevel) {
     D2CoordStrc aCells[256];
     int nLevelId = pLevel->eD2LevelId;
     D2DrlgLevelDataWildernessLevel* pOutdoors = pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData;
-    if (nLevelId == LEVEL_ColdPlains) {
+    if (nLevelId == eD2LevelId::LEVEL_ColdPlains) {
       int* pVisArray = DrlgRoom::DRLGWARP_GetVisArrayFromLevelId(pLevel->pDrlg, static_cast<eD2LevelId>(nLevelId));
       int nVisIdx;
       for (nVisIdx = 0; nVisIdx < 8; ++nVisIdx) {
-        if (pVisArray[nVisIdx] == LEVEL_BloodMoor) {
+        if (pVisArray[nVisIdx] == eD2LevelId::LEVEL_BloodMoor) {
           break;
         }
       }
@@ -872,23 +855,23 @@ void __fastcall DRLGOUTDOOR_GenerateLevel(D2DrlgLevelStrc * pLevel) {
     DrlgVer::DRLGVER_CreateRoomVertices(pMemory, &pDrlgLevelData->pVertices, (D2DrlgCoordStrc*)&pLevel->sCoordinatesAndSize, '\0', pDrlgLevelData->pOrthData);
     DRLGOUTDOOR_SimplifyOutdoorPoints(pMemory, &pDrlgLevelData->pVertices);
     if (pLevel->eD2LevelId == 134) {
-      eActNo = ACT_II;
+      eActNo = eAct::ACT_II;
     }
 
     switch (eActNo) {
-      case ACT_I:
+      case eAct::ACT_I:
         OutWild::InitAct1OutdoorLevel(pLevel);
         break;
-      case ACT_II:
+      case eAct::ACT_II:
         OutDesr::InitAct2OutdoorLevel(pLevel);
         break;
-      case ACT_III:
+      case eAct::ACT_III:
         OutPlace::InitAct3OutdoorLevel(pLevel);
         break;
-      case ACT_IV:
+      case eAct::ACT_IV:
         InitAct4OutdoorLevel(pLevel);
         break;
-      case ACT_V:
+      case eAct::ACT_V:
         OutSiege::InitAct5OutdoorLevel(pLevel);
         break;
     }

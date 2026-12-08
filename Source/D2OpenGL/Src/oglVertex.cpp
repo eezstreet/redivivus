@@ -3,7 +3,6 @@
 // scale and tile-vertex functions after them are the rest of the object (002e4811-002e5f90), the last one
 // before COGLAGPTextures.cpp, with static data 00552c2c-00552dfc.
 
-
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/globals.h"
@@ -29,7 +28,7 @@
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -51,7 +50,6 @@
 #include "Source/D2OpenGL/Src/oglSmack.h"
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
@@ -60,12 +58,6 @@
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
-
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -93,7 +85,6 @@ using namespace D2OpenGL::oglSmack;
 using namespace D2OpenGL::oglSprite;
 using namespace D2OpenGL::oglVertex;
 using namespace D2OpenGL::MacDisplayDevice;
-
 
 static __attribute__((used)) uint8_t DAT_00552dfc; D2_STATIC_GUARD_BSS(DAT_00552dfc, "D2OpenGL::oglVertex::OGL_InitTileVertices::DAT_00552dfc");
 

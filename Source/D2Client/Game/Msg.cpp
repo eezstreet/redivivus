@@ -13,8 +13,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -22,7 +20,6 @@
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 // also labelled: gnPacketSendCount_0x69
 static unsigned int gnD2GSBytesSentTotal = {}; D2_STATIC_GUARD(gnD2GSBytesSentTotal, "gnD2GSBytesSentTotal");
@@ -44,17 +41,17 @@ void __fastcall NET_D2GS_CLIENT_Send_0x67(char * szGameName, uint32_t nArenaFlag
     packet.nId = 0x67;
     Storm::Source::SSTR::SStrCopy(packet.szGameName, szGameName, 0x7fffffff);
     switch (eD2GSGameType_007a0610) {
-      case GAMETYPE_SINGLEPLAYER:
+      case eD2GSGameType::GAMETYPE_SINGLEPLAYER:
         {
           packet.nGameType = 3;
           break;
         }
-      case GAMETYPE_OBNET_HOST:
+      case eD2GSGameType::GAMETYPE_OBNET_HOST:
         {
           packet.nGameType = 1;
           break;
         }
-      case GAMETYPE_LAN_HOST:
+      case eD2GSGameType::GAMETYPE_LAN_HOST:
         {
           packet.nGameType = 2;
           break;
@@ -77,8 +74,8 @@ void __fastcall NET_D2GS_CLIENT_Send_0x67(char * szGameName, uint32_t nArenaFlag
     bIsArena = D2Lang::StrTable::strtable::MISC_GetLanguageCode();
     packet.nLanguageCode = (uint8_t)bIsArena;
     if (!ClientModeInGame::D2IniData_client->eArenaFlags) {
-      ClientModeInGame::D2IniData_client->eArenaFlags = ARENAFLAG_ClientUpdate;
-      ClientModeInGame::D2IniData_client->eArenaFlags |= ARENAFLAG_Expansion;
+      ClientModeInGame::D2IniData_client->eArenaFlags = eD2ArenaFlags::ARENAFLAG_ClientUpdate;
+      ClientModeInGame::D2IniData_client->eArenaFlags |= eD2ArenaFlags::ARENAFLAG_Expansion;
     }
 
     packet.wUnused = ClientModeInGame::D2IniData_client->wArenaReserved;
@@ -163,17 +160,17 @@ void __stdcall NET_D2GS_CLIENT_Send_0x69() {
     D2Net::SRC::Client::NET_D2GS_CLIENT_SendPacketAfterChecks(sizeof(nOpcode), 0, &nOpcode);
     gnD2GSBytesSentTotal++;
     gnD2GSPacketsSentTotal++;
-    if (eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER_UNCAPPED) {
-      if (eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST) {
+    if (eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+      if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST) {
         goto send_keepalive;
       }
-      if (eD2GSGameType_007a0610 != GAMETYPE_OBNET_JOIN && eD2GSGameType_007a0610 != GAMETYPE_LAN_HOST && eD2GSGameType_007a0610 != GAMETYPE_LAN_JOIN) {
+      if (eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_OBNET_JOIN && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_LAN_HOST && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_LAN_JOIN) {
         D2CLIENT_ExitVar3 = 1;
         Game::ServerLoadingComplete = 0;
         D2GS_Connected = 0;
       }
     }
-    if (eD2GSGameType_007a0610 != GAMETYPE_OBNET_HOST && eD2GSGameType_007a0610 != GAMETYPE_OBNET_JOIN) {
+    if (eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_OBNET_HOST && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_OBNET_JOIN) {
       return;
     }
 

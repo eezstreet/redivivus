@@ -62,8 +62,6 @@ D2_INLINE uint16_t * __fastcall GetLocaleString(uint16_t nStringIndex) {
 
 } // namespace D2Lang::StrTable::strtable
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -88,7 +86,6 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2StringTableTblNodeStrc {
 static_assert(sizeof(D2StringTableTblNodeStrc) == 0x11, ".tbl hash nodes are 17 bytes on disk");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UntranslatedStringCacheNodeStrc) == 0xc, "D2_NEW_AT(D2UntranslatedStringCacheNodeStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
-
 
 char gaLangAbbreviation_ChineseTraditional[4] = { 'R', 'U', 'S', '\x00' }; D2_GLOBAL_GUARD(gaLangAbbreviation_ChineseTraditional, "gaLangAbbreviation_ChineseTraditional");
 char gaLangAbbreviation_Japanese[4] = { 'P', 'O', 'L', '\x00' }; D2_GLOBAL_GUARD(gaLangAbbreviation_Japanese, "gaLangAbbreviation_Japanese");

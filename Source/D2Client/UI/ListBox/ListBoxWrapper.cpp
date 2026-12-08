@@ -7,9 +7,6 @@
 #include "Source/D2Client/UI/UIWidgetClasses.h"
 #include "Source/D2Client/UI/ListBox/ListBoxImplementation.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpListBoxItemActivated
 #define RECON_FPTD_fpListBoxItemActivated
 typedef void (*fpListBoxItemActivated)();

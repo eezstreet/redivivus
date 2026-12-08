@@ -9,9 +9,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2SevtHandlerTableStrc) == 0x10, "SMe
 static_assert(sizeof(void*) != 4 || sizeof(D2SevtTypeEntryStrc) == 0x14, "SMemAlloc(sizeof(D2SevtTypeEntryStrc)): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(StormBreakCmdStrc) == 0xc, "SMemAlloc(sizeof(StormBreakCmdStrc)): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnSEvtHandler
 #define RECON_FPTD_pfnSEvtHandler
 typedef void (__stdcall *pfnSEvtHandler)(void * pData);

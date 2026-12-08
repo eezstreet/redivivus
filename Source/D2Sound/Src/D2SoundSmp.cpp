@@ -12,8 +12,6 @@
 #include "Source/D2Sound/Sound.data.h"
 #include "Source/D2Sound/Src/D2SoundSmp.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -27,7 +25,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2SoundSmpStrc) == 0x60, "D2_NEW_AT(D2SoundSmpStrc): the 32-bit layout must be the 0x60 bytes 1.14d allocates");
-
 
 static uint8_t gEAXPropertyGuid_Obstruction[16] = {
     0xa7,

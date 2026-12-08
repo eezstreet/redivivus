@@ -11,9 +11,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::UI::Path {
 uint32_t MouseYOffset = 0; D2_GLOBAL_GUARD(MouseYOffset, "D2Client::UI::Path::MouseYOffset");
 uint32_t MouseXOffset = 0; D2_GLOBAL_GUARD(MouseXOffset, "D2Client::UI::Path::MouseXOffset");

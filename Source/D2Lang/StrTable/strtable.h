@@ -16,40 +16,9 @@
 struct D2PoolManagerStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2LangTableEntryStrc
-#define D2_DEFINED_D2LangTableEntryStrc
-struct D2LangTableEntryStrc {
-    /* 0x00 */ char * pszLangCode;
-    /* 0x04 */ char * pszLangCodeNormalized;
-    /* 0x08 */ char * pszLangNameEng;
-    /* 0x0C */ char * pszLangAbbrev;
-    /* 0x10 */ char szLangTag[4];
-    /* 0x14 */ uint32_t dwLangId;
-};
-
-#endif // D2_DEFINED_D2LangTableEntryStrc
-#ifndef D2_DEFINED_D2StringTableTblFileStrc
-#define D2_DEFINED_D2StringTableTblFileStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2StringTableTblFileStrc {
-    /* 0x00 */ uint16_t wCRC; // CRC16-CCITT over [dwDataStartOffset, dwFileSize). Compared at 00525954 (CMP AX, word ptr [ESI])
-    /* 0x02 */ uint16_t wIndexCount; // Number of ushort entries in the index array at 0x15. 00525978 MOVZX ECX,[ESI+2]; LEA EAX,[ESI+ECX*2+0x15]. Index bound at 00524930.
-    /* 0x04 */ int nNodeCount; // Hash table size = number of 17-byte nodes. Signed loop bound at 0052597c; hash modulus in STRTABLE_HashString (00524c60) and (idx+1)%[+4].
-    /* 0x08 */ uint8_t bVersion; // Not read by any 1.14d reader found; byte-sized gap between nNodeCount (0x04) and the unaligned dword at 0x09. Canonically the TBL version byte.
-    /* 0x09 */ uint32_t dwDataStartOffset; // Unaligned. CRC start offset - 3rd arg to STRTABLE_CalculateCRC at 00525941 (MOV ECX,[ESI+9]).
-    /* 0x0D */ int nHashMaxTries; // Unaligned. Probe limit in STRTABLE_FindStringByKey: loop guard *(int*)(pTbl+0xd)!=0 and while(nProbeCount < *(uint*)(pTbl+0xd)).
-    /* 0x11 */ uint32_t dwFileSize; // Unaligned. CRC end offset (4th arg, 0052593e MOV EAX,[ESI+0x11]) and the buffer bound every node offset is checked against (00525990/00525995, 00524930).
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2StringTableTblFileStrc
-#ifndef D2_DEFINED_D2UntranslatedStringCacheNodeStrc
-#define D2_DEFINED_D2UntranslatedStringCacheNodeStrc
-struct D2UntranslatedStringCacheNodeStrc {
-    /* 0x00 */ uint16_t * wszText;
-    /* 0x04 */ char * szKey;
-    /* 0x08 */ struct D2UntranslatedStringCacheNodeStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2UntranslatedStringCacheNodeStrc
+#include "Source/D2Lang/D2Lang.h"
+#include "Source/D2Lang/D2Lang.h"
+#include "Source/D2Lang/D2Lang.h"
 namespace D2Lang::StrTable::strtable {
 
 // Function declarations

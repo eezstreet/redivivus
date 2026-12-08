@@ -21,17 +21,7 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Help.data.h"
 #include "Source/D2Client/UI/Hireables.data.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
+#include "Source/D2Headers/d2_pool.h"
 
 namespace D2Client::UI::Hireables {
 DC6 * ClassIcons[7] = {}; D2_GLOBAL_GUARD(ClassIcons, "D2Client::UI::Hireables::ClassIcons");
@@ -303,21 +293,21 @@ void __stdcall DRAW_Overlay_PetsAndPartyMembers() {
     if ((GAME::Roster::CheckIfUnitHasPartiedRosters(pPlayer) && gnHireDisplayMode != 1) || bHasRosterPet) {
       int32_t nPetGUID;
       nPetGUID = GAME::RosterPets::GetRosterPetGUID(pPlayer, 7, 0);
-      if (nPetGUID == -1 || (pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(nPetGUID, UNIT_MONSTER) , pPlayer && (bIsActive = UNIT::CUnit::IsActive(pPlayer) , bIsActive != 0))) {
+      if (nPetGUID == -1 || (pPlayer = UNIT::CUnit::UNITS_FindClientSideUnit(nPetGUID, eD2UnitType::UNIT_MONSTER) , pPlayer && (bIsActive = UNIT::CUnit::IsActive(pPlayer) , bIsActive != 0))) {
         gnHireIconHoverX = 0;
         gnHireIconHoverY = 0;
         gnHireIconHoverIndex = 0;
       }
 
-      if (!ui::GetUIFlag(UI_HIREABLES)) {
-        ui::SetUIFlag(UI_HIREABLES, UI_SET, 0);
+      if (!ui::GetUIFlag(eD2UIvars::UI_HIREABLES)) {
+        ui::SetUIFlag(eD2UIvars::UI_HIREABLES, eD2UIvarsSetType::UI_SET, 0);
       }
     } else {
       gnHireIconHoverIndex = 0;
       gnHireIconHoverY = 0;
       gnHireIconHoverX = 0;
-      if (ui::GetUIFlag(UI_HIREABLES)) {
-        ui::SetUIFlag(UI_HIREABLES, UI_RESET, 0);
+      if (ui::GetUIFlag(eD2UIvars::UI_HIREABLES)) {
+        ui::SetUIFlag(eD2UIvars::UI_HIREABLES, eD2UIvarsSetType::UI_RESET, 0);
       }
     }
 }
@@ -338,7 +328,7 @@ void __stdcall INPUT_HireableInteract(D2UIMouseMsgStrc * pMsg) {
     }
 
     D2UnitStrc* pPetUnit;
-    pPetUnit = UNIT::CUnit::UNITS_FindClientSideUnit(-1, UNIT_MONSTER);
+    pPetUnit = UNIT::CUnit::UNITS_FindClientSideUnit(-1, eD2UnitType::UNIT_MONSTER);
     if (!pPetUnit) {
       pMsg->bHandled = 0;
       return;
@@ -374,7 +364,7 @@ int32_t __stdcall UI_CheckItemCanEquipToHireling(int32_t bPlaySound) {
       return 0;
     }
 
-    if (!D2Common::ITEMS::Items::CheckItemFlag(pItem, ITEMFLAG_IDENTIFIED, 0x3bb, ".\\UI\\Hireables.cpp") || D2Common::ITEMS::Items::CheckItemFlag(pItem, ITEMFLAG_BROKEN, 0x3bb, ".\\UI\\Hireables.cpp")) {
+    if (!D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x3bb, ".\\UI\\Hireables.cpp") || D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_BROKEN, 0x3bb, ".\\UI\\Hireables.cpp")) {
       if (bPlaySound) {
         UNIT::UnitSnd::UNITSND_PlaySoundForMercenary(nMercGUID, '\x01', 0x56);
       }
@@ -382,7 +372,7 @@ int32_t __stdcall UI_CheckItemCanEquipToHireling(int32_t bPlaySound) {
       return 0;
     }
 
-    if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_HealingPotion) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_AntidotePotion) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_ThawingPotion)) {
+    if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_HealingPotion) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_AntidotePotion) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_ThawingPotion)) {
       if (bPlaySound) {
         UNIT::UnitSnd::UNITSND_PlaySoundForMercenary(nMercGUID, '\x01', 0x54);
       }
@@ -390,41 +380,41 @@ int32_t __stdcall UI_CheckItemCanEquipToHireling(int32_t bPlaySound) {
       return 1;
     }
 
-    if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Armor) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Helm)) {
+    if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Armor) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Helm)) {
       bCanEquip = 1;
     }
 
-    D2UnitStrc* pMerc = UNIT::CUnit::UNITS_FindClientSideUnit(nMercGUID, UNIT_MONSTER);
+    D2UnitStrc* pMerc = UNIT::CUnit::UNITS_FindClientSideUnit(nMercGUID, eD2UnitType::UNIT_MONSTER);
     if (!pMerc) {
       return 0;
     }
 
     switch (GAME::RosterPets::GetRosterClass(nMercGUID)) {
       case 0x10f:
-        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Bow)) {
+        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Bow)) {
           bCanEquip = 1;
         }
         break;
       case 0x152:
-        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Spear) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Polearm)) {
+        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Spear) || D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Polearm)) {
           bCanEquip = 1;
         }
         break;
       case 0x167:
-        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Shield)) {
+        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Shield)) {
           bCanEquip = 1;
         }
-        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Sword) && !D2Common::ITEMS::Items::IsTwoHanded(pItem)) {
+        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Sword) && !D2Common::ITEMS::Items::IsTwoHanded(pItem)) {
           bCanEquip = 1;
         }
         break;
       case 0x230:
-        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Axe) && !D2Common::ITEMS::Items::IsTwoHanded(pItem)) {
+        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Axe) && !D2Common::ITEMS::Items::IsTwoHanded(pItem)) {
           bCanEquip = 1;
         }
         break;
       case 0x231:
-        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, ITEMTYPE_Sword)) {
+        if (D2Common::ITEMS::Items::ITEMS_IsA(pItem, eD2ItemTypes::ITEMTYPE_Sword)) {
           bCanEquip = 1;
         }
         break;
@@ -505,35 +495,35 @@ void __stdcall UI_ToggleHirelingIconsVisibility() {
       case 0:
         {
           eGameType = GAME::Game::CLIENT_GetD2GSGameType();
-          if (eGameType == GAMETYPE_SINGLEPLAYER) {
+          if (eGameType == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
             gnHireDisplayMode = 2;
             gnHireIconHoverIndex = 0;
-            ui::SetUIFlag(UI_HIREICONS, UI_RESET, 0);
+            ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_RESET, 0);
             return;
           }
 
           gnHireDisplayMode = 1;
-          ui::SetUIFlag(UI_HIREICONS, UI_SET, 0);
+          ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_SET, 0);
           return;
         }
       case 1:
         {
           eGameType = GAME::Game::CLIENT_GetD2GSGameType();
-          if (eGameType == GAMETYPE_SINGLEPLAYER) {
+          if (eGameType == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
             gnHireDisplayMode = 0;
-            ui::SetUIFlag(UI_HIREICONS, UI_SET, 0);
+            ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_SET, 0);
             return;
           }
 
           gnHireDisplayMode = 2;
           gnHireIconHoverIndex = 0;
-          ui::SetUIFlag(UI_HIREICONS, UI_RESET, 0);
+          ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_RESET, 0);
           return;
         }
       default:
         {
           gnHireDisplayMode = 0;
-          ui::SetUIFlag(UI_HIREICONS, UI_SET, 0);
+          ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_SET, 0);
           return;
         }
     }
@@ -563,7 +553,7 @@ void __stdcall INPUT_HireableLongPress(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
-    if (!ui::GetUIFlag(UI_HIREICONS) || ui::GetUIFlag(UI_MERCINV)) {
+    if (!ui::GetUIFlag(eD2UIvars::UI_HIREICONS) || ui::GetUIFlag(eD2UIvars::UI_MERCINV)) {
       return;
     }
 
@@ -571,14 +561,14 @@ void __stdcall INPUT_HireableLongPress(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    ui::SetUIFlag(UI_MERCINV, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_MERCINV, eD2UIvarsSetType::UI_SET, 0);
     gnHireIconHoverIndex = 0;
 }
 
 // 1.14d mac: 000aa387
 void __stdcall UI_InitializeHirelingIconsUI() {
     gnHireDisplayMode = 0;
-    ui::SetUIFlag(UI_HIREICONS, UI_SET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_SET, 0);
     int32_t nRegHideValue = 0;
     Storm::Source::SReg::SRegLoadValue("Diablo II", "PopupHireling", 0, &nRegHideValue);
     if (nRegHideValue) {
@@ -713,7 +703,7 @@ static BOOL __stdcall HIRELING_DrawPortraitIcon(D2UnitStrc * pUnit, int * pnYTog
     }
 
     DrawHealthBar(nRosterGUID, 7, *pnX);
-    UI_DrawHirelingNameFromUnit(UNIT::CUnit::UNITS_FindClientSideUnit(nRosterGUID, UNIT_MONSTER), *pnX, *pnY);
+    UI_DrawHirelingNameFromUnit(UNIT::CUnit::UNITS_FindClientSideUnit(nRosterGUID, eD2UnitType::UNIT_MONSTER), *pnX, *pnY);
     HIRELING_ToggleNameRow(pnY, pnYToggle);
 
     gnHireIconDrawX = *pnX;
@@ -808,9 +798,9 @@ void __stdcall UI_DrawHireableIcons() {
     int nYToggle = 0;
     int nX = 0xf;
     uint32_t nBorderType = Path::DRAW_GetTypeOfBorder();
-    if (nBorderType != 3 && nBorderType != 2 && !ui::GetUIFlag(UI_ESCMENU) && !ui::GetUIFlag(UI_CONFIG) && gnHireDisplayMode != 2) {
-      if (GAME::Game::CLIENT_CheckExpansion() && !ui::GetUIFlag(UI_HIREICONS) && gnHireDisplayMode != 2 && GAME::RosterPets::GetRosterPetGUID(pPlayer, 7, 0) != -1) {
-        ui::SetUIFlag(UI_HIREICONS, UI_SET, 0);
+    if (nBorderType != 3 && nBorderType != 2 && !ui::GetUIFlag(eD2UIvars::UI_ESCMENU) && !ui::GetUIFlag(eD2UIvars::UI_CONFIG) && gnHireDisplayMode != 2) {
+      if (GAME::Game::CLIENT_CheckExpansion() && !ui::GetUIFlag(eD2UIvars::UI_HIREICONS) && gnHireDisplayMode != 2 && GAME::RosterPets::GetRosterPetGUID(pPlayer, 7, 0) != -1) {
+        ui::SetUIFlag(eD2UIvars::UI_HIREICONS, eD2UIvarsSetType::UI_SET, 0);
       }
 
       BOOL bAnyDrawn = UI_DrawPartyMembersHirelingIcons(&nY, &nYToggle, pPlayer, &nX);
@@ -835,10 +825,10 @@ void __stdcall UI_DrawHireableIcons() {
       }
 
       if (!bAnyDrawn) {
-        ui::SetUIFlag(UI_HIREABLES, UI_RESET, 0);
+        ui::SetUIFlag(eD2UIvars::UI_HIREABLES, eD2UIvarsSetType::UI_RESET, 0);
       }
 
-      if (gbHireIconsVisible && !ui::GetUIFlag(UI_MERCINV) && ui::SetUIFlag(UI_MERCINV, UI_SET, 0)) {
+      if (gbHireIconsVisible && !ui::GetUIFlag(eD2UIvars::UI_MERCINV) && ui::SetUIFlag(eD2UIvars::UI_MERCINV, eD2UIvarsSetType::UI_SET, 0)) {
         Storm::Source::SReg::SRegSaveValue("Diablo II", "PopupHireling", 0, 1);
         gbHireIconsVisible = 0;
       }

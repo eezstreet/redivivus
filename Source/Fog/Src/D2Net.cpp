@@ -3,9 +3,6 @@
 #include "Source/Fog/Fog.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static uint64_t gaServerSentPacketByteCounts[256] = {}; D2_STATIC_GUARD(gaServerSentPacketByteCounts, "gaServerSentPacketByteCounts");
 // also labelled: gnPacketLogWriteOffset0, gnPacketLogWriteOffset1
 static unsigned long long gnSentPacketRawBytes = 0; D2_STATIC_GUARD(gnSentPacketRawBytes, "gnSentPacketRawBytes");

@@ -17,8 +17,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2SrpCredentialsStrc) == 0xbc, "D2Srp
 static_assert(sizeof(void*) != 4 || sizeof(D2SrpSaltVerifierStrc) == 0x40, "D2SrpSaltVerifierStrc is 0x40 bytes on x86");
 static_assert(sizeof(void*) != 4 || sizeof(SID_C2S_AuthInfo) == 0x128, "SID_C2S_AuthInfo is 0x128 bytes on x86");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 static uint32_t g_nRealmLogonResult = 0xff; D2_STATIC_GUARD(g_nRealmLogonResult, "g_nRealmLogonResult");
 static char g_szCurrentChannelName[256] = {}; D2_STATIC_GUARD(g_szCurrentChannelName, "g_szCurrentChannelName");
 static BOOL NET_SID_INCOMING_CLIENT_PacketRequireAnswer[94] = {}; D2_STATIC_GUARD(NET_SID_INCOMING_CLIENT_PacketRequireAnswer, "NET_SID_INCOMING_CLIENT_PacketRequireAnswer");

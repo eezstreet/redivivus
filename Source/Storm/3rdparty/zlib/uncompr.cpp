@@ -7,9 +7,6 @@
 #include "Source/Storm/3rdparty/zlib/inflate.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm::_3rdparty::zlib::uncompr {
 
 // zlib uncompress: inflates one complete zlib stream from source into dest with Z_FINISH and maps the inflate result to a zlib return code.

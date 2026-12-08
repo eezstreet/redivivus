@@ -41,16 +41,7 @@ struct D2WinButton;
 struct D2WinSmack;
 
 // Data types
-#ifndef D2_DEFINED_D2ChatDlgUnknown_0x10
-#define D2_DEFINED_D2ChatDlgUnknown_0x10
-struct D2ChatDlgUnknown_0x10 {
-    /* 0x00 */ char * pszText; // Heap copy of the chat line, allocated at .\Src\ChatDlg.cpp:0xc28 and NULL when the caller passed no string.
-    /* 0x04 */ int32_t nColor;
-    /* 0x08 */ int32_t nLength;
-    /* 0x0C */ struct D2ChatDlgUnknown_0x10 * pNext;
-};
-
-#endif // D2_DEFINED_D2ChatDlgUnknown_0x10
+#include "Source/D2Multi/D2Multi.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Multi)
 struct D2LadderRowBufStrc {
     /* 0x000 */ uint16_t wszCell[256]; // cleared as 0x80 dwords; ladder cell text
@@ -58,40 +49,8 @@ struct D2LadderRowBufStrc {
 };
 
 #endif // D2_MODULE_D2Multi
-#ifndef D2_DEFINED_D2LobbyControlsStrc
-#define D2_DEFINED_D2LobbyControlsStrc
-struct D2LobbyControlsStrc {
-    /* 0x00 */ struct D2ControlStrc * pLobbyForm0;
-    /* 0x04 */ struct D2ControlStrc * pLobbyForm1;
-    /* 0x08 */ struct D2ControlStrc * pLobbyForm2;
-    /* 0x0C */ struct D2ControlStrc * pLobbyForm3;
-    /* 0x10 */ struct D2ControlStrc * pLobbyForm4;
-    /* 0x14 */ struct D2ControlStrc * pLobbyForm5;
-    /* 0x18 */ struct D2WinButton * pCtlLobbyCreateButton; // also gpCtlLobbyJoinGame
-    /* 0x1C */ struct D2WinButton * pCtlLobbyChannelButton; // also gpCtlLobbyConfirmJoin
-    /* 0x20 */ struct D2WinButton * pCtlLobbyJoinButton; // also gpCtlLobbyCreateGame
-    /* 0x24 */ struct D2WinButton * pCtlLobbyLadderButton; // also gpCtlLobbyChannelList
-    /* 0x28 */ struct D2ControlStrc * pCtlLobbyGameModePanel;
-    /* 0x2C */ struct D2ControlStrc * pCtlLobbyUserListPrevPageButton; // also gpCtlLobbyUserListPanel
-    /* 0x30 */ struct D2ControlStrc * pCtlLobbyUserListNextPageButton; // also gpCtlLobbyUserListPanel2
-    /* 0x34 */ struct D2ControlStrc * pCtlLobbyUserListPrevLineButton; // also gpCtlLobbyFormD
-    /* 0x38 */ struct D2ControlStrc * pCtlLobbyUserListNextLineButton; // also gpCtlLobbyFormE
-    /* 0x3C */ struct D2ControlStrc * pCtlLobbyUnknownPanel;
-    /* 0x40 */ struct D2WinSmack * pCtlLobbyLadderMode;
-};
-
-#endif // D2_DEFINED_D2LobbyControlsStrc
-#ifndef D2_DEFINED_D2SmackerContextStrc
-#define D2_DEFINED_D2SmackerContextStrc
-struct D2SmackerContextStrc {
-    /* 0x00 */ void * hSmack; // struct Smack* returned by _SmackOpen_12; NULL = not open. Passed straight to _SmackWait_4/_SmackDoFrame_4/_SmackNextFrame_4, whose parameter is void* - it is a pointer, not a handle id. Fields read off it match the published RAD Smack layout: +0x04 Width, +0x08 Height, +0x0C Frames, +0x68 NewPalette, +0x6C Palette, +0x374 FrameNum.
-    /* 0x04 */ char eMode; // 's'=smk video, 'p'=pcx/bitmap static
-    /* 0x05 */ uint8_t nPad[3]; // alignment padding
-    /* 0x08 */ int nX; // screen X / width used by blit functions
-    /* 0x0C */ int nY; // screen Y / height used by blit functions
-};
-
-#endif // D2_DEFINED_D2SmackerContextStrc
+#include "Source/D2Multi/D2Multi.h"
+#include "Source/D2Multi/D2Multi.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Multi)
 struct D2UiLevelLineTextStrc {
     /* 0x00 */ uint16_t wszLevelLine[100];
@@ -117,21 +76,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2WinButton {
     /* 0x270 */ int32_t nHotkeyStringId; // String table ID for hotkey label (rendered below main label when flag bit6 set)
 }; D2_PACKED_END
 
-#ifndef D2_DEFINED_FORMS_PredefinedFormStrc
-#define D2_DEFINED_FORMS_PredefinedFormStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) FORMS_PredefinedFormStrc {
-    /* 0x00 */ eD2FormType neD2FormType;
-    /* 0x04 */ int aParams[4];
-    /* 0x14 */ int32_t nExtraParam; // AnimImage = D2WinAnimImage nStaticFrameDelay (40 ms units; records 0xb2/0xb3 give 1); struct DC6* for ImageEx; Button = hotkey virtual-key code passed as D2WinButton nHotkeyVK (0xd VK_RETURN on OK buttons, 0x1b VK_ESCAPE on Cancel/back buttons, 0x26/0x28 arrow keys, 0 = none); generic int for others
-    /* 0x18 */ int nLabelAsLocaleStringId;
-    /* 0x1C */ struct DC6 * * pDC6;
-    /* 0x20 */ BOOL (__stdcall *fpOnPressCallback)(struct D2ControlMsg *);
-    /* 0x24 */ void * pTypeArg1; // Constructor argument whose meaning depends on neD2FormType (FORMS_CreateAnyForm): EditBox = fpD2WinEditBoxSubmit* submit callback (e.g. OOGUTIL_SendChatMessageWide); Image = struct D2WinImageHitArea*; AnimImage = FORMS_AnimFrameStrc[5] state table, D2WinAnimImage pAnimFrames (e.g. gaCharSelectAnimFramesAmazon); TextBox = int[3] scrollbar geometry x,y,height (gaMultiTextBoxScrollbarGeom*); Button = initial image index 0/2/4/6 (D2WinButton nCurrentImageIndex); List = item array. Unused (0) for the other types.
-    /* 0x28 */ void * pTypeArg2; // Constructor argument whose meaning depends on neD2FormType (FORMS_CreateAnyForm): EditBox = font id pair (gaMenuFormFontParams*); Image = Key* handler; AnimImage = fpD2WinAnimImageNotify* (e.g. MAINMENU_SetAmazonDescription); TextBox = font params (gaMenuFormFontParams*/gaMultiFormFontParams*); Button = Mouse* hover callback (e.g. MAINMENU_DisableControlIfDataNonZero); List = font id pointer; AccountList = font data. Unused (0) for the other types.
-    /* 0x2C */ uint32_t nFlagsOrType; // Button = nButtonFlags (D2WinButton +0x40 bit flags: 0, 1, 2, 4, 6, 8, 0x10, 0x20, 0x40 occur); uint32 flags/count for TextBox/EditBox/AccountList
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_FORMS_PredefinedFormStrc
+#include "Source/D2Multi/D2Multi.h"
 D2_PACKED_BEGIN struct __attribute__((packed)) D2WinSmack {
     /* 0x000 */ D2ControlStrc sControl;
     /* 0x040 */ char szFilePath[256]; // strncpy(pSmack->szFilePath, szFilePath, 0x100) at D2WINSMACK_LoadAndDecodeSmacker 00506938; runs exactly to sSmackerCtx at 0x140

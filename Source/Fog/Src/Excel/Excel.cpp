@@ -1,6 +1,5 @@
 #include "Source/Fog/Src/Excel/Excel.h"
-#include "Source/D2Common/D2BinFieldExcelStrc.h"
-#include "Source/D2Common/Txt/D2TxtLinkNodeStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/Fog/BitBuffer.h"
 #include "Source/Fog/Memory.h"
@@ -10,33 +9,19 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Fog/Src/Excel/Excel.data.h"
 #include "Source/D2Headers/D2Arch.h"
+#include "Source/D2Headers/d2_pool.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2TxtLinkSub0x08Strc) == 8, "txt link index entries are 8 bytes on 32-bit");
 static_assert(sizeof(void*) != 4 || offsetof(D2TxtLinkNodeStrc, nLinkIndex) == 0x20, "the link key is a 0x20-byte name then the index");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
 #endif
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2BinFieldExcelStrc) == 0x10, "D2_NEW_AT(D2BinFieldExcelStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_PFN_TxtFieldLinker
 #define RECON_FPTD_PFN_TxtFieldLinker
@@ -84,25 +69,25 @@ int __stdcall FOG_ParseBinField(short * pOutMapping, D2BinFieldExcelStrc * pBinF
     int nOutputIndex = 0;
 
     D2BinFieldInputStrc* pFieldCheck = pBinFieldInput;
-    if (pFieldCheck->eType != FIELDTYPE_END) {
+    if (pFieldCheck->eType != eD2BinFieldInputType::FIELDTYPE_END) {
       do {
-        if (pFieldCheck->eType == FIELDTYPE_BOOL) {
+        if (pFieldCheck->eType == eD2BinFieldInputType::FIELDTYPE_BOOL) {
           for (uint32_t nBoolIndex = 1; nBoolIndex < pFieldCheck->nSize; nBoolIndex++) {
             pFieldCheck++;
-            if (pFieldCheck->eType != FIELDTYPE_BOOL) {
+            if (pFieldCheck->eType != eD2BinFieldInputType::FIELDTYPE_BOOL) {
               ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0xc4);
               exit(-1);
             }
           }
         }
         pFieldCheck++;
-      } while (pFieldCheck->eType != FIELDTYPE_END);
+      } while (pFieldCheck->eType != eD2BinFieldInputType::FIELDTYPE_END);
     }
 
     Storm::Source::SMem::SMemZero(aHashBuckets, sizeof(aHashBuckets));
 
     D2BinFieldInputStrc* pField = pBinFieldInput;
-    if (pField->eType != FIELDTYPE_END) {
+    if (pField->eType != eD2BinFieldInputType::FIELDTYPE_END) {
       D2BinFieldHashNodeStrc* pNextFreeNode = aFieldHashNodes;
       do {
         if (nFieldCount >= _countof(aFieldHashNodes)) {
@@ -119,7 +104,7 @@ int __stdcall FOG_ParseBinField(short * pOutMapping, D2BinFieldExcelStrc * pBinF
         pNode->pNext = aHashBuckets[nBucket];
         aHashBuckets[nBucket] = pNode;
         pField++;
-      } while (pField->eType != FIELDTYPE_END);
+      } while (pField->eType != eD2BinFieldInputType::FIELDTYPE_END);
     }
 
     char* szColumnName = pBinFieldExcel->pD2Archive;
@@ -540,12 +525,12 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
     for (int nColumn = 0; nColumn < pBinFieldExcel->nColumnCount; ++nColumn) {
       if (aColumnFieldMap[nColumn] != 0x7fff) {
         switch (pBinFieldInput[aColumnFieldMap[nColumn]].eType) {
-          case FIELDTYPE_CODE4:
-          case FIELDTYPE_CODE1:
-          case FIELDTYPE_CODE2:
-          case FIELDTYPE_NAME_I:
-          case FIELDTYPE_NAME_I_WORD:
-          case FIELDTYPE_NAME_I_INT:
+          case eD2BinFieldInputType::FIELDTYPE_CODE4:
+          case eD2BinFieldInputType::FIELDTYPE_CODE1:
+          case eD2BinFieldInputType::FIELDTYPE_CODE2:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I_INT:
             bHasLinkFields = TRUE;
             break;
         }
@@ -568,24 +553,24 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
           D2BinFieldInputStrc* pField = &pBinFieldInput[aColumnFieldMap[nColumn]];
           char* pDst = pRecord + pField->nOffset;
           switch (pField->eType) {
-            case FIELDTYPE_CODE4:
-            case FIELDTYPE_CODE1:
-            case FIELDTYPE_CODE2: {
+            case eD2BinFieldInputType::FIELDTYPE_CODE4:
+            case eD2BinFieldInputType::FIELDTYPE_CODE1:
+            case eD2BinFieldInputType::FIELDTYPE_CODE2: {
               TXT_READ_CODE(pCursor, szCell);
               TXT_PAD_CODE(szCode, szCell);
               uint32_t nIndex = FOG_AddTxtLinkRecord(*(D2TxtLinkStrc**)pField->fpLinker, *(uint32_t*)szCode);
               switch (pField->eType) {
-                case FIELDTYPE_CODE4:
+                case eD2BinFieldInputType::FIELDTYPE_CODE4:
                   *(uint32_t*)pDst = *(uint32_t*)szCode;
                   break;
-                case FIELDTYPE_CODE1:
+                case eD2BinFieldInputType::FIELDTYPE_CODE1:
                   if ((int)nIndex > 0xff) {
                     ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x156);
                     exit(-1);
                   }
                   *pDst = szCode[0];
                   break;
-                case FIELDTYPE_CODE2:
+                case eD2BinFieldInputType::FIELDTYPE_CODE2:
                   if ((int)nIndex > 0xffff) {
                     ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x15a);
                     exit(-1);
@@ -595,7 +580,7 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
               }
               break;
             }
-            case FIELDTYPE_NAME_I: {
+            case eD2BinFieldInputType::FIELDTYPE_NAME_I: {
               char* pName = pDst;
               char* pNameEnd = pDst + pField->nSize - 1;
               while (*pCursor && pDst < pNameEnd) {
@@ -606,8 +591,8 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
               FOG_ParseStringField(*(D2TxtLinkStrc**)pField->fpLinker, pName);
               break;
             }
-            case FIELDTYPE_NAME_I_WORD:
-            case FIELDTYPE_NAME_I_INT: {
+            case eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD:
+            case eD2BinFieldInputType::FIELDTYPE_NAME_I_INT: {
               char szName[32];
               char* pName = szName;
               while (*pCursor && pName < szName + 31) {
@@ -617,7 +602,7 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
               TXT_SKIP_CELL(pCursor);
               int nIndex = FOG_ParseTxtLink(*(D2TxtLinkStrc**)pField->fpLinker, szName);
               char* pLinkDst = pRecord + pField->nOffset;
-              if (pField->eType == FIELDTYPE_NAME_I_WORD) {
+              if (pField->eType == eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD) {
                 *(uint16_t*)pLinkDst = (uint16_t)nIndex;
               } else {
                 *(int32_t*)pLinkDst = nIndex;
@@ -655,8 +640,8 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
         eD2BinFieldInputType eType = pField->eType;
         char* pDstEnd = pDst + nSize;
         switch (eType) {
-          case FIELDTYPE_ASCII:
-          case FIELDTYPE_ASCII2:
+          case eD2BinFieldInputType::FIELDTYPE_ASCII:
+          case eD2BinFieldInputType::FIELDTYPE_ASCII2:
             while (*pCursor) {
               if (pDst >= pDstEnd) {
                 while (*pCursor) {
@@ -669,7 +654,7 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
             ++pCursor;
             *pDst = '\0';
             break;
-          case FIELDTYPE_RAW4:
+          case eD2BinFieldInputType::FIELDTYPE_RAW4:
             TXT_READ_CODE(pCursor, szCell);
             if (!szCell[0]) {
               pDst[0] = ' '; pDst[1] = ' '; pDst[2] = ' '; pDst[3] = ' ';
@@ -692,36 +677,36 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
               }
             }
             break;
-          case FIELDTYPE_CODE4:
-          case FIELDTYPE_CODE1:
-          case FIELDTYPE_CODE2:
-          case FIELDTYPE_NAME_I:
-          case FIELDTYPE_NAME_I_WORD:
-          case FIELDTYPE_NAME_I_INT:
+          case eD2BinFieldInputType::FIELDTYPE_CODE4:
+          case eD2BinFieldInputType::FIELDTYPE_CODE1:
+          case eD2BinFieldInputType::FIELDTYPE_CODE2:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I_INT:
             TXT_SKIP_CELL(pCursor);
             break;
-          case FIELDTYPE_CODE_INT:
-          case FIELDTYPE_CODE_CHAR:
-          case FIELDTYPE_CODE_SHORT: {
+          case eD2BinFieldInputType::FIELDTYPE_CODE_INT:
+          case eD2BinFieldInputType::FIELDTYPE_CODE_CHAR:
+          case eD2BinFieldInputType::FIELDTYPE_CODE_SHORT: {
             TXT_READ_CODE(pCursor, szCell);
             TXT_PAD_CODE(szCode, szCell);
             int32_t nIndex = GetClassIdFromName(*(D2TxtLinkStrc**)pField->fpLinker, *(uint32_t*)szCode, 1);
             switch (pField->eType) {
-              case FIELDTYPE_CODE_INT:
+              case eD2BinFieldInputType::FIELDTYPE_CODE_INT:
                 *(int32_t*)pDst = nIndex;
                 break;
-              case FIELDTYPE_CODE_CHAR:
+              case eD2BinFieldInputType::FIELDTYPE_CODE_CHAR:
                 *pDst = (char)nIndex;
                 break;
-              case FIELDTYPE_CODE_SHORT:
+              case eD2BinFieldInputType::FIELDTYPE_CODE_SHORT:
                 *(uint16_t*)pDst = (uint16_t)nIndex;
                 break;
             }
             break;
           }
-          case FIELDTYPE_NAME_INT:
-          case FIELDTYPE_NAME_SHORT:
-          case FIELDTYPE_NAME_CHAR: {
+          case eD2BinFieldInputType::FIELDTYPE_NAME_INT:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_SHORT:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_CHAR: {
             char* pName = szCell;
             while (*pCursor && pName < szCell + 31) {
               *pName++ = *pCursor++;
@@ -730,25 +715,25 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
             TXT_SKIP_CELL(pCursor);
             int32_t nIndex = GetLinkNodeIndex(*(D2TxtLinkStrc**)pField->fpLinker, szCell, 1);
             switch (pField->eType) {
-              case FIELDTYPE_NAME_INT:
+              case eD2BinFieldInputType::FIELDTYPE_NAME_INT:
                 *(int32_t*)pDst = nIndex;
                 break;
-              case FIELDTYPE_NAME_SHORT:
+              case eD2BinFieldInputType::FIELDTYPE_NAME_SHORT:
                 *(uint16_t*)pDst = (uint16_t)nIndex;
                 break;
-              case FIELDTYPE_NAME_CHAR:
+              case eD2BinFieldInputType::FIELDTYPE_NAME_CHAR:
                 *pDst = (char)nIndex;
                 break;
             }
             break;
           }
-          case FIELDTYPE_INT:
-          case FIELDTYPE_SHORT:
-          case FIELDTYPE_CHAR:
-          case FIELDTYPE_BOOL:
-          case FIELDTYPE_BYTE:
-          case FIELDTYPE_UINT:
-          case FIELDTYPE_BIT: {
+          case eD2BinFieldInputType::FIELDTYPE_INT:
+          case eD2BinFieldInputType::FIELDTYPE_SHORT:
+          case eD2BinFieldInputType::FIELDTYPE_CHAR:
+          case eD2BinFieldInputType::FIELDTYPE_BOOL:
+          case eD2BinFieldInputType::FIELDTYPE_BYTE:
+          case eD2BinFieldInputType::FIELDTYPE_UINT:
+          case eD2BinFieldInputType::FIELDTYPE_BIT: {
             if (*pCursor == '-') {
               ++pCursor;
             }
@@ -761,23 +746,23 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
             }
             ++pCursor;
             switch (eType) {
-              case FIELDTYPE_INT:
-              case FIELDTYPE_UINT:
+              case eD2BinFieldInputType::FIELDTYPE_INT:
+              case eD2BinFieldInputType::FIELDTYPE_UINT:
                 *(int32_t*)pDst = nValue;
                 break;
-              case FIELDTYPE_SHORT:
+              case eD2BinFieldInputType::FIELDTYPE_SHORT:
                 *(uint16_t*)pDst = (uint16_t)nValue;
                 break;
-              case FIELDTYPE_CHAR:
-              case FIELDTYPE_BYTE:
+              case eD2BinFieldInputType::FIELDTYPE_CHAR:
+              case eD2BinFieldInputType::FIELDTYPE_BYTE:
                 *pDst = (char)nValue;
                 break;
-              case FIELDTYPE_BOOL:
+              case eD2BinFieldInputType::FIELDTYPE_BOOL:
                 if (pCellStart + 1 != pCursor) {
                   *pDst = (char)nValue;
                 }
                 break;
-              case FIELDTYPE_BIT:
+              case eD2BinFieldInputType::FIELDTYPE_BIT:
                 if (nValue) {
                   BitBuffer::SetBitAtOffset(pDst, nSize);
                 } else {
@@ -787,7 +772,7 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
             }
             break;
           }
-          case FIELDTYPE_KEY_WORD: {
+          case eD2BinFieldInputType::FIELDTYPE_KEY_WORD: {
             char szText[256];
             char* pText = szText;
             while (*pCursor) {
@@ -806,9 +791,9 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
             }
             break;
           }
-          case FIELDTYPE_LINKER_BIT:
-          case FIELDTYPE_LINKER_UNK:
-          case FIELDTYPE_LINKER_INT: {
+          case eD2BinFieldInputType::FIELDTYPE_LINKER_BIT:
+          case eD2BinFieldInputType::FIELDTYPE_LINKER_UNK:
+          case eD2BinFieldInputType::FIELDTYPE_LINKER_INT: {
             char szText[256];
             char* pText = szText;
             while (*pCursor) {
@@ -836,80 +821,80 @@ void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldE
         D2BinFieldInputStrc* pField = &pBinFieldInput[aColumnFieldMap[nColumn]];
         char* pDst = pRecord + pField->nOffset;
         switch (pField->eType) {
-          case FIELDTYPE_ASCII:
+          case eD2BinFieldInputType::FIELDTYPE_ASCII:
             *pDst = 0;
             break;
-          case FIELDTYPE_INT:
+          case eD2BinFieldInputType::FIELDTYPE_INT:
             *(int32_t*)pDst = 0;
             break;
-          case FIELDTYPE_SHORT:
+          case eD2BinFieldInputType::FIELDTYPE_SHORT:
             *(uint16_t*)pDst = 0;
             break;
-          case FIELDTYPE_CHAR:
+          case eD2BinFieldInputType::FIELDTYPE_CHAR:
             *pDst = 0;
             break;
-          case FIELDTYPE_BOOL:
+          case eD2BinFieldInputType::FIELDTYPE_BOOL:
             *pDst = 0;
             break;
-          case FIELDTYPE_BYTE:
+          case eD2BinFieldInputType::FIELDTYPE_BYTE:
             *pDst = 0;
             break;
-          case FIELDTYPE_ASCII2:
+          case eD2BinFieldInputType::FIELDTYPE_ASCII2:
             *pDst = 0;
             break;
-          case FIELDTYPE_UINT:
+          case eD2BinFieldInputType::FIELDTYPE_UINT:
             *(uint32_t*)pDst = 0;
             break;
-          case FIELDTYPE_RAW4:
+          case eD2BinFieldInputType::FIELDTYPE_RAW4:
             *(uint32_t*)pDst = 0;
             break;
-          case FIELDTYPE_CODE4:
+          case eD2BinFieldInputType::FIELDTYPE_CODE4:
             *(uint32_t*)pDst = 0;
             break;
-          case FIELDTYPE_CODE_INT:
+          case eD2BinFieldInputType::FIELDTYPE_CODE_INT:
             *(int32_t*)pDst = -1;
             break;
-          case FIELDTYPE_CODE1:
+          case eD2BinFieldInputType::FIELDTYPE_CODE1:
             *pDst = 0;
             break;
-          case FIELDTYPE_CODE_CHAR:
+          case eD2BinFieldInputType::FIELDTYPE_CODE_CHAR:
             *pDst = -1;
             break;
-          case FIELDTYPE_CODE2:
+          case eD2BinFieldInputType::FIELDTYPE_CODE2:
             *(uint16_t*)pDst = 0;
             break;
-          case FIELDTYPE_CODE_SHORT:
+          case eD2BinFieldInputType::FIELDTYPE_CODE_SHORT:
             *(uint16_t*)pDst = 0xffff;
             break;
-          case FIELDTYPE_NAME_I:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I:
             *pDst = 0;
             break;
-          case FIELDTYPE_NAME_I_WORD:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD:
             *(uint16_t*)pDst = 0;
             break;
-          case FIELDTYPE_NAME_I_INT:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_I_INT:
             *(int32_t*)pDst = 0;
             break;
-          case FIELDTYPE_NAME_INT:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_INT:
             *(uint32_t*)pDst = 0xffffffff;
             break;
-          case FIELDTYPE_NAME_SHORT:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_SHORT:
             *(uint16_t*)pDst = 0xffff;
             break;
-          case FIELDTYPE_NAME_CHAR:
+          case eD2BinFieldInputType::FIELDTYPE_NAME_CHAR:
             *pDst = -1;
             break;
-          case FIELDTYPE_KEY_WORD:
+          case eD2BinFieldInputType::FIELDTYPE_KEY_WORD:
             *(uint16_t*)pDst = 0;
             break;
-          case FIELDTYPE_LINKER_BIT:
-          case FIELDTYPE_LINKER_UNK:
-          case FIELDTYPE_LINKER_INT:
+          case eD2BinFieldInputType::FIELDTYPE_LINKER_BIT:
+          case eD2BinFieldInputType::FIELDTYPE_LINKER_UNK:
+          case eD2BinFieldInputType::FIELDTYPE_LINKER_INT:
             if (pField->fpLinker) {
               ((PFN_TxtFieldLinker)pField->fpLinker)(nullptr, pRecord, pField->nOffset, pField->nSize, nRow, nColumn);
             }
             break;
-          case FIELDTYPE_BIT:
+          case eD2BinFieldInputType::FIELDTYPE_BIT:
             break;
           default:
             D2_CHECKS_ASSUME_(0);

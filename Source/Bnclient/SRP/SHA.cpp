@@ -3,9 +3,6 @@
 #include "Source/Bnclient/SRP/SRP.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Bnclient::SHA1 {
 
 // 1.14d mac: 002f75bd

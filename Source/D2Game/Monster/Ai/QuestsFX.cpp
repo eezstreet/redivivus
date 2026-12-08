@@ -7,22 +7,16 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/Collision.h"
-#include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2DynamicPathStrc.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillArgStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
-#include "Source/D2Common/D2WaypointStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
@@ -33,7 +27,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Merc.h"
@@ -101,9 +94,9 @@
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -117,12 +110,10 @@
 #include "Source/D2Client/Unit/PlrSkills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -149,8 +140,6 @@
 #include "Source/D2Lang/D2LangRoot.h"
 #include "Source/D2Lang/StrTable/strtable.h"
 #include "Source/D2Win/D2Win.globals.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -192,9 +181,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_AI_Main
 #define RECON_FPTD_AI_Main
@@ -257,7 +243,7 @@ static void __stdcall QUESTFX_KillMonstersAroundBoss(::SGAMEDATA * pGame, D2Unit
     D2UnitStrc* pUnit_00;
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPosX = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nPosX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -266,7 +252,7 @@ static void __stdcall QUESTFX_KillMonstersAroundBoss(::SGAMEDATA * pGame, D2Unit
     }
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetPosY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nTargetPosY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -293,7 +279,7 @@ static void __stdcall QUESTFX_KillMonstersAroundBoss(::SGAMEDATA * pGame, D2Unit
       D2Common::Units::UnitFinds::UNITFINDS_FindCullRange(&sUnitFindData);
       for (nPosX = 0; nPosX < sUnitFindData.nCountedUnits; nPosX++) {
         pUnit_00 = sUnitFindData.pUnitsArray->aFoundUnitsList[nPosX];
-        if (pUnit_00 && pUnit_00->eUnitType == UNIT_MONSTER) {
+        if (pUnit_00 && pUnit_00->eUnitType == eD2UnitType::UNIT_MONSTER) {
           nErrorLine = D2Common::Stats::StatsEx::STATSEX_GetAlignment(pUnit_00);
           bIsNeutral = FALSE;
           if (!nErrorLine) {
@@ -328,7 +314,7 @@ void __fastcall AI_Mephisto_SpawnDeathMissile(::SGAMEDATA * pGame, D2UnitStrc * 
     D2SkillArgStrc sSkillArg;
     memset(&sSkillArg, 0, sizeof(sSkillArg));
     sSkillArg.nFlags = 0x8000;
-    sSkillArg.nMissileTxtNo = MISSILE_Mephistodeathcontrol;
+    sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Mephistodeathcontrol;
     sSkillArg.pOwner = pUnit;
     sSkillArg.pMissile = pUnit;
     sSkillArg.nSkillLevel = 1;
@@ -354,7 +340,7 @@ void __fastcall QUESTFX_RadamentDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     int32_t nMissileRange = pDVar2->Range - 100 >= 100 ? pDVar2->Range - 100 : 100;
     QUESTFX_KillMonstersAroundBoss(pGame, pUnit, 0x23, 0x28, nMissileRange, 0);
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPosY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nPosY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -363,7 +349,7 @@ void __fastcall QUESTFX_RadamentDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     }
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPosX = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nPosX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -371,7 +357,7 @@ void __fastcall QUESTFX_RadamentDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
       nPosX = 0;
     }
 
-    SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pGame, pUnit, SKILL_Attack, 1, MISSILE_Radamentdeath, nPosX, nPosY);
+    SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pGame, pUnit, eD2Skills::SKILL_Attack, 1, eMissilesId::MISSILE_Radamentdeath, nPosX, nPosY);
 }
 
 // Finds object 0x182 (Uber Tristram pentagram) in neighboring rooms and fires a MISSILE_Orbmist at it. Sets the missile's target X to the object's GUID and clears the room's portal flag. If missile creation fails and the object is in Death mode, schedules an object respawn event.
@@ -379,7 +365,7 @@ void __fastcall QUESTFX_RadamentDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
 void __fastcall AI_Boss_LaunchOrbAtObject(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2SkillArgStrc sSkillArg;
     int32_t nObjectClassId = 0x182;
-    eD2UnitType eObjectUnitType = UNIT_OBJECT;
+    eD2UnitType eObjectUnitType = eD2UnitType::UNIT_OBJECT;
     D2UnitStrc* pUnit_00 = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(D2Common::Units::UNITS_GetRoom(pUnit), eObjectUnitType, nObjectClassId);
     if (!pUnit_00) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8f);
@@ -388,12 +374,12 @@ void __fastcall AI_Boss_LaunchOrbAtObject(::SGAMEDATA * pGame, D2UnitStrc * pUni
 
     memset(&sSkillArg, 0, sizeof(sSkillArg));
     sSkillArg.nFlags = 0x420;
-    sSkillArg.nMissileTxtNo = MISSILE_Orbmist;
+    sSkillArg.nMissileTxtNo = eMissilesId::MISSILE_Orbmist;
     sSkillArg.pOwner = pUnit;
     sSkillArg.pMissile = pUnit;
     eObjectUnitType = pUnit_00->eUnitType;
     int nUnitXValue;
-    if (eObjectUnitType == UNIT_OBJECT || (int)eObjectUnitType > 3 && (int)eObjectUnitType <= 5) {
+    if (eObjectUnitType == eD2UnitType::UNIT_OBJECT || (int)eObjectUnitType > 3 && (int)eObjectUnitType <= 5) {
       nUnitXValue = pUnit_00->pPath.pStaticPath->nPosX;
     } else if (pUnit_00->pPath.pDynamicPath) {
       nUnitXValue = D2Common::PATH::DynamicPath::GetXPos(pUnit_00->pPath.pDynamicPath);
@@ -404,7 +390,7 @@ void __fastcall AI_Boss_LaunchOrbAtObject(::SGAMEDATA * pGame, D2UnitStrc * pUni
     sSkillArg.nUnitX = nUnitXValue;
     eObjectUnitType = pUnit_00->eUnitType;
     int nUnitYValue;
-    if (eObjectUnitType == UNIT_OBJECT || (int)eObjectUnitType > 3 && (int)eObjectUnitType <= 5) {
+    if (eObjectUnitType == eD2UnitType::UNIT_OBJECT || (int)eObjectUnitType > 3 && (int)eObjectUnitType <= 5) {
       nUnitYValue = pUnit_00->pPath.pStaticPath->nPosY;
     } else if (pUnit_00->pPath.pDynamicPath) {
       nUnitYValue = D2Common::PATH::DynamicPath::GetYPos(pUnit_00->pPath.pDynamicPath);
@@ -422,7 +408,7 @@ void __fastcall AI_Boss_LaunchOrbAtObject(::SGAMEDATA * pGame, D2UnitStrc * pUni
       D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(pRoom, 0);
       return;
     }
-    if (pUnit_00->eAnimMode.ePlayerMode != Death) {
+    if (pUnit_00->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
       return;
     }
 
@@ -483,7 +469,7 @@ void __fastcall AI_UberTristram_CheckDeathAndDropLoot(::SGAMEDATA * pGame, D2Uni
     }
 
     pUnit->dwDropItemCode = 0x20326d63;
-    D2UnitStrc* pDroppedItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pGame, pUnit, QUALITY_UNIQUE, (int32_t*)&pGameLocal, nullptr, -1, 0);
+    D2UnitStrc* pDroppedItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pGame, pUnit, eD2ItemQuality::QUALITY_UNIQUE, (int32_t*)&pGameLocal, nullptr, -1, 0);
     ITEMS::ItemMode::ITEMMODE_RechargeItem(pGame, nullptr, pDroppedItem);
     pUnit->dwDropItemCode = 0x20647473;
     nClassId = pGame->nClientsCount;
@@ -492,7 +478,7 @@ void __fastcall AI_UberTristram_CheckDeathAndDropLoot(::SGAMEDATA * pGame, D2Uni
     }
 
     do {
-      ITEMS::Items::Drop::ITEM_RewardItemToDrop(pGame, pUnit, QUALITY_NORMAL, (int32_t*)&pGameLocal, nullptr, -1, 0);
+      ITEMS::Items::Drop::ITEM_RewardItemToDrop(pGame, pUnit, eD2ItemQuality::QUALITY_NORMAL, (int32_t*)&pGameLocal, nullptr, -1, 0);
       nClassId--;
     } while (nClassId);
 }

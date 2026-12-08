@@ -13,9 +13,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Bnclient/net_sid.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static uint32_t g_dwProductId = 0x1; D2_STATIC_GUARD(g_dwProductId, "g_dwProductId");
 static D2BnSha1ContextStrc g_SHA1Contexts[3] = {}; D2_STATIC_GUARD(g_SHA1Contexts, "g_SHA1Contexts");
 

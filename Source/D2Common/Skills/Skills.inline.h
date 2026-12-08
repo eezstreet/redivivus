@@ -8,12 +8,8 @@
 
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Common::Skills {
 
@@ -38,7 +34,7 @@ static inline D2SkillsTxt * TXT_Skills_GetLineInline(eD2Skills eSkill) {
 }
 
 __attribute__((noinline)) inline void __fastcall StoreLastSkillHit(eSkillEType pSkill, D2UnitStrc * pUnit, eD2UnitType nUnitType, uint32_t nUid) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer)) {
       return;
     }
 

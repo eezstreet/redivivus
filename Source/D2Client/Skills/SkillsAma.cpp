@@ -12,8 +12,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -21,7 +19,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
 
 namespace D2Client::SKILLS::SkillsAma {
 
@@ -129,7 +126,7 @@ BOOL __fastcall Skills_CltStFunc_FindClosestMeleeTargetSetParams(D2UnitStrc * pU
 
     D2Common::Skills::SKILL_SetParam1(pSkill, pFoundTarget);
     eD2UnitType eUnitType = pConfirmedTarget->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nSkillLvl = pConfirmedTarget->pPath.pStaticPath->nPosY;
     } else if (pConfirmedTarget->pPath.pDynamicPath) {
       nSkillLvl = D2Common::PATH::DynamicPath::GetYPos(pConfirmedTarget->pPath.pDynamicPath);
@@ -138,7 +135,7 @@ BOOL __fastcall Skills_CltStFunc_FindClosestMeleeTargetSetParams(D2UnitStrc * pU
     }
 
     eUnitType = pConfirmedTarget->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetX = pConfirmedTarget->pPath.pStaticPath->nPosX;
     } else if (pConfirmedTarget->pPath.pDynamicPath) {
       nTargetX = D2Common::PATH::DynamicPath::GetXPos(pConfirmedTarget->pPath.pDynamicPath);
@@ -181,7 +178,7 @@ BOOL __fastcall Skills_CltStFunc_FindMeleeTargetSetCalcParam(D2UnitStrc * pUnit,
 
     D2Common::Skills::SKILL_SetParam1(pSkill, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl));
     eD2UnitType eUnitType = pConfirmedTarget->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nSkillLvl = pConfirmedTarget->pPath.pStaticPath->nPosY;
     } else if (pConfirmedTarget->pPath.pDynamicPath) {
       nSkillLvl = D2Common::PATH::DynamicPath::GetYPos(pConfirmedTarget->pPath.pDynamicPath);
@@ -190,7 +187,7 @@ BOOL __fastcall Skills_CltStFunc_FindMeleeTargetSetCalcParam(D2UnitStrc * pUnit,
     }
 
     eUnitType = pConfirmedTarget->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nTargetX = pConfirmedTarget->pPath.pStaticPath->nPosX;
     } else if (pConfirmedTarget->pPath.pDynamicPath) {
       nTargetX = D2Common::PATH::DynamicPath::GetXPos(pConfirmedTarget->pPath.pDynamicPath);
@@ -214,10 +211,10 @@ BOOL __fastcall Skills_CltDoFunc_Ama_PlayDoSound(D2UnitStrc * pUnit, eD2Skills e
       if (!pSkillTxt) {
         return 0;
       }
-      if (pUnit->eUnitType == UNIT_PLAYER && pSkillTxt->dosounda > 0) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pSkillTxt->dosounda > 0) {
         Sound::SOUND_PlaySound(static_cast<eD2Sounds>((int)pSkillTxt->dosounda), pUnit, 0, 0, 0);
       }
-      if (pUnit->eUnitType == UNIT_MONSTER && pSkillTxt->dosoundb > 0) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pSkillTxt->dosoundb > 0) {
         Sound::SOUND_PlaySound(static_cast<eD2Sounds>((int)pSkillTxt->dosoundb), pUnit, 0, 0, 0);
       }
     }
@@ -234,7 +231,7 @@ BOOL __fastcall Skills_CltDoFunc_Ama_MultiShotArrows(D2UnitStrc * pUnit, eD2Skil
     int nTargetY;
     int nTargetX;
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     D2SkillsTxt* pSkillTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
@@ -298,7 +295,7 @@ BOOL __fastcall Skills_CltDoFunc_Ama_GuidedArrow(D2UnitStrc * pUnit, eD2Skills e
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
     if (!Skills::GetCooordinates(pUnit, &nTargetX, &nTargetY)) {
       return 0;

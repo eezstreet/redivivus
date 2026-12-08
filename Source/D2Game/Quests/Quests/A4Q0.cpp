@@ -3,9 +3,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::A4Q0 {
 
 // Q25_Callback_11 (state-0xb handler) — fires when player picks Tyrael's quest-completing dialog: if NPC==0x16f (Tyrael) and message==0x298, mark QUEST_SpokeToTyrael Completed on the player's per-difficulty QuestRecord (pQuestRecordPool[nDifficulty+1]). This is the only state transition that closes the quest.
@@ -15,9 +12,9 @@ void __fastcall Q25_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     }
 
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
-    /* SetQuestState(record, 0x18=QUEST_SpokeToTyrael, 0=QUESTSTATE_Completed):
+    /* SetQuestState(record, 0x18=eD2Quests::QUEST_SpokeToTyrael, 0=eD2QuestState::QUESTSTATE_Completed):
                          closes the Speak-to-Tyrael quest after his dialog */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_SpokeToTyrael, QUESTSTATE_Completed);
+    D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToTyrael, eD2QuestState::QUESTSTATE_Completed);
 }
 
 // Q25_Callback_00 (state-0 handler) — on interaction with Tyrael (pTarget->nClassId==0x16f): if QUEST_SpokeToTyrael not yet Completed, queue the gossip/quest dialog on the monster (AddGossipMessageOnMonster). No state change here; completion happens in Q25_Callback_11 when the player selects the dialog option.
@@ -27,9 +24,9 @@ void __fastcall Q25_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     }
 
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
-    /* GetQuestState(record, 0x18=QUEST_SpokeToTyrael, 0=QUESTSTATE_Completed): only
+    /* GetQuestState(record, 0x18=eD2Quests::QUEST_SpokeToTyrael, 0=eD2QuestState::QUESTSTATE_Completed): only
                          offer Tyrael's gossip while quest not yet completed */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SpokeToTyrael, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToTyrael, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return;
     }
@@ -48,8 +45,8 @@ bool __fastcall Q25_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
 bool __fastcall Q25_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     if (nTargetClassId == 0x16f) {
       BOOL BVar1;
-      /* GetQuestState(record, 0x18=QUEST_SpokeToTyrael, 0=QUESTSTATE_Completed):
-                         filter stays active only until the quest is completed */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SpokeToTyrael, QUESTSTATE_Completed);
+      /* GetQuestState(record, 0x18=eD2Quests::QUEST_SpokeToTyrael, 0=eD2QuestState::QUESTSTATE_Completed):
+                         filter stays active only until the quest is completed */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SpokeToTyrael, eD2QuestState::QUESTSTATE_Completed);
       if (!BVar1) {
         return true;
       }
@@ -69,7 +66,7 @@ void __fastcall Q25_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA4Q0 = 0;
-    pQuestData->nQuestIdReal = QUEST_SpokeToTyrael;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_SpokeToTyrael;
     pQuestData->fpStatusFilter = Q25_StatusFilter;
     pQuestData->fpActiveFilter = Q25_ActiveFilter;
 }

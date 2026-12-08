@@ -16,9 +16,6 @@ static_assert(sizeof(D2FogAddressInfoStrc) == 0x348, "the resolved-address recor
 #error "Application.cpp: no CONTEXT flags for this architecture"
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnEnumProcessModules
 #define RECON_FPTD_pfnEnumProcessModules
 typedef BOOL (__stdcall *pfnEnumProcessModules)(HANDLE hProcess, void * lphModule, DWORD cb, LPDWORD lpcbNeeded);
@@ -35,7 +32,6 @@ typedef DWORD (__stdcall *pfnGetModuleBaseNameW)(HANDLE hProcess, void * hModule
 #define RECON_FPTD_pfnSHGetKnownFolderPath
 typedef HRESULT (__stdcall *pfnSHGetKnownFolderPath)(GUID * rfid, DWORD dwFlags, HANDLE hToken, LPWSTR * ppszPath);
 #endif
-
 
 namespace Fog::Engine::Application {
 
@@ -62,6 +58,5 @@ bool __stdcall PATH_GetKnownFolderPath(LPSTR szOutPath, int32_t nBufferSize) {
     return nWideConverted && !bUsedDefaultChar;
 }
 #endif
-
 
 } // namespace Fog::Engine::Application

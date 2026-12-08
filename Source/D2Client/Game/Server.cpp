@@ -6,9 +6,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::GAME::Server {
 
 // Main cooperative game loop thread for single-player/LAN/Open Battle.net. Checks EnteringGame/ExitingGame flags under lock, ticks all active games via QSERVER_TickAllGames at 25 FPS, dispatches incoming packets, and handles cleanup. When ExitingGame set, shuts down all games and deletes critical section. Sleeps 10ms between ticks if games active, 30ms if idle.
@@ -55,10 +52,10 @@ DWORD __stdcall QSERVER_CooperativeThreadMain(void * lpThreadParam) {
                 if (ClientModeInGame::D2IniData_client->nDifficulty == 2) {
                   nFlags |= 2;
                 }
-                if (ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Hardcore) {
+                if (ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore) {
                   nFlags |= 4;
                 }
-                if (ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Expansion) {
+                if (ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
                   nFlags |= 8;
                 }
 

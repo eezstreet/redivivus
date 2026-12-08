@@ -3,9 +3,6 @@
 #include "Source/D2CMP/D2CMP.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 template<> void TSList<TCELENTRY, TSGetLink<TCELENTRY>>::Clear() {
     TSLink<::TCELENTRY>** pBackLink;
     TSLink<::TCELENTRY>* nNext;

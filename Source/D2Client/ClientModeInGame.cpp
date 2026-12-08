@@ -25,9 +25,6 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2MCPClient/D2MCPClient.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnAppModeRun
 #define RECON_FPTD_fnAppModeRun
 typedef int32_t (__fastcall *fnAppModeRun)(D2IniConfigStrc * pD2IniConfig);
@@ -129,7 +126,7 @@ void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe) {
 uint32_t __stdcall CLIENTMODE_WaitForQServerConnection(uint32_t dwUnused) {
     int32_t nState;
     uint8_t packetBuffer[512];
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
       nState = D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState();
       if (nState) {
         goto process_server_packets;
@@ -174,7 +171,7 @@ int __stdcall CLIENTMODE_InitializeCallback() {
 
 // 1.14d mac: 00073a60
 BOOL __stdcall GameLoopFuncInitGame(uint32_t dwUnused) {
-    if ((eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER_UNCAPPED) || !D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState()) {
+    if ((eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) || !D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState()) {
       int nInitResult = D2Net::Game::Server::CreateThreadClientSocketOrSingleplayer();
       if (!nInitResult) {
         GAME::Game::CLIENT_ConnectionRefused(6);
@@ -189,46 +186,42 @@ BOOL __stdcall GameLoopFuncInitGame(uint32_t dwUnused) {
     return FALSE;
 }
 
-
-
-
-
 // pfModes_StartServer: create/init QServer, connect to server, run MessageGameLoop for required user action; sets player count and globals.
 eD2ClientAppMode __stdcall NET_QServer_StartServer() {
     // Static local variables (originally global data)
     static int gInterfaceConfig1; D2_STATIC_GUARD_BSS(gInterfaceConfig1, "D2Client::ClientModeInGame::NET_QServer_StartServer::gInterfaceConfig1");
 
     D2GS_Connected = 0;
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER) {
-      D2Net::Game::Server::QSERVER_CreateAndInit(CONNECTIONTYPE_SINGLEPLAYER, GAMETYPE_SINGLEPLAYER_UNCAPPED);
-      D2Net::SRC::Client::NET_D2GS_ConnectToServer(CONNECTIONTYPE_SINGLEPLAYER, nullptr);
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
+      D2Net::Game::Server::QSERVER_CreateAndInit(eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYER, eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED);
+      D2Net::SRC::Client::NET_D2GS_ConnectToServer(eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYER, nullptr);
       _Message::MessageGameLoop((::fpGameLoopFunction)GameLoopFuncInitGame);
       D2Net::Game::Server::NET_HACK_SetUseQServerHack(0);
       D2Game::GAME::Server::QSERVER_SetGlobalInstance(&gQServerGameState, &gInterfaceConfig1);
       gbQServerRunning = 1;
       D2Game::GAME::Server::QSERVER_InitializeServerState();
-    } else if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED) {
-      D2Net::Game::Server::QSERVER_CreateAndInit(CONNECTIONTYPE_SINGLEPLAYERUNCAPPED, GAMETYPE_SINGLEPLAYER_UNCAPPED);
-      D2Net::SRC::Client::NET_D2GS_ConnectToServer(CONNECTIONTYPE_SINGLEPLAYERUNCAPPED, nullptr);
+    } else if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+      D2Net::Game::Server::QSERVER_CreateAndInit(eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED, eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED);
+      D2Net::SRC::Client::NET_D2GS_ConnectToServer(eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED, nullptr);
       _Message::MessageGameLoop((::fpGameLoopFunction)GameLoopFuncInitGame);
       D2Net::Game::Server::NET_HACK_SetUseQServerHack(0);
       D2Game::GAME::Server::QSERVER_SetGlobalInstance(&gQServerGameState, &gInterfaceConfig1);
       gbQServerRunning = 1;
       D2Game::GAME::Server::QSERVER_InitializeServerState();
-    } else if (eD2GSGameType_007a0610 == GAMETYPE_BNET_INTERNAL) {
-      D2Net::SRC::Client::NET_D2GS_ConnectToServer(CONNECTIONTYPE_SERVER, string_IpaddressGameserverBattlenet);
+    } else if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_BNET_INTERNAL) {
+      D2Net::SRC::Client::NET_D2GS_ConnectToServer(eD2GSConnectionType::CONNECTIONTYPE_SERVER, string_IpaddressGameserverBattlenet);
       _Message::MessageGameLoop((::fpGameLoopFunction)GameLoopFuncInitGame);
-    } else if (eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_LAN_HOST) {
-      D2Net::Game::Server::QSERVER_CreateAndInit(CONNECTIONTYPE_SERVER, GAMETYPE_SINGLEPLAYER_UNCAPPED);
+    } else if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_HOST) {
+      D2Net::Game::Server::QSERVER_CreateAndInit(eD2GSConnectionType::CONNECTIONTYPE_SERVER, eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED);
       D2Net::Game::Server::NET_SetPlayersCount(8);
       D2Net::Game::Server::NET_HACK_SetUseQServerHack(0);
-      D2Net::SRC::Client::NET_D2GS_ConnectToServer(CONNECTIONTYPE_SERVER, string_IpAddressTcpIp);
+      D2Net::SRC::Client::NET_D2GS_ConnectToServer(eD2GSConnectionType::CONNECTIONTYPE_SERVER, string_IpAddressTcpIp);
       _Message::MessageGameLoop((::fpGameLoopFunction)GameLoopFuncInitGame);
       D2Game::GAME::Server::QSERVER_SetGlobalInstance(&gQServerGameState, &gInterfaceConfig1);
       gbQServerRunning = 1;
       D2Game::GAME::Server::QSERVER_InitializeServerState();
     } else {
-      D2Net::SRC::Client::NET_D2GS_ConnectToServer(CONNECTIONTYPE_SERVER, string_IpAddressTcpIp);
+      D2Net::SRC::Client::NET_D2GS_ConnectToServer(eD2GSConnectionType::CONNECTIONTYPE_SERVER, string_IpAddressTcpIp);
       _Message::MessageGameLoop((::fpGameLoopFunction)GameLoopFuncInitGame);
     }
 
@@ -243,7 +236,7 @@ eD2ClientAppMode __stdcall NET_QServer_StartServer() {
 uint32_t __stdcall CLIENTMODE_WaitForServerShutdown(uint32_t dwUnused) {
     uint8_t packetBuffer[512];
     D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState();
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
       D2Game::GAME::Server::NET_D2GS_SERVER_HandleAnyIncomingPacket();
     }
 
@@ -262,7 +255,7 @@ eD2ClientAppMode __stdcall NET_QServer_ShutdownServer() {
     gdwLastPacketActivityTick = GetTickCount();
     _Message::MessageGameLoop((::fpGameLoopFunction)CLIENTMODE_WaitForServerShutdown);
     D2Net::SRC::Client::NET_CLIENT_ShutdownConnection();
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED || eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_LAN_HOST) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_HOST) {
       D2Net::Game::Server::NET_QServer_FreeAndSend0xB0ToEveryone();
     }
 

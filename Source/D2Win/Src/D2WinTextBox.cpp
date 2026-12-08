@@ -20,8 +20,6 @@
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -37,7 +35,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinTextBox) == 0xac, "D2_NEW_AT(D2WinTextBox): the 32-bit layout must be the 0xac bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinTextBoxLineStrc) == 0x20, "D2_NEW_AT(D2WinTextBoxLineStrc): the 32-bit layout must be the 0x20 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_OnPress
 #define RECON_FPTD_OnPress
@@ -116,7 +113,7 @@ BOOL __fastcall D2WINTEXTBOX_ClearAllLines(::D2WinTextBox * pTextBox) {
     if (!pTextBox) {
       return 0;
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xde);
       exit(-1);
     }
@@ -150,7 +147,7 @@ int __fastcall D2WINTEXTBOX_SetLinePadding(::D2WinTextBox * pnTextBox, int32_t n
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xfa);
       exit(-1);
     } else {
-      if (pnTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pnTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xfb);
         exit(-1);
       }
@@ -171,7 +168,7 @@ int __fastcall D2WINTEXTBOX_SetLineCellTextW(::D2WinTextBox * pnTextBox, uint16_
     if (!pnTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1f9);
       exit(-1);
-    } else if (pnTextBox->sControl.neD2FormType != FORM_TextBox) {
+    } else if (pnTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1fa);
       exit(-1);
     } else {
@@ -215,7 +212,7 @@ void __fastcall D2WINTEXTBOX_ClearLineRow(::D2WinTextBox * pTextBox, int32_t nRo
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x21d);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x21e);
       exit(-1);
     }
@@ -267,7 +264,7 @@ int32_t __fastcall D2WINTEXTBOX_GetLineCount(::D2WinTextBox * pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x23e);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x23f);
         exit(-1);
       }
@@ -282,7 +279,7 @@ int32_t __fastcall D2WINTEXTBOX_GetScrollPosition(::D2WinTextBox * pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x24a);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x24b);
         exit(-1);
       }
@@ -297,7 +294,7 @@ int32_t __fastcall D2WINTEXTBOX_GetSelectedLine(::D2WinTextBox * pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x256);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 599);
         exit(-1);
       }
@@ -311,7 +308,7 @@ void __fastcall D2WINTEXTBOX_SetSelectedLine(::D2WinTextBox * pTextBox, int32_t 
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x262);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x263);
         exit(-1);
       }
@@ -330,7 +327,7 @@ BOOL __fastcall D2WINTEXTBOX_ScrollToLine(::D2WinTextBox * pTextBox, int32_t nTa
       exit(-1);
     } else {
       D2WinTextBoxLineStrc* pCurLineNode;
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x272);
         exit(-1);
       }
@@ -373,7 +370,7 @@ int32_t __fastcall D2WINTEXTBOX_GetVisibleLineCount(::D2WinTextBox * pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x290);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x291);
         exit(-1);
       }
@@ -395,7 +392,7 @@ uint16_t * __fastcall D2WINTEXTBOX_GetSelectedLineText(::D2WinTextBox * pnTextBo
       exit(-1);
     } else {
       int iVar1;
-      if (pnTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pnTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2a7);
         exit(-1);
       }
@@ -423,7 +420,7 @@ uint16_t * __fastcall D2WINTEXTBOX_GetLineCellValue(::D2WinTextBox * pTextBox, i
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2c2);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2c3);
       exit(-1);
     }
@@ -469,7 +466,7 @@ void __fastcall D2WINTEXTBOX_SetColumnCount(::D2WinTextBox * pTextBox, int32_t n
     if (!pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2dd);
       exit(-1);
-    } else if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    } else if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2de);
       exit(-1);
     } else {
@@ -498,7 +495,7 @@ void __fastcall D2WINTEXTBOX_SetColumnWidth(::D2WinTextBox * pTextBox, int32_t n
     if (!pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2ef);
       exit(-1);
-    } else if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    } else if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2f0);
       exit(-1);
     } else {
@@ -516,7 +513,7 @@ void __fastcall D2WINTEXTBOX_SetColumnAlignment(::D2WinTextBox * pTextBox, int32
     if (!pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2fc);
       exit(-1);
-    } else if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    } else if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2fd);
       exit(-1);
     } else {
@@ -538,7 +535,7 @@ int32_t __fastcall D2WINTEXTBOX_GetLastLineIndex(::D2WinTextBox * pTextBox) {
       exit(-1);
     } else {
       int nCount;
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x30a);
         exit(-1);
       }
@@ -561,7 +558,7 @@ BOOL __fastcall D2WINTEXTBOX_SetLineColor(::D2WinTextBox * pTextBox, int32_t nRo
     if (!pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x368);
       exit(-1);
-    } else if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    } else if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x369);
       exit(-1);
     } else {
@@ -616,7 +613,7 @@ static int32_t D2WINTEXTBOX_GetVisibleLinesFromScroll(::D2WinTextBox * pTextBox)
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x393);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x394);
       exit(-1);
     }
@@ -649,7 +646,7 @@ BOOL __fastcall Draw(::D2WinTextBox * pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3bc);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3bd);
       exit(-1);
     }
@@ -800,7 +797,7 @@ BOOL __stdcall Push(D2ControlMsg * pControlMsg) {
       exit(-1);
     } else {
       OnPress pOVar1;
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x4d1);
         exit(-1);
       }
@@ -840,7 +837,7 @@ BOOL __stdcall Key(D2ControlMsg * pControlMsg) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x501);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x502);
       exit(-1);
     }
@@ -933,7 +930,7 @@ void __fastcall D2WINTEXTBOX_SetScrollbarMaxRange(::D2WinTextBox * pTextBox, uin
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x582);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x583);
         exit(-1);
       }
@@ -949,7 +946,7 @@ int __fastcall D2WINTEXTBOX_RefreshScrollbar(::D2WinTextBox * pTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x58c);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x58d);
         exit(-1);
       }
@@ -965,7 +962,7 @@ void __fastcall D2WINTEXTBOX_SetScrollbarPosition(::D2WinTextBox * pTextBox, int
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x596);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x597);
         exit(-1);
       }
@@ -982,7 +979,7 @@ void __fastcall D2WINTEXTBOX_SetScrollbarLinkedTextBox(::D2WinTextBox * pTextBox
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5a0);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5a1);
         exit(-1);
       }
@@ -998,7 +995,7 @@ void __fastcall D2WINTEXTBOX_SetScrollbarCallbackB(::D2WinTextBox * pTextBox, fp
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5aa);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5ab);
         exit(-1);
       }
@@ -1013,7 +1010,7 @@ void __fastcall D2WINTEXTBOX_SetScrollbarStyle(::D2WinTextBox * pTextBox, int32_
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5b4);
       exit(-1);
     } else {
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x5b5);
         exit(-1);
       }
@@ -1035,7 +1032,7 @@ void __fastcall D2WINTEXTBOX_SetScrollbarStyle(::D2WinTextBox * pTextBox, int32_
       dwStyleFlags |= 0x20;
     }
 
-    pNew->sControl.neD2FormType = FORM_TextBox;
+    pNew->sControl.neD2FormType = eD2FormType::FORM_TextBox;
     pNew->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     pNew->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[2];
     pNew->sControl.pDC6 = pDC6;
@@ -1109,7 +1106,7 @@ BOOL __fastcall FORMS_DestroyD2WinTextBox(::D2WinTextBox * pWinTextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xcb);
       exit(-1);
     } else {
-      if (pWinTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pWinTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xcc);
         exit(-1);
       }
@@ -1129,7 +1126,7 @@ BOOL __fastcall SetText(::D2WinTextBox * pTextBox, uint16_t * szText, int32_t nL
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x132);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x133);
       exit(-1);
     }
@@ -1227,7 +1224,7 @@ int __fastcall D2WINTEXTBOX_AddLines(::D2WinTextBox * pTextBox, uint16_t * wszTe
       exit(-1);
     } else {
       D2WinTextBoxLineStrc* pNewEntry;
-      if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+      if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a8);
         exit(-1);
       }
@@ -1284,7 +1281,7 @@ BOOL __fastcall D2WINTEXTBOX_WordWrapAndSetText(::D2WinTextBox * pTextBox, uint1
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x482);
       exit(-1);
     }
-    if (pTextBox->sControl.neD2FormType != FORM_TextBox) {
+    if (pTextBox->sControl.neD2FormType != eD2FormType::FORM_TextBox) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x483);
       exit(-1);
     }

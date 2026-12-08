@@ -17,9 +17,6 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpAiTargetPredicate
 #define RECON_FPTD_fpAiTargetPredicate
 typedef BOOL (__fastcall *fpAiTargetPredicate)(D2UnitStrc * pUnit, D2UnitStrc * pTarget);
@@ -28,7 +25,6 @@ typedef BOOL (__fastcall *fpAiTargetPredicate)(D2UnitStrc * pUnit, D2UnitStrc * 
 #define RECON_FPTD_pfnMinionForEachCallback
 typedef void (__fastcall *pfnMinionForEachCallback)(D2UnitStrc * pMinion, void * pContext, void * pArgument);
 #endif
-
 
 namespace D2Game::Monster::AI::Baal {
 
@@ -42,19 +38,19 @@ static int32_t __stdcall RiskAssignmentBaal(D2UnitStrc * pUnit, D2UnitStrc * pTa
       nAnchorBonus = 100;
     }
 
-    int nPhysRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_damageresist, 0);
-    int nFireRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_fireresist, 0);
-    int nLightRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_lightresist, 0);
-    int nMagicRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_magicresist, 0);
-    int nColdRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_coldresist, 0);
+    int nPhysRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_damageresist, 0);
+    int nFireRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_fireresist, 0);
+    int nLightRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_lightresist, 0);
+    int nMagicRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_magicresist, 0);
+    int nColdRes = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_coldresist, 0);
     int nRisk = (nColdRes + nLightRes + (nPhysRes + nMagicRes * 2) * 4 + nFireRes) / 0xf;
-    int nTotalMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_maxdamage, 0);
-    int nFireMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_firemaxdam, 0);
-    int nLightMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_lightmaxdam, 0);
-    int nMagicMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_magicmaxdam, 0);
-    int nColdMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_coldmaxdam, 0);
-    int nDamScore = ((D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, UNITSTAT_poisonmaxdam, 0) >> 8) + nColdMaxDam + nMagicMaxDam + nLightMaxDam + nFireMaxDam + nTotalMaxDam) / 2;
-    int nColdScore = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTarget, STATE_cold) ? 100 : 0;
+    int nTotalMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_maxdamage, 0);
+    int nFireMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_firemaxdam, 0);
+    int nLightMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_lightmaxdam, 0);
+    int nMagicMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_magicmaxdam, 0);
+    int nColdMaxDam = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_coldmaxdam, 0);
+    int nDamScore = ((D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pTarget, eD2UnitStat::UNITSTAT_poisonmaxdam, 0) >> 8) + nColdMaxDam + nMagicMaxDam + nLightMaxDam + nFireMaxDam + nTotalMaxDam) / 2;
+    int nColdScore = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pTarget, eD2States::STATE_cold) ? 100 : 0;
     int nLifeScore = D2Common::Units::GetCurrentLifePercentage(pTarget) < 0x14 ? 100 : 0;
     int nLeftSkillLevel = 0;
     int nRightSkillLevel = 0;
@@ -81,7 +77,7 @@ static int32_t __stdcall RiskAssignmentBaal(D2UnitStrc * pUnit, D2UnitStrc * pTa
     } else if (CollisionWithWall(pUnit, pTarget)) {
       nMeleeScore = 0x4b;
     }
-    if (pTarget && pTarget->eUnitType == UNIT_MONSTER) {
+    if (pTarget && pTarget->eUnitType == eD2UnitType::UNIT_MONSTER) {
       int nMonClassId = pTarget->nClassId;
       D2MonStatsTxt* pMonStatsTxt = nMonClassId >= 0 && nMonClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nMonClassId : nullptr;
       if (!pMonStatsTxt) {
@@ -119,7 +115,7 @@ static D2UnitStrc * __stdcall SelectTargetBaal(::SGAMEDATA * pGame, int * pBestS
     const eAct eUnitAct = pUnit2->nAct;
     for (int nNodeListIdx = 0; nNodeListIdx < 8; ++nNodeListIdx) {
       if (pNode) {
-        if (!pNode->pUnit || pNode->pUnit->eUnitType != UNIT_PLAYER) {
+        if (!pNode->pUnit || pNode->pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xb3);
           exit(-1);
         }
@@ -127,7 +123,7 @@ static D2UnitStrc * __stdcall SelectTargetBaal(::SGAMEDATA * pGame, int * pBestS
         D2UnitStrc* pCandidate = pNode->pUnit;
         if (pUnit(pUnit2, pCandidate)) {
           int nRisk;
-          if (pCandidate && pCandidate->eAnimMode.ePlayerMode != eD2PlayerAnimMode_ns::Dead && pCandidate->eAnimMode.ePlayerMode != Death) {
+          if (pCandidate && pCandidate->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Dead && pCandidate->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
             nRisk = RiskAssignmentBaal(pUnit2, pCandidate, pAnchorData);
           } else {
             nRisk = 0;
@@ -231,15 +227,15 @@ static BOOL AI_BAAL_IsSkillPowerful(D2UnitStrc * pUnit, D2SkillStrc * pSkill) {
     }
 
     eD2Skills eSkillId = D2Common::Skills::GetSkillId(pSkill, ".\\Ai\\AiBaal.cpp", 0x131);
-    if (eSkillId == SKILL_Blizzard || eSkillId == SKILL_Meteor) {
+    if (eSkillId == eD2Skills::SKILL_Blizzard || eSkillId == eD2Skills::SKILL_Meteor) {
       return 1;
     }
 
-    if (eSkillId == SKILL_FireWall) {
+    if (eSkillId == eD2Skills::SKILL_FireWall) {
       if (D2Common::Skills::GetSkillLevel(pUnit, pSkill, 1) > 3) {
         return 1;
       }
-    } else if (eSkillId == SKILL_ImmolationArrow) {
+    } else if (eSkillId == eD2Skills::SKILL_ImmolationArrow) {
       if (D2Common::Skills::GetSkillLevel(pUnit, pSkill, 1) > 7) {
         return 1;
       }
@@ -256,15 +252,15 @@ static BOOL AI_BAAL_HasPowerfulSkill(D2UnitStrc * pUnit) {
     if (pSkill) {
       eD2Skills eSkillId;
       eSkillId = D2Common::Skills::GetSkillId(pSkill, ".\\Ai\\AiBaal.cpp", 0x131);
-      if (eSkillId == SKILL_Blizzard || eSkillId == SKILL_Meteor) {
+      if (eSkillId == eD2Skills::SKILL_Blizzard || eSkillId == eD2Skills::SKILL_Meteor) {
         return 1;
       }
-      if (eSkillId == SKILL_FireWall) {
+      if (eSkillId == eD2Skills::SKILL_FireWall) {
         nSkillLevel = D2Common::Skills::GetSkillLevel(pUnit, pSkill, 1);
         if (nSkillLevel > 3) {
           return 1;
         }
-      } else if (eSkillId == SKILL_ImmolationArrow && (nSkillLevel = D2Common::Skills::GetSkillLevel(pUnit, pSkill, 1) , nSkillLevel > 7)) {
+      } else if (eSkillId == eD2Skills::SKILL_ImmolationArrow && (nSkillLevel = D2Common::Skills::GetSkillLevel(pUnit, pSkill, 1) , nSkillLevel > 7)) {
         return 1;
       }
     }
@@ -313,7 +309,7 @@ static int32_t __stdcall AI_BAAL_CloneChooseAction(::SGAMEDATA * pGame, D2UnitSt
     }
 
     anWeights[1] += 100 - D2Common::Units::GetCurrentLifePercentage(pUnit2);
-    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_cold)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_cold)) {
       anWeights[8] = 0;
       anWeights[0xd] = 0;
       anWeights[0xb] = 0;
@@ -520,7 +516,7 @@ static int32_t __stdcall AI_BaalEvaluateCombatAction(D2UnitStrc * pUnit, ::SGAME
     if (!pUnit2) {
       uint32_t DVar1;
       eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nAction = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nAction = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -529,7 +525,7 @@ static int32_t __stdcall AI_BaalEvaluateCombatAction(D2UnitStrc * pUnit, ::SGAME
       }
 
       eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nDistToAnchorPt = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nDistToAnchorPt = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -538,7 +534,7 @@ static int32_t __stdcall AI_BaalEvaluateCombatAction(D2UnitStrc * pUnit, ::SGAME
       }
 
       eCollisionFlag = 0x40;
-      nCollisionWidth = COLLISION_PATTERN_BIG_UNIT_PRESENCE;
+      nCollisionWidth = eD2CollisionShapeType::COLLISION_PATTERN_BIG_UNIT_PRESENCE;
       nAction = D2Common::Collision::CheckCollision_BlockPlayer_Type(D2Common::Units::UNITS_GetRoom(pUnit), nDistToAnchorPt, nAction, nCollisionWidth, eCollisionFlag);
       if (nAction) {
         return 4;
@@ -552,13 +548,13 @@ static int32_t __stdcall AI_BaalEvaluateCombatAction(D2UnitStrc * pUnit, ::SGAME
     }
 
     _bInThroneRoom = 0;
-    if (GetTypeInline(pUnit2) == UNIT_PLAYER) {
+    if (GetTypeInline(pUnit2) == eD2UnitType::UNIT_PLAYER) {
       nFoundGUID = PLAYER::Player::GetPlayerUniqueId(pUnit2);
-      pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_OBJECT, nFoundGUID);
+      pFoundUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, nFoundGUID);
       if (pFoundUnit) {
         pRoom = D2Common::Units::UNITS_GetRoom(pFoundUnit);
         eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-        if (eLevelId == LEVEL_TheWorldstoneChamber && (!pAnchorAiCmd || (nDistToAnchor = D2Common::Collision::GetDistanceToXY(pFoundUnit, pAnchorAiCmd->nCmdArg[1], pAnchorAiCmd->nCmdArg[2]) , nDistToAnchor < 0x4b))) {
+        if (eLevelId == eD2LevelId::LEVEL_TheWorldstoneChamber && (!pAnchorAiCmd || (nDistToAnchor = D2Common::Collision::GetDistanceToXY(pFoundUnit, pAnchorAiCmd->nCmdArg[1], pAnchorAiCmd->nCmdArg[2]) , nDistToAnchor < 0x4b))) {
           _bInThroneRoom = 1;
         }
       }
@@ -593,7 +589,7 @@ static int32_t __stdcall AI_BaalEvaluateCombatAction(D2UnitStrc * pUnit, ::SGAME
 
 // 1.14d mac: 0019f900
 void __fastcall AI_BAAL_CountLivingMinions(D2UnitStrc * pMinion, D2UnitStrc * * ppSelf, int * pnCount) {
-    if (!(pMinion != *ppSelf && pMinion && pMinion->eAnimMode.ePlayerMode != Death && pMinion->eAnimMode.ePlayerMode != Kick)) {
+    if (!(pMinion != *ppSelf && pMinion && pMinion->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death && pMinion->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Kick)) {
       return;
     }
 
@@ -614,10 +610,10 @@ static bool __stdcall AI_Baal_SpawnClone(::SGAMEDATA * pGame, D2AiGeneralStrc * 
       return false;
     }
 
-    int nCloneClassId = D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(static_cast<int32_t>(MonsterUnitClone));
+    int nCloneClassId = D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(static_cast<int32_t>(eD2MonsterClassId::MonsterUnitClone));
     uint32_t nSpawnX;
     uint32_t nSpawnY;
-    eD2MonsterAnimMode eSpawnMode = eD2MonsterAnimMode_ns::Neutral;
+    eD2MonsterAnimMode eSpawnMode = eD2MonsterAnimMode::Neutral;
     D2Common::Monsters::MONSTERS::MONSTER_GetSpawnParameters(pUnit, &nCloneClassId, &nSpawnX, &nSpawnY, &eSpawnMode, pGame->nDifficulty, nullptr);
     D2UnitStrc* pTarget = UNIT::SUnit::GetTargetEx(pGame, pUnit);
     int32_t nX = pTarget ? D2Common::Units::GetXPosFromDynamicPathUnitInline(pTarget) : D2Common::Units::GetXPosFromDynamicPathUnitInline(pUnit);
@@ -635,14 +631,14 @@ static bool __stdcall AI_Baal_SpawnClone(::SGAMEDATA * pGame, D2AiGeneralStrc * 
       return false;
     }
 
-    pClone->eUnitFlags |= UNITFLAG_NOXP | UNITFLAG_NOTC;
+    pClone->eUnitFlags |= eD2UnitFlags::UNITFLAG_NOXP | eD2UnitFlags::UNITFLAG_NOTC;
     RestartAiThink(pGame, pClone, 15);
     Ai::AiGeneral::AssignMinionOwner(pGame, pUnit, D2Common::Units::GetGUIDInline(pUnit), D2Common::Units::GetTypeInline(pUnit), 1, 0);
     Ai::AiGeneral::AddMinionToList(pGame, pUnit, pClone);
     Ai::AiGeneral::AssignMinionOwner(pGame, pClone, D2Common::Units::GetGUIDInline(pUnit), D2Common::Units::GetTypeInline(pUnit), 1, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pClone, UNITSTAT_maxhp, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit) / 3, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pClone, UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_hitpoints, 0) / 3, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pClone, UNITSTAT_hpregen, 0, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pClone, eD2UnitStat::UNITSTAT_maxhp, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit) / 3, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pClone, eD2UnitStat::UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0) / 3, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pClone, eD2UnitStat::UNITSTAT_hpregen, 0, 0);
     D2Common::Units::StoreOwner(pClone, pUnit);
     D2Common::Units::StoreOwner(pUnit, pClone);
     UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x10, nullptr);
@@ -683,20 +679,20 @@ void __fastcall AI_Baal_ExecuteAction(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
         MONSTERAI_CommandWalkToDistance(pGame, pUnit, pTarget, 12, 0);
         return;
       case 9:
-        SERVER_UNIT_CastSkill(pGame, pUnit, 9, SKILL_BaalTentacle, pTarget, 0, 0);
+        SERVER_UNIT_CastSkill(pGame, pUnit, 9, eD2Skills::SKILL_BaalTentacle, pTarget, 0, 0);
         return;
       case 11:
-        D2Common::Skills::AddSkill(pUnit, SKILL_BaalNova, 1, 0, ".\\Ai\\AiBaal.cpp", 0x452);
-        SERVER_UNIT_CastSkill(pGame, pUnit, 10, SKILL_BaalNova, pTarget, 0, 0);
+        D2Common::Skills::AddSkill(pUnit, eD2Skills::SKILL_BaalNova, 1, 0, ".\\Ai\\AiBaal.cpp", 0x452);
+        SERVER_UNIT_CastSkill(pGame, pUnit, 10, eD2Skills::SKILL_BaalNova, pTarget, 0, 0);
         return;
       case 13:
-        SERVER_UNIT_CastSkill(pGame, pUnit, 4, SKILL_BaalColdMissiles, pTarget, 0, 0);
+        SERVER_UNIT_CastSkill(pGame, pUnit, 4, eD2Skills::SKILL_BaalColdMissiles, pTarget, 0, 0);
         return;
       case 10:
-        AI_ChangeModeAndTargetUnit(pGame, pUnit, static_cast<int32_t>(eD2MonsterAnimMode_ns::Attack2), pTarget);
+        AI_ChangeModeAndTargetUnit(pGame, pUnit, static_cast<int32_t>(eD2MonsterAnimMode::Attack2), pTarget);
         return;
       case 12:
-        SERVER_UNIT_CastSkill(pGame, pUnit, 8, SKILL_BaalInferno, pTarget, 0, 0);
+        SERVER_UNIT_CastSkill(pGame, pUnit, 8, eD2Skills::SKILL_BaalInferno, pTarget, 0, 0);
         return;
       case 8:
         if (!pTarget) {
@@ -704,9 +700,9 @@ void __fastcall AI_Baal_ExecuteAction(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
           return;
         }
 
-        if (pMonStats->aSkill[5] > 0 && (D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pTarget) > D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pTarget) || pTarget->eUnitType != UNIT_PLAYER)) {
+        if (pMonStats->aSkill[5] > 0 && (D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pTarget) > D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pTarget) || pTarget->eUnitType != eD2UnitType::UNIT_PLAYER)) {
           SERVER_UNIT_CastSkill(pGame, pUnit, pMonStats->aSkMode[5], static_cast<eD2Skills>(pMonStats->aSkill[5]), pTarget, 0, 0);
-        } else if (pMonStats->aSkill[6] > 0 && pTarget->eUnitType == UNIT_PLAYER) {
+        } else if (pMonStats->aSkill[6] > 0 && pTarget->eUnitType == eD2UnitType::UNIT_PLAYER) {
           SERVER_UNIT_CastSkill(pGame, pUnit, pMonStats->aSkMode[6], static_cast<eD2Skills>(pMonStats->aSkill[6]), pTarget, 0, 0);
         }
         return;
@@ -728,7 +724,7 @@ void __fastcall AI_Baal_ExecuteAction(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
 
           int nDestX = nUnitX + 25 * (nUnitX - nTargetX) / nDistance;
           int nDestY = nUnitY + 25 * (nUnitY - nTargetY) / nDistance;
-          if (pUnit->nClassId == MonsterUnitUberBaal) {
+          if (pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitUberBaal) {
             SERVER_UNIT_CastSkill(pGame, pUnit, pMonStats->aSkMode[4], static_cast<eD2Skills>(pMonStats->aSkill[4]), nullptr, nTargetX, nTargetY);
             return;
           }
@@ -776,9 +772,9 @@ void __fastcall BaalCrabAi_ResetInfernoAndReattach(::SGAMEDATA * pGame, D2UnitSt
       storedCommandArg2 = pInfernoCommand->nCmdArg[2];
     }
 
-    BOOL currentInfernoState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_inferno);
+    BOOL currentInfernoState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_inferno);
     if (currentInfernoState) {
-      D2Common::DATATBLS::ItemStats::SetState(pUnit, STATE_inferno, 0);
+      D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_inferno, 0);
     }
 
     AttachCorrectAiFunctionToMonster(pGame, pUnit, pAiParam->pMonsterAiGeneral, pSavedAiGeneral->nFunctionId);
@@ -808,7 +804,7 @@ void __fastcall AI_Fn1_BaalCrab(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiPar
       eUnitType = pUnit->eUnitType;
       anchorCmdArgs.nCmdArg[0] = 10;
       int nCmdArg1Value;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nCmdArg1Value = pUnit->pPath.pStaticPath->nPosX;
       } else if (pUnit->pPath.pDynamicPath) {
         nCmdArg1Value = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -819,7 +815,7 @@ void __fastcall AI_Fn1_BaalCrab(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiPar
       anchorCmdArgs.nCmdArg[1] = nCmdArg1Value;
       eUnitType = pUnit->eUnitType;
       int nCmdArg2Value;
-      if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+      if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
         nCmdArg2Value = pUnit->pPath.pStaticPath->nPosY;
       } else if (pUnit->pPath.pDynamicPath) {
         nCmdArg2Value = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);

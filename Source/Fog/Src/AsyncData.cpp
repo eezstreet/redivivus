@@ -4,10 +4,9 @@
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Storm/Storm.h"
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/d2_pool.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2AsyncDataSlotStrc) == 0xc, "the slot table is 0x400 slots of 0xc bytes on 32-bit");
 static_assert(sizeof(void*) != 4 || sizeof(D2AsyncData_Line0x128) == 0x54, "async data records are 0x54 bytes on 32-bit");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
@@ -17,20 +16,7 @@ static_assert(sizeof(void*) != 4 || sizeof(D2AsyncData_Line0x128) == 0x54, "asyn
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2AsyncData_Line0x128) == 0x54, "D2_NEW_AT(D2AsyncData_Line0x128): the 32-bit layout must be the 0x54 bytes 1.14d allocates");
-
 
 // also labelled: gpAsyncDataQueueBuffer
 static int gnAsyncDataPriorityDeferDepth = 0; D2_STATIC_GUARD(gnAsyncDataPriorityDeferDepth, "gnAsyncDataPriorityDeferDepth");
@@ -355,7 +341,6 @@ void __fastcall ASYNCDATA_DeferPriorityUpdates(BOOL bDefer) {
       return;
     }
 }
-
 
 // 1.14d mac: 002ea810
 void __fastcall ASYNCDATA_WaitForCompletion(D2AsyncData_Line0x128 * pAsyncData) {

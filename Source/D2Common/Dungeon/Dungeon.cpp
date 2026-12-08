@@ -4,24 +4,20 @@
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2TileLibraryEntryStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgActWarpsInfoStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgMapStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileDataStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileGridStrc.h"
@@ -40,12 +36,10 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -66,6 +60,7 @@
 #include "Source/D2Common/Path/Path.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef RECON_FPTD_pfnRoomExActivationHandler
 #define RECON_FPTD_pfnRoomExActivationHandler
@@ -76,30 +71,15 @@ typedef void (__fastcall *pfnRoomExActivationHandler)(D2RoomExStrc * pRoomEx);
 typedef void (__fastcall *pfnRoomExDeactivationHandler)(D2RoomExStrc * pRoomEx);
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgActStrc) == 0x60, "D2_NEW_AT(D2DrlgActStrc): the 32-bit layout must be the 0x60 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RoomStrc) == 0x80, "D2_NEW_AT(D2RoomStrc): the 32-bit layout must be the 0x80 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgDeleteStrc) == 0xc, "D2_NEW_AT(D2DrlgDeleteStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_fAutoMap
 #define RECON_FPTD_fAutoMap
@@ -113,9 +93,6 @@ typedef void (__stdcall *fTownAutoMap)(eD2LevelId eD2LevelId, int FileIndex, int
 #define RECON_FPTD_ROOMCALLBACKFN
 typedef BOOL (__stdcall *ROOMCALLBACKFN)(D2RoomStrc * pRoom, void * pArgs);
 #endif
-
-
-
 
 namespace D2Common::DUNGEON::Dungeon {
 
@@ -131,7 +108,7 @@ D2DrlgActStrc * __stdcall AllocAct(BYTE nActNo, int32_t dwInitSeed, BOOL bClient
     pAct->nActNo = nActNo;
     pAct->pMemory = pMemory;
     if (bClientSide) {
-      pDrlg = Drlg::DRLG_AllocDrlgActMisc(pAct, static_cast<eAct>(nActNo), nullptr, dwInitSeed, LEVEL_None, 1, pGame, nDifficulty, pfAutoMap, pfTownAutoMap);
+      pDrlg = Drlg::DRLG_AllocDrlgActMisc(pAct, static_cast<eAct>(nActNo), nullptr, dwInitSeed, eD2LevelId::LEVEL_None, 1, pGame, nDifficulty, pfAutoMap, pfTownAutoMap);
     } else {
       pAct->nLevelId = eLevel;
       pDrlg = Drlg::DRLG_AllocDrlgActMisc(pAct, static_cast<eAct>(nActNo), nullptr, dwInitSeed, eLevel, 0, pGame, nDifficulty, pfAutoMap, pfTownAutoMap);
@@ -173,7 +150,7 @@ D2UnitStrc * __stdcall TakeStairsInternal(D2RoomStrc * pRoom, eD2LevelId eLevelI
     for (pWarp = pDestRoom->pUnitList; pWarp; pWarp = pWarp->pRoomNext) {
       eD2UnitType eType = GetTypeInline(pWarp);
       int nClassId = GetClassIdInline(pWarp); // steer-ok: the original reads the type and the class id together, before the type test
-      if (eType == UNIT_WARP && nClassId == nOrth) {
+      if (eType == eD2UnitType::UNIT_WARP && nClassId == nOrth) {
         break;
       }
     }
@@ -478,7 +455,7 @@ D2UnitStrc * * __fastcall DRLGROOM_GetUnitUpdateListFromRoom(D2RoomStrc * pRoom,
       exit(-1);
     }
     if (bUpdate) {
-      pRoom->pDrlgAct->eLevelIdFirst = LEVEL_RogueEncampment;
+      pRoom->pDrlgAct->eLevelIdFirst = eD2LevelId::LEVEL_RogueEncampment;
     }
 
     return &pRoom->pUnitUpdate;
@@ -586,7 +563,7 @@ D2RoomStrc * __stdcall DRLGROOM_GetRoomFromAct(D2DrlgActStrc * pDrlgAct) {
 // 1.14d mac: 00165a88
 eD2LevelId __stdcall DRLGROOM_GetLevelIdFromRoom(D2RoomStrc * pRoom) {
     if (!pRoom) {
-      return LEVEL_None;
+      return eD2LevelId::LEVEL_None;
     }
 
     eD2LevelId eLevelId = Drlg::DrlgRoom::GetLevelId(pRoom->pRoomEx);
@@ -597,7 +574,7 @@ eD2LevelId __stdcall DRLGROOM_GetLevelIdFromRoom(D2RoomStrc * pRoom) {
 // 1.14d mac: 00165aa9
 eD2LevelId __stdcall GetWarpDestinationLevel(D2RoomStrc * pRoom, eD2LevelId eLevel) {
     if (!pRoom) {
-      return LEVEL_None;
+      return eD2LevelId::LEVEL_None;
     }
 
     eD2LevelId eDestLevel = Drlg::DrlgRoom::DRLGWARP_GetWarpDestinationLevel(pRoom->pRoomEx, eLevel);
@@ -606,7 +583,7 @@ eD2LevelId __stdcall GetWarpDestinationLevel(D2RoomStrc * pRoom, eD2LevelId eLev
 
 eD2LevelId __stdcall GetLevelIdFromPopulatedRoom(D2RoomStrc * pRoom) {
     if (!pRoom) {
-      return LEVEL_None;
+      return eD2LevelId::LEVEL_None;
     }
 
     eD2LevelId neD2LevelId = Drlg::DrlgRoom::GetLevelIdFromPopulatedRoomEx(pRoom->pRoomEx);
@@ -1043,7 +1020,7 @@ BOOL __stdcall DRLGROOM_IsRoomInTown(D2RoomStrc * pRoom) {
 }
 
 int32_t __stdcall Return0(D2RoomStrc * pRoom) {
-    return Drlg::DRLG_ReturnZero(!pRoom ? LEVEL_None : Drlg::DrlgRoom::GetLevelId(pRoom->pRoomEx));
+    return Drlg::DRLG_ReturnZero(!pRoom ? eD2LevelId::LEVEL_None : Drlg::DrlgRoom::GetLevelId(pRoom->pRoomEx));
 }
 
 // 1.14d mac: 0016632d
@@ -1054,7 +1031,7 @@ BOOL __stdcall DRLGROOM_IsUpdateLocked(D2RoomStrc * pRoom) {
 // 1.14d mac: 0016633b
 eD2LevelId __stdcall GetTownLevelIdFromActNo(uint8_t nAct) {
     // Static local variables (originally global data)
-    static eD2LevelId gaTownLevelIdByAct[5] = { LEVEL_RogueEncampment, LEVEL_LutGholein, LEVEL_KurastDocktown, LEVEL_ThePandemoniumFortress, LEVEL_Harrogath }; D2_STATIC_GUARD(gaTownLevelIdByAct, "D2Common::DUNGEON::Dungeon::GetTownLevelIdFromActNo::gaTownLevelIdByAct");
+    static eD2LevelId gaTownLevelIdByAct[5] = { eD2LevelId::LEVEL_RogueEncampment, eD2LevelId::LEVEL_LutGholein, eD2LevelId::LEVEL_KurastDocktown, eD2LevelId::LEVEL_ThePandemoniumFortress, eD2LevelId::LEVEL_Harrogath }; D2_STATIC_GUARD(gaTownLevelIdByAct, "D2Common::DUNGEON::Dungeon::GetTownLevelIdFromActNo::gaTownLevelIdByAct");
 
     if (nAct >= 5) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x59a);
@@ -1204,7 +1181,7 @@ eD2LevelId __stdcall GetHoradricStaffTombLevelId(D2DrlgActStrc * pDrlgAct) {
       return eLevelId;
     }
 
-    return LEVEL_None;
+    return eD2LevelId::LEVEL_None;
 }
 
 // @wasnamed ToggleHasPortalFlag - one name on two different functions.

@@ -31,8 +31,6 @@ static_assert(sizeof(D2D3DDeviceSlotStrc) == 0x3c0 && offsetof(D2D3DDeviceSlotSt
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -46,7 +44,6 @@ static_assert(sizeof(D2D3DDeviceSlotStrc) == 0x3c0 && offsetof(D2D3DDeviceSlotSt
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RendererCoreStrc) == 0x18, "D2_NEW_AT(D2RendererCoreStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnLruFreeEntry
 #define RECON_FPTD_pfnLruFreeEntry
@@ -72,8 +69,6 @@ typedef HRESULT (__stdcall *dt_df2bbc22)(void * This, void * lpD3DTexture);
 #define RECON_FPTD_D3DVB_Lock
 typedef HRESULT (__stdcall *D3DVB_Lock)(void * This, DWORD dwFlags, void * * lplpData, DWORD * lpdwSize);
 #endif
-
-
 
 static uint16_t gaD3DPerspectiveStripIndices[22] = {
     0x0,
@@ -401,7 +396,6 @@ static D2D3DVertexStrc gaD3DPerspectiveStripVertices[15] = {}; D2_STATIC_GUARD(g
 static D2D3DVertexStrc gaD3DPerspectiveVertices[4] = {}; D2_STATIC_GUARD(gaD3DPerspectiveVertices, "gaD3DPerspectiveVertices");
 static uint16_t gpD3DGroundTileVertexBuffer[65] = {}; D2_STATIC_GUARD(gpD3DGroundTileVertexBuffer, "gpD3DGroundTileVertexBuffer");
 static IDirect3DVertexBuffer * g_pD3DGroundTileVB = 0; D2_STATIC_GUARD(g_pD3DGroundTileVB, "g_pD3DGroundTileVB");
-
 
 namespace D2Direct3D::Renderer {
 

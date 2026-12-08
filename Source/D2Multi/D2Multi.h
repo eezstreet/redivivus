@@ -26,37 +26,8 @@ typedef int32_t (__fastcall *fnAppModeRun)(struct D2IniConfigStrc * pD2IniConfig
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2ChannelUserNameNodeStrc
-#define D2_DEFINED_D2ChannelUserNameNodeStrc
-struct D2ChannelUserNameNodeStrc {
-    /* 0x00 */ char szUsername[50];
-    /* 0x32 */ char szFormattedName[18];
-    /* 0x44 */ struct D2ChannelUserNameNodeStrc * pNext;
-};
-#endif // D2_DEFINED_D2ChannelUserNameNodeStrc
-#ifndef D2_DEFINED_D2ChannelUserStrc
-#define D2_DEFINED_D2ChannelUserStrc
-struct D2ChannelUserStrc {
-    /* 0x00 */ int nSortRank; // Sort rank or reserved; always zeroed on alloc
-    /* 0x04 */ char szUsername[50]; // Raw username with optional *clan prefix
-    /* 0x36 */ char szFormattedName[48]; // Formatted display name
-    /* 0x66 */ uint8_t pbCharData[16]; // Character visual data (class, items)
-    /* 0x76 */ char szCharItems[16]; // Item/equipment string data
-    /* 0x86 */ uint8_t nCharClassId; // Character class ID passed to AllocCharSelectComponent; 7=unknown
-    /* 0x87 */ uint8_t pad_0x87[3]; // Padding after nCharClassId
-    /* 0x8A */ uint16_t nFlags; // Bits: 0x8=moderator, 0x4=squelch, 0x20=expansion, 0x1F00=level tier
-    /* 0x8C */ int nCharLevel; // Char level/progress (low short) from SAVEFILE_ReadEncodedInt14Bit(+4)
-    /* 0x90 */ uint32_t nStatusFlags; // Bits: 0x1=DND, 0x2=away, 0x8=channel op, 0x20=friend
-    /* 0x94 */ bool bIsLadder; // Is a ladder character
-    /* 0x95 */ uint8_t abCharProgress[7]; // [0]=act/diff byte pbFieldPtr[7], [1]=pbFieldPtr[8] (0xff normalized to 0); [2..6] padding before pComposite
-    /* 0x9C */ struct D2CharSelCompStrc * pComposite; // Visual character composite
-    /* 0xA0 */ int nHardcoreFlag; // Hardcore incompatibility flag
-    /* 0xA4 */ int nDeadFlag; // Dead/death incompatibility flag (nFlags bit 0x8)
-    /* 0xA8 */ int nExpansionFlag; // Expansion incompatibility flag
-    /* 0xAC */ int nLadderFlag; // Char flag from nFlags bit 0x40 (>>6 & 1)
-    /* 0xB0 */ struct D2ChannelUserStrc * pNext; // Next user in linked list
-};
-#endif // D2_DEFINED_D2ChannelUserStrc
+#include "Source/D2Multi/Src/ComCallback.h"
+#include "Source/D2Multi/Src/ComCallback.h"
 #ifndef D2_DEFINED_D2ChatDlgUnknown_0x10
 #define D2_DEFINED_D2ChatDlgUnknown_0x10
 struct D2ChatDlgUnknown_0x10 {
@@ -88,27 +59,7 @@ struct D2LobbyControlsStrc {
     /* 0x40 */ struct D2WinSmack * pCtlLobbyLadderMode;
 };
 #endif // D2_DEFINED_D2LobbyControlsStrc
-#ifndef D2_DEFINED_D2McpGameInfoStrc
-#define D2_DEFINED_D2McpGameInfoStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2McpGameInfoStrc {
-    /* 0x00 */ int nHasMoreData; // 1 if bytes remain after this game's strings
-    /* 0x04 */ uint16_t wRequestId;
-    /* 0x06 */ uint16_t wPad06;
-    /* 0x08 */ uint32_t dwGameId;
-    /* 0x0C */ uint32_t dwElapsedSeconds;
-    /* 0x10 */ uint8_t nLevelMin;
-    /* 0x11 */ uint8_t nLevelRange;
-    /* 0x12 */ uint8_t nMaxPlayers;
-    /* 0x13 */ uint8_t nPad13;
-    /* 0x14 */ int32_t nPlayerCount;
-    /* 0x18 */ int32_t nGameToken;
-    /* 0x1C */ char szGameName[16];
-    /* 0x2C */ char szGameDescription[32];
-    /* 0x4C */ uint16_t awPlayerClass[16];
-    /* 0x6C */ uint16_t awPlayerLevel[16];
-    /* 0x8C */ char aszPlayerName[16][16];
-}; D2_PACKED_END
-#endif // D2_DEFINED_D2McpGameInfoStrc
+#include "Source/D2Multi/OOGUtilities.h"
 #ifndef D2_DEFINED_D2SmackerContextStrc
 #define D2_DEFINED_D2SmackerContextStrc
 struct D2SmackerContextStrc {

@@ -10,9 +10,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::A4Q4 {
 
 using ::D2Common::Units::GetClassIdInline;
@@ -34,13 +31,13 @@ void __fastcall Q30_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_HellsForge, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_HellsForge, eD2QuestState::QUESTSTATE_Completed);
     /* GetQuestState(HellsForge[0x1b], state 1=RewardAwaits) — forge done, reward
                          pending */ /* GetQuestState(HellsForge[0x1b], state 0xd=JustCompleted) — forge just
                          completed self game. If none of these 3 set -> pre-forge gossip (idx 0) */ if (!bQuestState) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_HellsForge, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_HellsForge, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_HellsForge, QUESTSTATE_JustCompleted);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_HellsForge, eD2QuestState::QUESTSTATE_JustCompleted);
         if (!bQuestState) {
           AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x198, 0);
           return;
@@ -48,7 +45,7 @@ void __fastcall Q30_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       }
     }
 
-    D2QuestDataStrc* pTerrorsEndQuestData = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TerrorsEnd);
+    D2QuestDataStrc* pTerrorsEndQuestData = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TerrorsEnd);
     if (!(!pTerrorsEndQuestData || !pTerrorsEndQuestData->pQuestSpecificData.pA4Q2->bDiabloKilledBroadcast)) {
       return;
     }
@@ -79,12 +76,12 @@ bool __fastcall Q30_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pGame = pQuestData->pGame;
       pPlayerData = D2Common::Units::GetPlayerData(pUnit);
       pBitBuffer_00 = pPlayerData->pQuestRecord[pGame->nDifficulty];
-      /* GetQuestState(HellsForge[0x1b], 0=Completed) */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_HellsForge, QUESTSTATE_Completed);
+      /* GetQuestState(HellsForge[0x1b], 0=Completed) */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_HellsForge, eD2QuestState::QUESTSTATE_Completed);
       /* GetQuestState(HellsForge[0x1b], 1=RewardAwaits) */ /* GetQuestState(HellsForge[0x1b], 0xd=JustCompleted) — if none set, forge not
                          started -> Tyrael active (return true) */ if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_HellsForge, QUESTSTATE_RewardAwaits);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_HellsForge, eD2QuestState::QUESTSTATE_RewardAwaits);
         if (!bQuestState) {
-          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_HellsForge, QUESTSTATE_JustCompleted);
+          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_HellsForge, eD2QuestState::QUESTSTATE_JustCompleted);
           if (!bQuestState) {
             return true;
           }
@@ -92,10 +89,10 @@ bool __fastcall Q30_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       }
 
       /* GetQuestState(TerrorsEnd[0x1a], 0xd=JustCompleted) — Diablo just slain self
-                         game? */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TerrorsEnd, QUESTSTATE_JustCompleted);
+                         game? */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_JustCompleted);
       /* GetQuestState(TerrorsEnd[0x1a], 0=Completed) — Diablo killed in a prior
                          game? If neither set, Diablo alive -> Tyrael active (return true) */ if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TerrorsEnd, QUESTSTATE_Completed);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed);
         if (!bQuestState) {
           return true;
         }
@@ -120,7 +117,7 @@ void __fastcall Q30_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA4Q4 = 0;
-    pQuestData->nQuestIdReal = QUEST_SpokeToMalachai;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_SpokeToMalachai;
     pQuestData->fpStatusFilter = Q30_StatusFilter;
     pQuestData->fpActiveFilter = Q30_ActiveFilter;
 }

@@ -15,8 +15,6 @@
 #include "Source/D2Client/Sound/Sound.data.h"
 #include "Source/D2Client/Sound/SoundInst.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -24,7 +22,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
 
 static LONG lpAddend_007c8a74 = 0; D2_STATIC_GUARD(lpAddend_007c8a74, "lpAddend_007c8a74");
 int pAudioDeviceContext = 0; D2_GLOBAL_GUARD(pAudioDeviceContext, "pAudioDeviceContext");
@@ -411,11 +408,11 @@ void __fastcall SOUND_UpdateEnvironmentAmbience(int32_t nTick) {
     }
 
     eD2LevelId eLevelId = SoundHdr::SOUND_GetCurrentLevelId();
-    if (eLevelId == LEVEL_None) {
+    if (eLevelId == eD2LevelId::LEVEL_None) {
       return;
     }
 
-    eD2Sounds eAmbience = SOUND_NONE;
+    eD2Sounds eAmbience = eD2Sounds::SOUND_NONE;
     int32_t nEventSoundId = 0;
     int nRainVolume = 0;
     BOOL bNight;
@@ -474,7 +471,7 @@ void __fastcall SOUND_UpdateEnvironmentAmbience(int32_t nTick) {
           gnSoundChannelIndex = static_cast<uint32_t>(eAmbience);
         } else {
           gnActiveSoundChannelCount = 0;
-          gnSoundChannelIndex = static_cast<uint32_t>(SOUND_NONE);
+          gnSoundChannelIndex = static_cast<uint32_t>(eD2Sounds::SOUND_NONE);
         }
       }
     }
@@ -535,7 +532,7 @@ void __fastcall SOUND_UpdateEnvironmentAmbience(int32_t nTick) {
     if (eLevelId != int32_t_007c8c7c) {
       int nMaterial1 = pSoundEnvLine->Material_1;
       int nMaterial2 = pSoundEnvLine->Material_2;
-      for (int nSound = static_cast<int>(SOUND_ALKOR_ACT3_Q5_EARLY_VA); nSound < 0xb3d; nSound += 4) {
+      for (int nSound = static_cast<int>(eD2Sounds::SOUND_ALKOR_ACT3_Q5_EARLY_VA); nSound < 0xb3d; nSound += 4) {
         SoundHdr::SOUNDHDR_ClearReferenceCounts(static_cast<eD2Sounds>(nSound));
       }
 

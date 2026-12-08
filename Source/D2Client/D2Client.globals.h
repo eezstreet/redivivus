@@ -70,49 +70,7 @@ struct D2UIFlagDescStrc {
 };
 #endif // D2_DEFINED_D2UIFlagDescStrc
 
-#ifndef D2_DEFINED_D2UIFlagStrc
-#define D2_DEFINED_D2UIFlagStrc
-struct D2UIFlagStrc {
-    /* 0x00 */ BOOL Game;
-    /* 0x04 */ BOOL Inventory;
-    /* 0x08 */ BOOL CharStat;
-    /* 0x0C */ BOOL QuickSkill;
-    /* 0x10 */ BOOL Skill;
-    /* 0x14 */ BOOL ChatInput;
-    /* 0x18 */ BOOL EquipmentPane;
-    /* 0x1C */ BOOL NewSkill;
-    /* 0x20 */ BOOL NpcMenu;
-    /* 0x24 */ BOOL EscMenu;
-    /* 0x28 */ BOOL Automap;
-    /* 0x2C */ BOOL ConfigControls;
-    /* 0x30 */ BOOL NpcShop;
-    /* 0x34 */ BOOL AltShowItems;
-    /* 0x38 */ BOOL Cash;
-    /* 0x3C */ BOOL Quest;
-    /* 0x40 */ BOOL PartyPane;
-    /* 0x44 */ BOOL QuestLogButton;
-    /* 0x48 */ BOOL StatusArea;
-    /* 0x4C */ BOOL PartyIcons;
-    /* 0x50 */ BOOL WaypointMenu;
-    /* 0x54 */ BOOL MiniPanel;
-    /* 0x58 */ BOOL PartyMenu;
-    /* 0x5C */ BOOL TradePrompt;
-    /* 0x60 */ BOOL MessageLog;
-    /* 0x64 */ BOOL StashMenu;
-    /* 0x68 */ BOOL CubeMenu;
-    /* 0x6C */ BOOL SteegStone;
-    /* 0x70 */ BOOL GuildVault;
-    /* 0x74 */ BOOL _x1D;
-    /* 0x78 */ BOOL _x1E;
-    /* 0x7C */ BOOL FullBelt;
-    /* 0x80 */ BOOL _x20;
-    /* 0x84 */ BOOL HelpMenu;
-    /* 0x88 */ BOOL HelpScreenRedButton;
-    /* 0x8C */ BOOL HireIcons;
-    /* 0x90 */ BOOL MercMenu;
-    /* 0x94 */ BOOL UnusedScroll;
-};
-#endif // D2_DEFINED_D2UIFlagStrc
+#include "Source/globals/globals.h"
 
 namespace D2Client::GAME::Game {
 extern char s___AUSGAMEDATA___0070f56c[16];

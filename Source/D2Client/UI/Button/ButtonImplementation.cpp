@@ -16,9 +16,6 @@
 #include "Source/D2Client/UI/Button/ButtonImplementation.data.h"
 #include "Source/D2Client/UI/UIWidget.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpButtonOnActivate
 #define RECON_FPTD_fpButtonOnActivate
 typedef int (*fpButtonOnActivate)();
@@ -56,7 +53,7 @@ int __thiscall OnMouseDown(::ButtonImplementation * pThis, D2UIMouseMsgStrc * pM
     int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
     if (nMouseX >= pThis->nPosX && nMouseX <= pThis->nWidth + pThis->nPosX && nMouseY >= pThis->nPosY - pThis->nHeight && nMouseY <= pThis->nPosY) {
       pThis->bPressed = 1;
-      Sound::SOUND_PlaySound(SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
       return 1;
     }
 

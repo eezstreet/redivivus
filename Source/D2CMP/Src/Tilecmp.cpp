@@ -10,8 +10,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Headers/D2Arch.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -48,7 +46,6 @@ static_assert(offsetof(::D2TileLibraryHeaderStrc, nTiles) == DT1_HEADER_NTILES, 
 static_assert(offsetof(::D2TileLibraryEntryStrc, pSubTiles) == DT1_TILE_DATA_SIZE, "D2TileLibraryEntryStrc: the fields before pSubTiles keep their on-disk offsets");
 static_assert(offsetof(::D2GroundSubTileStrc, pPixelData) == DT1_SUBTILE_PIXEL_OFFSET, "D2GroundSubTileStrc: the fields before pPixelData keep their on-disk offsets");
 #endif
-
 
 #ifndef RECON_FPTD_pfnTilecmpPixelCallback
 #define RECON_FPTD_pfnTilecmpPixelCallback

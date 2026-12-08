@@ -12,7 +12,7 @@
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
 
-#include "Source/Storm/H/CCritSect.h"
+#include "Source/Storm/Storm.h"
 
 // Class templates
 template<class T> class TSLink;

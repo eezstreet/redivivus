@@ -36,79 +36,32 @@ struct D2BooksTxt;
 struct D2QualityItemsTxt;
 
 // Data types
-#ifndef D2_DEFINED_D2BooksTableStrc
-#define D2_DEFINED_D2BooksTableStrc
-struct D2BooksTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2BooksTxt * pTable;
-};
-
-#endif // D2_DEFINED_D2BooksTableStrc
-#ifndef D2_DEFINED_D2BooksTxt
-#define D2_DEFINED_D2BooksTxt
-struct D2BooksTxt {
-    /* 0x00 */ uint16_t name; // d2bs binfields FIELDTYPE_KEY_WORD
-    /* 0x02 */ char spellicon; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x03 */ uint8_t field_0x3;
-    /* 0x04 */ int pSpell; // d2bs binfields FIELDTYPE_INT
-    /* 0x08 */ int scrollskill; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x0C */ int bookskill; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x10 */ int basecost; // d2bs binfields FIELDTYPE_INT
-    /* 0x14 */ int costpercharge; // d2bs binfields FIELDTYPE_INT
-    /* 0x18 */ char scrollspellcode[4]; // d2bs binfields FIELDTYPE_RAW4
-    /* 0x1C */ char bookspellcode[4]; // d2bs binfields FIELDTYPE_RAW4
-};
-
-#endif // D2_DEFINED_D2BooksTxt
-#ifndef D2_DEFINED_D2GambleTableStrc
-#define D2_DEFINED_D2GambleTableStrc
-struct D2GambleTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ int * pTable; // rows of the gamble item list (item code per row)
-    /* 0x08 */ int anLevelLimit[100]; // per item level, the number of gamble rows whose level is at most that
-};
-
-#endif // D2_DEFINED_D2GambleTableStrc
-#ifndef D2_DEFINED_D2GemsTxt
-#define D2_DEFINED_D2GemsTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2GemsTxt {
-    /* 0x00 */ char name[32]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x20 */ char letter[6]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x26 */ uint8_t field_0x26;
-    /* 0x27 */ uint8_t field_0x27;
-    /* 0x28 */ int code; // d2bs binfields FIELDTYPE_CODE_INT
-    /* 0x2C */ uint8_t field_0x2c;
-    /* 0x2D */ uint8_t field_0x2d;
-    /* 0x2E */ char nummods; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x2F */ char transform; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x30 */ D2MagixAffixModStrc aWeaponMods[3]; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x60 */ D2MagixAffixModStrc aHelmMods[3]; // d2bs binfields FIELDTYPE_NAME_INT
-    /* 0x90 */ D2MagixAffixModStrc aShieldMods[3]; // d2bs binfields FIELDTYPE_NAME_INT
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2GemsTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/Items/ItemMods.h"
 #ifndef D2_DEFINED_D2ItemRatioTxt
 #define D2_DEFINED_D2ItemRatioTxt
 struct D2ItemRatioTxt {
-    /* 0x00 */ int Unique; // d2bs binfields FIELDTYPE_INT
-    /* 0x04 */ int UniqueDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x08 */ int UniqueMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x0C */ int Rare; // d2bs binfields FIELDTYPE_INT
-    /* 0x10 */ int RareDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x14 */ int RareMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x18 */ int Set; // d2bs binfields FIELDTYPE_INT
-    /* 0x1C */ int SetDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x20 */ int SetMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x24 */ int Magic; // d2bs binfields FIELDTYPE_INT
-    /* 0x28 */ int MagicDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x2C */ int MagicMin; // d2bs binfields FIELDTYPE_INT
-    /* 0x30 */ int HiQuality; // d2bs binfields FIELDTYPE_INT
-    /* 0x34 */ int HiQualityDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x38 */ int Normal; // d2bs binfields FIELDTYPE_INT
-    /* 0x3C */ int NormalDivisor; // d2bs binfields FIELDTYPE_INT
-    /* 0x40 */ short Version; // d2bs binfields FIELDTYPE_SHORT
-    /* 0x42 */ char Uber; // d2bs binfields FIELDTYPE_CHAR
-    /* 0x43 */ char Class_Specific; // d2bs binfields FIELDTYPE_CHAR
+    /* 0x00 */ int Unique; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x04 */ int UniqueDivisor; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x08 */ int UniqueMin; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x0C */ int Rare; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x10 */ int RareDivisor; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x14 */ int RareMin; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x18 */ int Set; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x1C */ int SetDivisor; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x20 */ int SetMin; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x24 */ int Magic; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x28 */ int MagicDivisor; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x2C */ int MagicMin; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x30 */ int HiQuality; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x34 */ int HiQualityDivisor; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x38 */ int Normal; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x3C */ int NormalDivisor; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_INT
+    /* 0x40 */ short Version; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_SHORT
+    /* 0x42 */ char Uber; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
+    /* 0x43 */ char Class_Specific; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_CHAR
 };
 
 #endif // D2_DEFINED_D2ItemRatioTxt
@@ -136,7 +89,7 @@ struct D2ItemStatCostDescPriorityStrc {
 #ifndef D2_DEFINED_D2LowQualityItemsTxt
 #define D2_DEFINED_D2LowQualityItemsTxt
 struct D2LowQualityItemsTxt {
-    /* 0x00 */ char Name[32]; // d2bs binfields FIELDTYPE_ASCII
+    /* 0x00 */ char Name[32]; // d2bs binfields eD2BinFieldInputType::FIELDTYPE_ASCII
     /* 0x20 */ uint16_t wNameStringId;
 };
 
@@ -149,39 +102,8 @@ struct D2LowQualityItemsTableStrc {
 };
 
 #endif // D2_DEFINED_D2LowQualityItemsTableStrc
-#ifndef D2_DEFINED_D2QualityItemsTableStrc
-#define D2_DEFINED_D2QualityItemsTableStrc
-struct D2QualityItemsTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2QualityItemsTxt * pTable;
-};
-
-#endif // D2_DEFINED_D2QualityItemsTableStrc
-#ifndef D2_DEFINED_D2QualityItemsTxt
-#define D2_DEFINED_D2QualityItemsTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2QualityItemsTxt {
-    /* 0x00 */ bool armor;
-    /* 0x01 */ bool weapon;
-    /* 0x02 */ bool shield;
-    /* 0x03 */ bool scepter;
-    /* 0x04 */ bool wand;
-    /* 0x05 */ bool staff;
-    /* 0x06 */ bool bow;
-    /* 0x07 */ bool boots;
-    /* 0x08 */ bool gloves;
-    /* 0x09 */ bool belt;
-    /* 0x0A */ uint8_t nummods;
-    /* 0x0B */ uint8_t field_0xb;
-    /* 0x0C */ D2MagixAffixModStrc mod[2];
-    /* 0x2C */ char effect1[32];
-    /* 0x4C */ char effect2[32];
-    /* 0x6C */ uint8_t field_0x6c;
-    /* 0x6D */ uint8_t field_0x6d;
-    /* 0x6E */ uint8_t field_0x6e;
-    /* 0x6F */ uint8_t field_0x6f;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2QualityItemsTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #ifndef D2_DEFINED_D2RareAffixTableStrc
 #define D2_DEFINED_D2RareAffixTableStrc
 struct D2RareAffixTableStrc {

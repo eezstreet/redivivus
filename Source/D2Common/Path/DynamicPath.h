@@ -23,18 +23,7 @@ enum class eCollisionFlags : uint16_t;
 enum class eD2UnitType : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2DynamicPathCoordsStrc
-#define D2_DEFINED_D2DynamicPathCoordsStrc
-struct D2DynamicPathCoordsStrc {
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-
-    /* 0x00 */ short nOffsetX;
-    /* 0x02 */ uint16_t nPosX;
-    /* 0x04 */ short nOffsetY;
-    /* 0x06 */ uint16_t nPosY;
-};
-
-#endif // D2_DEFINED_D2DynamicPathCoordsStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::PATH::DynamicPath {
 
 // Function declarations

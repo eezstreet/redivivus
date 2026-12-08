@@ -14,9 +14,6 @@
 #include "Source/D2Win/D2WinList.h"
 #include "Source/D2Win/Src/D2WinMain.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static HWND ghwndD2GFX_CachedWindow = 0; D2_STATIC_GUARD(ghwndD2GFX_CachedWindow, "ghwndD2GFX_CachedWindow");
 DC6 * gpOutOfGameBackgroundDC6 = 0; D2_GLOBAL_GUARD(gpOutOfGameBackgroundDC6, "gpOutOfGameBackgroundDC6");
 BOOL gbWindowed = 0; D2_GLOBAL_GUARD(gbWindowed, "gbWindowed");

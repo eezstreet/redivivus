@@ -27,19 +27,7 @@ typedef void (__stdcall *fpD2WinScrollbarOnChange)(struct D2UIMouseMsgStrc * pUn
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2WinTextBoxLineStrc
-#define D2_DEFINED_D2WinTextBoxLineStrc
-struct D2WinTextBoxLineStrc {
-    /* 0x00 */ uint16_t * apwszCells[5];
-    /* 0x14 */ int32_t nLineStyle;
-    /* 0x18 */ bool bIndent;
-    /* 0x19 */ uint8_t field_0x19;
-    /* 0x1A */ uint8_t field_0x1a;
-    /* 0x1B */ uint8_t field_0x1b;
-    /* 0x1C */ struct D2WinTextBoxLineStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2WinTextBoxLineStrc
+#include "Source/D2Win/D2Win.h"
 namespace D2Win::Src::D2WinTextBox {
 
 // Function declarations

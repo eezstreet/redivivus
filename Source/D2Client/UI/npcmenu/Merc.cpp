@@ -19,9 +19,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fnUnitIterCallback
 #define RECON_FPTD_fnUnitIterCallback
 typedef void (__fastcall *fnUnitIterCallback)(void * pUnit);
@@ -83,7 +80,7 @@ void __fastcall NPCMENU_SetSelectedMercIndex(uint16_t wMercNameId) {
 
 // 1.14d mac: 000c8d6b
 void __fastcall NPCMENU_MercItemFoundCb(D2UnitStrc * pUnit) {
-    if (!(pUnit && pUnit->nClassId == 0x13e && pUnit->eAnimMode.ePlayerMode == Walk)) {
+    if (!(pUnit && pUnit->nClassId == 0x13e && pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Walk)) {
       return;
     }
 
@@ -108,7 +105,7 @@ void __fastcall NPCMENU_HandleMercListPacket(D2GSPacketSrv0x8A * pPacket) {
       return;
     }
     if (gNpcMenuState.bInteractingWithNpc) {
-      pInteractedNpc = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, UNIT_MONSTER);
+      pInteractedNpc = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
     } else {
       pInteractedNpc = 0;
     }
@@ -116,7 +113,7 @@ void __fastcall NPCMENU_HandleMercListPacket(D2GSPacketSrv0x8A * pPacket) {
       return;
     }
 
-    Engine::Gfx::GFX_AddOverlayToUnit(pUnit, OVERLAY_npcalert, 3, 0, 0, 0, 0, 0);
+    Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_npcalert, 3, 0, 0, 0, 0, 0);
     if (pUnit->nClassId != 0x14b) {
       return;
     }
@@ -126,12 +123,12 @@ void __fastcall NPCMENU_HandleMercListPacket(D2GSPacketSrv0x8A * pPacket) {
       return;
     }
 
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_TheArcaneSanctuary, QUESTSTATE_Step0x08);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_Step0x08);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, QUEST_TheArcaneSanctuary, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState) {
       return;
     }
@@ -142,7 +139,7 @@ void __fastcall NPCMENU_HandleMercListPacket(D2GSPacketSrv0x8A * pPacket) {
       return;
     }
 
-    Sound::SOUND_PlaySound(static_cast<eD2Sounds>(static_cast<uint32_t>(SOUND_MUSIC_QUEST_MEPHISTO) | static_cast<uint32_t>(SOUND_EXPLOSION_LARGE_3)), pUnit, 0, 0, 0);
+    Sound::SOUND_PlaySound(static_cast<eD2Sounds>(static_cast<uint32_t>(eD2Sounds::SOUND_MUSIC_QUEST_MEPHISTO) | static_cast<uint32_t>(eD2Sounds::SOUND_EXPLOSION_LARGE_3)), pUnit, 0, 0, 0);
 }
 
 void __stdcall NPCMENU_ResurrectMerc() {
@@ -162,7 +159,7 @@ void __stdcall NPCMENU_ResurrectMerc() {
 
 // 1.14d mac: 000ca934
 int __stdcall NPCMENU_ShowMercResurrectDialog() {
-    Sound::SOUND_PlaySound(SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
     gnNpcMenuMercHireCost1 = gNpcMenuState.pMercListBox->pVtable->GetValue(gNpcMenuState.pMercListBox);
     gnNpcMenuMercHireCost2 = gNpcMenuState.nCurrentInteractedNpcGUID;
     if ((int)gnNpcMenuMercHireCost1 >= 10) {

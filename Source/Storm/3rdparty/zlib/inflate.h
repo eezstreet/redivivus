@@ -17,20 +17,7 @@ struct gz_header;
 struct z_stream;
 
 // Data types
-#ifndef D2_DEFINED_inflate_code
-#define D2_DEFINED_inflate_code
-struct inflate_code {
-    inflate_code() = default;
-    inflate_code(uint32_t v) { *reinterpret_cast<uint32_t*>(this) = v; }
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-    inflate_code(uint8_t a0, uint8_t a1, uint16_t a2) : op(a0), bits(a1), val(a2) {}
-
-    /* 0x00 */ uint8_t op; // operation, extra bits, table bits
-    /* 0x01 */ uint8_t bits; // bits in this part of the code
-    /* 0x02 */ uint16_t val; // offset in table or code value
-};
-
-#endif // D2_DEFINED_inflate_code
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 union inflateSync_Slotm8 {
     /* 0x00 */ uint8_t nLife0[4];

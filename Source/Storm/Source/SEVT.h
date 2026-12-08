@@ -21,45 +21,10 @@ typedef void (__stdcall *pfnSEvtHandler)(void * pData);
 #endif
 
 // Data types
-#ifndef D2_DEFINED_BREAKCMD
-#define D2_DEFINED_BREAKCMD
-D2_PACKED_BEGIN struct __attribute__((packed)) BREAKCMD {
-    /* 0x00 */ StormLinkStrc m_link;
-    /* 0x08 */ void * pData;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_BREAKCMD
-#ifndef D2_DEFINED_D2SevtHandlerNodeStrc
-#define D2_DEFINED_D2SevtHandlerNodeStrc
-struct D2SevtHandlerNodeStrc {
-    /* 0x00 */ uint32_t dwKey; // handler key matched against SEvtDispatch arg3
-    /* 0x04 */ uint32_t nPriority; // registration counter; chain is walked in descending order
-    /* 0x08 */ void (__stdcall *pfnHandler)(void *); // callback invoked with SEvtDispatch arg4
-    /* 0x0C */ struct D2SevtHandlerNodeStrc * pNext; // next node in the hash bucket chain
-};
-
-#endif // D2_DEFINED_D2SevtHandlerNodeStrc
-#ifndef D2_DEFINED_D2SevtHandlerTableStrc
-#define D2_DEFINED_D2SevtHandlerTableStrc
-struct D2SevtHandlerTableStrc {
-    /* 0x00 */ struct D2SevtHandlerNodeStrc * * pBuckets; // bucket heads, nBucketCount entries
-    /* 0x04 */ uint32_t nBucketCount; // power of two; bucket = key & (nBucketCount - 1)
-    /* 0x08 */ uint32_t nHandlerCount; // decremented by SEvtUnregisterHandler
-    /* 0x0C */ struct D2SevtHandlerTableStrc * pPrevState; // table saved by SEvtPushState, restored by SEvtPopState
-};
-
-#endif // D2_DEFINED_D2SevtHandlerTableStrc
-#ifndef D2_DEFINED_D2SevtTypeEntryStrc
-#define D2_DEFINED_D2SevtTypeEntryStrc
-struct D2SevtTypeEntryStrc {
-    /* 0x00 */ uint32_t dwType;
-    /* 0x04 */ uintptr_t dwSubType;
-    /* 0x08 */ uint32_t dwSequence;
-    /* 0x0C */ struct D2SevtHandlerTableStrc * pHandlerTable;
-    /* 0x10 */ struct D2SevtTypeEntryStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2SevtTypeEntryStrc
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 D2_PACKED_BEGIN struct __attribute__((packed)) StormBreakCmdStrc {
     /* 0x00 */ StormLinkStrc link;

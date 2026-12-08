@@ -23,27 +23,8 @@ typedef uint32_t eD2BodyLocDWORD;
 enum class eD2UnitStat : uint32_t;
 
 // Data types
-#ifndef D2_DEFINED_D2BeltsEntryStrc
-#define D2_DEFINED_D2BeltsEntryStrc
-struct D2BeltsEntryStrc {
-    /* 0x00 */ int nLeft;
-    /* 0x04 */ int nRight;
-    /* 0x08 */ int nTop;
-    /* 0x0C */ int nBottom;
-};
-
-#endif // D2_DEFINED_D2BeltsEntryStrc
-#ifndef D2_DEFINED_D2BeltsTxt
-#define D2_DEFINED_D2BeltsTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2BeltsTxt {
-    /* 0x00 */ uint8_t nIndex;
-    /* 0x01 */ uint8_t pad0x01[3];
-    /* 0x04 */ uint8_t nBoxes;
-    /* 0x05 */ uint8_t pad0x05[3];
-    /* 0x08 */ D2BeltsEntryStrc beltBoxes[16];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2BeltsTxt
+#include "Source/D2Common/DataTbls/BeltsTbls.h"
+#include "Source/D2Common/DataTbls/BeltsTbls.h"
 namespace D2Client::UI::Panel {
 
 // Function declarations

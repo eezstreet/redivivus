@@ -5,19 +5,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA5Q4Strc) == 0x90, "D2_NEW_AT(D2QuestDataA5Q4Strc): the 32-bit layout must be the 0x90 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -31,11 +21,11 @@ namespace D2Game::Quests::QUESTS::A5Q4 {
 int __fastcall Q34_NotifyQuestState(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
-    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
+    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -50,20 +40,20 @@ int __fastcall Q34_NotifyQuestState(::SGAMEDATA * pGame, D2UnitStrc * pUnit, voi
 // 1.14d mac: 00240671
 bool __fastcall Q34_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2BitBufferStrc * pBitBufferEx, BYTE * pbyStatusCode) {
     *pbyStatusCode = '\0';
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1) {
       return true;
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (!BVar1) {
-      BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+      BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!BVar1) {
         if (pQuestData->bIsNotIntroduction == '\0') {
           return true;
         }
 
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BetrayalOfHaggorath, QUESTSTATE_CannotCompleteQuestInGame);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (BVar1) {
           *pbyStatusCode = '\f';
           return true;
@@ -77,7 +67,7 @@ bool __fastcall Q34_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
       }
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x04);
+    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x04);
     *pbyStatusCode = BVar1 != 0 ? 5 : 4;
     return true;
 }
@@ -93,7 +83,7 @@ static bool __stdcall Q34_SpawnNihlathakPortal(D2QuestDataStrc * pQuestData, D2U
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPosY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nPosY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -102,7 +92,7 @@ static bool __stdcall Q34_SpawnNihlathakPortal(D2QuestDataStrc * pQuestData, D2U
     }
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPosX = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nPosX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -113,7 +103,7 @@ static bool __stdcall Q34_SpawnNihlathakPortal(D2QuestDataStrc * pQuestData, D2U
     BOOL BVar1 = 1;
     int32_t nClassId = 0x3c;
     D2UnitStrc** ppPortal = 0;
-    eD2LevelId eLevel = LEVEL_NihlathaksTemple;
+    eD2LevelId eLevel = eD2LevelId::LEVEL_NihlathaksTemple;
     nPosY += 5;
     nPosX += 10;
     BVar1 = SKILLS::SkillsServer::SERVER_SpawnPortal(pQuestData->pGame, nullptr, D2Common::Units::UNITS_GetRoom(pUnit), nPosX, nPosY, eLevel, ppPortal, nClassId, BVar1);
@@ -149,36 +139,36 @@ void __fastcall Q34_Callback02_NpcDeactivate(D2QuestDataStrc * pQuestData, D2Que
 BOOL __fastcall Q34_UpdateQuestStep(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestState) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bQuestState) {
         return 0;
       }
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BetrayalOfHaggorath);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
     if (!pQuestData) {
       return 0;
     }
     if (pQuestData->nStateFlag == 2) {
       /* SetQuestState(Betrayal q0x26, Step0x02=2): mirror in-memory nStateFlag==2
-                         into player quest log */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x02);
+                         into player quest log */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pQuestData->nStateFlag == 3) {
       /* SetQuestState(Betrayal q0x26, Step0x03=3): mirror in-memory nStateFlag==3
-                         into player quest log */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x03);
+                         into player quest log */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x03);
     }
 
     return 0;
@@ -235,9 +225,9 @@ void __fastcall Q34_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       pQuestData->nQuestPacketFlags = '\0';
       QUEST_SetStateAndBroadcast(pQuestData, (uint32_t)pQuestData->nStateFlagPrev, nullptr, (::fpExecuteOnUnitFunction)Q34_NotifyQuestState, 1);
       /* SetQuestState(Betrayal q0x26, Step0x04=4): on Nihlathak "return after kill"
-                         dialog (0x4eb4), mark talked-to-after-kill step */ D2Common::QuestRecord::SetQuestState(GetQuestBitBuffer(pQuestData->pGame, pQuestArgs->pPlayer), QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x04);
+                         dialog (0x4eb4), mark talked-to-after-kill step */ D2Common::QuestRecord::SetQuestState(GetQuestBitBuffer(pQuestData->pGame, pQuestArgs->pPlayer), eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x04);
       /* GetQuestState(Betrayal q0x26, JustCompleted=0xd): if Nihlathak already dead,
-                         jump straight to state-flag 5 (done) */ bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestData->pGame, pQuestArgs->pPlayer), QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+                         jump straight to state-flag 5 (done) */ bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestData->pGame, pQuestArgs->pPlayer), eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
       if (bQuestState) {
         set_final_state:
         QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a5q4.cpp", 0x12a);
@@ -245,8 +235,8 @@ void __fastcall Q34_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         return;
       }
       if (pQuestData->bIsNotIntroduction == '\0') {
-        eQuestState = QUESTSTATE_RewardAwaits;
-        nQuestId = QUEST_BetrayalOfHaggorath;
+        eQuestState = eD2QuestState::QUESTSTATE_RewardAwaits;
+        nQuestId = eD2Quests::QUEST_BetrayalOfHaggorath;
         /* GetQuestState(Betrayal q0x26, RewardAwaits=1): intro-path fallback — reward
                          already pending also -> state-flag 5 */ bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestData->pGame, pQuestArgs->pPlayer), nQuestId, eQuestState);
         if (bQuestState) {
@@ -267,25 +257,25 @@ void __fastcall Q34_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGame = pQuestData->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
-    BOOL bIsCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+    BOOL bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bIsCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
     if (!pQuestArgs->pTarget) {
       nTargetClassId = -1;
     } else {
       nTargetClassId = pQuestArgs->pTarget->nClassId;
     }
 
-    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_Completed);
+    BOOL bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Completed);
     if (!bIsJustCompleted) {
-      bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_RewardAwaits);
+      bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bIsJustCompleted) {
         return;
       }
     }
     if (nTargetClassId == 0x200 && pQuestData->nStateFlag == 1) {
-      bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bPrisonComplete) {
-        bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+        bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
         if (!bPrisonComplete) {
           AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x200, 0);
           return;
@@ -293,9 +283,9 @@ void __fastcall Q34_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       }
     } else {
       int32_t nPlayerGUID;
-      bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      bIsJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bIsJustCompleted) {
-        bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x04);
+        bPrisonComplete = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x04);
         if (!bPrisonComplete) {
           AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 3);
           return;
@@ -345,17 +335,17 @@ BOOL __fastcall Q34_CheckNearNihlathak(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
       return 0;
     }
 
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_CannotCompleteQuestInGame);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
     if (bQuestState) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return 0;
     }
 
-    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BetrayalOfHaggorath);
+    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
     D2QuestDataA5Q4Strc* pBetrayalQuest = pPlayerData->pQuestSpecificData.pA5Q4;
     char bIsNearNihlathak = '\0';
     if (pRoom == (D2RoomStrc*)pBetrayalQuest->pRoomTarget) {
@@ -377,25 +367,25 @@ BOOL __fastcall Q34_CheckNearNihlathak(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_Completed);
-    if (!(bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_RewardAwaits) , bQuestState != 0))) {
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Completed);
+    if (!(bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_RewardAwaits) , bQuestState != 0))) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState) {
       return 0;
     }
 
     /* SetQuestState(Betrayal q0x26, RewardAwaits=1): player near dead Nihlathak ->
-                         grant completion */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+                         grant completion */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     /* SetQuestState(Betrayal q0x26, JustCompleted=0xd): fire completion FX for
-                         nearby player */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+                         nearby player */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
     return 0;
 }
 
@@ -404,22 +394,22 @@ BOOL __fastcall Q34_CheckNearNihlathak(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
 void __fastcall Q34_SetCompleteForPartyMember(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    BOOL bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestStateResult == 1) {
       return;
     }
 
-    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_CannotCompleteQuestInGame);
+    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
     if (bQuestStateResult == 1) {
       return;
     }
 
-    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestStateResult == 1) {
       return;
     }
 
-    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bQuestStateResult == 1) {
       return;
     }
@@ -430,44 +420,44 @@ void __fastcall Q34_SetCompleteForPartyMember(::SGAMEDATA * pGame, D2UnitStrc * 
     }
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == LEVEL_None) {
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct neAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (neAct != ACT_V) {
+    if (neAct != eAct::ACT_V) {
       return;
     }
 
-    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_Completed);
+    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestStateResult) {
-      bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_RewardAwaits);
+      bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bQuestStateResult) {
         return;
       }
     }
 
-    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestStateResult) {
       return;
     }
 
-    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+    bQuestStateResult = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestStateResult) {
       return;
     }
 
     /* SetQuestState(Betrayal q0x26, RewardAwaits=1): grant kill credit to self
-                         party member */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+                         party member */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     /* SetQuestState(Betrayal q0x26, JustCompleted=0xd): trigger completion
-                         FX/propagation for self party member */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+                         FX/propagation for self party member */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
 }
 
 // Q34_PropagateCompleteToParty (Betrayal of Harrogath). Per-player: if this player has the Betrayal JustCompleted bit, propagates completion to every party member via Q34_SetCompleteForPartyMember. Shares the Nihlathak kill credit with the party.
 // 1.14d mac: 00244c1f
 BOOL __fastcall Q34_PropagateCompleteToParty(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pUnit);
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
     if (BVar2) {
       uint16_t nPartyId;
       nPartyId = UNIT::SUnit::GetPartyId(pUnit);
@@ -484,14 +474,14 @@ BOOL __fastcall Q34_PropagateCompleteToParty(::SGAMEDATA * pGame, D2UnitStrc * p
 BOOL __fastcall Q34_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
         if (bQuestState != 1) {
           /* SetQuestState(Betrayal q0x26, CannotCompleteQuestInGame=0xe): player absent
-                         at Nihlathak kill forfeits self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_CannotCompleteQuestInGame);
+                         at Nihlathak kill forfeits self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
           QUEST_SendQuestStatePacket(pUnit, 0x22, 0);
         }
       }
@@ -504,7 +494,7 @@ BOOL __fastcall Q34_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, v
 // 1.14d mac: 00244d4a
 BOOL __fastcall Q34_PlayCompletionSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bQuestState) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x52, pUnit);
     }
@@ -544,7 +534,7 @@ void __fastcall Q34_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q34_PropagateCompleteToParty);
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q34_SetCannotComplete);
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q34_PlayCompletionSound);
-    QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_BetrayalOfHaggorath, QUESTSTATE_JustCompleted);
+    QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_JustCompleted);
     NotifyPlayersAboutEvent(pQuestData->pGame, 0x11);
     QUEST_SetStateFlag(pQuestData, 4, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a5q4.cpp", 0x247);
     if (pDVar1->bNihlathakSpeakTimerAdded) {
@@ -561,27 +551,27 @@ bool __fastcall Q34_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
     if (nTargetClassId == 0x200) {
       BOOL BVar1;
       if (pQuestData->nStateFlag == 1) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_Completed);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Completed);
         if (!BVar1) {
-          BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_PrisonOfIce, QUESTSTATE_RewardAwaits);
+          BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_RewardAwaits);
           if (!BVar1) {
             return false;
           }
         }
 
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
         if (BVar1) {
           return false;
         }
 
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       } else {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
         if (!BVar1) {
           return false;
         }
 
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x04);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x04);
       }
       if (!BVar1) {
         return true;
@@ -595,7 +585,7 @@ bool __fastcall Q34_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
 // 1.14d mac: 0023fba3
 void __fastcall Q34_SpawnNihlathakPortalTimer(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2QuestDataA5Q4Strc* pQuestSpecificData;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BetrayalOfHaggorath);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
     if (!(pQuestData && pQuestData->pQuestSpecificData.pA5Q4->bNotifiedCompletion)) {
       return;
     }
@@ -628,7 +618,7 @@ void __fastcall Q34_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
       pGame = pQuestArgs->pGame;
       pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
       pWaypoint = pPlayerData->pWaypoint[pGame->nDifficulty];
-      bQuestState = D2Common::Waypoints::FindWaypointIdByLevelId(LEVEL_HallsOfPain, (int16_t*)&nWaypointId);
+      bQuestState = D2Common::Waypoints::FindWaypointIdByLevelId(eD2LevelId::LEVEL_HallsOfPain, (int16_t*)&nWaypointId);
       if (bQuestState) {
         _bHasWaypoint = D2Common::Waypoints::CheckWaypoint(pWaypoint, (uint16_t)nWaypointId);
         if (!_bHasWaypoint) {
@@ -641,9 +631,9 @@ void __fastcall Q34_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
       pSVar1 = pQuestArgs->pGame;
       pDVar2 = D2Common::Units::GetPlayerData(t2_c0);
       pBitBuffer = pDVar2->pQuestRecord[pSVar1->nDifficulty];
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Step0x03);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Step0x03);
         if (bQuestState) {
           pA5Q4Data->bNotifiedCompletion = 1;
           QUEST_SetStateAndBroadcast(pQuestData, 2, nullptr, (::fpExecuteOnUnitFunction)Q34_NotifyQuestState, 1);
@@ -651,7 +641,7 @@ void __fastcall Q34_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
           return;
         }
 
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Step0x02);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Step0x02);
         if (bQuestState) {
           pA5Q4Data->bNotifiedCompletion = 1;
           QUEST_SetStateAndBroadcast(pQuestData, 1, nullptr, (::fpExecuteOnUnitFunction)Q34_NotifyQuestState, 1);
@@ -698,12 +688,12 @@ void __fastcall Q34_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     D2QuestDataA5Q4Strc* pQuestSpecificData = D2_NEW_POOL_AT(pSVar1->pMemoryPool, D2QuestDataA5Q4Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a5q4.cpp", 0x30d);
     pQuestData->pQuestSpecificData.pA5Q4 = pQuestSpecificData;
-    pQuestData->nQuestIdReal = QUEST_BetrayalOfHaggorath;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_BetrayalOfHaggorath;
     pQuestData->fpStatusFilter = Q34_StatusFilter;
     pQuestData->nInitNo = 4;
     pQuestData->fpActiveFilter = Q34_ActiveFilter;
     pQuestData->fpSequenceFilter = Q34_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_SiegeOnHaggorath);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_SiegeOnHaggorath);
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
     QUESTGUID_SetPlayerCountToZero(&pQuestSpecificData->sQuestGUID);
 }
@@ -714,17 +704,17 @@ void __fastcall Q34_ClaimReward(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
     /* SetQuestState(Betrayal q0x26, Completed=0): mark quest finished on reward
-                         claim */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_Completed);
+                         claim */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_Completed);
     /* UnsetQuestState(Betrayal q0x26, RewardAwaits=1): clear pending-reward now
-                         that it's collected */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_RewardAwaits);
+                         that it's collected */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits);
     /* GetQuestState(Betrayal q0x26, FinishedInPreviousGame=0xf): read-only probe
-                         (result unused) */ D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BetrayalOfHaggorath, QUESTSTATE_FinishedInPreviousGame);
+                         (result unused) */ D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
 }
 
 // Q34_OnNihlathakAI (Betrayal of Harrogath). Nihlathak AI hook: while in intro and prev-state < 3, broadcasts state-flag 3 (Q34_NotifyQuestState) — advances the quest when the player engages Nihlathak. No QuestRecord access.
 // 1.14d mac: 00240859
 void __fastcall Q34_OnNihlathakAI(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BetrayalOfHaggorath);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
     if (!(pQuestData && pQuestData->bIsNotIntroduction != '\0' && pQuestData->nStateFlagPrev < 3)) {
       return;
     }
@@ -739,7 +729,7 @@ void __fastcall Q34_NpcSpawnPortalInAct5(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     int nUnitPosY;
     int nUnitPosX;
     int nPortalSpawned;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BetrayalOfHaggorath);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
     D2QuestDataA5Q4Strc* pA5Q4Data = pQuestData->pQuestSpecificData.pA5Q4;
     if (!pA5Q4Data->bHallsOfPainWaypoint) {
       return;
@@ -748,12 +738,12 @@ void __fastcall Q34_NpcSpawnPortalInAct5(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     eAct eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevelId);
-    if (eActNo != ACT_V) {
+    if (eActNo != eAct::ACT_V) {
       return;
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPosY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPosY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -762,7 +752,7 @@ void __fastcall Q34_NpcSpawnPortalInAct5(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     }
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPosX = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPosX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -773,7 +763,7 @@ void __fastcall Q34_NpcSpawnPortalInAct5(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     BOOL bIgnoreSpawnLocation = 1;
     int32_t nClassId = 0x3c;
     D2UnitStrc** ppPortalOut = 0;
-    eLevelId = LEVEL_NihlathaksTemple;
+    eLevelId = eD2LevelId::LEVEL_NihlathaksTemple;
     int nPortalY = nUnitPosY + 5;
     nUnitPosX += 10;
     bIgnoreSpawnLocation = SKILLS::SkillsServer::SERVER_SpawnPortal(pGame, nullptr, D2Common::Units::UNITS_GetRoom(pUnit), nUnitPosX, nPortalY, eLevelId, ppPortalOut, nClassId, bIgnoreSpawnLocation);

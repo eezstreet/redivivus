@@ -5,9 +5,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Storm/Source/SSTR.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static int gdwUTF8ConversionTab[6] = { 0x0, 0x3080, 0xe2080, 0x3c82080, -0x5f7df80, -0x7df7df80 }; D2_STATIC_GUARD(gdwUTF8ConversionTab, "gdwUTF8ConversionTab");
 static uint8_t gaUTF8ByteCountTable[256] = {
     0x0,

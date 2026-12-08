@@ -4,7 +4,7 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/FieldTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgTileDataStrc.h"
 #include "Source/D2Common/Drlg/Transform.h"
 #include "Source/D2Common/Path/DynamicPath.h"
@@ -12,18 +12,10 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(D2DrlgRoomCoordsStrc) == 0x20, "D2DrlgRoomCoordsStrc is 0x20 bytes on x86");
 static_assert(sizeof(void*) != 4 || offsetof(D2RoomCollisionGridStrc, aMap) == 0x24, "the collision map starts at 0x24 on x86");
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
 
 #ifndef RECON_FPTD_pfnUnitProximityTest
 #define RECON_FPTD_pfnUnitProximityTest
@@ -34,7 +26,6 @@ typedef int32_t (__fastcall *pfnUnitProximityTest)(D2UnitStrc * pUnit, void * pC
 #define RECON_FPTD_fpMissileSrvDoFuncData
 typedef int (__fastcall *fpMissileSrvDoFuncData)(D2UnitStrc * pUnit, void * pContext);
 #endif
-
 
 namespace D2Common::Collision {
 
@@ -143,15 +134,15 @@ static void __stdcall TileLibrary_SetupCollision(D2DrlgTileDataStrc * pTileData,
           TileLibrary_AddCollision(nRelX, nRelY, pTileData[nTile].pTileLibraryEntry, pCollisionMap);
         }
 
-        int nCollisionFlags = static_cast<int>(COLBIT_NONE);
+        int nCollisionFlags = static_cast<int>(eCollisionFlags::COLBIT_NONE);
         if (pTileData[nTile].nFlags & 2) {
-          nCollisionFlags = static_cast<int>(COLBIT_PRESET);
+          nCollisionFlags = static_cast<int>(eCollisionFlags::COLBIT_PRESET);
         }
         if (pTileData[nTile].nFlags & 0x40) {
-          nCollisionFlags |= COLBIT_WALL;
+          nCollisionFlags |= eCollisionFlags::COLBIT_WALL;
         }
         if (pTileData[nTile].nFlags & 0x80) {
-          nCollisionFlags |= COLBIT_MISSILE_BARRIER;
+          nCollisionFlags |= eCollisionFlags::COLBIT_MISSILE_BARRIER;
         }
         if (nCollisionFlags) {
           AddCollisionFlagToCoords(nRelX, nRelY, pCollisionMap, (eCollisionFlags)nCollisionFlags);
@@ -252,7 +243,7 @@ void __fastcall FreeRoomCollisionGrid(D2PoolManagerStrc * pMemory, D2RoomStrc * 
 static D2_INLINE eCollisionFlags __stdcall COLLISN_CheckCellMask_RegArgs(D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t eCollisionFlag) {
     D2RoomStrc* pBetterRoom = DRLGROOM_FindBetterNearbyRoom(pRoom, nX, nY);
     if (!pBetterRoom) {
-      return COLLISION_INVALID;
+      return eCollisionFlags::COLLISION_INVALID;
     }
 
     D2RoomCollisionGridStrc* pCollisionMap = DUNGEON::Dungeon::DRLGROOM_GetCollisionGridFromRoom(pBetterRoom);
@@ -260,7 +251,7 @@ static D2_INLINE eCollisionFlags __stdcall COLLISN_CheckCellMask_RegArgs(D2RoomS
       return pCollisionMap->pMapStart[(nY - pCollisionMap->sCoords.dwYStart) * pCollisionMap->sCoords.dwXSize - pCollisionMap->sCoords.dwXStart + nX] & (eCollisionFlags)eCollisionFlag;
     }
 
-    return COLLISION_INVALID;
+    return eCollisionFlags::COLLISION_INVALID;
 }
 
 // 1.14d mac: 001362bf
@@ -306,7 +297,7 @@ static inline eCollisionFlags COLLISN_GetCellMaskInline(D2RoomStrc * pRoom, int3
       }
     }
 
-    return COLLISION_INVALID;
+    return eCollisionFlags::COLLISION_INVALID;
 }
 
 eCollisionFlags __stdcall CheckCollision_BlockPlayerMissile(D2RoomStrc * pRoom, int32_t nX, int32_t nY, eCollisionFlags eCollisionFlag) {
@@ -345,7 +336,7 @@ void __stdcall RemoveCollision(D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32
 
 // 1.14d mac: 00138f48
 static eCollisionFlags __stdcall CollisionGrid_CheckCollision_BoundingBox(D2RoomCollisionGridStrc * pCollisionMap, D2BoundingBoxStrc * pBoundingBox, eCollisionFlags eCollisionFlag) {
-    eCollisionFlags eResult = COLBIT_NONE;
+    eCollisionFlags eResult = eCollisionFlags::COLBIT_NONE;
     int nEndY = pBoundingBox->nTop - pCollisionMap->sCoords.dwYStart;
     int nBeginY = pBoundingBox->nBottom - pCollisionMap->sCoords.dwYStart;
     int nEndX = pBoundingBox->nRight - pCollisionMap->sCoords.dwXStart;
@@ -502,7 +493,7 @@ int32_t __fastcall CheckCollision_BlockPlayer_BoundingBox(D2RoomStrc * pRoom, D2
     }
 
     eCollisionFlags eCheckResult = CollisionGrid_CheckCollision_BoundingBox(pCollisionMap, aBboxSplit, (eCollisionFlags)eCollisionFlag);
-    if (eCheckResult != COLBIT_NONE) {
+    if (eCheckResult != eCollisionFlags::COLBIT_NONE) {
       return 1;
     }
 
@@ -828,24 +819,24 @@ eCollisionFlags __stdcall CheckCollision_BlockAll_Type(D2RoomStrc * pRoom, int32
     eCollisionFlags eSmallNoPresenceResult;
     int32_t nBlockPlayerMissileResult;
     switch (nType) {
-      case COLLISION_PATTERN_NONE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_NONE:
         nBlockPlayerMissileResult = static_cast<int32_t>(COLLISN_CheckCellMaskOrBlocked(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag));
       return (eCollisionFlags)nBlockPlayerMissileResult;
-      case COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
 
-      case COLLISION_PATTERN_SMALL_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_PET_PRESENCE:
         eCollisionResult = CheckCollision_Cross(pRoom, nX, nY, eCollisionFlag);
       return eCollisionResult;
-      case COLLISION_PATTERN_BIG_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_UNIT_PRESENCE:
 
-      case COLLISION_PATTERN_BIG_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_PET_PRESENCE:
         eCollisionResult = CheckCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       return eCollisionResult;
-      case COLLISION_PATTERN_SMALL_NO_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_NO_PRESENCE:
         eSmallNoPresenceResult = CheckCollision_Cross(pRoom, nX, nY, eCollisionFlag);
       return eSmallNoPresenceResult;
       default:
-        return COLLISION_ALL;
+        return eCollisionFlags::COLLISION_ALL;
     }
 }
 
@@ -856,20 +847,20 @@ int32_t __stdcall CheckCollision_BlockPlayer_Type(D2RoomStrc * pRoom, int32_t nX
     eCollisionFlags eBlockResult;
     uint32_t dwCellResult;
     switch (nType) {
-      case COLLISION_PATTERN_NONE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_NONE:
         dwCellResult = static_cast<uint32_t>(COLLISN_CheckCellMaskOrBlocked(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag));
       return (uint16_t)dwCellResult;
-      case COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
 
-      case COLLISION_PATTERN_SMALL_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_PET_PRESENCE:
         _eBlockResult = CheckCollision_BlockPlayer_Cross(pRoom, nX, nY, eCollisionFlag);
       return _eBlockResult;
-      case COLLISION_PATTERN_BIG_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_UNIT_PRESENCE:
 
-      case COLLISION_PATTERN_BIG_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_PET_PRESENCE:
         _eBlockResult = CheckCollision_BlockPlayer_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       return _eBlockResult;
-      case COLLISION_PATTERN_SMALL_NO_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_NO_PRESENCE:
         _eBlockResult = CheckCollision_BlockPlayer_Cross(pRoom, nX, nY, eCollisionFlag);
       return _eBlockResult;
       default:
@@ -883,20 +874,20 @@ eCollisionFlags __stdcall CheckCollision_BlockAll_Width(D2RoomStrc * pRoom, int3
     eCollisionFlags eBoundingBoxResult;
     int32_t eInternalCheckResult;
     switch (nWidth) {
-      case COLLISION_UNIT_SIZE_NONE:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_NONE:
         eInternalCheckResult = static_cast<int32_t>(COLLISN_CheckCellMaskOrBlocked(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag));
       return (eCollisionFlags)eInternalCheckResult;
-      case COLLISION_UNIT_SIZE_POINT:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_POINT:
         eInternalCheckResult = static_cast<int32_t>(COLLISN_CheckCellMaskOrBlocked(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag));
       return (eCollisionFlags)eInternalCheckResult;
-      case COLLISION_UNIT_SIZE_SMALL:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL:
         eCheckResult2 = CheckCollision_Cross(pRoom, nX, nY, eCollisionFlag);
       return eCheckResult2;
-      case COLLISION_UNIT_SIZE_BIG:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_BIG:
         eBoundingBoxResult = CheckCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       return eBoundingBoxResult;
       default:
-        return COLLISION_ALL;
+        return eCollisionFlags::COLLISION_ALL;
     }
 }
 
@@ -1496,17 +1487,17 @@ void __fastcall COLLISION_FindFreeCoordSpiral(D2RoomStrc * pRoom, POINT * pPoint
 void __stdcall AddCollision_Width(D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD2CollisionUnitSize nWidth, int32_t eCollisionFlag) {
     D2BoundingBoxStrc sBox;
     switch (nWidth) {
-      case COLLISION_UNIT_SIZE_POINT:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_POINT:
         {
           COLLISN_SetCellMask(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag);
           break;
         }
-      case COLLISION_UNIT_SIZE_SMALL:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL:
         {
           AddCollision_Cross(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag);
           return;
         }
-      case COLLISION_UNIT_SIZE_BIG:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_BIG:
         {
           BoundingBox(&sBox, nX, nY, 3, 3);
           AddCollision_BoundingBox(pRoom, &sBox, eCollisionFlag);
@@ -1520,41 +1511,41 @@ void __stdcall AddCollision_Width(D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD
 void __stdcall AddCollision_Type(D2RoomStrc * pRoom, int32_t nX, int32_t nY, eD2CollisionShapeType nType, int32_t eCollisionFlag) {
     eCollisionFlags eCollisionFlag_00 = (eCollisionFlags)eCollisionFlag;
     switch (nType) {
-      case COLLISION_PATTERN_NONE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_NONE:
         return;
-      case COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
         AddCollision_Cross(pRoom, nX, nY, eCollisionFlag_00);
       if (eCollisionFlag) {
-        COLLISN_SetCellMask(pRoom, nX, nY, COLLIDE_UNIT_RELATED);
+        COLLISN_SetCellMask(pRoom, nX, nY, eCollisionFlags::COLLIDE_UNIT_RELATED);
         return;
       }
 
       break;
-      case COLLISION_PATTERN_BIG_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_UNIT_PRESENCE:
         AddCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       if (eCollisionFlag) {
-        AddCollision_Cross(pRoom, nX, nY, COLLIDE_UNIT_RELATED);
+        AddCollision_Cross(pRoom, nX, nY, eCollisionFlags::COLLIDE_UNIT_RELATED);
         return;
       }
 
       break;
-      case COLLISION_PATTERN_SMALL_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_PET_PRESENCE:
         AddCollision_Cross(pRoom, nX, nY, eCollisionFlag_00);
       if (eCollisionFlag) {
-        COLLISN_SetCellMask(pRoom, nX, nY, COLLIDE_PET);
+        COLLISN_SetCellMask(pRoom, nX, nY, eCollisionFlags::COLLIDE_PET);
         return;
       }
 
       break;
-      case COLLISION_PATTERN_BIG_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_PET_PRESENCE:
         AddCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       if (eCollisionFlag) {
-        AddCollision_Cross(pRoom, nX, nY, COLLIDE_PET);
+        AddCollision_Cross(pRoom, nX, nY, eCollisionFlags::COLLIDE_PET);
         return;
       }
 
       break;
-      case COLLISION_PATTERN_SMALL_NO_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_NO_PRESENCE:
         AddCollision_Cross(pRoom, nX, nY, eCollisionFlag_00);
       break;
       default:
@@ -1569,15 +1560,15 @@ void __stdcall RemoveCollision_Width(D2RoomStrc * pRoom, int32_t nX, int32_t nY,
     }
 
     switch (nWidth) {
-      case COLLISION_UNIT_SIZE_NONE:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_NONE:
         return;
-      case COLLISION_UNIT_SIZE_POINT:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_POINT:
         COLLISN_ClearCellMask(pRoom, nX, nY, (eCollisionFlags)eCollisionFlag);
         return;
-      case COLLISION_UNIT_SIZE_SMALL:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_SMALL:
         RemoveCollision_Cross(pRoom, nX, nY, eCollisionFlag);
         return;
-      case COLLISION_UNIT_SIZE_BIG:
+      case eD2CollisionUnitSize::COLLISION_UNIT_SIZE_BIG:
         RemoveCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
         return;
     }
@@ -1591,17 +1582,17 @@ void __stdcall RemoveCollision_Type(D2RoomStrc * pRoom, int32_t nX, int32_t nY, 
     }
 
     switch (nType) {
-      case COLLISION_PATTERN_NONE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_NONE:
         break;
-      case COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_UNIT_PRESENCE:
         RemoveCollision_Cross(pRoom, nX, nY, eCollisionFlag);
       if (eCollisionFlag) {
-        COLLISN_ClearCellMask(pRoom, nX, nY, COLLIDE_UNIT_RELATED);
+        COLLISN_ClearCellMask(pRoom, nX, nY, eCollisionFlags::COLLIDE_UNIT_RELATED);
         return;
       }
 
       break;
-      case COLLISION_PATTERN_BIG_UNIT_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_UNIT_PRESENCE:
         RemoveCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       if (eCollisionFlag) {
         RemoveCollision_Cross(pRoom, nX, nY, 0x1000);
@@ -1609,15 +1600,15 @@ void __stdcall RemoveCollision_Type(D2RoomStrc * pRoom, int32_t nX, int32_t nY, 
       }
 
       break;
-      case COLLISION_PATTERN_SMALL_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_PET_PRESENCE:
         RemoveCollision_Cross(pRoom, nX, nY, eCollisionFlag);
       if (eCollisionFlag) {
-        COLLISN_ClearCellMask(pRoom, nX, nY, COLLIDE_PET);
+        COLLISN_ClearCellMask(pRoom, nX, nY, eCollisionFlags::COLLIDE_PET);
         return;
       }
 
       break;
-      case COLLISION_PATTERN_BIG_PET_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_BIG_PET_PRESENCE:
         RemoveCollision_BoundingBox1(pRoom, nX, nY, eCollisionFlag);
       if (eCollisionFlag) {
         RemoveCollision_Cross(pRoom, nX, nY, 0x2000);
@@ -1625,7 +1616,7 @@ void __stdcall RemoveCollision_Type(D2RoomStrc * pRoom, int32_t nX, int32_t nY, 
       }
 
       break;
-      case COLLISION_PATTERN_SMALL_NO_PRESENCE:
+      case eD2CollisionShapeType::COLLISION_PATTERN_SMALL_NO_PRESENCE:
         RemoveCollision_Cross(pRoom, nX, nY, eCollisionFlag);
       break;
       default:
@@ -1636,7 +1627,7 @@ void __stdcall RemoveCollision_Type(D2RoomStrc * pRoom, int32_t nX, int32_t nY, 
 eCollisionFlags __fastcall RemoveGetCollision_Width(D2RoomStrc * pRoom, int32_t nOldX, int32_t nOldY, int32_t nNewX, int32_t nNewY, eD2CollisionUnitSize nWidth, int32_t eCollisionFlag, int32_t eCollFlags) {
     RemoveCollision_Width(pRoom, nOldX, nOldY, nWidth, eCollisionFlag);
     eCollisionFlags eCollisionResult = CheckCollision_BlockAll_Width(pRoom, nNewX, nNewY, nWidth, eCollFlags);
-    if ((eCollisionResult & (COLBIT_MISSILE_BARRIER | COLBIT_WALL)) != COLBIT_NONE) {
+    if ((eCollisionResult & (eCollisionFlags::COLBIT_MISSILE_BARRIER | eCollisionFlags::COLBIT_WALL)) != eCollisionFlags::COLBIT_NONE) {
       AddCollision_Width(pRoom, nOldX, nOldY, nWidth, eCollisionFlag);
       return eCollisionResult;
     }
@@ -1649,7 +1640,7 @@ eCollisionFlags __fastcall RemoveGetCollision_Width(D2RoomStrc * pRoom, int32_t 
 eCollisionFlags __fastcall RemoveGetCollision_Type(D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nCheckX, int32_t nCheckY, int32_t nType, int32_t eCollisionFlag, int32_t eCheckCollisionFlag) {
     RemoveCollision_Type(pRoom, nX, nY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
     eCollisionFlags eCollisionResult = CheckCollision_BlockAll_Type(pRoom, nCheckX, nCheckY, static_cast<eD2CollisionShapeType>(nType), eCheckCollisionFlag);
-    if (eCollisionResult == COLBIT_NONE) {
+    if (eCollisionResult == eCollisionFlags::COLBIT_NONE) {
       AddCollision_Type(pRoom, nCheckX, nCheckY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);
     } else {
       AddCollision_Type(pRoom, nX, nY, static_cast<eD2CollisionShapeType>(nType), eCollisionFlag);

@@ -38,7 +38,7 @@
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Bnclient/BnSend.h"
 #include "Source/Bnclient/SRP/SRP.h"
@@ -90,12 +90,10 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -126,8 +124,6 @@
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -149,9 +145,6 @@
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Client::UNIT::Path {
 
@@ -242,13 +235,13 @@ void __fastcall PATH_MoveUnitToPoint(D2UnitStrc * pUnit, uint16_t nX, uint16_t n
           pPlayerUnit_lcl = Player::GetPlayerUnit_UI();
           if (pUnit == pPlayerUnit_lcl) {
             switch (pUnit->eAnimMode.ePlayerMode) {
-              case eD2PlayerAnimMode_ns::Neutral:
+              case eD2PlayerAnimMode::Neutral:
                 {
                   bOnScreen = GAME::Game::GetPing();
                   nArriveThreshold = (bOnScreen + 0x32 >> 7) + 3;
                   break;
                 }
-              case eD2PlayerAnimMode_ns::Run:
+              case eD2PlayerAnimMode::Run:
                 {
                   bOnScreen = GAME::Game::GetPing();
                   nArriveThreshold = (bOnScreen + 0x32 >> 7) + 7;
@@ -262,26 +255,26 @@ void __fastcall PATH_MoveUnitToPoint(D2UnitStrc * pUnit, uint16_t nX, uint16_t n
             }
           } else {
             nArriveThreshold = 0xf;
-            if (pUnit->eUnitType == UNIT_MONSTER) {
+            if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
               switch (pUnit->eAnimMode.ePlayerMode) {
-                case eD2PlayerAnimMode_ns::Run:
+                case eD2PlayerAnimMode::Run:
 
-                case eD2PlayerAnimMode_ns::GetHit:
+                case eD2PlayerAnimMode::GetHit:
 
-                case TownNeutral:
+                case eD2PlayerAnimMode::TownNeutral:
                   nArriveThreshold = 5;
                 break;
-                case TownWalk:
+                case eD2PlayerAnimMode::TownWalk:
 
-                case eD2PlayerAnimMode_ns::Attack1:
+                case eD2PlayerAnimMode::Attack1:
 
-                case eD2PlayerAnimMode_ns::Attack2:
+                case eD2PlayerAnimMode::Attack2:
 
-                case eD2PlayerAnimMode_ns::Block:
+                case eD2PlayerAnimMode::Block:
 
-                case eD2PlayerAnimMode_ns::Cast:
+                case eD2PlayerAnimMode::Cast:
 
-                case Throw:
+                case eD2PlayerAnimMode::Throw:
                   nArriveThreshold = 7;
               }
             }
@@ -325,7 +318,7 @@ void __fastcall PATH_MoveUnitToPoint(D2UnitStrc * pUnit, uint16_t nX, uint16_t n
       GAME::Msg::NET_D2GS_CLIENT_Send_SHORT_SHORT(0x5f, (int16_t)D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), nSendY);
       return;
     }
-    if (pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       Player::CLIENT_WarpPlayerAndContinueMove(pUnit, pRoom, nX, (uint16_t)nClickYSaved);
       return;
     }
@@ -349,12 +342,12 @@ uint32_t __fastcall PATH_SetTargetUnitAndCalculate(D2UnitStrc * pUnit, eD2UnitTy
 // 1.14d mac: 00127aaf
 uint32_t __fastcall PATH_StepAndCreateTrailEffects(D2UnitStrc * pUnit) {
     ConfirmTarget(pUnit);
-    eD2States eState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_blaze));
-    if (eState != STATE_none) {
+    eD2States eState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_blaze));
+    if (eState != eD2States::STATE_none) {
       SKILLS::SkillsSor::SKILLSSOR_CltCreateBlazeMissile(pUnit);
     }
 
-    BOOL bPathAdvanced = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_spiderlay);
+    BOOL bPathAdvanced = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_spiderlay);
     if (bPathAdvanced) {
       SKILLS::SkillsMon::SKILLSMON_CltCreateSpiderLay(pUnit);
     }
@@ -400,7 +393,7 @@ void __fastcall CLIENT_UpdateUnitFrame(D2UnitStrc * pDynamicPath) {
       Engine::Particle::PARTICLE_UpdatePosition(pDynamicPath);
       if (!pDynamicPath) {
         nUnitGUID = -1;
-        eUnitType = UNIT_COUNT;
+        eUnitType = eD2UnitType::UNIT_COUNT;
         bIsServerSide = 0;
       } else {
         eUnitType = pDynamicPath->eUnitType;
@@ -410,19 +403,19 @@ void __fastcall CLIENT_UpdateUnitFrame(D2UnitStrc * pDynamicPath) {
 
       Engine::Gfx::GFX_UpdateOverlayAnimations(pDynamicPath);
       switch (pDynamicPath->eUnitType) {
-        case UNIT_PLAYER:
+        case eD2UnitType::UNIT_PLAYER:
           Player::PLAYER_ProcessPlayerModeSimulation(pDynamicPath);
         break;
-        case UNIT_MONSTER:
+        case eD2UnitType::UNIT_MONSTER:
           Monster::CLIENT_UpdateUnitNameplate(pDynamicPath);
         break;
-        case UNIT_OBJECT:
+        case eD2UnitType::UNIT_OBJECT:
           Object::OBJECT_UpdateAndExecuteClient(pDynamicPath);
         break;
-        case UNIT_MISSILE:
+        case eD2UnitType::UNIT_MISSILE:
           Missile::MISSILE_ClientFrameUpdate(pDynamicPath);
         break;
-        case UNIT_ITEM:
+        case eD2UnitType::UNIT_ITEM:
           ITEM_UpdateItemAnimation(pDynamicPath);
       }
 
@@ -436,7 +429,7 @@ void __fastcall CLIENT_UpdateUnitFrame(D2UnitStrc * pDynamicPath) {
       }
     } else {
       if (FlagBit_D2UnitStrc_eUnitFlagsEx_5(pDynamicPath)) {
-        GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x4b, static_cast<int32_t>(!pDynamicPath ? UNIT_COUNT : pDynamicPath->eUnitType), !pDynamicPath ? -1 : pDynamicPath->nUnitGUID);
+        GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x4b, static_cast<int32_t>(!pDynamicPath ? eD2UnitType::UNIT_COUNT : pDynamicPath->eUnitType), !pDynamicPath ? -1 : pDynamicPath->nUnitGUID);
         pDynamicPath->eUnitFlags &= -8388609;
         pDynamicPath->eUnitFlagsEx &= -33;
       }

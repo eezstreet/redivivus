@@ -47,9 +47,9 @@ struct D2PlayerInitStatsStrc {
 #ifndef D2_DEFINED_D2PlayerModeAttribsStrc
 #define D2_DEFINED_D2PlayerModeAttribsStrc
 struct D2PlayerModeAttribsStrc {
-    /* 0x00 */ int nStepMode; // 0 = no movement; 1 = step the path + play footstep sound (Walk/Run/TownWalk/KnockBack); 2 = skill/action mode: step the path only while SKILL_GetFlags bit0 is set, then re-issue the current skill
+    /* 0x00 */ int nStepMode; // 0 = no movement; 1 = step the path + play footstep sound (eD2MonsterAnimMode::Walk/Run/eD2PlayerAnimMode::TownWalk/eD2PlayerAnimMode::KnockBack); 2 = skill/action mode: step the path only while SKILL_GetFlags bit0 is set, then re-issue the current skill
     /* 0x04 */ int nFrameAdvanceMode; // 0 = advance every frame (loop); 1 = advance only while not at end of frame cycle; 2 = at end of cycle set nGfxCurrentFrame = nFrameCount - 0x100 and halt (nAnimSpeed = 0); 3 = clamp nGfxCurrentFrame to 0x100 and halt
-    /* 0x08 */ int nCompleteMode; // When the mode is considered finished: 0 = never (Death/Neutral/Dead); 1 = when the path step reports done; 2 or 3 = when IsAtEndOfFrameCycle reports done
+    /* 0x08 */ int nCompleteMode; // When the mode is considered finished: 0 = never (eD2MonsterAnimMode::Death/Neutral/Dead); 1 = when the path step reports done; 2 or 3 = when IsAtEndOfFrameCycle reports done
 };
 
 #endif // D2_DEFINED_D2PlayerModeAttribsStrc

@@ -4,7 +4,6 @@
 // order (002df3c4-002dfe41), with static data 0055259c-005526c8, matching the Windows beta's oglCore.cpp
 // (window, context, scene, palette, blend and texture state).
 
-
 #include "Source/D2OpenGL/Src/oglCore.h"
 #include "Source/D2OpenGL/Src/oglCore.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -29,7 +28,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -51,8 +50,6 @@
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -99,7 +96,6 @@ struct NewTextures : ::COGLTextures {
 };
 
 static BOOL OGL_OpenOpenGLWindow(int nResolutionMode);
-
 
 // 1.14d mac: 005e9e18
 static __attribute__((used)) D2GfxHelperStrc * PTR_005e9e18; D2_STATIC_GUARD_BSS(PTR_005e9e18, "D2OpenGL::oglCore::OGL_InitPerspective::PTR_005e9e18");

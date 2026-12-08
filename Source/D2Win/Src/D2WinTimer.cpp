@@ -5,8 +5,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Win/D2WinTimer.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -16,7 +14,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2WinTimer) == 0x48, "D2_NEW_AT(D2WinTimer): the 32-bit layout must be the 0x48 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_OnPress
 #define RECON_FPTD_OnPress
@@ -48,7 +45,7 @@ void __fastcall D2WINTIMER_DisableSpaceKey(int * pTimer) {
 BOOL __fastcall DrawEx(::D2WinTimer * pTimer) {
     DWORD dwTickCount;
     D2ControlMsg sMsg;
-    if (pTimer->sControl.neD2FormType != FORM_Timer) {
+    if (pTimer->sControl.neD2FormType != eD2FormType::FORM_Timer) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x52);
       exit(-1);
     }
@@ -76,7 +73,7 @@ int __fastcall D2WINTIMER_UpdateRepeating(::D2WinTimer * pTimer) {
 
     DWORD dwTickCount;
     D2ControlMsg pCallbackArg;
-    if (pTimer->sControl.neD2FormType != FORM_Timer) {
+    if (pTimer->sControl.neD2FormType != eD2FormType::FORM_Timer) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6a);
       exit(-1);
     }
@@ -105,7 +102,7 @@ int __fastcall D2WINTIMER_UpdateRepeating(::D2WinTimer * pTimer) {
 BOOL __stdcall Key(D2ControlMsg * pTimer) {
     OnPress pfnTimerCb;
     ::D2WinTimer* pControlRaw = (::D2WinTimer*)pTimer->pControl;
-    if (pControlRaw->sControl.neD2FormType != FORM_Timer) {
+    if (pControlRaw->sControl.neD2FormType != eD2FormType::FORM_Timer) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x82);
       exit(-1);
     }
@@ -127,7 +124,7 @@ BOOL __stdcall Key(D2ControlMsg * pTimer) {
     DWORD dwCreationTick;
     ::D2WinTimer* pTimer = D2_NEW_AT(::D2WinTimer, ".\\Src\\D2WinTimer.cpp", 0x1c);
     memset(pTimer, 0, sizeof(*pTimer));
-    pTimer->sControl.neD2FormType = FORM_Timer;
+    pTimer->sControl.neD2FormType = eD2FormType::FORM_Timer;
     pTimer->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[0];
     pTimer->sControl.dwState |= Fog::BitBuffer::gadwBitMasks[2];
     pTimer->nTimeoutInSeconds = nTimeoutInSeconds;
@@ -143,7 +140,7 @@ BOOL __stdcall Key(D2ControlMsg * pTimer) {
 
 // 1.14d mac: 0004f993
 void __fastcall D2WINTIMER_SetRepeating(::D2WinTimer * pTimer) {
-    if (pTimer->sControl.neD2FormType != FORM_Timer) {
+    if (pTimer->sControl.neD2FormType != eD2FormType::FORM_Timer) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x45);
       exit(-1);
     }

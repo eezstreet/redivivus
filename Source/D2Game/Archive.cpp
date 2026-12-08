@@ -2,9 +2,6 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Archive {
 
 int32_t __fastcall RollRandomSeed(D2SeedStrc * pSeed) {

@@ -137,17 +137,7 @@ struct D2MercWeaponAnimMapStrc {
 };
 
 #endif // D2_DEFINED_D2MercWeaponAnimMapStrc
-#ifndef D2_DEFINED_D2MonSeqTxt
-#define D2_DEFINED_D2MonSeqTxt
-struct D2MonSeqTxt {
-    /* 0x00 */ short sequence;
-    /* 0x02 */ uint8_t mode;
-    /* 0x03 */ uint8_t frame;
-    /* 0x04 */ uint8_t dir;
-    /* 0x05 */ uint8_t event;
-};
-
-#endif // D2_DEFINED_D2MonSeqTxt
+#include "Source/D2Common/D2Common.h"
 // =============================================================================
 // Global data (co-located with struct definitions)
 // =============================================================================

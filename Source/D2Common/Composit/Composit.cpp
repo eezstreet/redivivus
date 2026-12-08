@@ -1,9 +1,7 @@
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2SkillsTxt.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -20,12 +18,10 @@
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -50,9 +46,6 @@ struct D2CofPathOverrideStrc {
     /* 0x04 */ uint32_t nMode; // mode the override applies to
 };
 #endif // D2_DEFINED_D2CofPathOverrideStrc
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Common::COMPOSIT::Composit {
 
@@ -148,7 +141,7 @@ uint32_t __stdcall COMPOSIT_ResolveWeaponClass(D2UnitStrc * pUnit, int32_t nUnit
             if (pEquippedItem) {
               bItemValid = ITEMS::Items::ITEM_CheckIfItemIsNotBrokenAndNotDisabled(pEquippedItem);
               if (bItemValid) {
-                if (pEquippedItem->eUnitType != UNIT_ITEM) {
+                if (pEquippedItem->eUnitType != eD2UnitType::UNIT_ITEM) {
                   return 0;
                 }
 
@@ -193,9 +186,9 @@ uint32_t __stdcall COMPOSIT_ResolveWeaponClass(D2UnitStrc * pUnit, int32_t nUnit
             pLeftArmItem = 0;
           }
           if (nClassIndex == 4) {
-            bIsWeapon = ITEMS::Items::ITEMS_IsA(pRightArmItem, ITEMTYPE_Weapon);
+            bIsWeapon = ITEMS::Items::ITEMS_IsA(pRightArmItem, eD2ItemTypes::ITEMTYPE_Weapon);
             if (bIsWeapon) {
-              bIsWeapon = ITEMS::Items::ITEMS_IsA(pLeftArmItem, ITEMTYPE_Weapon);
+              bIsWeapon = ITEMS::Items::ITEMS_IsA(pLeftArmItem, eD2ItemTypes::ITEMTYPE_Weapon);
               if (bIsWeapon) {
                 pEquippedItem = INVENTORY::Inventory::GetEquipedWeapon(pInventory);
                 if (!pEquippedItem) {
@@ -233,7 +226,7 @@ uint32_t __stdcall COMPOSIT_ResolveWeaponClass(D2UnitStrc * pUnit, int32_t nUnit
                 return 0x20737331;
               }
             }
-          } else if (nClassIndex == 6 && (bIsWeapon = ITEMS::Items::ITEMS_IsA(pRightArmItem, ITEMTYPE_Weapon) , bIsWeapon != 0) && (bIsWeapon = ITEMS::Items::ITEMS_IsA(pLeftArmItem, ITEMTYPE_Weapon) , bIsWeapon != 0)) {
+          } else if (nClassIndex == 6 && (bIsWeapon = ITEMS::Items::ITEMS_IsA(pRightArmItem, eD2ItemTypes::ITEMTYPE_Weapon) , bIsWeapon != 0) && (bIsWeapon = ITEMS::Items::ITEMS_IsA(pLeftArmItem, eD2ItemTypes::ITEMTYPE_Weapon) , bIsWeapon != 0)) {
             *pnWeaponClassIndex = COMPOSIT_GetItemTypeIndex(0x20327468);
             return 0x20327468;
           }
@@ -348,17 +341,17 @@ uint32_t __stdcall COMPOSIT_GetBodyPartTransform(eD2BodyLocDWORD nBodyIndex, uin
     }
 
     switch (static_cast<eD2BodyLoc>(nBodyIndex)) {
-      case BODYLOC_HEAD:
+      case eD2BodyLoc::BODYLOC_HEAD:
         return (uint32_t)pbyTransforms[2];
-      case BODYLOC_NECK:
+      case eD2BodyLoc::BODYLOC_NECK:
         return (uint32_t)pbyTransforms[3];
-      case BODYLOC_TORSO:
+      case eD2BodyLoc::BODYLOC_TORSO:
         return (uint32_t)*pbyTransforms;
-      case BODYLOC_R_ARM:
+      case eD2BodyLoc::BODYLOC_R_ARM:
         return (uint32_t)pbyTransforms[1];
-      case BODYLOC_BELT:
+      case eD2BodyLoc::BODYLOC_BELT:
         return (uint32_t)pbyTransforms[4];
-      case BODYLOC_FEET:
+      case eD2BodyLoc::BODYLOC_FEET:
         return (uint32_t)pbyTransforms[5];
     }
 
@@ -423,16 +416,16 @@ void __stdcall COMPOSIT_BuildCofPath(D2UnitStrc * pUnit, uint32_t nPlrClass, uin
     char szObjType[4];
     char szObjMode[4];
     switch (static_cast<eD2UnitType>(nCompType)) {
-      case UNIT_PLAYER: {
+      case eD2UnitType::UNIT_PLAYER: {
         char szWeapon[4];
         char szType[4];
         char szMode[4];
         tType.dwToken = *(uint32_t*)DATATBLS::TokTbls::TxtGetPlrTypeModeLine(nPlrClass, 0)->szToken;
         tMode.dwToken = *(uint32_t*)DATATBLS::TokTbls::TxtGetPlrTypeModeLine(nItemCode, 1)->szToken;
         if (bSpecialHandling) {
-          if (nItemCode != eD2PlayerAnimMode_ns::Death && nItemCode != eD2PlayerAnimMode_ns::Dead) {
+          if (nItemCode != eD2PlayerAnimMode::Death && nItemCode != eD2PlayerAnimMode::Dead) {
             int32_t nWeaponClassIndex;
-            *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(UNIT_PLAYER), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
+            *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(eD2UnitType::UNIT_PLAYER), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
           } else {
             *pOutWeaponClass = 0x20687468;
           }
@@ -444,14 +437,14 @@ void __stdcall COMPOSIT_BuildCofPath(D2UnitStrc * pUnit, uint32_t nPlrClass, uin
           }
         }
 
-        if (nItemCode == eD2PlayerAnimMode_ns::Throw && *pOutWeaponClass != 0x20736831 && *pOutWeaponClass != 0x20746831 && *pOutWeaponClass != 0x20736a31 && *pOutWeaponClass != 0x20746a31 && *pOutWeaponClass != 0x20737331 && *pOutWeaponClass != 0x20747331) {
+        if (nItemCode == eD2PlayerAnimMode::Throw && *pOutWeaponClass != 0x20736831 && *pOutWeaponClass != 0x20746831 && *pOutWeaponClass != 0x20736a31 && *pOutWeaponClass != 0x20746a31 && *pOutWeaponClass != 0x20737331 && *pOutWeaponClass != 0x20747331) {
           *pOutWeaponClass = 0x20687468;
         }
 
         COMPOSIT_WriteCofPath(szOutCofPath, tType, tMode, (const D2CofTokenStrc*)pOutWeaponClass, "DATA\\GLOBAL\\CHARS", bBuildFullPath, szWeapon, szType, szMode);
         return;
       }
-      case UNIT_MONSTER: {
+      case eD2UnitType::UNIT_MONSTER: {
         char szWeapon[4];
         char szType[4];
         char szMode[4];
@@ -462,12 +455,12 @@ void __stdcall COMPOSIT_BuildCofPath(D2UnitStrc * pUnit, uint32_t nPlrClass, uin
 
         tType.dwToken = *(uint32_t*)pMonStatsTxt->Code;
         tMode.dwToken = *(uint32_t*)DATATBLS::TokTbls::TxtGetMonModeLine(nItemCode, 1)->token;
-        if (nItemCode != eD2MonsterAnimMode_ns::Death && nItemCode != eD2MonsterAnimMode_ns::Dead) {
+        if (nItemCode != eD2MonsterAnimMode::Death && nItemCode != eD2MonsterAnimMode::Dead) {
           int32_t nWeaponClassIndex;
-          *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(UNIT_MONSTER), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
+          *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(eD2UnitType::UNIT_MONSTER), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
         } else if (DATATBLS::MonsterTbls::TXT_MonStats_MonStats2_GetFlagsByBitOffset(nPlrClass, compositeDeath)) {
           int32_t nWeaponClassIndex;
-          *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(UNIT_MONSTER), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
+          *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(eD2UnitType::UNIT_MONSTER), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
         } else {
           *pOutWeaponClass = 0x20687468;
         }
@@ -481,11 +474,11 @@ void __stdcall COMPOSIT_BuildCofPath(D2UnitStrc * pUnit, uint32_t nPlrClass, uin
         COMPOSIT_WriteCofPath(szOutCofPath, tType, tMode, (const D2CofTokenStrc*)pOutWeaponClass, "DATA\\GLOBAL\\MONSTERS", bBuildFullPath, szWeapon, szType, szMode);
         return;
       }
-      case UNIT_OBJECT: {
+      case eD2UnitType::UNIT_OBJECT: {
         tType.dwToken = *(uint32_t*)DATATBLS::TokTbls::TxtGetObjTypeModeLine(nPlrClass, 0)->token;
         tMode.dwToken = *(uint32_t*)DATATBLS::TokTbls::TxtGetObjTypeModeLine(nItemCode, 1)->token;
         int32_t nWeaponClassIndex;
-        *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(UNIT_OBJECT), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
+        *pOutWeaponClass = COMPOSIT_ResolveWeaponClass(pUnit, static_cast<int32_t>(eD2UnitType::UNIT_OBJECT), nPlrClass, nItemCode, pInventory, &nWeaponClassIndex);
         break;
       }
       default:

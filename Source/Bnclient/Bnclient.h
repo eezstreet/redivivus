@@ -18,114 +18,17 @@ struct D2BNetGatewayAccessStr;
 struct D2BnNewsEntryStrc;
 
 // Data types
-#ifndef D2_DEFINED_BigStack
-#define D2_DEFINED_BigStack
-D2_PACKED_BEGIN struct __attribute__((packed)) BigStack {
-    /* 0x000 */ BigBuffer aBuffers[16]; // scratch BigBuffers; BigBuffer_Mul/Div/IsPrime take aBuffers[nUsed] and bump nUsed
-    /* 0x140 */ uint32_t nUsed; // index of the next free scratch buffer (+0x140)
-
-    BigStack();
-}; D2_PACKED_END
-#endif // D2_DEFINED_BigStack
-#ifndef D2_DEFINED_BnMessQueue
-#define D2_DEFINED_BnMessQueue
-D2_PACKED_BEGIN struct __attribute__((packed)) BnMessQueue {
-    /* 0x000 */ int nZero;
-    /* 0x004 */ char bBuffer[288];
-    /* 0x124 */ uint32_t nDataSize;
-    /* 0x128 */ struct BnMessQueue * pNext;
-}; D2_PACKED_END
-#endif // D2_DEFINED_BnMessQueue
-#ifndef D2_DEFINED_D2BnCacheBlockEntryStrc
-#define D2_DEFINED_D2BnCacheBlockEntryStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2BnCacheBlockEntryStrc {
-    /* 0x00 */ LONG nFileOffset;
-    /* 0x04 */ uint32_t dwBlockSize;
-    /* 0x08 */ uint32_t dwDataSize;
-    /* 0x0C */ uint32_t dwFlags;
-}; D2_PACKED_END
-#endif // D2_DEFINED_D2BnCacheBlockEntryStrc
-#ifndef D2_DEFINED_D2BnCacheFileHeaderStrc
-#define D2_DEFINED_D2BnCacheFileHeaderStrc
-struct D2BnCacheFileHeaderStrc {
-    /* 0x00 */ uint32_t dwSignature; // 'BN3\x1a' 0x1a334e42; 'BN2\x1a' 0x1a324e42 is the old format
-    /* 0x04 */ uint32_t dwHeaderSize; // 0x2c
-    /* 0x08 */ uint32_t dwFileSize; // end of data; each new entry is appended here and it grows by size+0x144
-    /* 0x0C */ uint32_t dwUnk0C;
-    /* 0x10 */ uint32_t dwHashTableOffset; // 0x2c
-    /* 0x14 */ uint32_t dwBlockTableOffset; // 0x402c
-    /* 0x18 */ uint32_t nHashTableSize; // 16-byte entries, power of two (default 0x400); size-1 is the hash mask
-    /* 0x1C */ uint32_t nBlockTableSize;
-    /* 0x20 */ uint32_t dwHeaderCrc32; // CRC32 of the 0x2c header with this field zeroed
-    /* 0x24 */ uint32_t dwHashTableCrc32;
-    /* 0x28 */ uint32_t dwBlockTableCrc32;
-};
-#endif // D2_DEFINED_D2BnCacheFileHeaderStrc
-#ifndef D2_DEFINED_D2BnNewsEntryStrc
-#define D2_DEFINED_D2BnNewsEntryStrc
-struct D2BnNewsEntryStrc {
-    /* 0x00 */ uint32_t dwFlags;
-    /* 0x04 */ uint32_t dwTimestamp;
-    /* 0x08 */ char szText[1024];
-};
-#endif // D2_DEFINED_D2BnNewsEntryStrc
-#ifndef D2_DEFINED_D2BnNewsTableStrc
-#define D2_DEFINED_D2BnNewsTableStrc
-struct D2BnNewsTableStrc {
-    /* 0x00 */ uint32_t nCapacity; // unsigned JBE compares
-    /* 0x04 */ uint32_t nCount;
-    /* 0x08 */ struct D2BnNewsEntryStrc * pEntries; // 0x408-byte entries (IMUL 0x408); entry layout not modelled
-    /* 0x0C */ uint32_t nGrowStep; // 0 -> BNNEWS_RoundToPowerOfTwo sets 8
-};
-#endif // D2_DEFINED_D2BnNewsTableStrc
-#ifndef D2_DEFINED_D2BnReadUserDataStrc
-#define D2_DEFINED_D2BnReadUserDataStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2BnReadUserDataStrc {
-    /* 0x00 */ uint32_t nAccountCount;
-    /* 0x04 */ uint32_t nKeyCount;
-    /* 0x08 */ uint32_t nRequestId;
-    /* 0x0C */ char szValues[0];
-}; D2_PACKED_END
-#endif // D2_DEFINED_D2BnReadUserDataStrc
-#ifndef D2_DEFINED_D2BnSha1ContextStrc
-#define D2_DEFINED_D2BnSha1ContextStrc
-struct D2BnSha1ContextStrc {
-    /* 0x00 */ uint32_t aState[5];
-    /* 0x14 */ uint32_t nBitCountLow;
-    /* 0x18 */ uint32_t nBitCountHigh;
-    /* 0x1C */ uint8_t abyBlock[64];
-};
-#endif // D2_DEFINED_D2BnSha1ContextStrc
-#ifndef D2_DEFINED_D2SrpCredentialsStrc
-#define D2_DEFINED_D2SrpCredentialsStrc
-struct D2SrpCredentialsStrc {
-    /* 0x00 */ char szUsername[32];
-    /* 0x20 */ char szPassword[32]; // wiped with a 0x20 memset after key exchange
-    /* 0x40 */ uint8_t aClientPrivateKey_a[32];
-    /* 0x60 */ uint8_t aClientPublicKey_A[32];
-    /* 0x80 */ uint8_t aSessionKey_K[40];
-    /* 0xA8 */ uint8_t aClientProof_M1[20];
-};
-#endif // D2_DEFINED_D2SrpCredentialsStrc
-#ifndef D2_DEFINED_D2SrpSaltVerifierStrc
-#define D2_DEFINED_D2SrpSaltVerifierStrc
-struct D2SrpSaltVerifierStrc {
-    /* 0x00 */ uint8_t aSalt[32]; // new-password SRP salt s
-    /* 0x20 */ uint8_t aVerifier[32]; // new-password SRP verifier v
-};
-#endif // D2_DEFINED_D2SrpSaltVerifierStrc
-#ifndef D2_DEFINED_TSGrowableArray_Uc
-#define D2_DEFINED_TSGrowableArray_Uc
-struct TSGrowableArray_Uc {
-    /* 0x00 */ uint32_t nCapacity; // allocated byte capacity
-    /* 0x04 */ uint32_t nLen; // current used byte count
-    /* 0x08 */ uint8_t * pData; // pointer to byte data
-    /* 0x0C */ uint32_t nGrowStep; // capacity grow step (pow2)
-
-    TSGrowableArray_Uc();
-    ~TSGrowableArray_Uc();
-};
-#endif // D2_DEFINED_TSGrowableArray_Uc
+#include "Source/Bnclient/SRP/SRP.h"
+#include "Source/Bnclient/BnMessQueue.h"
+#include "Source/Bnclient/Cache.h"
+#include "Source/Bnclient/Cache.h"
+#include "Source/Bnclient/BnSend.h"
+#include "Source/Bnclient/BnSend.h"
+#include "Source/Bnclient/BnSend.h"
+#include "Source/Bnclient/SRP/SRP.h"
+#include "Source/Bnclient/SRP/SRP.h"
+#include "Source/Bnclient/net_sid.h"
+#include "Source/Bnclient/SRP/SRP.h"
 
 // Functions
 namespace Bnclient {

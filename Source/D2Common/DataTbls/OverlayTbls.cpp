@@ -11,9 +11,6 @@
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 #include "Source/D2Common/DataTbls/OverlayTbls.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 uint32_t gaOverlayVariantCodes2[12] = {
     0x0,
     0x0,
@@ -35,32 +32,32 @@ namespace D2Common::DATATBLS::OverlayTbls {
 // 1.14d mac: 0014af34
 void __fastcall TXT_AllocTxt_overlay(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc aFieldDefs[26] = {
-      {"overlay", FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTable.pTxtOverlayLink},
-      {"Filename", FIELDTYPE_ASCII, 0x40, 2, 0},
-      {"version", FIELDTYPE_SHORT, 0, 0x42, 0},
-      {"Frames", FIELDTYPE_INT, 0, 0x44, 0},
-      {"PreDraw", FIELDTYPE_CHAR, 0, 0x48, 0},
-      {"1ofN", FIELDTYPE_INT, 0, 0x4c, 0},
-      {"Dir", FIELDTYPE_CHAR, 0, 0x50, 0},
-      {"Open", FIELDTYPE_CHAR, 0, 0x51, 0},
-      {"Beta", FIELDTYPE_CHAR, 0, 0x52, 0},
-      {"Xoffset", FIELDTYPE_INT, 0, 0x54, 0},
-      {"Yoffset", FIELDTYPE_INT, 0, 0x58, 0},
-      {"Height1", FIELDTYPE_INT, 0, 0x5c, 0},
-      {"Height2", FIELDTYPE_INT, 0, 0x60, 0},
-      {"Height3", FIELDTYPE_INT, 0, 100, 0},
-      {"Height4", FIELDTYPE_INT, 0, 0x68, 0},
-      {"AnimRate", FIELDTYPE_INT, 0, 0x6c, 0},
-      {"LoopWaitTime", FIELDTYPE_INT, 0, 0x78, 0},
-      {"Trans", FIELDTYPE_CHAR, 0, 0x7c, 0},
-      {"InitRadius", FIELDTYPE_INT, 0, 0x70, 0},
-      {"Radius", FIELDTYPE_INT, 0, 0x74, 0},
-      {"Red", FIELDTYPE_CHAR, 0, 0x7d, 0},
-      {"Green", FIELDTYPE_CHAR, 0, 0x7e, 0},
-      {"Blue", FIELDTYPE_CHAR, 0, 0x7f, 0},
-      {"NumDirections", FIELDTYPE_CHAR, 0, 0x80, 0},
-      {"LocalBlood", FIELDTYPE_CHAR, 0, 0x81, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"overlay", eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTable.pTxtOverlayLink},
+      {"Filename", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x40, 2, 0},
+      {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x42, 0},
+      {"Frames", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
+      {"PreDraw", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x48, 0},
+      {"1ofN", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
+      {"Dir", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0},
+      {"Open", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x51, 0},
+      {"Beta", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x52, 0},
+      {"Xoffset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0},
+      {"Yoffset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x58, 0},
+      {"Height1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
+      {"Height2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0},
+      {"Height3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 100, 0},
+      {"Height4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0},
+      {"AnimRate", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0},
+      {"LoopWaitTime", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x78, 0},
+      {"Trans", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x7c, 0},
+      {"InitRadius", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0},
+      {"Radius", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0},
+      {"Red", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x7d, 0},
+      {"Green", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x7e, 0},
+      {"Blue", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x7f, 0},
+      {"NumDirections", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x80, 0},
+      {"LocalBlood", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x81, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     MonsterTbls::sgtDataTable.pTxtOverlayLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\OverlayTbls.cpp", 0x38);
     MonsterTbls::sgtDataTable.pTxtOverlay = (D2OverlayTxt*)DataTbls::CompileTxt(pMemory, "overlay", aFieldDefs, &MonsterTbls::sgtDataTable.nTxtOverlaySize, 0x84);
@@ -85,7 +82,7 @@ int32_t __stdcall OVERLAYTBLS_Get1ofN(int32_t nOverlayId) {
 
 // 2022.01.09 - dzik
 uint32_t __stdcall GetComponentsData(D2UnitStrc * pUnit, uint32_t nIndex) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
       D2MonStats2Txt* pMonStats2;
       if (nIndex >= 0x10) {
         return 0;
@@ -143,7 +140,7 @@ uint32_t __stdcall MONSTER_GetComponentOverlay(D2UnitStrc * pUnit, uint32_t nCom
     nullptr
 }; D2_STATIC_GUARD(gnOverlayTblsMaxId, "D2Common::DATATBLS::OverlayTbls::MONSTER_GetComponentOverlay::gnOverlayTblsMaxId");
 
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER) {
       D2MonStats2Txt* pMonStats2 = nComponentIdx < 0x10 ? MonsterTbls::TXT_MonStats_GetMonStats2(pUnit->nClassId) : 0;
       if (!pMonStats2) {
         return 0;
@@ -154,10 +151,10 @@ uint32_t __stdcall MONSTER_GetComponentOverlay(D2UnitStrc * pUnit, uint32_t nCom
 
       uint32_t nResult = DataTbls::DATATBLS_GetCompCodeByIndex((uint32_t)pMonStats2->aCompCodes[nVariantIdx + nComponentIdx * 0xc]);
       D2RoomStrc* pRoom = Units::UNITS_GetRoom(pUnit);
-      if (pRoom && Drlg::GetActNoFromLevelNumber(DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)) == ACT_II) {
+      if (pRoom && Drlg::GetActNoFromLevelNumber(DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)) == eAct::ACT_II) {
         int32_t nBaseClassId = MonsterTbls::ValidateClassId(MonsterTbls::TXT_MonStats_GetBaseId(pUnit));
         if (nBaseClassId) {
-          if (nBaseClassId == 0xaa && gnOverlayTblsMaxId[nComponentIdx]) {
+          if (nBaseClassId == eD2MonsterClassId::MonsterUnitSkeletonArcher && gnOverlayTblsMaxId[nComponentIdx]) {
             nResult = gnOverlayTblsMaxId[nComponentIdx][nVariantIdx];
           }
         } else if (gnOverlayTblsCount[nComponentIdx]) {

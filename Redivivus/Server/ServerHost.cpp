@@ -72,7 +72,7 @@ int32_t __fastcall RunServerHost(D2IniConfigStrc * pIni) {
     // the engine's own host sets once the listener is up (NET_SetPlayersCount; Fog's game server
     // starts at 1); it is left alone unless the config asks.
     const ListenerConfig & tListener = Listener();
-    D2Net::Game::Server::QSERVER_CreateAndInitServer(CONNECTIONTYPE_SERVER, GAMETYPE_BNET, tListener.nPort, tListener.bRawStream ? 1 : 0);
+    D2Net::Game::Server::QSERVER_CreateAndInitServer(eD2GSConnectionType::CONNECTIONTYPE_SERVER, eD2GSGameType::GAMETYPE_BNET, tListener.nPort, tListener.bRawStream ? 1 : 0);
     if (tListener.nConnectionsPerIp != 0) {
         D2Net::Game::Server::NET_SetPlayersCount(tListener.nConnectionsPerIp);
     }

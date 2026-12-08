@@ -17,7 +17,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Environment.h"
 #include "Source/D2Common/Merc.h"
@@ -29,7 +28,7 @@
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/SMem.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -83,12 +82,10 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -119,8 +116,6 @@
 #include "Source/D2Win/Src/D2Comp.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Save.h"
@@ -144,8 +139,6 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -159,7 +152,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2LightMapStrc) == 0x34, "D2_NEW_AT
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 static int32_t gnLightmapInterpDirY = 0; D2_STATIC_GUARD(gnLightmapInterpDirY, "gnLightmapInterpDirY");
 static int32_t gnLightmapInterpSubdivRatio = 0; D2_STATIC_GUARD(gnLightmapInterpSubdivRatio, "gnLightmapInterpSubdivRatio");
@@ -203,7 +195,7 @@ static D2_INLINE uint32_t LIGHTMAP_ApproximateDistance(uint32_t nDeltaX, uint32_
 // The unit the light follows, or none for a light without one.
 static inline D2UnitStrc* LIGHTMAP_GetLightUnit(D2LightMapStrc * pLightMap) {
     eD2UnitType eUnitType = pLightMap->eUnitType;
-    if (eUnitType == UNIT_COUNT) {
+    if (eUnitType == eD2UnitType::UNIT_COUNT) {
       return nullptr;
     }
 
@@ -232,7 +224,7 @@ D2LightMapStrc * __fastcall AllocLightMap(D2UnitStrc * pUnit, int32_t nLightType
 
       nLightMapSize++;
       D2LightMapStrc* pLightMap = D2_NEW_AT(D2LightMapStrc, ".\\DRAW\\dLightMap.cpp", 0xff);
-      eD2UnitType eUnitType = UNIT_COUNT;
+      eD2UnitType eUnitType = eD2UnitType::UNIT_COUNT;
       if (pUnit) {
         eUnitType = pUnit->eUnitType;
       }
@@ -569,17 +561,17 @@ static void __stdcall LIGHTMAP_ApplyPointLight(int nQuality, D2LightMapStrc * pL
 
     if (!nQuality) {
       switch (pLightMap->eUnitType) {
-        case UNIT_PLAYER: {
+        case eD2UnitType::UNIT_PLAYER: {
           D2UnitStrc* pPlayerUnit = UNIT::Player::GetPlayerUnit_Net();
           if (pLightMap->nUnitGUID != D2Common::Units::GetGUIDInline(pPlayerUnit) && nLightRadius >= 0x10) {
             nLightRadius = 0x10;
           }
           break;
         }
-        case UNIT_MONSTER:
+        case eD2UnitType::UNIT_MONSTER:
           nLightRadius = 8;
           break;
-        case UNIT_MISSILE:
+        case eD2UnitType::UNIT_MISSILE:
           return;
       }
     }
@@ -824,7 +816,7 @@ static void LIGHTMAP_ApplyCollisionOccludedLight(D2LightMapStrc * pLightMap) {
     int nRadiusCells = pLightMap->nRadiusX >> 3;
     int nGridCellX = pLightMap->nGridX >> 3;
     int nGridCellY = pLightMap->nGridY >> 3;
-    if (pLightMap->eUnitType == UNIT_COUNT) {
+    if (pLightMap->eUnitType == eD2UnitType::UNIT_COUNT) {
       return;
     }
 
@@ -848,7 +840,7 @@ static void LIGHTMAP_ApplyCollisionOccludedLight(D2LightMapStrc * pLightMap) {
     int nBaseY = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit) - 0x20;
     for (int nY = 0; nY < 0x40; nY++) {
       for (int nX = 0; nX < 0x40; nX++) {
-        gaLightmapInterpBuffer[nY * 0x40 + nX] = static_cast<bool>(D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, nX + nBaseX, nY + nBaseY, COLLIDE_BLANK | COLLIDE_BLOCK_MISSILE)) ? 0x10 : 0;
+        gaLightmapInterpBuffer[nY * 0x40 + nX] = static_cast<bool>(D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, nX + nBaseX, nY + nBaseY, eCollisionFlags::COLLIDE_BLANK | eCollisionFlags::COLLIDE_BLOCK_MISSILE)) ? 0x10 : 0;
       }
     }
 
@@ -964,7 +956,7 @@ static void __stdcall LIGHTMAP_UpdateSingleLight(int nQuality, D2LightMapStrc * 
     if (!pLightMap->bFading) {
       D2UnitStrc* pUnit;
       eUnitType = pLightMap->eUnitType;
-      if (eUnitType != UNIT_COUNT) {
+      if (eUnitType != eD2UnitType::UNIT_COUNT) {
         if (pLightMap->bServerSideUnit != '\0') {
           pUnit = UNIT::CUnit::UNITS_FindServerSideUnit(pLightMap->nUnitGUID, eUnitType);
         } else {
@@ -1041,7 +1033,7 @@ void __stdcall LIGHTMAP_BuildCollisionFlags() {
         if (!pRoom) {
           pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
         }
-        if (static_cast<bool>(D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, gnLightmapWorldRefreshFlag + nCellX, gnLightmapBufferState + nCellY, COLLIDE_BLANK | COLLIDE_BLOCK_MISSILE))) {
+        if (static_cast<bool>(D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, gnLightmapWorldRefreshFlag + nCellX, gnLightmapBufferState + nCellY, eCollisionFlags::COLLIDE_BLANK | eCollisionFlags::COLLIDE_BLOCK_MISSILE))) {
           gaLightMapCells[nCellY * 0x30 + nCellX].nCollisionGrid = 1;
         }
       }
@@ -1109,7 +1101,7 @@ void __stdcall dLightMapUpdate() {
     int nQualityLevel;
     D2UnitStrc* pPlayerUnit_lcl = UNIT::Player::GetPlayerUnit_UI();
     eD2UnitType eUnitType = pPlayerUnit_lcl->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPlayerX = pPlayerUnit_lcl->pPath.pStaticPath->nPosX;
     } else if (pPlayerUnit_lcl->pPath.pDynamicPath) {
       nPlayerX = D2Common::PATH::DynamicPath::GetXPos(pPlayerUnit_lcl->pPath.pDynamicPath);
@@ -1118,7 +1110,7 @@ void __stdcall dLightMapUpdate() {
     }
 
     eUnitType = pPlayerUnit_lcl->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nQualityLevel = pPlayerUnit_lcl->pPath.pStaticPath->nPosY;
     } else if (pPlayerUnit_lcl->pPath.pDynamicPath) {
       nQualityLevel = D2Common::PATH::DynamicPath::GetYPos(pPlayerUnit_lcl->pPath.pDynamicPath);
@@ -1167,7 +1159,7 @@ void __fastcall ACTCALLBACKFN(D2RoomStrc * pRoom) {
     for (D2LightMapStrc* pLightMap = gpLightMap; pLightMap; pLightMap = pLightMap->pPrev) {
       if (pLightMap->nLightType == 2) {
         D2UnitStrc* pUnit = nullptr;
-        if (pLightMap->eUnitType != UNIT_COUNT) {
+        if (pLightMap->eUnitType != eD2UnitType::UNIT_COUNT) {
           int32_t nUnitGUID = pLightMap->nUnitGUID;
           pUnit = pLightMap->bServerSideUnit ? UNIT::CUnit::UNITS_FindServerSideUnit(nUnitGUID, pLightMap->eUnitType) : UNIT::CUnit::UNITS_FindClientSideUnit(nUnitGUID, pLightMap->eUnitType);
         }

@@ -6,9 +6,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Bnclient/net_sid.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Bnclient::SRP {
 
 // Returns _time32(pTime) with pTime passed in EAX (CRT inline time() copy).

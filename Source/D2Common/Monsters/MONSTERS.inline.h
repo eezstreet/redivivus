@@ -7,12 +7,9 @@
 #endif
 
 #include "Source/D2Common/Monsters/MONSTERS.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Common::Monsters::MONSTERS {
 

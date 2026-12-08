@@ -2,16 +2,13 @@
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Path/DynamicPath.h"
 #include "Source/D2Common/Path/Path.h"
 #include "Source/D2Common/Stats/StatsEx.h"
 #include "Source/D2Common/Units/Units.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Common::Unit {
 
@@ -23,7 +20,7 @@ static BOOL __stdcall DRLGROOM_ValidateUnitPosition(int32_t bHaltIfPresent, D2Ro
     int nRoomXStart;
     DUNGEON::Dungeon::DRLGROOM_GetRoomCoordinates(pRoom, &roomCoords);
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitX = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitX = PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -32,7 +29,7 @@ static BOOL __stdcall DRLGROOM_ValidateUnitPosition(int32_t bHaltIfPresent, D2Ro
     }
 
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitY = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitY = PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -79,11 +76,11 @@ void __stdcall ROOM_LinkUnitToUpdateList(D2UnitStrc * pUnit) {
     }
 
     BOOL bIsInUpdateList = DUNGEON::Dungeon::DRLGROOM_IsUpdateLocked(pRoom);
-    if (!(!bIsInUpdateList && !(pUnit->eUnitFlags & UNITFLAG_ISLINKREFRESHMSG))) {
+    if (!(!bIsInUpdateList && !(pUnit->eUnitFlags & eD2UnitFlags::UNITFLAG_ISLINKREFRESHMSG))) {
       return;
     }
 
-    pUnit->eUnitFlags |= UNITFLAG_ISLINKREFRESHMSG;
+    pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISLINKREFRESHMSG;
     ppUpdateListHead = DUNGEON::Dungeon::DRLGROOM_GetUnitUpdateListFromRoom(pRoom, 1);
     if (!ppUpdateListHead) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8e);
@@ -142,7 +139,7 @@ void __stdcall ROOM_ClearUnitUpdateList(D2RoomStrc * pRoom) {
     while (pUnit) {
       D2UnitStrc* pNext;
       pNext = pUnit->pChangeNextUnit;
-      pUnit->eUnitFlags &= ~UNITFLAG_ISLINKREFRESHMSG;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_ISLINKREFRESHMSG;
       pUnit->pChangeNextUnit = 0;
       pUnit = pNext;
     }
@@ -247,14 +244,14 @@ BOOL __stdcall DRLGROOM_AddUnitToRoomList(D2UnitStrc * pUnit, D2RoomStrc * pRoom
               {
                 return 1;
               }
-            case UNIT_MONSTER:
+            case eD2UnitType::UNIT_MONSTER:
               {
                 nLine = Stats::StatsEx::STATSEX_GetAlignment(pUnit);
                 if (nLine != 2) {
                   return 1;
                 }
               }
-            case UNIT_PLAYER:
+            case eD2UnitType::UNIT_PLAYER:
               {
                 DUNGEON::Dungeon::DRLGROOM_IncreaseAlliedCount(pRoom);
                 return 1;
@@ -268,7 +265,7 @@ BOOL __stdcall DRLGROOM_AddUnitToRoomList(D2UnitStrc * pUnit, D2RoomStrc * pRoom
 // DRLGROOM_AddUnitToRoom - Adds a unit to a room's unit list. Wrapper for DRLGROOM_AddUnitToRoomList with bUpdate=1. Called by DropItem, AllocDynamicPath, AllocObjectData.
 // 1.14d mac: 0018e314
 void __stdcall DRLGROOM_AddUnitToRoom(D2UnitStrc * pUnit, D2RoomStrc * pRoom) {
-    DRLGROOM_AddUnitToRoomList(pUnit, pRoom, UNIT_MONSTER);
+    DRLGROOM_AddUnitToRoomList(pUnit, pRoom, eD2UnitType::UNIT_MONSTER);
 }
 
 // Unlinks pUnit from its current room's unit linked-list and clears its room reference. Walks the room's unit list via pRoomNext, patches the predecessor's link when found, then calls DRLGROOM_DecreaseAlliedCount if the unit is a player or an allied monster. Also removes the unit from the room update list and clears UNITFLAG_ISLINKREFRESHMSG. Halts with an internal error if pUnit is null or if it has a pRoomNext but no room pointer.
@@ -306,10 +303,10 @@ void __stdcall RemoveUnitFromRoom(D2UnitStrc * pUnit) {
 
             pNext->pRoomNext = 0;
             switch (pUnit->eUnitType) {
-            case UNIT_PLAYER:
+            case eD2UnitType::UNIT_PLAYER:
               DUNGEON::Dungeon::DRLGROOM_DecreaseAlliedCount(pRoom);
               break;
-            case UNIT_MONSTER:
+            case eD2UnitType::UNIT_MONSTER:
               if (Stats::StatsEx::STATSEX_GetAlignment(pUnit) == 2) {
                 DUNGEON::Dungeon::DRLGROOM_DecreaseAlliedCount(pRoom);
               }
@@ -325,7 +322,7 @@ void __stdcall RemoveUnitFromRoom(D2UnitStrc * pUnit) {
       }
 
       DRLGROOM_RemoveUnitFromUpdateList(pUnit);
-      pUnit->eUnitFlags &= ~UNITFLAG_ISLINKREFRESHMSG;
+      pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_ISLINKREFRESHMSG;
       if (bFound) {
         Units::ResetRoom(pUnit);
       }
@@ -341,7 +338,7 @@ void __stdcall DRLGROOM_ClearUnitRoomLink(D2UnitStrc * pUnit) {
     }
 
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType != UNIT_OBJECT && ((int)eUnitType <= 3 || (int)eUnitType > 5)) {
+    if (eUnitType != eD2UnitType::UNIT_OBJECT && ((int)eUnitType <= 3 || (int)eUnitType > 5)) {
       PATH::Path::DRLGPATH_ClearPathPosition(pUnit->pPath.pDynamicPath);
       return;
     }

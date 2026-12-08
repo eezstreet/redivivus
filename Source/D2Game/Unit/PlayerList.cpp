@@ -8,23 +8,9 @@
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitPlayerListStrc) == 0x14, "D2_NEW_AT(D2UnitPlayerListStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 #ifndef RECON_FPTD_fpSUnitIterateCallback
 #define RECON_FPTD_fpSUnitIterateCallback
@@ -68,12 +54,12 @@ void __fastcall PLAYERLIST_AddPlayerEntry(::SGAMEDATA * pGame, D2UnitStrc * pUni
       return;
     }
 
-    eD2States eState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit2, STATE_playerbody));
-    if (eState != STATE_none) {
+    eD2States eState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit2, eD2States::STATE_playerbody));
+    if (eState != eD2States::STATE_none) {
       return;
     }
 
-    BOOL eState2 = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit1, STATE_playerbody);
+    BOOL eState2 = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit1, eD2States::STATE_playerbody);
     if (eState2) {
       return;
     }
@@ -231,9 +217,6 @@ uint16_t __fastcall PLAYERLIST_GetFlags(D2UnitStrc * pUnit, D2UnitStrc * pUnit2)
 
     return 0;
 }
-
-
-
 
 // 1.14d mac: 0027768f
 void __fastcall SetPlayerRelationship(D2UnitStrc * pUnit, D2UnitStrc * pUnit2, int32_t nRelationship) {
@@ -439,7 +422,7 @@ void __fastcall PARTY_RefreshPlayerListRelationships(::SGAMEDATA * pGame, D2Unit
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     for (pPlayerListEntry = pPlayerData->pPlayerList; pPlayerListEntry; pPlayerListEntry = pPlayerListEntry->pNext) {
       if (pPlayerListEntry->bIsPartied == 2) {
-        pUnit_00 = SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pPlayerListEntry->nUnitGUID);
+        pUnit_00 = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pPlayerListEntry->nUnitGUID);
         if (pUnit_00) {
           nFoundPartyId = Party::GetPartyIdFromUnit(pGame, pUnit_00);
           pPlayerListEntry->bIsPartied = (uint32_t)(nFoundPartyId != -1);

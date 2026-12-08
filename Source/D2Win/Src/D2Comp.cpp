@@ -16,6 +16,7 @@
 #include "Source/D2Win/D2Win.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Win/Src/D2Comp.data.h"
+#include "Source/D2Headers/d2_pool.h"
 
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
@@ -24,8 +25,6 @@
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
@@ -43,16 +42,7 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2CompCofCacheEntryStrc) == 0x20, "
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2CompCofListNodeStrc) == 0x8, "D2_NEW_AT(D2CompCofListNodeStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2CharSelCompStrc) == 0x234, "D2_NEW_AT(D2CharSelCompStrc): the 32-bit layout must be the 0x234 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_CONTAINER_TypeInitialValue
 #define RECON_FPTD_CONTAINER_TypeInitialValue
@@ -2975,18 +2965,18 @@ void __fastcall D2COMP_AllocTxt_Items(D2PoolManagerStrc * pMemory) {
     static uint32_t nD2CompMiscSize; D2_STATIC_GUARD_BSS(nD2CompMiscSize, "D2Win::Src::D2Comp::D2COMP_AllocTxt_Items::nD2CompMiscSize");
 
     D2BinFieldInputStrc pBinItems[12] = {
-      {"version", FIELDTYPE_SHORT, 0, 0xf6, 0},
-      {"type", FIELDTYPE_CODE_SHORT, 0, 0x11e, &gnItemTypesCacheHandle},
-      {"code", FIELDTYPE_RAW4, 0, 0x80, 0},
-      {"alternategfx", FIELDTYPE_RAW4, 0, 0x90, 0},
-      {"spawnable", FIELDTYPE_CHAR, 0, 0x133, 0},
-      {"level", FIELDTYPE_CHAR, 0, 0xfd, 0},
-      {"component", FIELDTYPE_CHAR, 0, 0x115, 0},
-      {"wclass", FIELDTYPE_RAW4, 0, 0xc0, 0},
-      {"2handedwclass", FIELDTYPE_RAW4, 0, 0xc4, 0},
-      {"1or2handed", FIELDTYPE_BYTE, 0, 0x13d, 0},
-      {"Transform", FIELDTYPE_CHAR, 0, 0x141, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xf6, 0},
+      {"type", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 0x11e, &gnItemTypesCacheHandle},
+      {"code", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x80, 0},
+      {"alternategfx", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x90, 0},
+      {"spawnable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x133, 0},
+      {"level", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xfd, 0},
+      {"component", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x115, 0},
+      {"wclass", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0xc0, 0},
+      {"2handedwclass", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0xc4, 0},
+      {"1or2handed", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x13d, 0},
+      {"Transform", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x141, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     D2ItemsTxt* pWeapons = (D2ItemsTxt*)LoadTxt(pMemory, "weapons", pBinItems, &nD2CompWeaponsSize, sizeof(D2ItemsTxt));
     D2ItemsTxt* pArmor = (D2ItemsTxt*)LoadTxt(pMemory, "armor", pBinItems, &nD2CompArmorSize, sizeof(D2ItemsTxt));
@@ -3100,7 +3090,7 @@ static int32_t __stdcall D2COMP_ResolveWeaponClass(int32_t nPlayerClassId, uint8
       }
 
       int32_t nItemType = gaCompCharacterCompositeItems[nItem].nItemTypeIndex;
-      if ((nRightClass == 0xd || nRightClass == 0xe) && nPlayerClassId != CLASS_ASSASSIN || D2COMP_IsItemTypeDescendant(nItemType, 0x32)) {
+      if ((nRightClass == 0xd || nRightClass == 0xe) && nPlayerClassId != eD2PlayerClassID::CLASS_ASSASSIN || D2COMP_IsItemTypeDescendant(nItemType, 0x32)) {
         nRightClass = gaCompDefaultCompositeItems[pEquipData[5]].nWeaponClass;
       }
     }
@@ -3110,15 +3100,15 @@ static int32_t __stdcall D2COMP_ResolveWeaponClass(int32_t nPlayerClassId, uint8
       int32_t nItem = pEquipData[6];
       nLeftClass = bBothHandsEquipped ? gaCompTwoHandedWeaponClass[nItem] : gaCompCharacterCompositeItems[nItem].nWeaponClass;
       int32_t nItemType = gaCompCharacterCompositeItems[nItem].nItemTypeIndex;
-      if ((nLeftClass == 0xd || nLeftClass == 0xe) && nPlayerClassId != CLASS_ASSASSIN || D2COMP_IsItemTypeDescendant(nItemType, 0x32)) {
+      if ((nLeftClass == 0xd || nLeftClass == 0xe) && nPlayerClassId != eD2PlayerClassID::CLASS_ASSASSIN || D2COMP_IsItemTypeDescendant(nItemType, 0x32)) {
         nLeftClass = gaCompDefaultCompositeItems[pEquipData[6]].nWeaponClass;
       }
     }
 
-    if ((nRightClass == 0xd || nRightClass == 0xe) && nPlayerClassId != CLASS_ASSASSIN) {
+    if ((nRightClass == 0xd || nRightClass == 0xe) && nPlayerClassId != eD2PlayerClassID::CLASS_ASSASSIN) {
       nRightClass = 0;
     }
-    if ((nLeftClass == 0xd || nLeftClass == 0xe) && nPlayerClassId != CLASS_ASSASSIN) {
+    if ((nLeftClass == 0xd || nLeftClass == 0xe) && nPlayerClassId != eD2PlayerClassID::CLASS_ASSASSIN) {
       nLeftClass = 0;
     }
 
@@ -3467,7 +3457,7 @@ uint32_t __stdcall D2COMP_GetFlags(D2CharSelCompStrc * pCompUnit) {
       exit(-1);
     }
 
-    return pCompUnit->nFlags;
+    return static_cast<uint32_t>(pCompUnit->nFlags);
 }
 
 // 1.14d mac: 00041f70
@@ -3477,7 +3467,7 @@ void __stdcall D2COMP_SetFlags(D2CharSelCompStrc * pCharSel, uint32_t dwFlags) {
       exit(-1);
     }
 
-    pCharSel->nFlags = dwFlags;
+    pCharSel->nFlags = static_cast<D2CharSelCompFlags>(dwFlags);
 }
 
 // 1.14d mac: 00042042
@@ -3590,9 +3580,9 @@ void __stdcall D2COMP_InitEmblemColorTables() {
 // also keeps an unreferenced out-of-line copy (keep_ below).
 static inline BOOL D2COMP_IsMaleTitleClass(uint32_t nCharClass) {
     switch (static_cast<eD2PlayerClassID>(nCharClass)) {
-      case CLASS_AMAZON:
-      case CLASS_SORCERESS:
-      case CLASS_ASSASSIN:
+      case eD2PlayerClassID::CLASS_AMAZON:
+      case eD2PlayerClassID::CLASS_SORCERESS:
+      case eD2PlayerClassID::CLASS_ASSASSIN:
       case static_cast<eD2PlayerClassID>(9):
         return FALSE;
       default:
@@ -3700,7 +3690,7 @@ int __fastcall D2COMP_DrawUnitNameAndTitle(D2CharSelCompStrc * pCompUnit) {
       exit(-1);
     }
 
-    uint32_t dwUnitFlags = pCompUnit->nFlags;
+    uint32_t dwUnitFlags = static_cast<uint32_t>(pCompUnit->nFlags);
     int bDrawn = 0;
     if (Fog::BitBuffer::gadwBitMasks[1] & dwUnitFlags) {
       nTextY = pCompUnit->nScreenY;
@@ -3953,37 +3943,37 @@ void __stdcall D2COMP_AllocTxt_EverythingItems() {
     gbD2CompItemsAllocated = 1;
     memset(gaCompCharacterCompositeItems, 0, sizeof(gaCompCharacterCompositeItems));
     D2BinFieldInputStrc aItemTypesFieldDefs[24] = {
-      {"code", FIELDTYPE_CODE4, 0, 0, &gnItemTypesCacheHandle},
-      {"equiv1", FIELDTYPE_CODE_SHORT, 0, 4, &gnItemTypesCacheHandle},
-      {"equiv2", FIELDTYPE_CODE_SHORT, 0, 6, &gnItemTypesCacheHandle},
-      {"repair", FIELDTYPE_CHAR, 0, 8, 0},
-      {"body", FIELDTYPE_CHAR, 0, 9, 0},
-      {"shoots", FIELDTYPE_CODE_SHORT, 0, 0xc, &gnItemTypesCacheHandle},
-      {"quiver", FIELDTYPE_CODE_SHORT, 0, 0xe, &gnItemTypesCacheHandle},
-      {"throwable", FIELDTYPE_CHAR, 0, 0x10, 0},
-      {"reload", FIELDTYPE_CHAR, 0, 0x11, 0},
-      {"reequip", FIELDTYPE_CHAR, 0, 0x12, 0},
-      {"autostack", FIELDTYPE_CHAR, 0, 0x13, 0},
-      {"magic", FIELDTYPE_CHAR, 0, 0x14, 0},
-      {"normal", FIELDTYPE_CHAR, 0, 0x16, 0},
-      {"charm", FIELDTYPE_CHAR, 0, 0x17, 0},
-      {"gem", FIELDTYPE_CHAR, 0, 0x18, 0},
-      {"beltable", FIELDTYPE_CHAR, 0, 0x19, 0},
-      {"costformula", FIELDTYPE_CHAR, 0, 0x20, 0},
-      {"varinvgfx", FIELDTYPE_CHAR, 0, 0x23, 0},
-      {"invgfx1", FIELDTYPE_ASCII, 0x1f, 0x24, 0},
-      {"invgfx2", FIELDTYPE_ASCII, 0x1f, 0x44, 0},
-      {"invgfx3", FIELDTYPE_ASCII, 0x1f, 100, 0},
-      {"invgfx4", FIELDTYPE_ASCII, 0x1f, 0x84, 0},
-      {"invgfx5", FIELDTYPE_ASCII, 0x1f, 0xa4, 0},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0, &gnItemTypesCacheHandle},
+      {"equiv1", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 4, &gnItemTypesCacheHandle},
+      {"equiv2", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 6, &gnItemTypesCacheHandle},
+      {"repair", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 8, 0},
+      {"body", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 9, 0},
+      {"shoots", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 0xc, &gnItemTypesCacheHandle},
+      {"quiver", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 0xe, &gnItemTypesCacheHandle},
+      {"throwable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x10, 0},
+      {"reload", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x11, 0},
+      {"reequip", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x12, 0},
+      {"autostack", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13, 0},
+      {"magic", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x14, 0},
+      {"normal", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16, 0},
+      {"charm", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x17, 0},
+      {"gem", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18, 0},
+      {"beltable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19, 0},
+      {"costformula", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x20, 0},
+      {"varinvgfx", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x23, 0},
+      {"invgfx1", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x24, 0},
+      {"invgfx2", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x44, 0},
+      {"invgfx3", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 100, 0},
+      {"invgfx4", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x84, 0},
+      {"invgfx5", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0xa4, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     gnItemTypesCacheHandle = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\Src\\D2Comp.cpp", 0xacb);
     gpItemTypesTxt = (D2ItemTypesTxt*)LoadTxt(D2WinArchive::ReturnZero(), "itemtypes", aItemTypesFieldDefs, &gnD2CompCompressionBufferSize, 0xe4);
 
     D2BinFieldInputStrc aHitClassFieldDefs[2] = {
-      {"code", FIELDTYPE_CODE4, 0, 0, &gnHitClassTxtLinkHandle},
-      {"end", FIELDTYPE_END, 0, 0, 0}
+      {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0, &gnHitClassTxtLinkHandle},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     gnHitClassTxtLinkHandle = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\Src\\D2Comp.cpp", 0xad7);
     gpHitClassTxt = LoadTxt(D2WinArchive::ReturnZero(), "hitclass", aHitClassFieldDefs, 0, 4);
@@ -4142,4 +4132,3 @@ D2CharSelCompStrc * __stdcall AllocCharSelectComponent(uint32_t nPlayerClassId, 
 static void * keep_00503310 = (0 ? (D2COMP_FindCOFCacheEntry(*(int32_t *)0, *(int32_t *)0, *(uint32_t *)0), (void *)0) : (void *)0);
 static void * keep_00503f70 = (0 ? (D2COMP_IsMaleTitleClass(*(uint32_t *)0), (void *)0) : (void *)0);
 } // namespace D2Win::Src::D2Comp
-

@@ -83,16 +83,7 @@ struct D2InventoryLayout {
 };
 
 #endif // D2_MODULE_D2Client
-#ifndef D2_DEFINED_D2InventoryScreenCoordinates
-#define D2_DEFINED_D2InventoryScreenCoordinates
-struct D2InventoryScreenCoordinates {
-    /* 0x00 */ int nLeft;
-    /* 0x04 */ int nRight;
-    /* 0x08 */ int nTop;
-    /* 0x0C */ int nBottom;
-};
-
-#endif // D2_DEFINED_D2InventoryScreenCoordinates
+#include "Source/D2Common/DataTbls/TokTbls.h"
 #ifndef D2_DEFINED_D2NpcShopButtonStrc
 #define D2_DEFINED_D2NpcShopButtonStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2NpcShopButtonStrc {

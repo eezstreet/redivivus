@@ -20,8 +20,7 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2RoomCoordListStrc.h"
+#include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/D2RoomExStrc.h"
 #include "Source/D2Common/D2RoomStrc.h"
 #include "Source/D2Common/D2StatListExStrc.h"
@@ -34,7 +33,6 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgActStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileDataStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/Transform.h"
@@ -50,7 +48,7 @@
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/SMem.h"
 #include "Source/Fog/Src/ErrorManager.h"
@@ -103,12 +101,10 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -139,8 +135,6 @@
 #include "Source/D2Win/Src/D2Comp.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -165,8 +159,6 @@
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -174,7 +166,6 @@
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_ROOMCALLBACKFN
 #define RECON_FPTD_ROOMCALLBACKFN
@@ -211,17 +202,17 @@ void __fastcall WALL2_InitUnitGfx(D2UnitStrc * pUnit) {
       exit(-1);
     } else {
       switch (pUnit->eUnitType) {
-        case UNIT_PLAYER:
+        case eD2UnitType::UNIT_PLAYER:
 
-        case UNIT_OBJECT:
+        case eD2UnitType::UNIT_OBJECT:
           Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
         return;
-        case UNIT_MONSTER:
+        case eD2UnitType::UNIT_MONSTER:
           Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 1);
         return;
-        case UNIT_MISSILE:
+        case eD2UnitType::UNIT_MISSILE:
 
-        case UNIT_ITEM:
+        case eD2UnitType::UNIT_ITEM:
           return;
         default:
           nLine = 0x28;
@@ -240,27 +231,27 @@ static uint32_t __stdcall DRAW_WORLD_IsUnitInLineOfSight(D2UnitStrc * pOtherUnit
     BOOL bIsBlocked;
     if (pOtherUnit) {
       switch (pOtherUnit->eUnitType) {
-        case UNIT_PLAYER:
+        case eD2UnitType::UNIT_PLAYER:
           pUnit = UNIT::Player::GetPlayerUnit_Net();
-        if (pUnit == pOtherUnit || pOtherUnit->eAnimMode.ePlayerMode == Death || pOtherUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Dead) {
-          pOtherUnit->eUnitFlagsEx |= UNITFLAGEX_ISINLOS;
+        if (pUnit == pOtherUnit || pOtherUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death || pOtherUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Dead) {
+          pOtherUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISINLOS;
           return 1;
         }
 
         break;
         default:
           {
-            pOtherUnit->eUnitFlagsEx |= UNITFLAGEX_ISINLOS;
+            pOtherUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISINLOS;
             return 1;
           }
-        case UNIT_MONSTER:
-          if (pOtherUnit->eAnimMode.ePlayerMode == Death || pOtherUnit->eAnimMode.ePlayerMode == Kick) {
-            pOtherUnit->eUnitFlagsEx |= UNITFLAGEX_ISINLOS;
+        case eD2UnitType::UNIT_MONSTER:
+          if (pOtherUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death || pOtherUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Kick) {
+            pOtherUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISINLOS;
             return 1;
           }
-        case UNIT_MISSILE:
+        case eD2UnitType::UNIT_MISSILE:
 
-        case UNIT_ITEM:
+        case eD2UnitType::UNIT_ITEM:
           pUnit = UNIT::Player::GetPlayerUnit_Net();
         break;
       }
@@ -272,19 +263,19 @@ static uint32_t __stdcall DRAW_WORLD_IsUnitInLineOfSight(D2UnitStrc * pOtherUnit
           eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
           nLOSDraw = D2Common::Drlg::TXT_LevelDefs_GetLOSDraw(eLevel);
           if (!nLOSDraw) {
-            pOtherUnit->eUnitFlagsEx |= UNITFLAGEX_ISINLOS;
+            pOtherUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISINLOS;
             return 1;
           }
         }
 
         bIsBlocked = D2Common::Units::TestCollisionWithUnit(pUnit, pOtherUnit, 2);
         if (bIsBlocked) {
-          pOtherUnit->eUnitFlagsEx &= ~UNITFLAGEX_ISINLOS;
+          pOtherUnit->eUnitFlagsEx &= ~eD2UnitFlagsEx::UNITFLAGEX_ISINLOS;
           return 0;
         }
       }
 
-      pOtherUnit->eUnitFlagsEx |= UNITFLAGEX_ISINLOS;
+      pOtherUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ISINLOS;
     }
 
     return 1;
@@ -321,16 +312,16 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
       }
     } else {
       cull_hidden_units:
-      if (pUnit && pUnit->eUnitType == UNIT_PLAYER && pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode_ns::Dead && (bOrder = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_playerbody) , !bOrder)) {
+      if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit->eAnimMode.ePlayerMode == eD2PlayerAnimMode::Dead && (bOrder = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_playerbody) , !bOrder)) {
         return;
       }
       if (!bPerspective && pUnit && (int)pUnit->eUnitType > 0 && (int)pUnit->eUnitType <= 2) {
-        bOrder = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_attached);
+        bOrder = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_attached);
         if (bOrder) {
           return;
         }
 
-        bOrder = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_invis);
+        bOrder = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_invis);
         if (bOrder) {
           return;
         }
@@ -354,14 +345,14 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
       return;
     }
     if (!pUnit) {
-      eLocalUnitType = UNIT_COUNT;
+      eLocalUnitType = eD2UnitType::UNIT_COUNT;
     } else {
       eLocalUnitType = pUnit->eUnitType;
     }
     if (bPerspective) {
       D2ObjectsTxt* pObjTxt;
       bOrder = 0;
-      if (pUnit && pUnit->eUnitType == UNIT_OBJECT) {
+      if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_OBJECT) {
         pObjTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pUnit->nClassId);
         nAnimMode = D2Common::Units::GetAnimOrSeqMode(pUnit);
         if (pObjTxt->OrderFlag[nAnimMode] == '\x02') {
@@ -380,10 +371,10 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
     }
 
     nDrawX = nDrawY;
-    if (eLocalUnitType != UNIT_PLAYER) {
-      if (eLocalUnitType != UNIT_MONSTER) {
+    if (eLocalUnitType != eD2UnitType::UNIT_PLAYER) {
+      if (eLocalUnitType != eD2UnitType::UNIT_MONSTER) {
         bInViewBounds = nDrawLayer;
-        if (eLocalUnitType == UNIT_MISSILE) {
+        if (eLocalUnitType == eD2UnitType::UNIT_MISSILE) {
           if (!pUnit) {
             nMissileId = -1;
           } else {
@@ -401,7 +392,7 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
 
         bOrder = Engine::Gfx::DRAW_WORLD_Unit_1(pUnit, nGamma, bInViewBounds, nDrawY, 0, 1);
         if (bOrder && pUnit) {
-          pUnit->eUnitFlags |= UNITFLAG_AUTOMAP;
+          pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_AUTOMAP;
         }
       } else {
         nPrecisionX = UNIT::Monster::IsMonsterGhostly(pUnit);
@@ -413,7 +404,7 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
         UNIT::PlrSkills::PLRSKILLS_DrawChargeTrailIfPrimary(pUnit, nGamma);
         bOrder = Engine::Gfx::DRAW_WORLD_Unit_1(pUnit, nGamma, nDrawLayer, nDrawX, nTest, 1);
         if (bOrder && pUnit) {
-          pUnit->eUnitFlags |= UNITFLAG_AUTOMAP;
+          pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_AUTOMAP;
         }
 
         UNIT::PlrSkills::PLRSKILLS_DrawChargeTrailIfSecondary(pUnit, nGamma);
@@ -422,7 +413,7 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
       UNIT::PlrSkills::PLRSKILLS_CheckSkillWhipAndLeap(pUnit, nGamma);
       bOrder = Engine::Gfx::DRAW_WORLD_Unit_1(pUnit, nGamma, nDrawLayer, nDrawX, 0, 1);
       if (bOrder && pUnit) {
-        pUnit->eUnitFlags |= UNITFLAG_AUTOMAP;
+        pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_AUTOMAP;
       }
 
       UNIT::PlrSkills::PLRSKILLS_DrawSkillTrail_Secondary(pUnit, nGamma);
@@ -459,7 +450,7 @@ void __stdcall WALL2_ResetAmbientSound() {
 // 1.14d mac: 0009660b
 void __fastcall WALL2_UpdateAmbientMusic(uint32_t nTickCount) {
     eD2LevelId eCurrentLevel = D2Client::Sound::SoundHdr::SOUND_GetCurrentLevelId();
-    if (eCurrentLevel == LEVEL_None) {
+    if (eCurrentLevel == eD2LevelId::LEVEL_None) {
       return;
     }
     if (eCurrentLevel != geAmbientMusicLevelId) {
@@ -686,7 +677,7 @@ static void WALL2_InsertUnitDrawBelow(D2Wall2DrawListStrc * pDrawList, D2UnitStr
     pDVar1->pData = pUnit;
     pDVar1->pNext = 0;
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPos = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPos = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -696,7 +687,7 @@ static void WALL2_InsertUnitDrawBelow(D2Wall2DrawListStrc * pDrawList, D2UnitStr
 
     pDVar1->nX = nUnitPos * 8;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPos = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPos = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -1006,7 +997,7 @@ static void __stdcall WALL2_InsertUnitDraw(D2Wall2CellStrc * pWall2Cell, D2UnitS
     pDVar1->pData = pUnit;
     pDVar1->pNext = 0;
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPos = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPos = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -1016,7 +1007,7 @@ static void __stdcall WALL2_InsertUnitDraw(D2Wall2CellStrc * pWall2Cell, D2UnitS
 
     pDVar1->nX = nUnitPos * 8;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPos = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPos = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -1052,7 +1043,7 @@ static void __stdcall WALL2_InsertUnitShadowDraw(D2Wall2CellStrc * pWall2Cell, D
     pDVar1->pData = pUnit;
     pDVar1->pNext = 0;
     eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPos = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPos = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -1062,7 +1053,7 @@ static void __stdcall WALL2_InsertUnitShadowDraw(D2Wall2CellStrc * pWall2Cell, D
 
     pDVar1->nX = nUnitPos * 8;
     eUnitType = pUnit->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nUnitPos = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nUnitPos = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);

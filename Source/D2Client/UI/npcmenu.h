@@ -33,27 +33,7 @@ typedef int (__stdcall *D2NpcMenuOptionFunc)();
 struct D2SpeechBankStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2HirelingHireData
-#define D2_DEFINED_D2HirelingHireData
-D2_PACKED_BEGIN struct __attribute__((packed)) D2HirelingHireData {
-    /* 0x00 */ int32_t nId;
-    /* 0x04 */ int32_t nLevel;
-    /* 0x08 */ int32_t nHp;
-    /* 0x0C */ int32_t nStrength;
-    /* 0x10 */ int32_t nDexterity;
-    /* 0x14 */ int32_t nCost;
-    /* 0x18 */ int32_t nExperience;
-    /* 0x1C */ int32_t nDefense;
-    /* 0x20 */ int32_t nMinDamage;
-    /* 0x24 */ int32_t nMaxDamage;
-    /* 0x28 */ int32_t nShare;
-    /* 0x2C */ int32_t nResists;
-    /* 0x30 */ int32_t nHireDescription;
-    /* 0x34 */ int32_t field13_0x34;
-    /* 0x38 */ int16_t field14_0x38;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2HirelingHireData
+#include "Source/D2Common/Merc.h"
 #ifndef D2_DEFINED_D2NpcMenuOptions
 #define D2_DEFINED_D2NpcMenuOptions
 D2_PACKED_BEGIN struct __attribute__((packed)) D2NpcMenuOptions {
@@ -97,7 +77,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2NPCSpeechStrc {
 D2_PACKED_BEGIN struct __attribute__((packed)) D2SpeechBankStrc {
     /* 0x00 */ uint16_t wStringId; // string id shown by TEXT_ShowNpcDialog (NPCMENU_SendCainIdentifyItems)
     /* 0x02 */ uint8_t bQuestCondition; // 0: always eligible; else eligible when GetQuestState(eQuest, Completed) == nQuestCompleted
-    /* 0x03 */ int32_t nQuestCompleted; // required QUESTSTATE_Completed result (0/1), unaligned
+    /* 0x03 */ int32_t nQuestCompleted; // required eD2QuestState::QUESTSTATE_Completed result (0/1), unaligned
     /* 0x07 */ eD2Quests eQuest; // quest passed to GetQuestState by NPCMENU_SelectRandomDialogOption
     /* 0x0B */ int32_t nPlayerClass; // player class this line is for, 7 = any class
 }; D2_PACKED_END

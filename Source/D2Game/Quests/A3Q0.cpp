@@ -4,19 +4,9 @@
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA3Q0Strc) == 0x1c, "D2_NEW_AT(D2QuestDataA3Q0Strc): the 32-bit layout must be the 0x1c bytes 1.14d allocates");
-
 
 namespace D2Game::Quests::QUESTS::A3Q0 {
 
@@ -33,8 +23,8 @@ void __fastcall Q17_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_SpokeToHratli, QUESTSTATE_Completed);
-    QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_SpokeToHratli, QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed);
+    QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_JustCompleted);
 }
 
 using ::D2Common::Units::GetClassIdInline;
@@ -47,9 +37,9 @@ void __fastcall Q17_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     }
 
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
-    /* GetQuestState(QUEST_SpokeToHratli, QUESTSTATE_Completed) — skip gossip once
+    /* GetQuestState(eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed) — skip gossip once
                          player has already spoken to Hratli */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SpokeToHratli, QUESTSTATE_Completed);
+    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestCompleted) {
       return;
     }
@@ -72,8 +62,8 @@ bool __fastcall Q17_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
 bool __fastcall Q17_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
     if (nTargetClassId == 0xfd) {
       BOOL bIsQuestCompleted;
-      /* GetQuestState(QUEST_SpokeToHratli, QUESTSTATE_Completed) — active only if
-                         not yet spoken */ bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_SpokeToHratli, QUESTSTATE_Completed);
+      /* GetQuestState(eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed) — active only if
+                         not yet spoken */ bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed);
       if (!bIsQuestCompleted) {
         return true;
       }
@@ -86,15 +76,15 @@ bool __fastcall Q17_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
 // 1.14d mac: 0022c02f
 void __fastcall Q17_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
-    /* GetQuestState(QUEST_SpokeToHratli, QUESTSTATE_Completed) — only resync if
+    /* GetQuestState(eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed) — only resync if
                          already completed (==1) */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    BOOL bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_SpokeToHratli, QUESTSTATE_Completed);
+    BOOL bIsQuestCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_Completed);
     if (bIsQuestCompleted != 1) {
       return;
     }
 
-    /* SetQuestRecordState(QUEST_SpokeToHratli, QUESTSTATE_JustCompleted=0xd) —
-                         re-broadcast completed state to sync (joining) client */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_SpokeToHratli, QUESTSTATE_JustCompleted);
+    /* SetQuestRecordState(eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_JustCompleted=0xd) —
+                         re-broadcast completed state to sync (joining) client */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_SpokeToHratli, eD2QuestState::QUESTSTATE_JustCompleted);
 }
 
 // A3Q0 / QUEST_SpokeToHratli init (Act 3 quest-slot 0, internal Q17). NOT a numbered player quest — it is the hidden "Spoke To Hratli" tracking pseudo-quest. Hratli = monstats/NPC class 0xfd (253). Zeroes the 0xf-entry state-handler table, installs 3 handlers: [0x00]=Q17_Callback_00 (interact/gossip), [0x0b]=Q17_Callback_11 (dialog-played), [0x0d]=Q17_callback_13 (player-join refresh). Sets pNpcMessages=aNpcGossipData (Hratli string 0x1d1, menu), nQuestIdReal=QUEST_SpokeToHratli, status/active filters. Allocs 0x1c-byte A3Q0 specific block (Hratli spawn/coords/GUID + DRLG map ptr) and zeroes it.
@@ -113,7 +103,7 @@ void __fastcall Q17_InitData(D2QuestDataStrc * pQuestData) {
     D2QuestDataA3Q0Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA3Q0Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a3q0.cpp", 0x94);
     pQuestData->pQuestSpecificData.pA3Q0 = pQuestSpecificData;
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
-    pQuestData->nQuestIdReal = QUEST_SpokeToHratli;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_SpokeToHratli;
     pQuestData->fpStatusFilter = Q17_StatusFilter;
     pQuestData->fpActiveFilter = Q17_ActiveFilter;
 }

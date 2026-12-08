@@ -36,24 +36,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2WinScrollbar {
     /* 0x5C */ void (__stdcall *pfnOnChange)(struct D2UIMouseMsgStrc *); // Called with one argument (the D2UnderMouseStrc) from D2WINSCROLLBAR_HandleMouseWheel @00508030; return unused.
 }; D2_PACKED_END
 
-#ifndef D2_DEFINED_D2WinTextBoxListStateStrc
-#define D2_DEFINED_D2WinTextBoxListStateStrc
-struct D2WinTextBoxListStateStrc {
-    /* 0x00 */ int nTextOffsetX;
-    /* 0x04 */ int nTextOffsetY;
-    /* 0x08 */ struct D2WinTextBoxLineStrc * pLineHead;
-    /* 0x0C */ struct D2WinTextBoxLineStrc * pLineTail;
-    /* 0x10 */ struct D2WinTextBoxLineStrc * pTopLine;
-    /* 0x14 */ int nLineCount;
-    /* 0x18 */ int nTopLineIndex;
-    /* 0x1C */ uint32_t dwStyleFlags;
-    /* 0x20 */ int nSelectedLine;
-    /* 0x24 */ int nColumnCount;
-    /* 0x28 */ int anColumnX[5];
-    /* 0x3C */ uint32_t adwColumnFlags[5];
-};
-
-#endif // D2_DEFINED_D2WinTextBoxListStateStrc
+#include "Source/D2Win/D2Win.h"
 D2_PACKED_BEGIN struct __attribute__((packed)) D2WinTextBox {
     /* 0x00 */ D2ControlStrc sControl;
     /* 0x40 */ D2WinTextBoxListStateStrc sListState;

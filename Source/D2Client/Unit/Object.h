@@ -50,24 +50,7 @@ struct D2ObjectRngArray {
 };
 
 #endif // D2_MODULE_D2Client
-#ifndef D2_DEFINED_D2ShrinesTxt
-#define D2_DEFINED_D2ShrinesTxt
-struct D2ShrinesTxt {
-    /* 0x00 */ uint8_t nCode;
-    /* 0x01 */ uint8_t pad0x01[3];
-    /* 0x04 */ uint32_t dwArg0;
-    /* 0x08 */ uint32_t dwArg1;
-    /* 0x0C */ uint32_t dwDurationInFrames;
-    /* 0x10 */ uint8_t nResetTimeInMins;
-    /* 0x11 */ uint8_t nRarity;
-    /* 0x12 */ char szViewname[32];
-    /* 0x32 */ char szNiftyphrase[128];
-    /* 0xB2 */ uint8_t nEffectClass;
-    /* 0xB3 */ uint8_t pad0xB3;
-    /* 0xB4 */ uint32_t dwLevelMin;
-};
-
-#endif // D2_DEFINED_D2ShrinesTxt
+#include "Source/D2Common/DataTbls/ObjectTbls.h"
 namespace D2Client::UNIT::Object {
 
 // Function declarations

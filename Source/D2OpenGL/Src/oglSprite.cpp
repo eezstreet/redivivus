@@ -3,7 +3,6 @@
 // drawing functions after them are the rest of the object (002e2b70-002e4811): OGL_PrepareCelTexture uses
 // the sprite statics 00552bc0-00552bc4, and the Windows beta has its sprite drawing after the same pair.
 
-
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -30,7 +29,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -52,7 +51,6 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
 #include "Source/D2CMP/D2GfxCellNodeStrc.h"
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
@@ -62,16 +60,10 @@
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
 
-
 #ifndef RECON_FPTD_pfnCelPixelDataFree
 #define RECON_FPTD_pfnCelPixelDataFree
 typedef void (__fastcall *pfnCelPixelDataFree)(int * pPixelData);
 #endif
-
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -105,7 +97,6 @@ static void OGL_ComputeTextureSize(struct D2OGLSpriteStrc * pSprite);
 static BOOL OGL_PrepareCelTexture(struct D2OGLSpriteStrc * pSprite, BYTE * pPalette, BYTE nOutlineColor, int nTexMode);
 static BYTE OGL_SetDrawMode(int nDrawMode);
 static void OGL_DrawPalettedQuad(struct D2OGLSpriteStrc * pSprite, int nX, int nY, DWORD dwGamma, int nColorIndex, BYTE nAlpha, BOOL bUseColorIndex, int nTexWidth, int nTexHeight);
-
 
 // Allocates the oglSprite.cpp buffers and registers the cel-release callback.
 // Named from the Mac body: no Windows 1.14d twin (inlined there or Mac-only); description checked against this decompilation.

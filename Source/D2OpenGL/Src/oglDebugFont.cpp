@@ -3,7 +3,6 @@
 // the 1.14d Mac object after oglCore.cpp (002dfe41-002dff15), the debug font. The solid-rect, line and
 // clear-screen primitives after it are oglEngine.cpp's: the 1.07 JP D2OpenGL.dll's own __FILE__ puts them there.
 
-
 #include "Source/D2OpenGL/Src/oglDebugFont.h"
 #include "Source/D2OpenGL/Src/oglEngine.h"
 #include "Source/D2OpenGL/Src/oglCore.h"
@@ -29,7 +28,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -50,10 +49,6 @@
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -113,6 +108,5 @@ void OGL_DrawLight(DWORD * pLight, DWORD * pPlayerLight, int nX, int nY) {
 BOOL OGL_AreBlendedShadowsEnabled() {
     return PTR_005e9e14->bBlendedShadows;
 }
-
 
 } // namespace D2OpenGL::oglDebugFont

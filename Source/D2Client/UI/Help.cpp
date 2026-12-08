@@ -16,9 +16,6 @@
 #include "Source/D2Client/UI/Help.data.h"
 #include "Source/D2Client/UI/ui.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::UI::Help {
 BOOL bSeenHelpMenu = -0x1; D2_GLOBAL_GUARD(bSeenHelpMenu, "D2Client::UI::Help::bSeenHelpMenu");
 DC6 * pHelpBorder = 0; D2_GLOBAL_GUARD(pHelpBorder, "D2Client::UI::Help::pHelpBorder");
@@ -295,7 +292,7 @@ void __stdcall HELP_HideMiniPanel() {
       return;
     }
 
-    ui::SetUIFlag(UI_MINIPANEL, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_MINIPANEL, eD2UIvarsSetType::UI_RESET, 0);
     gbMiniPanel = 0;
 }
 
@@ -346,7 +343,7 @@ void __stdcall HELP_DrawHelpButtonTooltip() {
 // 1.14d mac: 000a871f
 void __stdcall HELP_DrawHelpButton() {
     D2GfxDataStrc sGfxData;
-    if (ui::GetUIFlag(UI_SKILLTREE) || ui::GetUIFlag(UI_SKILLSELECT) || ui::GetUIFlag(UI_INVENTORY) || ui::GetUIFlag(UI_NPCSHOP) || ui::GetUIFlag(UI_MPTRADE) || ui::GetUIFlag(UI_STASH)) {
+    if (ui::GetUIFlag(eD2UIvars::UI_SKILLTREE) || ui::GetUIFlag(eD2UIvars::UI_SKILLSELECT) || ui::GetUIFlag(eD2UIvars::UI_INVENTORY) || ui::GetUIFlag(eD2UIvars::UI_NPCSHOP) || ui::GetUIFlag(eD2UIvars::UI_MPTRADE) || ui::GetUIFlag(eD2UIvars::UI_STASH)) {
       gpHelpScrollButtonUp = 1;
       return;
     }
@@ -365,7 +362,7 @@ void __stdcall HELP_DrawHelpButton() {
       return;
     }
 
-    ui::SetUIFlag(UI_HELPSCREENBTN, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_HELPSCREENBTN, eD2UIvarsSetType::UI_RESET, 0);
 }
 
 // 1.14d mac: 000a8adf
@@ -402,8 +399,8 @@ void __stdcall INPUT_HelpScrollButtonUp(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    ui::SetUIFlag(UI_HELPSCREENBTN, UI_RESET, 0);
-    ui::SetUIFlag(UI_HELPSCREEN, UI_TOGGLE, 0);
+    ui::SetUIFlag(eD2UIvars::UI_HELPSCREENBTN, eD2UIvarsSetType::UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_HELPSCREEN, eD2UIvarsSetType::UI_TOGGLE, 0);
     bSeenHelpMenu = 1;
     Storm::Source::SReg::SRegSaveValue("Diablo II", "Help Menu", 1, 1);
     gpHelpScrollButtonDown = 0;
@@ -850,9 +847,9 @@ void __stdcall DRAW_UI_HelpClassic() {
 
 // 1.14d mac: 000a5e3d
 void __stdcall DrawBackgroundHelpMenu() {
-    BOOL bMiniPanelShown = ui::GetUIFlag(UI_MINIPANEL);
+    BOOL bMiniPanelShown = ui::GetUIFlag(eD2UIvars::UI_MINIPANEL);
     if (!bMiniPanelShown) {
-      ui::SetUIFlag(UI_MINIPANEL, UI_SET, 0);
+      ui::SetUIFlag(eD2UIvars::UI_MINIPANEL, eD2UIvarsSetType::UI_SET, 0);
       gbMiniPanel = 1;
     }
 
@@ -880,7 +877,7 @@ void __stdcall INPUT_HelpCloseButtonUp(D2UIMouseMsgStrc * pMsg) {
     if (gpHelpCloseButton) {
       if (D2gfx::D2GFX::D2GFX_GetResolutionMode() == 2) {
         if (nMouseX >= 0x2ad && nMouseX <= 0x2cd && nMouseY >= 0x18 && nMouseY <= 0x38) {
-          ui::SetUIFlag(UI_HELPSCREEN, UI_TOGGLE, 0);
+          ui::SetUIFlag(eD2UIvars::UI_HELPSCREEN, eD2UIvarsSetType::UI_TOGGLE, 0);
           HELP_HideMiniPanel();
           pMsg->bHandled = 1;
           pMsg->dwResult = 0;
@@ -888,7 +885,7 @@ void __stdcall INPUT_HelpCloseButtonUp(D2UIMouseMsgStrc * pMsg) {
           return;
         }
       } else if (nMouseX >= 0x20d && nMouseX <= 0x22d && nMouseY >= 0x18 && nMouseY <= 0x38) {
-        ui::SetUIFlag(UI_HELPSCREEN, UI_TOGGLE, 0);
+        ui::SetUIFlag(eD2UIvars::UI_HELPSCREEN, eD2UIvarsSetType::UI_TOGGLE, 0);
         HELP_HideMiniPanel();
         pMsg->bHandled = 1;
         pMsg->dwResult = 0;
@@ -906,12 +903,12 @@ void __stdcall INPUT_HelpCloseButtonUp(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000a86bf
 void __stdcall HELP_OnEscapeOrSpace(D2UIMouseMsgStrc * pMsg) {
-    ui::SetUIFlag(UI_HELPSCREEN, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_HELPSCREEN, eD2UIvarsSetType::UI_RESET, 0);
     if (!gbMiniPanel) {
       return;
     }
 
-    ui::SetUIFlag(UI_MINIPANEL, UI_RESET, 0);
+    ui::SetUIFlag(eD2UIvars::UI_MINIPANEL, eD2UIvarsSetType::UI_RESET, 0);
     gbMiniPanel = 0;
 }
 

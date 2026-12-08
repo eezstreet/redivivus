@@ -2,9 +2,6 @@
 #include "Source/Storm/Source/SEVT.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace Storm {
 
 // @blizzard SMsgBreakHandlerChain (SMSG.CPP)

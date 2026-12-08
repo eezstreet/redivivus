@@ -36,8 +36,6 @@
 #include "Source/D2Win/D2WinTimer.h"
 #include "Source/D2Win/Src/D2WinMain.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -46,7 +44,6 @@
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
 static_assert(sizeof(void*) != 4 || sizeof(JPEG_CORE_PROPERTIES) == 0x4e40, "JPEG_CORE_PROPERTIES is 0x4e40 bytes on x86");
-
 
 #ifndef RECON_FPTD_pfnVoidNoArgCallback
 #define RECON_FPTD_pfnVoidNoArgCallback
@@ -410,40 +407,40 @@ D2ControlStrc * __stdcall FORMS_CreateAnyForm(FORMS_PredefinedFormStrc * pForm) 
     void* pAccountList;
     DC6* pBackgroundDC6 = pForm->pDC6 ? *pForm->pDC6 : 0;
     switch (pForm->neD2FormType) {
-      case FORM_TextBox:
+      case eD2FormType::FORM_TextBox:
         pTextBox = D2WinTextBox::D2WinTextBox(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pForm->nExtraParam, pForm->nLabelAsLocaleStringId, pBackgroundDC6, pForm->fpOnPressCallback, pForm->nFlagsOrType, (int*)pForm->pTypeArg2, (int*)pForm->pTypeArg1);
       return (D2ControlStrc*)pTextBox;
-      case FORM_EditBox:
+      case eD2FormType::FORM_EditBox:
         pEditBox = D2WinEditBox::D2WinEditBox(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pForm->nExtraParam, pForm->nLabelAsLocaleStringId, pBackgroundDC6, (fpD2WinEditBoxSubmit)pForm->pTypeArg1, pForm->fpOnPressCallback, pForm->nFlagsOrType, (uint32_t*)pForm->pTypeArg2);
       return (D2ControlStrc*)pEditBox;
-      case FORM_Image:
+      case eD2FormType::FORM_Image:
         pImage = D2WinImage::D2WinImage(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pBackgroundDC6, pForm->fpOnPressCallback, (D2WinImageHitArea*)pForm->pTypeArg1, (::Key)pForm->pTypeArg2);
       return (D2ControlStrc*)pImage;
-      case FORM_AnimImage:
+      case eD2FormType::FORM_AnimImage:
         pAnimImage = D2WinAnimImage(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pBackgroundDC6, pForm->nExtraParam, pForm->fpOnPressCallback, (FORMS_AnimFrameStrc*)pForm->pTypeArg1, pForm->nLabelAsLocaleStringId, (fpD2WinAnimImageNotify)pForm->pTypeArg2);
       return (D2ControlStrc*)pAnimImage;
-      case FORM_ImageEx:
+      case eD2FormType::FORM_ImageEx:
         pImageEx = D2WinImage::D2WINIMAGE_CreateImageEx(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pBackgroundDC6, pForm->nExtraParam, pForm->nLabelAsLocaleStringId);
       return (D2ControlStrc*)pImageEx;
-      case FORM_Scrollbar:
+      case eD2FormType::FORM_Scrollbar:
         pScrollbar = D2WinScrollbar::D2WinScrollbar(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pBackgroundDC6, pForm->fpOnPressCallback);
       return (D2ControlStrc*)pScrollbar;
-      case FORM_Button:
+      case eD2FormType::FORM_Button:
         pButton = D2WinButton::D2WinButton(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pBackgroundDC6, pForm->fpOnPressCallback, pForm->nExtraParam, (int32_t)(intptr_t)pForm->pTypeArg1, pForm->nFlagsOrType, pForm->nLabelAsLocaleStringId, (::Mouse)pForm->pTypeArg2);
       return (D2ControlStrc*)pButton;
-      case FORM_List:
+      case eD2FormType::FORM_List:
         pList = D2WinList::D2WinList(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], (int*)pForm->pTypeArg1, (int*)pForm->pTypeArg2);
       return (D2ControlStrc*)pList;
-      case FORM_Timer:
+      case eD2FormType::FORM_Timer:
         pTimer = D2WinTimer::D2WinTimer(pForm->aParams[0], pForm->fpOnPressCallback);
       return (D2ControlStrc*)pTimer;
-      case FORM_Smack:
+      case eD2FormType::FORM_Smack:
         pSmack = D2WinSmack::D2WinSmack(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pForm->fpOnPressCallback);
       return (D2ControlStrc*)pSmack;
-      case FORM_ProgressBar:
+      case eD2FormType::FORM_ProgressBar:
         pProgressBar = D2WinProgressBar::D2WinProgressBar(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3]);
       return &pProgressBar->sControl;
-      case FORM_AccountList:
+      case eD2FormType::FORM_AccountList:
         pAccountList = D2WinAccountList::D2WinAccountList(pForm->aParams[0], pForm->aParams[1], pForm->aParams[2], pForm->aParams[3], pForm->nFlagsOrType, (uint32_t*)pForm->pTypeArg2);
       return (D2ControlStrc*)pAccountList;
     }
@@ -464,51 +461,51 @@ BOOL __stdcall FORMS_DestroyAnyForm(D2ControlStrc * * pForm) {
 
     BOOL bResult;
     switch (pControl->neD2FormType) {
-      case FORM_TextBox:
+      case eD2FormType::FORM_TextBox:
         bResult = D2WinTextBox::FORMS_DestroyD2WinTextBox((::D2WinTextBox*)pControl);
         *pForm = 0;
         break;
-      case FORM_EditBox:
+      case eD2FormType::FORM_EditBox:
         bResult = D2WinEditBox::FORMS_DestroyD2WinEditBox((::D2WinEditBox*)pControl);
         *pForm = 0;
         break;
-      case FORM_Image:
+      case eD2FormType::FORM_Image:
         bResult = D2WinImage::FORMS_DestroyD2WinImage((::D2WinImage*)pControl);
         *pForm = 0;
         break;
-      case FORM_ImageEx:
+      case eD2FormType::FORM_ImageEx:
         bResult = D2WinImage::FORMS_DestroyD2WinImageEx((D2WinImageEx*)pControl);
         *pForm = 0;
         break;
-      case FORM_AnimImage:
+      case eD2FormType::FORM_AnimImage:
         bResult = FORMS_DestroyD2WinAnimImage((::D2WinAnimImage*)pControl);
         *pForm = 0;
         break;
-      case FORM_Scrollbar:
+      case eD2FormType::FORM_Scrollbar:
         bResult = D2WinScrollbar::FORMS_DestroyD2WinScrollbar((::D2WinScrollbar*)pControl);
         *pForm = 0;
         break;
-      case FORM_Button:
+      case eD2FormType::FORM_Button:
         bResult = D2WinButton::FORMS_DestroyD2WinButton((::D2WinButton*)pControl);
         *pForm = 0;
         break;
-      case FORM_List:
+      case eD2FormType::FORM_List:
         bResult = D2WinList::FORMS_DestroyD2WinList((::D2WinList*)pControl);
         *pForm = 0;
         break;
-      case FORM_Timer:
+      case eD2FormType::FORM_Timer:
         bResult = D2WinTimer::FORMS_DestroyD2WinTimer((::D2WinTimer*)pControl);
         *pForm = 0;
         break;
-      case FORM_Smack:
+      case eD2FormType::FORM_Smack:
         bResult = D2WinSmack::FORMS_DestroyD2WinSmack((::D2WinSmack*)pControl);
         *pForm = 0;
         break;
-      case FORM_ProgressBar:
+      case eD2FormType::FORM_ProgressBar:
         bResult = D2WinProgressBar::FORMS_DestroyD2WinProgressBar((::D2WinProgressBar*)pControl);
         *pForm = 0;
         break;
-      case FORM_AccountList:
+      case eD2FormType::FORM_AccountList:
         bResult = D2WinAccountList::FORMS_DestroyD2WinAccountList((::D2WinAccountList*)pControl);
         *pForm = 0;
         break;
@@ -1142,7 +1139,7 @@ void __stdcall INPUT_FormMouseWheel(D2UIMouseMsgStrc * pMsg) {
     if (pActiveForm) {
       D2ControlStrc* pControl = pActiveForm;
       do {
-        if (pControl->neD2FormType == FORM_Scrollbar && pControl->dwState & Fog::BitBuffer::gadwBitMasks[2] && pControl->dwState & Fog::BitBuffer::gadwBitMasks[0] && D2WinScrollbar::D2WINSCROLLBAR_GetMaxValue((::D2WinScrollbar*)pControl) > 0) {
+        if (pControl->neD2FormType == eD2FormType::FORM_Scrollbar && pControl->dwState & Fog::BitBuffer::gadwBitMasks[2] && pControl->dwState & Fog::BitBuffer::gadwBitMasks[0] && D2WinScrollbar::D2WINSCROLLBAR_GetMaxValue((::D2WinScrollbar*)pControl) > 0) {
           pClosestScrollbar = (::D2WinScrollbar*)D2WIN_FindClosestControlToMouse(&pClosestScrollbar->sControl, pControl);
         }
         pControl = pControl->pNext;
@@ -1152,7 +1149,7 @@ void __stdcall INPUT_FormMouseWheel(D2UIMouseMsgStrc * pMsg) {
 
     if (!pClosestScrollbar || !D2WinScrollbar::D2WINSCROLLBAR_HandleMouseWheel(pMsg, pClosestScrollbar, nWheelDelta)) {
       for (D2ControlStrc* pControl = pActiveForm; pControl; pControl = pControl->pNext) {
-        if (pControl->neD2FormType == FORM_Button && D2WinButton::D2WINBUTTON_HandleMouseWheel((::D2WinButton*)pControl, nWheelDelta)) {
+        if (pControl->neD2FormType == eD2FormType::FORM_Button && D2WinButton::D2WINBUTTON_HandleMouseWheel((::D2WinButton*)pControl, nWheelDelta)) {
           break;
         }
       }

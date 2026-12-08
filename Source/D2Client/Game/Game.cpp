@@ -53,8 +53,6 @@
 #include "Source/D2Client/Game/Game.data.h"
 #include "Source/D2Client/Game/Server.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -68,7 +66,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2Game_Line0x546) == 0x8, "D2_NEW_AT(D2Game_Line0x546): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fTownAutoMap
 #define RECON_FPTD_fTownAutoMap
@@ -291,7 +288,7 @@ void __stdcall UnderMouse_PrimaryClick(D2UIMouseMsgStrc * pMsg) {
     if (gClickModifierDown) {
       mouseEventFlags |= 4;
     }
-    if (pPlayer && pPlayer->eUnitType == UNIT_PLAYER) {
+    if (pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER) {
       gQueuedPrimaryClick = UNIT::Player::ClickMap(0, (uint32_t)pMsg->uLParam.sMousePos.nMouseX, (uint32_t)pMsg->uLParam.sMousePos.nMouseY, mouseEventFlags);
     }
 
@@ -317,7 +314,7 @@ void __stdcall ProcessQueuedPrimaryClick() {
     D2UnitStrc* pDVar1 = UNIT::Player::GetPlayerUnit_UI();
     uint32_t dwClickFlags = GetMouseClickFlags();
     uint16_t mouseEventFlags = (uint16_t)dwClickFlags;
-    if (!(pDVar1 && pDVar1->eUnitType == UNIT_PLAYER)) {
+    if (!(pDVar1 && pDVar1->eUnitType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -336,7 +333,7 @@ void __stdcall ProcessPrimaryClickImmediate() {
     }
 
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
-    if (!(pPlayer && pPlayer->eUnitType == UNIT_PLAYER)) {
+    if (!(pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -403,7 +400,7 @@ void __stdcall INPUT_HandleRightClick(D2UIMouseMsgStrc * pMsg) {
     gQueuedSecondaryClick = 1;
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
     int32_t nFlags = GetMouseClickFlags();
-    if (pPlayer && pPlayer->eUnitType == UNIT_PLAYER) {
+    if (pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER) {
       gQueuedSecondaryClick = UNIT::Player::ClickMap(3, (uint32_t)pMsg->uLParam.sMousePos.nMouseX, (uint32_t)pMsg->uLParam.sMousePos.nMouseY, (uint16_t)nFlags);
     }
 
@@ -431,7 +428,7 @@ void __stdcall ProcessQueuedSecondaryClick() {
     if (gClickModifierDown) {
       mouseEventFlags |= 4;
     }
-    if (!(pPlayer && pPlayer->eUnitType == UNIT_PLAYER)) {
+    if (!(pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER)) {
       return;
     }
 
@@ -450,7 +447,7 @@ void __stdcall INPUT_HandleSecondaryClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
-    if (pPlayer && pPlayer->eUnitType == UNIT_PLAYER) {
+    if (pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER) {
       gQueuedSecondaryClick = UNIT::Player::ClickMap(5, (uint32_t)pMsg->uLParam.sMousePos.nMouseX, (uint32_t)pMsg->uLParam.sMousePos.nMouseY, (uint16_t)pMsg->nWParam);
     }
 
@@ -573,7 +570,7 @@ void __stdcall HandleMouseButtonEvent(D2UIMouseMsgStrc * pMouseEvent) {
     SHORT keyState;
     _Message::gnLastMouseButtonEventType = (uint32_t)pMouseEvent->nWParam;
     if (pMouseEvent->nWParam) {
-      UI::ui::SetUIFlag(UI_HOLDALT, UI_RESET, 0);
+      UI::ui::SetUIFlag(eD2UIvars::UI_HOLDALT, eD2UIvarsSetType::UI_RESET, 0);
       gClickModifierDown = 0;
       Select::ClearSelectedUnit();
       D2Win::Src::D2WinPalette::D2WINPALETTE_SetPaletteIndex(0);
@@ -887,7 +884,7 @@ void __stdcall DrawLoadingMessage() {
     D2Win::Src::D2WinFont::SetAndReturnLastFont(3);
     uint16_t* wMessage;
     wMessage = D2Lang::StrTable::strtable::GetLocaleString(gwLoadingMessageStringIds[gnConnectionRefusedReason]);
-    if (ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & PLAYERSTATUS_Expansion) {
+    if (ClientModeInGame::D2IniData_client->eCTEMP_eD2PlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion) {
       if (gnConnectionRefusedReason == 0x14) {
         nStringId = 0x5522;
       } else {
@@ -1398,28 +1395,28 @@ void __fastcall ClientInit_JoinMcpServer(D2IniConfigStrc * pIniConfig) {
 // 1.14d mac: 00071a7a
 void __fastcall ClientInit_PlayerClass(D2IniConfigStrc * pIniConfig) {
     if (pIniConfig->bAMAZON) {
-      nD2PlayerClassID = CLASS_AMAZON;
+      nD2PlayerClassID = eD2PlayerClassID::CLASS_AMAZON;
     }
     if (pIniConfig->bPALADIN) {
-      nD2PlayerClassID = CLASS_PALADIN;
+      nD2PlayerClassID = eD2PlayerClassID::CLASS_PALADIN;
     }
     if (pIniConfig->bSORCERESS) {
-      nD2PlayerClassID = CLASS_SORCERESS;
+      nD2PlayerClassID = eD2PlayerClassID::CLASS_SORCERESS;
     }
     if (pIniConfig->bNECROMANCER) {
-      nD2PlayerClassID = CLASS_NECROMANCER;
+      nD2PlayerClassID = eD2PlayerClassID::CLASS_NECROMANCER;
     }
     if (pIniConfig->bBARBARIAN) {
-      nD2PlayerClassID = CLASS_BARBARIAN;
+      nD2PlayerClassID = eD2PlayerClassID::CLASS_BARBARIAN;
     }
     if (pIniConfig->bDRUID) {
-      nD2PlayerClassID = CLASS_DRUID;
+      nD2PlayerClassID = eD2PlayerClassID::CLASS_DRUID;
     }
     if (!pIniConfig->bASSASSIN) {
       return;
     }
 
-    nD2PlayerClassID = CLASS_ASSASSIN;
+    nD2PlayerClassID = eD2PlayerClassID::CLASS_ASSASSIN;
 }
 
 // 1.14d mac: 00071bbc
@@ -1833,7 +1830,7 @@ void __fastcall CLIENT_SetLadder(BOOL bLadder) {
 // 1.14d mac: 00071696
 uint32_t __stdcall GAMEDATA_GetLadderOrGameType() {
     uint32_t bResult = gClientGameData.CLIENT_bLadder;
-    if (!((uint32_t)(eD2GSGameType_007a0610 - GAMETYPE_BNET_BETA) > 1)) {
+    if (!((uint32_t)(eD2GSGameType_007a0610 - eD2GSGameType::GAMETYPE_BNET_BETA) > 1)) {
       return bResult;
     }
 
@@ -1975,7 +1972,7 @@ void __stdcall GAME_InitClientSide() {
     UI::MiniPanel::SetupMiniPanel();
     UI::Draw::LoadingsScreen();
     UI::Draw::Draw_UI_LoadGame(1);
-    if (eD2GSGameType_007a0610 == GAMETYPE_OBNET_JOIN || eD2GSGameType_007a0610 == GAMETYPE_LAN_JOIN || eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_LAN_HOST) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_JOIN || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_JOIN || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_HOST) {
       Msg::NET_D2GS_CLIENT_Send_0x6C(1);
     }
 
@@ -2103,8 +2100,8 @@ void __stdcall GAMEDATA_DrawCharacterPortrait() {
     D2Win::Src::D2WinFont::DRAW_text(awcName, nTextX, 0xbb, 4, 0);
     int ePlayerStatus = static_cast<int>(pIniData->eCTEMP_eD2PlayerStatus);
     uint8_t nClassId = static_cast<uint8_t>(nD2PlayerClassID);
-    uint32_t nHardcore = ePlayerStatus & PLAYERSTATUS_Hardcore;
-    uint32_t nExpansion = ePlayerStatus & PLAYERSTATUS_Expansion;
+    uint32_t nHardcore = ePlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Hardcore;
+    uint32_t nExpansion = ePlayerStatus & eD2PlayerStatus::PLAYERSTATUS_Expansion;
     for (nTitleIndex = 0; nTitleIndex < (int)_countof(awcTitle); nTitleIndex++) {
       awcTitle[nTitleIndex] = L'\0';
     }
@@ -2280,7 +2277,7 @@ void __stdcall GAMEDATA_ShowEndGameCutscene() {
 
 // Client network timeout checks; triggers CLIENT_ConnectionRefused on long waits or failed connects.
 void __stdcall Client_CheckConnectionTimeouts() {
-    if (!(eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER_UNCAPPED)) {
+    if (!(eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED)) {
       return;
     }
 
@@ -2295,7 +2292,7 @@ void __stdcall Client_CheckConnectionTimeouts() {
     if (nowTick - gConnectShortTimeoutStartTick > 30000 && !ServerLoadingComplete && !D2CLIENT_ExitVar3 && !gLevelLoadInProgress) {
       CLIENT_ConnectionRefused(6);
     }
-    if (!(!D2GS_Connected && !ServerLoadingComplete && !D2CLIENT_ExitVar3 && !gLevelLoadInProgress && (eD2GSGameType_007a0610 == GAMETYPE_LAN_JOIN || eD2GSGameType_007a0610 == GAMETYPE_OBNET_JOIN))) {
+    if (!(!D2GS_Connected && !ServerLoadingComplete && !D2CLIENT_ExitVar3 && !gLevelLoadInProgress && (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_JOIN || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_JOIN))) {
       return;
     }
 
@@ -2315,14 +2312,14 @@ uint32_t __stdcall CLIENT_GameLoopFrame(uint32_t dwUnused) {
     int32_t didTick = 0;
     int32_t didClientLoop = 0;
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
       if (D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState()) {
         gClientGameData.uGlobalElapsed = GetTickCount();
         return 0;
       }
 
       // This is what pauses the game in single player: the (single player) server runs further down.
-      if ((UI::ui::UI_GetFlag(UI_ESCMENU) || UI::ui::UI_GetFlag(UI_CONFIG)) && pPlayer && UNIT::CUnit::GetCurrentRoom()) {
+      if ((UI::ui::UI_GetFlag(eD2UIvars::UI_ESCMENU) || UI::ui::UI_GetFlag(eD2UIvars::UI_CONFIG)) && pPlayer && UNIT::CUnit::GetCurrentRoom()) {
         gClientGameData.uGlobalElapsed = GetTickCount();
         gClientGameData.CurrentDrawFunction(0);
         D2Client::Sound::SoundHdr::DRAW_AfterDraw();
@@ -2388,13 +2385,13 @@ uint32_t __stdcall CLIENT_GameLoopFrame(uint32_t dwUnused) {
     // In single player (not TCP/IP) the game server runs as part of the drawing process, which is why
     // single player is capped hard at 25 frames: the server side has to run at 25 ticks per second.
     int32_t serverTickResult = 0;
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       D2Game::GAME::Server::NET_D2GS_SERVER_HandleAnyIncomingPacket();
       serverTickResult = D2Game::GAME::Server::SrvProcessAllGames(1);
       if (serverTickResult) {
         D2Game::GAME::Server::QSERVER_DispatchAndCleanup((uint32_t*)0x1, 0);
       }
-    } else if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+    } else if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
       D2Game::GAME::Server::NET_D2GS_SERVER_HandleAnyIncomingPacket();
       serverTickResult = D2Game::GAME::Server::SrvProcessAllGames(1);
       D2Game::GAME::Server::QSERVER_DispatchAndCleanup(0, 0);
@@ -2406,7 +2403,7 @@ uint32_t __stdcall CLIENT_GameLoopFrame(uint32_t dwUnused) {
     D2MCPClient::McpConnect::NET_MCP_CLIENT_ReadAndParsePacket();
     Client_CheckConnectionTimeouts();
     if (ServerLoadingComplete) {
-      if (eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+      if (eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
         if (didTick) {
           ClientSideGameLoop();
           gClientGameData.uGlobalElapsed += uGlobalTickCountB - frameElapsed;
@@ -2473,11 +2470,11 @@ uint32_t __stdcall CLIENT_GameLoopFrame(uint32_t dwUnused) {
     Warden::WARDEN_Cleanup();
     D2Win::Src::D2WinPalette::D2WINPAL_LoadActPalette(0);
     UI::ui::UI_CloseActivePanels(1, 0);
-    if (eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == GAMETYPE_SINGLEPLAYER_UNCAPPED) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED) {
       D2Game::GAME::Server::QSERVER_ShutdownAllGames();
     }
 
-    if (eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_LAN_HOST) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_HOST) {
       EnterCriticalSection(&gHostGameStateCs);
       ExitingGame = 1;
       LeaveCriticalSection(&gHostGameStateCs);
@@ -2661,14 +2658,14 @@ static uint32_t gdwHostGameThreadId; D2_STATIC_GUARD_BSS(gdwHostGameThreadId, "D
     _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), &g_UIFlagInitGameDataPanel1, 1);
     _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), g_UIFlagInitGameDataPanel2, 2);
     _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), g_UIFlagInitGameDataPanel3, 2);
-    if (eD2GSGameType_007a0610 == GAMETYPE_BNET || eD2GSGameType_007a0610 == GAMETYPE_OBNET_JOIN || eD2GSGameType_007a0610 == GAMETYPE_LAN_JOIN) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_BNET || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_JOIN || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_JOIN) {
       Msg::NET_D2GS_CLIENT_Send_0x68((int16_t)gnTcpIpJoinId, gnTcpIpComInt);
-      if (eD2GSGameType_007a0610 == GAMETYPE_BNET_BETA || eD2GSGameType_007a0610 == GAMETYPE_BNET) {
+      if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_BNET_BETA || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_BNET) {
         Warden::WARDEN_Initialize(gnTcpIpComInt);
       }
     } else {
       Msg::NET_D2GS_CLIENT_Send_0x67(CLIENT_GameName, static_cast<uint32_t>(CLIENT_GetArenaFlags()));
-      if (eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_LAN_HOST) {
+      if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_HOST) {
         /* LPCRITICAL_SECTION lpCriticalSection for InitializeCriticalSection */ ExitingGame = 0;
         EnteringGame = 0;
         InitializeCriticalSection(&gHostGameStateCs);
@@ -2696,7 +2693,7 @@ static uint32_t gdwHostGameThreadId; D2_STATIC_GUARD_BSS(gdwHostGameThreadId, "D
     }
 
     Fog::Memory::SetPoolIdForMemoryManager(nullptr, 0);
-    if (eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_LAN_HOST) {
+    if (eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_LAN_HOST) {
       /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&gHostGameStateCs);
       /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ EnteringGame = 1;
       LeaveCriticalSection(&gHostGameStateCs);
@@ -2798,7 +2795,7 @@ static uint32_t gdwHostGameThreadId; D2_STATIC_GUARD_BSS(gdwHostGameThreadId, "D
         }
       }
     }
-    if ((eD2GSGameType_007a0610 == GAMETYPE_BNET_BETA || eD2GSGameType_007a0610 == GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == GAMETYPE_BNET || eD2GSGameType_007a0610 == GAMETYPE_OBNET_JOIN) && gpBNetClientCallbacks) {
+    if ((eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_BNET_BETA || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_HOST || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_BNET || eD2GSGameType_007a0610 == eD2GSGameType::GAMETYPE_OBNET_JOIN) && gpBNetClientCallbacks) {
       gpBNetClientCallbacks->pfnSendLeaveGame();
     }
 

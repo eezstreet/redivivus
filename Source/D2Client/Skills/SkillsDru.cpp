@@ -8,9 +8,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Skills/SkillsMon.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Client::SKILLS::SkillsDru {
 
 // 1.14d mac: 00089976
@@ -30,7 +27,7 @@ BOOL __fastcall Skills_CltStFunc_AddAuraToggleOverlay(D2UnitStrc * pUnit, eD2Ski
       eD2States eAuraState;
       if (pSkillTxt->cltoverlayb >= 0 && (int)pSkillTxt->cltoverlayb < D2Common::ITEMS::Items::sgptDataTable->nTxtOverlaySize) {
         eAuraState = static_cast<eD2States>(D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, static_cast<eD2States>(nAuraStateIdx)));
-        if (eAuraState != STATE_none) {
+        if (eAuraState != eD2States::STATE_none) {
           eOverlay = (eOverlayId)pSkillTxt->cltoverlayb;
         }
       }
@@ -70,7 +67,7 @@ BOOL __fastcall SKILLSDRU_CltCreateElementalMissiles(D2UnitStrc * pUnit, int32_t
     sSkillArg.nFlags = 0x21;
     sSkillArg.pOwner = pUnit;
     int nXValue;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nXValue = pUnit->pPath.pStaticPath->nPosX;
     } else if (pUnit->pPath.pDynamicPath) {
       nXValue = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
@@ -81,7 +78,7 @@ BOOL __fastcall SKILLSDRU_CltCreateElementalMissiles(D2UnitStrc * pUnit, int32_t
     sSkillArg.nX = nXValue;
     eD2UnitType eUnitTypeTmp = pUnit->eUnitType;
     int nYValue;
-    if (eUnitTypeTmp == UNIT_OBJECT || (int)eUnitTypeTmp > 3 && (int)eUnitTypeTmp <= 5) {
+    if (eUnitTypeTmp == eD2UnitType::UNIT_OBJECT || (int)eUnitTypeTmp > 3 && (int)eUnitTypeTmp <= 5) {
       nYValue = pUnit->pPath.pStaticPath->nPosY;
     } else if (pUnit->pPath.pDynamicPath) {
       nYValue = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
@@ -126,7 +123,7 @@ BOOL __fastcall Skills_CltDoFunc_Dru_Firestorm(D2UnitStrc * pUnit, eD2Skills eSk
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     int32_t nMissileCount = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl);
@@ -151,7 +148,7 @@ BOOL __fastcall Skills_CltDoFunc_Dru_Twister(D2UnitStrc * pUnit, eD2Skills eSkil
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     int32_t nMissileCount = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl);
@@ -176,7 +173,7 @@ BOOL __fastcall Skills_CltDoFunc_Dru_Tornado(D2UnitStrc * pUnit, eD2Skills eSkil
       return 0;
     }
     if (pUnit) {
-      pUnit->eUnitFlags |= UNITFLAG_SKSRVDOFUNC;
+      pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_SKSRVDOFUNC;
     }
 
     int32_t nMissileCount = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl);

@@ -10,7 +10,7 @@ namespace D2Game::Monster::MonsterAI {
 
 // The monster's AI block as the original's header accessor returns it.
 static inline D2MonsterAiStrc * GetMonsterAiInline(D2UnitStrc * pUnit) {
-    if ((!pUnit ? UNIT_COUNT : pUnit->eUnitType) == UNIT_MONSTER) {
+    if ((!pUnit ? eD2UnitType::UNIT_COUNT : pUnit->eUnitType) == eD2UnitType::UNIT_MONSTER) {
         D2UnitDataMonsterStrc* pData = pUnit->pUnitData.pUnitDataMonster;
         return !pData ? nullptr : pData->pMonsterAi;
     }

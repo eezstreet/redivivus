@@ -9,21 +9,11 @@
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 using ::D2Common::Units::GetTypeInline;
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA3Q3Strc) == 0x30, "D2_NEW_AT(D2QuestDataA3Q3Strc): the 32-bit layout must be the 0x30 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -44,17 +34,17 @@ namespace D2Game::Quests::QUESTS::A3Q3 {
 BOOL __fastcall Q20_PlayerUpdateBladeState(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return 0;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
     if (bQuestState == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BladeOfTheOldReligion);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
     if (!pQuestData) {
       return 0;
     }
@@ -62,21 +52,21 @@ BOOL __fastcall Q20_PlayerUpdateBladeState(::SGAMEDATA * pGame, D2UnitStrc * pUn
     D2UnitStrc* pQuestItem = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20333367);
     if (pQuestItem) {
       /* SetQuestState Step0x05: player holds Khalim's Will item (has the parts/Will)
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x05);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x05);
       return 0;
     }
     if (pQuestData->pQuestSpecificData.pA3Q3->bSerpentItemDropped != '\0') {
-      /* SetQuestState Step0x04: council boss killed (item-bearer dead) log step */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x04);
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x03);
+      /* SetQuestState Step0x04: council boss killed (item-bearer dead) log step */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x04);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x03);
       if (!bQuestState) {
         /* SetQuestState Step0x02: boss killed but Step0x03 not set -> earliest log step
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x02);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x02);
         return 0;
       }
     } else {
       if (pQuestData->nStateFlag == 2) {
         /* SetQuestState Step0x03: nStateFlag==2 (council not yet killed) intermediate
-                         log step */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x03);
+                         log step */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x03);
       }
     }
 
@@ -91,11 +81,11 @@ BOOL __fastcall Q20_PlayerUpdateBladeState(::SGAMEDATA * pGame, D2UnitStrc * pUn
 BOOL __fastcall Q20_PlayerNotifyCompleted(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
-    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_JustCompleted);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
+    if (bQuestState || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , bQuestState != 0)) {
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -139,16 +129,16 @@ void __fastcall Q20_Callback02_NpcDeactivate(D2QuestDataStrc * pQuestData, D2Que
 // The Step0x07/0x08 pair tracks the two outcomes after smashing the Compelling Orb.
 // 1.14d mac: 0022e75b
 bool __fastcall Q20_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2BitBufferStrc * pBitBufferEx, BYTE * pbyStatusCode) {
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_AbleGoToAct3, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestState) {
       *pbyStatusCode = '\0';
       return true;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       /* GetQuestState JustCompleted(0xd): if fresh, +2 -> display code 0x0d
-                         (completion glow) else 0x0b */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_JustCompleted);
+                         (completion glow) else 0x0b */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_JustCompleted);
       *pbyStatusCode = !bQuestState ? 0xb : 0xd;
       return true;
     }
@@ -161,36 +151,36 @@ bool __fastcall Q20_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
       return true;
     }
     if (pQuestSpecific->bQuestItemLost != '\0') {
-      *pbyStatusCode = pQuestData->pGame->nGameType == SGAMETYPE_SINGLEPLAYER ? 8 : 7;
+      *pbyStatusCode = pQuestData->pGame->nGameType == eD2HostGameType::SGAMETYPE_SINGLEPLAYER ? 8 : 7;
       return true;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
     if (bQuestState) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
       if (!bQuestState) {
         *pbyStatusCode = '\x06';
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
       if (!bQuestState) {
         *pbyStatusCode = '\x05';
         return true;
       }
     } else {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x04);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x04);
       if (bQuestState) {
         *pbyStatusCode = pQuestSpecific->bSerpentItemDropped == '\x01' ? 3 : 2;
         return true;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x03);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x03);
       if (bQuestState) {
         *pbyStatusCode = '\x02';
         return true;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x02);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBufferEx, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x02);
       if (bQuestState) {
         *pbyStatusCode = '\x01';
       }
@@ -207,7 +197,7 @@ bool __fastcall Q20_StatusFilter(D2QuestDataStrc * pQuestData, D2UnitStrc * pUni
 // Step0x06 = Khalim's Will assembled; Step0x07/0x08 = post-orb-smash outcomes still pending.
 // 1.14d mac: 0022e8ef
 bool __fastcall Q20_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
-    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed)) {
+    if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed)) {
       if (nTargetClassId == 0xfd) {
         if (!ITEMS::Items::Drop::HasQuestItem(pQuestData->pGame, pUnit, 0x20333367) && pQuestData->nStateFlag == 1) {
           return true;
@@ -217,11 +207,11 @@ bool __fastcall Q20_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
           return true;
         }
 
-        if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06) && !D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08)) {
+        if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06) && !D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08)) {
           return true;
         }
       } else if (nTargetClassId == 0xfc) {
-        if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06) && !D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07)) {
+        if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06) && !D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07)) {
           return true;
         }
       }
@@ -246,7 +236,7 @@ void __fastcall Q20_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (!pQuestArgs->pTarget) {
       nNPCClassId = -1;
     } else {
@@ -260,13 +250,13 @@ void __fastcall Q20_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     }
 
     D2UnitStrc* pGidbinnItem = ITEMS::Items::Drop::HasQuestItem(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20333367);
-    if (pGidbinnItem && D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x05) && !D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08)) {
+    if (pGidbinnItem && D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x05) && !D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08)) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nNPCClassId, 3);
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06)) {
-      BOOL bNotStep08 = !D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
-      BOOL bNotStep07 = !D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06)) {
+      BOOL bNotStep08 = !D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
+      BOOL bNotStep07 = !D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
       if (nNPCClassId == 0xfc) {
         if (bNotStep07) {
           AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nNPCClassId, 5);
@@ -287,7 +277,7 @@ void __fastcall Q20_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       }
       return;
     }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x05)) {
+    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x05)) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nNPCClassId, 4);
       return;
     }
@@ -333,10 +323,10 @@ void __fastcall Q20_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
       pPlayerData = D2Common::Units::GetPlayerData(t2_c0);
       pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
       /* GetQuestState Completed(0) keyed by dynamic nQuestIdReal (this quest): skip
-                         advancing if already done */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+                         advancing if already done */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestState != 1) {
         /* GetQuestState FinishedInPreviousGame(0xf) keyed by nQuestIdReal: don't
-                         re-advance if carried over */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_FinishedInPreviousGame);
+                         re-advance if carried over */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
         if (bQuestState != 1) {
           QUEST_SetStateFlag(pQuestData, 3, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a3q3.cpp", 0x1e2);
           UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q20_PlayerUpdateBladeState);
@@ -356,19 +346,19 @@ void __fastcall Q20_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
 BOOL __fastcall Q20_PlayerCheckBladeQuestCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (!BVar1) {
       D2UnitStrc* pBladeItem;
-      BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+      BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
       if (!BVar1) {
-        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+        BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
         if (!BVar1) {
-          BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+          BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
           if (!BVar1) {
             pBladeItem = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20333367);
             if (!pBladeItem) {
               /* SetQuestState CannotCompleteQuestInGame(0xe): player lacks the Will item and
-                         quest not advanced -> locked out self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_CannotCompleteQuestInGame);
+                         quest not advanced -> locked out self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
             }
           }
         }
@@ -381,29 +371,29 @@ BOOL __fastcall Q20_PlayerCheckBladeQuestCannotComplete(::SGAMEDATA * pGame, D2U
 // A3Q3 \"Khalim's Will\" — per-player Act III entry gate. Called when a player joins or changes area. If the quest is not Completed, Step0x06, Step0x07, or Step0x08, checks whether the player is currently in an Act III level; if so, sets QUESTSTATE_Step0x06 (Khalim's Will assembled / orb-ready marker) in the player's bit buffer. No broadcast; pure record write.
 // 1.14d mac: 0022ea07
 void __fastcall Q20_PlayerCheckInAct3SetStep06(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
-    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BladeOfTheOldReligion);
+    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
     if (!pPlayerData) {
       return;
     }
 
     D2UnitDataPlayerStrc* pQuestData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pQuestData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
     if (bQuestState) {
       return;
     }
@@ -415,11 +405,11 @@ void __fastcall Q20_PlayerCheckInAct3SetStep06(::SGAMEDATA * pGame, D2UnitStrc *
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     eAct neAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (neAct != ACT_III) {
+    if (neAct != eAct::ACT_III) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
 }
 
 // A3Q3 "Khalim's Will" — main completion driver (gossip/NPC-message callback #11). Dispatches on
@@ -444,7 +434,7 @@ void __fastcall Q20_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     uint16_t nNPCId = pQuestArgs->sQuestArgs.sNpcMessage.nNPCNo;
     uint16_t nNPCNo = pQuestArgs->sQuestArgs.sNpcMessage.nMessageIndex;
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState == 1) {
       return;
     }
@@ -452,15 +442,15 @@ void __fastcall Q20_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       if (nNPCNo == 0x24b) {
         pPlayerData = ITEMS::Items::Drop::HasQuestItem(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20333367);
         if (pPlayerData) {
-          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x05);
+          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x05);
           if (bQuestState) {
-            bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+            bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
             if (!bQuestState) {
               pQuestData->pQuestSpecificData.pA3Q3->field_0x7 = 1;
               QUEST_RemoveQuestItemFromPlayer(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20333367);
               pQuestData->pQuestSpecificData.pA3Q3->nBladeItemCount--;
               /* SetQuestState Step0x06: Khalim's Will consumed / Compelling Orb smashed
-                         (quest climax) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+                         (quest climax) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
               nNPCNo = UNIT::SUnit::GetPartyId(pQuestArgs->pPlayer);
               if (nNPCNo != 0xffff) {
                 UNIT::Party::ExecuteFunctionForEveryPartyMember(pQuestData->pGame, nNPCNo, (::fpExecuteOnUnitFunction)Q20_PlayerCheckInAct3SetStep06, nullptr);
@@ -472,7 +462,7 @@ void __fastcall Q20_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         }
         if (pQuestData->bIsNotIntroduction != '\0') {
           /* SetQuestRecordState JustCompleted(0xd): mark Khalim's Will fresh-complete on
-                         the record */ QUEST_SetQuestRecordState(pQuestArgs->pGame, QUEST_BladeOfTheOldReligion, QUESTSTATE_JustCompleted);
+                         the record */ QUEST_SetQuestRecordState(pQuestArgs->pGame, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_JustCompleted);
         }
 
         pQuestData->nQuestPacketFlags = '\0';
@@ -498,18 +488,18 @@ void __fastcall Q20_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
       if (!bQuestState) {
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
       if (bQuestState) {
         return;
       }
 
       /* SetQuestState Step0x08: post-orb reward branch taken (bolts/quiver granted)
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
       nDifficulty = (int)pQuestArgs->pGame->nDifficulty; // steer-ok: the original loads the difficulty before the reward-level store
       nRewardLevel = 0x15;
       switch (nDifficulty) {
@@ -525,14 +515,14 @@ void __fastcall Q20_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
           }
       }
 
-      ITEM_RewardItemInInventory(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x206e6972, nRewardLevel, QUALITY_RARE, 1);
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+      ITEM_RewardItemInInventory(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x206e6972, nRewardLevel, eD2ItemQuality::QUALITY_RARE, 1);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
       if (!bQuestState) {
         return;
       }
 
-      /* SetQuestState JustCompleted(0xd): both Step0x07+Step0x08 done -> finalize */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_JustCompleted);
-      /* SetQuestState Completed(0): Khalim's Will quest fully finished */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+      /* SetQuestState JustCompleted(0xd): both Step0x07+Step0x08 done -> finalize */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_JustCompleted);
+      /* SetQuestState Completed(0): Khalim's Will quest fully finished */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
       pPlayerData = pQuestArgs->pPlayer;
       if (!pPlayerData) {
         QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, -1);
@@ -555,22 +545,22 @@ void __fastcall Q20_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
       if (bQuestState) {
         return;
       }
 
       /* SetQuestState Step0x07: merc-rescue branch (NPC 0xfc) done; hires merc next
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
       UNIT::SUNITNPC::HireMercFromNpc(pQuestData->pGame, pQuestArgs->pPlayer, 0xfc);
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
       if (!bQuestState) {
         return;
       }
 
       /* SetQuestState JustCompleted(0xd): Step0x07 just set and Step0x08 already done
-                         -> finalize */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_JustCompleted);
-      /* SetQuestState Completed(0): Khalim's Will quest fully finished (merc path) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+                         -> finalize */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_JustCompleted);
+      /* SetQuestState Completed(0): Khalim's Will quest fully finished (merc path) */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
       pPlayerData = pQuestArgs->pPlayer;
       if (!pPlayerData) {
         QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, -1);
@@ -605,10 +595,10 @@ void __fastcall Q20_Callback04_ItemPickedUp(D2QuestDataStrc * pQuestData, D2Ques
       pDVar3 = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
       pBitBuffer = pDVar3->pQuestRecord[pSVar1->nDifficulty];
       /* GetQuestState Step0x09: first-pickup flag for the Will item (one-shot "item
-                         acquired" sound) */ BVar4 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x09);
+                         acquired" sound) */ BVar4 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x09);
       if (!BVar4) {
         /* SetQuestState Step0x09: latch first Will-item pickup so the acquire sound
-                         plays only once */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x09);
+                         plays only once */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x09);
         UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pQuestArgs->pPlayer, 0x41, pQuestArgs->pPlayer);
       }
 
@@ -700,7 +690,7 @@ void __fastcall Q20_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
       pQuestSpecificData->nBladeItemCount++;
     }
 
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestState) {
       if (pQuestItemUnit) {
         pQuestData->nStateFlagPrev = 4;
@@ -709,39 +699,39 @@ void __fastcall Q20_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x06);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x06);
       if (bQuestState == 1) {
         pQuestSpecificData->nQuestStage = 2;
         pQuestData->nStateFlag = 5;
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
         if (!bQuestState) {
           pQuestData->nStateFlagPrev = 5;
           return;
         }
 
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
         if (!bQuestState) {
           pQuestData->nStateFlagPrev = 6;
           return;
         }
 
         /* SetQuestState Completed(0): on reload, Step0x06+0x07+0x08 all set -> mark
-                         done & clear bIsNotIntroduction */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+                         done & clear bIsNotIntroduction */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
         pQuestData->bIsNotIntroduction = '\0';
         return;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x05);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x05);
       if (bQuestState == 1) {
         pQuestData->nStateFlag = 3;
         pQuestData->nStateFlagPrev = 2;
       }
 
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x04);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x04);
       if (bQuestState != 1) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x03);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x03);
         if (bQuestState != 1) {
-          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x02);
+          bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x02);
           if (bQuestState != 1) {
             return;
           }
@@ -775,12 +765,12 @@ void __fastcall Q20_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->pNpcMessages = A3Q3::aNpcGossipData;
     pQuestData->bIsActive = '\x01';
     pQuestData->nStateFlag = 0;
-    pQuestData->nQuestIdReal = QUEST_BladeOfTheOldReligion;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_BladeOfTheOldReligion;
     pQuestData->fpActiveFilter = Q20_ActiveFilter;
     pQuestData->nInitNo = 4;
     pQuestData->fpStatusFilter = Q20_StatusFilter;
     pQuestData->fpSequenceFilter = Q20_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_AbleGoToAct3);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_AbleGoToAct3);
     pQuestData->sStateFunctions.fpQuestStateHandler[4] = Q20_Callback04_ItemPickedUp;
     pQuestData->sStateFunctions.fpQuestStateHandler[0] = Q20_Callback00_NpcActivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xb] = Q20_Callback11_ScrollMessage;
@@ -835,7 +825,7 @@ void __fastcall Q20_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
     }
 
     pQuestArgs->pTarget->dwDropItemCode = 0x20333367;
-    D2UnitStrc* pDroppedItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, QUALITY_NORMAL, (int32_t*)&pQuestDataArg, nullptr, -1, 0);
+    D2UnitStrc* pDroppedItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pQuestData->pGame, pQuestArgs->pTarget, eD2ItemQuality::QUALITY_NORMAL, (int32_t*)&pQuestDataArg, nullptr, -1, 0);
     if (pDroppedItem) {
       pA3Q3Data->bSerpentItemDropped = '\x01';
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q20_PlayerUpdateBladeState);
@@ -864,7 +854,7 @@ uint8_t __fastcall Q20_QuestUpdate(::SGAMEDATA * pGame, D2QuestDataStrc * pQuest
           D2Common::DUNGEON::Dungeon::DRLGROOM_GetAdjacentRoomsList(pSpawnRoom, &ppAdjacentRooms, (int*)&nAdjacentCount);
           for (uint32_t nRoomIdx = 0; nRoomIdx < nAdjacentCount; ++nRoomIdx) {
             for (D2UnitStrc* pIterUnit = ppAdjacentRooms[nRoomIdx]->pUnitList; pIterUnit; pIterUnit = pIterUnit->pRoomNext) {
-              if (GetTypeInline(pIterUnit) == UNIT_PLAYER) {
+              if (GetTypeInline(pIterUnit) == eD2UnitType::UNIT_PLAYER) {
                 Q20_SpawnUniqueSerpent(pGame, pSpawnRoom, pQuestSpecific);
                 pQuestData->sStateFunctions.fpQuestStateHandler[8] = Q20_Callback08_MonsterKilled;
                 return 1;
@@ -884,7 +874,7 @@ uint8_t __fastcall Q20_QuestUpdate(::SGAMEDATA * pGame, D2QuestDataStrc * pQuest
 // hasn't happened, spawns the unique serpent now.
 // 1.14d mac: 0022f91f
 void __fastcall Objects_InitFn25_Gidbinn(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_BladeOfTheOldReligion);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
     if (pQuestData) {
       if (pQuestData->bIsNotIntroduction != '\0') {
         D2QuestDataA3Q3Strc* pA3Q3Data;
@@ -915,21 +905,21 @@ BOOL __fastcall OBJOP_A3Q3_ActivateGidbinn(D2ObjectOperateFnArg * pOperation) {
     D2ObjectsTxt* pObjTxt;
     D2QuestDataA2Q3Strc* pA2Q3Data;
     D2UnitStrc* pVictim = pOperation->sArg.pVictim;
-    if (!(!pVictim || pVictim->eAnimMode.ePlayerMode == Death)) {
+    if (!(!pVictim || pVictim->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death)) {
       return 0;
     }
 
     ::SGAMEDATA* pGame = pOperation->sArg.pGame;
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pOperation->pAttacker), QUEST_BladeOfTheOldReligion, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pOperation->pAttacker), eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Completed);
     if (!bQuestState) {
       D2QuestDataStrc* pQuestData;
       pGame = pOperation->sArg.pGame;
-      bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pOperation->pAttacker), QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x07);
+      bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pOperation->pAttacker), eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07);
       if (!bQuestState) {
         pGame = pOperation->sArg.pGame;
-        bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pOperation->pAttacker), QUEST_BladeOfTheOldReligion, QUESTSTATE_Step0x08);
+        bQuestState = D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pGame, pOperation->pAttacker), eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08);
         if (!bQuestState) {
-          pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_BladeOfTheOldReligion);
+          pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
           if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
             if (!pQuestData->nStateFlag) {
               pQuestData->nStateFlag = 1;
@@ -959,7 +949,7 @@ BOOL __fastcall OBJOP_A3Q3_ActivateGidbinn(D2ObjectOperateFnArg * pOperation) {
 // A3Q3 "Khalim's Will" — accessor: when the serpent/orb-object "pending" flag (field_0x06) is set,
 // returns the altar position (nAltarX, nAltarY) into pdwOut[0..1] and 1; else 0. Read-only.
 BOOL __fastcall Q20_GetSerpentLocation(::SGAMEDATA * pGame, uint32_t * pdwOut) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BladeOfTheOldReligion);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
     if (pQuestData) {
       D2QuestDataA3Q3Strc* pA3Q3Data;
       pA3Q3Data = pQuestData->pQuestSpecificData.pA3Q3;
@@ -978,14 +968,14 @@ BOOL __fastcall Q20_GetSerpentLocation(::SGAMEDATA * pGame, uint32_t * pdwOut) {
 // Drives the visible opening of the quest object. No quest-state bit writes.
 // 1.14d mac: 0022fc97
 void __fastcall Q20_ActivateSerpentObject(::SGAMEDATA * pGame) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_BladeOfTheOldReligion);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
     if (!pQuestData) {
       return;
     }
 
     D2QuestDataA3Q3Strc* pA2Q3Data = pQuestData->pQuestSpecificData.pA3Q3;
     pA2Q3Data->field_0x6 = 0;
-    D2UnitStrc* pSerpentObj = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_OBJECT, pA2Q3Data->nSerpentObjectGUID);
+    D2UnitStrc* pSerpentObj = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, pA2Q3Data->nSerpentObjectGUID);
     if (!pSerpentObj) {
       return;
     }
@@ -1003,7 +993,7 @@ void __fastcall Q20_ActivateSerpentObject(::SGAMEDATA * pGame) {
 // 1.14d mac: 0022fd44
 void __fastcall Objects_InitFn39_GidbinnAltar(D2ObjectInitFnArg * pInitArg) {
     int32_t nObjectGUID;
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_BladeOfTheOldReligion);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_BladeOfTheOldReligion);
     if (!pQuestData) {
       return;
     }

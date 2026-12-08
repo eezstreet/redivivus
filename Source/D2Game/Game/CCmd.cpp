@@ -10,8 +10,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Game/Server.data.h"
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Game::GAME::CCmd {
 
@@ -178,7 +176,7 @@ void __fastcall NET_D2GS_SERVER_ProcessClientMessage_InGame(char * pBytes, uint3
     DWORD dwTick = GetTickCount();
     pClient->dwTimeOut = dwTick;
     D2UnitStrc* pUnit = Clients::CLIENTS_GetControlUnit(pClient, 0);
-    if (pUnit && (pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_PLAYER) {
+    if (pUnit && (pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_PLAYER) {
       PLAYER::PlayerMsg::NET_D2GS_SERVER_HandleIncomingPacketAfterClientCheck(pGame, pUnit, pPacket, nSize);
     }
 

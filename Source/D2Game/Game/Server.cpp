@@ -36,27 +36,14 @@
 #include "Source/D2Game/D2GameRoot.h"
 #include "Source/D2Game/Game/Server.data.h"
 #include "Source/D2Game/Objects/Objects.data.h"
+#include "Source/D2Headers/d2_pool.h"
 
 using ::D2Common::Units::GetTypeInline;
 
 using ::D2Common::Units::GetGUIDInline;
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2Game_Line0x13af) == 0x90, "D2_NEW_AT(D2Game_Line0x13af): the 32-bit layout must be the 0x90 bytes 1.14d allocates");
@@ -68,7 +55,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2PlayerMessageThreadArgsStrc) == 0
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TaskNodeStrc) == 0x14, "D2_NEW_AT(D2TaskNodeStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fnUpdateCharacterLadder
 #define RECON_FPTD_fnUpdateCharacterLadder
@@ -261,7 +247,7 @@ BOOL __fastcall SetupGameChecks(int32_t nClientID2, D2GSMsg67GameLogonSPStrc * p
     char* szCharName = pMsg->szCharName;
     const eD2ArenaFlags eArenaFlags = pMsg->eArenaFlags;
     char szPlayerName[16];
-    if (BattleNetServerService && pMsg->eHostGameType != SGAMETYPE_BNET_HOST) {
+    if (BattleNetServerService && pMsg->eHostGameType != eD2HostGameType::SGAMETYPE_BNET_HOST) {
       return 0;
     }
     if (!SCmd::STRING_CheckIfStringLengthDoNotExceedSize(szCharName, 0x10)) {
@@ -273,7 +259,7 @@ BOOL __fastcall SetupGameChecks(int32_t nClientID2, D2GSMsg67GameLogonSPStrc * p
     if (!SCmd::STRING_CheckIfStringLengthDoNotExceedSize(szGameName, 0x10)) {
       return 0;
     }
-    if (!(eArenaFlags & (ARENAFLAG_ClientUpdate | ARENAFLAG_ArenaLevel))) {
+    if (!(eArenaFlags & (eD2ArenaFlags::ARENAFLAG_ClientUpdate | eD2ArenaFlags::ARENAFLAG_ArenaLevel))) {
       return 0;
     }
     if (!Clients::NET_D2GS_SERVER_GetPlayerNameByClientId(nClientID2, szPlayerName)) {
@@ -283,7 +269,7 @@ BOOL __fastcall SetupGameChecks(int32_t nClientID2, D2GSMsg67GameLogonSPStrc * p
       return 0;
     }
 
-    return ePlayerClass < CLASS_COUNT;
+    return ePlayerClass < eD2PlayerClassID::CLASS_COUNT;
 }
 
 // 1.14d mac: 001ac3ea
@@ -551,11 +537,11 @@ void __fastcall SavePlayerOnCleanUp(D2ClientStrc * pClient, ::SGAMEDATA * pGame)
         if (pClientLoop != pClient) {
           PLAYER::PlayerSave::SaveGameAllGameTypes(pGame, pPlayer, Clients::GetCharName(pClientLoop), 0);
         }
-        if (BattleNetServerService && BattleNetServerService->fpUpdateCharacterLadder && pGame->eGameType != GAMETYPE_SINGLEPLAYER) {
+        if (BattleNetServerService && BattleNetServerService->fpUpdateCharacterLadder && pGame->eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
           Clients::GetGuildInfo(pClientLoop, &nGuildRank, &nGuildEmblem, &nGuildUnknown);
           nClassId = pPlayer->nClassId;
           ppfpUpdateLadder = &BattleNetServerService->fpUpdateCharacterLadder;
-          (*ppfpUpdateLadder)(Clients::GetCharName(pClientLoop), (uint16_t)nClassId, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, UNITSTAT_level, 0), (uint32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, UNITSTAT_experience, 0), (uint16_t)Clients::GetCharacterStatus(pClientLoop), &pClientLoop->ftFileTime);
+          (*ppfpUpdateLadder)(Clients::GetCharName(pClientLoop), (uint16_t)nClassId, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0), (uint32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, eD2UnitStat::UNITSTAT_experience, 0), (uint16_t)Clients::GetCharacterStatus(pClientLoop), &pClientLoop->ftFileTime);
         }
       }
     }
@@ -577,11 +563,11 @@ void __fastcall SaveAllPlayers(::SGAMEDATA * pGame) {
       pPlayerUnit_lcl = Clients::CLIENTS_GetControlUnit(pClient, 0);
       if (pPlayerUnit_lcl) {
         PLAYER::PlayerSave::SaveGameAllGameTypes(pGame, pPlayerUnit_lcl, Clients::GetCharName(pClient), 0);
-        if (BattleNetServerService && BattleNetServerService->fpUpdateCharacterLadder && pGame->eGameType != GAMETYPE_SINGLEPLAYER) {
+        if (BattleNetServerService && BattleNetServerService->fpUpdateCharacterLadder && pGame->eGameType != eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
           Clients::GetGuildInfo(pClient, &nGuildRank, &nGuildEmblem, &nGuildUnknown);
           nClassId = pPlayerUnit_lcl->nClassId; // steer-ok: the original reads the class id before the argument calls GetCharName and SERVER_GetUnitStat; the order of call arguments is unspecified
           pfpUpdateLadder = &BattleNetServerService->fpUpdateCharacterLadder;
-          (*pfpUpdateLadder)(Clients::GetCharName(pClient), (uint16_t)nClassId, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayerUnit_lcl, UNITSTAT_level, 0), (uint32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayerUnit_lcl, UNITSTAT_experience, 0), (uint16_t)Clients::GetCharacterStatus(pClient), &pClient->ftFileTime);
+          (*pfpUpdateLadder)(Clients::GetCharName(pClient), (uint16_t)nClassId, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayerUnit_lcl, eD2UnitStat::UNITSTAT_level, 0), (uint32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayerUnit_lcl, eD2UnitStat::UNITSTAT_experience, 0), (uint16_t)Clients::GetCharacterStatus(pClient), &pClient->ftFileTime);
         }
       }
     }
@@ -975,7 +961,7 @@ static void UpdateClients(::SGAMEDATA * pGame) {
                 pPlayer = Clients::CLIENTS_GetControlUnit(pClient, 0);
                 if (pPlayer && BattleNetServerService->fpEnterGame) {
                   int nClassId = pPlayer->nClassId;
-                  BattleNetServerService->fpEnterGame(pGame->nServerToken, pClient->szCharName, nClassId, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, UNITSTAT_level, 0), pClient->nCharacterStatus);
+                  BattleNetServerService->fpEnterGame(pGame->nServerToken, pClient->szCharName, nClassId, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0), pClient->nCharacterStatus);
                 }
               }
 
@@ -1146,7 +1132,7 @@ static void __stdcall GAME_SendPlayerVitalStats(D2ClientStrc * pClient) {
     if (pClient->dwRoomTicker >= 0x14) {
       bForceUpdate = 1;
     }
-    if (pPlayerUnit_lcl->eUnitType != UNIT_PLAYER) {
+    if (pPlayerUnit_lcl->eUnitType != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf05);
       exit(-1);
     }
@@ -1171,7 +1157,7 @@ static void GAME_SendNearbyUnitPositions(D2ClientStrc * pClient) {
     if (!pPlayerUnit_lcl || pClient->dwRoomTicker < 10) {
       return;
     }
-    if (pPlayerUnit_lcl->eUnitType != UNIT_PLAYER) {
+    if (pPlayerUnit_lcl->eUnitType != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xf19);
       exit(-1);
     }
@@ -1490,7 +1476,7 @@ static void __stdcall NET_D2GS_SERVER_Send_0xB3_SendSaveFile(::SGAMEDATA * pGame
 
 // Sends the client's pending save file chunk by chunk, on the host game types that keep one.
 static inline void GAME_SendPendingSaveFile(::SGAMEDATA * pGame, D2ClientStrc * pClient) {
-    if (pGame->nGameType == SGAMETYPE_OBNET_HOST || pGame->nGameType == SGAMETYPE_LAN_HOST) {
+    if (pGame->nGameType == eD2HostGameType::SGAMETYPE_OBNET_HOST || pGame->nGameType == eD2HostGameType::SGAMETYPE_LAN_HOST) {
       while (Clients::CLIENT_HasSaveData(pClient)) {
         NET_D2GS_SERVER_Send_0xB3_SendSaveFile(pGame, pClient);
       }
@@ -1500,7 +1486,7 @@ static inline void GAME_SendPendingSaveFile(::SGAMEDATA * pGame, D2ClientStrc * 
 // 1.14d mac: 001ad484
 void __fastcall SendSaveFileToClient(::SGAMEDATA * pGame) {
     D2ClientStrc* pClient;
-    if (!(pGame->nGameType == SGAMETYPE_OBNET_HOST || pGame->nGameType == SGAMETYPE_LAN_HOST)) {
+    if (!(pGame->nGameType == eD2HostGameType::SGAMETYPE_OBNET_HOST || pGame->nGameType == eD2HostGameType::SGAMETYPE_LAN_HOST)) {
       return;
     }
 
@@ -1537,7 +1523,7 @@ static void __stdcall FlushClientPackets(::SGAMEDATA * pGame, int32_t bSendStatu
 
         GAME_SendPlayerVitalStats(pClient);
       }
-      if (pGame->nGameType == SGAMETYPE_OBNET_HOST || pGame->nGameType == SGAMETYPE_LAN_HOST) {
+      if (pGame->nGameType == eD2HostGameType::SGAMETYPE_OBNET_HOST || pGame->nGameType == eD2HostGameType::SGAMETYPE_LAN_HOST) {
         NET_D2GS_SERVER_Send_0xB3_SendSaveFile(pGame, pClient);
       }
 
@@ -1566,7 +1552,7 @@ static void __stdcall FlushClientPackets(::SGAMEDATA * pGame, int32_t bSendStatu
             return;
           }
         }
-        if ((pGame->nGameType == SGAMETYPE_OBNET_HOST || pGame->nGameType == SGAMETYPE_LAN_HOST) && bSendStatusUpdates >= 3) {
+        if ((pGame->nGameType == eD2HostGameType::SGAMETYPE_OBNET_HOST || pGame->nGameType == eD2HostGameType::SGAMETYPE_LAN_HOST) && bSendStatusUpdates >= 3) {
           return;
         }
       } while (!bSendFailed);
@@ -2304,7 +2290,7 @@ void __fastcall NET_D2GS_SERVER_LeaveServer(uint32_t nClientId, int32_t bBroadca
     if (pGame) {
       pClient = Clients::SERVER_GetClientFromGmeByClientId(pGame, nClientId);
       uint32_t bSaveComplete = Clients::CLIENT_GetSaveCompleteFlag(pClient);
-      if (bSaveComplete || pGame->nGameType != SGAMETYPE_BNET_HOST) {
+      if (bSaveComplete || pGame->nGameType != eD2HostGameType::SGAMETYPE_BNET_HOST) {
         SaveAllPlayers(pGame);
       }
       if (pClient) {
@@ -2341,7 +2327,7 @@ void __fastcall NET_D2GS_SERVER_LeaveServer(uint32_t nClientId, int32_t bBroadca
         }
       }
       Unlock(pGame);
-      if (pGame->nGameType == SGAMETYPE_OBNET_HOST || pGame->nGameType == SGAMETYPE_LAN_HOST) {
+      if (pGame->nGameType == eD2HostGameType::SGAMETYPE_OBNET_HOST || pGame->nGameType == eD2HostGameType::SGAMETYPE_LAN_HOST) {
         /* DWORD dwMilliseconds for Sleep */ Sleep(100);
       }
 
@@ -2472,14 +2458,14 @@ uint32_t __stdcall GAME_CreateBattleNetGame(char * szGameName, char * szGamePass
     pGame->nTemplateLevel = bTemplate;
     pGame->nReserved = bReserved;
     pGame->nLadder = bLadder;
-    if (flags & ARENAFLAG_Expansion) {
+    if (flags & eD2ArenaFlags::ARENAFLAG_Expansion) {
       pGame->bExpansion = 1;
     } else {
       pGame->bExpansion = 0;
     }
 
     pGame->wItemFormat = pGame->bExpansion ? 0x65 : 0x2;
-    pGame->eGameType = static_cast<eD2GSGameType>((flags >> 0x15) & static_cast<uint32_t>(GAMETYPE_SINGLEPLAYER_UNCAPPED));
+    pGame->eGameType = static_cast<eD2GSGameType>((flags >> 0x15) & static_cast<uint32_t>(eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED));
     pGame->anUnitGuidCounters[0] = 0;
     pGame->anUnitGuidCounters[1] = 0;
     pGame->anUnitGuidCounters[2] = 0;
@@ -2558,21 +2544,21 @@ void __fastcall GAME_CreateSingleplayerGame(int32_t nClientId, char * szGameName
     pGame->anUnitGuidCounters[5] = 0;
     pGame->nDifficulty = nDifficulty;
     pGame->nTemplateLevel = nTemplate;
-    if (eArenaFlags & ARENAFLAG_Expansion) {
+    if (eArenaFlags & eD2ArenaFlags::ARENAFLAG_Expansion) {
       pGame->bExpansion = 1;
     } else {
       pGame->bExpansion = 0;
     }
 
     pGame->wItemFormat = pGame->bExpansion ? 0x65 : 0x2;
-    pGame->eGameType = static_cast<eD2GSGameType>((eArenaFlags & ARENAFLAG_Ladder) != 0);
+    pGame->eGameType = static_cast<eD2GSGameType>((eArenaFlags & eD2ArenaFlags::ARENAFLAG_Ladder) != 0);
     Server::RollSeed(pGame);
     Event::EVENT_AllocTimerQueue(pGame);
     Arena::AllocArenaControl(pGame, nArena, eArenaFlags, nTemplate);
     Clients::SetGameDataHook(pGame);
     D2ClientStrc* pClient = Clients::CreateClient(pGame, nClientId, static_cast<uint8_t>(ePlayerClass), szCharName, "", 0, nLanguageCode, arg11, arg12);
     D2Net::Game::Server::AssignClientToToken(nClientId, dwGameToken);
-    if (pGame->nGameType == SGAMETYPE_OBNET_HOST) {
+    if (pGame->nGameType == eD2HostGameType::SGAMETYPE_OBNET_HOST) {
       Clients::GAMECLIENT_SetFlags0x20(pClient);
     }
 
@@ -2609,24 +2595,24 @@ void __fastcall SetStat(D2UnitStrc * pUnit, eD2UnitStat eUnitStat, int32_t nValu
       D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eUnitStat, 0, 0);
       return;
     }
-    if (pUnit->eUnitType == UNIT_PLAYER) {
+    if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       uint32_t nGoldLimit;
       switch (eUnitStat) {
-        case UNITSTAT_gold:
+        case eD2UnitStat::UNITSTAT_gold:
           {
             nGoldLimit = D2Common::Units::GetInventoryGoldLimit(pUnit);
             if (nValue > (int)nGoldLimit) {
-              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_gold, 0, 0);
+              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0, 0);
               return;
             }
 
             break;
           }
-        case UNITSTAT_goldbank:
+        case eD2UnitStat::UNITSTAT_goldbank:
           {
             nGoldLimit = D2Common::Units::GetStashGoldLimit(pUnit);
             if (nValue > (int)nGoldLimit) {
-              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, UNITSTAT_goldbank, 0, 0);
+              D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_goldbank, 0, 0);
               return;
             }
 

@@ -50,7 +50,7 @@ struct D2QuestDataA1Q4SubStrc {
     /* 0x3A */ uint8_t bPendingCairnActivation;
     /* 0x3B */ uint8_t bNpcDialogState2;
     /* 0x3C */ int32_t nCairnAnimState;
-    /* 0x40 */ uint32_t nStonesUnitGUID; // Cairn Stones object GUID used for red-portal placement; Q04_SpawnTristramPortal FindUnitFromTable(UNIT_OBJECT)
+    /* 0x40 */ uint32_t nStonesUnitGUID; // Cairn Stones object GUID used for red-portal placement; Q04_SpawnTristramPortal FindUnitFromTable(eD2UnitType::UNIT_OBJECT)
     /* 0x44 */ uint8_t bPortalSpawnPending[5]; // Red Tristram portal spawn pending; cleared by Q04_SpawnTristramPortal on spawn/abort
     /* 0x49 */ uint8_t bPortalArmed;
     /* 0x4A */ bool bStonesRolled;

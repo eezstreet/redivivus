@@ -16,15 +16,7 @@
 struct D2QSQueueStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2QSQueueEntryStrc
-#define D2_DEFINED_D2QSQueueEntryStrc
-struct D2QSQueueEntryStrc {
-    /* 0x00 */ uint16_t wMsgSize; // payload byte count; payload follows the 8-byte header
-    /* 0x02 */ uint16_t wPad;
-    /* 0x04 */ struct D2QSQueueEntryStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2QSQueueEntryStrc
+#include "Source/Fog/Fog.h"
 namespace Fog::Src::D2QSQueue {
 
 // Function declarations

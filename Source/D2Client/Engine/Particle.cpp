@@ -7,8 +7,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -22,7 +20,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2ParticleStrc) == 0x4c, "D2_NEW_AT
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 namespace D2Client::Engine::Particle {
 
@@ -260,16 +257,16 @@ void __stdcall PARTICLE_UpdatePosition(D2UnitStrc * pUnit) {
         int32_t nSpriteOffsetX = 0;
         int32_t nSpriteOffsetY = 0;
         int nSpriteLayer = 8;
-        switch (!pUnit ? UNIT_COUNT : pUnit->eUnitType) {
-          case UNIT_MISSILE:
-            if (pOwner->eUnitType != UNIT_MONSTER) {
+        switch (!pUnit ? eD2UnitType::UNIT_COUNT : pUnit->eUnitType) {
+          case eD2UnitType::UNIT_MISSILE:
+            if (pOwner->eUnitType != eD2UnitType::UNIT_MONSTER) {
               Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a9);
               exit(-1);
             }
-            if (pOwner->eAnimMode.eMonsterMode == eD2MonsterAnimMode_ns::Death || pOwner->eAnimMode.eMonsterMode == eD2MonsterAnimMode_ns::Dead) {
+            if (pOwner->eAnimMode.eMonsterMode == eD2MonsterAnimMode::Death || pOwner->eAnimMode.eMonsterMode == eD2MonsterAnimMode::Dead) {
               return;
             }
-          case UNIT_MONSTER:
+          case eD2UnitType::UNIT_MONSTER:
             nSpriteLayer = 0xe;
             break;
         }
@@ -277,7 +274,7 @@ void __stdcall PARTICLE_UpdatePosition(D2UnitStrc * pUnit) {
         Gfx::GFX_GetUnitSpriteOffset(pOwner, nSpriteLayer, &nSpriteOffsetX, &nSpriteOffsetY);
         pParticle->nX = nSpriteOffsetX;
         pParticle->nScreenOffsetZ = nSpriteOffsetY;
-        if (pUnit && pUnit->eUnitType == UNIT_MISSILE) {
+        if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MISSILE) {
           pParticle->nScreenOffsetZ += 10;
         }
         pParticle->nX += PARTICLE_GetX(pOwner);

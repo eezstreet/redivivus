@@ -17,16 +17,7 @@ struct UnicodeChar;
 struct D2PoolManagerStrc;
 
 // Data types
-#ifndef D2_DEFINED_D2UnicodeKamapEntryStrc
-#define D2_DEFINED_D2UnicodeKamapEntryStrc
-struct D2UnicodeKamapEntryStrc {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ uint16_t wCode;
-    /* 0x02 */ uint16_t wUnicode;
-};
-
-#endif // D2_DEFINED_D2UnicodeKamapEntryStrc
+#include "Source/D2Lang/D2Lang.h"
 namespace D2Lang::Unicode::UNISYS {
 
 // Function declarations

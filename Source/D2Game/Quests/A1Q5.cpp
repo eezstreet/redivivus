@@ -6,19 +6,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA1Q5Strc) == 0x120, "D2_NEW_AT(D2QuestDataA1Q5Strc): the 32-bit layout must be the 0x120 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -85,11 +75,11 @@ static uint32_t __stdcall QUEST_IsPlayerGUIDInTrackingList(D2QuestDataA1Q5Strc *
 BOOL __fastcall Q05_NotifyQuestStateToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
-      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+      bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!bQuestState) {
-        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_CannotCompleteQuestInGame);
+        bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!bQuestState) {
           return 0;
         }
@@ -105,22 +95,22 @@ BOOL __fastcall Q05_NotifyQuestStateToPlayer(::SGAMEDATA * pGame, D2UnitStrc * p
 BOOL __fastcall Q05_SyncQuestStepToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 == 1) {
       return 0;
     }
 
-    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_RewardAwaits);
+    BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar2 == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_ForgottenTower);
+    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_ForgottenTower);
     if (!pDVar3) {
       return 0;
     }
     if (pDVar3->nStateFlag == 2) {
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x02);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x02);
       return 0;
     }
     if (pDVar3->nStateFlag != 3) {
@@ -129,16 +119,16 @@ BOOL __fastcall Q05_SyncQuestStepToPlayer(::SGAMEDATA * pGame, D2UnitStrc * pUni
 
     switch (pDVar3->nStateFlagPrev) {
       case 1:
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x03);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x03);
       return 0;
       case 2:
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x04);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x04);
       return 0;
       case 3:
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x05);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x05);
       return 0;
       case 4:
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x06);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x06);
     }
 
     return 0;
@@ -190,7 +180,7 @@ void __fastcall Q05_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     handle_town_npc_talk:
     if ((nNpcClassNo == 0x9a || nNpcClassNo == 0x96 || nNpcClassNo == 0x109 || nNpcClassNo == 0x9b || nNpcClassNo == 0x94 || nNpcClassNo == 0x93) && (nMsgId == 0x90 || nMsgId == 0x8c || nMsgId == 0x91 || nMsgId == 0x8d || nMsgId == 0x8f || nMsgId == 0x8e)) {
       D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-      bResult = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+      bResult = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
       if (bResult && pQuestSpecific->bQuestCompleted) {
         pQuestSpecific->bQuestCompleted = false;
         QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q5.cpp", 0x14c);
@@ -285,8 +275,8 @@ void __fastcall Q05_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     }
 
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
-    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
+    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bCompleted == 1 && !bJustCompleted) {
       return;
     }
@@ -364,13 +354,13 @@ BOOL __fastcall Q05_SetRewardForPlayersInTower(::SGAMEDATA * pGame, D2UnitStrc *
     int nPlayerGUID;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bPlayerAlreadyTracked = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    BOOL bPlayerAlreadyTracked = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     if (bPlayerAlreadyTracked) {
       return 0;
     }
 
     /* GetQuestState(ForgottenTower, RewardAwaits=1) — bail if reward already
-                         pending */ bPlayerAlreadyTracked = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_RewardAwaits);
+                         pending */ bPlayerAlreadyTracked = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bPlayerAlreadyTracked) {
       return 0;
     }
@@ -381,11 +371,11 @@ BOOL __fastcall Q05_SetRewardForPlayersInTower(::SGAMEDATA * pGame, D2UnitStrc *
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId != LEVEL_TowerCellarLevel5) {
+    if (eLevelId != eD2LevelId::LEVEL_TowerCellarLevel5) {
       return 0;
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_ForgottenTower);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_ForgottenTower);
     if (!pQuestData) {
       return 0;
     }
@@ -402,9 +392,9 @@ BOOL __fastcall Q05_SetRewardForPlayersInTower(::SGAMEDATA * pGame, D2UnitStrc *
     }
 
     /* SetQuestState(ForgottenTower, Completed=0) — mark cleared after recording
-                         player GUID */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+                         player GUID */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     /* SetQuestState(ForgottenTower, JustCompleted=0xd) — fire "quest just
-                         completed" UI/flag */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+                         completed" UI/flag */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
     return 0;
 }
 
@@ -416,7 +406,7 @@ BOOL __fastcall Q05_SetRewardForPlayersInTower(::SGAMEDATA * pGame, D2UnitStrc *
 BOOL __fastcall OBJOP_A1Q5_ReadTowerTome(D2ObjectOperateFnArg * pOperation) {
     ::SGAMEDATA* pGame;
     D2UnitStrc* pUnit = pOperation->sArg.pVictim;
-    if (!pUnit || pUnit->eAnimMode.ePlayerMode == Death) {
+    if (!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
       D2ObjectsTxt* pObjectsTxt;
       D2Common::Units::ChangeAnimMode(pUnit, 1);
       pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pOperation->nObjectClassId);
@@ -424,7 +414,7 @@ BOOL __fastcall OBJOP_A1Q5_ReadTowerTome(D2ObjectOperateFnArg * pOperation) {
       GAME::Event::SetEvent(pGame, pOperation->sArg.pVictim, 1, (pObjectsTxt->FrameCnt[1] >> 8) + pGame->dwGameFrame, 0, 0);
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_ForgottenTower);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_ForgottenTower);
     if (pQuestData && pQuestData->bIsNotIntroduction != '\0') {
       QUEST_SendNpcInfoPacket(pOperation->pAttacker, pOperation->sArg.pVictim, 0x7f);
       if (pQuestData->nStateFlag <= 1) {
@@ -447,7 +437,7 @@ BOOL __fastcall Q05_MarkCompleteForPlayersInTower(::SGAMEDATA * pGame, D2UnitStr
     D2QuestDataA1Q5Strc* pQuestSpecific;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    BOOL bQuestCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestCompleted == 1) {
       return 0;
     }
@@ -458,16 +448,16 @@ BOOL __fastcall Q05_MarkCompleteForPlayersInTower(::SGAMEDATA * pGame, D2UnitStr
     }
 
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId == LEVEL_TowerCellarLevel5) {
+    if (eLevelId == eD2LevelId::LEVEL_TowerCellarLevel5) {
       D2QuestDataStrc* pQuestData;
       /* SetQuestState(ForgottenTower, JustCompleted=0xd) — player in Tower Cellar
-                         lvl 5 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+                         lvl 5 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
       /* SetQuestState(ForgottenTower, Completed=0) — mark cleared for self player
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
       /* UnsetQuestState(ForgottenTower, RewardAwaits=1) — clear pending flag;
-                         reward granted now */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_RewardAwaits);
+                         reward granted now */ D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_RewardAwaits);
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x25, pUnit);
-      pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_ForgottenTower);
+      pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_ForgottenTower);
       if (pQuestData) {
         pQuestSpecific = pQuestData->pQuestSpecificData.pA1Q5;
         if (!pUnit) {
@@ -483,7 +473,7 @@ BOOL __fastcall Q05_MarkCompleteForPlayersInTower(::SGAMEDATA * pGame, D2UnitStr
       }
     } else {
       /* SetQuestState(ForgottenTower, CannotCompleteQuestInGame=0xe) — player NOT
-                         in tower when Countess died */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_CannotCompleteQuestInGame);
+                         in tower when Countess died */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
     }
 
     return 0;
@@ -498,7 +488,7 @@ BOOL __fastcall Q05_MarkCompleteForPlayersInTower(::SGAMEDATA * pGame, D2UnitStr
 // loot sequence still pending); otherwise it clears a busy flag (+0xa) marking the handler finished.
 static void __fastcall Q05_OnTowerComplete(D2QuestDataStrc * pQuestData) {
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q05_MarkCompleteForPlayersInTower);
-    QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+    QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
     if (!pQuestData->pQuestSpecificData.pA1Q5->nPlayersForRewardCount) {
       pQuestData->bIsActive = '\0';
     } else {
@@ -550,7 +540,7 @@ void __fastcall Q05_Callback03_ChangedLevel(D2QuestDataStrc * pQuestData, D2Ques
       return;
     }
     if (pQuestData->nStateFlag == 2) {
-      if (D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), pQuestData->nQuestIdReal, QUESTSTATE_Completed) != 1) {
+      if (D2Common::QuestRecord::GetQuestState(GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer), pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed) != 1) {
         QUEST_SetStateFlag(pQuestData, 3, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q5.cpp", 0x28d);
       }
     } else if (pQuestData->nStateFlag == 5 && pQuestData->bIsNotIntroduction) {
@@ -606,9 +596,9 @@ bool __fastcall Q05_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
 BOOL __fastcall Q05_SetCannotCompleteInGame(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     if (bCompleted != 1) {
-      D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_CannotCompleteQuestInGame);
+      D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
       QUEST_SendQuestStatePacket(pUnit, 5, 0);
     }
 
@@ -619,7 +609,7 @@ BOOL __fastcall Q05_SetCannotCompleteInGame(::SGAMEDATA * pGame, D2UnitStrc * pU
 void __fastcall Q05_SetPartyMemberRewardStates(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return;
     }
@@ -630,23 +620,23 @@ void __fastcall Q05_SetPartyMemberRewardStates(::SGAMEDATA * pGame, D2UnitStrc *
     }
 
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == LEVEL_None) {
+    if (eLevel == eD2LevelId::LEVEL_None) {
       return;
     }
 
     eAct eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (eActNo != ACT_I) {
+    if (eActNo != eAct::ACT_I) {
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Completed);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
+    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Completed);
 }
 
 // 1.14d mac: 00220bff
 BOOL __fastcall Q05_PropagateRewardToParty(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pUnit);
-    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
     if (bJustCompleted) {
       uint16_t nPartyId;
       nPartyId = UNIT::SUnit::GetPartyId(pUnit);
@@ -670,14 +660,14 @@ void __fastcall Q05_SetCompletionForTrackedPlayers(::SGAMEDATA * pGame, D2QuestG
 
     do {
       D2UnitStrc* pUnit;
-      pUnit = UNIT::SUnit::FindUnitFromTable(pGame, UNIT_PLAYER, pQuestGUIDBase->aPlayerGUID[i]);
+      pUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_PLAYER, pQuestGUIDBase->aPlayerGUID[i]);
       if (pUnit) {
         pPlayerData = D2Common::Units::GetPlayerData(pUnit);
         pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-        bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eQuest, QUESTSTATE_Completed);
+        bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eQuest, eD2QuestState::QUESTSTATE_Completed);
         if (bCompleted != 1) {
-          D2Common::QuestRecord::SetQuestState(pBitBuffer, eQuest, QUESTSTATE_JustCompleted);
-          D2Common::QuestRecord::SetQuestState(pBitBuffer, eQuest, QUESTSTATE_Completed);
+          D2Common::QuestRecord::SetQuestState(pBitBuffer, eQuest, eD2QuestState::QUESTSTATE_JustCompleted);
+          D2Common::QuestRecord::SetQuestState(pBitBuffer, eQuest, eD2QuestState::QUESTSTATE_Completed);
           if (nSoundId) {
             UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, nSoundId, pUnit);
           }
@@ -732,20 +722,20 @@ void __stdcall Q05_SpawnCountessDeathEffect(D2QuestDataStrc * pQuestData, D2Ques
     D2UnitStrc* pCountessDeathActor;
     pCountessDeathActor = 0;
     do {
-      pChestUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, UNIT_OBJECT, *pnChestGUIDList);
+      pChestUnit = UNIT::SUnit::FindUnitFromTable(pQuestData->pGame, eD2UnitType::UNIT_OBJECT, *pnChestGUIDList);
       if (pChestUnit) {
         sCountessKillPos.x = pA1Q5Data->ptCountessDeath.x;
         nY = pA1Q5Data->ptCountessDeath.y;
         sCountessKillPos.y = nY;
         if (!pCountessDeathActor) {
           pNearbyRoom = D2Common::Collision::DRLGROOM_FindBetterNearbyRoom(D2Common::Units::UNITS_GetRoom(pChestUnit), sCountessKillPos.x, nY);
-          if (!pNearbyRoom || (pCountessDeathActor = Monster::Create::SpawnMonsterAtRoomPos(pQuestData->pGame, pNearbyRoom, sCountessKillPos.x, sCountessKillPos.y, 0x146, eD2MonsterAnimMode_ns::Dead, -1, 8) , !pCountessDeathActor)) {
+          if (!pNearbyRoom || (pCountessDeathActor = Monster::Create::SpawnMonsterAtRoomPos(pQuestData->pGame, pNearbyRoom, sCountessKillPos.x, sCountessKillPos.y, 0x146, eD2MonsterAnimMode::Dead, -1, 8) , !pCountessDeathActor)) {
             D2Common::Units::GetCoords(pChestUnit, &sCountessKillPos);
             sCountessKillPos.x += 5;
             nFallbackPosY = sCountessKillPos.y + 5;
             sCountessKillPos.y = nFallbackPosY;
             pNearbyRoom = D2Common::Collision::DRLGROOM_FindBetterNearbyRoom(D2Common::Units::UNITS_GetRoom(pChestUnit), sCountessKillPos.x, nFallbackPosY);
-            pCountessDeathActor = Monster::Create::SpawnMonsterAtRoomPos(pQuestData->pGame, pNearbyRoom, sCountessKillPos.x, sCountessKillPos.y, 0x146, eD2MonsterAnimMode_ns::Dead, -1, 8);
+            pCountessDeathActor = Monster::Create::SpawnMonsterAtRoomPos(pQuestData->pGame, pNearbyRoom, sCountessKillPos.x, sCountessKillPos.y, 0x146, eD2MonsterAnimMode::Dead, -1, 8);
             if (!pCountessDeathActor) {
               goto next_chest;
             }
@@ -754,7 +744,7 @@ void __stdcall Q05_SpawnCountessDeathEffect(D2QuestDataStrc * pQuestData, D2Ques
 
         pA1Q5Data->bDeathEffectPlayed = true;
         eUnitType = pChestUnit->eUnitType;
-        if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+        if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
           nPosY = pChestUnit->pPath.pStaticPath->nPosY;
         } else if (pChestUnit->pPath.pDynamicPath) {
           nPosY = D2Common::PATH::DynamicPath::GetYPos(pChestUnit->pPath.pDynamicPath);
@@ -763,7 +753,7 @@ void __stdcall Q05_SpawnCountessDeathEffect(D2QuestDataStrc * pQuestData, D2Ques
         }
 
         eUnitType = pChestUnit->eUnitType;
-        if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+        if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
           nPosX = pChestUnit->pPath.pStaticPath->nPosX;
         } else if (pChestUnit->pPath.pDynamicPath) {
           nPosX = D2Common::PATH::DynamicPath::GetXPos(pChestUnit->pPath.pDynamicPath);
@@ -771,7 +761,7 @@ void __stdcall Q05_SpawnCountessDeathEffect(D2QuestDataStrc * pQuestData, D2Ques
           nPosX = 0;
         }
 
-        pChestUnit = SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pQuestData->pGame, pCountessDeathActor, SKILL_Attack, 1, MISSILE_Towerchestspawner, nPosX, nPosY);
+        pChestUnit = SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pQuestData->pGame, pCountessDeathActor, eD2Skills::SKILL_Attack, 1, eMissilesId::MISSILE_Towerchestspawner, nPosX, nPosY);
         if (pChestUnit) {
           D2Common::Units::Missile::SetTargetX(pChestUnit, *pnChestGUIDList);
           D2Common::Units::Missile::SetTargetY(pChestUnit, 0);
@@ -815,7 +805,7 @@ void __fastcall Q05_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
       QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q5.cpp", 0x3b3);
       pA1Q5Data->bQuestCompleted = true;
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q05_MarkCompleteForPlayersInTower);
-      QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_ForgottenTower, QUESTSTATE_JustCompleted);
+      QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!pQuestData->pQuestSpecificData.pA1Q5->nPlayersForRewardCount) {
         pQuestData->bIsActive = '\0';
       } else {
@@ -825,7 +815,7 @@ void __fastcall Q05_Callback08_MonsterKilled(D2QuestDataStrc * pQuestData, D2Que
       pA1Q5Data->bRewardDistributed = true;
       nQuestId = pQuestData->nQuestIdReal;
       pQuestData->sStateFunctions.fpQuestStateHandler[8] = (QUESTCALLBACKFN)0x0;
-      QUEST_SetQuestRecordState(pQuestArgs->pGame, nQuestId, QUESTSTATE_JustCompleted);
+      QUEST_SetQuestRecordState(pQuestArgs->pGame, nQuestId, eD2QuestState::QUESTSTATE_JustCompleted);
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q05_SetRewardForPlayersInTower);
       Q05_SetCompletionForTrackedPlayers(pQuestArgs->pGame, &pA1Q5Data->sQuestGUID, pQuestData->nQuestIdReal, 0x25);
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestArgs->pGame, 0, pQuestArgs->pTarget, (::fpExecuteOnUnitFunction)Q05_PropagateRewardToParty);
@@ -847,45 +837,45 @@ void __fastcall Q05_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_FinishedInPreviousGame);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x04);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x04);
     if (bQuestState == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x06);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x06);
     if (bQuestState == 1) {
       pQuestData->nStateFlagPrev = 4;
       pQuestData->nStateFlag = 3;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x05);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x05);
     if (bQuestState == 1) {
       pQuestData->nStateFlagPrev = 3;
       pQuestData->nStateFlag = 2;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x03);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x03);
     if (bQuestState == 1) {
       pQuestData->nStateFlag = 3;
       pQuestData->nStateFlagPrev = 1;
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_ForgottenTower, QUESTSTATE_Step0x02);
+    bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ForgottenTower, eD2QuestState::QUESTSTATE_Step0x02);
     if (bQuestState != 1) {
       return;
     }
@@ -907,7 +897,7 @@ void __fastcall Q05_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->sStateFunctions.fpQuestStateHandler[10] = Q05_Callback10_PlayerLeavesGame;
     pQuestData->sStateFunctions.fpQuestStateHandler[8] = Q05_Callback08_MonsterKilled;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xd] = Q05_Callback13_PlayerStartedGame;
-    pQuestData->nQuestIdReal = QUEST_ForgottenTower;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_ForgottenTower;
     pQuestData->pNpcMessages = A1Q5::aNpcGossipData;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->bIsActive = '\x01';
@@ -918,7 +908,7 @@ void __fastcall Q05_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->fpSequenceFilter = Q05_SequenceFilter;
     D2QuestDataA1Q5Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA1Q5Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q5.cpp", 0x40f);
     pQuestData->pQuestSpecificData.pA1Q5 = pQuestSpecificData;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_ToolsOfTheTrade);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_ToolsOfTheTrade);
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
     QUESTGUID_SetPlayerCountToZero(&pQuestSpecificData->sQuestGUID);
 }
@@ -926,7 +916,7 @@ void __fastcall Q05_InitData(D2QuestDataStrc * pQuestData) {
 // A1Q6 (Sisters to the Slaughter) object init-fn 04. Marks the quest object (Andariel-related) as updatable while the Forgotten Tower quest is still in its intro phase (!bIsNotIntroduction). Halts if quest data missing. No quest-state transitions.
 // 1.14d mac: 0021f244
 void __fastcall Objects_InitFn04_TowerTome(D2ObjectInitFnArg * pInitArg) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, QUESTINT_ForgottenTower);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pInitArg->pGame, eD2QuestsInternal::QUESTINT_ForgottenTower);
     if (pQuestData) {
       if (pQuestData->bIsNotIntroduction != '\0') {
         return;

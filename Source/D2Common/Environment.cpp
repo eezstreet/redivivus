@@ -4,23 +4,9 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgEnvironmentStrc) == 0x38, "D2_NEW_AT(D2DrlgEnvironmentStrc): the 32-bit layout must be the 0x38 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 static uint32_t aENVIRONMENTDATA1[18] = {
     0x140,
@@ -114,16 +100,16 @@ static void DRLGENV_UpdateLightIntensity(D2DrlgEnvironmentStrc * pDrlgEnvironmen
     if (nActNo == 3) {
       int nIntensityCap = 0x10;
       switch (eLevel) {
-        case LEVEL_ThePandemoniumFortress:
+        case eD2LevelId::LEVEL_ThePandemoniumFortress:
           nIntensityCap = 0x80;
         break;
-        case LEVEL_OuterSteppes:
+        case eD2LevelId::LEVEL_OuterSteppes:
           nIntensityCap = 0x40;
         break;
-        case LEVEL_PlainsOfDespair:
+        case eD2LevelId::LEVEL_PlainsOfDespair:
           nIntensityCap = 0x38;
         break;
-        case LEVEL_CityOfTheDamned:
+        case eD2LevelId::LEVEL_CityOfTheDamned:
           nIntensityCap = 0x30;
         break;
       }
@@ -138,7 +124,7 @@ static void DRLGENV_UpdateLightIntensity(D2DrlgEnvironmentStrc * pDrlgEnvironmen
         pDrlgEnvironment->nGlobalLightIntensity = nIntensityCap;
       }
     } else if (!pDrlgEnvironment->bEclipse) {
-      if (eLevel == LEVEL_ArreatSummit) {
+      if (eLevel == eD2LevelId::LEVEL_ArreatSummit) {
         pDrlgEnvironment->nGlobalLightIntensity = 200;
       } else {
         const double fAngle = (double)pDrlgEnvironment->nTicks / (double)pDrlgEnvironment->nTimeRate / 180.0 * 3.1415927410125732;
@@ -229,7 +215,7 @@ D2DrlgEnvironmentStrc * __fastcall DRLGENV_AllocEnvironment(D2PoolManagerStrc * 
 
     pEnv->nEnvironmentData = pDataTable->nEnvData;
     pEnv->nTicks = pEnv->nTimeRate * pDataTable->nLenght;
-    DRLGENV_UpdateLightIntensity(pEnv, LEVEL_None, 0);
+    DRLGENV_UpdateLightIntensity(pEnv, eD2LevelId::LEVEL_None, 0);
     DRLGENV_UpdateLightColor(0, pEnv);
     pEnv->nUnused = 0;
     DWORD dwInitTick = GetTickCount();
@@ -318,7 +304,7 @@ BOOL __stdcall DRLGENV_UpdatePeriodOfDay(D2DrlgActStrc * pDrlgAct, D2RoomStrc * 
     DRLGENV_UpdateEnvironmentCycle(pEnv, dwActNo);
     DRLGENV_UpdateLightIntensity(pEnv, nDrlgAct, dwActNo);
     DRLGENV_UpdateLightColor(dwActNo, pEnv);
-    if (nDrlgAct == LEVEL_ArreatSummit) {
+    if (nDrlgAct == eD2LevelId::LEVEL_ArreatSummit) {
       pEnv->nGlobalLightRed = 0xf5;
       pEnv->nGlobalLightGreen = 0xf0;
       pEnv->nGlobalLightBlue = 0xff;
@@ -450,7 +436,7 @@ void __stdcall DRLGENV_InitializeEnvironment(D2DrlgActStrc * pDrlgAct, D2RoomStr
         DRLGENV_UpdateLightIntensity(pEnv, nDrlgAct, nActNo);
         DRLGENV_UpdateLightColor(nActNo, pEnv);
       }
-      if (nDrlgAct != LEVEL_ArreatSummit) {
+      if (nDrlgAct != eD2LevelId::LEVEL_ArreatSummit) {
         return;
       }
 
@@ -478,12 +464,12 @@ void __stdcall DRLGENV_TaintedSunBegin(D2DrlgActStrc * pDrlgAct) {
     pEnv->nTimeIndex = 0;
     pEnv->nTicks = 0;
     pEnv->nEnvironmentData = aENVIRONMENTDATA2[0].nEnvData;
-    eAct eActNo = Drlg::GetActNoFromLevelNumber(LEVEL_None);
+    eAct eActNo = Drlg::GetActNoFromLevelNumber(eD2LevelId::LEVEL_None);
     uint32_t nActNo = (uint32_t)eActNo;
-    DRLGENV_UpdateLightIntensity(pEnv, LEVEL_None, nActNo);
+    DRLGENV_UpdateLightIntensity(pEnv, eD2LevelId::LEVEL_None, nActNo);
     pEnv->bEclipse = 1;
     DRLGENV_InitEnvironmentCycle(pEnv);
-    DRLGENV_UpdateLightIntensity(pEnv, LEVEL_None, nActNo);
+    DRLGENV_UpdateLightIntensity(pEnv, eD2LevelId::LEVEL_None, nActNo);
     DRLGENV_UpdateLightColor(nActNo, pEnv);
 }
 
@@ -496,8 +482,8 @@ void __stdcall DRLGENV_TaintedSunEnd(D2DrlgActStrc * pDrlgAct) {
     pEnv->nTimeIndex = 2;
     pEnv->nTicks = 0;
     pEnv->nEnvironmentData = aENVIRONMENTDATA1[7];
-    eAct eActNo = Drlg::GetActNoFromLevelNumber(LEVEL_None);
-    DRLGENV_UpdateLightIntensity(pEnv, LEVEL_None, (uint32_t)eActNo);
+    eAct eActNo = Drlg::GetActNoFromLevelNumber(eD2LevelId::LEVEL_None);
+    DRLGENV_UpdateLightIntensity(pEnv, eD2LevelId::LEVEL_None, (uint32_t)eActNo);
     pEnv->bEclipse = 0;
 }
 

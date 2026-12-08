@@ -41,16 +41,7 @@ typedef void (__fastcall *pfnStatChangedCb)(struct D2UnitStrc * pUnit, int nStat
 #endif
 
 // Data types
-#ifndef D2_DEFINED_D2StatKeyStrc
-#define D2_DEFINED_D2StatKeyStrc
-struct D2StatKeyStrc {
-    operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
-
-    /* 0x00 */ uint16_t wSubIndex;
-    /* 0x02 */ uint16_t wStatIndex;
-};
-
-#endif // D2_DEFINED_D2StatKeyStrc
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Stats::StatsEx {
 
 // Function declarations

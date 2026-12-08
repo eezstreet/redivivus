@@ -5,9 +5,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Storm/Source/SFile.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static CRITICAL_SECTION gaSLogCritSect[4] = {}; D2_STATIC_GUARD(gaSLogCritSect, "gaSLogCritSect");
 static D2SLogStrc * gaSLogHead[4] = {}; D2_STATIC_GUARD(gaSLogHead, "gaSLogHead");
 

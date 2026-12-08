@@ -16,8 +16,6 @@
 #include "Source/D2Headers/D2MinMax.h"
 static_assert(sizeof(void*) != 4 || offsetof(D2TooltipTextStrc, nX) == 0x800, "the tooltip text buffer is 0x800 bytes");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -31,7 +29,6 @@ static_assert(sizeof(void*) != 4 || offsetof(D2TooltipTextStrc, nX) == 0x800, "t
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2TextLineStrc) == 0x8, "D2_NEW_AT(D2TextLineStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
 
 namespace D2Win::_FONT {
 void * aFontNames[14] = {
@@ -1160,4 +1157,4 @@ namespace D2Win::Src::D2WinFont {
 D2TooltipTextStrc DisplayedTooltip = {}; D2_GLOBAL_GUARD(DisplayedTooltip, "D2Win::Src::D2WinFont::DisplayedTooltip");
 
 } // namespace D2Win::Src::D2WinFont
-
+

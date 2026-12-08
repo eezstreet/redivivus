@@ -164,46 +164,8 @@ struct D2LzwBufferStateStrc {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_D2MPQBlockEntryStrc
-#define D2_DEFINED_D2MPQBlockEntryStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2MPQBlockEntryStrc {
-    /* 0x00 */ uint32_t dwFilePos; // offset of the file data in the archive
-    /* 0x04 */ uint32_t dwCompressedSize;
-    /* 0x08 */ uint32_t dwFileSize;
-    /* 0x0C */ uint32_t dwFlags; // 0xff00 compressed/imploded mask, 0x10000 encrypted
-    /* 0x10 */ FILETIME ftFileTime; // (attributes) bit 2
-    /* 0x18 */ uint32_t dwCRC32; // (attributes) bit 1
-    /* 0x1C */ uint8_t abMD5[16]; // (attributes) bit 4
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2MPQBlockEntryStrc
-#ifndef D2_DEFINED_D2StormAudioStreamRec
-#define D2_DEFINED_D2StormAudioStreamRec
-struct D2StormAudioStreamRec {
-    /* 0x00 */ struct D2StormAudioStreamRec * pPrevLink;
-    /* 0x04 */ struct D2StormAudioStreamRec * pNext;
-    /* 0x08 */ struct D2MPQFileStrc * pMpqFile; // source MPQ file record (compared as HSFILE)
-    /* 0x0C */ uint32_t nWritePos; // write cursor into the circular DirectSound buffer; passed to IDirectSoundBuffer::Lock, advanced by bytes written and wrapped by nBufferSize
-    /* 0x10 */ uint32_t dwAvgBytesPerSec; // WAVEFORMATEX.nAvgBytesPerSec parsed from the 'fmt ' chunk in SFileDdaBeginEx
-    /* 0x14 */ uint32_t nNoCleanupFlag; // nFlags>>0x12 & 1
-    /* 0x18 */ int nStreamType;
-    /* 0x1C */ uint32_t nBytesPastEnd;
-    /* 0x20 */ uint32_t nDataChunkOffset;
-    /* 0x24 */ uint32_t nDataChunkSize;
-    /* 0x28 */ uint32_t nInitialPos;
-    /* 0x2C */ uint32_t nCurrentPos;
-    /* 0x30 */ uint32_t nBytePos;
-    /* 0x34 */ int lVolume; // DSB SetVolume/GetVolume (vtbl slots 15/6); 0x7fffffff = leave unchanged
-    /* 0x38 */ int lPan; // DSB SetPan/GetPan (vtbl slots 16/7); 0x7fffffff = leave unchanged
-    /* 0x3C */ struct IDirectSoundBuffer * pStream; // IDirectSoundBuffer created by IDirectSound::CreateSoundBuffer (vtbl+0x0c)
-    /* 0x40 */ uint32_t nBufferSize;
-    /* 0x44 */ uint32_t bAllocatedStream;
-    /* 0x48 */ uint8_t bIs16Bit;
-    /* 0x49 */ uint8_t field_0x49[3];
-    /* 0x4C */ uint32_t nRefCount; // SFileDdaBeginEx sets 1; ADD [rec+0x4c],-1 / JNZ before every destroy
-};
-
-#endif // D2_DEFINED_D2StormAudioStreamRec
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 struct D2StormCryptApiStrc {
     /* 0x00 */ pfnCryptAcquireContextA pfnAcquireContext;
@@ -225,33 +187,7 @@ struct IDirectSoundBuffer {
 };
 
 #endif // D2_DEFINED_IDirectSoundBuffer
-#ifndef D2_DEFINED_IDirectSoundBufferVtbl
-#define D2_DEFINED_IDirectSoundBufferVtbl
-struct IDirectSoundBufferVtbl {
-    /* 0x00 */ HRESULT (__stdcall *QueryInterface)(void *, GUID *, void * *);
-    /* 0x04 */ ULONG (__stdcall *AddRef)(void *);
-    /* 0x08 */ ULONG (__stdcall *Release)(void *);
-    /* 0x0C */ HRESULT (__stdcall *GetCaps)(void *, void *);
-    /* 0x10 */ HRESULT (__stdcall *GetCurrentPosition)(void *, DWORD *, DWORD *);
-    /* 0x14 */ void * GetFormat;
-    /* 0x18 */ HRESULT (__stdcall *GetVolume)(void *, LONG *);
-    /* 0x1C */ HRESULT (__stdcall *GetPan)(void *, LONG *);
-    /* 0x20 */ void * GetFrequency;
-    /* 0x24 */ HRESULT (__stdcall *GetStatus)(void *, DWORD *);
-    /* 0x28 */ void * Initialize;
-    /* 0x2C */ HRESULT (__stdcall *Lock)(void *, DWORD, DWORD, void * *, DWORD *, void * *, DWORD *, DWORD);
-    /* 0x30 */ HRESULT (__stdcall *Play)(void *, DWORD, DWORD, DWORD);
-    /* 0x34 */ HRESULT (__stdcall *SetCurrentPosition)(void *, DWORD);
-    /* 0x38 */ HRESULT (__stdcall *SetFormat)(void *, void *);
-    /* 0x3C */ HRESULT (__stdcall *SetVolume)(void *, LONG);
-    /* 0x40 */ HRESULT (__stdcall *SetPan)(void *, LONG);
-    /* 0x44 */ void * SetFrequency;
-    /* 0x48 */ HRESULT (__stdcall *Stop)(void *);
-    /* 0x4C */ HRESULT (__stdcall *Unlock)(void *, void *, DWORD, void *, DWORD);
-    /* 0x50 */ HRESULT (__stdcall *Restore)(void *);
-};
-
-#endif // D2_DEFINED_IDirectSoundBufferVtbl
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 union SFILE_CheckAudioStreams_Slotmc {
     operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }
@@ -279,14 +215,7 @@ union SFILE_s_OpenArchive_Slotmc {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_StormLinkStrc
-#define D2_DEFINED_StormLinkStrc
-struct StormLinkStrc {
-    /* 0x00 */ struct StormLinkStrc * pPrevLink; // points at the previous node's link, or at the list head's own link
-    /* 0x04 */ intptr_t pNext; // pointer to the NEXT ITEM (not its link); end of list is ~(int)&headLink, i.e. negative
-};
-
-#endif // D2_DEFINED_StormLinkStrc
+#include "Source/Storm/Source/SComp.h"
 
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 D2_PACKED_BEGIN struct __attribute__((packed)) StormEventRecStrc {

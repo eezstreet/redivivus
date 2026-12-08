@@ -2,7 +2,7 @@
 #include "Source/D2Common/D2UnkOutdoorStrc.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/DrlgVer.h"
@@ -15,9 +15,6 @@
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Seed.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 namespace D2Common::Drlg::OutSiege {
 
@@ -149,7 +146,7 @@ void __stdcall DRLGOUTROOM_PlaceAct5BorderPresets(D2DrlgLevelStrc * pLevel) {
 // Returns the base preset ID for Act 5 outer wall tiles. Returns 5 for the Bloody Foothills (level 0x75) or 4 for other Act 5 levels. Called by PlaceAct1245OutdoorBorders. Trivial getter.
 // 1.14d mac: 0015c55c
 D2_INLINE int32_t __fastcall DRLGOUTROOM_GetGridDivisionSize(D2DrlgLevelStrc * pLevel) {
-    return pLevel->eD2LevelId == LEVEL_FrozenTundra ? 5 : 4;
+    return pLevel->eD2LevelId == eD2LevelId::LEVEL_FrozenTundra ? 5 : 4;
 }
 
 static inline void DRLGOUTROOM_MarkFrigidHighlandsExitInline(D2DrlgLevelStrc * pLevel) {
@@ -209,7 +206,7 @@ void __stdcall DRLGOUTROOM_PlaceAct5RoadPath(D2DrlgLevelStrc * pLevel) {
       pNext = pNext->pNext;
     } while (pVertex != pWildData->pVertices);
 
-    if (pLevel->eD2LevelId == LEVEL_FrigidHighlands) {
+    if (pLevel->eD2LevelId == eD2LevelId::LEVEL_FrigidHighlands) {
       DRLGOUTROOM_MarkFrigidHighlandsExitInline(pLevel);
     }
 }

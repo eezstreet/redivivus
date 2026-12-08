@@ -230,18 +230,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2QuestDataA2Q3Strc {
 }; D2_PACKED_END
 
 #endif // D2_DEFINED_D2QuestDataA2Q3Strc
-#ifndef D2_DEFINED_D2CoordStrc
-#define D2_DEFINED_D2CoordStrc
-struct D2CoordStrc {
-    D2CoordStrc() = default;
-    D2CoordStrc(uint64_t v) { *reinterpret_cast<uint64_t*>(this) = v; }
-    operator uint64_t() const { return *reinterpret_cast<const uint64_t*>(this); }
-    D2CoordStrc(int a0, int a1) : nX(a0), nY(a1) {}
-
-    /* 0x00 */ int nX;
-    /* 0x04 */ int nY;
-};
-#endif // D2_DEFINED_D2CoordStrc
+#include "Source/D2Common/D2CoordStrc.h"
 #ifndef D2_DEFINED_D2QuestDataA2Q4Strc
 #define D2_DEFINED_D2QuestDataA2Q4Strc
 struct D2QuestDataA2Q4Strc {
@@ -570,7 +559,7 @@ struct D2QuestDataA3Q7Strc {
 D2_PACKED_BEGIN struct __attribute__((packed)) D2QuestDataA4Q1Strc {
     /* 0x00 */ int field_0x00; // unused/reserved
     /* 0x04 */ POINT ptIzualDeath; // Izual death X coord (POINT.x)
-    /* 0x0C */ uint8_t bHasStep4; // Set when QUESTSTATE_Step0x04
+    /* 0x0C */ uint8_t bHasStep4; // Set when eD2QuestState::QUESTSTATE_Step0x04
     /* 0x0D */ uint8_t bSpawnTimerAdded; // Guard against duplicate spawn timer
     /* 0x0E */ uint8_t field_0x0E; // padding
     /* 0x0F */ uint8_t bIzualTalked; // Set when talked to Izual NPC 0x196
@@ -651,7 +640,7 @@ struct D2QuestDataA5Q1Strc {
     /* 0x0A */ uint8_t field_0x0A; // padding
     /* 0x0B */ uint8_t field_0x0B; // padding
     /* 0x0C */ int field_0x0C; // reserved
-    /* 0x10 */ int nShenkMonsterGUID; // Shenk monster UnitGUID; FindUnitFromTable(UNIT_MONSTER) in Q31_OnPresetObjectLoad
+    /* 0x10 */ int nShenkMonsterGUID; // Shenk monster UnitGUID; FindUnitFromTable(eD2UnitType::UNIT_MONSTER) in Q31_OnPresetObjectLoad
     /* 0x14 */ uint8_t field_0x14; // reserved
     /* 0x15 */ uint8_t bShenkSpawned; // Set when Shenk preset/monster spawned (gates DRLG-map re-attach in Q31_OnPresetObjectLoad)
     /* 0x16 */ uint8_t bRewardAccepted; // Larzuk reward accepted (msg 0x4E7A)
@@ -712,7 +701,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2QuestDataA5Q3Strc {
     /* 0x0A8 */ int32_t nFrozenAnyaObjectGUID; // UnitGUID returned by CreateUnit for the frozen-Anya ice-block object (0x22e)
     /* 0x0AC */ uint8_t bMalachaiTalked; // Malah NPC dialog triggered
     /* 0x0AD */ uint8_t bAnyaReachable; // Non-Harrogath level reached
-    /* 0x0AE */ uint8_t bAnyaCanRun; // Walk ticks > 5 or reachable
+    /* 0x0AE */ uint8_t bAnyaCanRun; // eD2MonsterAnimMode::Walk ticks > 5 or reachable
     /* 0x0AF */ uint8_t bAnyaInTown; // Set when rescued Anya NPC reaches Harrogath town (Q33_IsAnyaInTown)
     /* 0x0B0 */ uint8_t field_0xB0;
     /* 0x0B1 */ uint8_t bAnyaPositionStored; // Stored Anya coords for portal

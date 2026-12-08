@@ -77,24 +77,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) IgnoreList {
     /* 0x184 */ int32_t nPersistentIgnore; // "Persistent Ignore" registry value; returned by ChatIgnoreList_GetPersistentSetting 0060ddf0 (pThis[0x61]) and written by IGNORELIST_SavePersistentSetting 0060de00
 }; D2_PACKED_END
 
-#ifndef D2_DEFINED_IgnoreListVtable
-#define D2_DEFINED_IgnoreListVtable
-struct IgnoreListVtable {
-    /* 0x00 */ int32_t (__thiscall *AddByPattern)(::IgnoreList *, char *);
-    /* 0x04 */ int32_t (__thiscall *RemoveByPattern)(::IgnoreList *, char *);
-    /* 0x08 */ int32_t (__thiscall *CheckIgnored)(::IgnoreList *, char *);
-    /* 0x0C */ int32_t (__thiscall *AddByAccountName)(::IgnoreList *, char *);
-    /* 0x10 */ int32_t (__thiscall *RemoveByAccountName)(::IgnoreList *, char *);
-    /* 0x14 */ int32_t (__thiscall *CheckAccountNameIgnored)(::IgnoreList *, char *);
-    /* 0x18 */ void (__thiscall *AddAccountMapping)(::IgnoreList *, char *, int32_t);
-    /* 0x1C */ int32_t (__thiscall *GetMappedValue)(::IgnoreList *, char *, char *, int32_t);
-    /* 0x20 */ int32_t (__thiscall *GetPersistentSetting)(::IgnoreList *);
-    /* 0x24 */ void (__thiscall *SavePersistentSetting)(::IgnoreList *, int32_t);
-    /* 0x28 */ void (__thiscall *ClearAccountMappings)(::IgnoreList *);
-    /* 0x2C */ ::IgnoreList * (__thiscall *ScalarDeletingDestructor)(::IgnoreList *, uint32_t);
-};
-
-#endif // D2_DEFINED_IgnoreListVtable
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Chat::Ignorelist::IgnoreList {
 
 // Function declarations

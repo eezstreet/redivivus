@@ -20,12 +20,9 @@ struct D2LogDumpHeaderStrc {
 };
 static_assert(sizeof(void*) != 4 || sizeof(D2LogDumpHeaderStrc) == 0x14, "the packed hex-dump fields are 0x14 bytes on 32-bit");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
-
 
 #ifndef RECON_FPTD_PFN_GetCurrentThread
 #define RECON_FPTD_PFN_GetCurrentThread

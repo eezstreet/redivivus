@@ -8,13 +8,11 @@
 #include "Source/Fog/Fog.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Fog/FogRoot.h"
-#include "Source/Fog/QServer.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Src/QServer/QServer.data.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2QServerModePacketNodeStrc) == 0x5c0, "mode packet nodes are 0x5c0 bytes on 32-bit");
 static_assert(sizeof(void*) != 4 || sizeof(D2QServerWorkerTelemetryStrc) == 0xb0, "worker telemetry records are 0xb0 bytes on 32-bit");
 static_assert(sizeof(void*) != 4 || sizeof(D2QServerClientContainerStrc) == 0x664, "client containers are 0x664 bytes on 32-bit");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
@@ -39,7 +37,6 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2QServerClientContainerStrc) == 0x
 static_assert(sizeof(void*) != 4 || sizeof(::D2QServerHacklistEntryStrc) == 0x10, "D2_NEW_AT(D2QServerHacklistEntryStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QServerIpRateEntryStrc) == 0x10, "D2_NEW_AT(D2QServerIpRateEntryStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpD2QServerLineHook
 #define RECON_FPTD_fpD2QServerLineHook
@@ -776,14 +773,14 @@ D2QServerStrc * __stdcall NET_QServer_Init(eD2GSConnectionType neD2GSConnectionT
     pQServer->pModePacketFreeList = 0;
     pQServer->pHacklistEntryFreeList = 0;
     InitializeCriticalSection(&pQServer->csClientLifecycle);
-    if (LogManager::IsWindowsNT() && eD2GameType == GAMETYPE_SINGLEPLAYER) {
+    if (LogManager::IsWindowsNT() && eD2GameType == eD2GSGameType::GAMETYPE_SINGLEPLAYER) {
       pQServer->bUseNtLocalMode = 1;
     } else {
       pQServer->bUseNtLocalMode = 0;
     }
 
     pQServer->neD2GSConnectionType = neD2GSConnectionType;
-    if (neD2GSConnectionType != CONNECTIONTYPE_SINGLEPLAYER && neD2GSConnectionType != CONNECTIONTYPE_SINGLEPLAYERUNCAPPED) {
+    if (neD2GSConnectionType != eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYER && neD2GSConnectionType != eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED) {
       if (!WSAStartup(0x101, &wsaData)) {
         if (pQServer->bUseNtLocalMode) {
           QServer::QServerNT::CreateSocketLocal(pQServer, nPort);
@@ -1076,7 +1073,7 @@ int __stdcall Shutdown(D2QServerStrc * pQServer, char * pBytes, int nSize) {
     if (pBytes) {
       BroadcastToAllClients(pQServer, pBytes, nSize);
     }
-    if (pQServer->neD2GSConnectionType != CONNECTIONTYPE_SINGLEPLAYER && pQServer->neD2GSConnectionType != CONNECTIONTYPE_SINGLEPLAYERUNCAPPED) {
+    if (pQServer->neD2GSConnectionType != eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYER && pQServer->neD2GSConnectionType != eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED) {
       if (pQServer->bUseNtLocalMode) {
         QServer::QServerNT::AwaitAndClose(pQServer);
       } else {
@@ -1162,7 +1159,7 @@ int __stdcall SendPacketByClientId(D2QServerStrc * pQServer, int nClientId, char
     if (!pQServer) {
       return 0;
     }
-    if ((pQServer->neD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYER || pQServer->neD2GSConnectionType == CONNECTIONTYPE_SINGLEPLAYERUNCAPPED) && pQServer->pfnSinglePlayerSendHook) {
+    if ((pQServer->neD2GSConnectionType == eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYER || pQServer->neD2GSConnectionType == eD2GSConnectionType::CONNECTIONTYPE_SINGLEPLAYERUNCAPPED) && pQServer->pfnSinglePlayerSendHook) {
       int32_t nSinglePlayerSendResult;
       nSinglePlayerSendResult = pQServer->pfnSinglePlayerSendHook(pQServer, pBytes, nSize);
       return nSinglePlayerSendResult;

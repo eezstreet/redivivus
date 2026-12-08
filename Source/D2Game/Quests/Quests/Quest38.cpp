@@ -6,9 +6,6 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::Quests::QUESTS::Quest38 {
 
 // Quest 38 (Duriel quest, Act 2) NPC dialogue callback. Checks whether a spoken NPC message index matches a known "first-time spoken" message for each Act 2 NPC (Warriv, Drognan, Fara, Greiz, Elzix, Geglash, Lysander, Meshif). If it does, calls PLAYER_SetSpokenWithNPC to record that the player has heard this NPC's intro, driving quest-info updates and conversation-state tracking.
@@ -17,42 +14,42 @@ void __fastcall Q38_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     eD2MonsterClassId nMonStatsId = static_cast<eD2MonsterClassId>(pQuestArgs->sQuestArgs.sLevelChange.nOldLevel);
     uint16_t wMessageIndex = pQuestArgs->sQuestArgs.sNpcMessage.nMessageIndex;
     switch (nMonStatsId) {
-      case MonsterUnitElzix:
+      case eD2MonsterClassId::MonsterUnitElzix:
         if (wMessageIndex == 0xcc || wMessageIndex == 0xcb) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitGeglash:
+      case eD2MonsterClassId::MonsterUnitGeglash:
         if (wMessageIndex == 0xe7 || wMessageIndex == 0xe6) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitMeshif:
+      case eD2MonsterClassId::MonsterUnitMeshif:
         if (wMessageIndex == 0xf2 || wMessageIndex == 0xf1) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitFara:
+      case eD2MonsterClassId::MonsterUnitFara:
         if (wMessageIndex == 0x108 || wMessageIndex == 0x107) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitDrognan:
+      case eD2MonsterClassId::MonsterUnitDrognan:
         if (wMessageIndex == 0x11e || wMessageIndex == 0x11d) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitGreiz:
+      case eD2MonsterClassId::MonsterUnitGreiz:
         if (wMessageIndex == 0xbe) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitWarrivAct2:
+      case eD2MonsterClassId::MonsterUnitWarrivAct2:
         if (wMessageIndex == 0xd7) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
         break;
-      case MonsterUnitLysander:
+      case eD2MonsterClassId::MonsterUnitLysander:
         if (wMessageIndex == 0x112) {
           PLAYER::PlayerIntro::PLAYER_SetSpokenWithNPC(pQuestArgs->pPlayer, pQuestArgs->pGame, static_cast<int32_t>(nMonStatsId));
         }
@@ -68,7 +65,7 @@ void __fastcall Q38_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
     if (!pQuestArgs->pTarget) {
       nMonStatsId = static_cast<eD2MonsterClassId>(-1);
     } else {
-      nMonStatsId = static_cast<eD2MonsterClassId>(pQuestArgs->pTarget->nClassId);
+      nMonStatsId = pQuestArgs->pTarget->nClassId.eMonsterClass;
     }
 
     D2UnitStrc* pUnit = pQuestArgs->pPlayer;
@@ -80,27 +77,27 @@ void __fastcall Q38_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
 
     int nExpectedPlayerClass = 7;
     switch (nMonStatsId) {
-      case MonsterUnitWarrivAct2:
+      case eD2MonsterClassId::MonsterUnitWarrivAct2:
 
-      case MonsterUnitGreiz:
+      case eD2MonsterClassId::MonsterUnitGreiz:
 
-      case MonsterUnitLysander:
+      case eD2MonsterClassId::MonsterUnitLysander:
         break;
       default:
         return;
-      case MonsterUnitElzix:
+      case eD2MonsterClassId::MonsterUnitElzix:
         nExpectedPlayerClass = 2;
       break;
-      case MonsterUnitGeglash:
+      case eD2MonsterClassId::MonsterUnitGeglash:
         nExpectedPlayerClass = 4;
       break;
-      case MonsterUnitMeshif:
+      case eD2MonsterClassId::MonsterUnitMeshif:
         nExpectedPlayerClass = 0;
       break;
-      case MonsterUnitFara:
+      case eD2MonsterClassId::MonsterUnitFara:
         nExpectedPlayerClass = 3;
       break;
-      case MonsterUnitDrognan:
+      case eD2MonsterClassId::MonsterUnitDrognan:
         nExpectedPlayerClass = 1;
       break;
     }
@@ -139,7 +136,7 @@ void __fastcall Q38_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     pQuestData->nStateFlagPrev = 0;
     pQuestData->pQuestSpecificData.pA1Q1 = 0;
-    pQuestData->nQuestIdReal = QUEST_ActIntroduced;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_ActIntroduced;
     pQuestData->fpStatusFilter = Q38_StatusFilter;
     pQuestData->fpActiveFilter = Q38_ActiveFilter;
 }

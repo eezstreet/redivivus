@@ -1,25 +1,11 @@
 #include "Source/D2Common/Text/Text.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2GSPacketSrv0x27_TextStrc) == 0xc, "D2_NEW_AT(D2GSPacketSrv0x27_TextStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2GSPacketSrv0x27_EntryStrc) == 0xc, "D2_NEW_AT(D2GSPacketSrv0x27_EntryStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnTextMessageCompare
 #define RECON_FPTD_pfnTextMessageCompare

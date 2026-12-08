@@ -1,11 +1,9 @@
 #include "Source/Fog/Src/DataArrays.h"
-#include "Source/Fog/D2DataArrayStrc.h"
+#include "Source/Fog/Fog.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/D2Headers/d2_platform.h"
 static_assert(sizeof(void*) != 4 || sizeof(D2DataArrayStrc) == 0x120, "D2_ALLOC_AT(... + sizeof(D2DataArrayStrc)): the 32-bit layout must be the 0x120 bytes 1.14d allocates");
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
@@ -14,7 +12,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2DataArrayStrc) == 0x120, "D2_ALLOC_
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
-
 
 namespace Fog::Src::DataArrays {
 

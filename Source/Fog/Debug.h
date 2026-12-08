@@ -72,46 +72,9 @@ struct D2CrashDumpRecordStrc {
 };
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_D2CrashDumpRequestStrc
-#define D2_DEFINED_D2CrashDumpRequestStrc
-struct D2CrashDumpRequestStrc {
-    /* 0x00 */ HANDLE hFile;
-    /* 0x04 */ struct _EXCEPTION_POINTERS * pExceptionPointers;
-    /* 0x08 */ DWORD dwThreadId;
-    /* 0x0C */ char * szComment;
-    /* 0x10 */ bool bSuccess;
-};
-#endif // D2_DEFINED_D2CrashDumpRequestStrc
-#ifndef D2_DEFINED_D2CrashFrameStrc
-#define D2_DEFINED_D2CrashFrameStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2CrashFrameStrc {
-    /* 0x00 */ uintptr_t dwReturnAddr;
-    /* 0x04 */ uintptr_t dw04;
-    /* 0x08 */ uintptr_t dw08;
-    /* 0x0C */ uint32_t dw0C;
-    /* 0x10 */ uint8_t b10;
-    /* 0x11 */ uint8_t field_0x11;
-    /* 0x12 */ uint8_t field_0x12;
-    /* 0x13 */ uint8_t field_0x13;
-    /* 0x14 */ uintptr_t a14[4];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2CrashFrameStrc
-#ifndef D2_DEFINED_D2FogDebugModuleEntryStrc
-#define D2_DEFINED_D2FogDebugModuleEntryStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2FogDebugModuleEntryStrc {
-    /* 0x000 */ void * pImageBase; // %p in DBG-MODULE line
-    /* 0x004 */ uint32_t nImageSize; // %08x
-    /* 0x008 */ char szModuleName[256]; // "%s"
-    /* 0x108 */ char szImagePath[256]; // "%s" at +0x108
-    /* 0x208 */ uint32_t dwPdbSignature; // %u
-    /* 0x20C */ GUID guidPdb; // +0x20c dword, +0x210/+0x212 words, +0x214..+0x21b bytes; manual placement, no padding
-    /* 0x21C */ uint32_t dwPdbAge; // %u
-    /* 0x220 */ uint32_t dwImageTimeDateStamp; // %u
-    /* 0x224 */ uint32_t dwTimestamp; // printed as ' %8x' when nonzero
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2FogDebugModuleEntryStrc
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog) || defined(D2_MODULE_crashy)
 struct D2FogModuleNodeStrc {
     /* 0x000 */ char szModulePath[260]; // GetModuleFileNameExA / MODULEENTRY32.szExePath copy
@@ -171,26 +134,8 @@ struct D2ImagehlpSymbolBufStrc {
 #endif
 
 #endif // D2_MODULE_Fog
-#ifndef D2_DEFINED_EHExceptionRecord
-#define D2_DEFINED_EHExceptionRecord
-struct EHExceptionRecord {
-    /* 0x00 */ DWORD ExceptionCode;
-    /* 0x04 */ DWORD ExceptionFlags;
-    /* 0x08 */ struct _EXCEPTION_RECORD * ExceptionRecord;
-    /* 0x0C */ void * ExceptionAddress;
-    /* 0x10 */ DWORD NumberParameters;
-    /* 0x14 */ DWORD magicNumber; // params.magicNumber
-    /* 0x18 */ void * pExceptionObject; // params.pExceptionObject
-    /* 0x1C */ void * pThrowInfo; // params.pThrowInfo (ThrowInfo not in the program)
-};
-
-#endif // D2_DEFINED_EHExceptionRecord
-#ifndef D2_DEFINED_EHRegistrationNode
-#define D2_DEFINED_EHRegistrationNode
-struct EHRegistrationNode {
-};
-
-#endif // D2_DEFINED_EHRegistrationNode
+#include "Source/Fog/Fog.h"
+#include "Source/Fog/Fog.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Fog) || defined(D2_MODULE_crashy)
 D2_PACKED_BEGIN struct __attribute__((packed)) FPO_DATA_WORD {
     /* 0x00 */ DWORD ulOffStart;

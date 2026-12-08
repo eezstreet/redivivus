@@ -5,9 +5,6 @@
 #include "Source/Storm/Storm.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Game::GAME::Server::ServerCmd {
 
 // 1.14d mac: 001b4784

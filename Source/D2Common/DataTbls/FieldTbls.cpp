@@ -4,27 +4,13 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/FieldTbls.data.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
 
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::POINT) == 0x8, "D2_NEW_AT(POINT): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
-
 
 static int gaFieldStepDeltaX[9] = {
     0x0,
@@ -181,7 +167,7 @@ BOOL __stdcall FIELDTBLS_TracePathCheckCollision(POINT * pPoint, D2RoomStrc * pR
 
     eCollisionFlags eCollisionFlag_00 = (eCollisionFlags)eCollisionFlag;
     eCollisionFlags eCollisionResult = Collision::CheckCollision_BlockPlayerMissile(pRoom, nX, nY, eCollisionFlag_00);
-    if (eCollisionResult != COLLIDE_NONE) {
+    if (eCollisionResult != eCollisionFlags::COLLIDE_NONE) {
       return 1;
     }
 
@@ -192,7 +178,7 @@ BOOL __stdcall FIELDTBLS_TracePathCheckCollision(POINT * pPoint, D2RoomStrc * pR
       }
 
       eCollisionResult = Collision::CheckCollision_BlockPlayerMissile(pRoom, nX, nY, eCollisionFlag_00);
-      if (eCollisionResult != COLLIDE_NONE) {
+      if (eCollisionResult != eCollisionFlags::COLLIDE_NONE) {
         break;
       }
 

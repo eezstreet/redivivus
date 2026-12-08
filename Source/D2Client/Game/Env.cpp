@@ -18,9 +18,6 @@
 #include "Source/D2Client/Game/Env.data.h"
 #include "Source/D2Client/Game/Game.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static uint32_t gnBlizzardSoundPlayed = 0x1; D2_STATIC_GUARD(gnBlizzardSoundPlayed, "gnBlizzardSoundPlayed");
 static int DC6_UncompOverlays_bubble_FrameCount[4] = {}; D2_STATIC_GUARD(DC6_UncompOverlays_bubble_FrameCount, "DC6_UncompOverlays_bubble_FrameCount");
 static DC6 * DC6_UncompOverlays_bubble[4] = {}; D2_STATIC_GUARD(DC6_UncompOverlays_bubble, "DC6_UncompOverlays_bubble");
@@ -98,13 +95,13 @@ void __stdcall LoadCustomSettingsPerAreaAct5() {
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_Net();
     D2SeedStrc* pSeed = &pPlayer->sSeed;
     switch (eLevelId) {
-      case LEVEL_Harrogath:
+      case eD2LevelId::LEVEL_Harrogath:
 
-      case LEVEL_BloodyFoothills:
+      case eD2LevelId::LEVEL_BloodyFoothills:
 
-      case LEVEL_FrigidHighlands:
+      case eD2LevelId::LEVEL_FrigidHighlands:
 
-      case LEVEL_ArreatPlateau:
+      case eD2LevelId::LEVEL_ArreatPlateau:
         gnWeatherRngRangeMinAct5 = 0x2a;
       gnWeatherRngRangeMin = 0x2a;
       gnWeatherRngRangeMaxAct5 = 0xaa;
@@ -112,7 +109,7 @@ void __stdcall LoadCustomSettingsPerAreaAct5() {
       gnWeatherOffsetXModulo = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0x20, 0x38);
       gnWeatherParticleState = gnWeatherOffsetXModulo;
       return;
-      case LEVEL_FrozenTundra:
+      case eD2LevelId::LEVEL_FrozenTundra:
         gnWeatherRngRangeMin = 0xaa;
       gnWeatherRngRangeMax = 0x38;
       gnWeatherRngRangeMinAct5 = 0x1c;
@@ -120,9 +117,9 @@ void __stdcall LoadCustomSettingsPerAreaAct5() {
       gnWeatherOffsetXModulo = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0x20, 0x70);
       gnWeatherParticleState = gnWeatherOffsetXModulo;
       return;
-      case LEVEL_ArreatSummit:
+      case eD2LevelId::LEVEL_ArreatSummit:
 
-      case LEVEL_NihlathaksTemple:
+      case eD2LevelId::LEVEL_NihlathaksTemple:
         gnWeatherRngRangeMin = 0x1c;
       gnWeatherRngRangeMax = 0x1c;
       gnWeatherRngRangeMinAct5 = 0x1c;
@@ -205,7 +202,7 @@ int __stdcall WEATHER_UpdateStateAct5(int bForceDisable) {
     }
 
     const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pCurrentRoom);
-    if (D2Common::Drlg::GetActNoFromLevelNumber(eLevelId) != ACT_V) {
+    if (D2Common::Drlg::GetActNoFromLevelNumber(eLevelId) != eAct::ACT_V) {
       WEATHER_SetEnabledState(0, 0);
       WEATHER_InitializeRngParams();
       return 0;
@@ -215,20 +212,20 @@ int __stdcall WEATHER_UpdateStateAct5(int bForceDisable) {
     int bBlizzardWeather = 0;
     int nSnowChanceThreshold = 0;
     switch (eLevelId) {
-      case LEVEL_Harrogath:
-      case LEVEL_BloodyFoothills:
-      case LEVEL_FrigidHighlands:
-      case LEVEL_ArreatPlateau:
+      case eD2LevelId::LEVEL_Harrogath:
+      case eD2LevelId::LEVEL_BloodyFoothills:
+      case eD2LevelId::LEVEL_FrigidHighlands:
+      case eD2LevelId::LEVEL_ArreatPlateau:
         gnWeatherAct5ParticleCount = 0;
         nSnowChanceThreshold = 0x19;
         break;
-      case LEVEL_ArreatSummit:
-      case LEVEL_NihlathaksTemple:
+      case eD2LevelId::LEVEL_ArreatSummit:
+      case eD2LevelId::LEVEL_NihlathaksTemple:
         bBlizzardWeather = 1;
         gnWeatherAct5ParticleCount = 1;
         nSnowChanceThreshold = 0;
         break;
-      case LEVEL_FrozenTundra:
+      case eD2LevelId::LEVEL_FrozenTundra:
         gnWeatherAct5ParticleCount = 1;
         nSnowChanceThreshold = 0;
         break;
@@ -261,10 +258,10 @@ void __fastcall MISC_PrepareWeatherOverlay(eD2LevelId eLevel) {
     gnWeatherRainParticleTimingMs[1] = 0xfa;
     gnWeatherSplashSpawnIntervalMs = 3000;
     gnWeatherSplashMaxCount = 0x7d;
-    if (D2Common::Drlg::GetActNoFromLevelNumber(eLevel) == ACT_III) {
+    if (D2Common::Drlg::GetActNoFromLevelNumber(eLevel) == eAct::ACT_III) {
       gnWeatherSplashSpawnIntervalMs *= 3;
     }
-    if (D2Common::Drlg::GetActNoFromLevelNumber(eLevel) == ACT_V) {
+    if (D2Common::Drlg::GetActNoFromLevelNumber(eLevel) == eAct::ACT_V) {
       gnWeatherSplashSpawnIntervalMs *= 3;
     }
 
@@ -914,7 +911,7 @@ void __stdcall DRAW_Overlay_Weather() {
           gnWeatherTransitionState = 0;
           if (gnBlizzardSoundPlayed) {
             const int nDelay = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0x19, 0x32);
-            int nSound = Sound::SOUND_PlaySound(SOUND_ITEM_BOOTSCHAIN, nullptr, nDelay, 0, 0);
+            int nSound = Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_BOOTSCHAIN, nullptr, nDelay, 0, 0);
             if (nSound) {
               Sound::SOUND_PlayEnvironmentSound(nSound, D2Game::Seed::RollBetweenMinAndMax(pSeed, -200, 400), D2Game::Seed::RollBetweenMinAndMax(pSeed, -200, 400), 0);
             }

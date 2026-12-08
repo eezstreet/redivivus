@@ -3,9 +3,6 @@
 #include "Source/D2Common/Chat/Ignorelist/StringEntryNode.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 template<> uint32_t TSGrowableArray<TSExplicitList<StringEntryNode, -572662307>>::CalcChunkSize(uint32_t nCount) {
     if (nCount < 0x15) {
       while (nCount & nCount - 1) {

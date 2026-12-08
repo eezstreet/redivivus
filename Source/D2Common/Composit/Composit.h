@@ -18,38 +18,8 @@ struct D2UnitStrc;
 typedef uint32_t eD2BodyLocDWORD;
 
 // Data types
-#ifndef D2_DEFINED_D2CompositListStrc
-#define D2_DEFINED_D2CompositListStrc
-struct D2CompositListStrc {
-    /* 0x00 */ char iItemType[4];
-    /* 0x04 */ int nWeaponClassIndex;
-};
-
-#endif // D2_DEFINED_D2CompositListStrc
-#ifndef D2_DEFINED_D2CompositTxt
-#define D2_DEFINED_D2CompositTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2CompositTxt {
-    /* 0x00 */ char name[32];
-    /* 0x20 */ char token[4];
-    /* 0x24 */ uint8_t field_0x24;
-    /* 0x25 */ uint8_t field_0x25;
-    /* 0x26 */ uint8_t field_0x26;
-    /* 0x27 */ uint8_t field_0x27;
-    /* 0x28 */ uint8_t field_0x28;
-    /* 0x29 */ uint8_t field_0x29;
-    /* 0x2A */ uint8_t field_0x2a;
-    /* 0x2B */ uint8_t field_0x2b;
-    /* 0x2C */ uint8_t field_0x2c;
-    /* 0x2D */ uint8_t field_0x2d;
-    /* 0x2E */ uint8_t field_0x2e;
-    /* 0x2F */ uint8_t field_0x2f;
-    /* 0x30 */ uint8_t field_0x30;
-    /* 0x31 */ uint8_t field_0x31;
-    /* 0x32 */ uint8_t field_0x32;
-    /* 0x33 */ uint8_t field_0x33;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2CompositTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #ifndef D2_DEFINED_D2MonModeTxt
 #define D2_DEFINED_D2MonModeTxt
 D2_PACKED_BEGIN struct __attribute__((packed)) D2MonModeTxt {

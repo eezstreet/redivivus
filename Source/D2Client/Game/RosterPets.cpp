@@ -10,8 +10,6 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -25,7 +23,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2RosterPetStrc) == 0x34, "D2_NEW_AT(D2RosterPetStrc): the 32-bit layout must be the 0x34 bytes 1.14d allocates");
-
 
 namespace D2Client::GAME::RosterPets {
 static D2RosterPetStrc * pRosterPet = 0; D2_STATIC_GUARD(pRosterPet, "D2Client::GAME::RosterPets::pRosterPet");
@@ -151,7 +148,7 @@ void __fastcall AddRosterPetMerc(DWORD nRosterGUID, int32_t nOwnerGUID, int32_t 
 
     sMercInit.nSeed = pMercArg->nSeed;
     sMercInit.wInitSeed = (uint16_t)pMercArg->nInitSeed;
-    D2UnitStrc* pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nRosterGUID, UNIT_MONSTER);
+    D2UnitStrc* pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nRosterGUID, eD2UnitType::UNIT_MONSTER);
     if (!pUnit) {
       return;
     }
@@ -268,7 +265,7 @@ uint32_t __fastcall ROSTER_AreUnitsHostile(D2UnitStrc * pUnit, D2UnitStrc * pRos
     const int nUnitGUID = pUnit->nUnitGUID;
     if (!pPet) {
       const eD2UnitType eUnitType = pUnit->eUnitType;
-      if (eUnitType == UNIT_MONSTER && pRosterUnit->eUnitType == eUnitType && D2Common::PATH::Path::IsAllyOf(pUnit, pRosterUnit)) {
+      if (eUnitType == eD2UnitType::UNIT_MONSTER && pRosterUnit->eUnitType == eUnitType && D2Common::PATH::Path::IsAllyOf(pUnit, pRosterUnit)) {
         return 0;
       }
 
@@ -358,7 +355,7 @@ void __stdcall ROSTER_UpdateHostileColors() {
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
     for (; pRosterIter; pRosterIter = pRosterIter->pNext) {
       if (pRosterIter->nSkillID == 4) {
-        pRosterUnit = UNIT::CUnit::UNITS_FindClientSideUnit(pRosterIter->nRosterGUID, UNIT_MONSTER);
+        pRosterUnit = UNIT::CUnit::UNITS_FindClientSideUnit(pRosterIter->nRosterGUID, eD2UnitType::UNIT_MONSTER);
         if (pRosterUnit) {
           bHostile = ROSTER_AreUnitsHostile(pPlayer, pRosterUnit);
           BOOL bNotHostile = !bHostile;
@@ -392,12 +389,12 @@ void __fastcall UpdateLifeAndArea(DWORD nRosterGUID, int32_t nHpPercent, uint16_
       return;
     }
 
-    D2UnitStrc* pRosterUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nRosterGUID, UNIT_MONSTER);
+    D2UnitStrc* pRosterUnit = UNIT::CUnit::UNITS_FindClientSideUnit(nRosterGUID, eD2UnitType::UNIT_MONSTER);
     if (!pRosterUnit) {
       return;
     }
 
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pRosterUnit, UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pRosterUnit) * nHpPercent / 100, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pRosterUnit, eD2UnitStat::UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pRosterUnit) * nHpPercent / 100, 0);
 }
 
 // 1.14d mac: 000769a3
@@ -488,7 +485,7 @@ void __fastcall ROSTER_UpdateMercHostileColors(int32_t nOwnerGUID) {
           case 0x16b:
           case 0x16c:
             {
-              D2UnitStrc* pRosterUnit = UNIT::CUnit::UNITS_FindClientSideUnit(pRosterIter->nRosterGUID, UNIT_MONSTER);
+              D2UnitStrc* pRosterUnit = UNIT::CUnit::UNITS_FindClientSideUnit(pRosterIter->nRosterGUID, eD2UnitType::UNIT_MONSTER);
               if (pRosterUnit) {
                 int32_t nPalShift = UNIT::CUnit::GetPalShiftIndex(pRosterUnit);
                 BOOL bNotHostile = !ROSTER_IsUnitHostileToPlayer(pRosterUnit);

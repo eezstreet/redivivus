@@ -3,19 +3,9 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Game/Quests/A2Q7.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA2Q8Strc) == 0x2, "D2_NEW_AT(D2QuestDataA2Q8Strc): the 32-bit layout must be the 0x2 bytes 1.14d allocates");
-
 
 namespace D2Game::Quests::QUESTS::A2Q8 {
 
@@ -27,9 +17,9 @@ void __fastcall Q16_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     }
 
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
-    /* SetQuestState(QUEST_Act2Guard5Gossip, QUESTSTATE_Completed): record that self
+    /* SetQuestState(eD2Quests::QUEST_Act2Guard5Gossip, eD2QuestState::QUESTSTATE_Completed): record that self
                          guard's gossip line has been spoken (won't re-offer) */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-    D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_Act2Guard5Gossip, QUESTSTATE_Completed);
+    D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_Act2Guard5Gossip, eD2QuestState::QUESTSTATE_Completed);
 }
 
 // Q16_Callback_00 - A2Q8 gossip OFFER handler (state-fn slot 0). When player interacts with NPC 0x17a (Act2 guard), queues gossip line 0x12f via AddGossipMessageOnMonster ONLY in the window: Seven Tombs not yet past step1 (active, stateFlag<2) AND Tainted Sun finished/absent (no longer in-progress) AND Seven Tombs reward NOT awaiting AND NOT completed. I.e. guard gossips only after Tainted Sun is done but before you finish the Seven Tombs / kill Duriel.
@@ -46,18 +36,18 @@ void __fastcall Q16_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       return;
     }
 
-    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheTaintedSun);
+    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
     if (!(!pPlayerData || pPlayerData->bIsNotIntroduction == '\0' || pPlayerData->nStateFlag >= 4)) {
       return;
     }
 
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSevenTombs, QUESTSTATE_RewardAwaits);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar1) {
       return;
     }
 
-    /* GetQuestState(QUEST_TheSevenTombs, Completed): gate - skip gossip once Seven
-                         Tombs / Duriel is done */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheSevenTombs, QUESTSTATE_Completed);
+    /* GetQuestState(eD2Quests::QUEST_TheSevenTombs, Completed): gate - skip gossip once Seven
+                         Tombs / Duriel is done */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1) {
       return;
     }
@@ -83,14 +73,14 @@ bool __fastcall Q16_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetCl
       pPlayerData = D2Common::Units::GetPlayerData(pUnit);
       pBitBuffer_00 = pPlayerData->pQuestRecord[pGame->nDifficulty];
       if (!A2Q7::Q14_IsSevenTombsNotStarted(pQuestData->pGame)) {
-        /* QUEST_GetQuestRecordState(QUEST_TheTaintedSun, 0xd=JustCompleted): require
-                         Tainted Sun just-finished before guard will gossip */ nTaintedSunState = QUEST_GetQuestRecordState(pQuestData->pGame, QUEST_TheTaintedSun, 0xd);
+        /* QUEST_GetQuestRecordState(eD2Quests::QUEST_TheTaintedSun, 0xd=JustCompleted): require
+                         Tainted Sun just-finished before guard will gossip */ nTaintedSunState = QUEST_GetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheTaintedSun, 0xd);
         if (nTaintedSunState) {
-          /* GetQuestState(QUEST_TheSevenTombs, RewardAwaits): gate - not eligible if
-                         Seven Tombs reward pending */ bQuestStateCheck = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TheSevenTombs, QUESTSTATE_RewardAwaits);
+          /* GetQuestState(eD2Quests::QUEST_TheSevenTombs, RewardAwaits): gate - not eligible if
+                         Seven Tombs reward pending */ bQuestStateCheck = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_RewardAwaits);
           if (!bQuestStateCheck) {
-            /* GetQuestState(QUEST_TheSevenTombs, Completed): gate - not eligible once Seven
-                         Tombs completed */ bQuestStateCheck = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, QUEST_TheSevenTombs, QUESTSTATE_Completed);
+            /* GetQuestState(eD2Quests::QUEST_TheSevenTombs, Completed): gate - not eligible once Seven
+                         Tombs completed */ bQuestStateCheck = D2Common::QuestRecord::GetQuestState(pBitBuffer_00, eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_Completed);
             if (!bQuestStateCheck) {
               return true;
             }
@@ -117,7 +107,7 @@ void __fastcall Q16_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->pQuestSpecificData.pA2Q8 = pQuestSpecificData;
     pQuestSpecificData->field_0x0 = 0;
     pQuestSpecificData->field_0x1 = 0;
-    pQuestData->nQuestIdReal = QUEST_Act2Guard5Gossip;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_Act2Guard5Gossip;
     pQuestData->fpStatusFilter = Q16_StatusFilter;
     pQuestData->fpActiveFilter = Q16_ActiveFilter;
 }

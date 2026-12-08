@@ -15,9 +15,6 @@
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2InventoryStrc.h"
-#include "Source/D2Common/D2MissilesTxt.h"
-#include "Source/D2Common/D2MonStatsTxt.h"
-#include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -45,11 +42,10 @@
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2gfx/Src/D2GFX.h"
 #include "Source/Fog/Fog.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
+#include "Source/Fog/Memory.h"
 #include "Source/Fog/Memory.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Bnclient/BnSend.h"
@@ -102,12 +98,10 @@
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/D2Common.globals.h"
-#include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelDataList.h"
-#include "Source/D2Common/Drlg/D2DrlgReplaceRoomStrc.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/OutSiege.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -136,8 +130,6 @@
 #include "Source/D2Win/Src/D2Comp.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/Src/D2GFX.h"
-#include "Source/Fog/D2MemoryManagerStrc.h"
-#include "Source/Fog/D2PoolManagerStrc.h"
 #include "Source/Fog/D2QServerStrc.h"
 #include "Source/Fog/Fog.globals.h"
 #include "Source/Fog/Memory.h"
@@ -162,8 +154,6 @@
 #include "Source/D2Game/Items/ItemMode.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
@@ -173,7 +163,6 @@
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2GfxUtilNodeStrc) == 0x10, "D2_ALLOC_AT(D2GfxUtilNodeStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
 
 static int gPlrModeTokens[20] = {}; D2_STATIC_GUARD(gPlrModeTokens, "gPlrModeTokens");
 static int gTxtCompositTokens[16] = {}; D2_STATIC_GUARD(gTxtCompositTokens, "gTxtCompositTokens");
@@ -222,7 +211,7 @@ static void GFXUTIL_PadTokenString(char * szText1, char * szText2) {
 }
 
 uint8_t __fastcall GFXUTIL_GetCompositePaletteIndex(D2UnitStrc * pUnit, uint8_t byComponent) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER && byComponent < 0x10 && pUnit->pUnitData.pUnitDataMonster) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && byComponent < 0x10 && pUnit->pUnitData.pUnitDataMonster) {
       return pUnit->pUnitData.pUnitDataMonster->Components[byComponent];
     }
 
@@ -317,12 +306,12 @@ static void __stdcall GFXUTIL_SetMissileCelFile(D2GfxDataStrc * pGfxData, D2Unit
 int32_t __fastcall GFXUTIL_GetUnitToken(D2UnitStrc * pUnitStrc, eD2UnitType eUnitType, int nId) {
     D2ObjTypeTxt* pTokenLine;
     switch (eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         {
           pTokenLine = (D2ObjTypeTxt*)D2Common::DATATBLS::TokTbls::TxtGetPlrTypeModeLine(nId, 0);
           break;
         }
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         {
           D2MonStatsTxt* pMonStatsTxt = nId >= 0 && nId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? &D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats[nId] : nullptr;
           if (!pMonStatsTxt) {
@@ -335,7 +324,7 @@ int32_t __fastcall GFXUTIL_GetUnitToken(D2UnitStrc * pUnitStrc, eD2UnitType eUni
         {
           return 0;
         }
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         {
           pTokenLine = D2Common::DATATBLS::TokTbls::TxtGetObjTypeModeLine(nId, 0);
           break;
@@ -441,7 +430,7 @@ static void GFXUTIL_SetItemGfxFile(D2GfxDataStrc * pGfxData, D2UnitStrc * pUnit)
     }
     if (pGfxData->nMode == 4) {
       uint8_t nVariant = (uint8_t)D2Common::ITEMS::Items::ITEM_GetItemData_bVariant(pUnit);
-      if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, ITEMFLAG_IDENTIFIED, 0x196, ".\\ENGINE\\GfxUtil.cpp") && D2Common::ITEMS::Items::GetItemQuality(pUnit) == 5) {
+      if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x196, ".\\ENGINE\\GfxUtil.cpp") && D2Common::ITEMS::Items::GetItemQuality(pUnit) == 5) {
         D2SetItemsTxt* pSetItemsTxt = D2Common::DATATBLS::ItemTbls::GetSetItemsLine(D2Common::ITEMS::Items::ITEM_GetItemData_nFileIndex(pUnit));
         if (pSetItemsTxt && pSetItemsTxt->invfile[0]) {
           pGfxData->dwFlags |= 0x10;
@@ -455,7 +444,7 @@ static void GFXUTIL_SetItemGfxFile(D2GfxDataStrc * pGfxData, D2UnitStrc * pUnit)
         }
       }
 
-      if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, ITEMFLAG_IDENTIFIED, 0x1ae, ".\\ENGINE\\GfxUtil.cpp") && D2Common::ITEMS::Items::GetItemQuality(pUnit) == 7) {
+      if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x1ae, ".\\ENGINE\\GfxUtil.cpp") && D2Common::ITEMS::Items::GetItemQuality(pUnit) == 7) {
         int nFileIndex = D2Common::ITEMS::Items::ITEM_GetItemData_nFileIndex(pUnit);
         if (nFileIndex > 0) {
           D2UniqueItemsTxt* pUniqueItemsTxt = D2Common::DATATBLS::ItemTbls::INV_GetUniqueItemsTxtLine(nFileIndex);
@@ -582,7 +571,7 @@ static int32_t GFXUTIL_GetBodyLocWeaponToken(int32_t nBodyLoc, D2UnitStrc * pUni
       if (nBodyLoc != 5 && nBodyLoc != 6) {
         holy_shield_or_none:
         if (nBodyLoc == 7) {
-          eHolyShieldState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, STATE_holyshield);
+          eHolyShieldState = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_holyshield);
           if (eHolyShieldState) {
             eHolyShieldState = D2Common::INVENTORY::Inventory::INVENTORY_GetEquippedShield(pInventory, nullptr);
             if (eHolyShieldState) {
@@ -628,7 +617,7 @@ BOOL __fastcall GFXUTIL_UnitHasAnimMode(D2UnitStrc * pUnit, uint32_t nMode) {
     int32_t nAnimMode = D2Common::Units::GetAnimOrSeqMode(pUnit);
     D2Common::Skills::SKILLS_GetStateTransformGfx(pUnit, &eType, &nClassId, &nAnimMode, ".\\ENGINE\\GfxUtil.cpp", 0x25b);
     switch (eType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         {
           switch (nMode) {
             case 0:
@@ -648,21 +637,21 @@ BOOL __fastcall GFXUTIL_UnitHasAnimMode(D2UnitStrc * pUnit, uint32_t nMode) {
           }
         }
       break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         pMonStats2 = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetMonStats2(nClassId);
       if (pMonStats2 && pMonStats2->HD[(int)nMode >> 3] & Fog::BitBuffer::gadwBitMasks[nMode & 7]) {
         return 1;
       }
 
       break;
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nClassId);
       if (pObjectsTxt && pObjectsTxt->Mode[nMode + 0x12] == 1) {
         return 1;
       }
 
       break;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         if (nMode == 1) {
           return 1;
         }
@@ -681,14 +670,14 @@ static int32_t __stdcall GFXUTIL_GetNumDirectionsForUnit(D2UnitStrc * pUnit, eD2
 
     uint32_t nNumDirections = 1;
     switch (eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         if (!Gfx::gnGfxDirectionCountCache && pUnit == UNIT::Player::GetPlayerUnit_UI()) {
           nNumDirections = 0x10;
         } else {
           nNumDirections = 8;
         }
         break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         pMonStats2 = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetMonStats2(nClassId);
         if (pMonStats2) {
           nNumDirections = (uint32_t)pMonStats2->byDirDT[nMode];
@@ -700,13 +689,13 @@ static int32_t __stdcall GFXUTIL_GetNumDirectionsForUnit(D2UnitStrc * pUnit, eD2
           }
         }
         break;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         pMissilesTxt = D2Common::DATATBLS::MissileTbls::GetMissleById(nClassId);
         if (pMissilesTxt) {
           nNumDirections = (uint32_t)pMissilesTxt->NumDirections;
         }
         break;
-      case UNIT_COUNT:
+      case eD2UnitType::UNIT_COUNT:
         nNumDirections = GFXUTIL_GetOverlayNumDirections(nClassId);
         break;
     }
@@ -841,12 +830,12 @@ static void __stdcall GFXUTIL_UpdateDirectionForMode(uint32_t nDirection, int32_
     nAnimMode = D2Common::Units::GetAnimOrSeqMode(pUnit);
     D2Common::Skills::SKILLS_GetStateTransformGfx(pUnit, &eType, &nClassId, &nAnimMode, ".\\ENGINE\\GfxUtil.cpp", 0x53c);
     switch (eType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         if ((!nAnimMode || nAnimMode == 0x11) && nPrevDirection != nNewDirection) {
           D2Common::PATH::DynamicPath::SetDirectionAndNewDirection(pUnit->pPath.pDynamicPath, nDirection);
         }
         break;
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         if ((!nAnimMode || nAnimMode == 0xc) && nPrevDirection != nNewDirection) {
           D2Common::PATH::DynamicPath::SetDirectionAndNewDirection(pUnit->pPath.pDynamicPath, nDirection);
         }
@@ -902,9 +891,9 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
     D2InventoryStrc* pInventory;
     eD2UnitType eUnitType = Source::ClientEngine::CLIENT_GetEffectiveUnitType(pUnit);
     switch (eUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
         {
-          nPlayerFade = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_fade, 0);
+          nPlayerFade = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_fade, 0);
           if (nPlayerFade) {
             *pOutTransTable = 1;
             return 1;
@@ -912,9 +901,9 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
 
           break;
         }
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
         {
-          nFade = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, UNITSTAT_fade, 0);
+          nFade = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_fade, 0);
           if (nFade > 0) {
             if (nFade > 0xf) {
               if (!pUnit->pInventory) {
@@ -929,7 +918,7 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
               while (true) {
                 pCarriedItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pItem);
                 if (pCarriedItem) {
-                  _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pCarriedItem, ITEMFLAG_ETHEREAL, 0x5e6, ".\\ENGINE\\GfxUtil.cpp");
+                  _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pCarriedItem, eD2ItemFlag::ITEMFLAG_ETHEREAL, 0x5e6, ".\\ENGINE\\GfxUtil.cpp");
                   if (_bIsEthereal) {
                     break;
                   }
@@ -961,7 +950,7 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
         return 1;
       }
     }
-    if (eUnitType != UNIT_PLAYER) {
+    if (eUnitType != eD2UnitType::UNIT_PLAYER) {
       return 0;
     }
     if (!pUnit || !FlagBit_D2UnitStrc_eUnitFlagsEx_3(pUnit) || (_bIsEthereal = D2Common::DATATBLS::ItemStats::ITEMSTATS_CheckUnitHasStateFlagIndex(pUnit, 0x25) , !_bIsEthereal || (pDVar1 = UNIT::CUnit::MISSILE_GetOwnerUnit(pUnit) , !pDVar1))) {
@@ -978,7 +967,7 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
         {
           pDVar1 = D2Common::INVENTORY::Inventory::INVENTORY_FindWornItemByType(pInventory, 5);
           if (pDVar1) {
-            _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pDVar1, ITEMFLAG_ETHEREAL, 0x611, ".\\ENGINE\\GfxUtil.cpp");
+            _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pDVar1, eD2ItemFlag::ITEMFLAG_ETHEREAL, 0x611, ".\\ENGINE\\GfxUtil.cpp");
             if (_bIsEthereal) {
               *pOutTransTable = 1;
               return 1;
@@ -991,7 +980,7 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
         {
           pDVar1 = D2Common::INVENTORY::Inventory::INVENTORY_FindWornItemByType(pInventory, 6);
           if (pDVar1) {
-            _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pDVar1, ITEMFLAG_ETHEREAL, 0x61c, ".\\ENGINE\\GfxUtil.cpp");
+            _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pDVar1, eD2ItemFlag::ITEMFLAG_ETHEREAL, 0x61c, ".\\ENGINE\\GfxUtil.cpp");
             if (_bIsEthereal) {
               *pOutTransTable = 1;
               return 1;
@@ -1004,7 +993,7 @@ BOOL __fastcall GFXUTIL_GetEtherealTransparency(D2UnitStrc * pUnit, int32_t nCom
         {
           pDVar1 = D2Common::INVENTORY::Inventory::INVENTORY_FindWornItemByType(pInventory, 7);
           if (pDVar1) {
-            _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pDVar1, ITEMFLAG_ETHEREAL, 0x627, ".\\ENGINE\\GfxUtil.cpp");
+            _bIsEthereal = D2Common::ITEMS::Items::CheckItemFlag(pDVar1, eD2ItemFlag::ITEMFLAG_ETHEREAL, 0x627, ".\\ENGINE\\GfxUtil.cpp");
             if (_bIsEthereal) {
               *pOutTransTable = 2;
               return 1;
@@ -1030,7 +1019,7 @@ uint8_t * __fastcall GFXUTIL_GetItemColorForBodyLoc(D2UnitStrc * pUnit, int32_t 
     if (nBodyLoc >= 0x10) {
       return pDefaultColor;
     }
-    if (pUnit && Source::ClientEngine::CLIENT_GetEffectiveUnitType(pUnit) == UNIT_PLAYER) {
+    if (pUnit && Source::ClientEngine::CLIENT_GetEffectiveUnitType(pUnit) == eD2UnitType::UNIT_PLAYER) {
       if (!FlagBit_D2UnitStrc_eUnitFlagsEx_3(pUnit) || (bHasState = D2Common::DATATBLS::ItemStats::ITEMSTATS_CheckUnitHasStateFlagIndex(pUnit, 0x25) , !bHasState || (pOwnerUnit = UNIT::CUnit::MISSILE_GetOwnerUnit(pUnit) , !pOwnerUnit))) {
         pInventory = pUnit->pInventory;
       } else {
@@ -1045,12 +1034,12 @@ uint8_t * __fastcall GFXUTIL_GetItemColorForBodyLoc(D2UnitStrc * pUnit, int32_t 
         return pDefaultColor;
       }
 
-      _bIsBrokenOrDisabled = D2Common::ITEMS::Items::CheckItemFlag(pUnit_00, ITEMFLAG_BROKEN, 0x656, ".\\ENGINE\\GfxUtil.cpp");
+      _bIsBrokenOrDisabled = D2Common::ITEMS::Items::CheckItemFlag(pUnit_00, eD2ItemFlag::ITEMFLAG_BROKEN, 0x656, ".\\ENGINE\\GfxUtil.cpp");
       if (_bIsBrokenOrDisabled) {
         return pDefaultColor;
       }
 
-      _bIsBrokenOrDisabled = D2Common::ITEMS::Items::CheckItemFlag(pUnit_00, ITEMFLAG_DISABLED, 0x657, ".\\ENGINE\\GfxUtil.cpp");
+      _bIsBrokenOrDisabled = D2Common::ITEMS::Items::CheckItemFlag(pUnit_00, eD2ItemFlag::ITEMFLAG_DISABLED, 0x657, ".\\ENGINE\\GfxUtil.cpp");
       if (_bIsBrokenOrDisabled) {
         return pDefaultColor;
       }
@@ -1178,7 +1167,7 @@ static BOOL __stdcall GFXUTIL_BuildCofParams(D2UnitStrc * pUnit, D2GfxDataStrc *
     int nMode;
     BOOL BVar2;
     eD2UnitType eEffectiveUnitType;
-    eEffectiveUnitType = UNIT_COUNT;
+    eEffectiveUnitType = eD2UnitType::UNIT_COUNT;
     if (pUnit) {
       eEffectiveUnitType = pUnit->eUnitType;
       uSlotC.nEffectiveClassId = pUnit->nClassId;
@@ -1192,19 +1181,19 @@ static BOOL __stdcall GFXUTIL_BuildCofParams(D2UnitStrc * pUnit, D2GfxDataStrc *
       }
 
       pGfxData->nMode = nMode;
-      if (eEffectiveUnitType > UNIT_COUNT) {
+      if (eEffectiveUnitType > eD2UnitType::UNIT_COUNT) {
         return 0;
       }
     } else {
-      pGfxData->eUnitType = UNIT_COUNT;
+      pGfxData->eUnitType = eD2UnitType::UNIT_COUNT;
     }
 
     switch (eEffectiveUnitType) {
-      case UNIT_PLAYER:
+      case eD2UnitType::UNIT_PLAYER:
 
-      case UNIT_MONSTER:
+      case eD2UnitType::UNIT_MONSTER:
 
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_OBJECT:
         *pOutItemClassId = -1;
       pEffectiveMode = (D2UnitStrc*)Gfx::CLIENT_GetEffectiveInventory(pUnit, (int*)&pEffectiveMode);
       pGfxData->nCompositToken = gTxtCompositTokens[pGfxData->nComponentType];
@@ -1224,9 +1213,9 @@ static BOOL __stdcall GFXUTIL_BuildCofParams(D2UnitStrc * pUnit, D2GfxDataStrc *
             if (*pCofData) {
               while (uSlotC.pCofLayer->nComponent < 0x10) {
                 if (uSlotC.pCofLayer->nComponent == pGfxData->nComponentType) {
-                  if (eEffectiveUnitType != UNIT_PLAYER) {
-                    if (eEffectiveUnitType != UNIT_MONSTER) {
-                      if (eEffectiveUnitType == UNIT_OBJECT) {
+                  if (eEffectiveUnitType != eD2UnitType::UNIT_PLAYER) {
+                    if (eEffectiveUnitType != eD2UnitType::UNIT_MONSTER) {
+                      if (eEffectiveUnitType == eD2UnitType::UNIT_OBJECT) {
                         pGfxData->nModeToken = gObjModeTokens[pGfxData->nMode];
                       }
                     } else {
@@ -1331,14 +1320,14 @@ static BOOL __stdcall GFXUTIL_BuildCofParams(D2UnitStrc * pUnit, D2GfxDataStrc *
       }
 
       return 0;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         GFXUTIL_SetMissileCelFile(pGfxData, pUnit);
       return 1;
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         GFXUTIL_NormalizeItemMode(pUnit, (uint32_t*)&pGfxData->nMode);
       GFXUTIL_SetItemGfxFile(pGfxData, pUnit);
       return 1;
-      case UNIT_WARP:
+      case eD2UnitType::UNIT_WARP:
         return 0;
       default:
         pGfxData->dwFlags |= 2;
@@ -1370,7 +1359,7 @@ static BOOL __stdcall GFXUTIL_BuildMonsterCofParams(D2CofTextureCacheEntryStrc *
     pGfxData->nClassId = (int)*pComponentTable;
     pGfxData->nMode = nAnimMode;
     const uint8_t nComponent = pGfxData->nComponentType;
-    pGfxData->eUnitType = UNIT_MONSTER;
+    pGfxData->eUnitType = eD2UnitType::UNIT_MONSTER;
     pGfxData->nCompositToken = gTxtCompositTokens[nComponent];
     pGfxData->nWeaponClass = nWeaponClass;
     pGfxData->nArmorToken = 0x2074696c;

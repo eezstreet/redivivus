@@ -1,26 +1,12 @@
 #include "Source/D2CMP/Src/GfxHash.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2CMP/Src/CelCmp.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2GfxHashEntryStrc) == 0x30, "D2_NEW_AT(D2GfxHashEntryStrc): the 32-bit layout must be the 0x30 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_pfnCelPixelDataFree
 #define RECON_FPTD_pfnCelPixelDataFree
@@ -127,9 +113,9 @@ uint32_t __fastcall GFXHASH_CalcDirectionIndex(D2GfxDataStrc * pGfxData, uint32_
     uint32_t nDirFrameIdx = 0;
     *pnDirectionDivisor = 0;
     switch (pGfxData->eUnitType) {
-    case UNIT_PLAYER:
+    case eD2UnitType::UNIT_PLAYER:
       *pnDirectionDivisor = 8;
-      if (pGfxData->nMode == eD2PlayerAnimMode_ns::Death || pGfxData->nMode == eD2PlayerAnimMode_ns::Dead || (pGfxData->dwRenderFlags & 2)) {
+      if (pGfxData->nMode == eD2PlayerAnimMode::Death || pGfxData->nMode == eD2PlayerAnimMode::Dead || (pGfxData->dwRenderFlags & 2)) {
         *pnDirectionDivisor = 1;
       }
 
@@ -138,7 +124,7 @@ uint32_t __fastcall GFXHASH_CalcDirectionIndex(D2GfxDataStrc * pGfxData, uint32_
       }
       break;
 
-    case UNIT_MONSTER:
+    case eD2UnitType::UNIT_MONSTER:
       if (!(pCelEntry->byCacheFlags & 1)) {
         *pnDirectionDivisor = pCelEntry->nDirections == 8 ? 4 : 1;
         nDirFrameIdx = CelCmp::CELCMP_GetDirectionFrameTableIndex(pGfxData->nDirection, pCelEntry->nDirections);
@@ -147,10 +133,10 @@ uint32_t __fastcall GFXHASH_CalcDirectionIndex(D2GfxDataStrc * pGfxData, uint32_
 
     default:
       *pnDirectionDivisor = 1;
-      if (pGfxData->eUnitType == UNIT_OBJECT) {
+      if (pGfxData->eUnitType == eD2UnitType::UNIT_OBJECT) {
         nDirFrameIdx = 0;
-      } else if ((pGfxData->eUnitType == UNIT_COUNT && (pGfxData->dwFlags & 2)) || pGfxData->eUnitType == UNIT_ITEM || pGfxData->eUnitType == UNIT_MISSILE) {
-        if (pGfxData->eUnitType == UNIT_ITEM) {
+      } else if ((pGfxData->eUnitType == eD2UnitType::UNIT_COUNT && (pGfxData->dwFlags & 2)) || pGfxData->eUnitType == eD2UnitType::UNIT_ITEM || pGfxData->eUnitType == eD2UnitType::UNIT_MISSILE) {
+        if (pGfxData->eUnitType == eD2UnitType::UNIT_ITEM) {
           nDirFrameIdx = pGfxData->nDirection;
         } else if (!(pCelEntry->byCacheFlags & 1)) {
           nDirFrameIdx = CelCmp::CELCMP_GetDirectionFrameTableIndex(pGfxData->nDirection, pCelEntry->nDirections);
@@ -170,7 +156,7 @@ static uint32_t GFXHASH_CalcHashKey(D2GfxDataStrc * pGfxData, uint32_t * pnDirec
     uint32_t nHashAccum;
     uint32_t nDirIdx = GFXHASH_CalcDirectionIndex(pGfxData, pnDirectionDivisor, pCelEntry);
     *pnDirectionIndex = nDirIdx;
-    if (pGfxData->eUnitType == UNIT_COUNT && pGfxData->dwFlags & 2 || pGfxData->eUnitType == UNIT_MISSILE || pGfxData->eUnitType == UNIT_ITEM) {
+    if (pGfxData->eUnitType == eD2UnitType::UNIT_COUNT && pGfxData->dwFlags & 2 || pGfxData->eUnitType == eD2UnitType::UNIT_MISSILE || pGfxData->eUnitType == eD2UnitType::UNIT_ITEM) {
       if (!pGfxData->szFilename) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2c);
         exit(-1);
@@ -191,12 +177,12 @@ D2GfxHashEntryStrc * __fastcall GFXHASH_FindEntryByGfxData(D2GfxHashTableStrc * 
     int nCompositToken = pGfxData->nCompositToken;
     int nArmorToken = pGfxData->nArmorToken;
     for (D2GfxHashEntryStrc* pEntry = pHashTable->apBuckets[nHashKey]; pEntry; pEntry = pEntry->pNext) {
-      if (pGfxData->eUnitType == UNIT_COUNT && (pGfxData->dwFlags & 2)) {
+      if (pGfxData->eUnitType == eD2UnitType::UNIT_COUNT && (pGfxData->dwFlags & 2)) {
         if (nUnitToken == pEntry->nUnitToken && nCompositToken == pEntry->nCompositToken && nArmorToken == pEntry->nArmorToken && pGfxData->nModeToken == pEntry->nModeToken && pGfxData->nWeaponClass == pEntry->nWeaponClass
             && pGfxData->nOverlayId == pEntry->nClassOrOverlayId && *pnDirIdx == pEntry->nDirIndex) {
           return pEntry;
         }
-      } else if (pGfxData->eUnitType == UNIT_ITEM || pGfxData->eUnitType == UNIT_MISSILE) {
+      } else if (pGfxData->eUnitType == eD2UnitType::UNIT_ITEM || pGfxData->eUnitType == eD2UnitType::UNIT_MISSILE) {
         if (nUnitToken == pEntry->nUnitToken && nCompositToken == pEntry->nCompositToken && nArmorToken == pEntry->nArmorToken && pGfxData->nModeToken == pEntry->nModeToken && pGfxData->nWeaponClass == pEntry->nWeaponClass
             && pGfxData->nClassId == pEntry->nClassOrOverlayId && *pnDirIdx == pEntry->nDirIndex) {
           return pEntry;
@@ -226,9 +212,9 @@ D2GfxHashEntryStrc * __fastcall GFX_AllocCacheEntry(D2PoolManagerStrc * pMemory,
     pNewEntry->nModeToken = nGfxDataSaved->nModeToken;
     pNewEntry->nWeaponClass = nGfxDataSaved->nWeaponClass;
     eD2UnitType nEntryType = nGfxDataSaved->eUnitType;
-    if (nEntryType == UNIT_COUNT && nGfxDataSaved->dwFlags & 2) {
+    if (nEntryType == eD2UnitType::UNIT_COUNT && nGfxDataSaved->dwFlags & 2) {
       pNewEntry->nClassOrOverlayId = nGfxDataSaved->nOverlayId;
-    } else if (nEntryType == UNIT_ITEM || nEntryType == UNIT_MISSILE) {
+    } else if (nEntryType == eD2UnitType::UNIT_ITEM || nEntryType == eD2UnitType::UNIT_MISSILE) {
       pNewEntry->nClassOrOverlayId = nGfxDataSaved->nClassId;
     }
 

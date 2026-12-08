@@ -66,31 +66,8 @@ typedef ::ChatIgnoreList * (__thiscall *ChatIgnoreList_ScalarDeletingDestructor)
 struct ChatIgnoreListVtable;
 
 // Data types
-#ifndef D2_DEFINED_ChatIgnoreList
-#define D2_DEFINED_ChatIgnoreList
-struct ChatIgnoreList {
-    /* 0x00 */ struct ChatIgnoreListVtable * _vfptr;
-};
-
-#endif // D2_DEFINED_ChatIgnoreList
-#ifndef D2_DEFINED_ChatIgnoreListVtable
-#define D2_DEFINED_ChatIgnoreListVtable
-struct ChatIgnoreListVtable {
-    /* 0x00 */ int32_t (__thiscall *AddByPattern)(::ChatIgnoreList *, char *);
-    /* 0x04 */ int32_t (__thiscall *RemoveByPattern)(::ChatIgnoreList *, char *);
-    /* 0x08 */ int32_t (__thiscall *CheckIgnored)(::ChatIgnoreList *, char *);
-    /* 0x0C */ int32_t (__thiscall *AddByAccountName)(::ChatIgnoreList *, char *);
-    /* 0x10 */ int32_t (__thiscall *RemoveByAccountName)(::ChatIgnoreList *, char *);
-    /* 0x14 */ int32_t (__thiscall *CheckAccountNameIgnored)(::ChatIgnoreList *, char *);
-    /* 0x18 */ void (__thiscall *AddAccountMapping)(::ChatIgnoreList *, char *, int32_t);
-    /* 0x1C */ int32_t (__thiscall *GetMappedValue)(::ChatIgnoreList *, char *, char *, int32_t);
-    /* 0x20 */ int32_t (__thiscall *GetPersistentSetting)(::ChatIgnoreList *);
-    /* 0x24 */ void (__thiscall *SavePersistentSetting)(::ChatIgnoreList *, int32_t);
-    /* 0x28 */ void (__thiscall *ClearAccountMappings)(::ChatIgnoreList *);
-    /* 0x2C */ ::ChatIgnoreList * (__thiscall *ScalarDeletingDestructor)(::ChatIgnoreList *, uint32_t);
-};
-
-#endif // D2_DEFINED_ChatIgnoreListVtable
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 namespace D2Common::Chat::Ignorelist::ChatIgnoreList {
 
 // Function declarations

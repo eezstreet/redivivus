@@ -25,25 +25,11 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Monster/MonsterAI.inline.h"
 #include "Source/D2Game/Unit/Monster.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2MonsterAiStrc) == 0x4, "D2_NEW_AT(D2MonsterAiStrc): the 32-bit layout must be the 0x4 bytes 1.14d allocates");
 
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2MonsterAiSubStrc) == 0xc, "D2_NEW_AT(D2MonsterAiSubStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpAiClear
 #define RECON_FPTD_fpAiClear
@@ -55,41 +41,41 @@ namespace D2Game::Monster::MonsterAI {
 // Queues 0x9E stat-update packets for a player's hireable mercenary covering: level, strength, dexterity, maxhp, hitpoints, armorclass, experience, nextexp, min/max damage (primary+secondary combined), and all four resistances. No-ops if the player has no hireable pet.
 // 1.14d mac: 001d8a87
 void __fastcall SendMercPackets(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, int32_t nUnused) {
-    D2UnitStrc* pMerc = PLAYER::PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pPlayer, PETTYPE_hireable, 0);
+    D2UnitStrc* pMerc = PLAYER::PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pPlayer, ePetType::PETTYPE_hireable, 0);
     if (!pMerc) {
       return;
     }
 
-    uint32_t nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_level, 0);
+    uint32_t nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_level, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0xc, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_strength, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_strength, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_dexterity, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_dexterity, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 2, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_maxhp, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_maxhp, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 7, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_hitpoints, 0);
+    nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_hitpoints, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 6, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_armorclass, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_armorclass, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x1f, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_experience, 0);
+    nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_experience, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0xd, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_nextexp, 0);
+    nStatVal = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_nextexp, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x1e, nStatVal);
-    int32_t nStatTmp = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_secondary_mindamage, 0);
+    int32_t nStatTmp = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_secondary_mindamage, 0);
     int32_t nSecondaryStatVal;
-    nStatTmp += (int32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_mindamage, 0);
+    nStatTmp += (int32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_mindamage, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x15, nStatTmp);
-    nStatTmp = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_secondary_maxdamage, 0);
-    nStatTmp += (int32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_maxdamage, 0);
+    nStatTmp = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_secondary_maxdamage, 0);
+    nStatTmp += (int32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_maxdamage, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x16, nStatTmp);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_fireresist, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_fireresist, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x27, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_lightresist, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_lightresist, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x29, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_coldresist, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_coldresist, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x2b, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_poisonresist, 0);
+    nStatVal = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_poisonresist, 0);
     UNIT::SUnitMsg::UnitQueuePacket0x9E(pMerc, 0x2d, nStatVal);
 }
 
@@ -104,26 +90,26 @@ void __fastcall MERC_ApplyLevelStats(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, 
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe1);
       exit(-1);
     }
-    if (pPlayer->eUnitType != UNIT_PLAYER) {
+    if (pPlayer->eUnitType != eD2UnitType::UNIT_PLAYER) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe2);
       exit(-1);
     }
 
     if (!pMerc) {
-      pMerc = PLAYER::PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pPlayer, PETTYPE_hireable, 0);
+      pMerc = PLAYER::PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pPlayer, ePetType::PETTYPE_hireable, 0);
       if (!pMerc) {
         return;
       }
     }
 
-    D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, UNITSTAT_level, 0);
-    int nMercLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_level, 0);
+    D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0);
+    int nMercLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_level, 0);
     if (!nLevel) {
       nLevel = nMercLevel + 1;
     }
 
     AI::SendNpcMessageOrHoverText(pGame, pMerc, pPlayer, 0xd7c, 1);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_level, nLevel, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_level, nLevel, 0);
     D2PetDataStrc* pPetData = PLAYER::PlayerPets::GetPlayersPetData(pPlayer, pMerc->nUnitGUID);
     D2HirelingTxt* pHirelingTxt = D2Common::DATATBLS::MonsterTbls::GetHirelingText(pGame->bExpansion, pPetData->nType, nLevel);
     if (!pHirelingTxt) {
@@ -132,51 +118,51 @@ void __fastcall MERC_ApplyLevelStats(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, 
 
     int nLevelUps = nLevel - pHirelingTxt->level;
     int nNextExp = nLevel >= D2Common::DATATBLS::DataTbls::TXT_Experience_GetMaxLevel(0) - 1 ? 0 : D2Common::Merc::GetBaseExperience(nLevel + 1, pHirelingTxt->expPerLvl);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_nextexp, nNextExp, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_nextexp, nNextExp, 0);
     int nExperience = D2Common::Merc::GetBaseExperience(nLevel, pHirelingTxt->expPerLvl);
-    if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, UNITSTAT_experience, 0) < nExperience) {
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_experience, nExperience, 0);
+    if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pMerc, eD2UnitStat::UNITSTAT_experience, 0) < nExperience) {
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_experience, nExperience, 0);
     }
 
     int nStrength = pHirelingTxt->str + nLevelUps * pHirelingTxt->strPerlvl / 8;
     nStrength = nStrength < 10 ? 10 : nStrength;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_strength, nStrength, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_strength, nStrength, 0);
 
     int nDexterity = pHirelingTxt->dex + nLevelUps * pHirelingTxt->dexPerlvl / 8;
     nDexterity = nDexterity < 10 ? 10 : nDexterity;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_dexterity, nDexterity, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_dexterity, nDexterity, 0);
 
     int nHitpoints = (pHirelingTxt->hp << 8) + nLevelUps * (pHirelingTxt->hpPerlvl << 8);
     nHitpoints = nHitpoints < 0x2800 ? 0x2800 : nHitpoints;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_maxhp, nHitpoints, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_hitpoints, nHitpoints, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_maxhp, nHitpoints, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_hitpoints, nHitpoints, 0);
 
     int nDefense = pHirelingTxt->defense + nLevelUps * pHirelingTxt->defPerlvl;
     nDefense = nDefense < 0 ? 0 : nDefense;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_armorclass, nDefense, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_armorclass, nDefense, 0);
 
     int nMinDamage = pHirelingTxt->dmgMin + nLevelUps * pHirelingTxt->dmgPerlvl / 8;
     nMinDamage = nMinDamage < 0 ? 0 : nMinDamage;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_secondary_mindamage, nMinDamage, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_secondary_mindamage, nMinDamage, 0);
 
     int nMaxDamage = pHirelingTxt->dmgMax + nLevelUps * pHirelingTxt->dmgPerlvl / 8;
     nMaxDamage = nMaxDamage < 1 ? 1 : nMaxDamage;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_secondary_maxdamage, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_secondary_maxdamage, nMaxDamage, 0);
 
     int nAttackRating = pHirelingTxt->ar + nLevelUps * pHirelingTxt->arPerlvl;
     nAttackRating = nAttackRating < 0 ? 0 : nAttackRating;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_tohit, nAttackRating, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_tohit, nAttackRating, 0);
 
     int nResist = pHirelingTxt->resist + nLevelUps * pHirelingTxt->resistPerlvl / 4;
     nResist = nResist < 0 ? 0 : nResist;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_fireresist, nResist, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_lightresist, nResist, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_coldresist, nResist, 0);
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_poisonresist, nResist, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_fireresist, nResist, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_lightresist, nResist, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_coldresist, nResist, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_poisonresist, nResist, 0);
 
-    int nHpRegen = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, UNITSTAT_maxhp, 0) / 2000;
+    int nHpRegen = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pMerc, eD2UnitStat::UNITSTAT_maxhp, 0) / 2000;
     nHpRegen = nHpRegen < 0 ? 0 : nHpRegen;
-    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, UNITSTAT_hpregen, nHpRegen, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMerc, eD2UnitStat::UNITSTAT_hpregen, nHpRegen, 0);
 
     for (int i = 0; i < (int)(sizeof(pHirelingTxt->nSkillId) / sizeof(pHirelingTxt->nSkillId[0])); i++) {
       if ((int)pHirelingTxt->nSkillId[i] <= 0 || (int)pHirelingTxt->nSkillId[i] >= D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount || (char)pHirelingTxt->nSkillMode[i] >= 16) {
@@ -226,7 +212,7 @@ static uint32_t __stdcall NPC_BeginInteraction(::SGAMEDATA * pGame, D2MonsterAiS
     D2GSPacketSrv0x27 npcInfoPkt;
     D2MonsterAiSubStrc* pAiSub = pAi->pAiSub;
     D2UnitStrc* pNpc = UNIT::SUnit::GetInteractedNpc(pGame, pPlayer);
-    if (!(!pNpc && pNpcUnit && pNpcUnit->eAnimMode.ePlayerMode != Death && pNpcUnit->eAnimMode.ePlayerMode != Kick)) {
+    if (!(!pNpc && pNpcUnit && pNpcUnit->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death && pNpcUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Kick)) {
       return 0;
     }
 
@@ -239,7 +225,7 @@ static uint32_t __stdcall NPC_BeginInteraction(::SGAMEDATA * pGame, D2MonsterAiS
     if (!bInteractable) {
       return 1;
     }
-    /* DeckardCain1 */ if (!(pNpcUnit->nClassId != 0x92 || (dwTmp = Quests::QUESTS::A1Q4::Q04_IsTristramActive(pGame) , !dwTmp))) {
+    /* DeckardCain1 */ if (!(pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitDeckardCain1 || (dwTmp = Quests::QUESTS::A1Q4::Q04_IsTristramActive(pGame) , !dwTmp))) {
       return 0;
     }
 
@@ -264,7 +250,7 @@ static uint32_t __stdcall NPC_BeginInteraction(::SGAMEDATA * pGame, D2MonsterAiS
 
     pAi->pAiSub = pNewAiSub;
     UNIT::SUNITNPC::SendMercForHireList(GAME::Clients::CLIENT_GetGame(pClient), pClient, pNpcUnit, bFirstInteraction);
-    UNIT::SUnit::SetInteractInfo(pPlayer, UNIT_MONSTER, pNpcUnit->nUnitGUID);
+    UNIT::SUnit::SetInteractInfo(pPlayer, eD2UnitType::UNIT_MONSTER, pNpcUnit->nUnitGUID);
     pNewAiSub->nState = 0;
     D2GSPacketSrv0x27_TextStrc* pTxtMsg = D2Common::Text::STRUCT_AllocTxtMessageForPacket0x27(pGame->pMemoryPool);
     Quests::QUESTS::QUEST_OnNpcInteraction(pClient, pPlayer, pNpcUnit, pTxtMsg);
@@ -440,7 +426,7 @@ void __fastcall FreeAndResetAiSub(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Uni
           }
 
           _bHasInteractInfo = UNIT::SUnit::GetInteractInfo(pUnit, &eInteractUnitType, &dwInteractUnitGUID);
-          if (_bHasInteractInfo && eInteractUnitType == UNIT_MONSTER) {
+          if (_bHasInteractInfo && eInteractUnitType == eD2UnitType::UNIT_MONSTER) {
             UNIT::SUnit::ClearInteractInfo(pUnit);
           }
 
@@ -462,7 +448,7 @@ void __fastcall FreeAndResetAiSub(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Uni
           eD2UnitType eInteractType;
           uint32_t nInteractGUID;
           _bHasInteractInfo = UNIT::SUnit::GetInteractInfo(pUnit, &eInteractType, &nInteractGUID);
-          if (_bHasInteractInfo && eInteractType == UNIT_MONSTER) {
+          if (_bHasInteractInfo && eInteractType == eD2UnitType::UNIT_MONSTER) {
             UNIT::SUnit::ClearInteractInfo(pUnit);
           }
 
@@ -485,7 +471,7 @@ void __fastcall NPC_BeginInteractionFromUnit(::SGAMEDATA * pGame, D2UnitStrc * p
 }
 
 static BOOL __stdcall UnitHasSwitchAiSet(D2UnitStrc * pMonster) {
-    if ((pMonster ? pMonster->eUnitType : UNIT_COUNT) == UNIT_MONSTER) {
+    if ((pMonster ? pMonster->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER) {
       int32_t nClassId = pMonster->nClassId;
       D2MonStatsTxt* pMonStatsTxt = nClassId >= 0 && nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nClassId : nullptr;
       if (D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(pMonStatsTxt, switchai)) {
@@ -501,12 +487,12 @@ using ::D2Common::Units::GetTypeInline;
 // nParam arrives in EDX, survives the UnitHasSwitchAiSet call (that callee clobbers only EAX/ECX) and is stored to nAiRelated2.
 // 1.14d mac: 001d930b
 BOOL __fastcall AI_SetSwitchAiTargetParams(D2UnitStrc * pUnit, int32_t nSwitchAiMode, uint32_t nTargetGUID) {
-    if (GetTypeInline(pUnit) != UNIT_MONSTER || nSwitchAiMode >= 5) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_MONSTER || nSwitchAiMode >= 5) {
       return 0;
     }
 
     if (UnitHasSwitchAiSet(pUnit)) {
-      if (GetTypeInline(pUnit) == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+      if (GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
         D2UnitDataMonsterStrc* pMonsterData = pUnit->pUnitData.pUnitDataMonster;
         pMonsterData->nAiRelated2 = nSwitchAiMode;
         pMonsterData->nAiRelated1 = nTargetGUID;
@@ -518,7 +504,7 @@ BOOL __fastcall AI_SetSwitchAiTargetParams(D2UnitStrc * pUnit, int32_t nSwitchAi
 }
 
 static inline D2UnitDataMonsterStrc * GetMonsterDataInline(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_MONSTER) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER) {
         return pUnit->pUnitData.pUnitDataMonster;
     }
     return nullptr;
@@ -526,7 +512,7 @@ static inline D2UnitDataMonsterStrc * GetMonsterDataInline(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001d938f
 int32_t __fastcall AI_GetSwitchAiParam1(D2UnitStrc * pUnit) {
-    if (GetTypeInline(pUnit) == UNIT_MONSTER) {
+    if (GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER) {
       D2UnitDataMonsterStrc* pMonsterData = GetMonsterDataInline(pUnit);
       if (pMonsterData) {
         return pMonsterData->nAiRelated2;
@@ -537,7 +523,7 @@ int32_t __fastcall AI_GetSwitchAiParam1(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001d93ac
 uint32_t __fastcall AI_GetSwitchAiParam2(D2UnitStrc * pUnit) {
-    if (GetTypeInline(pUnit) == UNIT_MONSTER) {
+    if (GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER) {
       D2UnitDataMonsterStrc* pMonsterData = GetMonsterDataInline(pUnit);
       if (pMonsterData) {
         return pMonsterData->nAiRelated1;
@@ -548,7 +534,7 @@ uint32_t __fastcall AI_GetSwitchAiParam2(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001d93c9
 void __fastcall AI_ClearSwitchAiTargetParams(D2UnitStrc * pUnit) {
-    if (GetTypeInline(pUnit) != UNIT_MONSTER) {
+    if (GetTypeInline(pUnit) != eD2UnitType::UNIT_MONSTER) {
       return;
     }
 
@@ -569,7 +555,7 @@ uint32_t __fastcall NpcStateIsntZero(D2UnitStrc * pUnit, D2UnitStrc * pPlayer) {
     }
 
     D2MonsterAiStrc* pMonsterAi = nullptr;
-    if (GetTypeInline(pUnit) == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
+    if (GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
       pMonsterAi = pUnit->pUnitData.pUnitDataMonster->pMonsterAi;
     }
     if (!pMonsterAi) {
@@ -599,7 +585,7 @@ void __fastcall ClearAISub(::SGAMEDATA * pGame, D2UnitStrc * pUnit, fpAiClear fp
     uint32_t nUnitGUID;
     eD2UnitType eUnitType;
     D2MonsterAiSubStrc* pNext;
-    if (!((pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
+    if (!((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster)) {
       return;
     }
 
@@ -613,7 +599,7 @@ void __fastcall ClearAISub(::SGAMEDATA * pGame, D2UnitStrc * pUnit, fpAiClear fp
       BOOL bHasInteractInfo;
       pNext = pAiSub->pNext;
       GAME::SCmd::NET_D2GS_SERVER_Send_0x62_INTERACTION_STOP(UNIT::SUnit::SUNIT_GetClient(pAiSub->pUnit, ".\\MONSTER\\MonsterAI.cpp", 0x35c), 'b', '\x01', D2Common::Units::GetGUID(pUnit), 0);
-      if (!bClientSide || (bHasInteractInfo = UNIT::SUnit::GetInteractInfo(pAiSub->pUnit, &eUnitType, &nUnitGUID) , bHasInteractInfo && eUnitType == UNIT_MONSTER) && (nMonsterGUID2 = D2Common::Units::GetGUID(pUnit) , nUnitGUID == nMonsterGUID2)) {
+      if (!bClientSide || (bHasInteractInfo = UNIT::SUnit::GetInteractInfo(pAiSub->pUnit, &eUnitType, &nUnitGUID) , bHasInteractInfo && eUnitType == eD2UnitType::UNIT_MONSTER) && (nMonsterGUID2 = D2Common::Units::GetGUID(pUnit) , nUnitGUID == nMonsterGUID2)) {
         UNIT::SUnit::ClearInteractInfo(pAiSub->pUnit);
       }
       if (fpFunction) {
@@ -631,22 +617,22 @@ void __fastcall ClearAISub(::SGAMEDATA * pGame, D2UnitStrc * pUnit, fpAiClear fp
 // @sourcefile .\MONSTER\MonsterAI.cpp
 // 1.14d mac: 001d8214
 void __fastcall MERC_HireAndReplaceMerc(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pMinion, uint16_t nMercLevelOverride, D2MercForHire * pHireInfo, BOOL bSkipUnitNodeCreate) {
-    if (!pUnit || !pMinion || !pHireInfo || pUnit->eUnitType != UNIT_PLAYER) {
+    if (!pUnit || !pMinion || !pHireInfo || pUnit->eUnitType != eD2UnitType::UNIT_PLAYER) {
       return;
     }
 
-    pMinion->eUnitFlags |= UNITFLAG_NOXP | UNITFLAG_NOTC | UNITFLAG_ISMERC;
+    pMinion->eUnitFlags |= eD2UnitFlags::UNITFLAG_NOXP | eD2UnitFlags::UNITFLAG_NOTC | eD2UnitFlags::UNITFLAG_ISMERC;
     UNIT::SUnit::SetAlignment(pMinion, '\x02', 0);
     if (!bSkipUnitNodeCreate) {
       GAME::Targets::CreateUnitNode(pGame, pMinion, nullptr, pUnit->nNodeTableIndex);
     }
 
-    D2UnitStrc* pExistingMerc = PLAYER::PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, PETTYPE_hireable, 1);
+    D2UnitStrc* pExistingMerc = PLAYER::PlayerPets::SERVER_GetUnitPetByTypeId(pGame, pUnit, ePetType::PETTYPE_hireable, 1);
     if (pExistingMerc) {
       GAME::SCmd::NET_D2GS_SERVER_Send_0x9B_MercReviveCost(UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\MONSTER\\MonsterAI.cpp", 0x52), 0xffff, 0);
-      Ai::AiGeneral::AssignMinionOwner(pGame, pExistingMerc, -1, UNIT_MONSTER, 0, 0);
+      Ai::AiGeneral::AssignMinionOwner(pGame, pExistingMerc, -1, eD2UnitType::UNIT_MONSTER, 0, 0);
       PLAYER::PlayerPets::RemovePetByGuidAndNotify(pGame, pUnit, pExistingMerc->nUnitGUID, 0);
-      D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pExistingMerc), UNIT_MONSTER, pExistingMerc->nUnitGUID);
+      D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pExistingMerc), eD2UnitType::UNIT_MONSTER, pExistingMerc->nUnitGUID);
       UNIT::SUnit::FreeServerUnit(pGame, pExistingMerc);
     }
 
@@ -661,7 +647,7 @@ void __fastcall MERC_HireAndReplaceMerc(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
 
     sPetData.nType = sMercHireData.nId;
     PLAYER::PlayerPets::RecastPetAndAssign(pGame, pUnit, pMinion, 7, &sPetData);
-    pMinion->eUnitFlags |= UNITFLAG_ISREVIVE;
+    pMinion->eUnitFlags |= eD2UnitFlags::UNITFLAG_ISREVIVE;
     Ai::AiGeneral::AssignMinionOwner(pGame, pMinion, pUnit->nUnitGUID, pUnit->eUnitType, 0, 0);
     if (nMercLevelOverride == 0xffff) {
       const int32_t nLevel = sMercHireData.nLevel;
@@ -669,7 +655,7 @@ void __fastcall MERC_HireAndReplaceMerc(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
         return;
       }
 
-      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMinion, UNITSTAT_experience, sMercHireData.nExperience, 0);
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pMinion, eD2UnitStat::UNITSTAT_experience, sMercHireData.nExperience, 0);
       MERC_ApplyLevelStats(pGame, pUnit, pMinion, nLevel);
       SendMercPackets(pGame, pUnit, 1);
     }

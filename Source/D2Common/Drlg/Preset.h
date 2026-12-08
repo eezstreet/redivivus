@@ -33,33 +33,8 @@ enum class eD2UnitType : uint32_t;
 struct D2DrlgRoomExDataPresetWorldCoordinatesBurialGrounds;
 
 // Data types
-#ifndef D2_DEFINED_D2DrlgCoordStrc
-#define D2_DEFINED_D2DrlgCoordStrc
-struct D2DrlgCoordStrc {
-    /* 0x00 */ int nPosX;
-    /* 0x04 */ int nPosY;
-    /* 0x08 */ int nWidth;
-    /* 0x0C */ int nHeight;
-};
-
-#endif // D2_DEFINED_D2DrlgCoordStrc
-#ifndef D2_DEFINED_D2DrlgPresetRoomStrc
-#define D2_DEFINED_D2DrlgPresetRoomStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2DrlgPresetRoomStrc {
-    /* 0x00 */ int nLevelPrest;
-    /* 0x04 */ int nPickedFile;
-    /* 0x08 */ struct D2DrlgMapStrc * pMap;
-    /* 0x0C */ uint32_t nFlags;
-    /* 0x10 */ D2DrlgGridStrc pWallGrid[4];
-    /* 0x60 */ D2DrlgGridStrc pOrientationGrid[4];
-    /* 0xB0 */ D2DrlgGridStrc pFloorGrid[2];
-    /* 0xD8 */ D2DrlgGridStrc pCellGrid;
-    /* 0xEC */ struct D2DrlgGridStrc * pMazeGrid;
-    /* 0xF0 */ POINT * pNavigationPoints; // world points of the room's tomb/grave tiles (Burial Grounds etc.); the duplicate type D2DrlgRoomExDataPreset names this slot sWorldPointsBurialGrounds
-    /* 0xF4 */ int nNavigationPointsCount; // count for pNavigationPoints (nWorldPointsBurialGroundsSize in D2DrlgRoomExDataPreset)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2DrlgPresetRoomStrc
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 struct D2DrlgRoomExDataPreset {
     /* 0x00 */ int Def;
@@ -304,38 +279,8 @@ struct D2DrlgRoomExDataPreset {
 };
 
 #endif // D2_MODULE_D2Common
-#ifndef D2_DEFINED_D2DrlgRoomExDataPresetWorldCoordinatesBurialGrounds
-#define D2_DEFINED_D2DrlgRoomExDataPresetWorldCoordinatesBurialGrounds
-struct D2DrlgRoomExDataPresetWorldCoordinatesBurialGrounds {
-    /* 0x00 */ POINT PointsList[6]; // My guess is thats a list of points where BloodRaven is moving to
-};
-
-#endif // D2_DEFINED_D2DrlgRoomExDataPresetWorldCoordinatesBurialGrounds
-#ifndef D2_DEFINED_D2LvlPrestTxt
-#define D2_DEFINED_D2LvlPrestTxt
-D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlPrestTxt {
-    /* 0x000 */ int Def;
-    /* 0x004 */ eD2LevelId LevelId;
-    /* 0x008 */ int Populate;
-    /* 0x00C */ int Logicals;
-    /* 0x010 */ int Outdoors;
-    /* 0x014 */ int Animate;
-    /* 0x018 */ int KillEdge;
-    /* 0x01C */ int FillBlanks;
-    /* 0x020 */ int Expansion;
-    /* 0x024 */ int nFrameStep; // animated-tile frame step (8.8) passed to DRLGROOMTILE_AllocAnimTiles, 0x50 when zero; TXT_AllocTxt_lvlprest parses no column into it
-    /* 0x028 */ int SizeX;
-    /* 0x02C */ int SizeY;
-    /* 0x030 */ int AutoMap;
-    /* 0x034 */ int Scan;
-    /* 0x038 */ int Pops;
-    /* 0x03C */ int PopPad;
-    /* 0x040 */ int Files;
-    /* 0x044 */ char File[6][60];
-    /* 0x1AC */ int Dt1Mask;
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2LvlPrestTxt
+#include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/D2Common.h"
 #ifndef D2_DEFINED_D2PathPosStrc
 #define D2_DEFINED_D2PathPosStrc
 struct D2PathPosStrc {
@@ -373,20 +318,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2AiGeneralStrc {
 }; D2_PACKED_END
 
 #endif // D2_DEFINED_D2AiGeneralStrc
-#ifndef D2_DEFINED_D2PresetUnitStrc
-#define D2_DEFINED_D2PresetUnitStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2PresetUnitStrc {
-    /* 0x00 */ int nMode; // Mode flag - 1 for monsters from monpreset.txt, 3 for items (item code encoded)
-    /* 0x04 */ int nClassId; // Unit class ID - MonStats ID for monsters, Object ID for objects
-    /* 0x08 */ int nPosX; // X position in world coordinates (sub-tile units)
-    /* 0x0C */ struct D2PresetUnitStrc * pPresetUnitNext; // Next preset unit in linked list
-    /* 0x10 */ struct D2MapAIStrc * pMapAI; // path points: {nSize, D2PathPosStrc[nSize]}; ParsePresetsOfDrlgFile fills it, DRLGPRESET_CopyMapAI deep-copies it
-    /* 0x14 */ eD2UnitType eType; // Unit type (UNIT_MONSTER=1, UNIT_OBJECT=2, UNIT_ITEM=4, UNIT_WARP=5)
-    /* 0x18 */ int nPosY; // Y position in world coordinates (sub-tile units)
-    /* 0x1C */ int nFlags; // Flags bitmask (bit 0 = auto-generated object)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2PresetUnitStrc
+#include "Source/D2Common/D2Common.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 union DRLGPRESET_BuildPresetArea_Slotm10 {
     operator uint32_t() const { return *reinterpret_cast<const uint32_t*>(this); }

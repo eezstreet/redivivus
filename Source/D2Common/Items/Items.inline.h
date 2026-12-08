@@ -31,7 +31,7 @@ namespace D2Common::ITEMS::Items {
 
 // ITEM_GetItemsTxt_nWidthAndHeight (006286c0) as the game inlines it: ITEM_SetSocketCount 0062be00.
 static inline void ITEM_GetItemsTxt_nWidthAndHeightInline(D2UnitStrc * pUnit, uint8_t * pWidth, uint8_t * pHeight) {
-    if (!(pUnit && pUnit->eUnitType == UNIT_ITEM)) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM)) {
       return;
     }
 
@@ -46,7 +46,7 @@ static inline void ITEM_GetItemsTxt_nWidthAndHeightInline(D2UnitStrc * pUnit, ui
 }
 
 static D2_FORCEINLINE eD2ItemFlag ITEM_GetItemData_eD2ItemFlagInline(D2UnitStrc * pUnit) {
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
       return pUnit->pUnitData.pUnitDataItem->dwItemFlags;
     }
 
@@ -56,7 +56,7 @@ static D2_FORCEINLINE eD2ItemFlag ITEM_GetItemData_eD2ItemFlagInline(D2UnitStrc 
 // An item-data flag test as the game inlines it: ITEMS_CalcTransactionCost 0062efb0 reads the
 // flags without a null check on the unit.
 static inline uint32_t ITEM_CheckItemDataFlagInline(D2UnitStrc * pItem, eD2ItemFlag eItemFlag) {
-    if (pItem->eUnitType == UNIT_ITEM && pItem->pUnitData.pUnitDataItem) {
+    if (pItem->eUnitType == eD2UnitType::UNIT_ITEM && pItem->pUnitData.pUnitDataItem) {
       return static_cast<uint32_t>(pItem->pUnitData.pUnitDataItem->dwItemFlags & eItemFlag);
     }
 
@@ -96,14 +96,14 @@ static inline uint32_t BITMANIP_ReadInline(D2BitBufferStrc * pBitBuffer, int32_t
 }
 
 static inline void SetMagixPrefixInline(D2UnitStrc * pUnit, int32_t wMagicPrefix, int32_t nIndex) {
-    if (pUnit && pUnit->eUnitType == UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && pUnit->pUnitData.pUnitDataItem) {
       pUnit->pUnitData.pUnitDataItem->wMagicPrefix[nIndex] = wMagicPrefix;
     }
 }
 
 // Whether an item lies on the floor (on the ground or still dropping).
 static inline BOOL ITEMS_IsOnGroundInline(D2UnitStrc * pItem) {
-    if (pItem && (pItem->eAnimMode.eItemMode == Ground || pItem->eAnimMode.eItemMode == Dropped)) {
+    if (pItem && (pItem->eAnimMode.eItemMode == eD2ItemAnimMode::Ground || pItem->eAnimMode.eItemMode == eD2ItemAnimMode::Dropped)) {
       return TRUE;
     }
 

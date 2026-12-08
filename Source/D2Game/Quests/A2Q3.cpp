@@ -10,19 +10,9 @@
 #include "Source/D2Game/D2GameRoot.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2QuestDataA2Q3Strc) == 0xa0, "D2_NEW_AT(D2QuestDataA2Q3Strc): the 32-bit layout must be the 0xa0 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpExecuteOnUnitFunction
 #define RECON_FPTD_fpExecuteOnUnitFunction
@@ -39,13 +29,13 @@ namespace D2Game::Quests::QUESTS::A2Q3 {
 BOOL __fastcall Q11_NotifyTaintedSunComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
     /* GetQuestState(buf, A2Q3, 0xf=FinishedInPreviousGame) - done in a prior game?
                           */ /* GetQuestState(buf, A2Q3, 0xd=JustCompleted) - if set, skip (msg already
-                         pushed) */ /* GetQuestState(buf, A2Q3, 0xe=CannotCompleteQuestInGame) - if set, skip */ if (BVar2 || (BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_FinishedInPreviousGame) , BVar2 != 0)) {
-      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+                         pushed) */ /* GetQuestState(buf, A2Q3, 0xe=CannotCompleteQuestInGame) - if set, skip */ if (BVar2 || (BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_FinishedInPreviousGame) , BVar2 != 0)) {
+      BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
       if (!BVar2) {
-        BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_CannotCompleteQuestInGame);
+        BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         if (!BVar2) {
           return 0;
         }
@@ -74,13 +64,13 @@ void __fastcall Q11_Callback10_PlayerLeavesGame(D2QuestDataStrc * pQuestData, D2
 BOOL __fastcall Q11_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
     if (bQuestState != 1) {
       /* GetQuestState(buf, A2Q3, 1=RewardAwaits) - reward pending? then leave alone
-                          */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+                          */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
       if (bQuestState != 1) {
         /* SetQuestState(buf, A2Q3, 0xe=CannotCompleteQuestInGame) - player missed it:
-                         lock out self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_CannotCompleteQuestInGame);
+                         lock out self game */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
         QUEST_SendQuestStatePacket(pUnit, 10, 0);
       }
     }
@@ -95,7 +85,7 @@ BOOL __fastcall Q11_SetCannotComplete(::SGAMEDATA * pGame, D2UnitStrc * pUnit, v
 BOOL __fastcall Q11_PropagateRewardToParty(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     /* GetQuestState(buf, A2Q3, 0xd=JustCompleted) - only propagate reward if self
                          player just completed it */ D2BitBufferStrc* pQuestRecord = GetQuestBitBuffer(pGame, pUnit);
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
     if (BVar2) {
       uint16_t nPartyId;
       nPartyId = UNIT::SUnit::GetPartyId(pUnit);
@@ -157,13 +147,13 @@ BOOL __fastcall Q11_SendSunRestoredPacket(::SGAMEDATA * pGame, D2UnitStrc * pUni
 // or class 0xb1 with the quest's stateFlag set. Read-only on the quest record.
 // 1.14d mac: 00224422
 bool __fastcall Q11_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return false;
     }
 
     /* GetQuestState(buf, nQuestIdReal=A2Q3, 1=RewardAwaits) - gossip enabled only
-                         while reward pending */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits);
+                         while reward pending */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar1 == 1 && (nTargetClassId == 0xb0 || nTargetClassId == 0xaf || nTargetClassId == 0xc6 || nTargetClassId == 199 || nTargetClassId == 0xb1 || nTargetClassId == 0xca || nTargetClassId == 0xf4 || nTargetClassId == 0xd2 || nTargetClassId == 200 || nTargetClassId == 0xc9)) {
       return true;
     }
@@ -195,14 +185,14 @@ void __fastcall Q11_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       nTargetClassId = pQuestArgs->pTarget->nClassId;
     }
 
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState) {
       AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 3);
       return;
     }
 
     /* GetQuestState(buf, A2Q3, 0xe=CannotCompleteQuestInGame) - locked out -> no
-                         gossip */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_CannotCompleteQuestInGame);
+                         gossip */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
     if (bQuestState) {
       return;
     }
@@ -225,7 +215,7 @@ void __fastcall Q11_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2Quest
       }
 
       /* GetQuestState(buf, nQuestIdReal=A2Q3, 0=Completed) - if already done, no
-                         progress gossip */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, QUESTSTATE_Completed);
+                         progress gossip */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_Completed);
       if (bQuestState == 1) {
         return;
       }
@@ -350,29 +340,29 @@ bool __fastcall Q11_SequenceFilter(D2QuestDataStrc * pQuestData) {
 BOOL __fastcall Q11_UpdateQuestRecord(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pDVar1 = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pDVar1->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
     if (BVar2 == 1) {
       return 0;
     }
 
-    /* GetQuestState(buf, A2Q3, 1=RewardAwaits) - skip sync if reward pending */ BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+    /* GetQuestState(buf, A2Q3, 1=RewardAwaits) - skip sync if reward pending */ BVar2 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar2 == 1) {
       return 0;
     }
 
-    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheTaintedSun);
+    D2QuestDataStrc* pDVar3 = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
     if (!pDVar3) {
       return 0;
     }
     if (pDVar3->nStateFlag >= 1) {
-      /* SetQuestState(buf, A2Q3, 2=Step0x02) - any progress: mark sub-state 2 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Step0x02);
+      /* SetQuestState(buf, A2Q3, 2=Step0x02) - any progress: mark sub-state 2 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Step0x02);
     }
     if (pDVar3->nStateFlag == 2) {
-      /* SetQuestState(buf, A2Q3, 3=Step0x03) - stateFlag==2: mark sub-state 3 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Step0x03);
+      /* SetQuestState(buf, A2Q3, 3=Step0x03) - stateFlag==2: mark sub-state 3 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Step0x03);
       return 0;
     }
     if (pDVar3->nStateFlag == 3) {
-      /* SetQuestState(buf, A2Q3, 4=Step0x04) - stateFlag==3: mark sub-state 4 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Step0x04);
+      /* SetQuestState(buf, A2Q3, 4=Step0x04) - stateFlag==3: mark sub-state 4 */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Step0x04);
     }
 
     return 0;
@@ -409,22 +399,22 @@ void __fastcall Q11_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     ::SGAMEDATA* pGame = pQuestArgs->pGame;
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer);
     D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed);
+    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
     /* GetQuestState(buf, A2Q3, 1=RewardAwaits) -> if Completed|RewardAwaits,
-                         SetQuestRecordState JustCompleted */ if (bQuestState == 1 || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits) , bQuestState == 1)) {
+                         SetQuestRecordState JustCompleted */ if (bQuestState == 1 || (bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits) , bQuestState == 1)) {
       /* SetQuestRecordState(game, A2Q3, 0xd=JustCompleted) - already finished:
-                         re-trigger completion */ QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+                         re-trigger completion */ QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
       return;
     }
 
     /* GetQuestState(buf, A2Q3, 2=Step0x02) - only resume if quest already started
-                          */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Step0x02);
+                          */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Step0x02);
     if (bQuestState != 1) {
       return;
     }
 
     Q11_OnPlayerInteract(pQuestData, pQuestArgs->pPlayer);
-    /* GetQuestState(buf, A2Q3, 4=Step0x04) - set -> stateFlag=3 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Step0x04);
+    /* GetQuestState(buf, A2Q3, 4=Step0x04) - set -> stateFlag=3 */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Step0x04);
     if (bQuestState) {
       pQuestData->nStateFlagPrev = 2;
       pQuestData->nStateFlag = 3;
@@ -432,7 +422,7 @@ void __fastcall Q11_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
     }
 
     /* GetQuestState(buf, A2Q3, 3=Step0x03) - set -> stateFlag=2, else stateFlag=1
-                          */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Step0x03);
+                          */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Step0x03);
     if (bQuestState) {
       pQuestData->nStateFlagPrev = 2;
       pQuestData->nStateFlag = 2;
@@ -454,21 +444,21 @@ BOOL __fastcall Q11_CheckViperAmuletRoomComplete(::SGAMEDATA * pGame, D2UnitStrc
     D2UnitDataPlayerStrc* pQuestData = D2Common::Units::GetPlayerData(pUnit);
     D2BitBufferStrc* pBitBuffer = pQuestData->pQuestRecord[pGame->nDifficulty];
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheTaintedSun);
+    D2QuestDataStrc* pPlayerData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
     if (pRoom && pPlayerData) {
       eD2LevelId eRoomLevelId;
       pA2Q3SpecificData = pPlayerData->pQuestSpecificData.pA2Q3;
       eRoomLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
       if (pA2Q3SpecificData->nAltarLevelId == eRoomLevelId) {
-        /* GetQuestState(buf, A2Q3, 0=Completed) - skip if already done */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed);
+        /* GetQuestState(buf, A2Q3, 0=Completed) - skip if already done */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
         if (bQuestState != 1) {
           /* GetQuestState(buf, A2Q3, 0xf=FinishedInPreviousGame) - skip if finished in a
-                         prior game */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_FinishedInPreviousGame);
+                         prior game */ bQuestState = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
           if (bQuestState != 1) {
             /* SetQuestState(buf, A2Q3, 0xd=JustCompleted) - in altar room: grant completion
-                         credit */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+                         credit */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
             /* SetQuestState(buf, A2Q3, 1=RewardAwaits) - reward now pending for self player
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
           }
         }
       }
@@ -503,7 +493,7 @@ namespace D2Game::Quests::QUESTS::A2Q3 {
 BOOL __fastcall Q11_PlayCompletionSound(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     /* GetQuestState(buf, A2Q3, 0xd=JustCompleted) - play complete sound only on the
                          just-finished tick */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+    BOOL BVar2 = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
     if (BVar2) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x34, pUnit);
     }
@@ -522,12 +512,12 @@ BOOL __fastcall Q11_CountPlayersNeedingViperAmulet(::SGAMEDATA * pGame, D2UnitSt
       BOOL bCompleted;
       pQuestData = ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, 0x20747368);
       if (!pQuestData) {
-        /* GetQuestState(buf, questId 0xa=QUEST_TheHoradricStaff/A2Q2, 0=Completed) -
+        /* GetQuestState(buf, questId 0xa=eD2Quests::QUEST_TheHoradricStaff/A2Q2, 0=Completed) -
                          NOTE: checks the *Horadric Staff* quest, not A2Q3; only count reward if A2Q2
                          not yet done */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-        bCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheHoradricStaff, QUESTSTATE_Completed);
+        bCompleted = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheHoradricStaff, eD2QuestState::QUESTSTATE_Completed);
         if (!bCompleted) {
-          pPlayerData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheTaintedSun);
+          pPlayerData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
           if (pPlayerData) {
             pPlayerData->pQuestSpecificData.pA2Q3->nViperAmuletDropCount++;
           }
@@ -542,25 +532,25 @@ BOOL __fastcall Q11_CountPlayersNeedingViperAmulet(::SGAMEDATA * pGame, D2UnitSt
 // Slot from objects.txt OperateFn 24.
 // 1.14d mac: 00224eb4
 BOOL __fastcall OBJOP_A2Q3_ActivateTaintedSunAltar(D2ObjectOperateFnArg * pOperation) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, QUESTINT_TheTaintedSun);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pOperation->sArg.pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
     if (!pQuestData) {
       return 0;
     }
 
     D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pOperation->sArg.pGame, pOperation->pAttacker);
-    if ((D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits) == 1 || D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed) == 1) && (D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheHoradricStaff, QUESTSTATE_Completed) == 1 || ITEMS::Items::Drop::HasQuestItem(pOperation->sArg.pGame, pOperation->pAttacker, 0x20706976) || ITEMS::Items::Drop::HasQuestItem(pOperation->sArg.pGame, pOperation->pAttacker, 0x20747368))) {
+    if ((D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits) == 1 || D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed) == 1) && (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheHoradricStaff, eD2QuestState::QUESTSTATE_Completed) == 1 || ITEMS::Items::Drop::HasQuestItem(pOperation->sArg.pGame, pOperation->pAttacker, 0x20706976) || ITEMS::Items::Drop::HasQuestItem(pOperation->sArg.pGame, pOperation->pAttacker, 0x20747368))) {
       UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
       return 0;
     }
 
     D2UnitStrc* pObject = pOperation->sArg.pVictim;
-    if (D2Common::Units::GetAnimModeInline(pObject) != eD2ObjectAnimMode_ns::Neutral) {
+    if (D2Common::Units::GetAnimModeInline(pObject) != eD2ObjectAnimMode::Neutral) {
       return 0;
     }
 
     D2QuestDataA2Q3Strc* pQuestSpecific = pQuestData->pQuestSpecificData.pA2Q3;
     if (!pQuestData->bIsNotIntroduction) {
-      D2Common::Units::ChangeAnimMode(pObject, static_cast<int32_t>(eD2ObjectAnimMode_ns::Operating));
+      D2Common::Units::ChangeAnimMode(pObject, static_cast<int32_t>(eD2ObjectAnimMode::Operating));
       pQuestSpecific->nViperAmuletUpdateFlag = 2;
       pQuestSpecific->nViperAmuletDropCount = 0;
       pQuestSpecific->bTaintedSunStartedFailed = true;
@@ -570,20 +560,20 @@ BOOL __fastcall OBJOP_A2Q3_ActivateTaintedSunAltar(D2ObjectOperateFnArg * pOpera
       pOperation->sArg.pVictim->dwDropItemCode = 0x20706976;
       int nDroppedItemCount = 0;
       for (int i = 0; i < pQuestSpecific->nViperAmuletDropCount; i++) {
-        D2UnitStrc* pItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_UNIQUE, &nDropLevelId, nullptr, -1, 0);
+        D2UnitStrc* pItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_UNIQUE, &nDropLevelId, nullptr, -1, 0);
         if (pItem) {
-          D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, ITEMFLAG_IDENTIFIED, 1);
+          D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 1);
           nDroppedItemCount++;
         }
       }
 
-      Objects::ObjectsMode::RollChestDrops(pOperation, QUALITY_MAGIC);
+      Objects::ObjectsMode::RollChestDrops(pOperation, eD2ItemQuality::QUALITY_MAGIC);
       int nGoldDrops = D2_SeedRoll(GetQuestControlSeed(pOperation->sArg.pGame)) % 5 + 5;
       for (int i = 0; i < nGoldDrops; i++) {
-        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, QUALITY_NORMAL);
+        Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, eD2ItemQuality::QUALITY_NORMAL);
       }
 
-      D2QuestDataStrc* pStaffQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheHoradricStaff);
+      D2QuestDataStrc* pStaffQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheHoradricStaff);
       if (pStaffQuest) {
         pStaffQuest->pQuestSpecificData.pA2Q2->nVipCount += nDroppedItemCount;
       }
@@ -594,7 +584,7 @@ BOOL __fastcall OBJOP_A2Q3_ActivateTaintedSunAltar(D2ObjectOperateFnArg * pOpera
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pObject);
     pQuestSpecific->pAltarRoom = pRoom;
     pQuestSpecific->nAltarLevelId = static_cast<int32_t>(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom));
-    D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode_ns::Operating));
+    D2Common::Units::ChangeAnimMode(pOperation->sArg.pVictim, static_cast<int32_t>(eD2ObjectAnimMode::Operating));
     pQuestSpecific->nViperAmuletUpdateFlag = 2;
     pQuestSpecific->bViperAmuletInitialized = true;
     pQuestSpecific->nViperAmuletUnitGUID = D2Common::Units::GetGUIDInline(pOperation->sArg.pVictim);
@@ -615,38 +605,38 @@ BOOL __fastcall OBJOP_A2Q3_ActivateTaintedSunAltar(D2ObjectOperateFnArg * pOpera
     pQuestSpecific->nViperAmuletDropCount = 0;
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pOperation->sArg.pGame, 0, pOperation->pAttacker, (::fpExecuteOnUnitFunction)Q11_CountPlayersNeedingViperAmulet);
     if (pQuestData->bIsNotIntroduction) {
-      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_Completed)) {
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
-        D2Common::QuestRecord::SetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
-        D2Common::QuestRecord::UnsetQuestState(pBitBuffer, QUEST_TheTaintedSun, QUESTSTATE_CannotCompleteQuestInGame);
+      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed)) {
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
+        D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
+        D2Common::QuestRecord::UnsetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame);
       }
 
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pOperation->sArg.pGame, 0, pOperation->sArg.pVictim, (::fpExecuteOnUnitFunction)Q11_CheckViperAmuletRoomComplete);
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pOperation->sArg.pGame, 0, pOperation->sArg.pVictim, (::fpExecuteOnUnitFunction)Q11_PropagateRewardToParty);
       UNIT::SUnit::IteratePlayerOrMonsterUnits(pOperation->sArg.pGame, 0, pOperation->sArg.pVictim, (::fpExecuteOnUnitFunction)Q11_PlayCompletionSound);
-      QUEST_SetQuestRecordState(pOperation->sArg.pGame, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted);
+      QUEST_SetQuestRecordState(pOperation->sArg.pGame, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted);
     }
 
     int32_t nLevelId = static_cast<int32_t>(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pQuestSpecific->pAltarRoom));
     pOperation->sArg.pVictim->dwDropItemCode = 0x20706976;
     int nDroppedItemCount = 0;
     for (int i = 0; i < pQuestSpecific->nViperAmuletDropCount; i++) {
-      D2UnitStrc* pItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, QUALITY_UNIQUE, &nLevelId, nullptr, -1, 0);
+      D2UnitStrc* pItem = ITEMS::Items::Drop::ITEM_RewardItemToDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, eD2ItemQuality::QUALITY_UNIQUE, &nLevelId, nullptr, -1, 0);
       if (pItem) {
-        D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, ITEMFLAG_IDENTIFIED, 1);
+        D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 1);
         nDroppedItemCount++;
       }
     }
 
-    D2QuestDataStrc* pStaffQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, QUESTINT_TheHoradricStaff);
+    D2QuestDataStrc* pStaffQuest = GetQuestDataByQuestNoInternal(pQuestData->pGame, eD2QuestsInternal::QUESTINT_TheHoradricStaff);
     if (pStaffQuest) {
       pStaffQuest->pQuestSpecificData.pA2Q2->nVipCount += nDroppedItemCount;
     }
 
-    Objects::ObjectsMode::RollChestDrops(pOperation, QUALITY_MAGIC);
+    Objects::ObjectsMode::RollChestDrops(pOperation, eD2ItemQuality::QUALITY_MAGIC);
     int nGoldDrops = D2_SeedRoll(GetQuestControlSeed(pOperation->sArg.pGame)) % 5 + 5;
     for (int i = 0; i < nGoldDrops; i++) {
-      Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, QUALITY_NORMAL);
+      Objects::ObjectsMode::SpawnDrop(pOperation->sArg.pGame, pOperation->sArg.pVictim, 0x20646c67, eD2ItemQuality::QUALITY_NORMAL);
     }
 
     UNIT::SUnit::IteratePlayerOrMonsterUnits(pQuestData->pGame, 0, nullptr, (::fpExecuteOnUnitFunction)Q11_SetCannotComplete);
@@ -663,7 +653,7 @@ void __fastcall Q11_InitTaintedSunForAct(::SGAMEDATA * pGame, char nActNo) {
       return;
     }
 
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, QUESTINT_TheTaintedSun);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
     if (!pQuestData) {
       return;
     }
@@ -681,7 +671,7 @@ void __fastcall Q11_InitTaintedSunForAct(::SGAMEDATA * pGame, char nActNo) {
 // A2Q3 - Q11_GetTaintedSunFlag: accessor returning the A2Q3 bTaintedSunStartedFailed flag (low byte) from the
 // quest-specific data, or 0 if quest data missing. Read-only.
 uint8_t __fastcall Q11_GetTaintedSunFlag(D2QuestDataStrc * pCallerQuestData) {
-    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pCallerQuestData->pGame, QUESTINT_TheTaintedSun);
+    D2QuestDataStrc* pQuestData = GetQuestDataByQuestNoInternal(pCallerQuestData->pGame, eD2QuestsInternal::QUESTINT_TheTaintedSun);
     if (pQuestData) {
       return pQuestData->pQuestSpecificData.pA2Q3->bTaintedSunStartedFailed;
     }
@@ -729,7 +719,7 @@ void __fastcall Q11_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     if (bScrollRead) {
       ::SGAMEDATA* pGame = pQuestArgs->pGame;
       D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pQuestArgs->pPlayer)->pQuestRecord[pGame->nDifficulty];
-      if (pQuestData->nStateFlag != 5 && pQuestData->bIsNotIntroduction == 1 && D2Common::QuestRecord::GetQuestState(pQuestRecord, pQuestData->nQuestIdReal, QUESTSTATE_JustCompleted)) {
+      if (pQuestData->nStateFlag != 5 && pQuestData->bIsNotIntroduction == 1 && D2Common::QuestRecord::GetQuestState(pQuestRecord, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_JustCompleted)) {
         pQuestData->nQuestPacketFlags = 0;
         QUEST_SetStateAndBroadcast(pQuestData, 0xd, nullptr, (::fpExecuteOnUnitFunction)Q11_NotifyTaintedSunComplete, 0);
         QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q3.cpp", 0xdc);
@@ -742,12 +732,12 @@ void __fastcall Q11_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       }
 
       QUEST_SendNpcGossipPacket(pQuestArgs->pGame, pQuestArgs->pPlayer, pQuestArgs->pTarget);
-      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, pQuestData->nQuestIdReal, QUESTSTATE_RewardAwaits)) {
-        D2Common::QuestRecord::SetQuestState(pQuestRecord, QUEST_TheTaintedSun, QUESTSTATE_Completed);
-        D2Common::QuestRecord::UnsetQuestState(pQuestRecord, QUEST_TheTaintedSun, QUESTSTATE_RewardAwaits);
+      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, pQuestData->nQuestIdReal, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+        D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
+        D2Common::QuestRecord::UnsetQuestState(pQuestRecord, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
         QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, D2Common::Units::GetGUIDInline(pQuestArgs->pPlayer));
         if (!pQuestData->bIsNotIntroduction) {
-          QUEST_SetQuestRecordState(pQuestData->pGame, QUEST_TheTaintedSun, QUESTSTATE_JustCompleted);
+          QUEST_SetQuestRecordState(pQuestData->pGame, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
         }
       }
     }
@@ -838,12 +828,12 @@ void __fastcall Q11_InitData(D2QuestDataStrc * pQuestData) {
     pQuestData->nStateFlag = 0;
     D2QuestDataA2Q3Strc* pQuestSpecificData = D2_NEW_POOL_AT(pGame->pMemoryPool, D2QuestDataA2Q3Strc, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a2q3.cpp", 0x323);
     pQuestData->pQuestSpecificData.pA2Q3 = pQuestSpecificData;
-    pQuestData->nQuestIdReal = QUEST_TheTaintedSun;
+    pQuestData->nQuestIdReal = eD2Quests::QUEST_TheTaintedSun;
     pQuestData->fpStatusFilter = 0;
     pQuestData->nInitNo = 4;
     pQuestData->fpActiveFilter = Q11_ActiveFilter;
     pQuestData->fpSequenceFilter = Q11_SequenceFilter;
-    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(QUEST_TheTaintedSun);
+    pQuestData->nSequenceQuestId = static_cast<eD2QuestsInternal>(eD2Quests::QUEST_TheTaintedSun);
     memset(pQuestSpecificData, 0, sizeof(*pQuestSpecificData));
     pQuestSpecificData->nViperAmuletUpdateFlag = 0;
     QUESTGUID_SetPlayerCountToZero(&pQuestSpecificData->sPlayerGUID);

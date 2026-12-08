@@ -6,9 +6,6 @@
 #include "Source/D2Win/D2WinList.h"
 #include "Source/D2Win/D2WinProgressBar.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpListEntryCallback
 #define RECON_FPTD_fpListEntryCallback
 typedef BOOL (__stdcall *fpListEntryCallback)(D2ControlMsg * pControlMsg);

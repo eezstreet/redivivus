@@ -23,9 +23,6 @@
 #include "Source/D2Client/UI/Dialog.data.h"
 #include "Source/D2Client/UI/Help.data.h"
 
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_FREE_AT
 #define D2_FREE_AT(p, szFile, nLine) Fog::Memory::FreeClientMemory((p), (szFile), (nLine), 0)
 #endif
@@ -41,7 +38,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(::D2DialogSubStrc) == 0x8, "D2_NEW_AT(D2DialogSubStrc): the 32-bit layout must be the 0x8 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2DialogStrc) == 0xb10, "D2_NEW_AT(D2DialogStrc): the 32-bit layout must be the 0xb10 bytes 1.14d allocates");
-
 
 #ifndef RECON_FPTD_fpDialogFunc
 #define RECON_FPTD_fpDialogFunc
@@ -152,7 +148,7 @@ static void UI_ScrollNpcMenuList(int32_t nScrollDelta, D2DialogStrc * pDialog) {
       }
     } while (!pDialog->aStringData[iSelectedIndex].nCallbackParam);
 
-    Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
     pDialog->nSelectedLine = iSelectedIndex;
 }
 
@@ -197,7 +193,7 @@ static int __stdcall DIALOG_HandleMouseDownEvent(D2DialogStrc * pDialog, D2UIMou
     pDialog->nSelectedLine = nErrorLine;
     pDialog->nHighlightFrame = nErrorLine;
     if (nErrorLine != nPrevHighlight && nErrorLine != -1) {
-      Sound::SOUND_PlaySound(SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
+      Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_PASS, nullptr, 0, 0, 0);
       return 1;
     }
 
@@ -242,7 +238,7 @@ void __stdcall INPUT_DialogMouseUp(D2UIMouseMsgStrc * pMsg) {
     D2DialogStrc* pDialog = gpDialogActual;
     int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
     int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
-    BOOL bMiniPanelFlag = ui::GetUIFlag(UI_MINIPANEL);
+    BOOL bMiniPanelFlag = ui::GetUIFlag(eD2UIvars::UI_MINIPANEL);
     if (!bMiniPanelFlag || (bMiniPanelFlag = MiniPanel::MINIPANEL_IsMouseInArea(nMouseX, nMouseY) , !bMiniPanelFlag)) {
       ::UIWidget* self;
       pMsg->bHandled = 1;
@@ -348,7 +344,7 @@ void __stdcall INPUT_DialogMouseDown(D2UIMouseMsgStrc * pMsg) {
       iResult = pDialog->pCoords2.x;
       nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
       if (nMouseX < iResult - 4 || nMouseX > pDialog->nBackgroundWidth + 4 + iResult || (iResult = pDialog->pCoords2.y , nMouseY < iResult - 4) || nMouseY > pDialog->nBackgroundHeight + 4 + iResult) {
-        bMiniPanelFlag = ui::GetUIFlag(UI_MINIPANEL);
+        bMiniPanelFlag = ui::GetUIFlag(eD2UIvars::UI_MINIPANEL);
         if (bMiniPanelFlag) {
           bMiniPanelFlag = MiniPanel::MINIPANEL_IsMouseInArea(nMouseX, nMouseY);
           if (bMiniPanelFlag) {
@@ -361,7 +357,7 @@ void __stdcall INPUT_DialogMouseDown(D2UIMouseMsgStrc * pMsg) {
             return;
           }
 
-          bMiniPanelFlag = ui::GetUIFlag(UI_NEWSTATS);
+          bMiniPanelFlag = ui::GetUIFlag(eD2UIvars::UI_NEWSTATS);
           if (bMiniPanelFlag) {
             bMiniPanelFlag = ui::UI_IsMouseOnStatButton(Path::DRAW_GetTypeOfBorder(), nMouseX, nMouseY);
             if (bMiniPanelFlag) {
@@ -371,7 +367,7 @@ void __stdcall INPUT_DialogMouseDown(D2UIMouseMsgStrc * pMsg) {
             }
           }
 
-          bMiniPanelFlag = ui::GetUIFlag(UI_NEWSKILLS);
+          bMiniPanelFlag = ui::GetUIFlag(eD2UIvars::UI_NEWSKILLS);
           if (!bMiniPanelFlag) {
             return;
           }
@@ -421,7 +417,7 @@ void __stdcall INPUT_DialogEscapeKey(D2UIMouseMsgStrc * pMsg) {
     D2DialogStrc* pDialogActual = gpDialogActual;
     if (!gpDialogActual->dwExtraParam3) {
       BOOL bChatBoxFlag;
-      bChatBoxFlag = ui::GetUIFlag(UI_CHATBOX);
+      bChatBoxFlag = ui::GetUIFlag(eD2UIvars::UI_CHATBOX);
       if (bChatBoxFlag) {
         return;
       }

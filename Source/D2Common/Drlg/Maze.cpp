@@ -12,10 +12,9 @@
 #include "Source/D2Common/Drlg/D2DrlgFileStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgLevelStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgRoomCoordsStrc.h"
+#include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Drlg/D2DrlgStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgTileGridStrc.h"
-#include "Source/D2Common/Drlg/D2DrlgVertexStrc.h"
 #include "Source/D2Common/Drlg/DrlgAnim.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/DrlgLogic.h"
@@ -33,28 +32,14 @@
 #include "Source/D2Common/Drlg/Drlg.data.h"
 #include "Source/D2Common/Drlg/OutPlace.data.h"
 #include "Source/D2Common/Skills/Skills.inline.h"
+#include "Source/D2Headers/d2_pool.h"
 
 #ifndef RECON_FPTD_fpDrlgMazeFindEdgeRoom
 #define RECON_FPTD_fpDrlgMazeFindEdgeRoom
 typedef D2RoomExStrc * (__fastcall *fpDrlgMazeFindEdgeRoom)(D2DrlgLevelStrc * pLevel);
 #endif
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
-
 static_assert(sizeof(void*) != 4 || sizeof(::D2DrlgLevelLinkNodeStrc) == 0x10, "D2_NEW_AT(D2DrlgLevelLinkNodeStrc): the 32-bit layout must be the 0x10 bytes 1.14d allocates");
-
 
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -83,7 +68,6 @@ typedef int (__fastcall *fpLevelDataFn1)(D2DrlgLevelPlacementStrc * pLevelUnknow
 #define RECON_FPTD_fpLevelDataFn2
 typedef uint8_t (__fastcall *fpLevelDataFn2)(D2DrlgLevelStrc * pDrlgLevel, int nNodeIndex, int * param_1_00);
 #endif
-
 
 namespace D2Common::Drlg {
 
@@ -229,16 +213,16 @@ static D2RoomExStrc * __stdcall DRLGMAZE_PickRoomPreset(D2RoomExStrc * pRoomEx, 
     int nVariant = -1;
     for (D2DrlgOrthStrc* pOrth = pRoomEx->pOrth; pOrth; pOrth = pOrth->pNext) {
       switch (pOrth->neDrlgDirection) {
-        case DIRECTION_SOUTHEAST:
+        case eDrlgDirection::DIRECTION_SOUTHEAST:
           nPresetIndex |= 1;
           break;
-        case DIRECTION_NORTHEAST:
+        case eDrlgDirection::DIRECTION_NORTHEAST:
           nPresetIndex |= 8;
           break;
-        case DIRECTION_SOUTHWEST:
+        case eDrlgDirection::DIRECTION_SOUTHWEST:
           nPresetIndex |= 2;
           break;
-        case DIRECTION_NORTHWEST:
+        case eDrlgDirection::DIRECTION_NORTHWEST:
           nPresetIndex |= 4;
           break;
       }
@@ -382,7 +366,7 @@ void __stdcall DRLGMAZE_PickRoomPresets(D2RoomExStrc * pRoomEx) {
           sNewSeed = D2_SeedRoll(&pNeighbor->sSeed);
           if ((int)(sNewSeed % 1000) < pMazeTxt->Merge) {
             nDirection = GetDirectionFromCoordinates(&pNeighbor->sCoords, &pRoomEx->sCoords);
-            if (nDirection != DIRECTION_INVALID) {
+            if (nDirection != eDrlgDirection::DIRECTION_INVALID) {
               DrlgRoom::DRLGROOMEX_AllocNodesForBothRoomEx(pNeighbor, pRoomEx, static_cast<int32_t>(nDirection));
               DRLGMAZE_PickRoomPreset(pNeighbor, 1);
             }
@@ -817,7 +801,7 @@ static D2RoomExStrc * DRLGMAZE_FindTopMostRoom(D2DrlgLevelStrc * pLevel) {
     D2RoomExStrc* pTopMost = 0;
     for (pRoomEx = pLevel->pRoomExFirst; pRoomEx; pRoomEx = pRoomEx->pRoomExNext) {
       if (!pTopMost || pRoomEx->sCoords.WorldPosition.y < pTopMost->sCoords.WorldPosition.y) {
-        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, DIRECTION_NORTHEAST);
+        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, eDrlgDirection::DIRECTION_NORTHEAST);
         if (bCanPlace) {
           pTopMost = pRoomEx;
         }
@@ -835,7 +819,7 @@ D2RoomExStrc * __fastcall DRLGMAZE_FindLeftMostRoom(D2DrlgLevelStrc * pLevel) {
     D2RoomExStrc* pLeftMost = 0;
     for (pRoomEx = pLevel->pRoomExFirst; pRoomEx; pRoomEx = pRoomEx->pRoomExNext) {
       if (!pLeftMost || pRoomEx->sCoords.WorldPosition.x < pLeftMost->sCoords.WorldPosition.x) {
-        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, DIRECTION_SOUTHEAST);
+        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, eDrlgDirection::DIRECTION_SOUTHEAST);
         if (bCanPlace) {
           pLeftMost = pRoomEx;
         }
@@ -853,7 +837,7 @@ D2RoomExStrc * __fastcall DRLGMAZE_FindRightMostRoom(D2DrlgLevelStrc * pLevel) {
     D2RoomExStrc* pRightMost = 0;
     for (pRoomEx = pLevel->pRoomExFirst; pRoomEx; pRoomEx = pRoomEx->pRoomExNext) {
       if (!pRightMost || pRoomEx->sCoords.WorldPosition.x > pRightMost->sCoords.WorldPosition.x) {
-        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, DIRECTION_SOUTHWEST);
+        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, eDrlgDirection::DIRECTION_SOUTHWEST);
         if (bCanPlace) {
           pRightMost = pRoomEx;
         }
@@ -871,7 +855,7 @@ D2RoomExStrc * __fastcall DRLGMAZE_FindBottomMostRoom(D2DrlgLevelStrc * pLevel) 
     D2RoomExStrc* pBottomMost = 0;
     for (pRoomEx = pLevel->pRoomExFirst; pRoomEx; pRoomEx = pRoomEx->pRoomExNext) {
       if (!pBottomMost || pRoomEx->sCoords.WorldPosition.y > pBottomMost->sCoords.WorldPosition.y) {
-        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, DIRECTION_NORTHWEST);
+        bCanPlace = DRLGMAZE_CanPlaceRoomInDirection(pRoomEx, eDrlgDirection::DIRECTION_NORTHWEST);
         if (bCanPlace) {
           pBottomMost = pRoomEx;
         }
@@ -1520,7 +1504,7 @@ static void DRLGMAZE_GenerateSewerLevel(D2DrlgLevelStrc * pDrlgLevelStrc) {
     }
 }; D2_STATIC_GUARD(gaDrlgSewerReplacements_B, "D2Common::Drlg::Maze::DRLGMAZE_GenerateSewerLevel::gaDrlgSewerReplacements_B");
 
-    const eDrlgDirection eDir = static_cast<eDrlgDirection>(((D2_SeedRoll(&pDrlgLevelStrc->sSeed) & 1) * 2) | static_cast<uint32_t>(DIRECTION_NORTHEAST));
+    const eDrlgDirection eDir = static_cast<eDrlgDirection>(((D2_SeedRoll(&pDrlgLevelStrc->sSeed) & 1) * 2) | static_cast<uint32_t>(eDrlgDirection::DIRECTION_NORTHEAST));
     uint32_t nVariant = D2_SeedRoll(&pDrlgLevelStrc->sSeed) & 3;
 
     switch (pDrlgLevelStrc->eD2LevelId) {
@@ -1528,7 +1512,7 @@ static void DRLGMAZE_GenerateSewerLevel(D2DrlgLevelStrc * pDrlgLevelStrc) {
         D2RoomExStrc* pRoomEx = DRLGMAZE_FindTopMostRoom(pDrlgLevelStrc);
         pRoomEx = DRLGMAZE_AllocRoomAndPickPreset(pRoomEx, TRUE, static_cast<eDrlgDirection>(1));
         pRoomEx = DRLGMAZE_AllocRoomAndPickPreset(pRoomEx, TRUE, static_cast<eDrlgDirection>(1));
-        DRLGMAZE_AllocRoomExAndPickPreset(pRoomEx, DIRECTION_SOUTHEAST, 0x14d, 0, 1);
+        DRLGMAZE_AllocRoomExAndPickPreset(pRoomEx, eDrlgDirection::DIRECTION_SOUTHEAST, 0x14d, 0, 1);
 
         pRoomEx = DRLGMAZE_FindRightMostRoom(pDrlgLevelStrc);
         pRoomEx = DRLGMAZE_AllocRoomAndPickPreset(pRoomEx, TRUE, static_cast<eDrlgDirection>(2));
@@ -2375,22 +2359,22 @@ static void __stdcall DRLGMAZE_GenerateBarracksLayout(D2DrlgLevelStrc * pDrlgLev
     D2RoomExStrc* pConnectorRoom = nullptr;
     switch (nJailExitVariant) {
       case 0:
-        pConnectorRoom = DRLGMAZE_AllocRoomExAndPickPreset(pJailRoom, DIRECTION_SOUTHWEST, 0xa7, 0, 1);
-        DrlgRoom::AllocDrlgOrth(&pConnectorRoom->pOrth, pJailLevel, DIRECTION_SOUTHWEST, 0);
+        pConnectorRoom = DRLGMAZE_AllocRoomExAndPickPreset(pJailRoom, eDrlgDirection::DIRECTION_SOUTHWEST, 0xa7, 0, 1);
+        DrlgRoom::AllocDrlgOrth(&pConnectorRoom->pOrth, pJailLevel, eDrlgDirection::DIRECTION_SOUTHWEST, 0);
         nOffsetX -= pConnectorRoom->sCoords.WorldPosition.x + pLvlMazeTxt->SizeX;
         nOffsetY += pJailLevel->sCoordinatesAndSize.WorldSize.y / 2 - pConnectorRoom->sCoords.WorldPosition.y;
         break;
 
       case 1:
-        pConnectorRoom = DRLGMAZE_AllocRoomExAndPickPreset(pJailRoom, DIRECTION_NORTHWEST, 0xa7, 1, 1);
-        DrlgRoom::AllocDrlgOrth(&pConnectorRoom->pOrth, pJailLevel, DIRECTION_NORTHWEST, 0);
+        pConnectorRoom = DRLGMAZE_AllocRoomExAndPickPreset(pJailRoom, eDrlgDirection::DIRECTION_NORTHWEST, 0xa7, 1, 1);
+        DrlgRoom::AllocDrlgOrth(&pConnectorRoom->pOrth, pJailLevel, eDrlgDirection::DIRECTION_NORTHWEST, 0);
         nOffsetX += pJailLevel->sCoordinatesAndSize.WorldSize.x / 2 - pConnectorRoom->sCoords.WorldPosition.x - 6;
         nOffsetY -= pConnectorRoom->sCoords.WorldPosition.y + pLvlMazeTxt->SizeY;
         break;
 
       case 2:
-        pConnectorRoom = DRLGMAZE_AllocRoomExAndPickPreset(pJailRoom, DIRECTION_SOUTHEAST, 0xa7, 2, 1);
-        DrlgRoom::AllocDrlgOrth(&pConnectorRoom->pOrth, pJailLevel, DIRECTION_SOUTHEAST, 0);
+        pConnectorRoom = DRLGMAZE_AllocRoomExAndPickPreset(pJailRoom, eDrlgDirection::DIRECTION_SOUTHEAST, 0xa7, 2, 1);
+        DrlgRoom::AllocDrlgOrth(&pConnectorRoom->pOrth, pJailLevel, eDrlgDirection::DIRECTION_SOUTHEAST, 0);
         nOffsetX += pJailLevel->sCoordinatesAndSize.WorldSize.x - pConnectorRoom->sCoords.WorldPosition.x;
         nOffsetY += pJailLevel->sCoordinatesAndSize.WorldSize.y / 2 - pConnectorRoom->sCoords.WorldPosition.y + 1;
         break;
@@ -2444,10 +2428,10 @@ static void DRLGMAZE_GenerateRiverOfFlames(D2DrlgLevelStrc * pDrlgLevelStrc) {
 
     D2DrlgLevelStrc* pChaosLevel = GetLevelAndAlloc(pDrlgLevelStrc->pDrlg, 0x6c);
     D2RoomExStrc* pParentRoom = DRLGMAZE_FindBottomMostRoom(pDrlgLevelStrc);
-    DRLGMAZE_AllocRoomExAndPickPreset(pParentRoom, DIRECTION_NORTHWEST, 0x354, -1, 1);
+    DRLGMAZE_AllocRoomExAndPickPreset(pParentRoom, eDrlgDirection::DIRECTION_NORTHWEST, 0x354, -1, 1);
     pParentRoom = DRLGMAZE_FindTopMostRoom(pDrlgLevelStrc);
-    D2RoomExStrc* pBridgeRoom1 = DRLGMAZE_AllocRoomExAndPickPreset(pParentRoom, DIRECTION_NORTHEAST, 0x357, -1, 1);
-    D2RoomExStrc* pBridgeRoom2 = AllocateRoomEx(pBridgeRoom1, DIRECTION_NORTHEAST, FALSE);
+    D2RoomExStrc* pBridgeRoom1 = DRLGMAZE_AllocRoomExAndPickPreset(pParentRoom, eDrlgDirection::DIRECTION_NORTHEAST, 0x357, -1, 1);
+    D2RoomExStrc* pBridgeRoom2 = AllocateRoomEx(pBridgeRoom1, eDrlgDirection::DIRECTION_NORTHEAST, FALSE);
     if (pBridgeRoom2) {
       D2DrlgPresetRoomStrc* pPreset = pBridgeRoom2->pRoomExData.pRoomExDataPreset;
       pPreset->nFlags |= 2;
@@ -2455,7 +2439,7 @@ static void DRLGMAZE_GenerateRiverOfFlames(D2DrlgLevelStrc * pDrlgLevelStrc) {
       pPreset->nPickedFile = -1;
     }
 
-    D2RoomExStrc* pBridgeRoom3 = AllocateRoomEx(pBridgeRoom2, DIRECTION_NORTHEAST, FALSE);
+    D2RoomExStrc* pBridgeRoom3 = AllocateRoomEx(pBridgeRoom2, eDrlgDirection::DIRECTION_NORTHEAST, FALSE);
     if (pBridgeRoom3) {
       D2DrlgPresetRoomStrc* pPreset = pBridgeRoom3->pRoomExData.pRoomExDataPreset;
       pPreset->nFlags |= 2;
@@ -2463,7 +2447,7 @@ static void DRLGMAZE_GenerateRiverOfFlames(D2DrlgLevelStrc * pDrlgLevelStrc) {
       pPreset->nPickedFile = -1;
     }
 
-    DrlgRoom::AllocDrlgOrth(&pBridgeRoom3->pOrth, pChaosLevel, DIRECTION_NORTHEAST, 0);
+    DrlgRoom::AllocDrlgOrth(&pBridgeRoom3->pOrth, pChaosLevel, eDrlgDirection::DIRECTION_NORTHEAST, 0);
     int nOffsetX = pChaosLevel->sCoordinatesAndSize.WorldPosition.x + pBridgeRoom3->sCoords.WorldSize.x * 2 - pBridgeRoom3->sCoords.WorldPosition.x;
     int nOffsetY = pChaosLevel->sCoordinatesAndSize.WorldPosition.y + pChaosLevel->sCoordinatesAndSize.WorldSize.y - pBridgeRoom3->sCoords.WorldPosition.y;
     ReplaceRoom(pDrlgLevelStrc, gaDrlgRiverOfFlamesReplacements + (D2_SeedRoll(&pDrlgLevelStrc->sSeed) & 1), nullptr);
@@ -2680,7 +2664,7 @@ void __fastcall ForAllButDenOfEvil(D2DrlgLevelStrc * pLevel) {
         return;
     }
 
-    if (pLevel->eD2LevelId == LEVEL_DenOfEvil) {
+    if (pLevel->eD2LevelId == eD2LevelId::LEVEL_DenOfEvil) {
       return;
     }
 
@@ -2888,7 +2872,7 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
         RollRooms(pLevel);
         break;
       case 10:
-        DRLGMAZE_ExpandCatacombsLevel(pLevel, pLevel->eD2LevelId == LEVEL_CatacombsLevel1);
+        DRLGMAZE_ExpandCatacombsLevel(pLevel, pLevel->eD2LevelId == eD2LevelId::LEVEL_CatacombsLevel1);
         ActualLevelGeneration(pLevel);
         DRLGMAZE_ReplaceCatacombsRooms(pLevel);
         break;
@@ -2903,7 +2887,7 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
         DRLGMAZE_BuildRoomGrid(2, pLevel);
         break;
       case 17:
-        if (pLevel->eD2LevelId == LEVEL_ClawViperTempleLevel2) {
+        if (pLevel->eD2LevelId == eD2LevelId::LEVEL_ClawViperTempleLevel2) {
           DRLGMAZE_SetRoomPreset(pRoomEx, 0x1e0, -1);
         } else {
           GenerateWolrdstoneAndTombs(pLevel);
@@ -2931,7 +2915,7 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
         DungeonRoll(pLevel);
         break;
       case 25:
-        if (pLevel->eD2LevelId == LEVEL_A3SewersLevel1) {
+        if (pLevel->eD2LevelId == eD2LevelId::LEVEL_A3SewersLevel1) {
           DRLGMAZE_BuildRoomGrid(5, pLevel);
           if (!DRLGMAZE_ReplaceRoomPreset(pLevel, 0x2c5, 0x2df, -1)) {
             Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (char*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x849);
@@ -2966,7 +2950,7 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
         break;
       case 33:
         switch (static_cast<eD2LevelId>(pLevel->eD2LevelId)) {
-          case LEVEL_FrozenRiver:
+          case eD2LevelId::LEVEL_FrozenRiver:
             if (!pLevel->pRoomExFirst) {
               Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (char*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x85e);
               exit(-1);
@@ -2974,10 +2958,10 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
 
             DRLGMAZE_SetRoomPreset(pLevel->pRoomExFirst, Seed::UNIT_GetModuloFromSeed(&pRoomEx->pLevel->sSeed, 2) ? 0x40e : 0x40f, -1);
             break;
-          case LEVEL_DrifterCavern:
+          case eD2LevelId::LEVEL_DrifterCavern:
             DRLGMAZE_SetRoomPreset(pLevel->pRoomExFirst, 0x410, -1);
             break;
-          case LEVEL_IcyCellar:
+          case eD2LevelId::LEVEL_IcyCellar:
             DRLGMAZE_SetRoomPreset(pLevel->pRoomExFirst, 0x411, -1);
             break;
           default:
@@ -3005,10 +2989,10 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
     }
 
     switch (static_cast<eD2LevelId>(pLevel->eD2LevelId)) {
-      case LEVEL_Barracks:
+      case eD2LevelId::LEVEL_Barracks:
         DRLGMAZE_GenerateBarracksLayout(pLevel);
         break;
-      case LEVEL_RiverOfFlame:
+      case eD2LevelId::LEVEL_RiverOfFlame:
         DRLGMAZE_GenerateRiverOfFlames(pLevel);
         break;
       default:

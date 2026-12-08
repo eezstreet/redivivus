@@ -196,7 +196,7 @@ struct D2GSPacketClt0x12_CancelChanneledSkill {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketClt0x13_InteractWithEntity {
     /* 0x00 */ uint8_t nCmd; // 0x13 opcode
-    /* 0x01 */ uint32_t nUnitType; // eD2UnitType (<=UNIT_WARP)
+    /* 0x01 */ uint32_t nUnitType; // eD2UnitType (<=eD2UnitType::UNIT_WARP)
     /* 0x05 */ uint32_t nGUID; // target unit GUID
 }; D2_PACKED_END
 
@@ -528,14 +528,14 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketClt0x3C_SelectSkill {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketClt0x3D_ActivateObject {
     /* 0x00 */ uint8_t nCmd; // opcode 0x3D
-    /* 0x01 */ uint32_t dwObjectGUID; // GUID of UNIT_OBJECT to activate (door/shrine/chest/waypoint/quest)
+    /* 0x01 */ uint32_t dwObjectGUID; // GUID of eD2UnitType::UNIT_OBJECT to activate (door/shrine/chest/waypoint/quest)
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Game
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketClt0x3E_QuestItemPickup {
     /* 0x00 */ uint8_t nCmd; // opcode 0x3E
-    /* 0x01 */ uint32_t dwUnitGUID; // GUID of item/object for quest interaction (UNIT_ITEM type=4)
+    /* 0x01 */ uint32_t dwUnitGUID; // GUID of item/object for quest interaction (eD2UnitType::UNIT_ITEM type=4)
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Game
@@ -683,7 +683,7 @@ struct D2GSPacketClt0x54_StopRunning {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketClt0x58_MarkQuestDone {
     /* 0x00 */ uint8_t nCmd; // opcode 0x58
-    /* 0x01 */ uint16_t nQuestId; // quest index; must be < QUEST_ActIntroduced
+    /* 0x01 */ uint16_t nQuestId; // quest index; must be < eD2Quests::QUEST_ActIntroduced
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Game

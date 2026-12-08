@@ -14,9 +14,6 @@
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_fpDialogFunc
 #define RECON_FPTD_fpDialogFunc
 typedef int (__stdcall *fpDialogFunc)();
@@ -29,7 +26,7 @@ namespace D2Client::UI::Trade {
 
 // 1.14d mac: 000f49b9
 int __stdcall ConfirmExchange() {
-    Sound::SOUND_PlaySound(SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
     Dialog::FreeDialogStrc(Dialog::gpTradeAgreeDialog);
     Dialog::gpTradeAgreeDialog = 0;
     g_nTradeWindowState = 3;
@@ -39,7 +36,7 @@ int __stdcall ConfirmExchange() {
 
 // 1.14d mac: 000f4924
 int __stdcall TRADE_GetPlayerGoldAmount() {
-    Sound::SOUND_PlaySound(SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
     Dialog::FreeDialogStrc(Dialog::gpTradeAgreeDialog);
     Dialog::gpTradeAgreeDialog = 0;
     g_nTradeWindowState = 7;
@@ -68,7 +65,7 @@ int __stdcall DrawAgreeToTrade() {
 
 // 1.14d mac: 000f4a43
 int __stdcall TRADE_GetPartnerGoldAmount() {
-    Sound::SOUND_PlaySound(SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
+    Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SELECT, nullptr, 0, 0, 0);
     Dialog::FreeDialogStrc(Dialog::gpTradeCancelDialog);
     Dialog::gpTradeCancelDialog = 0;
     g_nTradeWindowState = 7;
@@ -131,8 +128,8 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x77_TRADEREQUEST(uint8_t * pBytes) {
 
       case 0:
         if (!g_nTradeWindowState) {
-          if (!ui::GetUIFlag(UI_MPTRADE)) {
-            if (!ui::SetUIFlag(UI_MPTRADE, UI_SET, 0)) {
+          if (!ui::GetUIFlag(eD2UIvars::UI_MPTRADE)) {
+            if (!ui::SetUIFlag(eD2UIvars::UI_MPTRADE, eD2UIvarsSetType::UI_SET, 0)) {
               TRADE_CloseTrade();
               return;
             }
@@ -155,7 +152,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x77_TRADEREQUEST(uint8_t * pBytes) {
         return;
 
       case 10: {
-        D2UnitStrc* pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gnTradeGoldUpdateBuffer, UNIT_PLAYER);
+        D2UnitStrc* pUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gnTradeGoldUpdateBuffer, eD2UnitType::UNIT_PLAYER);
         if (pUnit) {
           UNIT::UnitSnd::UNITSND_PlayPlayerSound(pUnit, 0x17);
         }
@@ -170,13 +167,13 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x77_TRADEREQUEST(uint8_t * pBytes) {
             return;
           }
 
-          if (Dialog::GetDialogCounter() || !DrawAgreeToTrade() || ui::GetUIFlag(UI_CHATBOX)) {
+          if (Dialog::GetDialogCounter() || !DrawAgreeToTrade() || ui::GetUIFlag(eD2UIvars::UI_CHATBOX)) {
             GAME::Msg::NET_D2GS_CLIENT_Send_SHORT_SHORT_SHORT(0x4f, 2, 0, 0);
             return;
           }
 
-          if (!ui::GetUIFlag(UI_MPTRADE)) {
-            if (!ui::SetUIFlag(UI_MPTRADE, UI_SET, 0)) {
+          if (!ui::GetUIFlag(eD2UIvars::UI_MPTRADE)) {
+            if (!ui::SetUIFlag(eD2UIvars::UI_MPTRADE, eD2UIvarsSetType::UI_SET, 0)) {
               TRADE_CloseTrade();
               return;
             }
@@ -198,7 +195,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x77_TRADEREQUEST(uint8_t * pBytes) {
         return;
 
       case 5:
-        if (!ui::UI_GetFlag(UI_MPTRADE)) {
+        if (!ui::UI_GetFlag(eD2UIvars::UI_MPTRADE)) {
           return;
         }
 
@@ -226,7 +223,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x77_TRADEREQUEST(uint8_t * pBytes) {
         }
 
       case 6:
-        if (!ui::UI_GetFlag(UI_MPTRADE)) {
+        if (!ui::UI_GetFlag(eD2UIvars::UI_MPTRADE)) {
           return;
         }
 

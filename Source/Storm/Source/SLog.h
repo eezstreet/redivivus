@@ -13,20 +13,7 @@
 #include "Source/D2Headers/d2_platform.h"
 
 // Data types
-#ifndef D2_DEFINED_D2SLogStrc
-#define D2_DEFINED_D2SLogStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2SLogStrc {
-    /* 0x00 */ uint32_t nHandle; // the HSLOG this entry belongs to (slot = nHandle & 3)
-    /* 0x04 */ struct D2SLogStrc * pNext; // next log in the slot's list
-    /* 0x08 */ HANDLE hFile; // WriteFile/FlushFileBuffers target (SLOG_FlushLog); 0xffffffff until opened
-    /* 0x0C */ uint32_t nUsed; // bytes in acBuffer; flushed at >= 0xc000
-    /* 0x10 */ uint32_t nLineStart; // start of the current entry (OutputDebugString from here when gbCompressionDebugOutput)
-    /* 0x14 */ int32_t nIndent; // spaces written by SLOG_OutputIndent (capped at 0x80)
-    /* 0x18 */ BOOL bTimestamps; // SLOG_OutputTime writes the time prefix only when set
-    /* 0x1C */ char acBuffer[65536];
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2SLogStrc
+#include "Source/Storm/Storm.h"
 namespace Storm::Source::SLog {
 
 // Function declarations

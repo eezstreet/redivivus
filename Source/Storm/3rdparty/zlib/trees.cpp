@@ -7,9 +7,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Storm/3rdparty/zlib/trees.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 // also labelled: gnSSCompLZHBufferState, gaZlibBlTreeCodeOrderMinus3, cZlibBuildBlTree_0
 D2ZlibExtraLBitsBlOrderStrc gZlibExtraLBitsBlOrder = {
     /* .extra_lbits = */ {

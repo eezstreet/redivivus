@@ -22,22 +22,8 @@ struct D2LowQualityItemsTxt;
 struct D2RareAffixTxt;
 
 // Data types
-#ifndef D2_DEFINED_D2LowQualityItemsTableStrc
-#define D2_DEFINED_D2LowQualityItemsTableStrc
-struct D2LowQualityItemsTableStrc {
-    /* 0x00 */ int nSize;
-    /* 0x04 */ struct D2LowQualityItemsTxt * pTable;
-};
-
-#endif // D2_DEFINED_D2LowQualityItemsTableStrc
-#ifndef D2_DEFINED_D2LowQualityItemsTxt
-#define D2_DEFINED_D2LowQualityItemsTxt
-struct D2LowQualityItemsTxt {
-    /* 0x00 */ char Name[32]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x20 */ uint16_t wNameStringId;
-};
-
-#endif // D2_DEFINED_D2LowQualityItemsTxt
+#include "Source/D2Common/DataTbls/ItemTbls.h"
+#include "Source/D2Common/DataTbls/ItemTbls.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 struct D2MagicAffixCandidateStrc {
     /* 0x00 */ int32_t nAffixIndex;
@@ -52,50 +38,8 @@ struct D2RareAffixCandidateStrc {
 };
 
 #endif // D2_MODULE_D2Game
-#ifndef D2_DEFINED_D2RareAffixTableStrc
-#define D2_DEFINED_D2RareAffixTableStrc
-struct D2RareAffixTableStrc {
-    /* 0x00 */ int nSize; // row count; TXT_RareAffixes_GetLine bounds-checks against this
-    /* 0x04 */ struct D2RareAffixTxt * pTable; // base of the 0x48-byte row array
-    /* 0x08 */ struct D2RareAffixTxt * pSuffixStart; // first suffix row; GetMaxToRoll(0) iterates from here to pPrefixStart
-    /* 0x0C */ struct D2RareAffixTxt * pPrefixStart; // first prefix row; GetMaxToRoll(1) iterates from here to the end of the table
-};
-
-#endif // D2_DEFINED_D2RareAffixTableStrc
-#ifndef D2_DEFINED_D2RareAffixTxt
-#define D2_DEFINED_D2RareAffixTxt
-struct D2RareAffixTxt {
-    /* 0x00 */ uint8_t field_0x0;
-    /* 0x01 */ uint8_t field_0x1;
-    /* 0x02 */ uint8_t field_0x2;
-    /* 0x03 */ uint8_t field_0x3;
-    /* 0x04 */ uint8_t field_0x4;
-    /* 0x05 */ uint8_t field_0x5;
-    /* 0x06 */ uint8_t field_0x6;
-    /* 0x07 */ uint8_t field_0x7;
-    /* 0x08 */ uint8_t field_0x8;
-    /* 0x09 */ uint8_t field_0x9;
-    /* 0x0A */ uint8_t field_0xa;
-    /* 0x0B */ uint8_t field_0xb;
-    /* 0x0C */ uint16_t wNameStrId;
-    /* 0x0E */ short version; // d2bs binfields FIELDTYPE_SHORT
-    /* 0x10 */ short itype1; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x12 */ short itype2; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x14 */ short itype3; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x16 */ short itype4; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x18 */ short itype5; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x1A */ short itype6; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x1C */ short itype7; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x1E */ short etype1; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x20 */ short etype2; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x22 */ short etype3; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x24 */ short etype4; // d2bs binfields FIELDTYPE_CODE_SHORT
-    /* 0x26 */ char name[32]; // d2bs binfields FIELDTYPE_ASCII
-    /* 0x46 */ uint8_t field_0x46;
-    /* 0x47 */ uint8_t field_0x47;
-};
-
-#endif // D2_DEFINED_D2RareAffixTxt
+#include "Source/D2Common/DataTbls/ItemTbls.h"
+#include "Source/D2Common/Items/ItemMods.h"
 namespace D2Game::SKILLS::Items {
 
 // Function declarations

@@ -15,8 +15,6 @@
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 namespace D2Client {
 
 // TRUE when left <= nX < right and top <= nY < bottom; halts (dFloor.cpp line 118, ptRect) on a NULL rect.
@@ -442,7 +440,7 @@ void __thiscall DrawFloorByViewAndFloor(D2DrawFloorStrc * pDrawFloor, D2GameView
 
     int nPlayerX;
     eD2UnitType eUnitType = pPlayer->eUnitType;
-    if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
+    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPlayerX = pPlayer->pPath.pStaticPath->nPosX;
     } else if (pPlayer->pPath.pDynamicPath) {
       nPlayerX = D2Common::PATH::DynamicPath::GetXPos(pPlayer->pPath.pDynamicPath);
@@ -452,7 +450,7 @@ void __thiscall DrawFloorByViewAndFloor(D2DrawFloorStrc * pDrawFloor, D2GameView
 
     int nPlayerY;
     eD2UnitType ePlayerUnitType = pPlayer->eUnitType;
-    if (ePlayerUnitType == UNIT_OBJECT || (int)ePlayerUnitType > 3 && (int)ePlayerUnitType <= 5) {
+    if (ePlayerUnitType == eD2UnitType::UNIT_OBJECT || (int)ePlayerUnitType > 3 && (int)ePlayerUnitType <= 5) {
       nPlayerY = pPlayer->pPath.pStaticPath->nPosY;
     } else if (pPlayer->pPath.pDynamicPath) {
       nPlayerY = D2Common::PATH::DynamicPath::GetYPos(pPlayer->pPath.pDynamicPath);

@@ -9,14 +9,11 @@
 #include "Source/Bnclient/Bnclient.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 #ifndef D2_ALLOC_AT
 #define D2_ALLOC_AT(size, szFile, nLine) Fog::Memory::AllocClientMemory((size), (szFile), (nLine), 0)
 #endif
 static_assert(sizeof(void*) != 4 || sizeof(D2BnetDownloadStateStrc) == 0x230, "D2BnetDownloadStateStrc is 0x230 bytes on x86");
 static_assert(sizeof(void*) != 4 || sizeof(SID_C2S_ExtraWork) == 0x1004, "SID_C2S_ExtraWork is 0x1004 bytes on x86");
-
 
 // The ExtraWork DLL's entry point, as GetProcAddress("ExtraWork") is called here: the packet in ECX, BOOL result.
 typedef BOOL (__fastcall *pfnExtraWork)(SID_C2S_ExtraWork * pPacket);
@@ -29,7 +26,6 @@ typedef int (__stdcall *pfnCheckRevision)(LPCSTR szFile1, LPCSTR szFile2, LPCSTR
 static unsigned int gbBnetDownloadCancelFlag = {}; D2_STATIC_GUARD(gbBnetDownloadCancelFlag, "gbBnetDownloadCancelFlag");
 static char lpFileName_00881c58[260] = {}; D2_STATIC_GUARD(lpFileName_00881c58, "lpFileName_00881c58");
 static LONG lpAddend_00881d5c = 0; D2_STATIC_GUARD(lpAddend_00881d5c, "lpAddend_00881d5c");
-
 
 namespace Bnclient::BnDownload {
 
@@ -469,7 +465,6 @@ int __fastcall BNDOWNLOAD_ApplyPrepatch(BOOL * pbPatcherLaunched) {
 
     return 0;
 }
-
 
 // 1.14d mac: 00052b80
 uint32_t __stdcall BnetDownloadFile_II(void * lpThreadParam) {

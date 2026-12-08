@@ -13,9 +13,6 @@
 static_assert(sizeof(void*) != 4 || sizeof(::HANDLER) == 0xc, "SMemAlloc(sizeof(HANDLER)): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(SErrAppFatalContextStrc) == 0xc, "SMemZero(sizeof(SErrAppFatalContextStrc)): the 32-bit layout must be the 0xc bytes 1.14d clears");
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 #ifndef RECON_FPTD_pfnBlizzardError
 #define RECON_FPTD_pfnBlizzardError
 typedef void (__fastcall *pfnBlizzardError)(char * szMessage, char * szTitle, char * * ppszButtonText, uint32_t dwFlags, uint32_t dwErrorCode, bool bIsFatal);

@@ -10,7 +10,7 @@
 #include "Source/D2Client/D2GfxDataStrc.h"
 #include "Source/D2Client/D2GfxMemoryStrc.h"
 #include "Source/Fog/Fog.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
 #include "Source/D2Common/D2Common.h"
@@ -18,23 +18,9 @@
 #include "Source/D2CMP/D2CMPRoot.h"
 #include "Source/D2CMP/Src/SpriteCache.data.h"
 #include "Source/D2Headers/D2Arch.h"
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-#ifndef D2_ALLOC_POOL_AT
-#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
-#endif
-
-#ifndef D2_NEW_POOL_AT
-#define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
-#endif
+#include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2SpriteCache) == 0x23000, "D2_NEW_AT(D2SpriteCache): the 32-bit layout must be the 0x23000 bytes 1.14d allocates");
-
-#ifndef D2_FREE_POOL_AT
-#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
-#endif
-
 
 #ifndef RECON_FPTD_pfnLruFreeEntry
 #define RECON_FPTD_pfnLruFreeEntry
@@ -219,13 +205,13 @@ void __stdcall SetCompressedDataGlobalAndSaveItToRegistry(BOOL bUseCompressedDat
 
 static BOOL SPRITECACHE_FindOrLoad(char * szText, D2GfxDataStrc * pGfxData) {
     switch (pGfxData->eUnitType) {
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         if (pGfxData->szFilename) {
           strcpy(szText, pGfxData->szFilename);
           return 1;
         }
         break;
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         if (pGfxData->szFilename) {
           if (gbUseCompressedData) {
             pGfxData->dwRenderFlags |= 1;
@@ -234,7 +220,7 @@ static BOOL SPRITECACHE_FindOrLoad(char * szText, D2GfxDataStrc * pGfxData) {
           return 1;
         }
         break;
-      case UNIT_COUNT:
+      case eD2UnitType::UNIT_COUNT:
         if (pGfxData->dwFlags & 2 && pGfxData->szFilename) {
           if (pGfxData->nOverlayId != 0x7a && gbUseCompressedData) {
             pGfxData->dwRenderFlags |= 1;
@@ -243,9 +229,9 @@ static BOOL SPRITECACHE_FindOrLoad(char * szText, D2GfxDataStrc * pGfxData) {
           return 1;
         }
         break;
-      case UNIT_PLAYER:
-      case UNIT_MONSTER:
-      case UNIT_OBJECT:
+      case eD2UnitType::UNIT_PLAYER:
+      case eD2UnitType::UNIT_MONSTER:
+      case eD2UnitType::UNIT_OBJECT:
         {
           uint32_t nToken = pGfxData->nUnitToken;
           if ((char)nToken != ' ') {
@@ -302,30 +288,30 @@ static BOOL SPRITECACHE_FindOrLoad(char * szText, D2GfxDataStrc * pGfxData) {
         {
           BOOL bUseCompressed = gbUseCompressedData;
           switch (pGfxData->eUnitType) {
-            case UNIT_MONSTER:
+            case eD2UnitType::UNIT_MONSTER:
               switch (static_cast<eD2MonsterClassId>(pGfxData->nClassId)) {
-                case MonsterUnitDiablo:
-                case MonsterUnitSandMaggotQueen:
-                case MonsterUnitDiabloClone:
-                case MonsterUnitCrab:
-                case MonsterUnitStairs:
-                case MonsterUnitClone:
-                case MonsterUnitUberDiablo:
-                case MonsterUnitUberBaal:
+                case eD2MonsterClassId::MonsterUnitDiablo:
+                case eD2MonsterClassId::MonsterUnitSandMaggotQueen:
+                case eD2MonsterClassId::MonsterUnitDiabloClone:
+                case eD2MonsterClassId::MonsterUnitCrab:
+                case eD2MonsterClassId::MonsterUnitStairs:
+                case eD2MonsterClassId::MonsterUnitClone:
+                case eD2MonsterClassId::MonsterUnitUberDiablo:
+                case eD2MonsterClassId::MonsterUnitUberBaal:
                   if (pGfxData->nMode) {
                     break;
                   }
-                case MonsterUnitMephisto:
-                case MonsterUnitTyrael2:
-                case MonsterUnitTyrael:
-                case MonsterUnitTyrael3:
-                case MonsterUnitUberMephisto:
+                case eD2MonsterClassId::MonsterUnitMephisto:
+                case eD2MonsterClassId::MonsterUnitTyrael2:
+                case eD2MonsterClassId::MonsterUnitTyrael:
+                case eD2MonsterClassId::MonsterUnitTyrael3:
+                case eD2MonsterClassId::MonsterUnitUberMephisto:
                   bUseCompressed = 0;
                   break;
               }
               break;
-            case UNIT_OBJECT:
-              if (pGfxData->nClassId == 0x156 || pGfxData->nClassId == 0x233) {
+            case eD2UnitType::UNIT_OBJECT:
+              if (static_cast<eD2MonsterClassId>(pGfxData->nClassId) == eD2MonsterClassId::MonsterUnitBoneprison3 || static_cast<eD2MonsterClassId>(pGfxData->nClassId) == eD2MonsterClassId::MonsterUnitTentacle2) {
                 bUseCompressed = 0;
               }
               break;
@@ -348,7 +334,7 @@ static BOOL __stdcall SPRITECACHE_LoadDC6(char * szText, D2GfxDataStrc * pGfxDat
     }
 
     switch (pGfxData->eUnitType) {
-      case UNIT_MISSILE:
+      case eD2UnitType::UNIT_MISSILE:
         if (!pGfxData->szFilename) {
           break;
         }
@@ -360,7 +346,7 @@ static BOOL __stdcall SPRITECACHE_LoadDC6(char * szText, D2GfxDataStrc * pGfxDat
         wsprintfA(szText2, "%s\\%s.dc6", "DATA\\GLOBAL\\MISSILES", pGfxData->szFilename);
         return 1;
 
-      case UNIT_ITEM:
+      case eD2UnitType::UNIT_ITEM:
         {
           const int nMode = pGfxData->nMode;
           if (!pGfxData->szFilename) {
@@ -377,7 +363,7 @@ static BOOL __stdcall SPRITECACHE_LoadDC6(char * szText, D2GfxDataStrc * pGfxDat
           break;
         }
 
-      case UNIT_COUNT:
+      case eD2UnitType::UNIT_COUNT:
         if (!(pGfxData->dwFlags & 2)) {
           *szText2 = '\0';
           return 0;
@@ -404,11 +390,11 @@ static BOOL __stdcall SPRITECACHE_LoadDC6(char * szText, D2GfxDataStrc * pGfxDat
 
           const char* szBasePath;
           switch (pGfxData->eUnitType) {
-            case UNIT_PLAYER:
+            case eD2UnitType::UNIT_PLAYER:
               szBasePath = "DATA\\GLOBAL\\CHARS";
               break;
 
-            case UNIT_MONSTER:
+            case eD2UnitType::UNIT_MONSTER:
               szBasePath = "DATA\\GLOBAL\\MONSTERS";
               switch (pGfxData->nClassId) {
                 case 0xf3:
@@ -432,7 +418,7 @@ static BOOL __stdcall SPRITECACHE_LoadDC6(char * szText, D2GfxDataStrc * pGfxDat
               }
               break;
 
-            case UNIT_OBJECT:
+            case eD2UnitType::UNIT_OBJECT:
               if (pGfxData->nClassId == 0x156 || pGfxData->nClassId == 0x233) {
                 bUseCompressed = 0;
               }
@@ -566,11 +552,11 @@ static DC6Block * __stdcall SPRITECACHE_FindFrameBlock(D2GfxDataStrc * pGfxData,
 
     int nDirIdx;
     DC6Block* pFrameBlock = (DC6Block*)pFrameData;
-    if (pGfxData->eUnitType == UNIT_COUNT && (pGfxData->dwFlags & 2)) {
+    if (pGfxData->eUnitType == eD2UnitType::UNIT_COUNT && (pGfxData->dwFlags & 2)) {
       nDirIdx = CelCmp::CELCMP_GetDirectionFrameTableIndex(pGfxData->nDirection, pDecodeState->nDirectionsPlus1 - 1);
-    } else if (pGfxData->eUnitType == UNIT_OBJECT) {
+    } else if (pGfxData->eUnitType == eD2UnitType::UNIT_OBJECT) {
       nDirIdx = 0;
-    } else if (pGfxData->eUnitType == UNIT_ITEM) {
+    } else if (pGfxData->eUnitType == eD2UnitType::UNIT_ITEM) {
       nDirIdx = pGfxData->nDirection;
     } else {
       nDirIdx = CelCmp::CELCMP_GetDirectionFrameTableIndex(pGfxData->nDirection, pDecodeState->nDirectionsPlus1 - 1);
@@ -1244,21 +1230,21 @@ static int __stdcall SPRITECACHE_LoadCelFileAndCache(D2GfxDataStrc * pGfxData, i
 
     uint32_t nStartFrame;
     uint32_t nEndFrame;
-    if (pGfxData->eUnitType == UNIT_COUNT && pGfxData->dwFlags & 2 || pGfxData->eUnitType == UNIT_MISSILE) {
+    if (pGfxData->eUnitType == eD2UnitType::UNIT_COUNT && pGfxData->dwFlags & 2 || pGfxData->eUnitType == eD2UnitType::UNIT_MISSILE) {
       if (nFrameCount != 1) {
         return 0;
       }
 
       nStartFrame = CelCmp::CELCMP_GetDirectionFrameTableIndex(pGfxData->nDirection, pCelEntry->nDirections);
       nEndFrame = nStartFrame + 1;
-    } else if (pGfxData->eUnitType == UNIT_OBJECT) {
+    } else if (pGfxData->eUnitType == eD2UnitType::UNIT_OBJECT) {
       nStartFrame = 0;
       nEndFrame = 1;
-    } else if (pGfxData->eUnitType == UNIT_ITEM) {
+    } else if (pGfxData->eUnitType == eD2UnitType::UNIT_ITEM) {
       nStartFrame = pGfxData->nDirection;
       nEndFrame = nStartFrame + 1;
     } else {
-      if (pGfxData->eUnitType == UNIT_MONSTER && nFrameCount == 1) {
+      if (pGfxData->eUnitType == eD2UnitType::UNIT_MONSTER && nFrameCount == 1) {
         nStartFrame = CelCmp::CELCMP_GetDirectionFrameTableIndex(pGfxData->nDirection, pCelEntry->nDirections);
       } else {
         nStartFrame = nDirection * nFrameCount;
@@ -1346,8 +1332,8 @@ static uint32_t __stdcall SPRITECACHE_LoadFromArchive(D2GfxDataStrc * pGfxData, 
 
     uint32_t nStartFrame = 0;
     uint32_t nEndFrame = 0;
-    if (pGfxData->eUnitType == UNIT_MONSTER || pGfxData->eUnitType == UNIT_PLAYER) {
-      if (pGfxData->eUnitType == UNIT_MONSTER && nFrameStep == 1 && pCelEntry->nDirections != 1) {
+    if (pGfxData->eUnitType == eD2UnitType::UNIT_MONSTER || pGfxData->eUnitType == eD2UnitType::UNIT_PLAYER) {
+      if (pGfxData->eUnitType == eD2UnitType::UNIT_MONSTER && nFrameStep == 1 && pCelEntry->nDirections != 1) {
         return -1;
       }
 
@@ -1690,7 +1676,7 @@ static void __stdcall SPRITECACHE_LoadSpriteWithConversion(D2CelFileCacheEntrySt
     }
 
     bool bNeedsConversion = true;
-    if ((pGfxData->eUnitType != UNIT_COUNT || !(pGfxData->dwFlags & 2)) && pGfxData->eUnitType == UNIT_PLAYER && (!(pGfxData->dwFlags & 8) || !pGfxData->nMode || pGfxData->nMode == 0x11 || gbSpriteCacheConversionEnabled)) {
+    if ((pGfxData->eUnitType != eD2UnitType::UNIT_COUNT || !(pGfxData->dwFlags & 2)) && pGfxData->eUnitType == eD2UnitType::UNIT_PLAYER && (!(pGfxData->dwFlags & 8) || !pGfxData->nMode || pGfxData->nMode == 0x11 || gbSpriteCacheConversionEnabled)) {
       bNeedsConversion = false;
     }
     if (!(!nFrameGroupIndex && nFrameStep > 1 && bNeedsConversion)) {

@@ -21,37 +21,9 @@ struct D2PoolManagerStrc;
 struct DC6;
 
 // Data types
-#ifndef D2_DEFINED_D2CompCharacterCompositeItemStrc
-#define D2_DEFINED_D2CompCharacterCompositeItemStrc
-struct D2CompCharacterCompositeItemStrc {
-    /* 0x00 */ int nItemCode;
-    /* 0x04 */ int nWeaponClass; // Items.txt wclass (+0xc0) mapped through gaCompWeaponClassByCodeIndex (stored at 0050662d).
-    /* 0x08 */ int nItemTypeIndex;
-};
-
-#endif // D2_DEFINED_D2CompCharacterCompositeItemStrc
-#ifndef D2_DEFINED_D2CompCofCacheEntryStrc
-#define D2_DEFINED_D2CompCofCacheEntryStrc
-struct D2CompCofCacheEntryStrc {
-    /* 0x00 */ int nRefCount;
-    /* 0x04 */ int32_t nAnimMode;
-    /* 0x08 */ int32_t nPlayerClassId;
-    /* 0x0C */ uint32_t dwWeaponClassToken;
-    /* 0x10 */ uint32_t nCofFileSize;
-    /* 0x14 */ uint8_t * pCofData;
-    /* 0x18 */ struct D2CompCofCacheEntryStrc * pNext;
-    /* 0x1C */ struct D2CompCofCacheEntryStrc * pPrev;
-};
-
-#endif // D2_DEFINED_D2CompCofCacheEntryStrc
-#ifndef D2_DEFINED_D2CompCofListNodeStrc
-#define D2_DEFINED_D2CompCofListNodeStrc
-struct D2CompCofListNodeStrc {
-    /* 0x00 */ struct D2CompCofCacheEntryStrc * pCacheEntry;
-    /* 0x04 */ struct D2CompCofListNodeStrc * pNext;
-};
-
-#endif // D2_DEFINED_D2CompCofListNodeStrc
+#include "Source/D2Win/D2Win.h"
+#include "Source/D2Win/D2Win.h"
+#include "Source/D2Win/D2Win.h"
 namespace D2Win::Src::D2Comp {
 
 // Function declarations

@@ -7,9 +7,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2DDraw/Src/ddSprite.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 uint32_t gnDDrawSurfaceXMin = 0; D2_GLOBAL_GUARD(gnDDrawSurfaceXMin, "gnDDrawSurfaceXMin");
 uint32_t gnDDrawRenderWidth = 0; D2_GLOBAL_GUARD(gnDDrawRenderWidth, "gnDDrawRenderWidth");
 

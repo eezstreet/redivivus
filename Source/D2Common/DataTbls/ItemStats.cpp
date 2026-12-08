@@ -6,9 +6,6 @@
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 namespace D2Common::DATATBLS::ItemStats {
 
 // 1.14d mac: 0018a185 D2Common::DATATBLS::ItemStats::SetState
@@ -28,7 +25,7 @@ BOOL __stdcall UNIT_GetUnitState(D2UnitStrc * pUnit, eD2States eState) {
     if (pUnit) {
       eD2States eStateResult;
       eUnitType = pUnit->eUnitType;
-      if ((int)eUnitType >= 0 && ((int)eUnitType <= 1 || eUnitType == UNIT_MISSILE) && (int)eState >= 0 && (int)eState < ITEMS::Items::sgptDataTable->nTxtStatesSize) {
+      if ((int)eUnitType >= 0 && ((int)eUnitType <= 1 || eUnitType == eD2UnitType::UNIT_MISSILE) && (int)eState >= 0 && (int)eState < ITEMS::Items::sgptDataTable->nTxtStatesSize) {
         eStateResult = Stats::StatsEx::GetStateBitFlag(pUnit, eState);
         return static_cast<BOOL>(eStateResult);
       }
@@ -109,7 +106,7 @@ void __stdcall STATES_FilterStatesByContext(D2UnitStrc * pUnit, int32_t bIsBoss)
         
         pStateFlags[i] &= ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0xf]->nStateBitmask[i];
       }
-    } else if (pUnit && pUnit->eUnitType == UNIT_PLAYER) {
+    } else if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
       for (int i = 0; i < nDwordCount; ++i) {
         pGfxFlags[i] |= ~ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0xd]->nStateBitmask[i] & pStateFlags[i];
         
@@ -166,7 +163,7 @@ void __stdcall STATES_MoveToGfxFlags(D2UnitStrc * pUnit, uint32_t * pMaskWords) 
 
 uint32_t __stdcall ITEMSTATS_CheckStateFlagArray1(eD2States eState) {
     if ((int)eState >= 0 && (int)eState < ITEMS::Items::sgptDataTable->nTxtStatesSize) {
-      return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[1]->nStateBitmask[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & STATE_venomclaws];
+      return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[1]->nStateBitmask[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & eD2States::STATE_venomclaws];
     }
 
     return 0;
@@ -243,7 +240,7 @@ BOOL __stdcall UNITS_IsShapeshifted(D2UnitStrc * pUnit) {
 // 1.14d mac: 0018a6a6
 uint32_t __stdcall ITEMSTATS_CheckStateFlagArray11(eD2States eState) {
     if ((int)eState >= 0 && (int)eState < ITEMS::Items::sgptDataTable->nTxtStatesSize) {
-      return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0xb]->nStateBitmask[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & STATE_venomclaws];
+      return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0xb]->nStateBitmask[(int)eState >> 5] & Fog::BitBuffer::gadwBitMasks[eState & eD2States::STATE_venomclaws];
     }
 
     return 0;
@@ -263,7 +260,7 @@ uint32_t __stdcall STATES_DoesStateStayOnDeath(D2UnitStrc * pUnit, int nStateId)
     if (nStateId < 0 || nStateId >= ITEMS::Items::sgptDataTable->nTxtStatesSize) {
       return 0;
     }
-    if ((pUnit ? pUnit->eUnitType : UNIT_COUNT) == UNIT_MONSTER) {
+    if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER) {
       return ITEMS::Items::sgptDataTable->pSingleStateDataTbl[0xe]->nStateBitmask[nStateId >> 5] & Fog::BitBuffer::gadwBitMasks[nStateId & 0x1f];
     }
 

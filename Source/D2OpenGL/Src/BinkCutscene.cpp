@@ -27,7 +27,7 @@
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2Sound/Src/D2SoundSmp.h"
 #include "Source/D2Win/DC6.h"
-#include "Source/D2Win/DC6Block.h"
+#include "Source/D2Win/D2Win.h"
 #include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2Win/Src/D2WinImage.h"
 #include "Source/D2gfx/Src/D2GFX.h"
@@ -49,10 +49,6 @@
 #include "Source/D2OpenGL/Src/oglSprite.h"
 #include "Source/D2OpenGL/Src/oglVertex.h"
 #include "Source/D2OpenGL/Src/MacDisplayDevice.h"
-
-
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
 
 #ifndef RECON_FPTD_D2OGLFrameCallbackFn
 #define RECON_FPTD_D2OGLFrameCallbackFn
@@ -82,7 +78,6 @@ using namespace D2OpenGL::oglSmack;
 using namespace D2OpenGL::oglSprite;
 using namespace D2OpenGL::oglVertex;
 using namespace D2OpenGL::MacDisplayDevice;
-
 
 static __attribute__((used)) uint8_t DAT_00552580; D2_STATIC_GUARD_BSS(DAT_00552580, "D2OpenGL::BinkCutscene::OGL_PlayVideoFile::DAT_00552580");
 static __attribute__((used)) HBINK HBINK_00552584 = nullptr; D2_STATIC_GUARD(HBINK_00552584, "D2OpenGL::BinkCutscene::OGL_PlayVideoFile::HBINK_00552584");

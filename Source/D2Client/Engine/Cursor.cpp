@@ -15,9 +15,6 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Engine/Cursor.data.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static D2UIFlagInitStrc gUIFlagGeneralInit[3] = {
     {
         /* .eEventType = */ 0x0,
@@ -440,7 +437,7 @@ void __stdcall DrawCursor() {
     if (!gnCursorInitialized) {
       return;
     }
-    if (!pCursorItem || pCursorItem->eUnitType != UNIT_ITEM || ItemTypeOnHand >= 6 || ItemTypeOnHand >= 8) {
+    if (!pCursorItem || pCursorItem->eUnitType != eD2UnitType::UNIT_ITEM || ItemTypeOnHand >= 6 || ItemTypeOnHand >= 8) {
       CursorData[nCursorDataIndex].pFunction();
     } else {
       int32_t nResult;

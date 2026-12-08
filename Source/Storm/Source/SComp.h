@@ -51,18 +51,7 @@ struct D2BitStreamWriterStrc {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_D2CompressHuffNodeStrc
-#define D2_DEFINED_D2CompressHuffNodeStrc
-struct D2CompressHuffNodeStrc {
-    /* 0x00 */ struct D2CompressHuffNodeStrc * pNext; // next sibling in sorted list (or 0)
-    /* 0x04 */ struct D2CompressHuffNodeStrc * nPrevOffset; // encoded back-link: if negative, ~value is absolute ptr; else relative offset from pNext to prev->pNext
-    /* 0x08 */ int nSymbol; // symbol value (0..0x101)
-    /* 0x0C */ uint32_t nWeight; // Huffman frequency/weight
-    /* 0x10 */ struct D2CompressHuffNodeStrc * pParent; // parent node in Huffman tree
-    /* 0x14 */ struct D2CompressHuffNodeStrc * pSibling; // sibling node in Huffman tree
-};
-
-#endif // D2_DEFINED_D2CompressHuffNodeStrc
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 struct D2ScompArenaStrc {
     /* 0x00 */ uint8_t * pCur;
@@ -82,49 +71,11 @@ struct PKWARE_STREAM {
 };
 
 #endif // D2_MODULE_Storm
-#ifndef D2_DEFINED_SCompCodecEntryStrc
-#define D2_DEFINED_SCompCodecEntryStrc
-struct SCompCodecEntryStrc {
-    /* 0x00 */ uint32_t dwMethodMask;
-    /* 0x04 */ void (__fastcall *pfnCodec)(void *, uint32_t *, void *, uint32_t, void *);
-};
-
-#endif // D2_DEFINED_SCompCodecEntryStrc
-#ifndef D2_DEFINED_SCompEncodeCodecEntryStrc
-#define D2_DEFINED_SCompEncodeCodecEntryStrc
-struct SCompEncodeCodecEntryStrc {
-    /* 0x00 */ uint32_t dwMethodMask;
-    /* 0x04 */ void (__fastcall *pfnCodec)(short *, uint32_t *, short *, uint32_t, void *, uint32_t);
-};
-
-#endif // D2_DEFINED_SCompEncodeCodecEntryStrc
-#ifndef D2_DEFINED_StormLinkStrc
-#define D2_DEFINED_StormLinkStrc
-struct StormLinkStrc {
-    /* 0x00 */ struct StormLinkStrc * pPrevLink; // points at the previous node's link, or at the list head's own link
-    /* 0x04 */ intptr_t pNext; // pointer to the NEXT ITEM (not its link); end of list is ~(int)&headLink, i.e. negative
-};
-#endif // D2_DEFINED_StormLinkStrc
-#ifndef D2_DEFINED_StormLinkedListStrc
-#define D2_DEFINED_StormLinkedListStrc
-struct StormLinkedListStrc {
-    /* 0x00 */ int32_t nLinkOffset; // byte offset from an item pointer to its StormLinkStrc
-    /* 0x04 */ StormLinkStrc head; // sentinel link; empty list = {&head, ~(int)&head}
-};
-#endif // D2_DEFINED_StormLinkedListStrc
-#ifndef D2_DEFINED_D2CompressEncoderStrc
-#define D2_DEFINED_D2CompressEncoderStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2CompressEncoderStrc {
-    /* 0x0000 */ uint32_t nReserved00; // field at +0
-    /* 0x0004 */ uint32_t nRootWeight; // set to 1 after init (root weight or ready flag)
-    /* 0x0008 */ D2CompressHuffNodeStrc aNodePool[515]; // Huffman node pool: 515*24=12360 bytes, ends at +0x304f
-    /* 0x3050 */ StormLinkedListStrc sFreeList; // nodes free for reuse; COMPRESS_InitEncoderContext moves every node of sSortedList here, then takes from here before the pool
-    /* 0x305C */ StormLinkedListStrc sSortedList; // Huffman nodes in weight order, lowest first (STORMLIST_GetHead)
-    /* 0x3068 */ int nNodeCount; // +0x3068: nodes allocated from pool so far
-    /* 0x306C */ struct D2CompressHuffNodeStrc * apSymbolNodes[258]; // +0x306c: symbol-to-node lookup table (0x102 entries)
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2CompressEncoderStrc
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
+#include "Source/Storm/Storm.h"
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_Storm)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2HuffQuickEntryStrc {
     /* 0x00 */ uint32_t nEpoch; // equals D2HuffmanContextStrc.nEpoch when the entry is valid

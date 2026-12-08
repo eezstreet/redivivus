@@ -19,18 +19,4 @@ enum class eD2InventoryGrid : uint8_t;
 enum class eD2InventoryGridType : uint8_t;
 
 // Data types
-#ifndef D2_DEFINED_D2ItemInventoryNodeStrc
-#define D2_DEFINED_D2ItemInventoryNodeStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D2ItemInventoryNodeStrc {
-    /* 0x00 */ struct D2InventoryStrc * pInventory; // Socketed items inventory
-    /* 0x04 */ struct D2UnitStrc * pPrevItem; // Previous item in linked list
-    /* 0x08 */ struct D2UnitStrc * pNextItem; // Next item in linked list
-    /* 0x0C */ eD2InventoryGrid eInventoryGrid; // Grid type
-    /* 0x0D */ eD2InventoryGridType eInventoryGridType; // Grid subtype
-    /* 0x0E */ uint8_t unk0xE;
-    /* 0x0F */ uint8_t unk0xF;
-    /* 0x10 */ struct D2UnitStrc * pPrevItemInPage; // Previous item in page linked list
-    /* 0x14 */ struct D2UnitStrc * pNextItemInPage; // Next item in page linked list
-}; D2_PACKED_END
-
-#endif // D2_DEFINED_D2ItemInventoryNodeStrc
+#include "Source/D2Common/D2Common.h"

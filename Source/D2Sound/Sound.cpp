@@ -16,9 +16,6 @@
 #include "Source/D2Sound/Src/D2SoundSmp.data.h"
 #include "Redivivus/d2_trace.h"
 
-#define DEFAULT_SECURITY_COOKIE 0xBB40E64E
-
-
 static BOOL gbSoundInBackground = 0; D2_STATIC_GUARD(gbSoundInBackground, "gbSoundInBackground");
 static IDirectSound3DBuffer * gpEAXInterface1 = 0; D2_STATIC_GUARD(gpEAXInterface1, "gpEAXInterface1");
 static IDirectSoundBuffer * gpEAXInterface2 = 0; D2_STATIC_GUARD(gpEAXInterface2, "gpEAXInterface2");

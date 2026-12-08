@@ -25,7 +25,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ParsedTreasureClassEntriesStrc 
     /* 0x0A */ int16_t nItemLinkNodeId; // Multiplier for gold/quiver quantity
     /* 0x0C */ eTCFlags nFlags; // 0x01=gold, 0x02=quiver, 0x04=nested TC, 0x80=expansion
     /* 0x0D */ uint8_t pad13; // padding
-    /* 0x0E */ int16_t nMagicMod; // Magic quality modifier from entry
+    /* 0x0E */ int16_t nMagicMod; // eSkillEType::Magic quality modifier from entry
     /* 0x10 */ int16_t nRareMod; // Rare quality modifier from entry
     /* 0x12 */ int16_t nSetMod; // Set quality modifier from entry
     /* 0x14 */ int16_t nUniqueMod; // Unique quality modifier from entry
@@ -46,7 +46,7 @@ struct D2ParsedTreasureClassStrc {
     /* 0x10 */ int32_t nProb; // Picks per roll (negative = pick once)
     /* 0x14 */ int32_t nNoDrop; // NoDrop weight (party scaling)
     /* 0x18 */ uint8_t pad24[2];
-    /* 0x1A */ int16_t nMagic; // Magic quality modifier
+    /* 0x1A */ int16_t nMagic; // eSkillEType::Magic quality modifier
     /* 0x1C */ int16_t nRare; // Rare quality modifier
     /* 0x1E */ int16_t nSet; // Set quality modifier
     /* 0x20 */ int16_t nUnique; // Unique quality modifier

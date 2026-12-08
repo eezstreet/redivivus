@@ -1974,7 +1974,16 @@ static BOOL __stdcall DRLGOUTROOM_ValidatePathStep(int * pTargetCoords, int nX, 
     }
 
     D2DrlgLevelDataWildernessLevel* pOutdoors = pLevelCtx->pDrlgLevelData.pDrlgLevelOutdoorsData;
-    if (!DrlgRoom::AreXYInsideCoordinates((D2DrlgCoordsStrc*)&pOutdoors->pGridCoordsCellFlags, nX, nY) || (DrlgGrid::GetGridFlags(&pOutdoors->sGridOutdoor, nX, nY) & 0x200)) {
+
+    // The level's grid bounds are the origin and the width/height of the coords grid. The original reinterpreted the
+    // {pGridCoordsCellFlags, pGridCoordsRowOffsets, nGridCoordsWidth, nGridCoordsHeight} run as a D2DrlgCoordsStrc, which only
+    // works with 4-byte pointers: on x64 the two (null) pointers fill the position and the size, so no step was ever inside.
+    D2DrlgCoordsStrc sGridBounds;
+    sGridBounds.WorldPosition.x = 0;
+    sGridBounds.WorldPosition.y = 0;
+    sGridBounds.WorldSize.x = pOutdoors->nGridCoordsWidth;
+    sGridBounds.WorldSize.y = pOutdoors->nGridCoordsHeight;
+    if (!DrlgRoom::AreXYInsideCoordinates(&sGridBounds, nX, nY) || (DrlgGrid::GetGridFlags(&pOutdoors->sGridOutdoor, nX, nY) & 0x200)) {
       return 0;
     }
 

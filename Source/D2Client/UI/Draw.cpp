@@ -5,6 +5,7 @@
 #include "Source/D2Client/D2ClientRoot.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
 #include "Source/D2Client/Engine/Gfx.h"
+#include "Source/D2Client/Game/AutoGold.h"
 #include "Source/D2Client/Game/Game.h"
 #include "Source/D2Client/Game/Msg.h"
 #include "Source/D2Client/Game/Select.h"
@@ -532,6 +533,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
     D2UnitStrc* pUnit;
     pUnit = GAME::Select::GetSelectedUnit();
     ui::DRAW_UnitUnderMouse(pUnit);
+    GAME::AutoGold::DrawPopups();
     if (GFX_bShowUIFlag.HireIcons) {
       ui::UI_DrawMercenaryHealthBar();
     }

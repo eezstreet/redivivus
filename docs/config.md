@@ -85,6 +85,14 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 | `-unlockfps <0/1>` | `[VIDEO] UNLOCKFPS` | Draw at 60 Hz instead of once per 25 Hz game tick. The game itself still runs at 25 Hz. On by default. With `VSYNC` on, the display refresh also limits the rate. |
 | `-frameinterp <0/1>` | `[VIDEO] FRAMEINTERP` | With `UNLOCKFPS`, glide the camera and the player between game ticks so movement is smooth. On by default. |
 
+### Gameplay
+
+| Option | Ini key | Meaning |
+|-|-|-|
+| `-autogold <0/1>` | `[GAMEPLAY] AUTOGOLD` | Pick up gold piles you walk next to, without clicking. It sends the same pick-up request as a click, so the server still checks the distance. Does nothing while your gold is at the limit. On by default. |
+| `-goldpopup <0/1>` | `[GAMEPLAY] GOLDPOPUP` | Show `+X Gold` rising from where each pile lay when it is picked up, one per pile. Not shown while a shop, stash or trade window is open. On by default. |
+| `-goldsound <0/1>` | `[GAMEPLAY] GOLDSOUND` | Play a coin sound when gold is picked up. On by default. |
+
 ### Choosing the renderer
 
 The renderer is decided once, at start-up, in this order:

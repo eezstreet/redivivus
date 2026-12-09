@@ -19,6 +19,7 @@
 #include "Source/D2Client/Game/RosterPets.h"
 #include "Source/D2Client/Game/SCmd.h"
 #include "Source/D2Client/Game/Select.h"
+#include "Source/D2Client/Game/AutoGold.h"
 #include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Game/View.h"
 #include "Source/D2Client/Message.h"
@@ -2459,6 +2460,7 @@ uint32_t __stdcall CLIENT_GameLoopFrame(uint32_t dwUnused) {
       // Redivivus: with UNLOCKFPS the present pacer decides when to draw, not the 25 Hz tick.
       if (didClientLoop) {
         UnlockFps::NoteClientTick();
+        AutoGold::Tick();
       }
 
       const BOOL bUnlockFps = UnlockFps::IsActive();

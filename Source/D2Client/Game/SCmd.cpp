@@ -126,6 +126,7 @@
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Game/Draw.h"
 #include "Source/D2Client/Game/Game.h"
+#include "Source/D2Client/Game/AutoGold.h"
 #include "Source/D2Client/Game/Record.h"
 #include "Source/D2Client/Game/SCmd.h"
 #include "Source/D2Client/Game/Sound.h"
@@ -2105,6 +2106,11 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x19_STATCHANGE_CONTROL_GOLD_BYTE_DELTA(
         nValue = *(uint32_t*)(pBytes + 2);
         nStatId = (uint8_t)pBytes[1];
         break;
+    }
+
+    // Redivivus: the old gold is gone once the stat is set, so tell AutoGold before that.
+    if (nStatId == static_cast<int>(eD2UnitStat::UNITSTAT_gold)) {
+      AutoGold::NoteGoldChange(D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), (int32_t)nValue);
     }
 
     D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, static_cast<eD2UnitStat>(nStatId), nValue, 0);

@@ -337,7 +337,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2IniConfigStrc {
     /* 0x067 */ char szMCPIP[24];
     /* 0x07F */ bool bUNLOCKFPS; // Redivivus: [VIDEO] UNLOCKFPS - present at 60 Hz while the simulation stays at 25 Hz
     /* 0x080 */ bool bFRAMEINTERP; // Redivivus: [VIDEO] FRAMEINTERP - glide the camera and player between simulation ticks
-    /* 0x081 */ uint8_t padding_0x81[2];
+    /* 0x081 */ bool bAUTOGOLD; // Redivivus: [GAMEPLAY] AUTOGOLD - pick up gold piles the player walks next to
+    /* 0x082 */ bool bGOLDPOPUP; // Redivivus: [GAMEPLAY] GOLDPOPUP - show "+X Gold" above the player when gold is picked up
     /* 0x083 */ bool bNOPK;
     /* 0x084 */ bool bOPENC;
     /* 0x085 */ bool bAMAZON;
@@ -362,7 +363,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2IniConfigStrc {
     /* 0x1F7 */ int nMONSTERDEBUG;
     /* 0x1FB */ bool bRARE;
     /* 0x1FC */ bool bUNIQUE;
-    /* 0x1FD */ short padding_0x1FD;
+    /* 0x1FD */ bool bGOLDSOUND; // Redivivus: [GAMEPLAY] GOLDSOUND - coin sound when gold is picked up
+    /* 0x1FE */ uint8_t padding_0x1FE;
     /* 0x1FF */ int nACT;
     /* 0x203 */ bool bNOPREDLOAD;
     /* 0x204 */ bool bDIRECT;

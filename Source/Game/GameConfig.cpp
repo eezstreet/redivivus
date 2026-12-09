@@ -20,7 +20,7 @@ namespace Game::Config {
 
 // The options the ini file and the command line share: [section] key, the flag that sets it, its
 // type (0 switch, 1 number, 2 text), where it lives in D2IniConfigStrc and its default.
-D2IniConfigValuesStrc D2IniConfigValues[60] = {
+D2IniConfigValuesStrc D2IniConfigValues[63] = {
     {
         /* .szAppName = */ "DEBUG",
         /* .szKeyName = */ "CRASHAPP",
@@ -179,6 +179,36 @@ D2IniConfigValuesStrc D2IniConfigValues[60] = {
         /* .field4_0x52 = */ 0x0,
         /* .field5_0x53 = */ 0x0,
         /* .nOffset = */ 0x80,
+        /* .nDefaultValue = */ 0x1
+    },
+    {
+        /* .szAppName = */ "GAMEPLAY",
+        /* .szKeyName = */ "AUTOGOLD",
+        /* .szCmdLineArg = */ "autogold",
+        /* .nType = */ 0x0,
+        /* .field4_0x52 = */ 0x0,
+        /* .field5_0x53 = */ 0x0,
+        /* .nOffset = */ 0x81,
+        /* .nDefaultValue = */ 0x1
+    },
+    {
+        /* .szAppName = */ "GAMEPLAY",
+        /* .szKeyName = */ "GOLDPOPUP",
+        /* .szCmdLineArg = */ "goldpopup",
+        /* .nType = */ 0x0,
+        /* .field4_0x52 = */ 0x0,
+        /* .field5_0x53 = */ 0x0,
+        /* .nOffset = */ 0x82,
+        /* .nDefaultValue = */ 0x1
+    },
+    {
+        /* .szAppName = */ "GAMEPLAY",
+        /* .szKeyName = */ "GOLDSOUND",
+        /* .szCmdLineArg = */ "goldsound",
+        /* .nType = */ 0x0,
+        /* .field4_0x52 = */ 0x0,
+        /* .field5_0x53 = */ 0x0,
+        /* .nOffset = */ 0x1fd,
         /* .nDefaultValue = */ 0x1
     },
     {

@@ -70,6 +70,7 @@ bool OpenDataArchives() {
     D2Win::Src::D2WinArchive::MPQ_d2data = gaServerArchives[0].pArchive;
     D2Win::Src::D2WinArchive::MPQ_d2exp = gaServerArchives[1].pArchive;
     D2Win::Src::D2WinArchive::MPQ_patch_d2 = gaServerArchives[2].pArchive;
+    Fog::Src::ArchiveFile::ARCHIVE_LoadModArchives();  // -mod: above patch_d2
     return true;
 }
 
@@ -77,6 +78,7 @@ void CloseDataArchives() {
     D2Win::Src::D2WinArchive::MPQ_d2data = nullptr;
     D2Win::Src::D2WinArchive::MPQ_d2exp = nullptr;
     D2Win::Src::D2WinArchive::MPQ_patch_d2 = nullptr;
+    Fog::Src::ArchiveFile::ARCHIVE_FreeModArchives();
     for (int i = (int)(sizeof(gaServerArchives) / sizeof(gaServerArchives[0])) - 1; i >= 0; i--) {
         if (gaServerArchives[i].pArchive) {
             Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(gaServerArchives[i].pArchive);

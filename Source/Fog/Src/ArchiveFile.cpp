@@ -287,6 +287,117 @@ D2FogArchiveStrc * __fastcall ARCHIVE_LoadMPQ(char * szMpqFileName, int32_t nZer
 }
 #endif
 
+// Redivivus: -mod. The folder a mod's archives and loose files come from; not in 1.14d.
+#define D2_MOD_ARCHIVE_MAX 64
+#define D2_MOD_ARCHIVE_PRIORITY 9000 // above patch_d2.mpq's 5000, the highest stock archive
+
+static char gszModDir[260] = "";
+static D2FogArchiveStrc * gpModArchives[D2_MOD_ARCHIVE_MAX];
+static int32_t gnModArchives = 0;
+
+// Redivivus: -mod <folder>: the game folder's subfolder of that name, or a full path. The folder is kept
+// without a trailing backslash. An empty name clears the mod. Returns 0, and no mod, when the folder is
+// not there.
+BOOL __fastcall ARCHIVE_SetModDir(const char * szMod) {
+    char szDir[260];
+    gszModDir[0] = '\0';
+    Storm::Source::SFile::SFileSetModPath("");
+    if (!szMod || !*szMod) {
+      return 1;
+    }
+
+    if (*szMod == '\\' || *szMod == '/' || szMod[1] == ':') {
+      Storm::Source::SSTR::SStrCopy(szDir, (char*)szMod, 0x104);
+    } else {
+      // Where the executable is, as FindMpqFromDiskOrCd looks for the stock archives.
+      GetModuleFileNameA((HMODULE)0x0, szDir, 0x104);
+      szDir[0x103] = '\0';
+      char* pcLastComponent = strrchr(szDir, 0x5c);
+      if (pcLastComponent) {
+        pcLastComponent[1] = '\0';
+      } else {
+        szDir[0] = '\0';
+      }
+      Storm::Source::SSTR::SStrPack(szDir, (char*)szMod, 0x104);
+    }
+
+    for (char* pcChar = szDir; *pcChar; pcChar++) {
+      if (*pcChar == '/') {
+        *pcChar = '\\';
+      }
+    }
+    uint32_t nLen = Storm::Source::SSTR::SStrLen(szDir);
+    while (nLen > 1 && szDir[nLen - 1] == '\\') {
+      szDir[--nLen] = '\0';
+    }
+
+    DWORD dwAttribs = GetFileAttributesA(szDir);
+    if (dwAttribs == INVALID_FILE_ATTRIBUTES || !(dwAttribs & FILE_ATTRIBUTE_DIRECTORY)) {
+      Fog::Src::LogManager::LOGFILE_WriteStringToFile("-mod: '%s' is not a folder; ignored", szDir);
+      return 0;
+    }
+
+    Storm::Source::SSTR::SStrCopy(gszModDir, szDir, 0x104);
+    Storm::Source::SFile::SFileSetModPath(gszModDir);
+    Fog::Src::LogManager::LOGFILE_WriteStringToFile("-mod: %s", gszModDir);
+    return 1;
+}
+
+// Redivivus: the last component of the -mod folder, which names the mod's save folder; "" without a mod.
+const char * __fastcall ARCHIVE_GetModName() {
+    const char* pcLastComponent = strrchr(gszModDir, 0x5c);
+    return pcLastComponent ? pcLastComponent + 1 : gszModDir;
+}
+
+// Redivivus: opens the *.mpq files of the -mod folder in name order, each above the one before, and
+// above every stock archive. Called after the stock archives are open. Does nothing without a mod.
+void __fastcall ARCHIVE_LoadModArchives() {
+    static char szNames[D2_MOD_ARCHIVE_MAX][260];
+    char szPath[260];
+    _WIN32_FIND_DATAA findData;
+    int32_t nNames = 0;
+    if (!gszModDir[0]) {
+      return;
+    }
+
+    ARCHIVE_FreeModArchives();
+    Storm::Source::SSTR::SStrPrintf(szPath, sizeof(szPath), "%s\\*.mpq", gszModDir);
+    HANDLE hFindFile = FindFirstFileA(szPath, &findData);
+    if (hFindFile != (HANDLE)-1) {
+      do {
+        if (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY || nNames >= D2_MOD_ARCHIVE_MAX) {
+          continue;
+        }
+
+        // Insertion sort: the order must not depend on the file system's.
+        int32_t nSlot = nNames;
+        while (nSlot > 0 && Storm::Source::SSTR::SStrCmpI(szNames[nSlot - 1], findData.cFileName, 0x104) > 0) {
+          Storm::Source::SSTR::SStrCopy(szNames[nSlot], szNames[nSlot - 1], 0x104);
+          nSlot--;
+        }
+        Storm::Source::SSTR::SStrCopy(szNames[nSlot], findData.cFileName, 0x104);
+        nNames++;
+      } while (FindNextFileA(hFindFile, &findData));
+      FindClose(hFindFile);
+    }
+
+    for (int32_t i = 0; i < nNames; i++) {
+      Storm::Source::SSTR::SStrPrintf(szPath, sizeof(szPath), "%s\\%s", gszModDir, szNames[i]);
+      D2FogArchiveStrc* pFogArchive = ARCHIVE_LoadMPQ(szPath, 0, nullptr, D2_MOD_ARCHIVE_PRIORITY + gnModArchives);
+      Fog::Src::LogManager::LOGFILE_WriteStringToFile("-mod archive %s: %s", szPath, pFogArchive ? "open" : "failed to open");
+      if (pFogArchive) {
+        gpModArchives[gnModArchives++] = pFogArchive;
+      }
+    }
+}
+
+void __fastcall ARCHIVE_FreeModArchives() {
+    while (gnModArchives > 0) {
+      ARCHIVE_FreeMpqFile(gpModArchives[--gnModArchives]);
+      gpModArchives[gnModArchives] = nullptr;
+    }
+}
+
 // @sourcefile .\SRC\Archive.cpp
 // 1.14d mac: 002b6e68
 void __fastcall ARCHIVE_FreeMpqFile(D2FogArchiveStrc * pFogArchive) {

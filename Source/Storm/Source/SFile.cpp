@@ -89,6 +89,7 @@ typedef _EXCEPTION_DISPOSITION (*pfnEHHandlerRoutine)(EHExceptionRecord * pExcep
 
 static IDirectSound * g_pDirectSound = 0; D2_STATIC_GUARD(g_pDirectSound, "g_pDirectSound");
 static uint32_t gbAsyncIOWorkerShutdown = 0; D2_STATIC_GUARD(gbAsyncIOWorkerShutdown, "gbAsyncIOWorkerShutdown");
+static char szSFileModPath[260] = {};  // Redivivus: -mod folder
 static char szSFileBasePath[260] = {}; D2_STATIC_GUARD(szSFileBasePath, "szSFileBasePath");
 static D2StormAsyncOpStrc * gpCurrentAsyncIORequest = 0; D2_STATIC_GUARD(gpCurrentAsyncIORequest, "gpCurrentAsyncIORequest");
 static pfnSFileReadError pfnSFileReadErrorHandler = (pfnSFileReadError)0; D2_STATIC_GUARD(pfnSFileReadErrorHandler, "pfnSFileReadErrorHandler");
@@ -535,9 +536,37 @@ static void __stdcall SFILE_ConvertRelativePathName(int32_t bStripDir, char * sz
     _fullpath(szOutPath, szTmpPath, 0x104);
 }
 
+// Redivivus: the -mod folder's loose copy of szFileName, if it has one. Looked up the way the base path is:
+// flag 2 by the bare file name, flag 1 by the name as given.
+static uint32_t __stdcall SFILE_CheckModFileExistsOnDisk(uint32_t dwSearchFlags, char * szFileName, char * szOutPath) {
+    uint32_t dwFileAttributes = 0;
+    char szTmpPath[260];
+    if (szSFileModPath[0] && (dwSearchFlags & 3) && *szFileName != '\\' && !strstr(szFileName, ":\\") && !strstr(szFileName, "\\\\")) {
+      if (dwSearchFlags & 2) {
+        char* pLastSlash = SSTR::SStrChrR(szFileName, '\\');
+        wsprintfA(szTmpPath, "%s%s", szSFileModPath, pLastSlash ? pLastSlash + 1 : szFileName);
+        _fullpath(szOutPath, szTmpPath, 0x104);
+        dwFileAttributes = SFILE_CheckFileExists(szOutPath);
+        if (dwFileAttributes) {
+          return dwFileAttributes;
+        }
+      }
+      if (dwSearchFlags & 1) {
+        wsprintfA(szTmpPath, "%s%s", szSFileModPath, szFileName);
+        _fullpath(szOutPath, szTmpPath, 0x104);
+        return SFILE_CheckFileExists(szOutPath);
+      }
+    }
+    return dwFileAttributes;
+}
+
 static uint32_t __stdcall SFILE_CheckFileExistsOnDisk(uint32_t dwSearchFlags, char * szFileName, char * szOutPath) {
     uint32_t dwFileAttributes = 0;
     if (dwSearchFlags & 3) {
+      dwFileAttributes = SFILE_CheckModFileExistsOnDisk(dwSearchFlags, szFileName, szOutPath);
+      if (dwFileAttributes) {
+        return dwFileAttributes;
+      }
       if (dwSearchFlags & 2) {
         SFILE_ConvertRelativePathName(1, szFileName, szOutPath);
         dwFileAttributes = SFILE_CheckFileExists(szOutPath);
@@ -1010,6 +1039,27 @@ DWORD __stdcall SFileGetFileSize(D2MPQFileStrc * pMPQFile, LPDWORD pdwFileSizeHi
 // Sets the async I/O byte budget in bytes per second; the worker thread paces reads to it.
 void __stdcall SFileSetAsyncBudget(uint32_t nBudgetBytesPerSec) {
     gnSFileAsyncBudgetBytesPerSec = nBudgetBytesPerSec;
+}
+
+// Redivivus: the folder -mod names; loose files in it are found before the base path's. An empty string
+// clears it. Takes no lock: it runs while the command line is read, before Storm's critical section exists.
+int32_t __stdcall SFileSetModPath(const char * szText) {
+    if (!szText || !*szText) {
+      szSFileModPath[0] = '\0';
+    } else {
+      BOOL bHasBackslash = szText[SSTR::SStrLen((char*)szText) - 1] == '\\';
+      if (SSTR::SStrLen((char*)szText) + !bHasBackslash + 1 > 0x104) {
+        SErr::SErrSetLastError(0xa1);
+        return 0;
+      }
+
+      SSTR::SStrCopy(szSFileModPath, (char*)szText, 0x104);
+      if (!bHasBackslash) {
+        SSTR::SStrPack(szSFileModPath, "\\", 0x104);
+      }
+    }
+
+    return 1;
 }
 
 // @oracle Storm PPC export table, Mac PPC 1.10b Storm: "SFileSetBasePath"

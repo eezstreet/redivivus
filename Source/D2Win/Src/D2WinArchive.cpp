@@ -63,6 +63,7 @@ BOOL __stdcall MPQ_LoadAllDataMpqFiles() {
     MPQ_d2kfixup = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ("d2kfixup.mpq", 0, nullptr, 1000);
     D2WinArchive::MPQ_patch_d2 = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ("patch_d2.mpq", 0, nullptr, 5000);
     D2WinArchive::MPQ_d2exp = Fog::Src::ArchiveFile::ARCHIVE_LoadMPQ("d2exp.mpq", 0, nullptr, 3000);
+    Fog::Src::ArchiveFile::ARCHIVE_LoadModArchives();  // -mod: above patch_d2
     BOOL bDirectMode = Fog::Source::SFile::GetUseDirectCommand();
     if (!bDirectMode) {
       if (D2WinArchive::MPQ_d2data && MPQ_d2sfx && MPQ_d2speech) {
@@ -158,6 +159,7 @@ void __stdcall MPQ_UnloadAllMediaMpqFiles() {
 
 // 1.14d mac: 000429bf
 void __stdcall MPQ_UnloadAllDataMpqFiles() {
+    Fog::Src::ArchiveFile::ARCHIVE_FreeModArchives();
     if (D2WinArchive::MPQ_d2data) {
       Fog::Src::ArchiveFile::ARCHIVE_FreeMpqFile(D2WinArchive::MPQ_d2data);
       D2WinArchive::MPQ_d2data = 0;

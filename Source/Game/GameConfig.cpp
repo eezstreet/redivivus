@@ -685,7 +685,7 @@ int TypeOf(const char* szName, void*) {
     if (FindModeWord(szName) || !strcmp(szName, "fullscreen")) {
         return D2Config::OPT_BOOL;
     }
-    if (!strcmp(szName, "renderer")) {
+    if (!strcmp(szName, "renderer") || !strcmp(szName, "mod")) {
         return D2Config::OPT_STRING;
     }
     const int nIdx = FindTableIndex(szName);
@@ -706,6 +706,12 @@ void OnOption(const char* szName, const char* szValue, void* pCtx) {
     }
     if (!strcmp(szName, "renderer")) {
         D2Config::ToLowerAscii(szValue, gszRendererName, sizeof(gszRendererName));
+        return;
+    }
+    if (!strcmp(szName, "mod")) {
+        // -mod <folder>: its archives and, with -direct, its loose files come before the install's.
+        // The archives are opened with the stock ones (MPQ_LoadAllDataMpqFiles).
+        Fog::Src::ArchiveFile::ARCHIVE_SetModDir(szValue);
         return;
     }
     const int nIdx = FindTableIndex(szName);

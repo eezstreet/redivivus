@@ -1,5 +1,6 @@
 #include "Source/Fog/Source/SFile.h"
 #include "Source/Fog/Debug.h"
+#include "Source/Fog/Src/ArchiveFile.h"
 #include "Source/Fog/Engine/Application.h"
 #include "Source/Fog/Src/ErrorManager.h"
 #include "Source/Fog/Src/LogManager.h"
@@ -391,6 +392,24 @@ BOOL FOG_AppendBackslash(char * szPath, size_t nSize) {
     return 1;
 }
 
+// Redivivus: with -mod, the save folder is "Mods\<mod name>\" under the one the game would use, so a mod's
+// characters and shared stash never mix with the main game's. Nothing to do without a mod. The folder
+// the registry/ini remembers (NewSavePath) is the main one: this is added after it is read.
+static BOOL FOG_AppendModSavePath(char * szPath, size_t nSize) {
+    const char* szModName = Fog::Src::ArchiveFile::ARCHIVE_GetModName();
+    if (!*szModName) {
+      return 1;
+    }
+
+    if (!FOG_AppendBackslash(szPath, nSize)) {
+      return 0;
+    }
+
+    Storm::Source::SSTR::SStrPack(szPath, "Mods\\", nSize);
+    Storm::Source::SSTR::SStrPack(szPath, (char*)szModName, nSize);
+    return 1;
+}
+
 #if defined(_WIN32)
 int __fastcall GetAndCreateSavePath(char * pBuffer, uint32_t nSize) {
     char szNewSavePath[MAX_PATH];
@@ -426,6 +445,10 @@ int __fastcall GetAndCreateSavePath(char * pBuffer, uint32_t nSize) {
       Storm::Source::SReg::SRegSaveString("Diablo II", "NewSavePath", 1, pBuffer);
     }
 
+    if (!FOG_AppendModSavePath(pBuffer, nSize)) {
+      return 0;
+    }
+
     if (!FOG_AppendBackslash(pBuffer, nSize)) {
       return 0;
     }
@@ -448,7 +471,7 @@ BOOL FOG_GetInstallPath(char * szPath, size_t nSize) {
 int FOG_GetSavePath(char * szPath, size_t nSize) {
     if (FOG_GetInstallPath(szPath, nSize)) {
         Storm::Source::SSTR::SStrPack(szPath, "Save\\", nSize);
-        if (FOG_AppendBackslash(szPath, nSize)) {
+        if (FOG_AppendModSavePath(szPath, nSize) && FOG_AppendBackslash(szPath, nSize)) {
             return SafeCreateDirectoryTree(szPath);
         }
     }

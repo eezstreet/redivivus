@@ -28,4 +28,15 @@ void * __fastcall D2FILE_AllocAndLoadD2File(struct D2PoolManagerStrc * pMemory, 
 struct D2FogArchiveStrc * __fastcall ARCHIVE_LoadMPQ(char * szMpqFileName, int32_t nZero, ::fpRequiredUserAction nfpRequiredUserAction, int32_t nTimeTBC);
 void __fastcall ARCHIVE_FreeMpqFile(struct D2FogArchiveStrc * pFogArchive);
 
+// Redivivus: -mod <folder>. The folder is the game folder's subfolder of that name, or a full path. Its
+// *.mpq archives are opened above every stock archive (ARCHIVE_LoadModArchives, name order, later wins),
+// and with -direct its loose files are found before any other copy. 0, and no mod, when the folder is
+// not there. An empty name clears the mod.
+BOOL __fastcall ARCHIVE_SetModDir(const char * szMod);
+// The last component of the mod folder, which names its save folder; "" without a mod.
+const char * __fastcall ARCHIVE_GetModName();
+// Opens the mod's archives; call after the stock archives. Does nothing without a mod.
+void __fastcall ARCHIVE_LoadModArchives();
+void __fastcall ARCHIVE_FreeModArchives();
+
 }  // namespace Fog::Src::ArchiveFile

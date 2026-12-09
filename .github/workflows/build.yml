@@ -1,11 +1,10 @@
 name: build
 
+# Automatic triggers are paused while prototyping, to save CI minutes. Run it by hand from the
+# Actions tab. To re-enable, restore:
+#   push: {branches: [main], paths-ignore: ['**.md', '.recomp.json']}
+#   pull_request: {paths-ignore: ['**.md', '.recomp.json']}
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', '.recomp.json']
-  pull_request:
-    paths-ignore: ['**.md', '.recomp.json']
   workflow_dispatch:
 
 # A newer push makes an older build of the same ref pointless.

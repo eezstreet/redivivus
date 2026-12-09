@@ -7,23 +7,11 @@ name: linux
 # static) and runs its C test, checks that the server links no SDL, starts d2host (also in a
 # slim container), and packs a tarball. No MPQs, so neither the game nor a server that listens is
 # run here: the library's test checks its API contract and skips the part that needs the data.
+# Automatic triggers are paused while prototyping, to save CI minutes. Run it by hand from the
+# Actions tab. To re-enable, restore the push and pull_request triggers, each with this paths
+# filter: Source/**, Redivivus/**, 3rdparty/**, cmake/**, CMakeLists.txt and
+# .github/workflows/linux.yml.
 on:
-  push:
-    paths:
-      - 'Source/**'
-      - 'Redivivus/**'
-      - '3rdparty/**'
-      - 'cmake/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/linux.yml'
-  pull_request:
-    paths:
-      - 'Source/**'
-      - 'Redivivus/**'
-      - '3rdparty/**'
-      - 'cmake/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/linux.yml'
   workflow_dispatch:
 
 concurrency:

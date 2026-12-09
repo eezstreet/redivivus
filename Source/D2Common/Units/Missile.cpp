@@ -420,6 +420,10 @@ static void AddStatsToDamage(D2MissileDamageDataStrc * pMissileDamageData, D2Uni
     nStatValue = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_lifedrainmindam, 0);
     pMissileDamageData->nLifeDrainMinDamage += nStatValue;
     nStatValue = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_manadrainmindam, 0);
+    // Players and mercs hold a leech percentage here; a monster (Mana Burn) holds raw mana, which the missile damage expects in 8.8 fixed point.
+    if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && !Monsters::MONSTERS::MONSTER_GetMercType(pUnit)) {
+      nStatValue <<= 8;
+    }
     pMissileDamageData->nManaDrainMinDamage += nStatValue;
     nStatValue = Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_burningmin, 0);
     pMissileDamageData->nBurningMin += nStatValue;

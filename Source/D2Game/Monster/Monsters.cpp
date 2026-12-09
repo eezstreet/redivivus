@@ -1167,8 +1167,8 @@ static void * keep_005a0240 = (0 ? (MONSTER_SetDurielUnk(*(D2UnitStrc * *)0, *(i
 namespace D2Game::Monsters::Umod {
 
 // 1.14d mac: 001e51aa
-void __fastcall MONUMOD_RollNameSeed(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
-    if (!(pUnit && bUnique)) {
+void __fastcall MONUMOD_RollNameSeed(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
+    if (!(pUnit && bIsBoss)) {
       return;
     }
 
@@ -1205,7 +1205,7 @@ static void UMOD_IncreaseMonsterHp(D2UnitStrc * pUnit, uint32_t nUmodConstant) {
 }
 
 // 1.14d mac: 001e51e3
-void __fastcall MONUMOD_ApplyHpBonus(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall MONUMOD_ApplyHpBonus(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     uint32_t nUmodConst;
     int32_t nUmodConstIdx;
     if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
@@ -1221,7 +1221,7 @@ void __fastcall MONUMOD_ApplyHpBonus(D2UnitStrc * pUnit, int32_t nIndex, BOOL bU
     if (byDifficulty >= 3) {
       return;
     }
-    if (!bUnique) {
+    if (!bIsBoss) {
       nUmodConst = GetUmodConstant(byDifficulty + 1);
       UMOD_IncreaseMonsterHp(pUnit, nUmodConst);
       return;
@@ -1254,7 +1254,7 @@ void __fastcall MONUMOD_ApplyChampionLevelBonus(D2UnitStrc * pUnit, int32_t nInd
 
 // Applies champion-tier stat bonuses to a monster unit. Decrements level by 1, reduces XP by 40%, then adds difficulty-scaled damage percent (MonUmod[11].constants) and to-hit percent (MonUmod[10].constants) bonuses. Also adds a velocity bonus based on nIndex: 0x24 subtracts speed, 0x25 computes a formula from base Velocity, other values add a flat +20%. Skips Griswold (classId 0x76) with halved damage bonus.
 // 1.14d mac: 001e5b45
-void __fastcall MONUMOD_ApplyChampionStats(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall MONUMOD_ApplyChampionStats(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     int32_t nBaseMonId;
     if ((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) != eD2UnitType::UNIT_MONSTER) {
       return;
@@ -1267,7 +1267,7 @@ void __fastcall MONUMOD_ApplyChampionStats(D2UnitStrc * pUnit, int32_t nIndex, B
 
     int nClassId = pUnit->nClassId;
     D2MonStatsTxt* pMonStatsTxt = nClassId >= 0 && nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nClassId : nullptr;
-    if (!(pMonStatsTxt && bUnique)) {
+    if (!(pMonStatsTxt && bIsBoss)) {
       return;
     }
 
@@ -1380,18 +1380,18 @@ void __fastcall MONUMOD_ApplyGhostly(D2UnitStrc * pUnit, int32_t nIndex, BOOL bU
 }
 
 // 1.14d mac: 001e67d2
-void __fastcall MONUMOD_ApplyFanatic(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
-    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && bUnique)) {
+void __fastcall MONUMOD_ApplyFanatic(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && bIsBoss)) {
       return;
     }
 
     D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_item_armor_percent, -0x46, 0);
-    MONUMOD_ApplyChampionStats(pUnit, nIndex, bUnique);
+    MONUMOD_ApplyChampionStats(pUnit, nIndex, bIsBoss);
 }
 
 // 1.14d mac: 001e6819
-void __fastcall MONUMOD_ApplyPossessed(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
-    if (!(GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && bUnique)) {
+void __fastcall MONUMOD_ApplyPossessed(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
+    if (!(GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER && bIsBoss)) {
       return;
     }
     D2UnitDataMonsterStrc* pMonsterData = GetTypeInline(pUnit) == eD2UnitType::UNIT_MONSTER ? pUnit->pUnitData.pUnitDataMonster : nullptr;
@@ -1400,17 +1400,17 @@ void __fastcall MONUMOD_ApplyPossessed(D2UnitStrc * pUnit, int32_t nIndex, BOOL 
     }
 
     UMOD_IncreaseMonsterHp(pUnit, 100);
-    MONUMOD_ApplyChampionStats(pUnit, nIndex, bUnique);
+    MONUMOD_ApplyChampionStats(pUnit, nIndex, bIsBoss);
 }
 
 // 1.14d mac: 001e6855
-void __fastcall MONUMOD_ApplyBerserk(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall MONUMOD_ApplyBerserk(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER)) {
       return;
     }
 
     ::SGAMEDATA* pGame = UNIT::SUnit::GetGamePointer(pUnit);
-    if (!(pGame && bUnique)) {
+    if (!(pGame && bIsBoss)) {
       return;
     }
 
@@ -1542,8 +1542,8 @@ void __fastcall MagicResist(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnknown) {
 }
 
 // 1.14d mac: 001e6570
-void __fastcall TeleHeal(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
-    if (!((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER && bUnique)) {
+void __fastcall TeleHeal(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
+    if (!((pUnit ? pUnit->eUnitType : eD2UnitType::UNIT_COUNT) == eD2UnitType::UNIT_MONSTER && bIsBoss)) {
       return;
     }
 
@@ -1664,7 +1664,7 @@ void __fastcall AuraEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnknown)
 
 // Applies the ExtraStrong unique-mod stat bonuses to a monster unit. Reads champion/unique damage-percent and to-hit-percent constants from MonUMod.txt rows 0xC/0xD (normal) or 0xD/0xE (bUnknown=true), scales them by the current difficulty's ChampionDamageBonus, halves damage for Viper class (nClassId==0x76), then calls STATLIST_AddUnitStat for UNITSTAT_damagepercent and UNITSTAT_item_tohit_percent.
 // 1.14d mac: 001e5348
-void __fastcall ExtraStrong(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall ExtraStrong(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     D2MonUModTxt* pUmodEntry;
     int nDamageBonus;
     int nToHitBonus;
@@ -1678,7 +1678,7 @@ void __fastcall ExtraStrong(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
     }
 
     int nUmodCount = D2Common::ITEMS::Items::sgptDataTable->nTxtMonUmodSize;
-    if (bUnique) {
+    if (bIsBoss) {
       if (nUmodCount <= 0xf) {
         nDamageBonus = 0;
       } else {
@@ -1760,7 +1760,7 @@ void __fastcall ExtraFast(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnknown) {
 
 // Applies the Fire Enchanted monster modifier (umod) to pUnit. Requires a live UNIT_MONSTER with a game pointer. Derives difficulty (0-2) and a single/multiplayer flag (BNET_HOST + SINGLEPLAYER => 0 else 1), reads the unit level, and indexes monlvl.txt DM[mp*3+diff] for a base damage. Computes fire min/max damage from GetUmodConstant: index diff+0x10/+0x13 when bUnknown==0 else diff+0x1c/+0x1f (min uses a /100 reciprocal-multiply, max uses *base/100), adds UNITSTAT_firemindam/firemaxdam, then chains MagicResist. No-op if unit/game null or monlvl row out of range.
 // 1.14d mac: 001e5984
-void __fastcall FireEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall FireEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     uint32_t nDifficulty;
     int bIsMultiplayer;
     if (!pUnit) {
@@ -1791,7 +1791,7 @@ void __fastcall FireEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) 
     nLvlDamage = pMonLvlTxt->DM[bIsMultiplayer * 3 + nDifficulty];
     int nMinDamage;
     int nMaxDamage;
-    if (bUnique) {
+    if (bIsBoss) {
       nMinDamage = GetUmodConstant(nDifficulty + 0x1c) * nLvlDamage / 100;
       nMaxDamage = GetUmodConstant(nDifficulty + 0x1f) * nLvlDamage / 100;
     } else {
@@ -1801,12 +1801,12 @@ void __fastcall FireEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) 
 
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_firemindam, nMinDamage, 0);
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_firemaxdam, nMaxDamage, 0);
-    MagicResist(pUnit, nIndex, bUnique);
+    MagicResist(pUnit, nIndex, bIsBoss);
 }
 
 // Applies the Lightning Enchanted monster modifier (umod) to pUnit. Identical structure to FireEnchanted: requires a live UNIT_MONSTER + game pointer, derives difficulty (0-2) and single/multiplayer flag, reads unit level, indexes monlvl.txt DM[mp*3+diff], and computes light min/max damage from GetUmodConstant (diff+0x10/+0x13, or +0x1c/+0x1f when bUnknown set), adding UNITSTAT_lightmindam/lightmaxdam and chaining MagicResist. No-op on null unit/game or out-of-range monlvl row.
 // 1.14d mac: 001e5df2
-void __fastcall LightningEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall LightningEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     uint32_t nDifficulty;
     int bIsMultiplayer;
     if (!pUnit) {
@@ -1837,7 +1837,7 @@ void __fastcall LightningEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUni
     nLvlDamage = pMonLvlTxt->DM[bIsMultiplayer * 3 + nDifficulty];
     int nMinDamage;
     int nMaxDamage;
-    if (bUnique) {
+    if (bIsBoss) {
       nMinDamage = GetUmodConstant(nDifficulty + 0x1c) * nLvlDamage / 100;
       nMaxDamage = GetUmodConstant(nDifficulty + 0x1f) * nLvlDamage / 100;
     } else {
@@ -1847,14 +1847,14 @@ void __fastcall LightningEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUni
 
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_lightmindam, nMinDamage, 0);
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_lightmaxdam, nMaxDamage, 0);
-    MagicResist(pUnit, nIndex, bUnique);
+    MagicResist(pUnit, nIndex, bIsBoss);
 }
 
 using ::D2Common::Units::GetTypeInline;
 
 // Monster modifier (umod) application for the Cold Enchanted boss affix. For a UNIT_MONSTER, derives difficulty index (0/1/2) and a single-vs-multiplayer index, reads the level-scaled damage base from MonLvl.txt DM[], and using GetUmodConstant scalars computes and adds cold min/max damage (UNITSTAT_coldmindam/coldmaxdam) and a cold-length stat. Picks the normal vs alternate (bUnknown) constant set. Then chains into MagicResist for the affix's resistance component. No return value.
 // 1.14d mac: 001e5fb3
-void __fastcall ColdEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall ColdEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     uint32_t nDifficulty;
     int bIsMultiplayer;
     if (!pUnit) {
@@ -1885,7 +1885,7 @@ void __fastcall ColdEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) 
     nLvlDamage = pMonLvlTxt->DM[bIsMultiplayer * 3 + nDifficulty];
     int nMinDamage;
     int nMaxDamage;
-    if (bUnique) {
+    if (bIsBoss) {
       nMinDamage = GetUmodConstant(nDifficulty + 0x1c) * nLvlDamage / 100;
       nMaxDamage = GetUmodConstant(nDifficulty + 0x1f) * nLvlDamage / 100;
     } else {
@@ -1896,12 +1896,12 @@ void __fastcall ColdEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) 
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_coldmindam, nMinDamage, 0);
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_coldmaxdam, nMaxDamage, 0);
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_coldlength, nLevel * 5 + 100, 0);
-    MagicResist(pUnit, nIndex, bUnique);
+    MagicResist(pUnit, nIndex, bIsBoss);
 }
 
 // Monster modifier (umod) application for the Poison Enchanted boss affix. Same shape as ColdEnchanted: for a UNIT_MONSTER derives difficulty (0/1/2) and SP/MP index, reads level-scaled base damage from MonLvl.txt DM[], and via GetUmodConstant scalars adds poison min/max damage (UNITSTAT_poisonmindam/poisonmaxdam) and poison length (note length uses (idx*5+0x96)*2). Selects normal vs alternate (bUnknown) constant set, then chains into MagicResist. No return value.
 // 1.14d mac: 001e61ad
-void __fastcall PoisonEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall PoisonEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     uint32_t nDifficulty;
     int bIsMultiplayer;
     if (!pUnit) {
@@ -1932,7 +1932,7 @@ void __fastcall PoisonEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique
     nLvlDamage = pMonLvlTxt->DM[bIsMultiplayer * 3 + nDifficulty];
     int nMinDamage;
     int nMaxDamage;
-    if (bUnique) {
+    if (bIsBoss) {
       nMinDamage = GetUmodConstant(nDifficulty + 0x1c) * nLvlDamage / 100;
       nMaxDamage = GetUmodConstant(nDifficulty + 0x1f) * nLvlDamage / 100;
     } else {
@@ -1943,12 +1943,12 @@ void __fastcall PoisonEnchanted(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_poisonmindam, nMinDamage, 0);
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_poisonmaxdam, nMaxDamage, 0);
     D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_poisonlength, (nLevel * 5 + 0x96) * 2, 0);
-    MagicResist(pUnit, nIndex, bUnique);
+    MagicResist(pUnit, nIndex, bIsBoss);
 }
 
 // Applies the Mana Burn monster modifier (umod) to pUnit. Same structure as Fire/LightningEnchanted: requires a live UNIT_MONSTER + game pointer, derives difficulty (0-2) and single/multiplayer flag, reads unit level, and indexes monlvl.txt DM[mp*3+diff]. Computes the drain amounts from GetUmodConstant (diff+0x10/+0x13 or +0x1c/+0x1f when bUnknown set) and adds UNITSTAT_manadrainmindam/manadrainmaxdam, each scaled by 0x100 (256, mana fixed-point) before chaining MagicResist. No-op on null unit/game or out-of-range monlvl row.
 // 1.14d mac: 001e63a9
-void __fastcall ManaBurn(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
+void __fastcall ManaBurn(D2UnitStrc * pUnit, int32_t nIndex, BOOL bIsBoss) {
     uint32_t nDifficulty;
     int bIsMultiplayer;
     if (!pUnit) {
@@ -1979,7 +1979,7 @@ void __fastcall ManaBurn(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
     nLvlDamage = pMonLvlTxt->DM[bIsMultiplayer * 3 + nDifficulty];
     int nMinDamage;
     int nMaxDamage;
-    if (bUnique) {
+    if (bIsBoss) {
       nMinDamage = GetUmodConstant(nDifficulty + 0x1c) * nLvlDamage / 100;
       nMaxDamage = GetUmodConstant(nDifficulty + 0x1f) * nLvlDamage / 100;
     } else {
@@ -1987,9 +1987,9 @@ void __fastcall ManaBurn(D2UnitStrc * pUnit, int32_t nIndex, BOOL bUnique) {
       nMaxDamage = GetUmodConstant(nDifficulty + 0x13) * nLvlDamage / 100;
     }
 
-    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_manadrainmindam, nMinDamage * 0x100, 0);
-    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_manadrainmaxdam, nMaxDamage * 0x100, 0);
-    MagicResist(pUnit, nIndex, bUnique);
+    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_manadrainmindam, nMinDamage, 0);
+    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_manadrainmaxdam, nMaxDamage, 0);
+    MagicResist(pUnit, nIndex, bIsBoss);
 }
 
 } // namespace D2Game::Monsters::Umod

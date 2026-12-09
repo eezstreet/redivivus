@@ -13,7 +13,7 @@ namespace Game::Config {
 
 // The options the ini file and the command line share (58 entries): section, key, flag, type,
 // field offset in D2IniConfigStrc, default. Defined in GameConfig.cpp.
-extern D2IniConfigValuesStrc D2IniConfigValues[63];
+extern D2IniConfigValuesStrc D2IniConfigValues[64];
 
 // Reads every option from the settings ini (Storm's SIni, [VIDEO] RENDERER included) into *pIni,
 // which the caller has zeroed. A key that is missing or empty leaves the option's default. This is

@@ -1,4 +1,6 @@
 #include "Source/D2Client/UI/Inv.h"
+#include "Source/D2Client/ClientModeInGame.h"
+#include "Source/D2Client/D2IniConfigStrc.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
 #include "Source/D2Client/D2ClientRoot.h"
@@ -32,6 +34,7 @@
 #include "Source/D2Game/D2Game.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Win/D2Win.h"
+#include "Source/D2Win/Src/D2WinFont.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/globals/globals.h"
 #include "Source/D2Client/D2Client.globals.h"
@@ -7387,6 +7390,99 @@ void __stdcall LoadItemDesc(D2UnitStrc * pUnit, int32_t bUsePlayer) {
     }
 }
 
+// Redivivus: SHIFTCOMPARE. The equipped item that the hovered item would replace, or null when there is none.
+// The slot comes from the hovered item's ItemTypes row, since an item only has a body location once it is worn.
+static D2UnitStrc * INV_GetItemToCompareWith(D2UnitStrc * pPlayer, D2UnitStrc * pHovered) {
+    eD2BodyLoc eBodyLoc1 = eD2BodyLoc::BODYLOC_NONE;
+    eD2BodyLoc eBodyLoc2 = eD2BodyLoc::BODYLOC_NONE;
+    D2Common::ITEMS::Items::ITEM_GetTxtItemTypes_BodyLoc1andBodyLoc2(pHovered, &eBodyLoc1, &eBodyLoc2);
+    D2InventoryStrc* pInventory = pPlayer->pInventory;
+    if (!pInventory || (eBodyLoc1 == eD2BodyLoc::BODYLOC_NONE && eBodyLoc2 == eD2BodyLoc::BODYLOC_NONE)) {
+      return nullptr;
+    }
+
+    // Rings: the right ring, or the left one when that is the only one worn.
+    if (eBodyLoc1 == eD2BodyLoc::BODYLOC_R_RING) {
+      D2UnitStrc* pRing = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, (int32_t)eD2BodyLoc::BODYLOC_R_RING);
+      if (!pRing) {
+        pRing = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, (int32_t)eD2BodyLoc::BODYLOC_L_RING);
+      }
+      return pRing;
+    }
+
+    // Weapons and shields both list the right and left arm, so the item type decides: shields and quivers
+    // go with the left arm, everything else with the right.
+    if (eBodyLoc1 == eD2BodyLoc::BODYLOC_R_ARM || eBodyLoc1 == eD2BodyLoc::BODYLOC_L_ARM) {
+      int32_t nFirst = (int32_t)eD2BodyLoc::BODYLOC_R_ARM;
+      int32_t nSecond = (int32_t)eD2BodyLoc::BODYLOC_L_ARM;
+      if (D2Common::ITEMS::Items::ITEMS_IsA(pHovered, eD2ItemTypes::ITEMTYPE_AnyShield) || D2Common::ITEMS::Items::ITEMTYPE_IsQuiver((int32_t)D2Common::ITEMS::Items::ITEM_GetItemData_wType(pHovered))) {
+        nFirst = (int32_t)eD2BodyLoc::BODYLOC_L_ARM;
+        nSecond = (int32_t)eD2BodyLoc::BODYLOC_R_ARM;
+      }
+
+      D2UnitStrc* pEquipped = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, nFirst);
+      if (!pEquipped) {
+        pEquipped = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, nSecond);
+      }
+
+      // A two-handed weapon fills both arms: describe it from the right arm.
+      if (pEquipped && D2Common::INVENTORY::Inventory::INVENTORY_GetWeaponHandedness(pPlayer, pInventory) == 2) {
+        pEquipped = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, (int32_t)eD2BodyLoc::BODYLOC_R_ARM);
+        if (!pEquipped) {
+          pEquipped = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, (int32_t)eD2BodyLoc::BODYLOC_L_ARM);
+        }
+      }
+      return pEquipped;
+    }
+
+    D2UnitStrc* pEquipped = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, (int32_t)eBodyLoc1);
+    if (!pEquipped) {
+      pEquipped = D2Common::INVENTORY::Inventory::INVENTORY_GetItemByGridOffset(pInventory, (int32_t)eBodyLoc2);
+    }
+    return pEquipped;
+}
+
+// Redivivus: SHIFTCOMPARE. Call right after LoadItemDesc has published the hovered item's tooltip. While the
+// click-modifier key (Shift) is held, the equipped item's tooltip is built the same way (LoadItemDesc, with the
+// described item swapped for a moment) and handed to the second tooltip, which is drawn beside the first.
+static void INV_CompareHoveredItem() {
+    D2IniConfigStrc* pIni = ClientModeInGame::D2IniData_client;
+    if (!pIni || !pIni->bSHIFTCOMPARE || !GAME::Game::GAMEDATA_IsClickModifierDown()) {
+      return;
+    }
+
+    // Nothing to compare with an item on the cursor, over a worn item, or with no item under the cursor.
+    D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
+    if (!pItemToDescribe || gbInvBodySlotUnderCursorExists || !gbInvItemUnderCursorExists || !pPlayer || !pPlayer->pInventory) {
+      return;
+    }
+    if (D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pPlayer->pInventory) || !D2Win::Src::D2WinFont::DisplayedTooltip.wszString[0]) {
+      return;
+    }
+
+    D2UnitStrc* pEquipped = INV_GetItemToCompareWith(pPlayer, pItemToDescribe);
+    if (!pEquipped || pEquipped == pItemToDescribe) {
+      return;
+    }
+
+    // Build the equipped item's tooltip. Nothing between here and the restore may return. Page 0 keeps the
+    // shop's short name-and-price tooltip and the price line out of the result.
+    D2TooltipTextStrc sPrimary;
+    memcpy(&sPrimary, &D2Win::Src::D2WinFont::DisplayedTooltip, sizeof(sPrimary));
+    D2UnitStrc* pSavedItem = pItemToDescribe;
+    int nSavedPage = g_nCurrentInventoryPage;
+    pItemToDescribe = pEquipped;
+    g_nCurrentInventoryPage = 0;
+    D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(nullptr, 0, 0, 0, 0);
+    LoadItemDesc(pPlayer, 1);
+    if (D2Win::Src::D2WinFont::DisplayedTooltip.wszString[0]) {
+      D2Win::Src::D2WinFont::TEXT_CompareTooltipSetAttributes(D2Win::Src::D2WinFont::DisplayedTooltip.wszString, sPrimary.nX, sPrimary.nY, sPrimary.nCenterFlag, D2Win::Src::D2WinFont::DisplayedTooltip.nColor);
+    }
+    pItemToDescribe = pSavedItem;
+    g_nCurrentInventoryPage = nSavedPage;
+    memcpy(&D2Win::Src::D2WinFont::DisplayedTooltip, &sPrimary, sizeof(sPrimary));
+}
+
 // 1.14d mac: 000acef9
 void __stdcall DRAW_UI_Inventory() {
     // Static local variables (originally global data)
@@ -7782,6 +7878,7 @@ void __stdcall DRAW_UI_Inventory() {
     }
 
     LoadItemDesc(pDescUnit, bOtherUnit);
+    INV_CompareHoveredItem();
 }
 
 // 1.14d mac: 000b4483

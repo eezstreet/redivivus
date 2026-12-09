@@ -1126,6 +1126,106 @@ void __stdcall Draw_UnitNameUnderCursor() {
     }
 }
 
+// Redivivus: the second tooltip for SHIFTCOMPARE (the equipped item shown beside the hovered one). It is
+// filled during the inventory draw and drawn once by DRAW_CompareTooltipUnderCursor, which empties it, so a
+// box can never outlive the frame that asked for it. It also keeps where the first tooltip was placed:
+// the Alt item labels can empty DisplayedTooltip before this is drawn.
+struct D2CompareTooltipStrc {
+    uint16_t wszString[1024];
+    int32_t nPrimaryX;
+    int32_t nPrimaryY;
+    int32_t nPrimaryCenterFlag;
+    int32_t nColor;
+};
+static D2CompareTooltipStrc gCompareTooltip = {}; D2_STATIC_GUARD(gCompareTooltip, "gCompareTooltip");
+
+void __fastcall TEXT_CompareTooltipSetAttributes(uint16_t * wszBuffer, int32_t nPrimaryX, int32_t nPrimaryY, int32_t nPrimaryCenterFlag, int32_t nColor) {
+    gCompareTooltip.wszString[0] = 0;
+    if (!wszBuffer) {
+      return;
+    }
+
+    // Longer than the buffer: draw nothing, like the first tooltip.
+    if (D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszBuffer) >= 1024) {
+      return;
+    }
+
+    D2Lang::Unicode::UNISYS::STRING_CopyWideString(gCompareTooltip.wszString, wszBuffer);
+    gCompareTooltip.nPrimaryX = nPrimaryX;
+    gCompareTooltip.nPrimaryY = nPrimaryY;
+    gCompareTooltip.nPrimaryCenterFlag = nPrimaryCenterFlag;
+    gCompareTooltip.nColor = nColor;
+}
+
+// Same box as Draw_UnitNameUnderCursor, placed left of the first tooltip (right of it when there is no room)
+// with the bottoms level.
+void __stdcall DRAW_CompareTooltipUnderCursor() {
+    if (!D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(gCompareTooltip.wszString)) {
+      return;
+    }
+
+    int32_t nSavedFont = gnLastUsedFontId;
+    int32_t nFont = gnLastUsedFontId;
+    int nWidth;
+    int nHeight;
+    int nScreenWidth;
+    int nScreenHeight;
+    while (true) {
+      nWidth = TEXT_CalculateTextWidth(gCompareTooltip.wszString) + 8;
+      nHeight = TEXT_CalculateTextHeight(gCompareTooltip.wszString);
+      D2gfx::D2GFX::D2GFX_GetScreenSize(&nScreenWidth, &nScreenHeight);
+      if (nHeight <= nScreenHeight - 10) {
+        break;
+      }
+
+      if (nFont == 1) {
+        SetAndReturnLastFont(0);
+        nFont = 0;
+      } else {
+        if (gnLastUsedFontId) {
+          break;
+        }
+
+        SetAndReturnLastFont(6);
+        nFont = 6;
+      }
+    }
+
+    // Where the first tooltip's box is: the same clamps Draw_UnitNameUnderCursor applies. It is measured in the
+    // starting font, as that function does.
+    int nPrimaryX = gCompareTooltip.nPrimaryX;
+    int nPrimaryWidth = 0;
+    int nPrimaryHeight = 0;
+    if (D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(DisplayedTooltip.wszString)) {
+      SetAndReturnLastFont(nSavedFont);
+      nPrimaryWidth = TEXT_CalculateTextWidth(DisplayedTooltip.wszString) + 8;
+      nPrimaryHeight = TEXT_CalculateTextHeight(DisplayedTooltip.wszString);
+      SetAndReturnLastFont(nFont);
+    }
+    if (gCompareTooltip.nPrimaryCenterFlag == 1) {
+      nPrimaryX -= (nPrimaryWidth ? nPrimaryWidth : nWidth) >> 1;
+    }
+    nPrimaryX = D2_MIN(D2_MAX(nPrimaryX, 0), nScreenWidth - nPrimaryWidth);
+    int nPrimaryBottom = D2_MIN(D2_MAX(gCompareTooltip.nPrimaryY + 2, nPrimaryHeight - 5), nScreenHeight - 5);
+
+    int nX = nPrimaryX - nWidth - 4;
+    if (nX < 0) {
+      nX = nPrimaryX + nPrimaryWidth + 4;
+    }
+    nX = D2_MAX(D2_MIN(nX, nScreenWidth - nWidth), 0);
+    int nY = nPrimaryBottom;
+    if (nY - nHeight < 0) {
+      nY = D2_MIN(nHeight, nScreenHeight - 5);
+    }
+
+    D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nX, nY - nHeight, nX + nWidth, nY, 0, DRAW_LESSTRANSPARENT);
+    D2WINFONT_DrawWideString(gCompareTooltip.wszString, nX, nY - gnFontIdBody * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10, nWidth, gCompareTooltip.nColor, 1);
+    gCompareTooltip.wszString[0] = 0;
+    if (nFont != nSavedFont) {
+      SetAndReturnLastFont(nSavedFont);
+    }
+}
+
 void StaticInit_DisplayedTooltip() {
     for (size_t i = 0; i < sizeof(DisplayedTooltip.wszString) / sizeof(DisplayedTooltip.wszString[0]); ++i) {
       DisplayedTooltip.wszString[i] = 0;

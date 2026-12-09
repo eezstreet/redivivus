@@ -129,6 +129,8 @@ void __fastcall SetRunKeyDown(BOOL bRunKeyDown);
 void __fastcall SetGlobalAlwaysRun(int32_t nValue);
 BOOL __stdcall GetGlobalAlwaysRun();
 void __fastcall GAMEDATA_SetClickModifier(int32_t bModifierDown);
+// Redivivus: TRUE while the click-modifier key (command 0x24, Shift by default) is held.
+BOOL __stdcall GAMEDATA_IsClickModifierDown();
 // Compute mouse click modifier flags (run/always-run, modifier key).
 uint16_t __stdcall GetMouseClickFlags();
 void __stdcall GAME_SetMouseButtonEventPending();

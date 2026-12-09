@@ -457,6 +457,8 @@ void __fastcall D2WINFONT_FreeWordWrapList(void * * ppNodeList);
 struct D2TextLineStrc * __fastcall D2WINFONT_WordWrapString(uint16_t * wszText, int * pnLineCount, int32_t nMaxWidth);
 int32_t __fastcall SetAndReturnLastFont(int32_t nFontId);
 void __stdcall Draw_UnitNameUnderCursor();
+void __fastcall TEXT_CompareTooltipSetAttributes(uint16_t * wszBuffer, int32_t nPrimaryX, int32_t nPrimaryY, int32_t nPrimaryCenterFlag, int32_t nColor);
+void __stdcall DRAW_CompareTooltipUnderCursor();
 } // namespace D2Win::Src::D2WinFont
 namespace D2Win::Src::D2WinImage {
 void __fastcall D2WINTEXTBOX_SetTextW(::D2WinTextBox * pTextBox, uint16_t * wszText);

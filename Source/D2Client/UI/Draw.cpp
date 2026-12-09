@@ -716,6 +716,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
     Panel::PANEL_DrawHostileIndicator();
     Text::TEXT_DrawMessageLogAndOverhead(pGameView);
     D2Win::Src::D2WinFont::Draw_UnitNameUnderCursor();
+    D2Win::Src::D2WinFont::DRAW_CompareTooltipUnderCursor();
     ui::DRAW_MonsterUnderCursorImmunites();
     ui::UI_DrawStoredTooltip();
     ui::DRAW_UnitUModsUnderCursor();

@@ -232,6 +232,11 @@ void __fastcall GAMEDATA_SetClickModifier(int32_t bModifierDown) {
     gClickModifierDown = bModifierDown;
 }
 
+// Redivivus: read gClickModifierDown (the key bound to command 0x24, Shift by default).
+BOOL __stdcall GAMEDATA_IsClickModifierDown() {
+    return gClickModifierDown != 0;
+}
+
 // Compute mouse click modifier flags (run/always-run, modifier key).
 // 1.14d mac: 0006e56d
 uint16_t __stdcall GetMouseClickFlags() {

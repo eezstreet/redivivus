@@ -92,6 +92,7 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 | `-autogold <0/1>` | `[GAMEPLAY] AUTOGOLD` | Pick up gold piles you walk next to, without clicking. It sends the same pick-up request as a click, so the server still checks the distance. Does nothing while your gold is at the limit. On by default. |
 | `-goldpopup <0/1>` | `[GAMEPLAY] GOLDPOPUP` | Show `+X Gold` rising from where each pile lay when it is picked up, one per pile. Not shown while a shop, stash or trade window is open. On by default. |
 | `-goldsound <0/1>` | `[GAMEPLAY] GOLDSOUND` | Play a coin sound when gold is picked up. On by default. |
+| `-shiftcompare <0/1>` | `[GAMEPLAY] SHIFTCOMPARE` | Hold Shift (whatever key is bound to the click modifier) over an item in your inventory, stash, cube, trade or a shop to see the item you have equipped in that slot beside it. Rings compare against the right ring; the second weapon set and the mercenary's gear are not compared. On by default. |
 
 ### Choosing the renderer
 

@@ -364,7 +364,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2IniConfigStrc {
     /* 0x1FB */ bool bRARE;
     /* 0x1FC */ bool bUNIQUE;
     /* 0x1FD */ bool bGOLDSOUND; // Redivivus: [GAMEPLAY] GOLDSOUND - coin sound when gold is picked up
-    /* 0x1FE */ uint8_t padding_0x1FE;
+    /* 0x1FE */ bool bSHIFTCOMPARE; // Redivivus: [GAMEPLAY] SHIFTCOMPARE - hold the click-modifier key (Shift) over an item to see the equipped one beside it
     /* 0x1FF */ int nACT;
     /* 0x203 */ bool bNOPREDLOAD;
     /* 0x204 */ bool bDIRECT;

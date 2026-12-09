@@ -233,6 +233,7 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
     if (pD2IniData->bVSYNC) {
       D2gfx::D2GFX::D2GFX_EnableVSync();
     }
+    D2gfx::D2GFX::D2GFX_SetUnlockedFrames(pD2IniData->bUNLOCKFPS);
 #elif D2_TARGET_SERVER
 #else
 #error "Main.cpp: define exactly one of D2_TARGET_CLIENT or D2_TARGET_SERVER"

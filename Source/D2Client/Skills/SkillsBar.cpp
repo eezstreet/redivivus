@@ -1,4 +1,5 @@
 #include "Source/D2Client/Skills/SkillsBar.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Engine/Particle.h"
 #include "Source/D2Client/Skills/Skills.h"
@@ -823,12 +824,16 @@ void __fastcall SKILL_DrawUnitAtRotatedAngle(D2UnitStrc * pUnit, uint32_t nGamma
 
     D2Common::PATH::DynamicPath::SetDirectionAndNewDirection(pDynamicPath, nRotatedDir % 64);
     if (D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
-      D2gfx::D2GFX::D2GFX_PerspecitveScalePosition(D2Common::Units::GetPrecisionX(pUnit), D2Common::Units::GetPrecisionY(pUnit), 0x60, &nScreenX, &nScreenY, 0);
+      int32_t nPrecisionX = D2Common::Units::GetPrecisionX(pUnit);
+      int32_t nPrecisionY = D2Common::Units::GetPrecisionY(pUnit);
+      GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
+      D2gfx::D2GFX::D2GFX_PerspecitveScalePosition(nPrecisionX, nPrecisionY, 0x60, &nScreenX, &nScreenY, 0);
       nScreenX += UI::Path::DRAW_GetWorldOffsetX();
       nScreenY += UI::Path::DRAW_GetWorldOffsetY();
     } else {
       nScreenX = D2Common::Units::GetScreenX(pUnit);
       nScreenY = D2Common::Units::GetScreenY(pUnit);
+      GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nScreenX, &nScreenY);
     }
 
     Engine::Gfx::DRAW_WORLD_Unit_1(pUnit, nGamma, nScreenX, (DRAWMODE)nScreenY, GetTypeInline(pUnit) == eD2UnitType::UNIT_PLAYER, 0);

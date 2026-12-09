@@ -23,6 +23,7 @@
 #include "Source/D2Client/Game/Roster.h"
 #include "Source/D2Client/Game/RosterPets.h"
 #include "Source/D2Client/Game/Select.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Game/View.h"
 #include "Source/D2Client/Message.h"
 #include "Source/D2Client/Sound/Sound.h"
@@ -3451,6 +3452,7 @@ void __stdcall UI_DrawMercenaryHealthBar() {
 
       int nScreenX;
       int nScreenY;
+      GAME::UnlockFps::AddUnitRenderOffsetOrigin(pMercUnit, &nPrecisionX, &nPrecisionY);
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
       switch (Path::DRAW_GetTypeOfBorder()) {
         case 1:
@@ -3464,8 +3466,11 @@ void __stdcall UI_DrawMercenaryHealthBar() {
       nHealthBarScreenX = nScreenX;
       gnMercenaryHealthBarScreenY = nScreenY + 0x10;
     } else {
-      nHealthBarScreenX = D2Common::Units::GetScreenX(pMercUnit) - Path::DRAW_GetWorldOffsetX();
-      gnMercenaryHealthBarScreenY = D2Common::Units::GetScreenY(pMercUnit) - Path::DRAW_GetWorldOffsetY();
+      int32_t nUnitX = D2Common::Units::GetScreenX(pMercUnit);
+      int32_t nUnitY = D2Common::Units::GetScreenY(pMercUnit);
+      GAME::UnlockFps::AddUnitRenderOffset(pMercUnit, &nUnitX, &nUnitY);
+      nHealthBarScreenX = nUnitX - Path::DRAW_GetWorldOffsetX();
+      gnMercenaryHealthBarScreenY = nUnitY - Path::DRAW_GetWorldOffsetY();
     }
 
     UI_ShowMonsterNameBar(1, pMercUnit);
@@ -4682,6 +4687,7 @@ void __fastcall DRAW_UnitUnderMouse(D2UnitStrc * pUnit) {
 
       int nScreenX;
       int nScreenY;
+      GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
       switch (Path::DRAW_GetTypeOfBorder()) {
         case 1:
@@ -4695,8 +4701,11 @@ void __fastcall DRAW_UnitUnderMouse(D2UnitStrc * pUnit) {
       nHealthBarScreenX = nScreenX;
       gnMercenaryHealthBarScreenY = nScreenY + 0x10;
     } else {
-      nHealthBarScreenX = D2Common::Units::GetScreenX(pUnit) - Path::DRAW_GetWorldOffsetX();
-      gnMercenaryHealthBarScreenY = D2Common::Units::GetScreenY(pUnit) - Path::DRAW_GetWorldOffsetY();
+      int32_t nUnitX = D2Common::Units::GetScreenX(pUnit);
+      int32_t nUnitY = D2Common::Units::GetScreenY(pUnit);
+      GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nUnitX, &nUnitY);
+      nHealthBarScreenX = nUnitX - Path::DRAW_GetWorldOffsetX();
+      gnMercenaryHealthBarScreenY = nUnitY - Path::DRAW_GetWorldOffsetY();
     }
 
     switch (pUnit->eUnitType) {

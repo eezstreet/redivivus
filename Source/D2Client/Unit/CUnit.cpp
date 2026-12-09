@@ -19,6 +19,7 @@
 #include "Source/D2Client/Game/RosterPets.h"
 #include "Source/D2Client/Game/SCmd.h"
 #include "Source/D2Client/Game/Select.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Game/Wall2.h"
 #include "Source/D2Client/Sound/Sound.h"
 #include "Source/D2Client/Source/ClientEngine.h"
@@ -2634,6 +2635,11 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
     nScreenX = D2Common::Units::GetScreenX(pUnit);
     int32_t nOriginY;
     nOriginY = D2Common::Units::GetScreenY(pUnit);
+    if (!D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
+      // Redivivus: the click is tested against where the unit is drawn, which is between its ticks.
+      GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nScreenX, &nOriginY);
+    }
+
     switch (eUnitType) {
       case eD2UnitType::UNIT_PLAYER:
         goto check_gfx_bounds;

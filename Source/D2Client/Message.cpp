@@ -1,6 +1,7 @@
 #include "Source/D2Client/Message.h"
 #include "Redivivus/d2_control.h"
 #include "Source/D2Client/Game/Record.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/UI/EscMenu.h"
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2gfx/D2gfx.public.h"
@@ -73,7 +74,9 @@ int32_t __fastcall MessageGameLoop(::fpGameLoopFunction nfpGameLoopFunction) {
           }
         }
         if (!gnLastMouseButtonEventType && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_OBNET_HOST && eD2GSGameType_007a0610 != eD2GSGameType::GAMETYPE_LAN_HOST) {
-          /* DWORD dwMilliseconds for Sleep */ Sleep(10);
+          // Redivivus: with UNLOCKFPS, sleep only until the next present is due.
+          const int32_t nIdleSleepMs = GAME::UnlockFps::GetIdleSleepMs();
+          /* DWORD dwMilliseconds for Sleep */ Sleep(nIdleSleepMs > 0 ? nIdleSleepMs : 10);
         }
       }
     } while (getMessageResult);

@@ -13,6 +13,7 @@
 #include "Source/D2Client/Game/PalShift.h"
 #include "Source/D2Client/Game/Rendering.h"
 #include "Source/D2Client/Game/Select.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Game/Wall2.h"
 #include "Source/D2Client/Source/ClientEngine.h"
 #include "Source/D2Client/UI/Draw.h"
@@ -673,12 +674,19 @@ void __stdcall DRAW_UNIT_States(D2UnitStrc * pUnit, int32_t nBlendMode, int32_t 
     if (!bPerspective || pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && D2Common::Units::GetAnimOrSeqMode(pUnit) != 3) {
       nDrawX = D2Common::Units::GetScreenX(pUnit) - UI::Path::DRAW_GetWorldOffsetX();
       nDrawY = D2Common::Units::GetScreenY(pUnit) - UI::Path::DRAW_GetWorldOffsetY();
+      if (!bPerspective) {
+        GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nDrawX, &nDrawY);
+      }
+
       if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_ITEM && nScreenX != -1 && nScreenY != -1) {
         nDrawX = nScreenX;
         nDrawY = nScreenY;
       }
     } else {
-      D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(D2Common::Units::GetPrecisionX(pUnit), D2Common::Units::GetPrecisionY(pUnit), 0, &nScreenX, &nScreenY);
+      int32_t nPrecisionX = D2Common::Units::GetPrecisionX(pUnit);
+      int32_t nPrecisionY = D2Common::Units::GetPrecisionY(pUnit);
+      GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
+      D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
       switch (UI::Path::DRAW_GetTypeOfBorder()) {
         case 1:
           nScreenX -= UI::ui::ScreenSizeX / 4;
@@ -2723,6 +2731,10 @@ BOOL __fastcall GFX_DrawUnitShadow(D2UnitStrc * pUnit) {
 
     int nDrawX = nOffsetX - UI::Path::DRAW_GetWorldOffsetX() + D2Common::Units::GetScreenX(pUnit) + Particle::PARTICLE_GetPosXShifted(pUnit);
     int nDrawY = nOffsetY - UI::Path::DRAW_GetWorldOffsetY() + D2Common::Units::GetScreenY(pUnit) + Particle::PARTICLE_GetPosYShifted(pUnit);
+    if (!bPerspective) {
+      GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nDrawX, &nDrawY);
+    }
+
     if (bPerspective) {
       switch (UI::Path::DRAW_GetTypeOfBorder()) {
         case 1:
@@ -2817,6 +2829,10 @@ int32_t __fastcall DrawUnitShadows(D2UnitStrc * pUnit) {
       int nZHalf = Particle::PARTICLE_GetScreenZ(pUnit) / 2;
       nScreenX = D2Common::Units::GetScreenX(pUnit) + nZHalf;
       nScreenY = D2Common::Units::GetScreenY(pUnit) + nZHalf;
+      if (!bPerspectiveToggled) {
+        // In perspective the player is drawn here with the toggle above, and the world offsets do not glide.
+        GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nScreenX, &nScreenY);
+      }
     }
 
     if (bPerspectiveToggled) {
@@ -2939,6 +2955,10 @@ BOOL __fastcall GFX_DrawUnitColoredShape(D2UnitStrc * pUnit) {
 
     int nDrawX = nOffsetX - UI::Path::DRAW_GetWorldOffsetX() + D2Common::Units::GetScreenX(pUnit);
     int nDrawY = nOffsetY - UI::Path::DRAW_GetWorldOffsetY() + D2Common::Units::GetScreenY(pUnit);
+    if (!bPerspective) {
+      GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nDrawX, &nDrawY);
+    }
+
     if (bPerspective) {
       switch (UI::Path::DRAW_GetTypeOfBorder()) {
         case 1:
@@ -2980,7 +3000,10 @@ BOOL __fastcall GFX_DrawUnitSelectionShape(D2UnitStrc * pUnit) {
     if (pUnit && (int)pUnit->eUnitType >= 0 && (int)pUnit->eUnitType <= 2) {
       if (bPerspective) {
         int32_t nZ = Particle::PARTICLE_GetScreenZ(pUnit);
-        D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(D2Common::Units::GetPrecisionX(pUnit), D2Common::Units::GetPrecisionY(pUnit), nZ, &nX, &nY);
+        int32_t nPrecisionX = D2Common::Units::GetPrecisionX(pUnit);
+        int32_t nPrecisionY = D2Common::Units::GetPrecisionY(pUnit);
+        GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
+        D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, nZ, &nX, &nY);
         switch (UI::Path::DRAW_GetTypeOfBorder()) {
           case 1:
             nX += -(UI::ui::ScreenSizeX / 4);
@@ -2997,6 +3020,7 @@ BOOL __fastcall GFX_DrawUnitSelectionShape(D2UnitStrc * pUnit) {
         nX = D2Common::Units::GetScreenX(pUnit) - UI::Path::DRAW_GetWorldOffsetX() + Particle::PARTICLE_GetX(pUnit);
         nY = D2Common::Units::GetScreenY(pUnit) - UI::Path::DRAW_GetWorldOffsetY() + Particle::PARTICLE_GetY(pUnit);
         nY += Particle::PARTICLE_GetScreenZ(pUnit);
+        GAME::UnlockFps::AddUnitRenderOffset(pUnit, &nX, &nY);
       }
 
       if (!GFX_IsUnitOnScreen(pUnit, nX, nY, 0, 0)) {

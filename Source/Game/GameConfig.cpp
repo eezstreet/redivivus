@@ -20,7 +20,7 @@ namespace Game::Config {
 
 // The options the ini file and the command line share: [section] key, the flag that sets it, its
 // type (0 switch, 1 number, 2 text), where it lives in D2IniConfigStrc and its default.
-D2IniConfigValuesStrc D2IniConfigValues[58] = {
+D2IniConfigValuesStrc D2IniConfigValues[60] = {
     {
         /* .szAppName = */ "DEBUG",
         /* .szKeyName = */ "CRASHAPP",
@@ -160,6 +160,26 @@ D2IniConfigValuesStrc D2IniConfigValues[58] = {
         /* .field5_0x53 = */ 0x0,
         /* .nOffset = */ 0x15,
         /* .nDefaultValue = */ 0x0
+    },
+    {
+        /* .szAppName = */ "VIDEO",
+        /* .szKeyName = */ "UNLOCKFPS",
+        /* .szCmdLineArg = */ "unlockfps",
+        /* .nType = */ 0x0,
+        /* .field4_0x52 = */ 0x0,
+        /* .field5_0x53 = */ 0x0,
+        /* .nOffset = */ 0x7f,
+        /* .nDefaultValue = */ 0x1
+    },
+    {
+        /* .szAppName = */ "VIDEO",
+        /* .szKeyName = */ "FRAMEINTERP",
+        /* .szCmdLineArg = */ "frameinterp",
+        /* .nType = */ 0x0,
+        /* .field4_0x52 = */ 0x0,
+        /* .field5_0x53 = */ 0x0,
+        /* .nOffset = */ 0x80,
+        /* .nDefaultValue = */ 0x1
     },
     {
         /* .szAppName = */ "NETWORK",

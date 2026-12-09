@@ -1,6 +1,7 @@
 #include "Source/D2Client/UI/Path.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Game/Game.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Game/View.h"
 #include "Source/D2Client/Unit/CUnit.h"
 #include "Source/D2Client/Unit/Player.h"
@@ -116,6 +117,17 @@ void __stdcall DRAW_UpdateMouseWorldOffsets() {
     int32_t nTargetY = D2Common::Units::GetScreenY(pUnit);
     MouseXOffset = nTargetX - ui::ScreenSizeX / 2;
     MouseYOffset = nTargetY - Inv::ScreenSizeY / 2 + 0x10;
+    if (!D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
+      // Redivivus: the same between-tick offset as the camera, so shadows, overlays, culling and the
+      // mouse pick agree with it. Before the shake return below, or it would never apply.
+      int32_t nInterpX;
+      int32_t nInterpY;
+      if (GAME::UnlockFps::GetPlayerRenderOffset(&nInterpX, &nInterpY)) {
+        MouseXOffset += nInterpX;
+        MouseYOffset += nInterpY;
+      }
+    }
+
     BOOL bHasShake = GAME::View::SHAKE_GetShake(&nShakeX, &nShakeY);
     if (!bHasShake) {
       return;

@@ -10,6 +10,7 @@
 #include "Source/D2Client/Game/Draw.h"
 #include "Source/D2Client/Game/Game.h"
 #include "Source/D2Client/Game/Rendering.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Sound/Sound.h"
 #include "Source/D2Sound/D2Sound.h"
 #include "Source/D2Client/UI/Path.h"
@@ -706,6 +707,15 @@ void __fastcall ViewDraw2(D2GameViewStrc * pGameView) {
       pPlayerUnit_lcl = UNIT::Player::GetPlayerUnit_UI();
       nXScale = D2Common::Units::GetPrecisionX(pPlayerUnit_lcl);
       nYScale = D2Common::Units::GetPrecisionY(pPlayerUnit_lcl);
+      // Redivivus: glide the view origin between ticks; floor, walls, sprites and shadows all
+      // project through it, so they move together.
+      int32_t nInterpX;
+      int32_t nInterpY;
+      if (UnlockFps::GetPlayerRenderOffsetOrigin(&nInterpX, &nInterpY)) {
+        nXScale += nInterpX;
+        nYScale += nInterpY;
+      }
+
       nShakeOffsetX = 0;
       nShakeOffsetY = 0;
       if (SHAKE_Amplitude) {

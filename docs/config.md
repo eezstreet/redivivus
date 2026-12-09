@@ -82,6 +82,8 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 | `-gamma <n>` | `[VIDEO] GAMMA` | Gamma. |
 | `-vsync` | `[VIDEO] VSYNC` | Wait for the vertical blank. |
 | `-fr <n>` | `[VIDEO] FRAMERATE` | Frame rate cap. |
+| `-unlockfps <0/1>` | `[VIDEO] UNLOCKFPS` | Draw at 60 Hz instead of once per 25 Hz game tick. The game itself still runs at 25 Hz. On by default. With `VSYNC` on, the display refresh also limits the rate. |
+| `-frameinterp <0/1>` | `[VIDEO] FRAMEINTERP` | With `UNLOCKFPS`, glide the camera and the player between game ticks so movement is smooth. On by default. |
 
 ### Choosing the renderer
 

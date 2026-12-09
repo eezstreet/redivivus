@@ -159,6 +159,7 @@ void __stdcall D2GFX_SetLowQuality(BOOL bResult);
 void __stdcall D2GFX_SetGamma(DWORD dwGamma);
 BOOL __stdcall D2GFX_CheckGamma();
 void __stdcall D2GFX_EnableVSync();
+void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked);
 void __stdcall D2GFX_DisableFixAspect();
 DWORD * __stdcall D2GFX_GetRenderStatistics();
 void __fastcall D2GFX_SetOverlayMode(DWORD dwMode);

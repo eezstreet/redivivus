@@ -335,7 +335,9 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2IniConfigStrc {
     /* 0x037 */ char szSERVERIP[24];
     /* 0x04F */ char szBATTLENETIP[24];
     /* 0x067 */ char szMCPIP[24];
-    /* 0x07F */ uint8_t padding_0x7F[4];
+    /* 0x07F */ bool bUNLOCKFPS; // Redivivus: [VIDEO] UNLOCKFPS - present at 60 Hz while the simulation stays at 25 Hz
+    /* 0x080 */ bool bFRAMEINTERP; // Redivivus: [VIDEO] FRAMEINTERP - glide the camera and player between simulation ticks
+    /* 0x081 */ uint8_t padding_0x81[2];
     /* 0x083 */ bool bNOPK;
     /* 0x084 */ bool bOPENC;
     /* 0x085 */ bool bAMAZON;

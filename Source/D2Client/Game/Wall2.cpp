@@ -1,4 +1,5 @@
 #include "Source/D2Client/Game/Wall2.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Dungeon/Dungeon.h"
 #include "Source/D2CMP/Src/LRUCache.h"
@@ -360,7 +361,13 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
         }
       }
 
-      D2gfx::D2GFX::D2GFX_PerspecitveScalePosition(nPrecisionX, nYpos, 0x60, (int*)&nDrawLayer, (int*)&nDrawX, bOrder);
+      // Redivivus: units are projected from their position at the last tick; move each by its glide.
+      // For the player that is the glide of the view origin, so the two stay matched instead of
+      // seesawing at tick rate.
+      int32_t nInterpX = nPrecisionX;
+      int32_t nInterpY = nYpos;
+      UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nInterpX, &nInterpY);
+      D2gfx::D2GFX::D2GFX_PerspecitveScalePosition(nInterpX, nInterpY, 0x60, (int*)&nDrawLayer, (int*)&nDrawX, bOrder);
       nPrecisionX = UI::Path::DRAW_GetWorldOffsetX();
       nDrawLayer += nPrecisionX;
       nPrecisionX = UI::Path::DRAW_GetWorldOffsetY();
@@ -368,6 +375,13 @@ void __fastcall DRAW_WORLD_Unit(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t nD
     } else {
       nDrawLayer = D2Common::Units::GetScreenX(pUnit);
       nDrawY = D2Common::Units::GetScreenY(pUnit);
+      // Redivivus: each unit is drawn at its glided position. The camera glides with the player, so the
+      // player's own offset is what keeps it where the camera follows it.
+      int32_t nInterpX = (int32_t)nDrawLayer;
+      int32_t nInterpY = (int32_t)nDrawY;
+      UnlockFps::AddUnitRenderOffset(pUnit, &nInterpX, &nInterpY);
+      nDrawLayer = nInterpX;
+      nDrawY = (DRAWMODE)nInterpY;
     }
 
     nDrawX = nDrawY;

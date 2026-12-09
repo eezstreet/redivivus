@@ -1,6 +1,7 @@
 #include "Source/D2Client/Skills/SkillsPal.h"
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Game/Game.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/SKILLS.h"
 #include "Source/D2Client/Skills/Skills.h"
 #include "Source/D2Client/Skills/SkillsAss.h"
@@ -273,7 +274,10 @@ void __fastcall SKILL_DrawChargeTrail(D2UnitStrc * pUnit, uint32_t nGamma, int32
 
       pUnit->nGfxCurrentFrame = nFrame << 8;
       if (bPerspective) {
-        D2gfx::D2GFX::D2GFX_PerspecitveScalePosition(D2Common::Units::GetPrecisionX(pUnit), D2Common::Units::GetPrecisionY(pUnit), 0x60, &nDrawX, &nDrawY, 0);
+        int32_t nPrecisionX = D2Common::Units::GetPrecisionX(pUnit);
+        int32_t nPrecisionY = D2Common::Units::GetPrecisionY(pUnit);
+        GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
+        D2gfx::D2GFX::D2GFX_PerspecitveScalePosition(nPrecisionX, nPrecisionY, 0x60, &nDrawX, &nDrawY, 0);
         nDrawX += UI::Path::DRAW_GetWorldOffsetX();
         nDrawY += UI::Path::DRAW_GetWorldOffsetY();
       } else {

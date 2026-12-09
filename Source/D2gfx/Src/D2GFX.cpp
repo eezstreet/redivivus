@@ -233,6 +233,14 @@ void __stdcall D2GFX_EnableVSync() {
     D2GFXRenderedData.bVSync = 1;
 }
 
+// Redivivus: set while the client paces its own presents (UNLOCKFPS); EndScene then drops its 5 ms
+// minimum frame time to 1 ms so it does not hold a 60 Hz present back.
+static BOOL gbUnlockedFrames = 0;
+
+void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked) {
+    gbUnlockedFrames = bUnlocked;
+}
+
 // 1.14d mac: 002b4e7e
 void __stdcall D2GFX_DisableFixAspect() {
     bAspect = 0;
@@ -912,13 +920,14 @@ BOOL __stdcall D2GFX_EndScene() {
       gdFrameStartTime = D2GFX_CalculateGammaRamp();
     }
 
+    const double dFrameBudget = gbUnlockedFrames ? 1.0 : 5.0;
     double dFrameEndTime = D2GFX_CalculateGammaRamp();
-    if (dFrameEndTime - gdFrameStartTime <= 5.0) {
-      double dSleepTime = 5.0 - (dFrameEndTime - gdFrameStartTime) + gdFrameSleepRemainder;
+    if (dFrameEndTime - gdFrameStartTime <= dFrameBudget) {
+      double dSleepTime = dFrameBudget - (dFrameEndTime - gdFrameStartTime) + gdFrameSleepRemainder;
       int nMilliseconds = (int)dSleepTime;
       gdFrameSleepRemainder = dSleepTime - nMilliseconds;
       if (nMilliseconds > 0) {
-        if (nMilliseconds <= 5) {
+        if (nMilliseconds <= (int)dFrameBudget) {
           Sleep(nMilliseconds);
           gdFrameSleepRemainder -= D2GFX_CalculateGammaRamp() - dFrameEndTime - nMilliseconds;
         } else {

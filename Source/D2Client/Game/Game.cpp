@@ -19,6 +19,7 @@
 #include "Source/D2Client/Game/RosterPets.h"
 #include "Source/D2Client/Game/SCmd.h"
 #include "Source/D2Client/Game/Select.h"
+#include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2Client/Game/View.h"
 #include "Source/D2Client/Message.h"
 #include "Source/D2Client/Sound/SoundHdr.h"
@@ -779,6 +780,17 @@ void __fastcall InGameDraw(int32_t bSkipCursor) {
     uint32_t myCenterX;
     myCenterX = D2Common::Units::GetScreenX(pUnit) - (tViewRect.nRight - tViewRect.nLeft) / 2;
     myCenterY = D2Common::Units::GetScreenY(pUnit) - (tViewRect.nBottom - tViewRect.nTop) / 2;
+    if (!D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
+      // Redivivus: follow the player between ticks. In perspective the center only bounds the tile
+      // walk, and the view origin glides instead (see ViewDraw2).
+      int32_t nInterpX;
+      int32_t nInterpY;
+      if (UnlockFps::GetPlayerRenderOffset(&nInterpX, &nInterpY)) {
+        myCenterX += nInterpX;
+        myCenterY += nInterpY;
+      }
+    }
+
     View::SHAKE_AdjustCenterByShake(&myCenterX, &myCenterY);
     if (gnLastCameraWorldX != -1 || gnLastCameraWorldY != -1) {
       gnCameraWorldDeltaX = myCenterX - gnLastCameraWorldX;
@@ -2444,13 +2456,23 @@ uint32_t __stdcall CLIENT_GameLoopFrame(uint32_t dwUnused) {
         D2Sound::Src::D2SoundSmp::SOUNDSMP_SetGlobalVolume(0xff);
       }
 
-      if (!gnFrameSkipCounter) {
+      // Redivivus: with UNLOCKFPS the present pacer decides when to draw, not the 25 Hz tick.
+      if (didClientLoop) {
+        UnlockFps::NoteClientTick();
+      }
+
+      const BOOL bUnlockFps = UnlockFps::IsActive();
+      const BOOL bPacedPresent = bUnlockFps ? UnlockFps::ShouldPresent() : 0;
+      if (bPacedPresent || (!bUnlockFps && !gnFrameSkipCounter)) {
         if (UNIT::CUnit::GetCurrentRoom()) {
           gClientGameData.CurrentDrawFunction(0);
           gClientGameData.gnFramesDrawnCounter++;
           gClientGameData.framesDrawn++;
+          if (bPacedPresent) {
+            UnlockFps::NotePresent();
+          }
         }
-      } else if (didTick) {
+      } else if (didTick && !bUnlockFps) {
         gClientGameData.framesSkipped++;
       }
 

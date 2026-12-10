@@ -4048,7 +4048,9 @@ void __stdcall UI_UpdateCursorAnimationTimer() {
 
 // 1.14d mac: 000f9006
 void __stdcall UI_SendMouseMoveMessage() {
-    SendMessageA(D2gfx::D2GFX::GetHwnd(), WM_MOUSEMOVE, 0, MAKELPARAM(Cursor::GetMouseX(), Cursor::GetMouseY())); // steer-ok: windows.h WM_MOUSEMOVE and MAKELPARAM
+    // Redivivus: the window procedure maps a mouse position from the window to the game, so the game's own position is
+    // given as a window one.
+    SendMessageA(D2gfx::D2GFX::GetHwnd(), WM_MOUSEMOVE, 0, D2gfx::D2GFX::D2GFX_MakeMouseMessage(Cursor::GetMouseX(), Cursor::GetMouseY())); // steer-ok: windows.h WM_MOUSEMOVE
 }
 
 void __stdcall UI_DrawArenaKillCount() {

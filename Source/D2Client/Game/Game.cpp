@@ -823,6 +823,8 @@ void __fastcall InGameDraw(int32_t bSkipCursor) {
     uint32_t eBorderType = UI::Path::DRAW_GetTypeOfBorder();
     if (eBorderType != 3) {
       View::ViewDraw2(D2GameView);
+      // Redivivus: the world is finished and the UI, text and cursor are not drawn yet.
+      D2gfx::D2GFX::D2GFX_PostWorld(tViewRect.nLeft, tViewRect.nTop, tViewRect.nRight, tViewRect.nBottom);
     }
 
     UI::Draw::DRAW_UI(D2GameView);

@@ -20,7 +20,12 @@ struct D2GfxLightStrc;
 struct D2GfxSettingsStrc;
 struct D2GfxTileRectStrc;
 struct D2RenderStatisticsStrc;
-struct D2RendererCoreStrc;
+#ifndef D2_DEFINED_D2RendererCoreStrc
+#define D2_DEFINED_D2RendererCoreStrc
+struct D2RendererCoreStrc {
+    /* 0x00 */ CRITICAL_SECTION sLock; // the renderer's lock; only Enter/LeaveCriticalSection touch it
+};
+#endif // D2_DEFINED_D2RendererCoreStrc
 struct D2RendererFunctionsStrc;
 struct D2SmackerContextStrc;
 struct D2TileLibraryEntryStrc;
@@ -160,6 +165,38 @@ void __stdcall D2GFX_SetGamma(DWORD dwGamma);
 BOOL __stdcall D2GFX_CheckGamma();
 void __stdcall D2GFX_EnableVSync();
 void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked);
+// Redivivus: called by the game between the world and the UI with the world's rectangle, so a renderer that
+// has post-processing can change the world and nothing else. A renderer installs its hook when it starts.
+typedef void (__stdcall *pfnPostWorldHook)(int nLeft, int nTop, int nRight, int nBottom);
+void __stdcall D2GFX_SetPostWorldHook(pfnPostWorldHook pfnHook);
+void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom);
+// Redivivus: a renderer that shows the game's frame scaled into the window (letterboxed) maps the mouse between
+// window coordinates and game coordinates. The hook maps in place; bToGame is 1 for window -> game (the game's
+// frame, clamped to it) and 0 for game -> window. No hook: coordinates are the same.
+typedef void (__stdcall *pfnMouseMapHook)(int bToGame, int* pX, int* pY);
+void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook);
+// An lParam of a mouse message with its position mapped to game coordinates.
+LPARAM __stdcall D2GFX_MapMouseMessage(LPARAM lParam);
+// The lParam of a mouse message for a position given in game coordinates (the reverse of the above), for the
+// messages the game sends itself.
+LPARAM __stdcall D2GFX_MakeMouseMessage(int nX, int nY);
+// SetCursorPos for a position given in game coordinates.
+void __stdcall D2GFX_SetCursorPosGame(int nX, int nY);
+// Redivivus: a whole line or block of game text, for a renderer that draws it with its own font. nX is the left
+// edge (or the box's left edge when bCenter), nY the bottom of the first line as for the font sprites, nLineStep
+// the y added per newline, nFont the game font id. Returns 0 when the renderer does not draw it (no hook, or
+// something in the string it cannot show), and the caller draws the font sprites.
+// Where the sprite font puts its text, so the HD text can sit where the sprites would: the capital letters' bottom
+// edge as a row offset from nY, and their height. The clip rows are a band of the screen the text is cut to (the
+// scrolling NPC speech); top equal to bottom means no clip.
+struct D2HdTextBoxStrc {
+    int nCapBaseOffset, nCapHeight;
+    int nClipTop, nClipBottom;
+    int nClipLeft, nClipRight;  // likewise for columns (the ticker text of a text box cell)
+};
+typedef int (__stdcall *pfnDrawStringHook)(const unsigned short* wsz, int nX, int nY, int nWidth, int nPalette, int bCenter, int nFont, int nLineStep, const D2HdTextBoxStrc* pBox);
+void __stdcall D2GFX_SetDrawStringHook(pfnDrawStringHook pfnHook);
+int __stdcall D2GFX_DrawHdString(const unsigned short* wsz, int nX, int nY, int nWidth, int nPalette, int bCenter, int nFont, int nLineStep, const D2HdTextBoxStrc* pBox);
 void __stdcall D2GFX_DisableFixAspect();
 DWORD * __stdcall D2GFX_GetRenderStatistics();
 void __fastcall D2GFX_SetOverlayMode(DWORD dwMode);

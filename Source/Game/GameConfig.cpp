@@ -1,6 +1,9 @@
 // Game configuration glue. See GameConfig.h. Hand-written.
 
 #include "Source/Game/GameConfig.h"
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+#include "Source/D2GL3/D2GL3.h"
+#endif
 #include "Source/Game/Platform.h"
 #include "Source/Game/Main.h"
 #include "Source/D2Client/D2IniConfigStrc.h"
@@ -745,9 +748,18 @@ int TypeOf(const char* szName, void*) {
     if (FindModeWord(szName) || !strcmp(szName, "fullscreen")) {
         return D2Config::OPT_BOOL;
     }
-    if (!strcmp(szName, "renderer") || !strcmp(szName, "mod")) {
+    if (!strcmp(szName, "renderer") || !strcmp(szName, "mod")
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+        || !strcmp(szName, "lut") || !strcmp(szName, "hdfont") || !strcmp(szName, "hdtitlefont")
+#endif
+        ) {
         return D2Config::OPT_STRING;
     }
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+    if (!strcmp(szName, "lutstrength") || !strcmp(szName, "hdtext") || !strcmp(szName, "hdtextsize") || !strcmp(szName, "hdtexty")) {
+        return D2Config::OPT_INT;
+    }
+#endif
     const int nIdx = FindTableIndex(szName);
     return nIdx < 0 ? (int)D2Config::OPT_UNKNOWN : (int)D2IniConfigValues[nIdx].nType;
 }
@@ -768,6 +780,36 @@ void OnOption(const char* szName, const char* szValue, void* pCtx) {
         D2Config::ToLowerAscii(szValue, gszRendererName, sizeof(gszRendererName));
         return;
     }
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+    if (!strcmp(szName, "lut")) {
+        strncpy(D2GL3::GetSettings().szLut, szValue, sizeof(D2GL3::GetSettings().szLut) - 1);
+        return;
+    }
+    if (!strcmp(szName, "hdfont")) {
+        strncpy(D2GL3::GetSettings().szFont, szValue, sizeof(D2GL3::GetSettings().szFont) - 1);
+        return;
+    }
+    if (!strcmp(szName, "hdtitlefont")) {
+        strncpy(D2GL3::GetSettings().szTitleFont, szValue, sizeof(D2GL3::GetSettings().szTitleFont) - 1);
+        return;
+    }
+    if (!strcmp(szName, "hdtextsize")) {
+        D2GL3::GetSettings().nHdSize = (int)strtol(szValue, nullptr, 0);
+        return;
+    }
+    if (!strcmp(szName, "hdtexty")) {
+        D2GL3::GetSettings().nHdY = (int)strtol(szValue, nullptr, 0);
+        return;
+    }
+    if (!strcmp(szName, "hdtext")) {
+        D2GL3::GetSettings().nHdText = (int)strtol(szValue, nullptr, 0);
+        return;
+    }
+    if (!strcmp(szName, "lutstrength")) {
+        D2GL3::GetSettings().nLutStrength = (int)strtol(szValue, nullptr, 0);
+        return;
+    }
+#endif
     if (!strcmp(szName, "mod")) {
         // -mod <folder>: its archives and, with -direct, its loose files come before the install's.
         // The archives are opened with the stock ones (MPQ_LoadAllDataMpqFiles).
@@ -805,6 +847,24 @@ void LoadIni(D2IniConfigStrc* pIni) {
         }
         free(szText);
     }
+
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+    // [VIDEO] LUT and LUTSTRENGTH: the colour grading of the OpenGL renderer (docs/config.md).
+    Storm::Source::SIni::GetString("VIDEO", "LUT", "", D2GL3::GetSettings().szLut, sizeof(D2GL3::GetSettings().szLut));
+    Storm::Source::SIni::GetString("VIDEO", "HDFONT", "", D2GL3::GetSettings().szFont, sizeof(D2GL3::GetSettings().szFont));
+    Storm::Source::SIni::GetString("VIDEO", "HDTITLEFONT", "", D2GL3::GetSettings().szTitleFont, sizeof(D2GL3::GetSettings().szTitleFont));
+    char szHdNum[16];
+    Storm::Source::SIni::GetString("VIDEO", "HDTEXTSIZE", "100", szHdNum, sizeof(szHdNum));
+    D2GL3::GetSettings().nHdSize = (int)strtol(szHdNum, nullptr, 0);
+    Storm::Source::SIni::GetString("VIDEO", "HDTEXTY", "0", szHdNum, sizeof(szHdNum));
+    D2GL3::GetSettings().nHdY = (int)strtol(szHdNum, nullptr, 0);
+    char szHd[16];
+    Storm::Source::SIni::GetString("VIDEO", "HDTEXT", "1", szHd, sizeof(szHd));
+    D2GL3::GetSettings().nHdText = (int)strtol(szHd, nullptr, 0);
+    char szStrength[16];
+    Storm::Source::SIni::GetString("VIDEO", "LUTSTRENGTH", "100", szStrength, sizeof(szStrength));
+    D2GL3::GetSettings().nLutStrength = (int)strtol(szStrength, nullptr, 0);
+#endif
 
     // [VIDEO] RENDERER=<name>, the ini spelling of -renderer.
     char szRenderer[32];
@@ -856,28 +916,35 @@ eD2RendererMode ResolveRenderer(D2IniConfigStrc* pIni) {
         }
     }
 
+    // Redivivus: on Windows the OpenGL 3.3 renderer is the default, in a window or full screen, when the machine
+    // can open its context; without that the software renderer (GDI, windowed) takes over.
+    bool bPreferGl3 = false;
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+    if (eWant == eD2RendererMode::None && Available(eD2RendererMode::OpenGL)) {
+      char szGlError[256] = {};
+      bPreferGl3 = D2GL3::Probe(szGlError, sizeof(szGlError));
+      if (!bPreferGl3) {
+        Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"OpenGL 3.3 is not available (%s); using the software renderer", szGlError);
+      }
+    }
+#endif
+
     // 2. the legacy flags, in the order the old selector tested them
     if (eWant == eD2RendererMode::None) {
         if (pIni->bOPENGL && Available(eD2RendererMode::OpenGL)) {
             eWant = eD2RendererMode::OpenGL;
-        } else if (pIni->b3DFX && Available(eD2RendererMode::Glide)) {
-            eWant = eD2RendererMode::Glide;
-        } else if (pIni->bWINDOW && Available(eD2RendererMode::Gdi)) {
+        } else if (pIni->bWINDOW && !bPreferGl3 && Available(eD2RendererMode::Gdi)) {
             eWant = eD2RendererMode::Gdi;
-        } else if (pIni->bD3D && Available(eD2RendererMode::Direct3D)) {
-            eWant = eD2RendererMode::Direct3D;
         }
     }
 
-    // 3. the platform's own preference (Linux: OpenGL when a usable context opens)
-    if (eWant == eD2RendererMode::None && Available(eD2RendererMode::OpenGL) && Game::Platform::PreferOpenGL()) {
+    // 3. the default: OpenGL 3.3 where it opens, else a window if one was asked for, else what is left
+    if (eWant == eD2RendererMode::None && bPreferGl3) {
         eWant = eD2RendererMode::OpenGL;
     }
-
-    // 4. the default: a window if one was asked for, else the best full-screen driver
     if (eWant == eD2RendererMode::None) {
         static const eD2RendererMode kWindowed[] = {eD2RendererMode::Gdi, eD2RendererMode::Software, eD2RendererMode::OpenGL};
-        static const eD2RendererMode kFullscreen[] = {eD2RendererMode::Direct3D, eD2RendererMode::DirectDraw, eD2RendererMode::Software, eD2RendererMode::OpenGL};
+        static const eD2RendererMode kFullscreen[] = {eD2RendererMode::Software, eD2RendererMode::OpenGL, eD2RendererMode::Gdi};
         const eD2RendererMode* pList = pIni->bWINDOW ? kWindowed : kFullscreen;
         const int nCount = pIni->bWINDOW ? (int)_countof(kWindowed) : (int)_countof(kFullscreen);
         for (int i = 0; i < nCount && eWant == eD2RendererMode::None; i++) {
@@ -889,6 +956,9 @@ eD2RendererMode ResolveRenderer(D2IniConfigStrc* pIni) {
 
     // Windowed or full screen: what was asked, unless the driver cannot do it.
     bool bWindowed = pIni->bWINDOW && !gbFullscreen;
+    if (eWant == eD2RendererMode::Gdi) {
+        bWindowed = true;  // the software renderer has no full screen
+    }
     if (eWant != eD2RendererMode::None && bWindowed && !HasCap(eWant, CAP_WINDOWED)) {
         Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer '%s' cannot run in a window; using full screen", Find(eWant)->name);
         bWindowed = false;

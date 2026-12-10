@@ -14,7 +14,22 @@ namespace Fog::Source::SFile {
 
 void __fastcall SFILE_InitializeFileSystem(BOOL bResult, BOOL bSeekOptimization) {
     uint32_t dwSysOptionBuf[2];
-    Storm::Source::SFile::SFileSetBasePath(".\\");
+    // Redivivus: loose files (-direct) are looked for beside the executable, not in the current folder, which a
+    // debugger or a shortcut sets to anywhere. The original used ".\\", the same place when started from the game folder.
+    char szBase[MAX_PATH] = ".\\";
+#if defined(_WIN32)
+    if (GetModuleFileNameA(nullptr, szBase, MAX_PATH) > 0 && GetLastError() != ERROR_INSUFFICIENT_BUFFER) {
+        char* pSlash = strrchr(szBase, 92);
+        if (pSlash) {
+            pSlash[1] = '\0';
+        } else {
+            strcpy(szBase, ".\\");
+        }
+    } else {
+        strcpy(szBase, ".\\");
+    }
+#endif
+    Storm::Source::SFile::SFileSetBasePath(szBase);
     Storm::Source::SFile::SFileEnableDirectAccess(bResult);
     Storm::Source::SFile::SFileSetIoErrorMode(0, nullptr);
     Storm::Source::SFile::SFileEnableSeekOptimization(bSeekOptimization);

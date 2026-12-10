@@ -1125,3 +1125,12 @@ typedef uint8_t D2Row_uint8_t_32768[32768];
 // since it redirects names the host C library declares.
 #  include "Source/StormMac/Win32Posix/Win32PosixCrt.h"
 #endif
+
+// A float and the int with the same bits, for the sound and rendering code that reads one as the other.
+#ifndef D2_DEFINED_D2FloatIntUnion
+#define D2_DEFINED_D2FloatIntUnion
+union D2FloatIntUnion {
+    /* 0x00 */ float fValue;
+    /* 0x00 */ int nValue;
+};
+#endif // D2_DEFINED_D2FloatIntUnion

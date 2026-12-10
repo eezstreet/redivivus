@@ -351,6 +351,63 @@ static void __stdcall D2WINFONT_DrawSolidRectFromBottomLeft(int32_t nX, DRAWMODE
     D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nX, nWidth - nHeight, nY + nX, nWidth, dwColor, eDrawMode);
 }
 
+// Redivivus: draws one glyph of a string, as a TrueType glyph when the renderer offers it (OpenGL) and solid
+// drawing is asked for, otherwise as the font sprite. The pen advance stays the sprite font's.
+// Redivivus: where the sprite font of the current font puts the capital letters, for the renderers that draw the
+// same text in another font. The glyph 'H' is the reference: its frame's bottom edge sits nOffsetY below the
+// draw position, and the frame is as tall as a capital.
+static D2gfx::D2GFX::D2HdTextBoxStrc CurrentFontCaps() {
+    // A font's capitals do not change, so each font is measured once.
+    static D2gfx::D2GFX::D2HdTextBoxStrc aCache[32];
+    static bool abCached[32];
+    const bool bCacheable = gnLastUsedFontId >= 0 && gnLastUsedFontId < 32;
+    if (bCacheable && abCached[gnLastUsedFontId]) {
+      return aCache[gnLastUsedFontId];
+    }
+    D2gfx::D2GFX::D2HdTextBoxStrc sCaps = { 0, 0, 0, 0 };
+    D2GfxDataStrc sGfxData;
+    memset(&sGfxData, 0, sizeof(sGfxData));
+    sGfxData.pDC6 = *gppDC6FontCache;
+    D2FontGlyphStrc* pGlyph = (*gpfnFontGetCharWidth)('H');
+    sGfxData.nFrameNumber = *(uint16_t*)(pGlyph->abUnverified + 6);
+    // As the renderers do: this loads the frame and sets the block the drawing below needs.
+    D2CMP::SRC::SpriteCache::SPRITECACHE_GetOrLoadSprite(&sGfxData, 0, 1);
+    DC6Block* pBlock = sGfxData.pDC6Block;
+    if (pBlock) {
+      const int32_t nOffX = D2CMP::SRC::CelCmp::GetDC6OffsetX(pBlock);
+      const int32_t nOffY = D2CMP::SRC::CelCmp::GetDC6OffsetY(pBlock);
+      const int32_t nWidth = D2CMP::SRC::CelCmp::GetDC6Width(pBlock);
+      const int32_t nHeight = D2CMP::SRC::CelCmp::GetDC6Height(pBlock);
+      sCaps.nCapBaseOffset = nOffY;
+      sCaps.nCapHeight = nHeight;
+      // The frame can carry blank rows above or below the letter, so the rows with ink are found by drawing it.
+      static uint8_t aPixels[96 * 96];
+      if (nWidth > 0 && nHeight > 0 && nWidth <= 96 && nHeight <= 96) {
+        memset(aPixels, 0, (size_t)nWidth * nHeight);
+        D2CMP::SRC::CelCmp::CELCMP_DrawCelFrame(&sGfxData, -nOffX, nHeight - nOffY - 1, 0, 0, aPixels, nHeight, nWidth, nullptr, nullptr, nullptr);
+        int nFirst = -1, nLast = -1;
+        for (int y = 0; y < nHeight; y++) {
+          for (int x = 0; x < nWidth; x++) {
+            if (aPixels[y * nWidth + x]) {
+              if (nFirst < 0) nFirst = y;
+              nLast = y;
+              break;
+            }
+          }
+        }
+        if (nFirst >= 0) {
+          sCaps.nCapBaseOffset = nOffY - (nHeight - 1 - nLast);
+          sCaps.nCapHeight = nLast - nFirst + 1;
+        }
+      }
+    }
+    if (bCacheable && sCaps.nCapHeight > 0) {
+      aCache[gnLastUsedFontId] = sCaps;
+      abCached[gnLastUsedFontId] = true;
+    }
+    return sCaps;
+}
+
 // Core wide string renderer. Processes color codes (0xFF prefix), newlines (0x0A), glyph lookup via gpfnFontGetCharWidth callback, horizontal centering if enabled. Draws each character glyph from font DC6.
 // 1.14d mac: 0004817d
 static void __stdcall D2WINFONT_DrawWideString(uint16_t * wszText, int32_t nX, int32_t nY, int32_t nWidth, GLOBALPALLETE eGlobalPalette, int32_t bCenterHorizontally) {
@@ -358,6 +415,12 @@ static void __stdcall D2WINFONT_DrawWideString(uint16_t * wszText, int32_t nX, i
     int32_t nStrLen = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszText);
     int nCharIndex = 0;
     int32_t nStartX = nX;
+    // Redivivus: the OpenGL renderer draws the whole string in its own font when it can.
+    D2gfx::D2GFX::D2HdTextBoxStrc sCaps = CurrentFontCaps();
+    if (D2gfx::D2GFX::D2GFX_DrawHdString(wszText, nX, nY, nWidth, (int)eGlobalPalette, bCenterHorizontally, (int)gnLastUsedFontId,
+            (int)(gnFontIdSmall * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight) / -10, &sCaps)) {
+      return;
+    }
     if (bCenterHorizontally) {
       nX += nWidth - D2WINFONT_GetFirstLinePixelWidth(wszText) >> 1;
     }
@@ -417,6 +480,11 @@ static void __stdcall D2WINFONT_DrawWideStringWithDrawMode(uint16_t * wszText, i
     int32_t nStrLen = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszText);
     int nCharIndex = 0;
     int32_t nStartX = nX;
+    D2gfx::D2GFX::D2HdTextBoxStrc sCaps = CurrentFontCaps();
+    if (eDrawMode == DRAW_SOLID && D2gfx::D2GFX::D2GFX_DrawHdString(wszText, nX, nY, nWidth, (int)eGlobalPalette, bCenterHorizontally, (int)gnLastUsedFontId,
+            -0x10 * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10, &sCaps)) {
+      return;
+    }
     if (bCenterHorizontally) {
       nX += nWidth - D2WINFONT_GetFirstLinePixelWidth(wszText) >> 1;
     }
@@ -486,6 +554,16 @@ void __fastcall D2WINFONT_DrawVerticalCroppedText(uint16_t * wszText, int32_t nX
     int32_t nStrLen = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszText);
     int nCharIndex = 0;
     int32_t nStartX = nX;
+    // Redivivus: the visible rows of the glyph sprites, as screen rows, so the HD string can be clipped the same way.
+    {
+      D2gfx::D2GFX::D2HdTextBoxStrc sBand = CurrentFontCaps();
+      sBand.nClipTop = (int)nY - nCropStartY - nCropHeight;
+      sBand.nClipBottom = (int)nY - nCropStartY;
+      if (D2gfx::D2GFX::D2GFX_DrawHdString(wszText, nX, (int)nY, 0, 0, 0, (int)gnLastUsedFontId,
+              -0x10 * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10, &sBand)) {
+        return;
+      }
+    }
     memset(&sGfxData, 0, sizeof(sGfxData));
     sGfxData.nDirection = 0;
     if (nStrLen > 0) {
@@ -550,6 +628,17 @@ void __fastcall D2WINFONT_DrawTickerText(uint16_t * wszText, int32_t nX, int32_t
 
     int32_t nRight = nStartX + nClipWidth;
     int32_t nPalette = eGlobalPalette;
+    // Redivivus: the HD font draws the whole string, cut to the cell's columns (the ticker never draws a glyph
+    // that starts left of the cell, so the cut falls where the sprite glyphs would be dropped).
+    {
+      D2gfx::D2GFX::D2HdTextBoxStrc sBox = CurrentFontCaps();
+      sBox.nClipLeft = nStartX;
+      sBox.nClipRight = nRight;
+      if (D2gfx::D2GFX::D2GFX_DrawHdString(wszText, nX, nY, 0, nPalette, 0, (int)gnLastUsedFontId,
+              -0x10 * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10, &sBox)) {
+        return;
+      }
+    }
     uint16_t* pCurChar = wszText;
     do {
       if (nX > nRight) {
@@ -1256,5 +1345,4 @@ namespace D2Win::Src::D2WinFont {
 
 D2TooltipTextStrc DisplayedTooltip = {}; D2_GLOBAL_GUARD(DisplayedTooltip, "D2Win::Src::D2WinFont::DisplayedTooltip");
 
-} // namespace D2Win::Src::D2WinFont
-
+} // namespace D2Win::Src::D2WinFont

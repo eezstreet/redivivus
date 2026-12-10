@@ -92,7 +92,7 @@ jobs:
           cmake -G Ninja -S . -B build64 \
             -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-x86_64.cmake \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-            -DREDIVIVUS_SERVER=ON -DREDIVIVUS_MODULE_LIBRARIES=ON -DREDIVIVUS_OPENGL=OFF \
+            -DREDIVIVUS_SERVER=ON -DREDIVIVUS_MODULE_LIBRARIES=ON \
             -DREDIVIVUS_PERMISSIVE=OFF -DREDIVIVUS_FFMPEG_INCLUDE="$inc"
 
       - name: Link d2host and the server library
@@ -128,7 +128,7 @@ jobs:
           retention-days: 30
 
   # The modern macOS build (cmake/mac-appleclang.cmake, cmake/mac-modern.cmake): Apple clang from
-  # the runner's Xcode, arm64, SDL3 from Homebrew, D2OpenGL linked in. It builds the game, the
+  # the runner's Xcode, arm64, SDL3 from Homebrew. It builds the game, the
   # .app bundle and the Win32Posix tests, runs the tests headless, and checks the bundle's
   # signature and that nothing in it still points into Homebrew. No MPQs, so the game itself
   macos-arm64:

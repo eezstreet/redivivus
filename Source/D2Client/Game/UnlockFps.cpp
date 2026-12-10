@@ -14,6 +14,12 @@ static const uint32_t UNLOCKFPS_PERIOD_MS = 16;      // 60 Hz
 static const uint32_t UNLOCKFPS_SIM_TICK_MS = 40;    // 25 Hz: one client world update
 static const int32_t UNLOCKFPS_SNAP_PX = 128;        // a jump this big is a teleport, not walking
 static const uint32_t UNLOCKFPS_STATS_MS = 5000;
+// Client ticks are handled on the present grid, so they arrive up to a present late and their real
+// spacing alternates (about 32 and 48 ms for a 40 ms tick). The glide is timed from a smoothed tick time
+// that stays on the 40 ms beat, at most this far behind the arrival, and may run on past one tick by
+// this much (extrapolating at the last speed) instead of stopping dead.
+static const int32_t UNLOCKFPS_MAX_LATE_MS = 24;
+static const int32_t UNLOCKFPS_MAX_SINCE_MS = 64;
 
 // Pacer.
 static BOOL gbUnlockFpsTimerRaised = 0;
@@ -75,6 +81,18 @@ static int32_t gnUnlockFpsSinceMs = 0;
 static uint32_t gdwUnlockFpsStatsWindowTick = 0;
 static uint32_t gdwUnlockFpsPresentCount = 0;
 static uint32_t gdwUnlockFpsTickCount = 0;
+// Milliseconds on a clock that is accurate to the millisecond (GetTickCount can be 15.6 ms steps).
+static uint32_t UNLOCKFPS_NowMs() {
+#if defined(_WIN32)
+    LARGE_INTEGER liFreq;
+    LARGE_INTEGER liNow;
+    QueryPerformanceFrequency(&liFreq);
+    QueryPerformanceCounter(&liNow);
+    return (uint32_t)((uint64_t)liNow.QuadPart * 1000u / (uint64_t)liFreq.QuadPart);
+#else
+    return GetTickCount();
+#endif
+}
 
 BOOL __fastcall IsActive() {
     const D2IniConfigStrc* pIni = ClientModeInGame::D2IniData_client;
@@ -174,7 +192,24 @@ void __fastcall NoteClientTick() {
 
     // A new tick: every unit's position, when next asked for, is the one of this tick.
     gdwUnlockFpsTickSeq++;
-    gdwUnlockFpsLastClientTick = GetTickCount();
+    {
+      // The tick's time on the smoothed 40 ms beat: not before the previous one plus a tick, not more
+      // than UNLOCKFPS_MAX_LATE_MS before the arrival, and never after it.
+      const uint32_t dwArrival = UNLOCKFPS_NowMs();
+      uint32_t dwTick = dwArrival;
+      if (gdwUnlockFpsLastClientTick) {
+        const int32_t nPredictedToArrival = (int32_t)(dwArrival - (gdwUnlockFpsLastClientTick + UNLOCKFPS_SIM_TICK_MS));
+        if (nPredictedToArrival < 0) {
+          dwTick = dwArrival;
+        } else if (nPredictedToArrival > UNLOCKFPS_MAX_LATE_MS) {
+          dwTick = dwArrival - UNLOCKFPS_MAX_LATE_MS;
+        } else {
+          dwTick = gdwUnlockFpsLastClientTick + UNLOCKFPS_SIM_TICK_MS;
+        }
+      }
+
+      gdwUnlockFpsLastClientTick = dwTick ? dwTick : 1;
+    }
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
     if (!pPlayer) {
       gbUnlockFpsHaveSnap = 0;
@@ -207,7 +242,7 @@ void __fastcall NoteClientTick() {
     gnUnlockFpsCurPrecY = nPrecY;
     gbUnlockFpsHaveSnap = 1;
     gdwUnlockFpsTickCount++;
-    UNLOCKFPS_StatsIfDue(gdwUnlockFpsLastClientTick);
+    UNLOCKFPS_StatsIfDue(GetTickCount());
 }
 
 int32_t __fastcall GetIdleSleepMs() {
@@ -232,14 +267,18 @@ int32_t __fastcall GetIdleSleepMs() {
     return nSleep;
 }
 
-// How far through the current 40 ms tick the draw is, as 0..40: 0 right at a client tick, 40 when the
-// next is due. Capped so a stalled simulation holds still at the last position.
+// How far through the current 40 ms tick the draw is: 0 right at a client tick, 40 when the next is
+// due, and up to UNLOCKFPS_MAX_SINCE_MS when it is late (the glide carries on at the same speed, then
+// holds, so a stalled simulation does not run away).
 // Read once per present, so every offset worked out for a frame uses the same clock.
 static int32_t UNLOCKFPS_MsSinceTick() {
     if (gdwUnlockFpsSinceFrame != gdwUnlockFpsFrameId) {
-      uint32_t dwSince = GetTickCount() - gdwUnlockFpsLastClientTick;
-      if (dwSince > UNLOCKFPS_SIM_TICK_MS) {
-        dwSince = UNLOCKFPS_SIM_TICK_MS;
+      int32_t dwSince = (int32_t)(UNLOCKFPS_NowMs() - gdwUnlockFpsLastClientTick);
+      if (dwSince < 0) {
+        dwSince = 0;
+      }
+      if (dwSince > UNLOCKFPS_MAX_SINCE_MS) {
+        dwSince = UNLOCKFPS_MAX_SINCE_MS;
       }
 
       gnUnlockFpsSinceMs = (int32_t)dwSince;

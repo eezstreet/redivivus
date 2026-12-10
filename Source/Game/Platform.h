@@ -21,12 +21,8 @@ void BeforeConfig(int32_t * pArgc, char *** pArgv, D2Config::ArgList * pStore);
 // What the server host runs the engine with. Returns the engine's result.
 int RunFromLine(const char * szLine);
 
-// Whether OpenGL is the renderer to use when nothing asked for one. Linux probes for a usable GL 2.1
-// context (and honours -nogl); the other platforms say no and fall through to the usual defaults.
-bool PreferOpenGL();
-
 // The rest are the steps of ApplicationMain that differ on the Carbon Mac shell. Everything else
-// uses Platform/Desktop.cpp; the Carbon shell has Source/MacSpecific/Source/MacShell/MacPlatform.cpp.
+// uses Platform/Desktop.cpp; the Carbon shell had its own.
 
 // Loads the data and media archives. On failure tells the user, unloads and returns false.
 bool LoadArchives(D2IniConfigStrc * pIni);

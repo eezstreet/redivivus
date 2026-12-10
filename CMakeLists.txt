@@ -72,8 +72,8 @@ option(REDIVIVUS_LOUD
     "Loud build: 0xFE-filled locals, stack canaries, array index checks and guard zones between globals that report at the defect (Redivivus/d2_loud.cpp). Not for release." OFF)
 option(REDIVIVUS_LOUD_STACK_PROTECTOR
     "With REDIVIVUS_LOUD: also -fstack-protector-strong (fatal on a smashed canary). OFF gives the playable loud build." ON)
-option(REDIVIVUS_OPENGL
-    "Link the D2OpenGL renderer into the game as video mode 5 (-opengl), defining D2_RENDERER_OPENGL=1. Not part of the 1.14d Windows build." OFF)
+option(REDIVIVUS_GL3
+    "Windows client: link the Redivivus OpenGL 3.3 renderer (Source/D2GL3) as video mode 5 (-renderer=opengl), defining D2_RENDERER_GL3=1." ON)
 option(REDIVIVUS_X64_LOWMEM_SMOKE
     "64-bit smoke test only: link d2 and d2host without large-address awareness, high-entropy VA or ASLR at a low image base, so every address stays below 2 GB and a pointer the code still truncates to 32 bits survives. Never a release setting." OFF)
 option(REDIVIVUS_SERVER
@@ -113,6 +113,7 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|modernstubs)/")
     # The command-line core's unit test has a main(); it is a target of its own (cmdline_test).
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/tests/")
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/D2GL3/Core/tests/")
     # The settings-file handler for the Win32Posix builds; this build has d2_settings_path_win32.cpp.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/d2_settings_path_posix[.]cpp$")
     # The process entry of the Win32Posix builds; this build has Platform/Win32.
@@ -123,11 +124,10 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/x64/")
     # The dedicated-server host (Redivivus/Server) is its own executable below.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Server/")
-    # D2OpenGL and the MacSpecific texture manager it builds on are their own object library
-    # below, StormMac is the Win32Posix layer of the Mac and Linux builds, and D2Uni is the
-    # software renderer of those builds. None belongs to this build. Their directories stay
+    # StormMac is the Win32Posix layer of the Mac and Linux builds, and D2Uni is the
+    # software renderer of those builds. Neither belongs to this build. Their directories stay
     # off the include path too: they include by tree-relative path, and their globals.h would shadow.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/(D2OpenGL|MacSpecific|StormMac|D2Uni)/")
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/(StormMac|D2Uni)/")
 endforeach()
 if(D2_ARCH_X64 OR MSVC)
     # GNU i686 assembly: the stub the 64-bit build defines in C++ instead
@@ -203,8 +203,8 @@ if(NOT REDIVIVUS_SERVER)
     target_compile_definitions(d2_flags INTERFACE D2_TARGET_CLIENT=1)
 endif()
 # Optional renderers, each a positive flag. The server renders nothing.
-if(REDIVIVUS_OPENGL AND NOT REDIVIVUS_SERVER)
-    target_compile_definitions(d2_flags INTERFACE D2_RENDERER_OPENGL=1)
+if(REDIVIVUS_GL3 AND WIN32 AND NOT REDIVIVUS_SERVER)
+    target_compile_definitions(d2_flags INTERFACE D2_RENDERER_GL3=1)
 endif()
 # The loud build: every game TU gets the checks, the code that reports them does
 # not - a bounds check inside its own handler would recurse, and the crash report
@@ -339,29 +339,13 @@ else()
     target_link_libraries(d2 PRIVATE d2_flags)
 endif()
 
-# ---------------------------------------------------------------------------
-# D2OpenGL: the OpenGL renderer of the Mac 1.14d build (Source/D2OpenGL/Src, with its
-# texture manager base in Source/MacSpecific/Source/CD2Textures), with the Mac system
-# calls restored on Win32/WGL. Compiled, not linked: the game does not reference it.
-# Not built by default:
-#   cmake --build build --target d2opengl_objs
-# ---------------------------------------------------------------------------
-file(GLOB_RECURSE D2OPENGL_SOURCES CONFIGURE_DEPENDS LIST_DIRECTORIES false
-    "${D2_ROOT}/Source/D2OpenGL/*.cpp"
-    "${D2_ROOT}/Source/MacSpecific/Source/CD2Textures/*.cpp")
-list(SORT D2OPENGL_SOURCES)
-# The renderer is written for GCC/Clang (__attribute__ in its headers). A Visual Studio
-# generator builds every target in "Build Solution", EXCLUDE_FROM_ALL or not, so under MSVC
-# the target is defined only when REDIVIVUS_OPENGL asks for it.
-if(D2OPENGL_SOURCES AND (NOT MSVC OR REDIVIVUS_OPENGL))
-    add_library(d2opengl_objs OBJECT EXCLUDE_FROM_ALL ${D2OPENGL_SOURCES})
-    target_link_libraries(d2opengl_objs PRIVATE d2_flags)
-    # REDIVIVUS_OPENGL links it into the game: D2GFX_Initialize's mode-5 row and
-    # ApplicationMain's -opengl choice are compiled in with D2_RENDERER_OPENGL.
-    if(REDIVIVUS_OPENGL AND NOT REDIVIVUS_SERVER)
-        target_sources(d2 PRIVATE $<TARGET_OBJECTS:d2opengl_objs>)
-        target_link_libraries(d2 PRIVATE opengl32 glu32)
-    endif()
+# The colour grading LUTs of the Windows OpenGL renderer: -lut <name> loads data/global/lut/<name>.cube from the game folder (-direct) or the MPQs.
+if(REDIVIVUS_GL3 AND WIN32 AND NOT REDIVIVUS_SERVER)
+    add_custom_command(TARGET d2 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/Source/D2GL3/lut" "$<TARGET_FILE_DIR:d2>/data/global/lut")
+    # HD text fonts, if the developer has put any in Source/D2GL3/fonts (they are not in the repository).
+    add_custom_command(TARGET d2 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/Source/D2GL3/fonts" "$<TARGET_FILE_DIR:d2>/data/global/fonts")
 endif()
 
 # ---------------------------------------------------------------------------
@@ -389,6 +373,19 @@ target_compile_features(cmdline_test PRIVATE cxx_std_17)
 target_include_directories(cmdline_test PRIVATE "${D2_ROOT}")
 if(NOT MSVC)
     target_link_options(cmdline_test PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+
+# The renderer's API-neutral maths (Source/D2GL3/Core) on its own: no game, no libraries.
+# `cmake --build . --target render_core_test`, then run it; exit status 0 means every check passed.
+add_executable(render_core_test EXCLUDE_FROM_ALL
+    "${D2_ROOT}/Source/D2GL3/Core/tests/render_core_test.cpp"
+    "${D2_ROOT}/Source/D2GL3/Core/RenderMath.cpp"
+    "${D2_ROOT}/Source/D2GL3/Core/RenderGeometry.cpp"
+    "${D2_ROOT}/Source/D2GL3/Core/RenderSprite.cpp")
+target_compile_features(render_core_test PRIVATE cxx_std_17)
+target_include_directories(render_core_test PRIVATE "${D2_ROOT}")
+if(NOT MSVC)
+    target_link_options(render_core_test PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -447,7 +444,8 @@ endif()
 # -static*: self-contained exe, no libgcc/libstdc++ DLLs beside it. The AtlThrow
 # shim performs a real C++ throw, so libstdc++ is needed regardless.
 # ---------------------------------------------------------------------------
-set_target_properties(d2 PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME d2)
+set_target_properties(d2 PROPERTIES WIN32_EXECUTABLE ON OUTPUT_NAME d2
+    VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:d2>")
 if(MSVC)
     target_link_options(d2 PRIVATE ${D2_MSVC_LINK_OPTIONS})
 else()
@@ -511,15 +509,10 @@ if(D2_ARCH_X64)
         target_include_directories(x64deps_test PRIVATE "${D2_ROOT}" "${D2_ROOT}/Source/D2Headers" "${D2_ROOT}/3rdparty/stb")
         target_link_libraries(x64deps_test PRIVATE d2_x64deps)
     endif()
-    # A 64-bit glide3x.dll beside it, resolved by the decorated names Glide.cpp asks for.
-    add_executable(glidetest WIN32 EXCLUDE_FROM_ALL "${D2_SUPPORT}/x64/test/glidetest.cpp")
-    target_compile_features(glidetest PRIVATE cxx_std_17)
-    target_link_libraries(glidetest PRIVATE user32 gdi32)
     if(NOT MSVC)
         if(D2_HAVE_FFMPEG)
             target_link_options(x64deps_test PRIVATE -static -static-libgcc -static-libstdc++)
         endif()
-        target_link_options(glidetest PRIVATE -static -static-libgcc -static-libstdc++)
     endif()
 elseif(NOT D2_ARCH_X64 AND MSVC AND EXISTS "${D2_IMPLIB_DEFS}")
     d2_msvc_implibs("${D2_IMPLIB_DEFS}" D2_IMPLIBS)

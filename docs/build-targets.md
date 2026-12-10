@@ -65,8 +65,7 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
     `Contents/Frameworks` reached through `@executable_path/../Frameworks`;
   - headless tests.
 - **Toolchain:** Apple clang from Xcode, the current macOS SDK, CMake, Ninja, SDL3
-  (`brew install sdl3 ninja cmake`). The renderer is D2Uni on SDL3 by default, D2OpenGL
-  (OpenGL 2.1 compatibility context through SDL3) with `-opengl`.
+  (`brew install sdl3 ninja cmake`). The renderer is D2Uni on SDL3.
 - **SDK caveat:** the toolchain file takes the compiler and SDK from `D2_XCODE` (default
   `/Applications/Xcode.app/Contents/Developer`) and sets `CMAKE_OSX_SYSROOT` itself, because an
   `SDKROOT` in the environment can name a Command Line Tools SDK that is not installed. Pass
@@ -89,7 +88,7 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
   |`d2_modern_objs`|compile only: `ninja -k 0 d2_modern_objs` measures how much compiles|
   |`d2_win32posix_test`, `d2_win32posix_crt_test`, `d2_mpqdir_test`, `d2_smem_test`, `d2_scomp_test`, `d2_sockets_test`, `d2_directsound_test`, `d2_uni_test`|headless tests (`SDL_AUDIO_DRIVER=dummy SDL_VIDEO_DRIVER=dummy`)|
 
-  `-DREDIVIVUS_OPENGL=OFF` leaves D2OpenGL out. `-DCMAKE_OSX_ARCHITECTURES=x86_64` builds the
+  `-DCMAKE_OSX_ARCHITECTURES=x86_64` builds the
   objects for Intel, but the bundle takes the architectures of the SDL3 it copies.
 - **Videos:** Bink and Smacker play through FFmpeg when its headers are found at configure time
   (`REDIVIVUS_FFMPEG_INCLUDE`, or Homebrew's `include/`); the dylibs are loaded at run time. Without
@@ -102,8 +101,7 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
   5. otherwise a folder picker, which asks again for a folder without `d2data.mpq` and remembers the choice.
 
   Saves, settings (`Win32Posix.ini`) and logs go to `~/Library/Application Support/Diablo II`.
-- **Run:** `-w` windowed, `-opengl` the D2OpenGL renderer; Cmd-F toggles full screen.
+- **Run:** `-w` windowed; Cmd-F toggles full screen.
 - **For:** playing and testing on a current Mac.
 - **Status:** arm64 only for now (Homebrew's SDL3 is arm64). Reaches the main menu, Act 1, save and
-  load; Charsi's trade window crashes (64-bit pointer bug). D2OpenGL links but its first frame is
-  not verified. CI job `macos-arm64` builds the bundle and runs the tests.
+  load; Charsi's trade window crashes (64-bit pointer bug). CI job `macos-arm64` builds the bundle and runs the tests.

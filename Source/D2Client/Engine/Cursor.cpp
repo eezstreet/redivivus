@@ -478,15 +478,9 @@ void __fastcall SetMouseXY(int32_t x, int32_t y) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x310);
       exit(-1);
     }
-    if (!D2gfx::D2GFX::IsFullscreen()) {
-      RECT sWindowRect;
-      GetWindowRect(D2gfx::D2GFX::GetHwnd(), &sWindowRect);
-      int nScreenY = GetSystemMetrics(4) + sWindowRect.top + y; // steer-ok: the original computes the screen y (caption height) before the screen x
-      int nScreenX = GetSystemMetrics(7) + sWindowRect.left + x;
-      SetCursorPos(nScreenX, nScreenY);
-    } else {
-      SetCursorPos(x, y);
-    }
+    // Redivivus: x and y are game coordinates; the position in the window is worked out from the client origin
+    // (not the caption and frame metrics, which miss the thin border and DPI scaling) and any scaling of the frame.
+    D2gfx::D2GFX::D2GFX_SetCursorPosGame(x, y);
 
     MouseY = y;
     MouseX = x;
@@ -520,7 +514,8 @@ void __stdcall UI_HandleMousePositionUpdate(D2UIMouseMsgStrc * pMsg) {
       if (bClamped) {
         nMouseY = MouseY;
         nMouseX = MouseX;
-        /* int Y for SetCursorPos */ /* int X for SetCursorPos */ SetCursorPos(MouseX, MouseY);
+        // Redivivus: MouseX/MouseY are game coordinates; SetCursorPos wants screen ones.
+        D2gfx::D2GFX::D2GFX_SetCursorPosGame(MouseX, MouseY);
         MouseX = nMouseX;
         MouseY = nMouseY;
         return;

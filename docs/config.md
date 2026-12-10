@@ -70,18 +70,23 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 
 | Option | Ini key | Meaning |
 |-|-|-|
-| `-renderer=<name>` | `[VIDEO] RENDERER` | Pick the renderer: `gdi`, `software`, `ddraw`, `glide`, `opengl`, `d3d`, or `auto`. |
+| `-renderer=<name>` | `[VIDEO] RENDERER` | Pick the renderer: `gdi`, `software`, `opengl`, or `auto`. |
 | `-w`, `-window`, `-windowed` | `[VIDEO] WINDOW` | Run in a window. |
 | `-fullscreen` | | Run full screen, over `WINDOW=1` in the ini. |
-| `-3dfx` | `[VIDEO] 3DFX` | Same as `-renderer=glide`. |
 | `-opengl` | `[VIDEO] OPENGL` | Same as `-renderer=opengl`. |
-| `-d3d` | `[VIDEO] D3D` | Same as `-renderer=d3d`. |
 | `-nofixaspect` | `[VIDEO] ASPECT` | Do not correct the aspect ratio. |
 | `-per` | `[VIDEO] PERSPECTIVE` | Perspective, on a 3D renderer. |
 | `-lq` | `[VIDEO] QUALITY` | Low quality. |
 | `-gamma <n>` | `[VIDEO] GAMMA` | Gamma. |
 | `-vsync` | `[VIDEO] VSYNC` | Wait for the vertical blank. |
 | `-fr <n>` | `[VIDEO] FRAMERATE` | Frame rate cap. |
+| `-hdtext <0/1>` | `[VIDEO] HDTEXT` | Draw text as smooth font glyphs instead of the original bitmap font (the layout stays the original's). Windows OpenGL renderer only. Default 1. |
+| `-hdfont <file>` | `[VIDEO] HDFONT` | The font of body text (item descriptions, chat, small labels): a `.ttf`/`.otf` file read like any game file, as `data\globalonts\<file>` from the MPQs, or from the game folder with `-direct`. Empty uses `formal436.ttf`. A font that is not found leaves that text to the original bitmap fonts. Formal436 BT and Exocet are not shipped with the game; supply your own copies. |
+| `-hdtitlefont <file>` | `[VIDEO] HDTITLEFONT` | The same for titles and buttons (the larger text). Empty uses `exocet.ttf`. |
+| `-hdtextsize <percent>` | `[VIDEO] HDTEXTSIZE` | Glyph size, as a percentage of the default. Default 100. |
+| `-hdtexty <pixels>` | `[VIDEO] HDTEXTY` | Moves the HD glyphs down (negative: up) against the original text line. Default 0. |
+| `-lut <name>` | `[VIDEO] LUT` | Colour grading of the game world (not the UI, text or menus) by a 3D LUT in Adobe `.cube` format, read like any game file: `-lut warm` loads `data\global\lut\warm.cube` from the MPQs, or from the game folder with `-direct`. A LUT that is not found is logged and there is no grading. Sample LUTs are in `Source/D2GL3/lut`; the build copies them to `data\global\lut` beside `d2.exe`. |
+| `-lutstrength <0-100>` | `[VIDEO] LUTSTRENGTH` | How far the picture moves toward the graded one; 100 is the LUT as it is. Default 100. |
 | `-unlockfps <0/1>` | `[VIDEO] UNLOCKFPS` | Draw at 60 Hz instead of once per 25 Hz game tick. The game itself still runs at 25 Hz. On by default. With `VSYNC` on, the display refresh also limits the rate. |
 | `-frameinterp <0/1>` | `[VIDEO] FRAMEINTERP` | With `UNLOCKFPS`, glide the camera and the player between game ticks so movement is smooth. On by default. |
 
@@ -99,21 +104,26 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 The renderer is decided once, at start-up, in this order:
 
 1. `-renderer=<name>` or `[VIDEO] RENDERER`, unless it is `auto` or empty.
-2. The older flags, in their old order: `-opengl`, `-3dfx`, `-w`, `-d3d`.
-3. A default: a window (`gdi`, then `software`, then `opengl`) when one was asked for, otherwise
-   `d3d`, then `ddraw`, then `software`, then `opengl`.
+2. The older flags: `-opengl`, and `-w` (GDI, except where OpenGL 3.3 is the default).
+3. A default. On Windows that is `opengl` (the OpenGL 3.3 renderer), in a window with `-w` and otherwise in a
+   borderless full-screen window, when the machine can open an OpenGL 3.3 context; if it cannot, `gdi` in a
+   window. Elsewhere: `software`, then `opengl`.
 
 A renderer this build does not contain is skipped, with a line in the log. The result then sets
-`bWINDOW`, `b3DFX`, `bOPENGL` and `bD3D` to match, so the code that still reads those flags agrees.
+`bWINDOW` and `bOPENGL` to match, so the code that still reads those flags agrees. DirectDraw, Glide and
+Direct3D (ids 3, 4 and 6) were removed; asking for one of them is logged and ignored.
 
 | Name | Id | What it is | Window |
 |-|-|-|-|
 | `gdi` | 1 | Windows software renderer | yes |
 | `software` | 2 | D2Uni, software on SDL3 (macOS, Linux) | yes |
-| `ddraw` | 3 | DirectDraw | no |
-| `glide` | 4 | 3dfx Glide | no |
-| `opengl` | 5 | D2OpenGL | yes |
-| `d3d` | 6 | Direct3D | no |
+| `opengl` | 5 | On Windows, the Redivivus OpenGL 3.3 renderer (`Source/D2GL3`, CMake `REDIVIVUS_GL3`, on by default) | yes |
+
+The Windows OpenGL renderer draws sprites, tiles, perspective and coloured light, HD text, an optional
+world-only colour grade (`-lut`), the brightness slider and Bink cutscenes. It needs OpenGL 3.3 and reports a
+missing driver in the log; `gdi` is the fallback. Full screen is a borderless window over the monitor: the game's
+frame is scaled into it with its aspect kept (nearest-neighbour when it grows), and the mouse follows. The same
+scaling applies to a resized `-w` window.
 
 A renderer marked "no" under Window runs full screen: with `-w` the game says so in the log and goes
 full screen. Ask for `gdi` to get a window on Windows.

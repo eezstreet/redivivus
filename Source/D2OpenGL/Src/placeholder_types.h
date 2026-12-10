@@ -1,8 +1,0 @@
-//
-// Ghidra placeholder types this module spells and d2_platform.h does not declare.
-
-#pragma once
-
-#include <cstdint>
-
-typedef int code(...);  // Ghidra executable code type — code* = callable function pointer

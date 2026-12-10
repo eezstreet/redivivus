@@ -12,7 +12,6 @@
 #include <cstdint>
 #include <cstddef>
 #include "Source/D2Headers/d2_platform.h"
-#include "Source/D2Direct3D/Src/d3dTextureCache.h"
 #include "Source/D2Launch/Src/MainMenus.h"
 
 // Forward declarations
@@ -1099,15 +1098,6 @@ struct D2ZlibExtraLBitsBlOrderStrc {
 };
 #endif // D2_DEFINED_D2ZlibExtraLBitsBlOrderStrc
 
-#ifndef D2_DEFINED_D3DTextureCacheSetStrc
-#define D2_DEFINED_D3DTextureCacheSetStrc
-D2_PACKED_BEGIN struct __attribute__((packed)) D3DTextureCacheSetStrc {
-    /* 0x00 */ D3DTextureCacheStrc aCaches[3]; // mip levels 1..3, indexed [iMip-1]
-    /* 0x54 */ IDirect3DTexture2 * apSpriteTextures[3]; // [iMip-1]
-    /* 0x60 */ IDirectDrawSurface7 * apSpriteSurfaces[3]; // [iMip-1]
-}; D2_PACKED_END
-#endif // D2_DEFINED_D3DTextureCacheSetStrc
-
 #ifndef D2_DEFINED_DSCAPS
 #define D2_DEFINED_DSCAPS
 struct DSCAPS {
@@ -1498,16 +1488,6 @@ namespace D2Win::Src::D2Comp {
 
 } // namespace D2Win::Src::D2Comp
 
-namespace D2Glide::Renderer::Glide {
-
-
-} // namespace D2Glide::Renderer::Glide
-
-namespace D2DDraw::Renderer::DirectDraw {
-
-
-} // namespace D2DDraw::Renderer::DirectDraw
-
 namespace D2Sound::Src::D2SoundFast {
 
 
@@ -1792,11 +1772,6 @@ namespace D2Common::Drlg::DrlgGrid {
 
 
 } // namespace D2Common::Drlg::DrlgGrid
-
-namespace D2Direct3D::Renderer {
-
-
-} // namespace D2Direct3D::Renderer
 
 namespace Fog::Src {
 

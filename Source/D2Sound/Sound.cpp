@@ -2,7 +2,6 @@
 #include "Source/D2Sound/Sound.h"
 #include "Source/D2Client/Game/Sound.h"
 #include "Source/D2Client/Sound/Sound.h"
-#include "Source/D2Direct3D/Renderer/Direct3D.h"
 #include "Source/D2Sound/D2SoundRoot.h"
 #include "Source/D2Sound/D2SoundUntil.h"
 #include "Source/D2Sound/Src/D2SoundFast.h"

@@ -704,14 +704,6 @@ namespace D2Client::UI::SkillDesc {
 
 } // namespace D2Client::UI::SkillDesc
 
-namespace D2Glide::Renderer::Glide {
-
-} // namespace D2Glide::Renderer::Glide
-
-namespace D2DDraw::Renderer::DirectDraw {
-
-} // namespace D2DDraw::Renderer::DirectDraw
-
 namespace D2Lang::Unicode::UNISYS {
 
 } // namespace D2Lang::Unicode::UNISYS
@@ -3653,10 +3645,6 @@ namespace D2Common::Drlg::DrlgGrid {
 fpFlagOperations apFlagOperations[6] = { (fpFlagOperations)&D2Common::Drlg::DrlgGrid::OrFlag, (fpFlagOperations)&D2Common::Drlg::DrlgGrid::AndFlag, (fpFlagOperations)&D2Common::Drlg::DrlgGrid::XorFlag, (fpFlagOperations)&D2Common::Drlg::DrlgGrid::OverwriteFlag, (fpFlagOperations)&D2Common::Drlg::DrlgGrid::OverwriteFlagIfZero, (fpFlagOperations)&D2Common::Drlg::DrlgGrid::AndNegatedFlag }; D2_GLOBAL_GUARD(apFlagOperations, "D2Common::Drlg::DrlgGrid::apFlagOperations");
 
 } // namespace D2Common::Drlg::DrlgGrid
-
-namespace D2Direct3D::Renderer {
-
-} // namespace D2Direct3D::Renderer
 
 namespace Fog::Src {
 

@@ -89,7 +89,13 @@
           "evidence": "LoadLibrary + QueryInterface from Game; the host sees the interface, not what it imports"
         }
       ],
-      "exceptions": [],
+      "exceptions": [
+        {
+          "to": "D2GL3",
+          "symbol": "D2GL3::GetSettings, D2GL3::Probe",
+          "reason": "the renderer's settings come from the command line and the ini, which Game reads, and the default renderer is chosen by whether its OpenGL 3.3 context opens; the D2gfx function-table interface has no room for either (the renderer is hand-written, so there is no 1.13d import graph to judge)"
+        }
+      ],
       "strict": true
     },
     "Storm": {
@@ -337,19 +343,9 @@
           "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
         },
         {
-          "module": "D2DDraw",
+          "module": "D2GL3",
           "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
-        },
-        {
-          "module": "D2Direct3D",
-          "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
-        },
-        {
-          "module": "D2Glide",
-          "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
+          "evidence": "the OpenGL 3.3 renderer; D2gfx links its function table"
         }
       ],
       "exceptions": [],
@@ -393,72 +389,6 @@
           "module": "D2Sound",
           "via": "import",
           "evidence": "1.13d D2Win import table: 8 symbol(s) from D2Sound; also in 1.13c, 1.10f"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "D2Glide": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2Glide"
-      ],
-      "dir": "Source/D2Glide",
-      "linkOrder": 10,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 5 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 7 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 10 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Sound",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "D2DDraw": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2DDraw"
-      ],
-      "dir": "Source/D2DDraw",
-      "linkOrder": 11,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 7 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 9 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 11 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Sound",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f"
         }
       ],
       "exceptions": [],
@@ -670,39 +600,6 @@
       "exceptions": [],
       "strict": false
     },
-    "D2Direct3D": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2Direct3D"
-      ],
-      "dir": "Source/D2Direct3D",
-      "linkOrder": 20,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 7 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 9 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 10 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Sound",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
     "D2Gdi": {
       "kind": "dll-module",
       "namespaces": [
@@ -736,6 +633,39 @@
       "exceptions": [],
       "strict": false
     },
+    "D2GL3": {
+      "kind": "ours",
+      "namespaces": [
+        "D2GL3"
+      ],
+      "dir": "Source/D2GL3",
+      "linkOrder": 22,
+      "dependencies": [
+        {
+          "module": "Storm",
+          "via": "import",
+          "evidence": "calls Storm's SMem and file functions"
+        },
+        {
+          "module": "Fog",
+          "via": "import",
+          "evidence": "logs through Fog's LogManager"
+        },
+        {
+          "module": "D2CMP",
+          "via": "import",
+          "evidence": "reads the sprite and tile cache frames the game hands the renderer"
+        },
+        {
+          "module": "D2gfx",
+          "via": "import",
+          "evidence": "implements D2gfx's renderer function table and installs its hooks"
+        }
+      ],
+      "exceptions": [],
+      "strict": false,
+      "description": "The Windows renderer: OpenGL 3.3 core, hand-written (not in any Blizzard binary). Core/ is its API-neutral maths, Src/ the GL pieces, Renderer/ the function table."
+    },
     "crashy": {
       "kind": "3rdparty",
       "namespaces": [
@@ -768,7 +698,7 @@
         "d2_enums.h"
       ],
       "dir": "Source/D2Headers",
-      "linkOrder": 22,
+      "linkOrder": 23,
       "dependencies": [],
       "exceptions": [],
       "strict": false,
@@ -778,7 +708,7 @@
       "kind": "ours",
       "namespaces": [],
       "dir": "Redivivus",
-      "linkOrder": 23,
+      "linkOrder": 24,
       "dependencies": [
         {
           "module": "libbacktrace",
@@ -794,33 +724,11 @@
       "kind": "3rdparty",
       "namespaces": [],
       "dir": "3rdparty/libbacktrace",
-      "linkOrder": 24,
+      "linkOrder": 25,
       "dependencies": [],
       "exceptions": [],
       "strict": false,
       "description": "GCC's libbacktrace, vendored as C; the crash report symbolises the stack with it."
-    },
-    "D2OpenGL": {
-      "kind": "dll-module",
-      "target": "mac",
-      "namespaces": [
-        "D2OpenGL"
-      ],
-      "dir": "Source/D2OpenGL",
-      "dependencies": [
-        {
-          "module": "D2Common",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        },
-        {
-          "module": "D2Client",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
     },
     "StormMac": {
       "kind": "3rdparty",
@@ -830,33 +738,6 @@
       ],
       "dir": "Source/StormMac",
       "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "MacSpecific": {
-      "kind": "dll-module",
-      "target": "mac",
-      "namespaces": [
-        "MacSpecific"
-      ],
-      "dir": "Source/MacSpecific",
-      "dependencies": [
-        {
-          "module": "D2Common",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        },
-        {
-          "module": "D2Client",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        },
         {
           "module": "Storm",
           "via": "import",

@@ -7,10 +7,7 @@
 #include "Source/D2gfx/D2GfxHelperStrc.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
-#include "Source/D2DDraw/D2DDraw.globals.h"
-#include "Source/D2Direct3D/D2Direct3D.globals.h"
 #include "Source/D2Gdi/D2Gdi.globals.h"
-#include "Source/D2Glide/D2Glide.globals.h"
 #include "Source/D2gfx/D2gfx.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Help.data.h"
@@ -20,20 +17,11 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Client/Game/Draw.h"
 #if D2_OS_WIN
-#if D2_RENDERER_OPENGL
-#include "Source/D2OpenGL/Src/D2gfxRenderer.h"
-#endif
 #elif D2_BACKEND_POSIX
-// The Win32Posix builds (the modern Mac, Linux) render through D2Uni, the software renderer, on
-// SDL3; D2OpenGL, as the 1.14d Intel Mac renders, once it is linked in (D2_RENDERER_OPENGL).
+// The Win32Posix builds (the modern Mac, Linux) render through D2Uni, the software renderer, on SDL3.
 #include "Source/D2Uni/D2Uni.h"
-#if D2_RENDERER_OPENGL
-#include "Source/D2OpenGL/Src/D2gfxRenderer.h"
-#endif
 #elif D2_OS_MAC
-#if D2_ARCH_PPC
-#elif D2_ARCH_X86
-#include "Source/D2OpenGL/Src/D2gfxRenderer.h"
+#if D2_ARCH_PPC || D2_ARCH_X86
 #else
 #error "D2GFX.cpp: unsupported Mac architecture"
 #endif
@@ -239,6 +227,70 @@ static BOOL gbUnlockedFrames = 0;
 
 void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked) {
     gbUnlockedFrames = bUnlocked;
+}
+
+static pfnDrawStringHook gpfnDrawStringHook = 0;
+
+void __stdcall D2GFX_SetDrawStringHook(pfnDrawStringHook pfnHook) {
+    gpfnDrawStringHook = pfnHook;
+}
+
+int __stdcall D2GFX_DrawHdString(const unsigned short* wsz, int nX, int nY, int nWidth, int nPalette, int bCenter, int nFont, int nLineStep, const D2HdTextBoxStrc* pBox) {
+    return gpfnDrawStringHook ? gpfnDrawStringHook(wsz, nX, nY, nWidth, nPalette, bCenter, nFont, nLineStep, pBox) : 0;
+}
+
+// Redivivus: see D2gfx.public.h.
+static pfnPostWorldHook gpfnPostWorldHook = 0;
+
+void __stdcall D2GFX_SetPostWorldHook(pfnPostWorldHook pfnHook) {
+    gpfnPostWorldHook = pfnHook;
+}
+
+void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom) {
+    if (gpfnPostWorldHook) {
+      gpfnPostWorldHook(nLeft, nTop, nRight, nBottom);
+    }
+}
+
+// Redivivus: see D2gfx.public.h.
+static pfnMouseMapHook gpfnMouseMapHook = 0;
+
+void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook) {
+    gpfnMouseMapHook = pfnHook;
+}
+
+LPARAM __stdcall D2GFX_MapMouseMessage(LPARAM lParam) {
+    if (!gpfnMouseMapHook) {
+      return lParam;
+    }
+
+    int nX = (short)LOWORD(lParam);
+    int nY = (short)HIWORD(lParam);
+    gpfnMouseMapHook(1, &nX, &nY);
+    return MAKELPARAM((WORD)nX, (WORD)nY);
+}
+
+LPARAM __stdcall D2GFX_MakeMouseMessage(int nX, int nY) {
+    if (gpfnMouseMapHook) {
+      gpfnMouseMapHook(0, &nX, &nY);
+    }
+
+    return MAKELPARAM((WORD)nX, (WORD)nY);
+}
+
+void __stdcall D2GFX_SetCursorPosGame(int nX, int nY) {
+    if (gpfnMouseMapHook) {
+      gpfnMouseMapHook(0, &nX, &nY);
+    }
+    if (!gpfnMouseMapHook && !bD2GFX_Windowed) {
+      SetCursorPos(nX, nY);
+      return;
+    }
+
+    // The client origin is asked for, not worked out from the caption and frame metrics.
+    POINT sScreen = { nX, nY };
+    ClientToScreen(hwndD2GFX_Window, &sScreen);
+    SetCursorPos(sScreen.x, sScreen.y);
 }
 
 // 1.14d mac: 002b4e7e
@@ -462,11 +514,15 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
       if (nWindowY < 0) {
         nWindowY = 0;
       }
-    } else if (eRendererMode == eD2RendererMode::Glide) {
+#if D2_RENDERER_GL3
+    } else if (eRendererMode == eD2RendererMode::OpenGL) {
+      // Redivivus: full screen is a borderless window over the monitor; the renderer scales the game's frame into it.
+      dwStyle = 0x90000000; // WS_POPUP | WS_VISIBLE
       nWindowX = 0;
       nWindowY = 0;
-      nWindowWidth = GetSystemMetrics(0 /* SM_CXSCREEN */) > 800 ? GetSystemMetrics(0 /* SM_CXSCREEN */) : 800;
-      nWindowHeight = GetSystemMetrics(1 /* SM_CYSCREEN */) > 600 ? GetSystemMetrics(1 /* SM_CYSCREEN */) : 600;
+      nWindowWidth = GetSystemMetrics(0 /* SM_CXSCREEN */);
+      nWindowHeight = GetSystemMetrics(1 /* SM_CYSCREEN */);
+#endif
     }
 
     if (GetSystemMetrics(0 /* SM_CXSCREEN */) < 800) {
@@ -568,7 +624,14 @@ void __stdcall UpdateOSCursorVisibilty(int32_t shouldHide) {
 }
 #else
 void __stdcall UpdateOSCursorVisibilty(int32_t shouldHide) {
-    if (!(bD2GFX_Windowed && !D2gfx::Registry::HasCap(eRendererMode, D2gfx::Registry::CAP_ACCELERATED))) {
+#if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
+    // Redivivus: the OpenGL 3.3 renderer is flagged accelerated but draws no OS cursor of its own, so the
+    // game draws its own sprite; leaving the OS arrow on top showed two cursors, the sprite a frame behind.
+    const bool bGameDrawsCursor = eRendererMode == eD2RendererMode::OpenGL;
+#else
+    const bool bGameDrawsCursor = false;
+#endif
+    if (!bD2GFX_Windowed || (D2gfx::Registry::HasCap(eRendererMode, D2gfx::Registry::CAP_ACCELERATED) && !bGameDrawsCursor)) {
       return;
     }
     if (shouldHide) {
@@ -2382,7 +2445,7 @@ void __stdcall D2GFX_InitializeWindowSize() {
     };
     static_assert(sizeof(void*) != 4 || sizeof(__frame0_t) == 8, "frame group __frame0_t must reproduce the Ghidra frame layout");
     __frame0_t __frame0;
-    __frame0.nContrast = eRendererMode != eD2RendererMode::Glide ? 100 : 0;
+    __frame0.nContrast = 100;
     Storm::Source::SReg::SRegLoadValue("Diablo II", "Contrast", 0, (int32_t*)&__frame0.nContrast);
     D2GFX_SetOption(0xb, __frame0.nContrast);
     __frame0.dwGamma = 0x9b;

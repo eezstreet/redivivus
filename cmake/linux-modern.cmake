@@ -1,26 +1,20 @@
-# The native Linux build: the shared game code, the D2Uni software renderer on SDL3 and D2OpenGL
-# through SDL3 and libGL, compiled with clang for x86_64 or arm64 against the Win32Posix layer
+# The native Linux build: the shared game code and the D2Uni software renderer on SDL3, compiled with clang for x86_64 or arm64 against the Win32Posix layer
 # (Source/StormMac/Win32Posix). Included from CMakeLists.txt when the toolchain is
 # cmake/linux-clang.cmake. It mirrors cmake/mac-modern.cmake target for target; what differs:
 #
 #   - the target axes: D2_OS_LINUX (not D2_OS_MAC), D2_BACKEND_POSIX. Linux takes
 #     the 1.14d Windows game's behaviour wherever the 1.14d Mac build differs from it, and the
 #     POSIX layer's wherever the build is simply not Windows.
-#   - no bundle and no frameworks: OpenGL is libGL (an OpenGL 2.1 compatibility context through
-#     SDL3, as on the Mac), and the Mac menu bar (Win32Posix/MacMenu.mm) is not built.
-#   - the renderer: D2OpenGL by default, where the Mac defaults to D2Uni. -nogl asks for D2Uni,
-#     and a GL that gives no 2.1 context falls back to it (OGL_SdlPreferOpenGL, oglSdl.cpp).
+#   - no bundle and no frameworks, and the Mac menu bar (Win32Posix/MacMenu.mm) is not built.
 #   - the player's files follow XDG: saves and settings (Win32Posix.ini) under $XDG_DATA_HOME/Diablo II
 #     (default ~/.local/share/Diablo II), see Win32Posix/KernelPaths.cpp.
 #
 # Targets:
 #   d2_modern              the game executable ("diablo2"), outside `all` like the Mac one.
-#   d2_modern_objs, d2_modern_opengl_objs, d2_uni_objs, d2_win32posix(_kernel)   as on the Mac.
+#   d2_modern_objs, d2_uni_objs, d2_win32posix(_kernel)   as on the Mac.
 #   d2host                 with REDIVIVUS_SERVER: the dedicated server, native (cmake/linux-server.cmake).
 #   the layer's unit tests (d2_win32posix_test, d2_sockets_test, d2_smem_test, ...).
 
-option(REDIVIVUS_OPENGL
-    "Link the D2OpenGL renderer into d2_modern as video mode 5 (the default; -nogl for D2Uni), defining D2_RENDERER_OPENGL=1." ON)
 option(REDIVIVUS_SERVER
     "Also build the dedicated server (d2host) from the server modules, every unit of it compiled with D2_TARGET_SERVER=1." OFF)
 
@@ -65,16 +59,12 @@ list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/Game/Platform/Win32/")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Warden/(WardenClient\\.cpp|NWardenClient/.*)$")
 
-file(GLOB _ogl_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false
-    "${CMAKE_SOURCE_DIR}/Source/D2OpenGL/Src/*.cpp"
-    "${CMAKE_SOURCE_DIR}/Source/MacSpecific/Source/CD2Textures/*.cpp")
-list(FILTER _ogl_sources EXCLUDE REGEX "/Source/D2OpenGL/Src/MacSdkOnWin32\\.cpp$")
 list(REMOVE_DUPLICATES D2_MODERN_SOURCES)
 list(SORT D2_MODERN_SOURCES)
 file(GLOB_RECURSE _modern_headers CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/*.h")
 list(FILTER _modern_headers EXCLUDE REGEX
-    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni)/")
+    "^${CMAKE_SOURCE_DIR}/Source/(StormMac|D2Rave|D2Uni)/")
 set(D2_MODERN_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}")
 foreach(h IN LISTS _modern_headers)
     get_filename_component(_dir "${h}" DIRECTORY)
@@ -88,9 +78,6 @@ function(d2_modern_game_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(${_target} PRIVATE ${D2_LINUX_DEFS} D2_TARGET_CLIENT=1)
-    if(REDIVIVUS_OPENGL)
-        target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
-    endif()
     target_compile_options(${_target} PRIVATE
         ${_d2_arch_flags}
         -g -fwrapv -fpascal-strings
@@ -101,10 +88,6 @@ endfunction()
 
 add_library(d2_modern_objs OBJECT EXCLUDE_FROM_ALL ${D2_MODERN_SOURCES})
 d2_modern_game_setup(d2_modern_objs)
-add_library(d2_modern_opengl_objs OBJECT EXCLUDE_FROM_ALL ${_ogl_sources})
-d2_modern_game_setup(d2_modern_opengl_objs)
-add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-add_dependencies(d2_modern_objs d2_modern_opengl_built)
 
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
 
@@ -164,16 +147,10 @@ target_include_directories(d2_modern_link_deps SYSTEM PRIVATE "${CMAKE_SOURCE_DI
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Redivivus/x64/d2_ijl.cpp" PROPERTIES COMPILE_OPTIONS -Wno-unused-function)
 
 find_package(SDL3 CONFIG QUIET)
-set(OpenGL_GL_PREFERENCE LEGACY)
-find_package(OpenGL QUIET)
-if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
+if(SDL3_FOUND)
     add_library(d2_uni_objs OBJECT EXCLUDE_FROM_ALL ${_uni_sources})
     d2_modern_game_setup(d2_uni_objs)
     target_link_libraries(d2_uni_objs PRIVATE SDL3::SDL3)
-    target_link_libraries(d2_modern_opengl_objs PRIVATE SDL3::SDL3)
-    if(REDIVIVUS_OPENGL)
-        set(_ogl_objs $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-    endif()
     if(_posix_rest)
         add_library(d2_win32posix OBJECT EXCLUDE_FROM_ALL ${_posix_rest})
         d2_win32posix_setup(d2_win32posix)
@@ -194,9 +171,9 @@ if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
     endif()
     add_executable(d2_modern EXCLUDE_FROM_ALL
         $<TARGET_OBJECTS:d2_modern_objs> $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel>
-        ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs} ${_ogl_objs})
+        ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs})
     set_target_properties(d2_modern PROPERTIES OUTPUT_NAME "diablo2")
-    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 OpenGL::GL OpenGL::GLU Threads::Threads ${CMAKE_DL_LIBS} m)
+    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 Threads::Threads ${CMAKE_DL_LIBS} m)
     # The tree's packed records keep 1.14d's offsets, so pointers in their static tables fall on
     # 4-byte boundaries; ELF relative relocations take them as they are (no -no_fixup_chains).
     # The executable finds an SDL3 shipped beside it (the release tarball) before the system's.
@@ -224,7 +201,7 @@ if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
     d2_modern_game_setup(d2_uni_test)
     target_link_libraries(d2_uni_test PRIVATE SDL3::SDL3 Threads::Threads ${CMAKE_DL_LIBS})
 else()
-    message(STATUS "linux-modern: no SDL3, OpenGL or GLU; d2_modern and d2_directsound_test are not defined")
+    message(STATUS "linux-modern: no SDL3; d2_modern and d2_directsound_test are not defined")
 endif()
 
 add_executable(d2_sockets_test EXCLUDE_FROM_ALL

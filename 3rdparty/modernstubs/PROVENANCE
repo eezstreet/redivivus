@@ -1,6 +1,6 @@
 # Link dependencies of the modern macOS build (cmake/mac-modern.cmake, d2_modern_link_deps).
 # Written here, not vendored.
-# bink_stub.cpp     RAD Bink (proprietary): the entry points D2Uni's and D2OpenGL's cutscene
+# bink_stub.cpp     RAD Bink (proprietary): the entry points D2Uni's cutscene
 #                   players call. BinkOpen finds no video, so the game skips every cutscene.
 # smack_stub.cpp    RAD Smacker (proprietary): the entry points D2Uni's movie slot calls.
 #                   SmackOpen finds no movie, so the game skips every Smacker video.

@@ -281,9 +281,3 @@ int RunFromLine(const char * szLine) {
 }
 
 }  // namespace Game::Platform
-
-namespace Game::Platform {
-bool PreferOpenGL() {
-    return false;
-}
-}  // namespace Game::Platform

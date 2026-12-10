@@ -4,35 +4,18 @@
 # CMakeLists.txt when the toolchain is cmake/mac-appleclang.cmake.
 #
 # d2_modern_objs         compile only, outside `all`: `ninja -k 0 d2_modern_objs` measures it
-#                        (and builds d2_modern_opengl_objs with it).
-# d2_modern_opengl_objs  the D2OpenGL renderer, compiled with the same flags. Its window, context
-#                        and swap are oglSdl.cpp's: an OpenGL 2.1 compatibility context on the
-#                        game window through SDL3 and the system OpenGL.framework, no display mode
-#                        switching. Its other Mac SDK calls (Core Graphics, Carbon) are
-#                        MacSdkOnPosix.cpp's, on Win32Posix. Linked into d2_modern with
-#                        REDIVIVUS_OPENGL.
+
 # d2_uni_objs            the D2Uni renderer's shared slots and its SDL3 back end (sdlCore.cpp),
 #                        D2gfx's video mode 2.
 #
 # What it leaves out, and why:
-#   Source/D2DDraw, D2Direct3D, D2Gdi, D2Glide   the Windows renderers (not in the module list).
-#   Source/D2OpenGL/Src/MacSdkOnWin32.cpp        the renderer's Mac SDK on Win32/WGL.
-# What it keeps beside the shared modules: D2OpenGL, and the texture manager it builds on
-# (Source/MacSpecific/Source/CD2Textures, no Carbon), as the Windows d2opengl_objs does - compiled
-# in d2_modern_opengl_objs.
-#
-# REDIVIVUS_OPENGL (on by default here; off on Windows) links D2OpenGL into d2_modern and defines
-# D2_RENDERER_OPENGL=1: D2GFX_Initialize gets the mode-5 row, and -opengl on the command line
-# selects it (ApplicationMain), as in the Windows build with the same option. Without -opengl
-# the game renders through D2Uni (mode 2) on the Mac; Linux (cmake/linux-modern.cmake) opens
-# OpenGL by default instead.
+#   Source/D2Gdi, Source/D2GL3                    the Windows renderers (not in the module list).
+# The game renders through D2Uni (mode 2).
 #
 # The target axes: D2_OS_MAC (macOS behaviour, shared with the 1.14d Mac build),
 # D2_BACKEND_POSIX (the Win32Posix layer), (no Carbon layer), and one
 # architecture macro per slice: -Xarch_ keeps a universal build to one compile per unit.
 
-option(REDIVIVUS_OPENGL
-    "Link the D2OpenGL renderer into d2_modern as video mode 5 (-opengl), defining D2_RENDERER_OPENGL=1." ON)
 option(REDIVIVUS_SERVER
     "Also build the dedicated server: the server library (redivivus_server) and d2host, every unit of it compiled with D2_TARGET_SERVER=1 (cmake/mac-server.cmake)." OFF)
 
@@ -65,10 +48,6 @@ list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/Game/Platform/Win32/")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Warden/(WardenClient\\.cpp|NWardenClient/.*)$")
 
-file(GLOB _ogl_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false
-    "${CMAKE_SOURCE_DIR}/Source/D2OpenGL/Src/*.cpp"
-    "${CMAKE_SOURCE_DIR}/Source/MacSpecific/Source/CD2Textures/*.cpp")
-list(FILTER _ogl_sources EXCLUDE REGEX "/Source/D2OpenGL/Src/MacSdkOnWin32\\.cpp$")
 list(REMOVE_DUPLICATES D2_MODERN_SOURCES)
 list(SORT D2_MODERN_SOURCES)
 
@@ -78,7 +57,7 @@ list(SORT D2_MODERN_SOURCES)
 file(GLOB_RECURSE _modern_headers CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/*.h")
 list(FILTER _modern_headers EXCLUDE REGEX
-    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni)/")
+    "^${CMAKE_SOURCE_DIR}/Source/(StormMac|D2Rave|D2Uni)/")
 set(D2_MODERN_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}")
 foreach(h IN LISTS _modern_headers)
     get_filename_component(_dir "${h}" DIRECTORY)
@@ -107,9 +86,6 @@ function(d2_modern_game_setup _target)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(${_target} PRIVATE
         D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_TARGET_CLIENT=1)
-    if(REDIVIVUS_OPENGL)
-        target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
-    endif()
     target_compile_options(${_target} PRIVATE
         ${_d2_arch_flags}
         -g -fwrapv -fpascal-strings
@@ -120,13 +96,6 @@ endfunction()
 
 add_library(d2_modern_objs OBJECT EXCLUDE_FROM_ALL ${D2_MODERN_SOURCES})
 d2_modern_game_setup(d2_modern_objs)
-add_library(d2_modern_opengl_objs OBJECT EXCLUDE_FROM_ALL ${_ogl_sources})
-d2_modern_game_setup(d2_modern_opengl_objs)
-# OpenGL.framework is deprecated on macOS but present; its headers' notes are silenced here only.
-target_compile_definitions(d2_modern_opengl_objs PRIVATE GL_SILENCE_DEPRECATION=1)
-# Built with d2_modern_objs, so `ninja d2_modern_objs` still compiles the renderer.
-add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-add_dependencies(d2_modern_objs d2_modern_opengl_built)
 
 # D2Uni: every unit. Its tree headers are found from the root.
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
@@ -234,10 +203,6 @@ if(SDL3_FOUND)
     add_library(d2_uni_objs OBJECT EXCLUDE_FROM_ALL ${_uni_sources})
     d2_modern_game_setup(d2_uni_objs)
     target_link_libraries(d2_uni_objs PRIVATE SDL3::SDL3)
-    target_link_libraries(d2_modern_opengl_objs PRIVATE SDL3::SDL3)
-    if(REDIVIVUS_OPENGL)
-        set(_ogl_objs $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-    endif()
     if(_posix_rest)
         add_library(d2_win32posix OBJECT EXCLUDE_FROM_ALL ${_posix_rest})
         d2_win32posix_setup(d2_win32posix)
@@ -258,9 +223,9 @@ if(SDL3_FOUND)
     endif()
     add_executable(d2_modern EXCLUDE_FROM_ALL
         $<TARGET_OBJECTS:d2_modern_objs> $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel>
-        ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs} ${_ogl_objs})
+        ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs})
     set_target_properties(d2_modern PROPERTIES OUTPUT_NAME "Diablo II")
-    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 "-framework OpenGL" ${_posix_frameworks})
+    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 ${_posix_frameworks})
     # The tree's packed records keep 1.14d's offsets, and on a 64-bit target the pointers in
     # their static tables (the Txt field definitions, the DRLG level data, the chat forms)
     # fall on 4-byte boundaries. Chained fixups cannot rebase a pointer that is not 8-byte

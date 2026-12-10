@@ -308,14 +308,6 @@ namespace D2Client::UI::SkillDesc {
 
 } // namespace D2Client::UI::SkillDesc
 
-namespace D2Glide::Renderer::Glide {
-
-} // namespace D2Glide::Renderer::Glide
-
-namespace D2DDraw::Renderer::DirectDraw {
-
-} // namespace D2DDraw::Renderer::DirectDraw
-
 namespace D2Lang::Unicode::UNISYS {
 
 } // namespace D2Lang::Unicode::UNISYS
@@ -547,10 +539,6 @@ namespace D2Common::DATATBLS::OverlayTbls {
 namespace D2Common::Drlg::DrlgGrid {
 
 } // namespace D2Common::Drlg::DrlgGrid
-
-namespace D2Direct3D::Renderer {
-
-} // namespace D2Direct3D::Renderer
 
 namespace Fog::Src {
 

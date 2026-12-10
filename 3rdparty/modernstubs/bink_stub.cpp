@@ -1,8 +1,8 @@
 // LINK STUB, not RAD's Bink, for the modern build.
 //
-// RAD Game Tools' Bink is proprietary and nothing of it is vendored. D2OpenGL's cutscene player
-// (BinkCutscene.cpp) opens a video with BinkOpen and plays it with the calls below. Here
-// BinkOpen finds no video, so OGL_PlayVideoFile goes on as for a missing file and the game
+// RAD Game Tools' Bink is proprietary and nothing of it is vendored. the cutscene player
+// opens a video with BinkOpen and plays it with the calls below. Here
+// BinkOpen finds no video, so the player goes on as for a missing file and the game
 // skips the cutscene; the other entry points are never reached with a video, and do nothing.
 // The signatures are d2_platform.h's.
 //

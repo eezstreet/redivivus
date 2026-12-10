@@ -1,7 +1,7 @@
 name: linux
 
 # The native Linux build (cmake/linux-clang.cmake, cmake/linux-modern.cmake): clang, SDL3, the
-# Win32Posix layer and D2OpenGL on libGL, for x86_64 and arm64. Each job builds the game
+# Win32Posix layer, for x86_64 and arm64. Each job builds the game
 # (d2_modern) and the native dedicated server (d2host), runs the
 # Win32Posix layer's tests headless, builds the server library (redivivus_server, shared and
 # static) and runs its C test, checks that the server links no SDL, starts d2host (also in a

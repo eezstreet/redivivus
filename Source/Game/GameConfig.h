@@ -43,8 +43,7 @@ void ApplyArgs(D2IniConfigStrc* pIni, int argc, char** argv, int nFirst, eD2Appl
 void SetRendererName(const char* szName);
 
 // Chooses the renderer once, from -renderer, then the legacy flags in their old order of
-// precedence (-opengl, -3dfx, -w, -d3d), then the platform's preference (Platform::PreferOpenGL),
-// then the default for the build, skipping any renderer
+// precedence (-opengl, -3dfx, -w, -d3d), then the default for the build, skipping any renderer
 // this build does not link. The legacy flags (b3DFX, bOPENGL, bD3D) are inputs only;
 // nothing reads them afterwards (ask D2gfx). bWINDOW is rewritten to whether the run is windowed.
 // Returns the eD2RendererMode, or eD2RendererMode::None when nothing is available (the server).

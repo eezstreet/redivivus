@@ -4,7 +4,6 @@
 #include "Source/D2Client/D2GfxSettingsStrc.h"
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Game/Draw.h"
-#include "Source/D2DDraw/Renderer/DirectDraw.h"
 #include "Source/D2Multi/Src/ChatDlg.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/Fog/Fog.h"

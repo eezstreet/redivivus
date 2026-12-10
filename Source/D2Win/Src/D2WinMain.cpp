@@ -681,6 +681,12 @@ LRESULT __stdcall WndProc(HWND hWnd, uint32_t uMsg, uint32_t nWParam, LPARAM lPa
     if (!D2GFX::gbGfxWindowCreated) {
       return 0;
     }
+    // Redivivus: the mouse position of a message is in the window; the game wants it in its own frame, which a
+    // renderer may show scaled and letterboxed (WM_MOUSEMOVE to WM_MBUTTONDBLCLK; the wheel's is a screen position).
+    if (uMsg >= 0x200 && uMsg <= 0x209) {
+      lParam = D2gfx::D2GFX::D2GFX_MapMouseMessage(lParam);
+    }
+
     if (D2GFX::pWndProcB) {
       lResult = (*D2GFX::pWndProcB)(hWnd, uMsg, nWParam, lParam);
       return lResult;
@@ -1341,7 +1347,8 @@ void __stdcall MOUSE_CaptureMousePosition(D2UIMouseMsgStrc * phWnd) {
         bClamped = TRUE;
       }
       if (bClamped) {
-        SetCursorPos(nMouseX, nMouseY);
+        // Redivivus: game coordinates to screen ones (see Cursor.cpp).
+        D2gfx::D2GFX::D2GFX_SetCursorPosGame(nMouseX, nMouseY);
       }
     }
 

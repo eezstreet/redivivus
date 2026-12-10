@@ -129,6 +129,7 @@ void __stdcall INPUT_DialogPageUp(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_DialogPageDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_DialogEnterKey(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall INPUT_DialogKeyHandler(struct D2UIMouseMsgStrc * pMsg);
+bool IsDialogOpen();
 void __stdcall DIALOG_InitializeSystem();
 void __stdcall DIALOG_CleanupSystem();
 void __fastcall AllocDialogSub(struct D2DialogStrc * pDialog, void * pVtable, int32_t nParam2, int32_t nParam3);

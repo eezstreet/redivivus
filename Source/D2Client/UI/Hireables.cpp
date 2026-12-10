@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Hireables.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
@@ -57,8 +58,8 @@ static inline BOOL HIRELING_IsPointInBox(int nX, int nY, int nLeft, int nRight, 
 // 00492bd0 is the out-of-line copy, with no callers; the hireling icon's mouse handlers expand it,
 // and the Mac calls it.
 D2_INLINE BOOL __fastcall HIREABLES_IsMouseOverMercIcon(D2UIMouseMsgStrc * pMsg) {
-    const int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    const int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    const int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    const int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     return gnHireDisplayMode != 2 && HIRELING_IsPointInBox(nMouseX, nMouseY, gnHireIconDrawX, gnHireIconDrawX + 0x2e, 0x18, 0x18 + 0x24);
 }
 

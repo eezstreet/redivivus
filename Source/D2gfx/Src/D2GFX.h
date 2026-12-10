@@ -302,6 +302,13 @@ BOOL __fastcall D2GFX_SetOption(int32_t nOption, intptr_t nValue);
 BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2RendererMode eRenderedMode, BOOL bWindowed);
 BOOL __stdcall D2GFX_ToggleLowQuality();
 void __stdcall D2GFX_GetWindowSizeByResolutionMode(int32_t nResolutionMode, int * nWidth, int * nHeight);
+void __stdcall D2GFX_SetCustomResolution(int32_t nWidth, int32_t nHeight);
+// Redivivus: the in-game UI is laid out for 800x600 on a screen that may be larger. D2GFX_SetUiOrigin offsets every
+// 2D draw by the origin of the panel being drawn; the world size is the size of the screen.
+void __stdcall D2GFX_SetUiOrigin(int32_t nX, int32_t nY);
+void __stdcall D2GFX_GetUiOrigin(int32_t* pnX, int32_t* pnY);
+int32_t __stdcall D2GFX_GetWorldWidth();
+int32_t __stdcall D2GFX_GetWorldHeight();
 BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution);
 BOOL __stdcall D2GFX_DestroyWindow();
 void __stdcall D2GFX_OnActivationChange(BOOL bActive);

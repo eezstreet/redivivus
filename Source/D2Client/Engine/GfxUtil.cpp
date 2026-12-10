@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Engine/GfxUtil.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -402,13 +403,13 @@ uint32_t __fastcall GFXUTIL_IsDC6BlockOnScreen(DC6Block * pDC6Block, int32_t nDr
       nX -= nHeight;
       nWidth += nHeight;
     }
-    if (nX > UI::ui::ScreenSizeX) {
+    if (nX > ::D2Client::UI::Layout::WorldW()) {
       return 0;
     }
     if (nWidth + nX < 0) {
       return 0;
     }
-    if (nY - nHeight > UI::Inv::ScreenSizeY) {
+    if (nY - nHeight > ::D2Client::UI::Layout::WorldH()) {
       return 0;
     }
 
@@ -1077,16 +1078,16 @@ uint32_t __fastcall GFXUTIL_GetUnitCofDirectionOnScreen(D2UnitStrc * pUnit, uint
       pYAdjust = &nScreenY;
       pXAdjust = &nScreenX;
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(D2Common::Units::GetPrecisionX(pUnit), D2Common::Units::GetPrecisionY(pUnit), 0, pXAdjust, pYAdjust);
-      nResult = UI::Path::DRAW_GetTypeOfBorder();
+      nResult = UI::Path::DRAW_GetWorldTypeOfBorder();
       switch (nResult) {
         case 1:
           {
-            nScreenX -= UI::ui::ScreenSizeX / 4;
+            nScreenX -= ::D2Client::UI::Layout::PanelShift();
             break;
           }
         case 2:
           {
-            nScreenX += UI::ui::ScreenSizeX / 4;
+            nScreenX += ::D2Client::UI::Layout::PanelShift();
             break;
           }
       }

@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Waypoint.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
@@ -342,8 +343,8 @@ void __stdcall DRAW_UI_Waypoint() {
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX, Inv::gnPanelOffsetY + Inv::ScreenSizeY - 0x30, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 3;
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0x100, Inv::gnPanelOffsetY + Inv::ScreenSizeY - 0x30, -1, DRAW_SOLID, nullptr);
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     nMouseX -= Inv::gnPanelOffsetX;
     nMouseY += Inv::gnPanelOffsetY;
     sGfxData.pDC6 = WaypointWayGateTabs;
@@ -526,8 +527,8 @@ void __fastcall WAYPOINT_Init(uint8_t * pPacket) {
 }
 
 void __stdcall INPUT_WaypointMouseUp(D2UIMouseMsgStrc * pMsg) {
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (MiniPanel::WAYPOINT_IsMouseInMiniPanel()) {
       return;
     }
@@ -570,8 +571,8 @@ void __stdcall INPUT_WaypointMouseUp(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000fc1e0
 void __stdcall INPUT_WaypointMouseDown(D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (MiniPanel::WAYPOINT_IsMouseInMiniPanel()) {
       return;
     }
@@ -609,7 +610,7 @@ void __stdcall INPUT_WaypointMouseDown(D2UIMouseMsgStrc * pMsg) {
       }
     }
 
-    if (pMsg->uLParam.sMousePos.nMouseX <= ui::ScreenSizeX && HIWORD(pMsg->uLParam.nLParam) <= Inv::ScreenSizeY - 0x31) { // steer-ok: windef.h HIWORD
+    if (::D2Client::UI::Layout::MsgX(pMsg) <= ui::ScreenSizeX && HIWORD(pMsg->uLParam.nLParam) <= Inv::ScreenSizeY - 0x31) { // steer-ok: windef.h HIWORD
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;
       Storm::SMsgBreakHandlerChain(pMsg);

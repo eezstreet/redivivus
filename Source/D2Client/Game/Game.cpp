@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/Game.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Src/CelCmp/CELLIST.h"
@@ -367,7 +368,8 @@ void __stdcall INPUT_HandlePrimaryClickUp(D2UIMouseMsgStrc * pMsg) {
 // The point lies on the open left panel (the border type says one is open), above the control panel.
 static inline BOOL INPUT_IsPointInLeftPanel(int32_t nX, int32_t nY) {
     BOOL bInPanel = FALSE;
-    if (UI::Path::DRAW_GetTypeOfBorder() == 2 && nX > 0 && nX < UI::ui::ScreenSizeX / 2 && nY > 0 && nY < UI::Inv::ScreenSizeY - 0x2f) {
+    const uint32_t nRealBorder = UI::Path::DRAW_GetRealTypeOfBorder();
+    if ((nRealBorder == 2 || nRealBorder == 3) && nX > 0 && nX < ::D2Client::UI::Layout::LeftPanelRight() && nY >= ::D2Client::UI::Layout::PanelTop() && nY < ::D2Client::UI::Layout::WorldBottom(0x2f)) {
       bInPanel = TRUE;
     }
 
@@ -377,7 +379,8 @@ static inline BOOL INPUT_IsPointInLeftPanel(int32_t nX, int32_t nY) {
 // The point lies on the open right panel.
 static inline BOOL INPUT_IsPointInRightPanel(int32_t nX, int32_t nY) {
     BOOL bInPanel = FALSE;
-    if (UI::Path::DRAW_GetTypeOfBorder() == 1 && nX > UI::ui::ScreenSizeX / 2 && nX < UI::ui::ScreenSizeX && nY > 0 && nY < UI::ui::WindowSizeY) {
+    const uint32_t nRealBorder = UI::Path::DRAW_GetRealTypeOfBorder();
+    if ((nRealBorder == 1 || nRealBorder == 3) && nX > ::D2Client::UI::Layout::RightPanelLeft() && nX < ::D2Client::UI::Layout::WorldW() && nY >= ::D2Client::UI::Layout::PanelTop() && nY < ::D2Client::UI::Layout::WorldBottom(0x28)) {
       bInPanel = TRUE;
     }
 
@@ -389,7 +392,7 @@ void __stdcall INPUT_HandleRightClick(D2UIMouseMsgStrc * pMsg) {
     gnMouseButtonEventState = 4;
     gbMouseButtonEventPending = 0;
     Select::SetCanBeSelectedToFalse();
-    if (!ServerLoadingComplete || UI::Path::DRAW_GetTypeOfBorder() == 3) {
+    if (!ServerLoadingComplete || UI::Path::DRAW_GetWorldTypeOfBorder() == 3) {
       return;
     }
 
@@ -781,11 +784,14 @@ void __fastcall InGameDraw(int32_t bSkipCursor) {
       int nRight;
       int nBottom;
     } tViewRect;
+    UI::Path::RefreshViewRectForScreenSize();
     View::VIEW_GetViewRect(D2GameView, &tViewRect.nLeft, &tViewRect.nTop, &tViewRect.nRight, &tViewRect.nBottom);
     uint32_t myCenterY;
     uint32_t myCenterX;
     myCenterX = D2Common::Units::GetScreenX(pUnit) - (tViewRect.nRight - tViewRect.nLeft) / 2;
-    myCenterY = D2Common::Units::GetScreenY(pUnit) - (tViewRect.nBottom - tViewRect.nTop) / 2;
+    // Redivivus: the view is as tall as the screen when it is larger than 800x600 (it runs behind the bar), but the player
+    // stands where the 800x600 view put them: the middle of the screen without the bar.
+    myCenterY = D2Common::Units::GetScreenY(pUnit) - (::D2Client::UI::Layout::WorldH() - 0x28) / 2;
     if (!D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
       // Redivivus: follow the player between ticks. In perspective the center only bounds the tile
       // walk, and the view origin glides instead (see ViewDraw2).
@@ -820,11 +826,16 @@ void __fastcall InGameDraw(int32_t bSkipCursor) {
 
     D2Win::Src::D2WinPalette::DRAW_SetOrReloadPalleteMain();
     UI::Path::DRAW_UpdateMouseWorldOffsets();
-    uint32_t eBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    uint32_t eBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     if (eBorderType != 3) {
       View::ViewDraw2(D2GameView);
       // Redivivus: the world is finished and the UI, text and cursor are not drawn yet.
-      D2gfx::D2GFX::D2GFX_PostWorld(tViewRect.nLeft, tViewRect.nTop, tViewRect.nRight, tViewRect.nBottom);
+      if (::D2Client::UI::Layout::WideWorld()) {
+        // The world is drawn across the screen on a wide one (a panel only shifts it), so the grade covers it all.
+        D2gfx::D2GFX::D2GFX_PostWorld(0, 0, ::D2Client::UI::Layout::WorldW(), ::D2Client::UI::Layout::WorldH());
+      } else {
+        D2gfx::D2GFX::D2GFX_PostWorld(tViewRect.nLeft, tViewRect.nTop, tViewRect.nRight, tViewRect.nBottom);
+      }
     }
 
     UI::Draw::DRAW_UI(D2GameView);
@@ -885,6 +896,9 @@ void __stdcall DrawLoadingMessage() {
     uint16_t nStringId;
     uint32_t iLine;
     int nLineX;
+    // Redivivus: this screen is laid out for the 800x600 canvas; put it in the middle of a larger screen.
+    ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
+
     D2TextLineStrc* pLineList;
     D2TextLineStrc* pLine;
     uint32_t nLineCount;
@@ -2183,6 +2197,8 @@ uint32_t __stdcall DRAW_Congratz(uint32_t dwUnused) {
     char szPathPal[260];
     char szBaseName[260];
     D2GfxDataStrc sGfxData;
+    // Redivivus: this screen is laid out for the 800x600 canvas; put it in the middle of a larger screen.
+    ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
     int32_t nQueryResult = D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState();
     if (!nQueryResult) {
       BOOL bDrawFlag;

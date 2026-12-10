@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Spinner/SpinnerImplementation.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -247,8 +248,8 @@ int __thiscall OnMouseWheel(::SpinnerImplementation * pThis, D2UIMouseMsgStrc * 
 int __thiscall OnMouseDown(::SpinnerImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
     DWORD dwNow;
     pThis->bMouseCaptured = 1;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX > pThis->nUpButtonX && nMouseX < pThis->nButtonWidth + pThis->nUpButtonX && nMouseY > pThis->nUpButtonY - pThis->nButtonHeight && nMouseY <= pThis->nUpButtonY) {
       dwNow = GetTickCount();
       pThis->dwPressStartTick = dwNow;

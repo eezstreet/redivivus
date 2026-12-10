@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/QuestLog.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -1717,8 +1718,8 @@ bool __stdcall QUESTLOG_IsPointInQuestLog(int32_t nX, int32_t nY) {
 
 // 1.14d mac: 000d8201
 void __stdcall QUESTLOG_OnQuestLogMouseDown(D2UIMouseMsgStrc * pMsg) {
-    const int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    const int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    const int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    const int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (QUESTLOG_IsPointInQuestLog(nMouseX, nMouseY)) {
       gQuestLog.bQuestLogWindowOpen = '\x01';
       Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
@@ -1795,8 +1796,8 @@ void __stdcall QUESTLOG_DrawQuestLogButton() {
     sGfxData.pDC6 = gpUIStatLevelUpPanelImages;
     if (gQuestLog.bQuestLogWindowOpen != '\0') {
       bool bVar1;
-      nMouseY = Cursor::GetMouseY();
-      bVar1 = QUESTLOG_IsPointInQuestLog(Cursor::GetMouseX(), nMouseY);
+      nMouseY = ::D2Client::UI::Layout::UiMouseY();
+      bVar1 = QUESTLOG_IsPointInQuestLog(::D2Client::UI::Layout::UiMouseX(), nMouseY);
       sGfxData.nFrameNumber = 1;
       if (bVar1) {
         goto draw_button_frame;
@@ -2549,8 +2550,8 @@ void __stdcall DRAW_UI_Quest() {
     sGfxData.pDC6 = ui::GetBuySellBtnDC6();
     sGfxData.nFrameNumber = (gQuestLog.bQuestLogOpenBtnPressed != 0) + 10;
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0x116, Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x3a, -1, DRAW_SOLID, nullptr);
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     nMouseX -= Inv::gnPanelOffsetX;
     nMouseY += Inv::gnPanelOffsetY;
     if (nMouseX >= 0x116 && nMouseX <= 0x139 && nMouseY >= 0x188 && nMouseY <= 0x1a9) {
@@ -2572,8 +2573,8 @@ void __stdcall DRAW_UI_Quest() {
 // QuestLog.cpp - Main mouse down handler for quest screen: act tabs, quest icons, buttons
 // QUESTLOG_HitTestCloseButton returns a bool; only AL is tested after the call (004a3f9d).
 void __stdcall QUESTLOG_OnMouseDown(D2UIMouseMsgStrc * pMsg) {
-    int nX = pMsg->uLParam.sMousePos.nMouseX;
-    int nY = pMsg->uLParam.sMousePos.nMouseY;
+    int nX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (INV_GetItemDescDirtyFlag()) {
       return;
     }
@@ -2696,8 +2697,8 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x52_QUESTSTATUS(char * pBytes) {
 
 // 1.14d mac: 000d836e
 void __stdcall QUESTLOG_OnButtonMouseUp(D2UIMouseMsgStrc * pMsg) {
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    bool bVar1 = QUESTLOG_IsPointInQuestLog(nMouseX, (uint32_t)pMsg->uLParam.sMousePos.nMouseY);
+    uint32_t nMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    bool bVar1 = QUESTLOG_IsPointInQuestLog(nMouseX, (uint32_t)::D2Client::UI::Layout::MsgY(pMsg));
     if (bVar1 && gQuestLog.bQuestLogWindowOpen != '\0') {
       ui::SetUIFlag(eD2UIvars::UI_QUESTLOG, eD2UIvarsSetType::UI_RESET, 0);
       QUESTLOG_ToggleQuestScreen(0);
@@ -2755,8 +2756,8 @@ BOOL __fastcall QUESTLOG_IsQuestAvailableForInteraction(int32_t nQuestIconIndex)
 }
 
 void __stdcall QUESTLOG_OnMouseUp(D2UIMouseMsgStrc * pMsg) {
-    int nPanelRelX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX - Inv::gnPanelOffsetX;
-    int nPanelRelY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY + Inv::gnPanelOffsetY;
+    int nPanelRelX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg) - Inv::gnPanelOffsetX;
+    int nPanelRelY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg) + Inv::gnPanelOffsetY;
     if (gQuestLog.bQuestLogOpenBtnPressed != '\0') {
       if (nPanelRelX >= 0x116 && nPanelRelX <= 0x139 && nPanelRelY >= 0x188 && nPanelRelY <= 0x1a9) {
         QUESTLOG_ToggleQuestScreen(0);
@@ -2787,7 +2788,7 @@ void __stdcall QUESTLOG_OnMouseUp(D2UIMouseMsgStrc * pMsg) {
     gQuestLog.bQuestLogBossCinematicPlayed = 0;
     gQuestLog.bZooSpawnArmed = 0;
     gQuestLog.bZooMonsterSpawned = 0;
-    if (pMsg->uLParam.sMousePos.nMouseX > ui::ScreenSizeX / 2) {
+    if (::D2Client::UI::Layout::MsgX(pMsg) > ui::ScreenSizeX / 2) {
       return;
     }
 

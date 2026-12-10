@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Party.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -509,8 +510,8 @@ void __stdcall SetEachPlayerRosterGlobalPartyId() {
 
 // 1.14d mac: 000d4d2c
 BOOL __stdcall UI_CheckMouseInRectangle(int32_t nX, int32_t nY, int32_t nWidth, int32_t nHeight) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nX + Inv::gnPanelOffsetX && nMouseX <= nX + Inv::gnPanelOffsetX + nWidth && nMouseY >= nY - Inv::gnPanelOffsetY - nHeight && nMouseY <= nY - Inv::gnPanelOffsetY) {
       return 1;
     }
@@ -573,8 +574,8 @@ void __stdcall DRAW_UI_PartyWindow_II() {
     D2RosterStrc* pRoster = GAME::Roster::GetNextRosterPlayer(nullptr);
     cRed = D2Win::Src::D2WinPalette::D2GFX_GetColorFromCurrentPallete(0, 0, 0);
     if (GAME::Roster::GetRosterPartyId(pRoster) != 0xffff) {
-      int nMouseX = Cursor::GetMouseX();
-      int nMouseY = Cursor::GetMouseY();
+      int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      int nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX >= Inv::gnPanelOffsetX + 0xe3 && nMouseX <= Inv::gnPanelOffsetX + 0x118 && nMouseY >= 0x18 - Inv::gnPanelOffsetY && nMouseY <= 0x23 - Inv::gnPanelOffsetY) {
         ShowToolTipOnPartyButtons(0x1018, 0, 0xd5, 0);
         int nTextX = UI_CalculateCenteredTextXPosition(0x1018, 0xd5);
@@ -586,8 +587,8 @@ void __stdcall DRAW_UI_PartyWindow_II() {
     while (pRow) {
       int nY = pRow->pPartyButtons[0].nY;
       int nX = pRow->pPartyButtons[0].nX;
-      int nMouseX = Cursor::GetMouseX();
-      int nMouseY = Cursor::GetMouseY();
+      int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      int nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX >= Inv::gnPanelOffsetX + nX && nMouseX <= Inv::gnPanelOffsetX + nX + 0x35 && nMouseY >= nY - Inv::gnPanelOffsetY - 0x14 && nMouseY <= nY - Inv::gnPanelOffsetY) {
         if (!pRow->pPartyButtons[0].nButtonType) {
           if (pRow->pPartyButtons[0].bIsActive == 0) {
@@ -762,16 +763,16 @@ void __stdcall UI_HandlePartyButtonTooltips() {
 
     while (pRow) {
       int nRowY = pRow->nScreenY;
-      int nMouseX = Cursor::GetMouseX();
-      int nMouseY = Cursor::GetMouseY();
+      int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      int nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX >= Inv::gnPanelOffsetX + 0x24 && nMouseX <= Inv::gnPanelOffsetX + 0x8c && nMouseY >= nRowY - Inv::gnPanelOffsetY - 0x1a && nMouseY <= nRowY - Inv::gnPanelOffsetY) {
         ROSTER_DrawPlayerTooltip(pRosterPlayer);
       } else {
         for (int nButton = 1; nButton < 5; nButton++) {
           int nButtonY = pRow->pPartyButtons[nButton].nY;
           int nButtonX = pRow->pPartyButtons[nButton].nX;
-          int nX = Cursor::GetMouseX();
-          int nY = Cursor::GetMouseY();
+          int nX = ::D2Client::UI::Layout::UiMouseX();
+          int nY = ::D2Client::UI::Layout::UiMouseY();
           if (nX >= Inv::gnPanelOffsetX + nButtonX && nX <= Inv::gnPanelOffsetX + nButtonX + 0x14 && nY >= nButtonY - Inv::gnPanelOffsetY - 0x14 && nY <= nButtonY - Inv::gnPanelOffsetY) {
             if (pRow->pPartyButtons[nButton].nButtonType == 1) {
               if ((int)GAME::Roster::GetRosterLevel(GAME::Roster::GetNextRosterPlayer(nullptr)) >= 9) {
@@ -978,13 +979,13 @@ static inline void UI_ShowPartyButtonPressed(D2UiPartyStrc * pUiParty, int32_t n
 
 // 1.14d mac: 000d4d9b
 void __stdcall INPUT_PartyScreenLeftClick(D2UIMouseMsgStrc * pMsg) {
-    int nMouseX = Cursor::GetMouseX();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
     D2RosterStrc* pRosterIter = GAME::Roster::GetNextRosterPlayer(nullptr);
     pRosterIter = GAME::Roster::GetNextRosterPlayer(pRosterIter);
     D2UiPartyStrc* pRow = pUiParty;
     D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
-    int nCursorX = Cursor::GetMouseX();
-    int nCursorY = Cursor::GetMouseY();
+    int nCursorX = ::D2Client::UI::Layout::UiMouseX();
+    int nCursorY = ::D2Client::UI::Layout::UiMouseY();
     if (nCursorX >= Inv::gnPanelOffsetX + 0x116 && nCursorX <= Inv::gnPanelOffsetX + 0x136 && nCursorY >= 0x185 - Inv::gnPanelOffsetY && nCursorY <= 0x1a5 - Inv::gnPanelOffsetY) {
       gpPartyAcceptButton = 1;
       pMsg->bHandled = 1;
@@ -1000,8 +1001,8 @@ void __stdcall INPUT_PartyScreenLeftClick(D2UIMouseMsgStrc * pMsg) {
             if (!pRow->pPartyButtons[i].bIsPartyButton) {
               int nButtonX = pRow->pPartyButtons[i].nX;
               int nButtonY = pRow->pPartyButtons[i].nY;
-              nCursorX = Cursor::GetMouseX();
-              nCursorY = Cursor::GetMouseY();
+              nCursorX = ::D2Client::UI::Layout::UiMouseX();
+              nCursorY = ::D2Client::UI::Layout::UiMouseY();
               if (nCursorX >= Inv::gnPanelOffsetX + nButtonX && nCursorX <= Inv::gnPanelOffsetX + nButtonX + 0x14 && nCursorY >= nButtonY - Inv::gnPanelOffsetY - 0x14 && nCursorY <= nButtonY - Inv::gnPanelOffsetY) {
                 if (pRow->pPartyButtons[i].nButtonType == 1 && (int)GAME::Roster::GetRosterLevel(GAME::Roster::GetNextRosterPlayer(nullptr)) < 9) {
                   pMsg->bHandled = 1;
@@ -1033,8 +1034,8 @@ void __stdcall INPUT_PartyScreenLeftClick(D2UIMouseMsgStrc * pMsg) {
             } else {
               int nButtonX = pRow->pPartyButtons[i].nX;
               int nButtonY = pRow->pPartyButtons[i].nY;
-              nCursorX = Cursor::GetMouseX();
-              nCursorY = Cursor::GetMouseY();
+              nCursorX = ::D2Client::UI::Layout::UiMouseX();
+              nCursorY = ::D2Client::UI::Layout::UiMouseY();
               if (nCursorX >= Inv::gnPanelOffsetX + nButtonX && nCursorX <= Inv::gnPanelOffsetX + nButtonX + 0x35 && nCursorY >= nButtonY - Inv::gnPanelOffsetY - 0x14 && nCursorY <= nButtonY - Inv::gnPanelOffsetY) {
                 UI_ShowPartyButtonPressed(pRow, i);
 
@@ -1076,7 +1077,7 @@ void __stdcall INPUT_PartyScreenMouseUp(D2UIMouseMsgStrc * pMsg) {
     int nButtonIndex;
     D2UiPartyStrc* pUiParty;
     int nMouseX;
-    nMouseX = Cursor::GetMouseX();
+    nMouseX = ::D2Client::UI::Layout::UiMouseX();
     D2RosterStrc* pRosterPlayer;
     pRosterPlayer = GAME::Roster::GetNextRosterPlayer(nullptr);
     pUiParty = Party::pUiParty;
@@ -1088,9 +1089,9 @@ void __stdcall INPUT_PartyScreenMouseUp(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    nMouseX = Cursor::GetMouseX();
+    nMouseX = ::D2Client::UI::Layout::UiMouseX();
     int nMouseY;
-    nMouseY = Cursor::GetMouseY();
+    nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX < Inv::gnPanelOffsetX + 0x116 || nMouseX > Inv::gnPanelOffsetX + 0x136 || nMouseY < 0x185 - Inv::gnPanelOffsetY || nMouseY > 0x1a5 - Inv::gnPanelOffsetY) {
       uint16_t nPartyId;
       bIsInTown = UI_CheckMouseInRectangle(0xe3, 0x23, 0x35, 0xb);
@@ -1103,8 +1104,8 @@ void __stdcall INPUT_PartyScreenMouseUp(D2UIMouseMsgStrc * pMsg) {
               nMouseX = pButtonField->nX;
               if (!pButtonField->bIsPartyButton) {
                 nMouseY = pButtonField->nY;
-                nMouseX2 = Cursor::GetMouseX();
-                nMouseY2 = Cursor::GetMouseY();
+                nMouseX2 = ::D2Client::UI::Layout::UiMouseX();
+                nMouseY2 = ::D2Client::UI::Layout::UiMouseY();
                 nMouseX = Inv::gnPanelOffsetX + nMouseX;
                 if (nMouseX2 >= nMouseX && nMouseX2 <= nMouseX + 0x14 && nMouseY2 >= nMouseY - Inv::gnPanelOffsetY - 0x14 && nMouseY2 <= nMouseY - Inv::gnPanelOffsetY) {
                   if (pButtonField->nButtonType == 1) {
@@ -1134,8 +1135,8 @@ void __stdcall INPUT_PartyScreenMouseUp(D2UIMouseMsgStrc * pMsg) {
                 }
               } else {
                 nMouseY = pButtonField->nY;
-                nMouseX2 = Cursor::GetMouseX();
-                nMouseY2 = Cursor::GetMouseY();
+                nMouseX2 = ::D2Client::UI::Layout::UiMouseX();
+                nMouseY2 = ::D2Client::UI::Layout::UiMouseY();
                 nMouseX = Inv::gnPanelOffsetX + nMouseX;
                 if (nMouseX2 >= nMouseX && nMouseX2 <= nMouseX + 0x35 && nMouseY2 >= nMouseY - Inv::gnPanelOffsetY - 0x14 && nMouseY2 <= nMouseY - Inv::gnPanelOffsetY) {
                   UI_HandlePartyButtonClick(pUiParty, pRosterPlayer, nButtonIndex);
@@ -1313,8 +1314,8 @@ void __stdcall DRAW_UI_PartyWindow() {
     DRAW_UI_PartyWindow_II();
     UI_HandlePartyButtonTooltips();
     SetEachPlayerRosterGlobalPartyId();
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= Inv::gnPanelOffsetX + 0x116 && nMouseX <= Inv::gnPanelOffsetX + 0x136 && nMouseY >= 0x185 - Inv::gnPanelOffsetY && nMouseY <= 0x1a5 - Inv::gnPanelOffsetY)) {
       return;
     }

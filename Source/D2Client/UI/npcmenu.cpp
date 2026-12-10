@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/npcmenu.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -3921,6 +3922,9 @@ static int NPCMENU_CalculateDialogPosition(POINT * pPoint) {
               aCenter[Y] + aViewBounds[BOTTOM] - aViewBounds[TOP]);
       pPoint->y += -150 - rcViewport.top;
       pPoint->x -= rcViewport.left;
+      // The dialogs draw in the centred canvas, and this position is a spot in the world on the real screen.
+      pPoint->x -= ::D2Client::UI::Layout::ExtraX() / 2;
+      pPoint->y -= ::D2Client::UI::Layout::ExtraY() / 2;
       if (pPoint->y < 0x14) {
         pPoint->y = 0x14;
       }
@@ -4722,7 +4726,7 @@ void __stdcall NPCMENU_ShowTransactionConfirmDialog() {
     }
 
     gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_CONFIRM_TRANSACTION;
-    gNpcMenuState.pTransactionConfirmDialog = Dialog::AllocDialogStrc(Cursor::GetMouseX(), Cursor::GetMouseY(), NPCMENU_ConfirmTransactionReturn, nullptr, 0, 1, 1, 0, 0, 0, 1);
+    gNpcMenuState.pTransactionConfirmDialog = Dialog::AllocDialogStrc(::D2Client::UI::Layout::UiMouseX(), ::D2Client::UI::Layout::UiMouseY(), NPCMENU_ConfirmTransactionReturn, nullptr, 0, 1, 1, 0, 0, 0, 1);
     Dialog::DIALOG_SetHighlightStyle(gNpcMenuState.pTransactionConfirmDialog, 1);
     int32_t bService;
     BOOL bShowItem = TRUE;
@@ -6090,7 +6094,7 @@ void __stdcall NPCMENU_HandleTradeAccepted() {
           }
         }
 
-        gNpcMenuState.pTradeErrorDialog = Dialog::AllocDialogStrc(Cursor::GetMouseX(), Cursor::GetMouseY(), NPCMENU_GetCurrentMenuId, 0, 0, 1, 1, 0, 0, 0, 1);
+        gNpcMenuState.pTradeErrorDialog = Dialog::AllocDialogStrc(::D2Client::UI::Layout::UiMouseX(), ::D2Client::UI::Layout::UiMouseY(), NPCMENU_GetCurrentMenuId, 0, 0, 1, 1, 0, 0, 0, 1);
         Dialog::DIALOG_SetHighlightStyle(gNpcMenuState.pTradeErrorDialog, 1);
         Dialog::AddStringData(gNpcMenuState.pTradeErrorDialog, D2Lang::StrTable::strtable::GetLocaleString(nErrorStringId), 0x15, 0, 1, 1, 0, 0);
         Dialog::AddStringData(gNpcMenuState.pTradeErrorDialog, D2Lang::StrTable::strtable::GetLocaleString(0xd4b), 0xf, 0, 0, 1, NPCMENU_GetCurrentMenuId, 1);
@@ -6143,7 +6147,7 @@ void __stdcall NPCMENU_HandleTradeRejected() {
           exit(-1);
         }
 
-        gNpcMenuState.pTradeErrorDialog = Dialog::AllocDialogStrc(Cursor::GetMouseX(), Cursor::GetMouseY(), NPCMENU_GetCurrentMenuId, 0, 0, 1, 1, 0, 0, 0, 1);
+        gNpcMenuState.pTradeErrorDialog = Dialog::AllocDialogStrc(::D2Client::UI::Layout::UiMouseX(), ::D2Client::UI::Layout::UiMouseY(), NPCMENU_GetCurrentMenuId, 0, 0, 1, 1, 0, 0, 0, 1);
         Dialog::DIALOG_SetHighlightStyle(gNpcMenuState.pTradeErrorDialog, 1);
         Dialog::AddStringData(gNpcMenuState.pTradeErrorDialog, D2Lang::StrTable::strtable::GetLocaleString(nErrorStringId), 0x15, 0, 1, 1, 0, 0);
         Dialog::AddStringData(gNpcMenuState.pTradeErrorDialog, D2Lang::StrTable::strtable::GetLocaleString(0xd4b), 0xf, 0, 0, 1, NPCMENU_GetCurrentMenuId, 1);

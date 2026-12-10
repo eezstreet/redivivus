@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Help.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
@@ -258,8 +259,8 @@ void __stdcall FreeHelpBorder() {
 
 // 1.14d mac: 000a8545
 void __stdcall INPUT_HelpCloseButtonDown(D2UIMouseMsgStrc * pMsg) {
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (D2gfx::D2GFX::D2GFX_GetResolutionMode() == 2) {
       if (nMouseX >= 0x2ad && nMouseX <= 0x2cd && nMouseY >= 0x18 && nMouseY <= 0x38) {
         gpHelpCloseButton = 1;
@@ -297,8 +298,8 @@ void __stdcall HELP_HideMiniPanel() {
 }
 
 static BOOL __stdcall MouseIsInRange(int32_t nX, int32_t nY, int32_t nSizeX, int32_t nSizeY) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nX && nMouseX <= nX + nSizeX && nMouseY >= nY - nSizeY && nMouseY <= nY) {
       return 1;
     }
@@ -373,8 +374,8 @@ void __stdcall INPUT_HelpScrollButtonDown(D2UIMouseMsgStrc * pMsg) {
 
     int nBottomY = Inv::ScreenSizeY - 0xa0;
     int nLeftX = ui::ScreenSizeX - 0x4b;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX < nLeftX || nMouseX > nLeftX + 0x23 || nMouseY < nBottomY - 0x24 || nMouseY > nBottomY) {
       return;
     }
@@ -393,8 +394,8 @@ void __stdcall INPUT_HelpScrollButtonUp(D2UIMouseMsgStrc * pMsg) {
 
     int nBottomY = Inv::ScreenSizeY - 0xa0;
     int nLeftX = ui::ScreenSizeX - 0x4b;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX < nLeftX || nMouseX > nLeftX + 0x23 || nMouseY < nBottomY - 0x24 || nMouseY > nBottomY) {
       return;
     }
@@ -872,8 +873,8 @@ void __stdcall DrawBackgroundHelpMenu() {
 
 // 1.14d mac: 000a85b6
 void __stdcall INPUT_HelpCloseButtonUp(D2UIMouseMsgStrc * pMsg) {
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (gpHelpCloseButton) {
       if (D2gfx::D2GFX::D2GFX_GetResolutionMode() == 2) {
         if (nMouseX >= 0x2ad && nMouseX <= 0x2cd && nMouseY >= 0x18 && nMouseY <= 0x38) {

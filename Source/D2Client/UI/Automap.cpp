@@ -1,4 +1,5 @@
-﻿#include "Source/D2Client/UI/Automap.h"
+﻿#include "Source/D2Client/UI/UiLayout.h"
+#include "Source/D2Client/UI/Automap.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Dungeon/Dungeon.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -360,7 +361,8 @@ void __stdcall AUTOMAP_SetupPosition() {
       bNotMercPurchase = Hireables::HIREABLE_IsNotInMercPurchaseMode();
       nAutomapCenterY = bNotMercPurchase ? 0x60 : 0;
     } else {
-      gnAutomapCenterX = ui::ScreenSizeX * 2 / 3;
+      // Redivivus: the minimap keeps its stock size (a third of the canvas) in the top right corner of any screen.
+      gnAutomapCenterX = ::D2Client::UI::Layout::ExtraX() ? ::D2Client::UI::Layout::WorldW() - ui::ScreenSizeX / 3 : ::D2Client::UI::Layout::WorldW() * 2 / 3;
       nAutomapCenterY = 0x4e;
     }
 
@@ -377,10 +379,10 @@ void __stdcall AUTOMAP_SetupPosition() {
         }
       default:
         {
-          gnAutomapClipRight = ui::ScreenSizeX;
+          gnAutomapClipRight = ::D2Client::UI::Layout::WorldW();
           gnAutomapClipLeft = -0x10;
           gnAutomapClipTop = -0x10;
-          gnAutomapClipBottom = Inv::ScreenSizeY;
+          gnAutomapClipBottom = ::D2Client::UI::Layout::WorldH();
           return;
         }
     }
@@ -396,8 +398,8 @@ void __fastcall AUTOMAP_CenterOnPlayer(int32_t bForceCenter) {
     switch (MiniMapType) {
       case 1:
         {
-          AutoMapMoveX = ui::ScreenSizeX / 3 - gnAutomapCenterX - 0x10;
-          AutoMapMoveY = Inv::ScreenSizeY / 3 - nAutomapCenterY - 0x10;
+          AutoMapMoveX = ::D2Client::UI::Layout::WorldW() / 2 - ui::ScreenSizeX / 6 - gnAutomapCenterX - 0x10;
+          AutoMapMoveY = ::D2Client::UI::Layout::WorldH() / 2 - Inv::ScreenSizeY / 6 - nAutomapCenterY - 0x10;
           break;
         }
       default:
@@ -1620,16 +1622,16 @@ void __fastcall AUTOMAP_DrawCellTree(D2AutomapCellStrc * pCell, D2AutomapDrawCtx
       }
 
       nBorderOffsetX = 0;
-      eBorderType = Path::DRAW_GetTypeOfBorder();
+      eBorderType = Path::DRAW_GetWorldTypeOfBorder();
       switch (eBorderType) {
         case 1:
           {
-            nBorderOffsetX = -(ui::ScreenSizeX / 4);
+            nBorderOffsetX = -(::D2Client::UI::Layout::PanelShift());
             break;
           }
         case 2:
           {
-            nBorderOffsetX = ui::ScreenSizeX / 4;
+            nBorderOffsetX = ::D2Client::UI::Layout::PanelShift();
             break;
           }
       }
@@ -1655,8 +1657,8 @@ void __fastcall AUTOMAP_DrawCellTree(D2AutomapCellStrc * pCell, D2AutomapDrawCtx
                   if (apDC6Layers->pDC6 == pAutoMapDC6[0] && !MiniMapType) {
                     nScreenX = apDC6Layers->nOffsetX + nPosX;
                     nScreenY2 = apDC6Layers->nOffsetY + nScreenY;
-                    nHalfHeight = ui::WindowSizeY / 2;
-                    nHalfWidth = SpellSel::WindowSizeX / 2;
+                    nHalfHeight = (::D2Client::UI::Layout::WorldH() - 0x28) / 2;
+                    nHalfWidth = ::D2Client::UI::Layout::WorldW() / 2;
                     if (nScreenX >= nHalfWidth - 0x8c + nBorderOffsetX && nScreenX <= nHalfWidth + 0x8c + nBorderOffsetX && nScreenY2 >= nHalfHeight - 0x96 && nScreenY2 <= nHalfHeight + 0x82) {
                       nBorderOffsetX = nHalfWidth - nScreenX + nBorderOffsetX;
                       if (nBorderOffsetX < 0) {
@@ -1726,7 +1728,7 @@ void __fastcall AUTOMAP_DrawCellTree(D2AutomapCellStrc * pCell, D2AutomapDrawCtx
                     eBorderType = Hireables::HIREABLE_IsNotInMercPurchaseMode();
                     sClipRect.nY0 = eBorderType ? 0x4b : -0x15;
                   } else {
-                    sClipRect.nX0 = ui::ScreenSizeX - 0x119;
+                    sClipRect.nX0 = ::D2Client::UI::Layout::WorldW() - 0x119;
                     sClipRect.nY0 = 0x39;
                   }
 
@@ -1736,8 +1738,8 @@ void __fastcall AUTOMAP_DrawCellTree(D2AutomapCellStrc * pCell, D2AutomapDrawCtx
                 }
               default:
                 {
-                  sClipRect.nX1 = ui::ScreenSizeX - 1;
-                  sClipRect.nY1 = Inv::ScreenSizeY - 1;
+                  sClipRect.nX1 = ::D2Client::UI::Layout::WorldW() - 1;
+                  sClipRect.nY1 = ::D2Client::UI::Layout::WorldH() - 1;
                   sClipRect.nX0 = 0;
                   sClipRect.nY0 = 0;
                 }
@@ -1772,10 +1774,10 @@ void __stdcall AUTOMAP_DrawMap() {
     }
 
     int nBorderOffsetX = 0;
-    switch (Path::DRAW_GetTypeOfBorder()) {
+    switch (Path::DRAW_GetWorldTypeOfBorder()) {
     case 1:
       if (MiniMapType != 1) {
-        nBorderOffsetX = -(ui::ScreenSizeX / 4);
+        nBorderOffsetX = -(::D2Client::UI::Layout::PanelShift());
       }
       if (!AutoMapLeft) {
         AutoMapLeft2 = 0;
@@ -1784,7 +1786,7 @@ void __stdcall AUTOMAP_DrawMap() {
       break;
     case 2:
       if (MiniMapType != 1) {
-        nBorderOffsetX = ui::ScreenSizeX / 4;
+        nBorderOffsetX = ::D2Client::UI::Layout::PanelShift();
       }
       if (AutoMapLeft) {
         AutoMapLeft2 = AutoMapLeft;
@@ -1801,8 +1803,15 @@ void __stdcall AUTOMAP_DrawMap() {
       break;
     }
 
-    const int nViewX = Path::GetMouseXOffset() / nAutoMapZoomDivisor - SpellSel::WindowSizeX / 2 - nBorderOffsetX;
-    const int nViewY = Path::GetMouseYOffset() / nAutoMapZoomDivisor - ui::WindowSizeY / 2;
+    // Redivivus: a map pixel is 1/z of a screen pixel (z = the zoom divisor) and the scroll takes the player's position
+    // from the mouse offsets, which are the screen's centre away from it. The centre's share of that, 1/z of
+    // (W - 800) / 2, is already in the scroll; the rest is added here, so the player is in the screen's centre at any
+    // size (and this is the stock constant at 800x600).
+    const int nZoom = nAutoMapZoomDivisor > 0 ? nAutoMapZoomDivisor : 10;
+    const int nCenterX = ui::ScreenSizeX / 2 + ::D2Client::UI::Layout::ExtraX() / 2 - ::D2Client::UI::Layout::ExtraX() / (2 * nZoom);
+    const int nCenterY = (Inv::ScreenSizeY - 0x28) / 2 + ::D2Client::UI::Layout::ExtraY() / 2 - ::D2Client::UI::Layout::ExtraY() / (2 * nZoom);
+    const int nViewX = Path::GetMouseXOffset() / nZoom - nCenterX - nBorderOffsetX;
+    const int nViewY = Path::GetMouseYOffset() / nZoom - nCenterY;
     nAutoMapScreenOffsetX = nViewX;
     nAutoMapViewCenterY = nViewY;
     nAutoMapScrollX = AutoMapMoveX + nViewX + 0x28;
@@ -1814,8 +1823,8 @@ void __stdcall AUTOMAP_DrawMap() {
       pDC6.pDC6 = pAutoMapDC6[0];
       pDC6.nClipLeft = gnAutomapCenterX - 8;
       pDC6.nClipTop = nAutomapCenterY - 0x10;
-      pDC6.nClipRight = gnAutomapCenterX + SpellSel::WindowSizeX / 3 + 8;
-      pDC6.nClipBottom = nAutomapCenterY + ui::WindowSizeY / 3 + 0x10;
+      pDC6.nClipRight = gnAutomapCenterX + ui::ScreenSizeX / 3 + 8;
+      pDC6.nClipBottom = nAutomapCenterY + (Inv::ScreenSizeY - 0x28) / 3 + 0x10;
       pDC6.nOffsetX = 4;
       pDC6.nOffsetY = 8;
       nAutoMapZoomDivisor = 0x14;
@@ -1824,8 +1833,8 @@ void __stdcall AUTOMAP_DrawMap() {
       pDC6.pDC6 = pAutoMapDC6[0];
       pDC6.nClipLeft = -0x10;
       pDC6.nClipTop = -0x20;
-      pDC6.nClipRight = SpellSel::WindowSizeX + 0x10;
-      pDC6.nClipBottom = ui::WindowSizeY + 0x20;
+      pDC6.nClipRight = ::D2Client::UI::Layout::WorldW() + 0x10;
+      pDC6.nClipBottom = (::D2Client::UI::Layout::WorldH() - 0x28) + 0x20;
       pDC6.nOffsetX = 8;
       pDC6.nOffsetY = 0x10;
       nAutoMapZoomDivisor = 10;
@@ -1842,8 +1851,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[1];
           pDC6.nClipLeft = gnAutomapCenterX - 0xa0;
           pDC6.nClipTop = nAutomapCenterY - 100;
-          pDC6.nClipRight = gnAutomapCenterX + SpellSel::WindowSizeX / 3 + 0xa0;
-          pDC6.nClipBottom = nAutomapCenterY + ui::WindowSizeY / 3 + 100;
+          pDC6.nClipRight = gnAutomapCenterX + ui::ScreenSizeX / 3 + 0xa0;
+          pDC6.nClipBottom = nAutomapCenterY + (Inv::ScreenSizeY - 0x28) / 3 + 100;
           pDC6.nOffsetX = 0x50;
           pDC6.nOffsetY = 0x32;
         break;
@@ -1851,8 +1860,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[2];
           pDC6.nClipLeft = gnAutomapCenterX - 0x88;
           pDC6.nClipTop = nAutomapCenterY - 0x5a;
-          pDC6.nClipRight = gnAutomapCenterX + SpellSel::WindowSizeX / 3 + 0x88;
-          pDC6.nClipBottom = nAutomapCenterY + ui::WindowSizeY / 3 + 0x5a;
+          pDC6.nClipRight = gnAutomapCenterX + ui::ScreenSizeX / 3 + 0x88;
+          pDC6.nClipBottom = nAutomapCenterY + (Inv::ScreenSizeY - 0x28) / 3 + 0x5a;
           pDC6.nOffsetX = 0x44;
           pDC6.nOffsetY = 0x2d;
         break;
@@ -1860,8 +1869,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[3];
           pDC6.nClipLeft = gnAutomapCenterX - 0xb4;
           pDC6.nClipTop = nAutomapCenterY - 0xaa;
-          pDC6.nClipRight = gnAutomapCenterX + SpellSel::WindowSizeX / 3 + 0xb4;
-          pDC6.nClipBottom = nAutomapCenterY + ui::WindowSizeY / 3 + 0xaa;
+          pDC6.nClipRight = gnAutomapCenterX + ui::ScreenSizeX / 3 + 0xb4;
+          pDC6.nClipBottom = nAutomapCenterY + (Inv::ScreenSizeY - 0x28) / 3 + 0xaa;
           pDC6.nOffsetX = 0x5a;
           pDC6.nOffsetY = 0x55;
         break;
@@ -1869,8 +1878,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[0];
           pDC6.nClipLeft = gnAutomapCenterX - 8;
           pDC6.nClipTop = nAutomapCenterY - 0x10;
-          pDC6.nClipRight = gnAutomapCenterX + SpellSel::WindowSizeX / 3 + 8;
-          pDC6.nClipBottom = nAutomapCenterY + ui::WindowSizeY / 3 + 0x10;
+          pDC6.nClipRight = gnAutomapCenterX + ui::ScreenSizeX / 3 + 8;
+          pDC6.nClipBottom = nAutomapCenterY + (Inv::ScreenSizeY - 0x28) / 3 + 0x10;
           pDC6.nOffsetX = 4;
           pDC6.nOffsetY = 8;
         break;
@@ -1883,8 +1892,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[1];
           pDC6.nClipLeft = -0xa0;
           pDC6.nClipTop = -100;
-          pDC6.nClipRight = SpellSel::WindowSizeX + 0xa0;
-          pDC6.nClipBottom = ui::WindowSizeY + 100;
+          pDC6.nClipRight = ::D2Client::UI::Layout::WorldW() + 0xa0;
+          pDC6.nClipBottom = (::D2Client::UI::Layout::WorldH() - 0x28) + 100;
           pDC6.nOffsetX = 0x50;
           pDC6.nOffsetY = 0x32;
         break;
@@ -1892,8 +1901,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[2];
           pDC6.nClipLeft = -0x88;
           pDC6.nClipTop = -0x5a;
-          pDC6.nClipRight = SpellSel::WindowSizeX + 0x88;
-          pDC6.nClipBottom = ui::WindowSizeY + 0x5a;
+          pDC6.nClipRight = ::D2Client::UI::Layout::WorldW() + 0x88;
+          pDC6.nClipBottom = (::D2Client::UI::Layout::WorldH() - 0x28) + 0x5a;
           pDC6.nOffsetX = 0x44;
           pDC6.nOffsetY = 0x2d;
         break;
@@ -1901,8 +1910,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[3];
           pDC6.nClipLeft = -0xb4;
           pDC6.nClipTop = -0xaa;
-          pDC6.nClipRight = SpellSel::WindowSizeX + 0xb4;
-          pDC6.nClipBottom = ui::WindowSizeY + 0xaa;
+          pDC6.nClipRight = ::D2Client::UI::Layout::WorldW() + 0xb4;
+          pDC6.nClipBottom = (::D2Client::UI::Layout::WorldH() - 0x28) + 0xaa;
           pDC6.nOffsetX = 0x5a;
           pDC6.nOffsetY = 0x55;
         break;
@@ -1910,8 +1919,8 @@ void __stdcall AUTOMAP_DrawMap() {
           pDC6.pDC6 = pAutoMapDC6[0];
           pDC6.nClipLeft = -0x10;
           pDC6.nClipTop = -0x20;
-          pDC6.nClipRight = SpellSel::WindowSizeX + 0x10;
-          pDC6.nClipBottom = ui::WindowSizeY + 0x20;
+          pDC6.nClipRight = ::D2Client::UI::Layout::WorldW() + 0x10;
+          pDC6.nClipBottom = (::D2Client::UI::Layout::WorldH() - 0x28) + 0x20;
           pDC6.nOffsetX = 8;
           pDC6.nOffsetY = 0x10;
         break;
@@ -2080,7 +2089,7 @@ void __stdcall AUTOMAP_DrawGamePassword() {
       D2Lang::Unicode::UNISYS::AppendToBuffer(wszPasswordLine, wPassWide);
       bMultiLineCenter = 0;
       dwColor = 4;
-      D2Win::Src::D2WinFont::DRAW_text(wszPasswordLine, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wszPasswordLine) - 0x10, AUTOMAP_TextHeightOffset, dwColor, bMultiLineCenter);
+      D2Win::Src::D2WinFont::DRAW_text(wszPasswordLine, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wszPasswordLine) - 0x10, AUTOMAP_TextHeightOffset, dwColor, bMultiLineCenter);
       AUTOMAP_TextHeightOffset += 0x10;
     }
 
@@ -2096,7 +2105,7 @@ void __stdcall AUTOMAP_DrawGamePassword() {
     D2Lang::Unicode::UNISYS::AppendToBuffer(wszPasswordLine, wPassWide);
     bMultiLineCenter = 0;
     dwColor = 4;
-    D2Win::Src::D2WinFont::DRAW_text(wszPasswordLine, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wszPasswordLine) - 0x10, AUTOMAP_TextHeightOffset, dwColor, bMultiLineCenter);
+    D2Win::Src::D2WinFont::DRAW_text(wszPasswordLine, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wszPasswordLine) - 0x10, AUTOMAP_TextHeightOffset, dwColor, bMultiLineCenter);
     AUTOMAP_TextHeightOffset += 0x10;
 }
 
@@ -2112,7 +2121,7 @@ void __stdcall AUTOMAP_DrawExpansionTag() {
     BOOL bMultiLineCenter = 0;
     int32_t dwColor = 4;
     nY = AUTOMAP_TextHeightOffset;
-    D2Win::Src::D2WinFont::DRAW_text(wText, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wText) - 0x10, nY, dwColor, bMultiLineCenter);
+    D2Win::Src::D2WinFont::DRAW_text(wText, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wText) - 0x10, nY, dwColor, bMultiLineCenter);
     AUTOMAP_TextHeightOffset += 0x10;
 }
 
@@ -2127,7 +2136,7 @@ void __stdcall AUTOMAP_DrawLevelName() {
     BOOL bMultiLineCenter = 0;
     int32_t dwColor = 4;
     int nY = AUTOMAP_TextHeightOffset;
-    D2Win::Src::D2WinFont::DRAW_text(wMessage, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wMessage) - 0x10, nY, dwColor, bMultiLineCenter);
+    D2Win::Src::D2WinFont::DRAW_text(wMessage, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wMessage) - 0x10, nY, dwColor, bMultiLineCenter);
     AUTOMAP_TextHeightOffset += 0x10;
 }
 
@@ -2143,7 +2152,7 @@ void __stdcall AUTOMAP_DrawVersion() {
     Storm::Source::SSTR::SStrPrintf(szVersionUtf8, 100, "v %d.%d%c", 1, 0xe, 'd');
     D2Lang::UTF8_ConvertToWideChar(aWStack_130, szVersionUtf8, 100);
     int32_t nTextWidth = D2Win::Src::D2WinFont::DRAW_text0(aWStack_130);
-    D2Win::Src::D2WinFont::DRAW_text(aWStack_130, SpellSel::WindowSizeX - nTextWidth - 0x10, AUTOMAP_TextHeightOffset, 4, 0);
+    D2Win::Src::D2WinFont::DRAW_text(aWStack_130, ::D2Client::UI::Layout::WorldW() - nTextWidth - 0x10, AUTOMAP_TextHeightOffset, 4, 0);
     AUTOMAP_TextHeightOffset += 0x10;
 }
 
@@ -2160,7 +2169,7 @@ void __stdcall AUTOMAP_DrawServerIP() {
     BOOL bMultiLineCenter = 0;
     int32_t dwColor = 4;
     nY = AUTOMAP_TextHeightOffset;
-    D2Win::Src::D2WinFont::DRAW_text(wIpWide, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wIpWide) - 0x10, nY, dwColor, bMultiLineCenter);
+    D2Win::Src::D2WinFont::DRAW_text(wIpWide, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wIpWide) - 0x10, nY, dwColor, bMultiLineCenter);
     AUTOMAP_TextHeightOffset += 0x10;
 }
 
@@ -2198,7 +2207,7 @@ void __stdcall AUTOMAP_DrawDifficulty() {
 
     pZeroFill = D2Lang::StrTable::strtable::GetLocaleString(nDiffStringId);
     D2Lang::Unicode::UNISYS::UNICODE_FormatWideString(300, wText, D2Lang::StrTable::strtable::GetLocaleString(0x1057), pZeroFill);
-    D2Win::Src::D2WinFont::DRAW_text(wText, SpellSel::WindowSizeX - D2Win::Src::D2WinFont::DRAW_text0(wText) - 0x10, AUTOMAP_TextHeightOffset, 4, 0);
+    D2Win::Src::D2WinFont::DRAW_text(wText, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wText) - 0x10, AUTOMAP_TextHeightOffset, 4, 0);
     AUTOMAP_TextHeightOffset += 0x10;
     return;
 }

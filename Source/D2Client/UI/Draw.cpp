@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Draw.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -87,6 +88,8 @@ void __fastcall Draw_UI_LoadGame(int32_t bAdvanceFrame) {
 
     int nSizeX;
     D2GfxDataStrc sLoadGfx;
+    // Redivivus: this screen is laid out for the 800x600 canvas; put it in the middle of a larger screen.
+    ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
     int32_t nResult = D2gfx::D2GFX::D2GFX_EndCutSceneReturnSceneState();
     if (!nResult) {
       D2gfx::D2GFX::D2GFX_ClearScreen(0);
@@ -524,9 +527,11 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
     /* Render ingame ESC menu */ gU16ImmunityStringBuffer1[0] = 0;
     ui::gU16ImmunityStringBuffer2[0] = 0;
     if (GFX_bShowUIFlag.EscMenu) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
       EscMenu::DRAW_EscMenu();
     }
     /* Render Key Assigment menu */ if (GFX_bShowUIFlag.ConfigControls) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
       ui::DRAW_ConfigControlsMenu();
     }
 
@@ -542,90 +547,109 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
       Panel::DRAW_EquipmentNeedArrows();
     }
     if (GFX_bShowUIFlag.Automap) {
-      eBorderType = Path::DRAW_GetTypeOfBorder();
+      eBorderType = Path::DRAW_GetWorldTypeOfBorder();
       if (eBorderType != 3) {
         Automap::AUTOMAP_Draw();
       }
     }
 
-    ui::DRAW_Overlay_EnteringAreaX();
+    { ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER); ui::DRAW_Overlay_EnteringAreaX(); }
     Hireables::DRAW_Overlay_PetsAndPartyMembers();
     if (GFX_bShowUIFlag.PartyIcons) {
       Hireables::UI_DrawHireableIcons();
     }
     /* Render left menu frame for 800x600 resolution */ if (GFX_bShowUIFlag.MercMenu) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       Inv::DrawMercInventory();
     }
     if (GFX_bShowUIFlag.UnusedScroll) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       Inv::INV_DrawRecipeScroll();
     }
     if (GFX_bShowUIFlag.Quest) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       QuestLog::DRAW_UI_Quest();
     }
     if (GFX_bShowUIFlag.Inventory || GFX_bShowUIFlag.NpcShop || GFX_bShowUIFlag.Cash || GFX_bShowUIFlag.StashMenu || GFX_bShowUIFlag.CubeMenu || GFX_bShowUIFlag.GuildVault || GFX_bShowUIFlag._x1D) {
       Inv::DRAW_UI_Inventory();
     }
     if (GFX_bShowUIFlag.TradePrompt) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
       ui::DRAW_UI_TradePrompt();
       Inv::DRAW_UI_Inventory();
     }
 
     ui::UI_DrawPlayerStateOverlays();
     if (GFX_bShowUIFlag.Skill) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_RIGHT);
       SpellSel::DRAW_UI_SkillWindow();
     }
     if (GFX_bShowUIFlag.CharStat) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       ui::DRAW_UI_StatWindow_I();
     }
     if (GFX_bShowUIFlag.PartyMenu) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       Party::DRAW_UI_PartyWindow();
     }
     if (Dialog::gpDialog) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
       Dialog::DIALOG_DrawBackground(Dialog::gpDialog);
     }
     if (GFX_bShowUIFlag.PartyPane) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       Text::TEXT_DrawQuestScrollUI();
     }
     if (GFX_bShowUIFlag.WaypointMenu) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       Waypoint::DRAW_UI_Waypoint();
     }
     if (GFX_bShowUIFlag.HelpMenu) {
       Help::LoadBorder();
+      ::D2Client::UI::Layout::SetRegion(::D2Client::UI::Layout::REGION_CENTER);
       Help::HELP_DrawDarkOverlay();
+      ::D2Client::UI::Layout::ClearRegion();
     }
 
-    Panel::DRAW_UI_BordersAndOrbsAndFillers();
+    { ::D2Client::UI::Layout::RegionScope sBar(::D2Client::UI::Layout::REGION_BAR); Panel::DRAW_UI_BordersAndOrbsAndFillers(); }
     if (GFX_bShowUIFlag.QuickSkill) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_BAR);
       SpellSel::SPELLSEL_RenderAllSkillGrids();
     }
     if (GFX_bShowUIFlag.FullBelt) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_BAR);
       Panel::PANEL_SetBottomPanelGlobals2();
     }
 
-    ui::UI_UpdateNewStatSkillIcons();
+    { ::D2Client::UI::Layout::RegionScope sBar(::D2Client::UI::Layout::REGION_BAR); ui::UI_UpdateNewStatSkillIcons(); }
     if (GFX_bShowUIFlag.HelpScreenRedButton) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_BAR);
       Help::HELP_DrawHelpButton();
     }
-    if (GFX_bShowUIFlag.EquipmentPane) {
-      ui::DRAW_UI_NewStatPoints_II();
-    } else {
-      ui::UI_DrawLevelUpButtonLeft();
-    }
-    if (GFX_bShowUIFlag.NewSkill) {
-      ui::Draw_UI_NewStatPoints();
-    } else {
-      ui::UI_DrawLevelUpButtonRight();
-    }
-    if (GFX_bShowUIFlag.QuestLogButton) {
-      QuestLog::QUESTLOG_DrawQuestLogButton();
-    }
+    {
+      // The bottom bar and what sits on it.
+      ::D2Client::UI::Layout::RegionScope sBar(::D2Client::UI::Layout::REGION_BAR);
+      if (GFX_bShowUIFlag.EquipmentPane) {
+        ui::DRAW_UI_NewStatPoints_II();
+      } else {
+        ui::UI_DrawLevelUpButtonLeft();
+      }
+      if (GFX_bShowUIFlag.NewSkill) {
+        ui::Draw_UI_NewStatPoints();
+      } else {
+        ui::UI_DrawLevelUpButtonRight();
+      }
+      if (GFX_bShowUIFlag.QuestLogButton) {
+        QuestLog::QUESTLOG_DrawQuestLogButton();
+      }
 
-    Panel::PANEL_DrawPanelLayout();
-    if (GFX_bShowUIFlag.MiniPanel) {
-      MiniPanel::DRAW_UI_MiniPanel();
-    }
-    if (GFX_bShowUIFlag.ChatInput) {
-      Chat::DRAW_UI_ChatInput();
+      Panel::PANEL_DrawPanelLayout();
+      if (GFX_bShowUIFlag.MiniPanel) {
+        MiniPanel::DRAW_UI_MiniPanel();
+      }
+      if (GFX_bShowUIFlag.ChatInput) {
+        Chat::DRAW_UI_ChatInput();
+      }
     }
     if (GFX_bShowUIFlag.HelpMenu) {
       BOOL bIsExpansion;
@@ -694,10 +718,12 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
       }
 
       draw_help_menu:
+      ::D2Client::UI::Layout::SetRegion(::D2Client::UI::Layout::REGION_CENTER);
       Help::DrawBackgroundHelpMenu();
+      ::D2Client::UI::Layout::ClearRegion();
     }
     if (GFX_bShowUIFlag.AltShowItems) {
-      eBorderType = Path::DRAW_GetTypeOfBorder();
+      eBorderType = Path::DRAW_GetWorldTypeOfBorder();
       if (eBorderType != 3) {
         ShowItems::DRAW_AltItems();
         eGameType = GAME::Game::CLIENT_GetD2GSGameType();
@@ -707,9 +733,11 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
       }
     }
     if (GFX_bShowUIFlag.NpcMenu) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
       npcmenu::DRAW_UI_NPC_INTERACTION();
     }
     if (GFX_bShowUIFlag.Cash) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);
       ui::DRAW_UI_CASH();
     }
 
@@ -721,7 +749,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
     ui::UI_DrawStoredTooltip();
     ui::DRAW_UnitUModsUnderCursor();
     ui::UI_DrawArenaKillCount();
-    ui::DRAW_UI_DeathMessage();
+    { ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER); ui::DRAW_UI_DeathMessage(); }
     Source::ClientEngine::thunk_DRAW_Overlay_SecondsLeftToGame();
 }
 

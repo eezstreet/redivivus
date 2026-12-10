@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Button/ButtonImplementation.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/ButtonWrapper.h"
@@ -49,8 +50,8 @@ void __thiscall SetAccelerator(::ButtonImplementation * pThis, BOOL bEnable) {
 
 // 1.14d mac: 0009c650 D2Client::UI::Button::ButtonImplementation::OnMouseDown
 int __thiscall OnMouseDown(::ButtonImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX >= pThis->nPosX && nMouseX <= pThis->nWidth + pThis->nPosX && nMouseY >= pThis->nPosY - pThis->nHeight && nMouseY <= pThis->nPosY) {
       pThis->bPressed = 1;
       Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
@@ -66,8 +67,8 @@ int __thiscall OnMouseUp(::ButtonImplementation * pThis, D2UIMouseMsgStrc * pMsg
       return 0;
     }
 
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX >= pThis->nPosX && nMouseX <= pThis->nWidth + pThis->nPosX && nMouseY >= pThis->nPosY - pThis->nHeight && nMouseY <= pThis->nPosY) {
       int dwCallbackResult;
       pThis->bPressed = 0;
@@ -167,8 +168,8 @@ void __thiscall Draw(::ButtonImplementation * pThis) {
     sGfxData.nFrameNumber = (uint32_t)pThis->nFrameBase + pThis->bPressed;
     sGfxData.nDirection = 0;
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, pThis->nPosX, pThis->nPosY, -1, DRAW_SOLID, nullptr);
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     DWORD dwMousePos = MAKELONG(nMouseX, nMouseY); // steer-ok: the original packs the cursor position into one dword and unpacks both words before the tests
     int nPointX = LOWORD(dwMousePos);
     int nPointY = HIWORD(dwMousePos); // steer-ok: windef.h HIWORD

@@ -24,7 +24,11 @@ namespace D2Client::UI::Path {
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 uint32_t __stdcall DRAW_GetTypeOfBorder();
+uint32_t __stdcall DRAW_GetRealTypeOfBorder();
+uint32_t __stdcall DRAW_GetWorldTypeOfBorder();
 void __fastcall TypeOfUiOverlayOverWorld(uint32_t eBorderType);
+// Redivivus: the view rectangle follows the size of the screen, which changes with the resolution mode (-res).
+void __fastcall RefreshViewRectForScreenSize();
 int __stdcall GetMouseXOffset();
 int __stdcall GetMouseYOffset();
 int32_t __stdcall DRAW_GetWorldOffsetX();

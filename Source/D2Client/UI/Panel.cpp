@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Panel.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
@@ -617,8 +618,8 @@ static BOOL PANEL_IsMouseInRunButton(int32_t nMouseX, int32_t nMouseY) {
 
 void __stdcall PANEL_DrawRunButton() {
     D2GfxDataStrc sGfxData;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     memset(&sGfxData, 0, sizeof(sGfxData));
     sGfxData.pDC6 = runbutton;
     sGfxData.nDirection = 0;
@@ -676,9 +677,9 @@ void __stdcall PANEL_DrawStaminaBar() {
 
     Engine::Gfx::D2GFX_DrawSolidRectExBySize(ui::ScreenSizeX / 2 - 0x7f, Inv::ScreenSizeY - 0x1b, nMaxStamina, 0x12, byBarColor, DRAW_LESSTRANSPARENT);
     int nMouseX;
-    nMouseX = Cursor::GetMouseX();
+    nMouseX = ::D2Client::UI::Layout::UiMouseX();
     int nMouseY;
-    nMouseY = Cursor::GetMouseY();
+    nMouseY = ::D2Client::UI::Layout::UiMouseY();
     nMaxStamina = PANEL_GetSmoothedStatValue(eD2UnitStat::UNITSTAT_stamina);
     int32_t nCurStaminaUnits;
     nCurStaminaUnits = nMaxStamina / 256;
@@ -726,8 +727,8 @@ void __stdcall PANEL_DrawMenuButton() {
     bMiniPanel = ui::GetUIFlag(eD2UIvars::UI_MINIPANEL);
     if (bMiniPanel) {
       if (gpPanelMenuButton) {
-        nMouseY = Cursor::GetMouseY();
-        nMouseX = Cursor::GetMouseX();
+        nMouseY = ::D2Client::UI::Layout::UiMouseY();
+        nMouseX = ::D2Client::UI::Layout::UiMouseX();
         if (nMouseX >= ui::ScreenSizeX / 2 - 8 && nMouseX <= ui::ScreenSizeX / 2 + 5 && nMouseY >= Inv::ScreenSizeY - 0x27 && nMouseY <= Inv::ScreenSizeY - 0xd) {
           sGfxData.nFrameNumber = 3;
           goto draw_menu_button;
@@ -737,8 +738,8 @@ void __stdcall PANEL_DrawMenuButton() {
       sGfxData.nFrameNumber = 2;
     } else {
       if (gpPanelMenuButton) {
-        nMouseY = Cursor::GetMouseY();
-        nMouseX = Cursor::GetMouseX();
+        nMouseY = ::D2Client::UI::Layout::UiMouseY();
+        nMouseX = ::D2Client::UI::Layout::UiMouseX();
         if (nMouseX >= ui::ScreenSizeX / 2 - 8 && nMouseX <= ui::ScreenSizeX / 2 + 5 && nMouseY >= Inv::ScreenSizeY - 0x27 && nMouseY <= Inv::ScreenSizeY - 0xd) {
           sGfxData.nFrameNumber = 1;
           goto draw_menu_button;
@@ -1154,8 +1155,8 @@ void __stdcall Draw_EquipmentNeedToRepairBody() {
 // 1.14d mac: 000cf9f0
 void __stdcall PANEL_DrawPanelLayout() {
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     uint16_t wszHpText[100];
     for (int i = 0; i < 100; i++) {
       wszHpText[i] = L'\0';
@@ -1197,8 +1198,8 @@ void __stdcall PANEL_DrawPanelLayout() {
 }
 
 void __stdcall PANEL_DrawLife() {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= ui::ScreenSizeX / 2 - 8 && nMouseX <= ui::ScreenSizeX / 2 + 5 && nMouseY >= Inv::ScreenSizeY - 0x27 && nMouseY <= Inv::ScreenSizeY - 0xd)) {
       return;
     }
@@ -1570,8 +1571,8 @@ void __stdcall PANEL_ClearBeltSlotHover() {
 // 1.14d mac: 000d1fc5
 BOOL __fastcall PANEL_CalculateBeltSlotIndex(D2UIMouseMsgStrc * pMsg) {
     D2BeltsTxt sBeltsTxt;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     D2Common::DATATBLS::BeltsTbls::GetBeltsLine(gnBeltPanelState, Inv::nScreenMode, &sBeltsTxt);
     if (gnPanelBeltRowsExpanded) {
       D2BeltsEntryStrc* pBox = &sBeltsTxt.beltBoxes[(uint8_t)sBeltsTxt.nBoxes - 4];
@@ -1617,8 +1618,8 @@ void __stdcall PANEL_DrawGoldAmount() {
       nExpIntoLevel = 0;
     }
 
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     for (nClassOrX = 0; nClassOrX < 0x64; nClassOrX++) {
       awsTooltip[nClassOrX] = L'\0';
     }
@@ -1836,15 +1837,19 @@ void __stdcall DRAW_UI_BordersAndOrbsAndFillers() {
       uint32_t eBorderType;
       eBorderType = Path::DRAW_GetTypeOfBorder();
       if (eBorderType == 2 || (eBorderType = Path::DRAW_GetTypeOfBorder() , eBorderType == 3)) {
+        // Redivivus: the side borders are the backdrop of the left and right panels, so they sit in those panels' regions.
+        ::D2Client::UI::Layout::RegionScope sSide(::D2Client::UI::Layout::REGION_LEFT);
         DRAW_UI_BorderLeft();
       }
 
       eBorderType = Path::DRAW_GetTypeOfBorder();
       if (eBorderType == 1 || (eBorderType = Path::DRAW_GetTypeOfBorder() , eBorderType == 3)) {
+        ::D2Client::UI::Layout::RegionScope sSide(::D2Client::UI::Layout::REGION_RIGHT);
         DRAW_UI_BorderRight();
       }
     }
 
+    ::D2Client::UI::Layout::SetRegion(::D2Client::UI::Layout::REGION_BAR);
     PANEL_DrawCharacterInfo(bDirectDraw);
     PANEL_DrawHealthOrb();
     PANEL_DrawManaOrb();
@@ -1874,8 +1879,8 @@ void __stdcall INPUT_PanelLeftClickDown(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     if (PANEL_CalculateBeltSlotIndex(pMsg)) {
       gpPanelClickedButton = 1;
       pMsg->bHandled = 1;
@@ -1928,8 +1933,8 @@ void __stdcall INPUT_PanelLeftClickUp(D2UIMouseMsgStrc * pMsg) {
     }
 
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
-    const int32_t nX = pMsg->uLParam.sMousePos.nMouseX;
-    const int32_t nY = pMsg->uLParam.sMousePos.nMouseY;
+    const int32_t nX = ::D2Client::UI::Layout::MsgX(pMsg);
+    const int32_t nY = ::D2Client::UI::Layout::MsgY(pMsg);
     gbPanelRightBeltArrowClicked = 0;
     gbPanelLeftBeltArrowClicked = 0;
     if (gpPanelClickedButton) {
@@ -2028,8 +2033,8 @@ void __stdcall INPUT_PanelLeftClickUp(D2UIMouseMsgStrc * pMsg) {
 
 void __stdcall PANEL_UpdatePanelFromMode(D2UIMouseMsgStrc * pMsg) {
     if (GAME::Game::ServerLoadingComplete && !GAME::Game::GAMEDATA_GetExitFlag3() && !UNIT::Player::IsPlayerDead()) {
-      int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-      int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+      int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+      int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
       D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
       if (GAME::Game::GAME_HasQueuedPrimaryClick()) {
         return;
@@ -2084,8 +2089,8 @@ void __stdcall INPUT_PanelRightClick(D2UIMouseMsgStrc * pMsg) {
       uint32_t bIsDeadOrSlot;
       bIsDeadOrSlot = UNIT::Player::IsPlayerDead();
       if (!bIsDeadOrSlot) {
-        nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-        nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+        nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+        nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
         pPlayer = UNIT::Player::GetPlayerUnit_UI();
         bExitFlag = PANEL_CalculateBeltSlotIndex(pMsg);
         if (bExitFlag) {

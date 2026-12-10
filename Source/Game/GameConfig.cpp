@@ -14,6 +14,8 @@
 #include "Source/Storm/Storm.h"
 #if D2_TARGET_CLIENT
 #include "Source/D2gfx/D2gfx.public.h"
+// D2Common keeps its DRLG headers private to it: the one setting this file needs is declared here.
+namespace D2Common::Drlg::DrlgRoom { void SetNearRoomsScreenSize(int nWidth, int nHeight); }
 #endif
 
 #include <string.h>
@@ -670,6 +672,8 @@ namespace {
 
 char gszRendererName[32] = "";
 bool gbFullscreen = false;
+int gnCfgWidth = 0;   // [VIDEO] WIDTH / -res: the in-game screen size, 0 = the stock 800x600
+int gnCfgHeight = 0;
 eD2RendererMode gnResolvedRenderer = eD2RendererMode::None;
 
 struct ModeWord {
@@ -748,7 +752,7 @@ int TypeOf(const char* szName, void*) {
     if (FindModeWord(szName) || !strcmp(szName, "fullscreen")) {
         return D2Config::OPT_BOOL;
     }
-    if (!strcmp(szName, "renderer") || !strcmp(szName, "mod")
+    if (!strcmp(szName, "renderer") || !strcmp(szName, "mod") || !strcmp(szName, "res")
 #if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
         || !strcmp(szName, "lut") || !strcmp(szName, "hdfont") || !strcmp(szName, "hdtitlefont")
 #endif
@@ -778,6 +782,18 @@ void OnOption(const char* szName, const char* szValue, void* pCtx) {
     }
     if (!strcmp(szName, "renderer")) {
         D2Config::ToLowerAscii(szValue, gszRendererName, sizeof(gszRendererName));
+        return;
+    }
+    if (!strcmp(szName, "res")) {
+        // -res <width>x<height>: the size of the in-game screen (resolution mode 2).
+        int nW = 0;
+        int nH = 0;
+        if (sscanf(szValue, "%dx%d", &nW, &nH) == 2) {
+            gnCfgWidth = nW;
+            gnCfgHeight = nH;
+        } else {
+            Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Command line: -res '%s' is not <width>x<height>", szValue);
+        }
         return;
     }
 #if defined(D2_RENDERER_GL3) && D2_RENDERER_GL3
@@ -865,6 +881,13 @@ void LoadIni(D2IniConfigStrc* pIni) {
     Storm::Source::SIni::GetString("VIDEO", "LUTSTRENGTH", "100", szStrength, sizeof(szStrength));
     D2GL3::GetSettings().nLutStrength = (int)strtol(szStrength, nullptr, 0);
 #endif
+
+    // [VIDEO] WIDTH and HEIGHT: the size of the in-game screen (docs/config.md); -res overrides them.
+    char szSize[16];
+    Storm::Source::SIni::GetString("VIDEO", "WIDTH", "0", szSize, sizeof(szSize));
+    gnCfgWidth = (int)strtol(szSize, nullptr, 0);
+    Storm::Source::SIni::GetString("VIDEO", "HEIGHT", "0", szSize, sizeof(szSize));
+    gnCfgHeight = (int)strtol(szSize, nullptr, 0);
 
     // [VIDEO] RENDERER=<name>, the ini spelling of -renderer.
     char szRenderer[32];
@@ -966,6 +989,20 @@ eD2RendererMode ResolveRenderer(D2IniConfigStrc* pIni) {
 
     pIni->bWINDOW = bWindowed;
     gnResolvedRenderer = eWant;
+
+    // A custom in-game screen size needs a renderer that takes its size from D2gfx (OpenGL 3.3 and GDI).
+    if (gnCfgWidth || gnCfgHeight) {
+        if (eWant == eD2RendererMode::OpenGL || eWant == eD2RendererMode::Gdi) {
+            D2gfx::D2GFX::D2GFX_SetCustomResolution(gnCfgWidth, gnCfgHeight);
+            int nW = 0;
+            int nH = 0;
+            D2gfx::D2GFX::D2GFX_GetWindowSizeByResolutionMode(2, &nW, &nH);
+            D2Common::Drlg::DrlgRoom::SetNearRoomsScreenSize(nW, nH);
+            Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"In-game screen: %dx%d", nW, nH);
+        } else {
+            Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"The in-game screen size needs the OpenGL renderer; using 800x600");
+        }
+    }
     if (eWant != eD2RendererMode::None) {
         Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"Renderer: %s (%s)", Find(eWant)->name, bWindowed ? "windowed" : "full screen");
     }

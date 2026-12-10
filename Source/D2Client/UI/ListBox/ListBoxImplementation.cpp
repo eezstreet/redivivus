@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/ListBox/ListBoxImplementation.h"
 #include "Source/D2Client/Engine/Cursor.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
@@ -250,8 +251,8 @@ void __thiscall AddItem(::ListBoxImplementation * pThis, uint16_t * wszLine0, ui
 }
 
 BOOL __thiscall IsMouseOnScrollUp(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX > pThis->nScrollBarX && nMouseX < pThis->nScrollBarX + 0x10 && nMouseY > pThis->nScrollBarY - 0xc && nMouseY < pThis->nScrollBarY) {
       return 1;
     }
@@ -261,8 +262,8 @@ BOOL __thiscall IsMouseOnScrollUp(::ListBoxImplementation * pThis, D2UIMouseMsgS
 
 // 1.14d mac: 000c1052
 BOOL __thiscall IsMouseOnScrollDown(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX > pThis->nScrollBarX && nMouseX < pThis->nScrollBarX + 0x10) {
       int nScrollDownBtnBottom;
       nScrollDownBtnBottom = pThis->nScrollBarY + pThis->nScrollBarTileCount * 0xc;
@@ -276,8 +277,8 @@ BOOL __thiscall IsMouseOnScrollDown(::ListBoxImplementation * pThis, D2UIMouseMs
 
 // 1.14d mac: 000c12ec
 BOOL __thiscall IsMouseOnScrollTrack(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX > pThis->nScrollBarX && nMouseX < pThis->nScrollBarX + 0x10 && nMouseY < (int)(pThis->nScrollBarY - 0xc + pThis->nScrollBarTileCount * 0xc) && nMouseY > pThis->nScrollBarY) {
       return 1;
     }
@@ -287,8 +288,8 @@ BOOL __thiscall IsMouseOnScrollTrack(::ListBoxImplementation * pThis, D2UIMouseM
 
 // IsMouseInBounds as OnMouseMove and OnMouseDown expand it (the Mac calls it there).
 static inline BOOL IsMouseInBoundsInline(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    uint32_t nMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    uint32_t nMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if ((int)nMouseX > pThis->nPosX && (int)nMouseX < pThis->nWidth + pThis->nPosX && (int)nMouseY > pThis->nPosY && (int)nMouseY < pThis->nHeight + pThis->nPosY) {
       return 1;
     }
@@ -387,11 +388,11 @@ int __thiscall OnRightArrow(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * 
 
 // 1.14d mac: 000c1626
 int __thiscall HitTestItem(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    if (pMsg->uLParam.sMousePos.nMouseX > pThis->nScrollBarX - 0xf || !pThis->pfnOnItemActivated) {
+    if (::D2Client::UI::Layout::MsgX(pMsg) > pThis->nScrollBarX - 0xf || !pThis->pfnOnItemActivated) {
       return -1;
     }
 
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     int nRowY = 0;
     for (int i = pThis->nFirstVisibleIndex; i < pThis->nItemCount; i++) {
       int nRowTop = nRowY;
@@ -548,7 +549,7 @@ void __thiscall Draw(::ListBoxImplementation * pThis) {
     pThis->nDrawCount++;
 
     D2UIMouseMsgStrc tMsg;
-    const uint32_t nMousePos = (uint16_t)Cursor::GetMouseX() | ((uint32_t)(uint16_t)Cursor::GetMouseY() << 16);
+    const uint32_t nMousePos = (uint16_t)::D2Client::UI::Layout::UiMouseX() | ((uint32_t)(uint16_t)::D2Client::UI::Layout::UiMouseY() << 16);
     tMsg.uLParam.nLParam = nMousePos;
     const int nMouseX = (uint16_t)nMousePos;
     const int nMouseY = nMousePos >> 16;
@@ -567,7 +568,7 @@ void __thiscall Draw(::ListBoxImplementation * pThis) {
 
 // 1.14d mac: 000c1334
 int __thiscall HandleScrollTrackClick(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     uint16_t nItemCount = pThis->nItemCount;
     int32_t nTop = pThis->nScrollBarY;
     if (nItemCount && pThis->nVisibleRows <= nItemCount && nMouseY - nTop > 0) {
@@ -621,8 +622,8 @@ int __thiscall OnMouseDown(::ListBoxImplementation * pThis, D2UIMouseMsgStrc * p
     }
 
     pThis->bMouseDown = 1;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX > pThis->nScrollBarX && nMouseX < pThis->nScrollBarX + 0x10 && nMouseY > pThis->nScrollBarY - 0xc && nMouseY < pThis->nScrollBarY) {
       pThis->bScrollUpPressed = 1;
       pThis->nScrollRepeatCount = 0;

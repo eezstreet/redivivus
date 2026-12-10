@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/MiniPanel.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -427,8 +428,8 @@ void __stdcall INPUT_MiniPanelMouseUp(D2UIMouseMsgStrc * pMsg) {
     if (!gnMiniPanelMouseOverButton) {
       uint32_t nButtonId;
       pPlayer = UNIT::Player::GetPlayerUnit_UI();
-      nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-      nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+      nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+      nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
       nCenterX = 0;
       for (nButtonFrame = 0; nButtonFrame < nButtonCount; nButtonFrame++) {
         gnMiniPanelButtonState[nButtonFrame] = 0;
@@ -507,9 +508,9 @@ void __stdcall INPUT_MiniPanelMouseDown(D2UIMouseMsgStrc * pMsg) {
     }
 
     int32_t nMouseY;
-    nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     int32_t nMouseX;
-    nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     int nOffsetX;
     nOffsetX = 0;
     uint32_t bBeltHover;
@@ -650,8 +651,8 @@ void __stdcall SetupMiniPanel() {
 
 BOOL __stdcall WAYPOINT_IsMouseInMiniPanel() {
     int nButtonCount;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     BOOL bFlagSet = ui::GetUIFlag(eD2UIvars::UI_WAYPOINT);
     if (bFlagSet) {
       int nPanelX;
@@ -757,8 +758,8 @@ static void __stdcall MINIPANEL_ShowTooltip(int32_t nX, int32_t nY, int32_t nBut
 
 // 1.14d mac: 000db141
 static void MINIPANEL_HandleMouseHover(int32_t nLayout) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     int nOffsetX = 0;
     int nButtonCount = 8;
     if (gbMiniPanelSinglePlayer) {
@@ -792,6 +793,15 @@ void __stdcall DRAW_UI_MiniPanel() {
     int nButtonX;
     BOOL bLeftOpen = IsLeftScreenOpen();
     BOOL bRightOpen = IsRightScreenOpen();
+    if (::D2Client::UI::Layout::WideWorld()) {
+      // The panels are at the screen's edges and the bar in the middle: the mini panel has nothing to make room for.
+      // The belt's rows still open in the middle of the bar, so that stays.
+      const BOOL bBeltRows = (ui::GetUIFlag(eD2UIvars::UI_BELTROWS) || Panel::PANEL_GetBeltSlotHoverFlag()) && Panel::PANEL_CheckBeltUseBlocked() > 1;
+      bLeftOpen = 0;
+      bRightOpen = bBeltRows;
+      gnMiniPanelLeftScreen = 0;
+      gnMiniPanelRightScreen = bBeltRows;
+    }
     if (bLeftOpen && !bRightOpen) {
       memset(&sGfxData, 0, sizeof(sGfxData));
       sGfxData.pDC6 = gpMiniPanelBackgroundDC6;
@@ -829,8 +839,8 @@ void __stdcall DRAW_UI_MiniPanel() {
       MINIPANEL_HandleMouseHover(1);
       gnMiniPanelMouseOverButton = 0;
     } else {
-      Cursor::GetMouseX();
-      Cursor::GetMouseY();
+      ::D2Client::UI::Layout::UiMouseX();
+      ::D2Client::UI::Layout::UiMouseY();
       gnMiniPanelMouseOverButton = 1;
     }
 }

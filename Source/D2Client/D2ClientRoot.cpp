@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/D2ClientRoot.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -1009,15 +1010,15 @@ void __stdcall dSceneTransitionDraw() {
     }
 
     int nTimeRemaining = gdwWarpFadeExpireTime - dwTickCount; // steer-ok: the original computes the remaining time before the border-type call
-    int nYEnd = UI::Inv::ScreenSizeY - 0x2f; // steer-ok: the asm stores ScreenSizeY-0x2f to the frame before the border-type call
+    int nYEnd = ::D2Client::UI::Layout::WorldBottom(0x2f); // steer-ok: the asm stores ScreenSizeY-0x2f to the frame before the border-type call
     int32_t nXStart = 0;
-    int nXEnd = UI::ui::ScreenSizeX;
-    switch (UI::Path::DRAW_GetTypeOfBorder()) {
+    int nXEnd = ::D2Client::UI::Layout::WorldW();
+    switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
       case 1:
-        nXEnd -= UI::ui::ScreenSizeX / 2;
+        nXEnd -= ::D2Client::UI::Layout::PanelWidth();
         break;
       case 2:
-        nXStart = UI::ui::ScreenSizeX / 2;
+        nXStart = ::D2Client::UI::Layout::PanelWidth();
         break;
     }
 

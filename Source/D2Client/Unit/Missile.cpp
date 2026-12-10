@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Unit/Missile.h"
 #include "Source/D2Client/D2ClientRoot.h"
 #include "Source/D2Client/D2ClientStrc.h"
@@ -4971,9 +4972,9 @@ void __fastcall MISSILE_CltDoFn02_GroundSplat(D2UnitStrc * pUnit) {
     }
 
     int nScreenX = D2Common::Units::GetScreenX(pUnit) - UI::Path::DRAW_GetWorldOffsetX();
-    if (nScreenX >= 0 && nScreenX <= UI::SpellSel::WindowSizeX) {
+    if (nScreenX >= 0 && nScreenX <= ::D2Client::UI::Layout::WorldW()) {
       int nScreenY = D2Common::Units::GetScreenY(pUnit) - UI::Path::DRAW_GetWorldOffsetY();
-      if (nScreenY >= 0 && nScreenY <= UI::ui::WindowSizeY + 0x40) {
+      if (nScreenY >= 0 && nScreenY <= ::D2Client::UI::Layout::WorldBottom(0x28) + 0x40) {
         D2Common::Units::Missile::SetCurrentFrame(pUnit, 0x80);
         MISSILE_CltDoFn01_BasicMissile(pUnit);
         return;

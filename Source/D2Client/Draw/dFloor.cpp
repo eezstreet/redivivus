@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/Draw.h"
 #include "Source/D2Client/D2GameViewStrc.h"
 #include "Source/D2Client/Game/Env.h"
@@ -115,11 +116,11 @@ static void __stdcall GetIntensityFlagsForTile(int32_t nTileX, int32_t nTileY, i
 static void __stdcall DRAW_CalcRoofLightGridOrtho(int32_t nScreenX, int32_t nScreenY, int32_t bBorderOnly, D2GfxLightExStrc * pLightEntry, int32_t nSplitSide) {
     switch (nSplitSide) {
       case 1:
-        nScreenX -= UI::ui::ScreenSizeX / 4;
+        nScreenX -= ::D2Client::UI::Layout::PanelShift();
         break;
 
       case 2:
-        nScreenX += UI::ui::ScreenSizeX / 4;
+        nScreenX += ::D2Client::UI::Layout::PanelShift();
         break;
     }
 
@@ -146,11 +147,11 @@ void __stdcall DRAW_CalcRoofLightOrtho(D2GfxLightExStrc * pLightGrid, int32_t nS
     D2GfxLightExStrc* pCurLight = pLightGrid;
     switch (nSplitSide) {
       case 1:
-        nScreenX += -(UI::ui::ScreenSizeX / 4);
+        nScreenX += -(::D2Client::UI::Layout::PanelShift());
         break;
 
       case 2:
-        nScreenX += UI::ui::ScreenSizeX / 4;
+        nScreenX += ::D2Client::UI::Layout::PanelShift();
         break;
     }
 
@@ -180,11 +181,11 @@ static void __stdcall DRAW_CalcRoofLightGridPerspective(int32_t nTileX, int32_t 
     int nScreenHalfAdj = 0;
     switch (nSplitSide) {
       case 1:
-        nScreenHalfAdj = -(UI::ui::ScreenSizeX / 4);
+        nScreenHalfAdj = -(::D2Client::UI::Layout::PanelShift());
         break;
 
       case 2:
-        nScreenHalfAdj = UI::ui::ScreenSizeX / 4;
+        nScreenHalfAdj = ::D2Client::UI::Layout::PanelShift();
         break;
     }
 
@@ -211,11 +212,11 @@ void __stdcall DRAW_CalcRoofLightPerspective(D2GfxLightExStrc * pLightGrid, int3
     int nScreenHalfAdj = 0;
     switch (nSplitSide) {
       case 1:
-        nScreenHalfAdj = -(UI::ui::ScreenSizeX / 4);
+        nScreenHalfAdj = -(::D2Client::UI::Layout::PanelShift());
         break;
 
       case 2:
-        nScreenHalfAdj = UI::ui::ScreenSizeX / 4;
+        nScreenHalfAdj = ::D2Client::UI::Layout::PanelShift();
         break;
     }
 
@@ -365,7 +366,7 @@ void __thiscall DrawFloorByViewAndFloor(D2DrawFloorStrc * pDrawFloor, D2GameView
     pDrawFloor->bWeatherSplashEnabled = 0;
     pDrawFloor->nRecordingRelated = 0;
     pDrawFloor->uWeatherRelated = (int)(D2Client::Draw::Weather::WEATHER_FloatPassthrough() * 1000.0);
-    uint32_t nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    uint32_t nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     pDrawFloor->nWindowBorderType = nBorderType;
     pDrawFloor->pGameView = pGameView;
 
@@ -481,7 +482,7 @@ void __fastcall dRoofDraw(D2GameViewStrc * pGameView) {
     int nOffsetX = 0x50 - pGameView->nCenterX;
     int nOffsetY = -0x50 - pGameView->nCenterY;
     uint32_t nCellCount = pGameView->sWall2.nWall2GridDim * pGameView->sWall2.nWall2GridDim;
-    uint32_t nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    uint32_t nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     D2GfxLightExStrc aRoofLightGrid8x8[64];
     D2GfxLightExStrc aRoofLightGrid6x6[36];
 

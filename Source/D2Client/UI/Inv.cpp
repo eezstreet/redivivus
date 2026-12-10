@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Inv.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/D2IniConfigStrc.h"
@@ -430,16 +431,16 @@ static void __stdcall INV_DrawGridPlacementHighlight(D2InventoryStrc * pInventor
     if (gpInventoryContextUi < 0 || gaInventorySelectState < 0) {
       return;
     }
-    if (g_nCurrentInventoryPage == 1 && Cursor::GetMouseX() < ui::ScreenSizeX / 2) {
+    if (g_nCurrentInventoryPage == 1 && ::D2Client::UI::Layout::UiMouseX() < ui::ScreenSizeX / 2) {
       return;
     }
-    if (Cursor::GetMouseY() >= ScreenSizeY - 0x27) {
+    if (::D2Client::UI::Layout::UiMouseY() >= ScreenSizeY - 0x27) {
       return;
     }
-    if (g_nCurrentInventoryPage == 0x13 && Cursor::GetMouseX() < ui::ScreenSizeX / 2) {
+    if (g_nCurrentInventoryPage == 0x13 && ::D2Client::UI::Layout::UiMouseX() < ui::ScreenSizeX / 2) {
       return;
     }
-    if (Cursor::GetMouseY() >= ScreenSizeY - 0x27) {
+    if (::D2Client::UI::Layout::UiMouseY() >= ScreenSizeY - 0x27) {
       return;
     }
 
@@ -1150,9 +1151,9 @@ void __stdcall DRAW_UI_InventoryContent(D2UnitStrc * pUnit) {
       return;
     }
 
-    nColorIndex = Cursor::GetMouseX();
+    nColorIndex = ::D2Client::UI::Layout::UiMouseX();
     int nMouseYPos;
-    nMouseYPos = Cursor::GetMouseY();
+    nMouseYPos = ::D2Client::UI::Layout::UiMouseY();
     switch (g_nCurrentInventoryPage) {
       case 0xb:
         if (CurrentInventoryPage == eInventoryPage::INVPAGE_TRADEGRID1) {
@@ -1214,13 +1215,13 @@ static uint32_t __fastcall ITEM_CanTheseBeSocketed(D2UnitStrc * pUnit, D2UnitStr
 }
 
 static void INV_DrawBodySlotCursorHighlight(D2InventoryStrc * pInventory) {
-    if (g_nCurrentInventoryPage == 1 && Cursor::GetMouseX() < ui::ScreenSizeX / 2) {
+    if (g_nCurrentInventoryPage == 1 && ::D2Client::UI::Layout::UiMouseX() < ui::ScreenSizeX / 2) {
       return;
     }
-    if (Cursor::GetMouseY() >= ScreenSizeY - 0x27) {
+    if (::D2Client::UI::Layout::UiMouseY() >= ScreenSizeY - 0x27) {
       return;
     }
-    if (Cursor::GetMouseX() < ui::ScreenSizeX / 2) {
+    if (::D2Client::UI::Layout::UiMouseX() < ui::ScreenSizeX / 2) {
       gnInvBodySlotUnderCursor = 0;
       return;
     }
@@ -2557,8 +2558,8 @@ static D2UnitStrc * GetSetItem(int32_t nId, D2InventoryStrc * pInventory) {
 
 // 1.14d mac: 000b679b
 static D2_INLINE BOOL __stdcall INV_IsMouseInRect(int32_t nLeftX, int32_t nBottomY, int32_t nWidth, int32_t nHeight) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nLeftX && nMouseX <= nLeftX + nWidth && nMouseY >= nBottomY - nHeight && nMouseY <= nBottomY) {
       return 1;
     }
@@ -2887,8 +2888,8 @@ static void __stdcall INV_HandleHighResDropClick(int32_t nMouseY, D2UIMouseMsgSt
 
 // 1.14d mac: 000b5231
 void __stdcall INV_HandleInventoryRightClick(D2UIMouseMsgStrc * pMsg) {
-    int32_t nY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     gbInvPanelButtonPressed = 0;
     gnInvUnusedClearedOnClick = 0;
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
@@ -3063,8 +3064,8 @@ void __stdcall INV_HandleMouseMove(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    const int nX = pMsg->uLParam.sMousePos.nMouseX;
-    const int nY = pMsg->uLParam.sMousePos.nMouseY;
+    const int nX = ::D2Client::UI::Layout::MsgX(pMsg);
+    const int nY = ::D2Client::UI::Layout::MsgY(pMsg);
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
     InitializeiInventoryPages();
     D2InventoryStrc* pInventory = pPlayer->pInventory;
@@ -3846,8 +3847,8 @@ void __stdcall INV_HandleShopMouseMove(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     gnInvMouseX = nMouseX;
     gnInvMouseY = nMouseY;
     D2UnitStrc* pUnit = Cursor::GetCursorItem();
@@ -3876,13 +3877,21 @@ void __stdcall INV_HandleShopMouseMove(D2UIMouseMsgStrc * pMsg) {
       }
     }
 
+    // Off the shop's grid: nothing of the shop is under the pointer any more, or a click would still act on the item
+    // that was last hovered.
+    if (!(nMouseX >= pNpcInventoryScreenCoordinates.nLeft && nMouseX <= pNpcInventoryScreenCoordinates.nRight && nMouseY >= pNpcInventoryScreenCoordinates.nTop && nMouseY <= pNpcInventoryScreenCoordinates.nBottom)) {
+      gbInvItemUnderCursorExists = 0;
+      gbInvBodySlotUnderCursorExists = 0;
+      gpInvHoveredItem = 0;
+      pItemToDescribe = 0;
+    }
     INV_HandleMouseMove(pUnderMouse);
 }
 
 // 1.14d mac: 000b7515
 void __stdcall INV_HandleShopLeftClick(D2UIMouseMsgStrc * pMsg) {
-    const int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    const int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    const int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    const int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     gbInvPanelButtonPressed = 0;
     gnInvUnusedClearedOnClick = 0;
     if (Cursor::GetCursorItem()) {
@@ -4030,8 +4039,8 @@ void __stdcall INV_HandleShopReturnAction() {
       return;
     }
 
-    int32_t nMouseX = Cursor::GetMouseX();
-    nItemType = Cursor::GetMouseY();
+    int32_t nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    nItemType = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= pNpcInventoryGridScreenCoordinates.nPixelLeft && nMouseX <= pNpcInventoryGridScreenCoordinates.nRight && nItemType >= pNpcInventoryGridScreenCoordinates.nTop && nItemType <= pNpcInventoryGridScreenCoordinates.nBottom)) {
       return;
     }
@@ -4041,8 +4050,8 @@ void __stdcall INV_HandleShopReturnAction() {
 }
 
 BOOL __stdcall INV_HandleInventoryMouseMove(D2UIMouseMsgStrc * pMsg) {
-    int nX = pMsg->uLParam.sMousePos.nMouseX;
-    int nY = pMsg->uLParam.sMousePos.nMouseY;
+    int nX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nY = ::D2Client::UI::Layout::MsgY(pMsg);
     gnInvMouseX = nX;
     gnInvMouseY = nY;
     if (nX >= pInventoryScreenCoordinates.nLeft && nX < pInventoryScreenCoordinates.nRight && nY >= pInventoryScreenCoordinates.nTop && nY <= pInventoryScreenCoordinates.nBottom) {
@@ -4055,8 +4064,8 @@ BOOL __stdcall INV_HandleInventoryMouseMove(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000b7b3c
 BOOL __stdcall INV_HandleInventoryLeftClick(D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     gnInvMouseX = nMouseX;
     gnInvMouseY = nMouseY;
     pMsg->bHandled = 1;
@@ -4080,8 +4089,8 @@ BOOL __stdcall INV_HandleInventoryLeftClick(D2UIMouseMsgStrc * pMsg) {
 }
 
 BOOL __fastcall INV_HandleInventoryLeftDown(D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
-    uint32_t nCursorX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    uint32_t nCursorX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
@@ -4205,8 +4214,8 @@ void __stdcall INV_HandleTradeMouseMove(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    gnInvMouseX = (int)pMsg->uLParam.sMousePos.nMouseX;
-    gnInvMouseY = (int)pMsg->uLParam.sMousePos.nMouseY;
+    gnInvMouseX = (int)::D2Client::UI::Layout::MsgX(pMsg);
+    gnInvMouseY = (int)::D2Client::UI::Layout::MsgY(pMsg);
     if (gnInvMouseX >= pInventoryScreenCoordinates.nLeft && gnInvMouseX < pInventoryScreenCoordinates.nRight && gnInvMouseY >= pInventoryScreenCoordinates.nTop && gnInvMouseY <= pInventoryScreenCoordinates.nBottom || gnInvMouseX > pTradePage2GridScreenCoordinates.nPixelLeft && gnInvMouseX < pTradePage2GridScreenCoordinates.nRight && gnInvMouseY >= pTradePage2GridScreenCoordinates.nTop && gnInvMouseY <= pTradePage2GridScreenCoordinates.nBottom || gnInvMouseX > pTradePage1GridScreenCoordinates.nPixelLeft && gnInvMouseX < pTradePage1GridScreenCoordinates.nRight && gnInvMouseY >= pTradePage1GridScreenCoordinates.nTop && gnInvMouseY <= pTradePage1GridScreenCoordinates.nBottom) {
       INV_HandleMouseMove(pMsg);
       return;
@@ -4225,9 +4234,9 @@ void __stdcall INV_HandleTradeLeftClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     int32_t nMouseY;
-    nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     int32_t nMouseX;
-    nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     gnInvMouseX = nMouseX;
     gnInvMouseY = nMouseY;
     gbInvPanelButtonPressed = 0;
@@ -4471,8 +4480,8 @@ void __stdcall INV_HandleStashMouseMove(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    gnInvMouseX = (int)pMsg->uLParam.sMousePos.nMouseX;
-    gnInvMouseY = (int)pMsg->uLParam.sMousePos.nMouseY;
+    gnInvMouseX = (int)::D2Client::UI::Layout::MsgX(pMsg);
+    gnInvMouseY = (int)::D2Client::UI::Layout::MsgY(pMsg);
     if (gnInvMouseX < pInventoryScreenCoordinates.nLeft || gnInvMouseX >= pInventoryScreenCoordinates.nRight || gnInvMouseY < pInventoryScreenCoordinates.nTop || gnInvMouseY > pInventoryScreenCoordinates.nBottom) {
       if (!IsInBankPageScreenRange(gnInvMouseX, gnInvMouseY)) {
         gbInvItemUnderCursorExists = 0;
@@ -4497,9 +4506,9 @@ void __stdcall INV_HandleStashLeftClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     uint32_t uMouseX;
-    uMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
+    uMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
     uint32_t uMouseY;
-    uMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    uMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     gbInvPanelButtonPressed = 0;
     gnInvUnusedClearedOnClick = 0;
     gnInvMouseX = uMouseX;
@@ -4779,8 +4788,8 @@ void __stdcall INV_HandleCubeMouseMove(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    gnInvMouseX = (int)pMsg->uLParam.sMousePos.nMouseX;
-    gnInvMouseY = (int)pMsg->uLParam.sMousePos.nMouseY;
+    gnInvMouseX = (int)::D2Client::UI::Layout::MsgX(pMsg);
+    gnInvMouseY = (int)::D2Client::UI::Layout::MsgY(pMsg);
     if (INV_IsPointInBox(gnInvMouseX, gnInvMouseY, pInventoryScreenCoordinates.nLeft, pInventoryScreenCoordinates.nRight, pInventoryScreenCoordinates.nTop, pInventoryScreenCoordinates.nBottom)
         || INV_IsPointInBox(gnInvMouseX, gnInvMouseY, pTransmogrifyBoxGridScreenCoordinates.nPixelLeft, pTransmogrifyBoxGridScreenCoordinates.nRight, pTransmogrifyBoxGridScreenCoordinates.nTop, pTransmogrifyBoxGridScreenCoordinates.nBottom)) {
       INV_HandleMouseMove(pMsg);
@@ -4801,8 +4810,8 @@ void __stdcall INV_HandleCubeLeftClick(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
     gbInvPanelButtonPressed = 0;
     gnInvUnusedClearedOnClick = 0;
     gnInvMouseX = nMouseX;
@@ -5114,8 +5123,8 @@ void __stdcall INV_SwapWeaponSet() {
 }
 
 D2_INLINE BOOL __stdcall INV_IsMouseInRectLTRB(int32_t nLeft, int32_t nTop, int32_t nRight, int32_t nBottom) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nLeft && nMouseX <= nRight && nMouseY >= nTop && nMouseY <= nBottom) {
       return 1;
     }
@@ -5737,8 +5746,8 @@ void __stdcall INV_HandleMercInvLeftDown(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 0;
     nScreenBottom = ScreenSizeY - 0x31;
     nScreenHalfWidth = ui::ScreenSizeX / 2;
-    nMouseX = Cursor::GetMouseX();
-    nMouseY = Cursor::GetMouseY();
+    nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= 0 && nMouseX <= nScreenHalfWidth && nMouseY >= 0 && nMouseY <= nScreenBottom)) {
       return;
     }
@@ -5747,8 +5756,8 @@ void __stdcall INV_HandleMercInvLeftDown(D2UIMouseMsgStrc * pMsg) {
     nScreenBottom = gnPanelOffsetX + 0x130;
     nScreenHalfWidth = gnPanelOffsetY - 0x5f + ScreenSizeY;
     nMouseX = gnPanelOffsetX + 0x110;
-    nCurMouseX = Cursor::GetMouseX();
-    nCurMouseY = Cursor::GetMouseY();
+    nCurMouseX = ::D2Client::UI::Layout::UiMouseX();
+    nCurMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nCurMouseX >= nMouseX && nCurMouseX <= nScreenBottom && nCurMouseY >= nScreenHalfWidth && nCurMouseY <= nMouseY) {
       gnInvMercBodySlot2 = 1;
       pMsg->bHandled = 1;
@@ -5851,8 +5860,8 @@ void __stdcall INV_HandleMercInvMouseMove(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 0;
     int nScreenBottom = ScreenSizeY - 0x31;
     int nScreenHalfWidth = ui::ScreenSizeX / 2;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX < 0 || nMouseX > nScreenHalfWidth || nMouseY < 0 || nMouseY > nScreenBottom) {
       return;
     }
@@ -5930,8 +5939,8 @@ void __stdcall INV_DrawRecipeScroll() {
 void __stdcall INV_HandleRecipeScrollClick(D2UIMouseMsgStrc * pMsg) {
     int nBottomBound = ScreenSizeY - 0x31;
     int nRightBound = ui::ScreenSizeX / 2;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= 0 && nMouseX <= nRightBound && nMouseY >= 0 && nMouseY <= nBottomBound)) {
       return;
     }
@@ -7090,7 +7099,7 @@ void __stdcall LoadItemDesc(D2UnitStrc * pUnit, int32_t bUsePlayer) {
           D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(D2Lang::StrTable::strtable::GetLocaleString(wStringId), ui::ScreenSizeX - gnPanelOffsetX - 0xde, ScreenSizeY + (gnPanelOffsetY - 0x59), 0, 1);
         }
 
-        if (Fog::D2CheckExpansionGame() && GAME::Game::CLIENT_CheckExpansion() && INV_IsMouseOverWeaponSwapSlot(Cursor::GetMouseX(), Cursor::GetMouseY())) {
+        if (Fog::D2CheckExpansionGame() && GAME::Game::CLIENT_CheckExpansion() && INV_IsMouseOverWeaponSwapSlot(::D2Client::UI::Layout::UiMouseX(), ::D2Client::UI::Layout::UiMouseY())) {
           uint16_t wszWeaponSwapTip[0x200];
           Fog::File::CONTAINER_InitializeBuffer(wszWeaponSwapTip, 2, 0x200, D2Lang::Unicode::UNISYS::STRING_ZeroOneWCHAR);
           D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszWeaponSwapTip, D2Lang::StrTable::strtable::GetLocaleString(0x58c6));
@@ -7103,7 +7112,7 @@ void __stdcall LoadItemDesc(D2UnitStrc * pUnit, int32_t bUsePlayer) {
           }
 
           int nTipX = 0x170;
-          if (Cursor::GetMouseX() > gnPanelOffsetX + 500) {
+          if (::D2Client::UI::Layout::UiMouseX() > gnPanelOffsetX + 500) {
             nTipX = 600;
           }
 
@@ -7502,12 +7511,15 @@ void __stdcall DRAW_UI_Inventory() {
     static uint32_t gShopItemNameOffsetB = 0x4; D2_STATIC_GUARD(gShopItemNameOffsetB, "D2Client::UI::Inv::DRAW_UI_Inventory::gShopItemNameOffsetB");
     static uint32_t gShopItemNameOffsetA = -0x5; D2_STATIC_GUARD(gShopItemNameOffsetA, "D2Client::UI::Inv::DRAW_UI_Inventory::gShopItemNameOffsetA");
     static uint32_t gShopItemNameOffsetX = 0x4; D2_STATIC_GUARD(gShopItemNameOffsetX, "D2Client::UI::Inv::DRAW_UI_Inventory::gShopItemNameOffsetX");
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (g_nCurrentInventoryPage == 10) {
       return;
     }
 
+    // Redivivus: on a screen larger than the canvas the left panels (shop, stash, cube, trade) and the right ones
+    // (the inventory) are drawn at their own edges (UI/UiLayout.h).
+    ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
     if (g_nCurrentInventoryPage >= 1 && g_nCurrentInventoryPage <= 9) {
       if (GetTickCount() > gnInvShopPage) {
         gnInvShopPage = 0;
@@ -7628,8 +7640,8 @@ void __stdcall DRAW_UI_Inventory() {
         D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nButtonX, INV_GetGoldButtonY(), -1, DRAW_SOLID, nullptr);
 
         DRAW_UI_INVENTORY_Gold(0);
-        int nCursorX = Cursor::GetMouseX();
-        int nCursorY = Cursor::GetMouseY();
+        int nCursorX = ::D2Client::UI::Layout::UiMouseX();
+        int nCursorY = ::D2Client::UI::Layout::UiMouseY();
         int nButtonLeft = !GAME::Game::CLIENT_CheckExpansion() ? gnPanelOffsetX + 0x113 : gnPanelOffsetX + 0x110;
         if (nCursorX >= nButtonLeft && nCursorX <= INV_GetGoldButtonX() + 0x28 && nCursorY >= INV_GetGoldButtonY() - 0x23 && nCursorY <= INV_GetGoldButtonY() + 5) {
           uint16_t* pwszText = D2Lang::StrTable::strtable::GetLocaleString(0x1030);
@@ -7639,6 +7651,7 @@ void __stdcall DRAW_UI_Inventory() {
       }
     }
 
+    sRegion.Set(::D2Client::UI::Layout::REGION_RIGHT);
     sGfxData.pDC6 = Panel::InvChar;
     sGfxData.nFrameNumber = 4;
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, ui::ScreenSizeX - gnPanelOffsetX - 0x140, ScreenSizeY + gnPanelOffsetY - 0xe0, -1, DRAW_SOLID, nullptr);
@@ -7759,6 +7772,7 @@ void __stdcall DRAW_UI_Inventory() {
       }
     }
 
+    sRegion.Set(::D2Client::UI::Layout::REGION_LEFT);
     if (g_nCurrentInventoryPage == 11 && gpInvShopTabImage) {
       sGfxData.pDC6 = gpInvShopTabImage;
       sGfxData.nFrameNumber = 0;
@@ -7849,6 +7863,7 @@ void __stdcall DRAW_UI_Inventory() {
       D2Win::Src::D2WinFont::DRAW_text(wszGold, gnPanelOffsetX - D2Win::Src::D2WinFont::DRAW_text0(wszGold) + 0x124, 0xf2 - gnPanelOffsetY, 0, 0);
     }
 
+    sRegion.Set(::D2Client::UI::Layout::REGION_RIGHT);
     uint8_t nPrevPage = CurrentInventoryPage;
     CurrentInventoryPage = 0;
     DRAW_UI_InventoryContent(UNIT::Player::GetPlayerUnit_UI());
@@ -7856,7 +7871,9 @@ void __stdcall DRAW_UI_Inventory() {
 
     InitInventory();
     if (g_nCurrentInventoryPage >= 1 && g_nCurrentInventoryPage <= 9) {
+      sRegion.Set(::D2Client::UI::Layout::REGION_LEFT);  // the buy / sell / repair buttons are on the NPC's side
       INV_DrawNpcButtonTooltip();
+      sRegion.Set(::D2Client::UI::Layout::REGION_RIGHT);
     }
     DRAW_UI_INVENTORY_Gold(1);
 
@@ -7864,6 +7881,8 @@ void __stdcall DRAW_UI_Inventory() {
     sGfxData.nFrameNumber = (gbInvPanelButtonPressed != 0) + 10;
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, ui::ScreenSizeX - gnPanelOffsetX - 0x12e, ScreenSizeY + gnPanelOffsetY - 0x40, -1, DRAW_SOLID, nullptr);
 
+    // The tooltips are built from the hovered item's slot in canvas coordinates: in the region of the panel the pointer is on.
+    sRegion.Set(::D2Client::UI::Layout::PointerRegion());
     D2UnitStrc* pDescUnit = UNIT::Player::GetPlayerUnit_UI();
     BOOL bOtherUnit = 0;
     if (g_nCurrentInventoryPage >= 1 && g_nCurrentInventoryPage <= 9 && nMouseX < ui::ScreenSizeX / 2) {
@@ -8375,9 +8394,9 @@ void __stdcall ClickItemHandler(D2UIMouseMsgStrc * pMsg) {
     }
 
     int32_t nMouseY;
-    nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     int32_t nMouseX;
-    nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     if (nMouseX > ui::ScreenSizeX) {
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;
@@ -8595,8 +8614,8 @@ void __stdcall INPUT_InventoryRightClick(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
     D2UnitStrc* pPlayerUnit = UNIT::Player::GetPlayerUnit_UI();
     InitializeiInventoryPages();
     D2InventoryStrc* pInventory = pPlayerUnit->pInventory;
@@ -8730,9 +8749,9 @@ void __stdcall INV_HandleRightClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     int32_t nMouseX;
-    nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     int32_t nMouseY;
-    nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX >= pInventoryGridScreenCoordinated.nPixelLeft && nMouseX <= pInventoryGridScreenCoordinated.nRight && nMouseY >= pInventoryGridScreenCoordinated.nTop && nMouseY <= pInventoryGridScreenCoordinated.nBottom) {
       INPUT_InventoryRightClick(pMsg);
       return;
@@ -8828,8 +8847,8 @@ void __stdcall INV_HandleRightClick(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000b6d92
 void __stdcall INPUT_InventoryLeftClick(D2UIMouseMsgStrc * pMsg) {
-    const int x = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
-    const int y = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    const int x = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    const int y = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (g_nCurrentInventoryPage != 0 && g_nCurrentInventoryPage != 1 && g_nCurrentInventoryPage != 3 && g_nCurrentInventoryPage != 2 && g_nCurrentInventoryPage != 4) {
       goto consume_click;
     }
@@ -9006,8 +9025,8 @@ click_outside:
 
 // 1.14d mac: 000b7ac5
 BOOL __stdcall INPUT_InventoryMouseMove(D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
-    int32_t nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    int32_t nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    int32_t nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     gnInvMouseX = nMouseX;
     gnInvMouseY = nMouseY;
     pMsg->bHandled = 1;
@@ -9028,8 +9047,8 @@ void __stdcall INPUT_TradeScreenLeftClick(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    const int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    const int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    const int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    const int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     gnInvMouseX = nMouseX;
     gnInvMouseY = nMouseY;
     if (!Panel::PANEL_CalculateBeltSlotIndex(pMsg) && INV_IsMouseOverCloseButton(nMouseX, nMouseY)) {
@@ -9120,8 +9139,8 @@ void __stdcall INPUT_StashLeftClick(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    const int32_t nY = pMsg->uLParam.sMousePos.nMouseY;
-    const int32_t nX = pMsg->uLParam.sMousePos.nMouseX;
+    const int32_t nY = ::D2Client::UI::Layout::MsgY(pMsg);
+    const int32_t nX = ::D2Client::UI::Layout::MsgX(pMsg);
     gnInvMouseX = nX;
     gnInvMouseY = nY;
     if ((!Panel::PANEL_GetBeltSlotHoverFlag() || !Panel::PANEL_CalculateBeltSlotIndex(pMsg)) && INV_IsMouseOverCloseButton(nX, nY)) {
@@ -9247,9 +9266,9 @@ void __stdcall INPUT_CubeLeftClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     int32_t nY;
-    nY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
     int32_t nX;
-    nX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
     gnInvMouseX = nX;
     gnInvMouseY = nY;
     BOOL bInRange;

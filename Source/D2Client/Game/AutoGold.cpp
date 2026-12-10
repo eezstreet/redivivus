@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/AutoGold.h"
 #include <cstdio>
 #include "Source/D2Client/D2Client.globals.h"
@@ -327,12 +328,12 @@ static BOOL AUTOGOLD_WorldToScreen(int32_t nWorldScreenX, int32_t nWorldScreenY,
       int nScreenX;
       int nScreenY;
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
-      switch (UI::Path::DRAW_GetTypeOfBorder()) {
+      switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nScreenX -= UI::ui::ScreenSizeX / 4;
+          nScreenX -= ::D2Client::UI::Layout::PanelShift();
           break;
         case 2:
-          nScreenX += UI::ui::ScreenSizeX / 4;
+          nScreenX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
       *pnX = nScreenX;

@@ -25,9 +25,11 @@ struct ClipRect {
 
 // nPanels: 0 full view, 1 left panel open, 2 right panel open (the screen-shift state).
 // Orthographic tile clip: 32 px of margin left and below, 47 px for the bottom panel.
-ClipRect OrthoClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels);
+// nUiWidth is the width of the HUD canvas whose halves the panels cover (0: the window's; a larger screen than the
+// 800x600 canvas has the panels on its sides). bFullHeight draws the world to the bottom of the window, behind the bar.
+ClipRect OrthoClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels, int32_t nUiWidth = 0, bool bFullHeight = false, bool bNoSideClip = false);
 // Perspective clip, with the half-width view shift in nXOffset.
-ClipRect PerspectiveClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels);
+ClipRect PerspectiveClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels, int32_t nUiWidth = 0, bool bFullHeight = false, bool bNoSideClip = false);
 
 // ---- Walls -------------------------------------------------------------------------------
 

@@ -349,7 +349,7 @@ static void __stdcall WALL2_DrawUnderFloorTiles(D2GameViewStrc * pViewData, D2Wa
       return;
     }
 
-    const int nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    const int nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     const int bPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
     const uint32_t dwTickCount = GetTickCount();
     for (D2Wall2DrawEntryStrc* pEntry = pWall2Cell->pUnderFloorList; pEntry; pEntry = pEntry->pNext) {
@@ -408,7 +408,7 @@ static void __stdcall WALL2_DrawUnderFloorTiles(D2GameViewStrc * pViewData, D2Wa
 
 // 1.14d mac: 00062b96
 D2_INLINE void __stdcall WALL2_DrawWallTilesWithAlpha(D2Wall2CellStrc * pWall2Cell, uint32_t eRenderPass, D2GameViewStrc * pCameraView) {
-    const int nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    const int nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     const int bPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
     const uint32_t dwTickCount = GetTickCount();
     const BOOL bIs3DEngine = D2gfx::D2GFX::IsAccelerated();
@@ -562,7 +562,7 @@ void __fastcall dShadowPass(D2GameViewStrc * pGameView) {
     int nGridCount = pGameView->sWall2.nWall2GridDim;
     nGridCount *= nGridCount;
     pWall2Entry = pGameView->sWall2.pWall2;
-    nScreenPanels = UI::Path::DRAW_GetTypeOfBorder();
+    nScreenPanels = UI::Path::DRAW_GetWorldTypeOfBorder();
     while (nGridCount) {
       nGridCount--;
       for (pShadowNode = pWall2Entry->pShadowPassList; pShadowNode; pShadowNode = pShadowNode->pNext) {

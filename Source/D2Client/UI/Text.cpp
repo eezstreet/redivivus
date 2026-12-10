@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Text.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/D2ClientRoot.h"
@@ -6535,21 +6536,21 @@ void __fastcall TEXT_DrawMonsterHoverText(D2UnitStrc * pUnit) {
     D2Common::Units::GetScreenCoords(pUnit, &ptScreenPos);
     ptScreenPos.y += -30 - gTextState.rcTextOverheadRect.top;
     ptScreenPos.x -= gTextState.rcTextOverheadRect.left;
-    switch (Path::DRAW_GetTypeOfBorder()) {
+    switch (Path::DRAW_GetWorldTypeOfBorder()) {
       case 1:
-        ptScreenPos.x -= ui::ScreenSizeX / 4;
+        ptScreenPos.x -= ::D2Client::UI::Layout::PanelShift();
         break;
       case 2:
-        ptScreenPos.x += ui::ScreenSizeX / 4;
+        ptScreenPos.x += ::D2Client::UI::Layout::PanelShift();
         break;
       case 3:
         return;
     }
 
-    if (ptScreenPos.y <= 0 || ptScreenPos.y >= Inv::ScreenSizeY) {
+    if (ptScreenPos.y <= 0 || ptScreenPos.y >= ::D2Client::UI::Layout::WorldH()) {
       return;
     }
-    if (ptScreenPos.x <= -100 || ptScreenPos.x >= ui::ScreenSizeX + 100) {
+    if (ptScreenPos.x <= -100 || ptScreenPos.x >= ::D2Client::UI::Layout::WorldW() + 100) {
       return;
     }
 
@@ -6600,21 +6601,21 @@ void __fastcall TEXT_DrawObjectHoverText(D2UnitStrc * pUnit) {
     D2Common::Units::GetScreenCoords(pUnit, &ptScreenPos);
     ptScreenPos.y += -10 - gTextState.rcTextOverheadRect.top;
     ptScreenPos.x -= gTextState.rcTextOverheadRect.left;
-    switch (Path::DRAW_GetTypeOfBorder()) {
+    switch (Path::DRAW_GetWorldTypeOfBorder()) {
       case 1:
-        ptScreenPos.x -= ui::ScreenSizeX / 4;
+        ptScreenPos.x -= ::D2Client::UI::Layout::PanelShift();
         break;
       case 2:
-        ptScreenPos.x += ui::ScreenSizeX / 4;
+        ptScreenPos.x += ::D2Client::UI::Layout::PanelShift();
         break;
       case 3:
         return;
     }
 
-    if (ptScreenPos.y <= 0 || ptScreenPos.y >= Inv::ScreenSizeY) {
+    if (ptScreenPos.y <= 0 || ptScreenPos.y >= ::D2Client::UI::Layout::WorldH()) {
       return;
     }
-    if (ptScreenPos.x <= -100 || ptScreenPos.x >= ui::ScreenSizeX + 100) {
+    if (ptScreenPos.x <= -100 || ptScreenPos.x >= ::D2Client::UI::Layout::WorldW() + 100) {
       return;
     }
 
@@ -6663,9 +6664,13 @@ void __fastcall TEXT_DrawMessageLogAndOverhead(D2GameViewStrc * pGameView) {
       gTextState.bTextOverheadActive = 0;
     }
 
+    // Redivivus: the hover text is on the world (the screen's coordinates); the NPC speech and the chat are on the
+    // bottom of the HUD canvas, the message log in its middle (UI/UiLayout.h).
+    ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_NONE);
     UNIT::CUnit::CUNIT_IterateServerUnitsWithCallback((fnUnitIterCallback)TEXT_DrawMonsterHoverText);
     UNIT::CUnit::CUNIT_IterateMissilesWithCallback((fnUnitIterCallback)TEXT_DrawObjectHoverText);
     UNIT::CUnit::CUNIT_IterateItemsWithCallback((fnUnitIterCallback)TEXT_DrawObjectHoverText);
+    sRegion.Set(::D2Client::UI::Layout::REGION_BAR);
     if (gTextState.bTextScrollBoxActive == 1 && gpTextScrollingBox && (gpTextScrollingBox->nState == 1 || !gpTextScrollingBox->nState)) {
       uint32_t bPlayerDead;
       nVisibleCount = TEXT_UpdateScrollingText(gTextState.bTextScrollBoxAnimating, gpTextScrollingBox);
@@ -6711,6 +6716,7 @@ void __fastcall TEXT_DrawMessageLogAndOverhead(D2GameViewStrc * pGameView) {
 
       nVisibleCount += bPopupAlive;
     }
+    sRegion.Set(::D2Client::UI::Layout::REGION_NONE);
     if (!nVisibleCount && gTextState.bTextScrollBoxActive == 1) {
       gTextState.bTextScrollBoxVisible = 0;
       gTextState.nTextNpcInteractGuid = 0;
@@ -6726,9 +6732,11 @@ void __fastcall TEXT_DrawMessageLogAndOverhead(D2GameViewStrc * pGameView) {
     gTextState.bTextScrollBoxAnimating = 0;
     BOOL bMsgLogOpen = ui::GetUIFlag(eD2UIvars::UI_MSGLOG);
     if (!bMsgLogOpen) {
+      sRegion.Set(::D2Client::UI::Layout::REGION_BAR);
       TEXT_DrawChatMessages();
       TEXT_DrawPartyMessages();
     }
+    sRegion.Set(::D2Client::UI::Layout::REGION_CENTER);
     if (!gTextState.pDialogHandle) {
       return;
     }

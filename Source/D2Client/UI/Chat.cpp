@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Chat.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/D2IniConfigStrc.h"
@@ -872,7 +873,7 @@ BOOL __stdcall CHAT_ParseCommand(char * * ppszText, uint8_t * pbCommandType, cha
 
 // 1.14d mac: 0009efb8
 void __stdcall CHAT_CheckChatboxBounds(D2UIMouseMsgStrc * pMsg) {
-    if (!((int)(uint32_t)pMsg->uLParam.sMousePos.nMouseY > Inv::ScreenSizeY - 0x31)) {
+    if (!((int)(uint32_t)::D2Client::UI::Layout::MsgY(pMsg) > Inv::ScreenSizeY - 0x31)) {
       return;
     }
 

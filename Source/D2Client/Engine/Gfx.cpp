@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Src/CelCmp.h"
@@ -687,12 +688,12 @@ void __stdcall DRAW_UNIT_States(D2UnitStrc * pUnit, int32_t nBlendMode, int32_t 
       int32_t nPrecisionY = D2Common::Units::GetPrecisionY(pUnit);
       GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
-      switch (UI::Path::DRAW_GetTypeOfBorder()) {
+      switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nScreenX -= UI::ui::ScreenSizeX / 4;
+          nScreenX -= ::D2Client::UI::Layout::PanelShift();
           break;
         case 2:
-          nScreenX += UI::ui::ScreenSizeX / 4;
+          nScreenX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
 
@@ -2316,7 +2317,7 @@ BOOL __fastcall GFX_IsUnitOnScreen(D2UnitStrc * pUnit, int32_t nOriginX, int32_t
       nLeftX -= (pCofHeader->nYMax - pCofHeader->nYMin) / 2;
     }
 
-    if (nLeftX >= UI::ui::ScreenSizeX - 1) {
+    if (nLeftX >= ::D2Client::UI::Layout::WorldW() - 1) {
       return 0;
     }
 
@@ -2328,7 +2329,7 @@ BOOL __fastcall GFX_IsUnitOnScreen(D2UnitStrc * pUnit, int32_t nOriginX, int32_t
       return 0;
     }
 
-    return pCofHeader->nYMin + nOriginY < UI::Inv::ScreenSizeY - 1;
+    return pCofHeader->nYMin + nOriginY < ::D2Client::UI::Layout::WorldH() - 1;
 }
 
 // Registers: nAct (ECX) is passed by the caller but not read.
@@ -2529,14 +2530,14 @@ static D2GfxInfoUnkStrc * __stdcall GFX_DrawUnitComponents(int32_t nWorldX, uint
     int nDrawX = nWorldX - UI::Path::DRAW_GetWorldOffsetX();
     int nDrawY = nWorldY - UI::Path::DRAW_GetWorldOffsetY();
     uint32_t bPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
-    uint32_t nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    uint32_t nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     if (bPerspective) {
       switch (nBorderType) {
         case 1:
-          nDrawX -= UI::ui::ScreenSizeX / 4;
+          nDrawX -= ::D2Client::UI::Layout::PanelShift();
           break;
         case 2:
-          nDrawX += UI::ui::ScreenSizeX / 4;
+          nDrawX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
     }
@@ -2736,12 +2737,12 @@ BOOL __fastcall GFX_DrawUnitShadow(D2UnitStrc * pUnit) {
     }
 
     if (bPerspective) {
-      switch (UI::Path::DRAW_GetTypeOfBorder()) {
+      switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nDrawX += -(UI::ui::ScreenSizeX / 4);
+          nDrawX += -(::D2Client::UI::Layout::PanelShift());
           break;
         case 2:
-          nDrawX += UI::ui::ScreenSizeX / 4;
+          nDrawX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
 
@@ -2850,12 +2851,12 @@ int32_t __fastcall DrawUnitShadows(D2UnitStrc * pUnit) {
     }
 
     if (bPerspective) {
-      switch (UI::Path::DRAW_GetTypeOfBorder()) {
+      switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nDrawX += -(UI::ui::ScreenSizeX / 4);
+          nDrawX += -(::D2Client::UI::Layout::PanelShift());
           break;
         case 2:
-          nDrawX += UI::ui::ScreenSizeX / 4;
+          nDrawX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
     }
@@ -2960,13 +2961,13 @@ BOOL __fastcall GFX_DrawUnitColoredShape(D2UnitStrc * pUnit) {
     }
 
     if (bPerspective) {
-      switch (UI::Path::DRAW_GetTypeOfBorder()) {
+      switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nDrawX += -(UI::ui::ScreenSizeX / 4);
+          nDrawX += -(::D2Client::UI::Layout::PanelShift());
           break;
 
         case 2:
-          nDrawX += UI::ui::ScreenSizeX / 4;
+          nDrawX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
     }
@@ -3004,12 +3005,12 @@ BOOL __fastcall GFX_DrawUnitSelectionShape(D2UnitStrc * pUnit) {
         int32_t nPrecisionY = D2Common::Units::GetPrecisionY(pUnit);
         GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
         D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, nZ, &nX, &nY);
-        switch (UI::Path::DRAW_GetTypeOfBorder()) {
+        switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
           case 1:
-            nX += -(UI::ui::ScreenSizeX / 4);
+            nX += -(::D2Client::UI::Layout::PanelShift());
             break;
           case 2:
-            nX += UI::ui::ScreenSizeX / 4;
+            nX += ::D2Client::UI::Layout::PanelShift();
             break;
         }
 
@@ -3213,11 +3214,11 @@ BOOL __fastcall DRAW_WORLD_Unit_1(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t 
     nErrLine = UI::Path::DRAW_GetWorldOffsetY();
     nDrawY = nDrawY + nYoffset - nErrLine;
     if (bPerspective) {
-      nGfxTimerOrBorder = UI::Path::DRAW_GetTypeOfBorder();
+      nGfxTimerOrBorder = UI::Path::DRAW_GetWorldTypeOfBorder();
       switch (nGfxTimerOrBorder) {
         case 1:
           {
-            nPaletteOrFlag = -(UI::ui::ScreenSizeX / 4);
+            nPaletteOrFlag = -(::D2Client::UI::Layout::PanelShift());
             break;
           }
         default:
@@ -3226,7 +3227,7 @@ BOOL __fastcall DRAW_WORLD_Unit_1(D2UnitStrc * pUnit, uint32_t nGamma, uint32_t 
           }
         case 2:
           {
-            nPaletteOrFlag = UI::ui::ScreenSizeX / 4;
+            nPaletteOrFlag = ::D2Client::UI::Layout::PanelShift();
             break;
           }
       }

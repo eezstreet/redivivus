@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/EscMenu.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/ClientModeInGame.h"
@@ -59027,8 +59028,8 @@ static void ESCMENU_HandleSliderDrag(int32_t nMouseX, int32_t nMouseY) {
 // 1.14d mac: 000d92db
 void __stdcall INPUT_EscMenuMouseDown(D2UIMouseMsgStrc * pMsg) {
     uint32_t nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
-    uint32_t uVar1 = pMsg->uLParam.sMousePos.nMouseX;
+    uint32_t nMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    uint32_t uVar1 = ::D2Client::UI::Layout::MsgX(pMsg);
     int32_t nHitIndex = ESCMENU_GetItemIndexFromMouseY(nMouseY);
     if (nHitIndex != -1) {
       gnEscMenuSelectedIndex = nHitIndex;
@@ -59043,7 +59044,7 @@ void __stdcall INPUT_EscMenuMouseDown(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000d9506
 void __stdcall INPUT_EscMenuMouseUp(D2UIMouseMsgStrc * pMsg) {
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (gbEscMenuSliderDragging) {
       if (ESCMENU_GetItemIndexFromMouseY(nMouseY) == gnEscMenuSelectedIndex) {
         ESCMENU_ClickMenuItem(pMsg);
@@ -59477,8 +59478,8 @@ void __stdcall DRAW_EscMenu() {
       exit(-1);
     }
 
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     int nMenuTopY = (Inv::ScreenSizeY - 0x50) / 2 - gpEscMenuItemCount->nVerticalSpacing * gpEscMenuItemCount->nItemCount / 2;
     if (gnEscMenuLastMouseY != nMouseY || gnEscMenuLastMouseX != nMouseX) {
       gnEscMenuLastMouseY = nMouseY;

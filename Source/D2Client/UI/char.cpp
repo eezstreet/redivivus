@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Pallete.h"
@@ -632,7 +633,7 @@ static int INPUT_HighResLeftPanelClick(D2UIMouseMsgStrc * pMsg) {
     }
 
     BOOL nBeltSlot = Panel::PANEL_CalculateBeltSlotIndex(pMsg);
-    if (!nBeltSlot && (int)(uint32_t)pMsg->uLParam.sMousePos.nMouseX <= ScreenSizeX / 2 && (int)(uint32_t)pMsg->uLParam.sMousePos.nMouseY < Inv::ScreenSizeY - 0x2f) {
+    if (!nBeltSlot && (int)(uint32_t)::D2Client::UI::Layout::MsgX(pMsg) <= ScreenSizeX / 2 && (int)(uint32_t)::D2Client::UI::Layout::MsgY(pMsg) < Inv::ScreenSizeY - 0x2f) {
       int nItemType;
       nItemType = Cursor::GetItemType();
       if (nItemType == 6) {
@@ -649,8 +650,8 @@ static int INPUT_HighResLeftPanelClick(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 0009e52b
 void __stdcall INPUT_StatScreenMouseDown(D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     if (nMouseX >= Inv::gnPanelOffsetX + 0x80 && nMouseX <= Inv::gnPanelOffsetX + 0xa0 && nMouseY >= Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x5c && nMouseY <= Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x3c) {
       gbUIStatScreenMouseDown = 1;
       pMsg->bHandled = 1;
@@ -687,8 +688,8 @@ void __stdcall INPUT_StatScreenMouseDown(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 0009e782
 void __stdcall INPUT_StatScreenMouseUp(D2UIMouseMsgStrc * pMsg) {
-    int32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     Cursor::UI_HandleCursorMouseUp(pMsg);
     gbUIStatScreenMouseDown = 0;
     if (nMouseX >= Inv::gnPanelOffsetX + 0x80 && nMouseX <= Inv::gnPanelOffsetX + 0xa0 && nMouseY >= Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x5c && nMouseY <= Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x3c) {
@@ -980,8 +981,8 @@ void __stdcall DRAW_UI_StatWindow_I() {
     sGfxData.nFrameNumber = 3;
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0x100, Inv::gnPanelOffsetY - 0x30 + Inv::ScreenSizeY, -1, DRAW_SOLID, nullptr);
 
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= Inv::gnPanelOffsetX + 0x80 && nMouseX <= Inv::gnPanelOffsetX + 0xa0 && nMouseY >= Inv::gnPanelOffsetY - 0x5c + Inv::ScreenSizeY && nMouseY <= Inv::gnPanelOffsetY - 0x3c + Inv::ScreenSizeY) {
       D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(D2Lang::StrTable::strtable::GetLocaleString(0x1030), Inv::gnPanelOffsetX + 0x8f, Inv::gnPanelOffsetY - 0x5f + Inv::ScreenSizeY, 0, 1);
     }

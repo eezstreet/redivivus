@@ -1,3 +1,5 @@
+#include "Source/D2Client/UI/UiLayout.h"
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Path.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Game/Game.h"
@@ -26,6 +28,36 @@ uint32_t __stdcall DRAW_GetTypeOfBorder() {
     return gnBorderType;
 }
 
+// Redivivus: the border type as the world sees it. With both panels open on a wide screen the world is still visible
+// between them, so it is told no panel is open (and the panels are not clipped out of it there).
+uint32_t __stdcall DRAW_GetWorldTypeOfBorder() {
+    if (gnBorderType == 3 && ::D2Client::UI::Layout::WideWorld()) {
+      return 0;
+    }
+
+    return gnBorderType;
+}
+
+uint32_t __stdcall DRAW_GetRealTypeOfBorder() {
+    return gnBorderType;
+}
+
+void __fastcall RefreshViewRectForScreenSize() {
+    static int gnLastWidth = 0;
+    static int gnLastHeight = 0;
+    const int nWidth = ::D2Client::UI::Layout::WorldW();
+    const int nHeight = ::D2Client::UI::Layout::WorldH();
+    if (nWidth == gnLastWidth && nHeight == gnLastHeight) {
+      return;
+    }
+
+    gnLastWidth = nWidth;
+    gnLastHeight = nHeight;
+    if (gnBorderType != 3) {
+      TypeOfUiOverlayOverWorld(gnBorderType);
+    }
+}
+
 void __fastcall TypeOfUiOverlayOverWorld(uint32_t eBorderType) {
     switch (eBorderType) {
       case 0:
@@ -33,28 +65,28 @@ void __fastcall TypeOfUiOverlayOverWorld(uint32_t eBorderType) {
         MouseYRelatedB = 0;
         break;
       case 1:
-        MouseYRelatedB = -(ui::ScreenSizeX / 4);
+        MouseYRelatedB = -(::D2Client::UI::Layout::PanelShift());
         break;
       case 2:
-        MouseYRelatedB = ui::ScreenSizeX / 4;
+        MouseYRelatedB = ::D2Client::UI::Layout::PanelShift();
         break;
     }
 
     gnBorderType = eBorderType;
     D2gfx::D2GFX::D2GFX_SetOverlayMode(MouseYRelatedB);
-    int nViewOffsetX = SpellSel::WindowSizeX / 4;
+    int nViewOffsetX = ::D2Client::UI::Layout::PanelShift();
     switch (eBorderType) {
       case 0:
-        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, 0, 0, SpellSel::WindowSizeX, ui::WindowSizeY);
+        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, 0, 0, ::D2Client::UI::Layout::WorldW(), ::D2Client::UI::Layout::WorldBottom(0x28));
       break;
       case 1:
-        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, -nViewOffsetX, 0, SpellSel::WindowSizeX - nViewOffsetX, ui::WindowSizeY);
+        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, -nViewOffsetX, 0, ::D2Client::UI::Layout::WorldW() - nViewOffsetX, ::D2Client::UI::Layout::WorldBottom(0x28));
       return;
       case 2:
-        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, nViewOffsetX, 0, SpellSel::WindowSizeX + nViewOffsetX, ui::WindowSizeY);
+        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, nViewOffsetX, 0, ::D2Client::UI::Layout::WorldW() + nViewOffsetX, ::D2Client::UI::Layout::WorldBottom(0x28));
       return;
       case 3:
-        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, 0, 0, SpellSel::WindowSizeX, ui::WindowSizeY);
+        GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, 0, 0, ::D2Client::UI::Layout::WorldW(), ::D2Client::UI::Layout::WorldBottom(0x28));
       GAME::Game::GAMEDATA_ClearQueuedClicks();
       return;
     }
@@ -88,7 +120,7 @@ void __fastcall ConvertCoordToPerspectiveView(int * pX, int * pY) {
     if (bPerspective) {
       int nDiv;
       nY += nY / -40;
-      nX += (0x28 - nY / 4) * (nX - ui::ScreenSizeX / 2) / (ui::ScreenSizeX / 2);
+      nX += (0x28 - nY / 4) * (nX - ::D2Client::UI::Layout::WorldW() / 2) / (::D2Client::UI::Layout::WorldW() / 2);
     }
 
     nY += MouseYOffset;
@@ -115,8 +147,8 @@ void __stdcall DRAW_UpdateMouseWorldOffsets() {
     D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
     int32_t nTargetX = D2Common::Units::GetScreenX(pUnit);
     int32_t nTargetY = D2Common::Units::GetScreenY(pUnit);
-    MouseXOffset = nTargetX - ui::ScreenSizeX / 2;
-    MouseYOffset = nTargetY - Inv::ScreenSizeY / 2 + 0x10;
+    MouseXOffset = nTargetX - ::D2Client::UI::Layout::WorldW() / 2;
+    MouseYOffset = nTargetY - ::D2Client::UI::Layout::WorldH() / 2 + 0x10;
     if (!D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
       // Redivivus: the same between-tick offset as the camera, so shadows, overlays, culling and the
       // mouse pick agree with it. Before the shake return below, or it would never apply.

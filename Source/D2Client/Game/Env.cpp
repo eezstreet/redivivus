@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/Env.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -576,18 +577,18 @@ static void WEATHER_SpawnParticle(D2SeedStrc * pSeed) {
 
     D2WeatherParticleStrc* pParticle = &((D2WeatherParticleStrc*)pEnvironmentParticles->pData)[(short int)(nSlot >> 0x10)];
     pParticle->nDying = 0;
-    pParticle->nPosX = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0, UI::ui::ScreenSizeX);
-    pParticle->nMaxY = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0x28, UI::Inv::ScreenSizeY - 0x57);
+    pParticle->nPosX = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0, ::D2Client::UI::Layout::WorldW());
+    pParticle->nMaxY = D2Game::Seed::RollBetweenMinAndMax(pSeed, 0x28, ::D2Client::UI::Layout::WorldH() - 0x57);
     pParticle->nPosY = D2Game::Seed::RollBetweenMinAndMax(pSeed, -0x14, pParticle->nMaxY + 0x14);
     pParticle->nSinPhaseOffset = D2_SeedRoll(pSeed) & 0x1ff;
 
-    const float fDepthFactor = (float)(pParticle->nMaxY - 0x28) / (UI::Inv::ScreenSizeY - 0x57);
+    const float fDepthFactor = (float)(pParticle->nMaxY - 0x28) / (::D2Client::UI::Layout::WorldH() - 0x57);
     if (nWeatherParticleCountAct5) {
       pParticle->nAlpha = 0xff;
       D2_SeedRoll(pSeed);
       pParticle->nFadeCountdown = 1;
       pParticle->nSpeed = 8 - (int)(fDepthFactor * -28.0);
-      pParticle->nLineIndex = 7 * (pParticle->nMaxY - 0x28) / (UI::Inv::ScreenSizeY - 0x57);
+      pParticle->nLineIndex = 7 * (pParticle->nMaxY - 0x28) / (::D2Client::UI::Layout::WorldH() - 0x57);
       if (gnWeatherAct5ParticleCount) {
         ++pParticle->nLineIndex;
       }
@@ -668,11 +669,11 @@ void __stdcall WEATHER_UpdateParticles(D2SeedStrc * pSeed) {
           }
 
           pParticleData->nPosX += nXDrift - gnCameraWorldDeltaX;
-          if (pParticleData->nPosX >= UI::ui::ScreenSizeX) {
-            pParticleData->nPosX -= UI::ui::ScreenSizeX;
+          if (pParticleData->nPosX >= ::D2Client::UI::Layout::WorldW()) {
+            pParticleData->nPosX -= ::D2Client::UI::Layout::WorldW();
           }
           if (pParticleData->nPosX < 0) {
-            pParticleData->nPosX += UI::ui::ScreenSizeX;
+            pParticleData->nPosX += ::D2Client::UI::Layout::WorldW();
           }
         }
       }
@@ -747,14 +748,14 @@ void __stdcall WEATHER_DrawParticles() {
     }
 
     int nClipLeft = 0;
-    int nClipRight = UI::ui::ScreenSizeX;
-    int nMaxY = UI::Inv::ScreenSizeY - 0x2f;
-    switch (UI::Path::DRAW_GetTypeOfBorder()) {
+    int nClipRight = ::D2Client::UI::Layout::WorldW();
+    int nMaxY = ::D2Client::UI::Layout::WorldH() - 0x2f;
+    switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
       case 1:
-        nClipRight -= UI::ui::ScreenSizeX / 4 * 2;
+        nClipRight -= ::D2Client::UI::Layout::PanelShift() * 2;
         break;
       case 2:
-        nClipLeft = UI::ui::ScreenSizeX / 4 * 2;
+        nClipLeft = ::D2Client::UI::Layout::PanelShift() * 2;
         break;
     }
 
@@ -797,15 +798,15 @@ void __stdcall WEATHER_DrawParticles() {
 // The blizzard whiteout: a solid rect in colour 0xff over the play area above the control panel,
 // clear of an open side panel.
 static void WEATHER_DrawBlizzardWhiteout() {
-    int nRight = UI::ui::ScreenSizeX;
+    int nRight = ::D2Client::UI::Layout::WorldW();
     int nLeft = 0;
-    int nBottom = UI::Inv::ScreenSizeY - 0x2f;
-    switch (UI::Path::DRAW_GetTypeOfBorder()) {
+    int nBottom = ::D2Client::UI::Layout::WorldH() - 0x2f;
+    switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
       case 1:
-        nRight += UI::ui::ScreenSizeX / 4 * -2;
+        nRight += ::D2Client::UI::Layout::PanelShift() * -2;
         break;
       case 2:
-        nLeft = UI::ui::ScreenSizeX / 4 * 2;
+        nLeft = ::D2Client::UI::Layout::PanelShift() * 2;
         break;
     }
 
@@ -938,18 +939,18 @@ void __fastcall WEATHER_DrawBubbles(D2DataArrayStrc * pBubbleArray, DC6 * * pDC6
     uint32_t bPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
     int nXOffset = 0;
     int nMinX = 0;
-    int nMaxX = UI::ui::ScreenSizeX;
-    int nMaxY = UI::Inv::ScreenSizeY - 0x2f;
-    switch (UI::Path::DRAW_GetTypeOfBorder()) {
+    int nMaxX = ::D2Client::UI::Layout::WorldW();
+    int nMaxY = ::D2Client::UI::Layout::WorldH() - 0x2f;
+    switch (UI::Path::DRAW_GetWorldTypeOfBorder()) {
       case 1: {
-        int nQuarterWidth = UI::ui::ScreenSizeX / 4;
+        int nQuarterWidth = ::D2Client::UI::Layout::PanelShift();
         nXOffset = -nQuarterWidth;
         nMaxX -= nQuarterWidth * 2;
         break;
       }
       case 2:
-        nXOffset = UI::ui::ScreenSizeX / 4;
-        nMinX = UI::ui::ScreenSizeX / 4 * 2;
+        nXOffset = ::D2Client::UI::Layout::PanelShift();
+        nMinX = ::D2Client::UI::Layout::PanelShift() * 2;
         break;
     }
 

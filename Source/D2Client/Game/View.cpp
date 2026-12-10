@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/View.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/D2ClientRoot.h"
@@ -293,7 +294,7 @@ void __fastcall SetViewRectangleSize(D2GameViewStrc * pGameView, int32_t xLeft, 
     /* int yBottom for SetRect */ /* int xRight for SetRect */ /* int yTop for SetRect */ /* int xLeft for SetRect */ /* LPRECT lprc for SetRect */ SetRect(&pGameView->pView, xLeft, yTop, xRight, yBottom);
     _bPerspective = D2gfx::D2GFX::D2GFX_IsPerspectiveActive();
     tagRECT* lprc = &pGameView->rcExtendedView;
-    /* LPRECT lprc for SetRect */ SetRect(lprc, -0x50, -0x50, UI::ui::ScreenSizeX + 0x50, UI::Inv::ScreenSizeY - 0x2f);
+    /* LPRECT lprc for SetRect */ SetRect(lprc, -0x50 - ::D2Client::UI::Layout::WorldShiftMargin(), -0x50, ::D2Client::UI::Layout::WorldW() + 0x50 + ::D2Client::UI::Layout::WorldShiftMargin(), ::D2Client::UI::Layout::WorldBottom(0x2f));
     if (_bPerspective) {
       pGameView->rcExtendedView.top += -0x1e;
       lprc->left += -0x2d;
@@ -336,7 +337,7 @@ void __fastcall GAMEVIEW_PrepareScene(D2GameViewStrc * pGameView, uint32_t nFlag
       return;
     }
 
-    uint32_t nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    uint32_t nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     if (nBorderType != 3) {
       Wall2::WALL2_BuildSceneDrawList(pGameView, nFlags);
     }
@@ -348,8 +349,8 @@ void __fastcall GAMEVIEW_PrepareScene(D2GameViewStrc * pGameView, uint32_t nFlag
 void __stdcall VIEW_GenerateRandomViewParams(int32_t nStarIndex, int32_t bRespawn) {
     int32_t* const pStarX = &gaArcaneStarXPos[nStarIndex];
     D2SeedStrc* pStarSeed = gpArcaneStarsSeed;
-    const int32_t nStarXPos = bRespawn ? (D2_SeedRoll(pStarSeed) & 7) + UI::SpellSel::WindowSizeX - 1 : D2Common::Seed::UNIT_GetModuloFromSeed(pStarSeed, UI::SpellSel::WindowSizeX);
-    const int nWindowHeight = UI::ui::WindowSizeY;
+    const int32_t nStarXPos = bRespawn ? (D2_SeedRoll(pStarSeed) & 7) + ::D2Client::UI::Layout::WorldW() - 1 : D2Common::Seed::UNIT_GetModuloFromSeed(pStarSeed, ::D2Client::UI::Layout::WorldW());
+    const int nWindowHeight = ::D2Client::UI::Layout::WorldBottom(0x28);
     *pStarX = nStarXPos;
     gaArcaneStarYPos[nStarIndex] = D2_SeedRollLimited(pStarSeed, nWindowHeight);
     gaArcaneStarXVelocity[nStarIndex] = -(int)(D2_SeedRoll(pStarSeed) % 5) - 1;
@@ -521,7 +522,7 @@ static void DRAW_Background_Ancients(D2UnitStrc * pPlayerUnit) {
       pAncientsCloudSeed = gpAncientsCloudSeed;
       nScrollOffset = 0;
       do {
-        nCloudSeedVal = D2Common::Seed::UNIT_GetModuloFromSeed(pAncientsCloudSeed, UI::SpellSel::WindowSizeX << 4);
+        nCloudSeedVal = D2Common::Seed::UNIT_GetModuloFromSeed(pAncientsCloudSeed, ::D2Client::UI::Layout::WorldW() << 4);
         *(uint32_t*)((char*)gaAncientsCloudXPos + nScrollOffset) = nCloudSeedVal;
         ullSeedValue = D2_SeedRoll(pAncientsCloudSeed);
         *(uint32_t*)((char*)gaAncientsCloudYPos + nScrollOffset) = ullSeedValue % 0xfa;
@@ -535,7 +536,7 @@ static void DRAW_Background_Ancients(D2UnitStrc * pPlayerUnit) {
 
     nScrollOffset = 0;
     do {
-      nCloudIdx = UI::SpellSel::WindowSizeX;
+      nCloudIdx = ::D2Client::UI::Layout::WorldW();
       *(int*)((char*)gaAncientsCloudXPos + nScrollOffset) += *(int*)((char*)gaAncientsCloudVelocities + nScrollOffset);
       if (*(int*)((char*)gaAncientsCloudXPos + nScrollOffset) > (nCloudIdx + 0x170) * 0x10) {
         *(uint32_t*)((char*)gaAncientsCloudXPos + nScrollOffset) = -5888;

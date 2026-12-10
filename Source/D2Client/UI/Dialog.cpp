@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/Dialog.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -126,6 +127,11 @@ int32_t gnDialogCounter = 0; D2_GLOBAL_GUARD(gnDialogCounter, "D2Client::UI::Dia
 static D2DialogStrc * gpDialogActual = 0; D2_STATIC_GUARD(gpDialogActual, "D2Client::UI::Dialog::gpDialogActual");
 static int32_t gnDialogStructAllocCount = 0; D2_STATIC_GUARD(gnDialogStructAllocCount, "D2Client::UI::Dialog::gnDialogStructAllocCount");
 uint32_t gnDialogCounter_b = 0; D2_GLOBAL_GUARD(gnDialogCounter_b, "D2Client::UI::Dialog::gnDialogCounter_b");
+
+// Redivivus: a dialog (message log, confirmations) is open; the mouse is read in its centred region.
+bool IsDialogOpen() {
+    return gpDialogActual != nullptr;
+}
 } // namespace D2Client::UI::Dialog
 
 namespace D2Client::UI::Dialog {
@@ -165,8 +171,8 @@ static D2_FORCEINLINE void DIALOG_SelectFirstClickableLine(D2DialogStrc * pDialo
 // 1.14d mac: 000a4aa2
 static int32_t DIALOG_HandleMouseUpEvent(D2DialogStrc * pDialog, D2UIMouseMsgStrc * pMsg) {
     if (pDialog) {
-      const int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-      const int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+      const int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+      const int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
       int nScrollOffset = 0;
       for (int i = 0; i < pDialog->nSubCounter; i++) {
         if (pDialog->aStringData[i].nCallbackParam == 1 && nMouseX > pDialog->pCoords2.x + 0xf && nMouseX < pDialog->pCoords2.x + pDialog->nBackgroundWidth - 0xf
@@ -236,8 +242,8 @@ void __stdcall INPUT_DialogMouseUp(D2UIMouseMsgStrc * pMsg) {
     int32_t nLine;
     fpDialogFunc pfnOnClick;
     D2DialogStrc* pDialog = gpDialogActual;
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     BOOL bMiniPanelFlag = ui::GetUIFlag(eD2UIvars::UI_MINIPANEL);
     if (!bMiniPanelFlag || (bMiniPanelFlag = MiniPanel::MINIPANEL_IsMouseInArea(nMouseX, nMouseY) , !bMiniPanelFlag)) {
       ::UIWidget* self;
@@ -340,9 +346,9 @@ void __stdcall INPUT_DialogMouseDown(D2UIMouseMsgStrc * pMsg) {
     pDialog->nDrawMode = 1;
     if (!DIALOG_HandleMouseDownEvent(pDialog, pMsg)) {
       BOOL bMiniPanelFlag;
-      nMouseX = (int32_t)pMsg->uLParam.sMousePos.nMouseX;
+      nMouseX = (int32_t)::D2Client::UI::Layout::MsgX(pMsg);
       iResult = pDialog->pCoords2.x;
-      nMouseY = (int32_t)pMsg->uLParam.sMousePos.nMouseY;
+      nMouseY = (int32_t)::D2Client::UI::Layout::MsgY(pMsg);
       if (nMouseX < iResult - 4 || nMouseX > pDialog->nBackgroundWidth + 4 + iResult || (iResult = pDialog->pCoords2.y , nMouseY < iResult - 4) || nMouseY > pDialog->nBackgroundHeight + 4 + iResult) {
         bMiniPanelFlag = ui::GetUIFlag(eD2UIvars::UI_MINIPANEL);
         if (bMiniPanelFlag) {

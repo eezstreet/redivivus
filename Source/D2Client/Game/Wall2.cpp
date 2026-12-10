@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/Wall2.h"
 #include "Source/D2Client/Game/UnlockFps.h"
 #include "Source/D2CMP/D2CMP.h"
@@ -1251,9 +1252,9 @@ void __fastcall WALL2_BuildSceneDrawList(D2GameViewStrc * pGameView, uint32_t nT
     sContext.pGameView = pGameView;
     sContext.nTickCount = nTickCount;
     if (D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
-      SetRect(&sContext.rcCull, pGameView->nCenterX - 0x30, pGameView->nCenterY - 0x30, pGameView->pView.right - pGameView->pView.left + pGameView->nCenterX + 0x30, pGameView->pView.bottom - pGameView->pView.top + pGameView->nCenterY);
+      SetRect(&sContext.rcCull, pGameView->nCenterX - 0x30 - ::D2Client::UI::Layout::WorldShiftMargin(), pGameView->nCenterY - 0x30, pGameView->pView.right - pGameView->pView.left + pGameView->nCenterX + 0x30 + ::D2Client::UI::Layout::WorldShiftMargin(), pGameView->pView.bottom - pGameView->pView.top + pGameView->nCenterY);
     } else {
-      SetRect(&sContext.rcCull, pGameView->nCenterX, pGameView->nCenterY, pGameView->pView.right - pGameView->pView.left + pGameView->nCenterX, pGameView->pView.bottom - pGameView->pView.top + pGameView->nCenterY);
+      SetRect(&sContext.rcCull, pGameView->nCenterX - ::D2Client::UI::Layout::WorldShiftMargin(), pGameView->nCenterY, pGameView->pView.right - pGameView->pView.left + pGameView->nCenterX + ::D2Client::UI::Layout::WorldShiftMargin(), pGameView->pView.bottom - pGameView->pView.top + pGameView->nCenterY);
     }
     rcLastCull = sContext.rcCull;
     pGameView->sWall2.nWall2EntryCount = 0;

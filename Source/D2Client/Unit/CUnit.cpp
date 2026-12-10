@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Unit/CUnit.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Pallete.h"
@@ -2545,27 +2546,8 @@ uint32_t __fastcall HitTestScreen(D2UnitStrc * pUnit, int32_t nClickX, int32_t n
     uResult = UI::Path::DRAW_GetTypeOfBorder();
     D2UnitStrc* pPlayerUnitLocal;
     pPlayerUnitLocal = pPlayerUnit;
-    switch (uResult) {
-      case 1:
-        {
-          if (nResult >= UI::ui::ScreenSizeX / 2) {
-            return 0;
-          }
-
-          break;
-        }
-      case 2:
-        {
-          if (nResult < UI::ui::ScreenSizeX / 2) {
-            return 0;
-          }
-
-          break;
-        }
-      case 3:
-        {
-          return 0;
-        }
+    if (::D2Client::UI::Layout::PanelBlocksPointer((int)UI::Path::DRAW_GetRealTypeOfBorder(), nResult, Cursor::GetMouseY())) {
+      return 0;
     }
 
     if (pUnit && FlagBit_D2UnitStrc_eUnitFlags_21(pUnit)) {

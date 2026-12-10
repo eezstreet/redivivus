@@ -120,6 +120,8 @@ void __fastcall DRLGROOMEX_FreeDrlgRoomEx(struct D2RoomExStrc * pRoomEx);
 void __stdcall DRLGROOMEX_LinkNearRoomsByVis(struct D2PoolManagerStrc * pMemory, struct D2RoomExStrc * pRoomEx, uint8_t srcVisSlot);
 // Defines near rooms, then for each vis flag bit (0x10..0x800) links rooms across levels via DRLGROOMEX_LinkNearRoomsByVis unless in level 0x85. Finally sets town-related flag based on near rooms.
 void __fastcall DRLGROOMEX_InitNearRoomsAndVisTiles(struct D2PoolManagerStrc * pMemory, struct D2RoomExStrc * pRoomEx);
+// Redivivus: sizes the neighbour reach for the in-game screen (6 tiles at 800x600).
+void SetNearRoomsScreenSize(int nWidth, int nHeight);
 #endif // D2_MODULE_D2Common
 // 11 internal functions (defined in .cpp)
 

@@ -104,6 +104,8 @@ void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe) {
         }
       case 2:
         {
+          // Redivivus: mode 2 may be a larger screen (-res), but the HUD is laid out for 800x600: the canvas stays that size
+          // (see UI/UiLayout.h) and the world is the whole screen.
           UI::ui::ScreenSizeX = 800;
           UI::Inv::ScreenSizeY = 600;
           UI::Inv::nScreenMode = 1;

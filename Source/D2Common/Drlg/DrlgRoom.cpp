@@ -804,14 +804,24 @@ static void ReorderNearRoomList(D2RoomExStrc * * ppRoomList, int nRoomCount) {
 
 // Builds the ppDrlgRoomsExNear neighbour list for a single RoomEx. Iterates all rooms in the level and collects those whose world bounding box lies within 6 tiles (X and Y) of pRoomEx. Passes the raw list through ReorderNearRoomList, then allocates server memory for the final pointer array and copies it into pRoomEx->ppDrlgRoomsExNear / nDrlgRoomsExNearCount.
 // @sourcefile .\DRLG\DrlgRoom.cpp
+// Redivivus: how far (in tiles) a room's neighbours reach. 6 covers an 800x600 view around the player; a larger
+// in-game screen shows more of the world, and a room outside this reach has no tiles, units or hit tests.
+static int gnNearRoomDistance = 6;
+
+void SetNearRoomsScreenSize(int nWidth, int nHeight) {
+    // A tile is 160x80 pixels: the view's half-width and half-height, in tiles along the two axes.
+    int nDistance = (nWidth / 160 + nHeight / 80 + 1) / 2;
+    gnNearRoomDistance = nDistance < 6 ? 6 : (nDistance > 40 ? 40 : nDistance);
+}
+
 static void __stdcall DefineRoomsNear(D2PoolManagerStrc * pMemory, D2RoomExStrc * pRoomEx) {
-    D2RoomExStrc* apNearRoomExList[30];
+    D2RoomExStrc* apNearRoomExList[256];
     D2RoomExStrc* pRoomExIter = pRoomEx->pLevel->pRoomExFirst;
     pRoomEx->nDrlgRoomsExNearCount = 0;
     while (pRoomExIter) {
       int nX;
       int nY;
-      if (DRLGCOORDS_IsWithinDistance(&pRoomEx->sCoords, &pRoomExIter->sCoords, 6, &nX, &nY)) {
+      if (DRLGCOORDS_IsWithinDistance(&pRoomEx->sCoords, &pRoomExIter->sCoords, gnNearRoomDistance, &nX, &nY) || pRoomEx->nDrlgRoomsExNearCount >= 256) {
         pRoomExIter = pRoomExIter->pRoomExNext;
       } else {
         apNearRoomExList[pRoomEx->nDrlgRoomsExNearCount] = pRoomExIter;

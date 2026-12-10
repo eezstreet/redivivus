@@ -478,6 +478,13 @@ static inline void* STORMLIST_Head(const StormLinkedListStrc* pList) {
 // @oracle-source Storm export name list, and the PEF traceback-named body .SEvtDispatch @10017d50 in Mac PPC 1.10b Storm
 // @rename-basis Behaviour. The only function in SEVT that invokes registered handler callbacks: SEVT_LookupEvent(arg1, arg2), then walks the event's handler table selecting nodes whose node[0] equals arg3 with a strictly decreasing node[1] priority, calling node[2] with arg4 as its single argument, and returning whether any handler ran. Nothing in the body is Windows-message specific - the old name's uMsg is the handler key that SEvtRegisterHandler stores at node[0], and the callback receives only arg4.
 // @former-name SEVT_DispatchWindowMessage (invented. Its caller WND_DispatchWindowMessage 00420b00 is the Windows-message layer; this is not.)
+// Redivivus: lets the client wrap each handler call (it sets the HUD region a UI panel's handlers read the mouse in).
+static pfnSEvtCallHook gpfnSEvtCallHook = nullptr;
+
+void SEvtSetCallHook(pfnSEvtCallHook pfnHook) {
+    gpfnSEvtCallHook = pfnHook;
+}
+
 BOOL __stdcall SEvtDispatch(uint32_t dwEventId, uintptr_t dwSubId, uint32_t dwKey, void * pData) {
     // Static local variables (originally global data)
     static LONG lpAddend_007792fc; D2_STATIC_GUARD_BSS(lpAddend_007792fc, "Storm::Source::SEVT::SEvtDispatch::lpAddend_007792fc");
@@ -551,7 +558,11 @@ BOOL __stdcall SEvtDispatch(uint32_t dwEventId, uintptr_t dwSubId, uint32_t dwKe
       /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&lpCriticalSection_0077930c);
       if (pfnHandler) {
         bResult = 1;
-        (*pfnHandler)(pData);
+        if (gpfnSEvtCallHook) {
+          gpfnSEvtCallHook(pfnHandler, pData);
+        } else {
+          (*pfnHandler)(pData);
+        }
       }
     } while (pHandlerNode);
 

@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/UseItem.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -134,8 +135,8 @@ using ::D2Common::Units::GetClassIdInline;
 // 1.14d mac: 000fa813
 void __stdcall INPUT_UseItemClick(D2UIMouseMsgStrc * pMsg) {
     int nHandled;
-    uint32_t uMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
+    uint32_t uMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
+    uint32_t nMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
@@ -221,8 +222,8 @@ void __stdcall TEXT_DrawCashDisplay() {
         D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nDrawX, nDrawY, -1, DRAW_SOLID, nullptr);
       }
 
-      int nMouseX = Cursor::GetMouseX();
-      int nMouseY = Cursor::GetMouseY();
+      int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      int nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX < 0x140 && nMouseY < Inv::ScreenSizeY - 0x30) {
         for (int i = 0; i < nCashDisplayItemCount; i++) {
           D2NpcCashTabStrc* pTab = &gaNpcCashTabs[i];
@@ -524,8 +525,8 @@ void __stdcall INPUT_GambleRepairClick(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    uint32_t nMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    uint32_t nMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     if (gnPlayerCashDisplay == 2) {
       bTabHandled = NPCSHOP_GetActiveTabIndex(nMouseX, nMouseY);
       if (!bTabHandled) {

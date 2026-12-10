@@ -165,16 +165,12 @@ bool CreateTarget(State* p) {
 }
 
 void SetResolution(State* p, int nResolutionMode) {
-    if (nResolutionMode == 0) {
-        p->nWidth = 640;
-        p->nHeight = 480;
-    } else if (nResolutionMode == 3) {
-        p->nWidth = 0x540;
-        p->nHeight = 700;
-    } else {
-        p->nWidth = 800;
-        p->nHeight = 600;
-    }
+    // One table for every renderer: D2gfx knows the size of each mode (mode 2 may be a custom size).
+    int nWidth = 800;
+    int nHeight = 600;
+    D2gfx::D2GFX::D2GFX_GetWindowSizeByResolutionMode(nResolutionMode, &nWidth, &nHeight);
+    p->nWidth = nWidth;
+    p->nHeight = nHeight;
     RENDERER_nWindowWidth = p->nWidth;
     RENDERER_nWindowHeight = p->nHeight;
     PerspectiveSetWindow(&p->persp, p->nWidth, p->nHeight);
@@ -561,7 +557,9 @@ void __fastcall ClearScreen(BOOL bPartial) {
     State* p = gpState;
     Flush(p);
     gl::Enable(GL_SCISSOR_TEST);
-    gl::Scissor(0, bPartial ? 0x2f : 0, p->nWidth, bPartial ? p->nHeight - 0x2f : p->nHeight);
+    // On a screen larger than the HUD canvas the world is drawn behind the bottom bar, so there is no bar to spare.
+    const bool bBar = bPartial && p->nWidth <= 800 && p->nHeight <= 600;
+    gl::Scissor(0, bBar ? 0x2f : 0, p->nWidth, bBar ? p->nHeight - 0x2f : p->nHeight);
     gl::ClearColor(0, 0, 0, 1);
     gl::Clear(GL_COLOR_BUFFER_BIT);
     gl::Disable(GL_SCISSOR_TEST);

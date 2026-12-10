@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/ShowItems.h"
 #include "Source/D2Client/Engine/Cursor.h"
 #include "Source/D2Client/D2ClientStrc.h"
@@ -138,7 +139,7 @@ namespace D2Client::UI::ShowItems {
 
 // 1.14d mac: 000dcd60
 BOOL __fastcall UI_DrawGroundItemTooltip(int * pnX, int * pnY, int * pnRight, int * pnBottom, int32_t nPlacementMode, int32_t nMaxX, int32_t nMinX) {
-    int nMaxY = Inv::ScreenSizeY - 0x30;
+    int nMaxY = ::D2Client::UI::Layout::WorldBottom(0x30);
     if (*pnX < nMinX) {
       *pnRight += nMinX - *pnX;
       *pnX = 6;
@@ -275,17 +276,17 @@ void __stdcall DRAW_AltItems() {
               }
 
               D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nWorldOffsetX, nPrecisionX, 0, &nItemPosX, &nPerspY);
-              uBorderType = Path::DRAW_GetTypeOfBorder();
+              uBorderType = Path::DRAW_GetWorldTypeOfBorder();
               nColorIdx = nPerspY;
               switch (uBorderType) {
                 case 1:
                   {
-                    nItemPosX -= ui::ScreenSizeX / 4;
+                    nItemPosX -= ::D2Client::UI::Layout::PanelShift();
                     break;
                   }
                 case 2:
                   {
-                    nItemPosX += ui::ScreenSizeX / 4;
+                    nItemPosX += ::D2Client::UI::Layout::PanelShift();
                     nItemX = nItemPosX;
                     goto layout_label;
                   }
@@ -305,12 +306,12 @@ void __stdcall DRAW_AltItems() {
             layout_label:
             nItemPosY = 0;
             nItemVisY = nColorIdx;
-            nMaxX = ui::ScreenSizeX;
-            uBorderType = Path::DRAW_GetTypeOfBorder();
+            nMaxX = ::D2Client::UI::Layout::WorldW();
+            uBorderType = Path::DRAW_GetWorldTypeOfBorder();
             switch (uBorderType) {
               case 1:
                 {
-                  nMaxX = ui::ScreenSizeX / 2 - 0x20;
+                  nMaxX = ::D2Client::UI::Layout::RightPanelLeft() - 0x20;
                   break;
                 }
               case 2:
@@ -321,7 +322,7 @@ void __stdcall DRAW_AltItems() {
             }
 
             nDrawCount = gItemDrawFlags;
-            if (nItemX >= nItemPosY && nItemX <= nMaxX && nColorIdx >= -8 && nColorIdx <= Inv::ScreenSizeY - 0x10) {
+            if (nItemX >= nItemPosY && nItemX <= nMaxX && nColorIdx >= -8 && nColorIdx <= ::D2Client::UI::Layout::WorldH() - 0x10) {
               wszText = gaGroundItemLabels[nItemSlotIdx].wszName;
               *wszText = L'\0';
               ui::UI_FormatItemNameWithQuality(pCurrentItem, wszText, 0x100);

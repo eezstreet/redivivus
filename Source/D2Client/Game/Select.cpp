@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Game/Select.h"
 #include "Source/D2Client/Engine/Cursor.h"
 #include "Source/D2Client/D2ClientStrc.h"
@@ -348,7 +349,7 @@ static BOOL __stdcall SELECT_IsWarpDoubleClicked(int32_t nClick1X, D2UnitStrc * 
 static void __stdcall SELECT_ScreenToWorldCoords(int * pnX, int * pnY) {
     if (D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
       *pnY -= *pnY / 0x28;
-      const int nHalfWidth = UI::ui::ScreenSizeX / 2;
+      const int nHalfWidth = ::D2Client::UI::Layout::WorldW() / 2;
       *pnX += (0x28 - *pnY / 4) * (*pnX - nHalfWidth) / nHalfWidth;
     }
 
@@ -358,7 +359,7 @@ static void __stdcall SELECT_ScreenToWorldCoords(int * pnX, int * pnY) {
 
 // Client-side mouse-input gate for the selection system. If the UI border type is 3 (full-screen/npc-scroll), handles NPC menu deselection and warp deselection, then returns 1 (input consumed). Otherwise reads raw mouse X/Y, clamps to the playable area excluding the HUD exclusion rect and split-screen half, projects through SELECT_ScreenToWorldCoords, and returns 0 (pass through). Clears the selected unit when the cursor is over UI chrome.
 static BOOL SELECT_HandleMouseInput(int * pnMouseX, int * pnMouseY) {
-    uint32_t nBorderType = UI::Path::DRAW_GetTypeOfBorder();
+    uint32_t nBorderType = UI::Path::DRAW_GetWorldTypeOfBorder();
     if (nBorderType == 3) {
       if (!_Selection::bCanSelectUnit) {
         if (UI::Text::TEXT_IsScrollingTextActive() && !UI::Text::TEXT_GetOverheadSpeakerUnit()) {
@@ -383,8 +384,9 @@ static BOOL SELECT_HandleMouseInput(int * pnMouseX, int * pnMouseY) {
 
     *pnMouseX = Cursor::GetMouseX();
     *pnMouseY = Cursor::GetMouseY();
-    int nMaxY = UI::Inv::ScreenSizeY - 0x31;
-    if (*pnMouseY > nMaxY) {
+    // The bottom bar: the screen's width at the stock sizes, the canvas' in the middle of a larger one.
+    int nMaxY = ::D2Client::UI::Layout::WorldH() - 0x31;
+    if (*pnMouseY > nMaxY && (::D2Client::UI::Layout::IsStock() || (*pnMouseX >= ::D2Client::UI::Layout::BarLeft() && *pnMouseX < ::D2Client::UI::Layout::BarRight()))) {
       SetSelectedUnit_I(nullptr);
       return 1;
     }
@@ -394,19 +396,9 @@ static BOOL SELECT_HandleMouseInput(int * pnMouseX, int * pnMouseY) {
       return 1;
     }
 
-    switch (nBorderType) {
-      case 2:
-        if (*pnMouseX < UI::ui::ScreenSizeX / 2) {
-          SetSelectedUnit_I(nullptr);
-          return 1;
-        }
-        break;
-      case 1:
-        if (*pnMouseX >= UI::ui::ScreenSizeX / 2) {
-          SetSelectedUnit_I(nullptr);
-          return 1;
-        }
-        break;
+    if (::D2Client::UI::Layout::PanelBlocksPointer((int)UI::Path::DRAW_GetRealTypeOfBorder(), *pnMouseX, *pnMouseY)) {
+      SetSelectedUnit_I(nullptr);
+      return 1;
     }
 
     SELECT_ScreenToWorldCoords(pnMouseX, pnMouseY);

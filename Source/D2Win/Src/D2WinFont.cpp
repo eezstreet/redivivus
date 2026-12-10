@@ -691,6 +691,12 @@ void __fastcall D2WINFONT_DrawTickerText(uint16_t * wszText, int32_t nX, int32_t
 
 // 1.14d mac: 00048370
 void __fastcall TEXT_TooltipSetAttributes(uint16_t * wszBuffer, int32_t nTooltipX, int32_t nTooltipY, int32_t nTooltipColor, int32_t nCenterFlag) {
+    // Redivivus: the tooltip is drawn later, outside the panel's region (D2GFX_SetUiOrigin), so it keeps the screen position.
+    int32_t nUiOriginX = 0;
+    int32_t nUiOriginY = 0;
+    D2gfx::D2GFX::D2GFX_GetUiOrigin(&nUiOriginX, &nUiOriginY);
+    nTooltipX += nUiOriginX;
+    nTooltipY += nUiOriginY;
     if (!wszBuffer) {
       memset(DisplayedTooltip.wszString, 0, sizeof(DisplayedTooltip.wszString));
       DisplayedTooltip.nX = nTooltipX;

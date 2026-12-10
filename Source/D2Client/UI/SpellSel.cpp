@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/SpellSel.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
@@ -187,8 +188,8 @@ void __fastcall SPELLSEL_SetMouseHandFlag(BOOL bLeftHand) {
 }
 
 static uint32_t __stdcall SPELLSEL_IsMouseInRect(int32_t nRectX, int32_t nRectY, int32_t nWidth, int32_t nHeight) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nRectX && nMouseX <= nRectX + nWidth && nMouseY >= nRectY - nHeight && nMouseY <= nRectY) {
       return 1;
     }
@@ -208,16 +209,16 @@ int32_t __fastcall SPELLSEL_GetSkillPalette(D2UnitStrc * pUnit, D2SkillStrc * pS
 
 // 1.14d mac: 000ec610
 void __fastcall SPELLSEL_DrawSkillTooltip(short * pSkillId, int32_t bShowExpanded, int32_t nSkillDescId, int32_t nStatId, int32_t nIconX, int32_t nIconY) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX < nIconX || nMouseX > nIconX + 0x30 || nMouseY < nIconY - 0x30 || nMouseY > nIconY) {
       bShowExpanded = 1;
     } else {
       bShowExpanded = (bShowExpanded == 1);
     }
 
-    nMouseX = Cursor::GetMouseX();
-    nMouseY = Cursor::GetMouseY();
+    nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= nIconX && nMouseX <= nIconX + 0x30 && nMouseY >= nIconY - 0x30 && nMouseY <= nIconY)) {
       return;
     }
@@ -418,8 +419,8 @@ void __fastcall SPELLSEL_DrawSkillIconWithQuantity(DC6 * pDC6, short * pSkillId,
     }
 
     uint32_t nIconCel = pSkillDescTxt->iconcel;
-    nMouseXCheck = Cursor::GetMouseX();
-    int nMouseX = Cursor::GetMouseY();
+    nMouseXCheck = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseY();
     GLOBALPALLETE nPalette;
     if (nMouseXCheck >= nSkillIdSlot && nMouseXCheck <= nSkillIdSlot + 0x30 && nMouseX >= nIconX - 0x30 && nMouseX <= nIconX) {
       if (!nGlobalPaletteShift) {
@@ -520,8 +521,8 @@ void __fastcall SPELLSEL_DrawSkillIcon(short * pSkillId, int32_t nSlotIndex, int
     }
 
     int nFrame = pSkillDescTxt->iconcel;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nIconX && nMouseX <= nIconX + 0x30 && nMouseY >= nIconY - 0x30 && nMouseY <= nIconY) {
       if (!nGlobalPaletteShift) {
         nGlobalPaletteShift = 0;
@@ -634,13 +635,13 @@ void __stdcall INPUT_SpellSelectClick(D2UIMouseMsgStrc * pMsg) {
       exit(-1);
     }
 
-    int nInitialMouseY = Cursor::GetMouseY();
+    int nInitialMouseY = ::D2Client::UI::Layout::UiMouseY();
     BOOL bHandled = FALSE;
     for (int i = 0; i < 60; i++) {
       int nSlotY = gSpellSelGridRegion.aSkillGridRow2[i];
       int nSlotX = gSpellSelGridRegion.aSkillGrid[i];
-      int nMouseX = Cursor::GetMouseX();
-      int nMouseY = Cursor::GetMouseY();
+      int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      int nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX >= nSlotX && nMouseX <= nSlotX + 0x30 && nMouseY >= nSlotY - 0x30 && nMouseY <= nSlotY) {
         D2SkillStrc* pSkill = D2Common::Skills::GetSkillByIdAndOwner(UNIT::Player::GetPlayerUnit_UI(), static_cast<eD2Skills>(gSpellSelGridRegion.aLeftHandSlots[i]), gSpellSelGridRegion.aRightHandSlots[i]);
         if (pSkill) {
@@ -730,8 +731,8 @@ void __fastcall SPELLSEL_HandleSkillSelection(int32_t nSlotIndex) {
       int nMouseX;
       nSlotScreenY = gSpellSelGridRegion.aSkillGridRow2[i];
       nSlotScreenX = gSpellSelGridRegion.aSkillGrid[i];
-      nMouseX = Cursor::GetMouseX();
-      nMouseY = Cursor::GetMouseY();
+      nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX >= nSlotScreenX && nMouseX <= nSlotScreenX + 0x30 && nMouseY >= nSlotScreenY - 0x30 && nMouseY <= nSlotScreenY) {
         if (gSpellSelectionSkillIDs[nSlotIndex] != -1) {
           GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x51, nSlotIndex * 0x10000 + 0xffff, -1);
@@ -830,16 +831,16 @@ void __fastcall SPELLSEL_DrawSkillRequirementTooltip(short * pwSkillId, int32_t 
     char szNumBuf[12];
     uint16_t wszNumBuf[10];
     short int* pSkillId = pwSkillId;
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX < nScreenX || nMouseX > nScreenX + 0x30 || nMouseY < nBoxBottomY - 0x30 || nMouseY > nBoxBottomY) {
       bMouseOverIn = 1;
     } else if (bMouseOverIn != 1) {
       bMouseOverIn = 0;
     }
 
-    nMouseX = Cursor::GetMouseX();
-    nMouseY = Cursor::GetMouseY();
+    nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (!(nMouseX >= nScreenX && nMouseX <= nScreenX + 0x30 && nMouseY >= nBoxBottomY - 0x30 && nMouseY <= nBoxBottomY)) {
       return;
     }
@@ -1308,8 +1309,8 @@ void __stdcall thunk_D2GFX_GetColorFromPalette_C() {
 }
 
 void __stdcall SPELLSEL_DrawTabHighlight(int32_t nCurrentTab) {
-    int nCurMouseX = Cursor::GetMouseX();
-    int nCurMouseY = Cursor::GetMouseY();
+    int nCurMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nCurMouseY = ::D2Client::UI::Layout::UiMouseY();
     int nHighlightY = 0;
     BOOL bTopTabHovered = FALSE;
     BOOL bBottomTabHovered = FALSE;
@@ -1415,8 +1416,8 @@ void __stdcall SKILLTREE_DrawBackground() {
 
 // 1.14d mac: 000ebbe7
 static BOOL __stdcall SKILLTREE_IsMouseOnSkillNode(int32_t nNodeScreenX, int32_t nNodeScreenY, int32_t nHitWidth, int32_t nHitHeight) {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX >= nNodeScreenX && nMouseX <= nNodeScreenX + nHitWidth && nMouseY >= nNodeScreenY - nHitHeight && nMouseY <= nNodeScreenY) {
       return 1;
     }
@@ -1434,8 +1435,8 @@ void __stdcall SKILLTREE_RenderSkillTree() {
     if (gnSkillTreeHighlightIndex == 1) {
       nTooltipY = Inv::gnPanelOffsetY - 0x3f + Inv::ScreenSizeY;
       nScreenX = ui::ScreenSizeX - Inv::gnPanelOffsetX - 0x95;
-      nMouseX = Cursor::GetMouseX();
-      nMouseY = Cursor::GetMouseY();
+      nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX < nScreenX || nMouseX > nScreenX + 0x22 || nMouseY < nTooltipY - 0x22 || nMouseY > nTooltipY) {
         return;
       }
@@ -1444,8 +1445,8 @@ void __stdcall SKILLTREE_RenderSkillTree() {
     } else if (gnSkillTreeHighlightIndex == 2) {
       nTooltipY = Inv::gnPanelOffsetY - 0x3f + Inv::ScreenSizeY;
       nScreenX = ui::ScreenSizeX - Inv::gnPanelOffsetX - 0xdc;
-      nMouseX = Cursor::GetMouseX();
-      nMouseY = Cursor::GetMouseY();
+      nMouseX = ::D2Client::UI::Layout::UiMouseX();
+      nMouseY = ::D2Client::UI::Layout::UiMouseY();
       if (nMouseX < nScreenX || nMouseX > nScreenX + 0x22 || nMouseY < nTooltipY - 0x22 || nMouseY > nTooltipY) {
         return;
       }
@@ -1474,9 +1475,9 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
     D2SkillDescTxt* pSkillDesc;
     int nPrevActiveTab;
     uint32_t nClickX;
-    nClickX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nClickX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
     uint32_t nClickY;
-    nClickY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nClickY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     BOOL nSkillListIdx;
     nSkillListIdx = Panel::PANEL_CalculateBeltSlotIndex(pMsg);
     if (nSkillListIdx) {
@@ -1642,9 +1643,9 @@ void __stdcall ClickOnScreenSkillWindow(D2UIMouseMsgStrc * pMsg) {
     int32_t nRowY;
     int32_t nColumnX;
     uint32_t nClickY;
-    nClickY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    nClickY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     uint32_t nClickX;
-    nClickX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
+    nClickX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
     D2UnitStrc* pUnit;
     pUnit = UNIT::Player::GetPlayerUnit_UI();
     if (!pUnit) {
@@ -1817,8 +1818,8 @@ void __stdcall SKILLTREE_DrawSkillNode(eD2Skills eSkill, D2SkillsTxt * pSkillTxt
     int32_t nRowY = SPELLSEL_GetSkillTreeRowOffset(pSkillDesc->skillrow);
     nColumnX = SPELLSEL_GetSkillTreeColumnOffset(pSkillDesc->skillcolumn);
 
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     DC6* pArchive = ARCHIVE_LoadSpellsClassSkillicon(nullptr);
     uint32_t nFrameNum = (uint32_t)pSkillDesc->iconcel;
     if (nSkillIconState == 1) {

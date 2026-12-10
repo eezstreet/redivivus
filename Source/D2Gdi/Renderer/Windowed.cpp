@@ -79,18 +79,8 @@ static void __stdcall RENDERER_WINDOWED_AllocateDIBSection(int nResolutionMode) 
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6f);
       exit(-1);
     }
-    if (nResolutionMode) {
-      if (nResolutionMode != 3) {
-        nWidth = 800;
-        nHeight = 600;
-      } else {
-        nWidth = 0x540;
-        nHeight = 700;
-      }
-    } else {
-      nWidth = 0x280;
-      nHeight = 0x1e0;
-    }
+    // One table for every renderer (mode 2 may be a custom size).
+    D2gfx::D2GFX::D2GFX_GetWindowSizeByResolutionMode(nResolutionMode, &nWidth, &nHeight);
 
     RENDERER_nWindowWidth = nWidth;
     RENDERER_nWindowHeight = nHeight;

@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/Engine/Cursor.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -289,8 +290,8 @@ int __fastcall UI_InitializeCursor(int32_t nCursorType) {
     gCursorAnimationFrame = 0;
     gwCursorAnimUnknownField = 0;
     gnCursorAnimStartTick = GetTickCount();
-    MouseX = UI::ui::ScreenSizeX / 2;
-    MouseY = UI::Inv::ScreenSizeY / 2;
+    MouseX = ::D2Client::UI::Layout::WorldW() / 2;
+    MouseY = ::D2Client::UI::Layout::WorldH() / 2;
     return 1;
 }
 
@@ -405,10 +406,10 @@ void __stdcall MOUSE_DrawCursorSprite() {
     int nPositionY = MouseY;
     if (MouseY < 0) {
       nPositionY = 0;
-    } else if (MouseY > UI::Inv::ScreenSizeY - 1) {
-      nPositionY = UI::Inv::ScreenSizeY - 1;
+    } else if (MouseY > ::D2Client::UI::Layout::WorldH() - 1) {
+      nPositionY = ::D2Client::UI::Layout::WorldH() - 1;
     }
-    nPositionX = nPositionX < (int)gnCursorType ? (int)gnCursorType : (nPositionX > UI::ui::ScreenSizeX - (int)gnCursorType - 1 ? UI::ui::ScreenSizeX - (int)gnCursorType - 1 : nPositionX);
+    nPositionX = nPositionX < (int)gnCursorType ? (int)gnCursorType : (nPositionX > ::D2Client::UI::Layout::WorldW() - (int)gnCursorType - 1 ? ::D2Client::UI::Layout::WorldW() - (int)gnCursorType - 1 : nPositionX);
     memset(&sGfxData, 0, sizeof(sGfxData));
     sGfxData.pDC6 = pCursorsDC6[nCursorDataIndex];
     sGfxData.nDirection = 0;
@@ -503,12 +504,12 @@ void __stdcall UI_HandleMousePositionUpdate(D2UIMouseMsgStrc * pMsg) {
     MouseY = nMouseY;
     if (D2gfx::D2GFX::D2GFX_IsWindowActive() && !Fog::Src::ErrorManager::GetErrorState()) {
       bClamped = FALSE;
-      if (MouseX > UI::ui::ScreenSizeX - 1) {
-        MouseX = UI::ui::ScreenSizeX - 1;
+      if (MouseX > ::D2Client::UI::Layout::WorldW() - 1) {
+        MouseX = ::D2Client::UI::Layout::WorldW() - 1;
         bClamped = TRUE;
       }
-      if (MouseY > UI::Inv::ScreenSizeY - 1) {
-        MouseY = UI::Inv::ScreenSizeY - 1;
+      if (MouseY > ::D2Client::UI::Layout::WorldH() - 1) {
+        MouseY = ::D2Client::UI::Layout::WorldH() - 1;
         bClamped = TRUE;
       }
       if (bClamped) {

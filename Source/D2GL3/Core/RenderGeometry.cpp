@@ -2,35 +2,39 @@
 
 namespace D2GL3::Core {
 
-ClipRect OrthoClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels) {
+ClipRect OrthoClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels, int32_t nUiWidth, bool bFullHeight, bool bNoSideClip) {
     ClipRect r;
     r.nLeft = -32;
     r.nTop = 0;
     r.nRight = nWindowWidth;
-    r.nBottom = nWindowHeight - 47 + 32;
+    r.nBottom = bFullHeight ? nWindowHeight + 32 : nWindowHeight - 47 + 32;
     r.nXOffset = 0;
+    const int32_t nPanelWidth = (nUiWidth ? nUiWidth : nWindowWidth) / 2;
+    if (bNoSideClip) {
+        return r;
+    }
     if (nPanels == 1) {
-        r.nRight -= nWindowWidth / 2;
+        r.nRight -= nPanelWidth;
     } else if (nPanels == 2) {
-        r.nLeft += nWindowWidth / 2;
+        r.nLeft += nPanelWidth;
     }
     return r;
 }
 
-ClipRect PerspectiveClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels) {
+ClipRect PerspectiveClipRect(int32_t nWindowWidth, int32_t nWindowHeight, int32_t nPanels, int32_t nUiWidth, bool bFullHeight, bool bNoSideClip) {
     ClipRect r;
     r.nLeft = 0;
     r.nTop = 0;
     r.nRight = nWindowWidth;
-    r.nBottom = nWindowHeight - 0x2f;
+    r.nBottom = bFullHeight ? nWindowHeight : nWindowHeight - 0x2f;
     r.nXOffset = 0;
-    const int32_t nQuarter = nWindowWidth / 4;
+    const int32_t nQuarter = (nUiWidth ? nUiWidth : nWindowWidth) / 4;
     if (nPanels == 1) {
         r.nXOffset = -nQuarter;
-        r.nRight -= nQuarter;
-        r.nLeft += nQuarter;
     } else if (nPanels == 2) {
         r.nXOffset = nQuarter;
+    }
+    if (!bNoSideClip && nPanels) {
         r.nRight -= nQuarter;
         r.nLeft += nQuarter;
     }

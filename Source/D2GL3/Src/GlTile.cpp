@@ -249,8 +249,16 @@ bool IsPerspective() {
 }
 
 ClipRect ClipFor(int nPanels) {
-    return IsPerspective() ? PerspectiveClipRect(RENDERER_nWindowWidth, RENDERER_nWindowHeight, nPanels)
-                           : OrthoClipRect(RENDERER_nWindowWidth, RENDERER_nWindowHeight, nPanels);
+    // A screen larger than the 800x600 HUD canvas: the panels are the canvas' halves, at the sides, and the world
+    // goes to the bottom of the window.
+    const bool bLarge = RENDERER_nWindowWidth > 800 || RENDERER_nWindowHeight > 600;
+    // A panel is half the UI width wide: the 640 layout's on a screen wider than 800 (the panels are flush with its edges).
+    const int nUiWidth = RENDERER_nWindowWidth > 800 ? 640 : RENDERER_nWindowWidth;
+    // On a screen wider than the canvas the panels do not cover the world's whole height (they are anchored to the bottom),
+    // so the world is drawn under them rather than clipped to the space they leave.
+    const bool bWide = RENDERER_nWindowWidth > 800;
+    return IsPerspective() ? PerspectiveClipRect(RENDERER_nWindowWidth, RENDERER_nWindowHeight, nPanels, nUiWidth, bLarge, bWide)
+                           : OrthoClipRect(RENDERER_nWindowWidth, RENDERER_nWindowHeight, nPanels, nUiWidth, bLarge, bWide);
 }
 
 BOOL DrawWallCommon(D2TileLibraryEntryStrc* pTile, int nPosX, int nPosY, D2GfxLightStrc* pLight, int nPanels,

@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Pallete.h"
@@ -3041,7 +3042,7 @@ void __fastcall UI_StoreGlobalUIText(uint16_t * wszText, DWORD dwTextColor) {
 // 1.14d mac: 000f58b6
 BOOL __fastcall UI_GetUniqueMonsterName(D2UnitStrc * pUnit, uint16_t nNameMode) {
     D2UnitStrc* pInteractUnit;
-    uint32_t eBorderType = Path::DRAW_GetTypeOfBorder();
+    uint32_t eBorderType = Path::DRAW_GetWorldTypeOfBorder();
     if (eBorderType == 3) {
       return 0;
     }
@@ -3425,7 +3426,7 @@ static uint32_t __stdcall UI_GetRosterPlayerInfoForDisplay(uint16_t * wszText, i
 }
 
 void __stdcall UI_DrawMercenaryHealthBar() {
-    if (Path::DRAW_GetTypeOfBorder() == 3) {
+    if (Path::DRAW_GetWorldTypeOfBorder() == 3) {
       return;
     }
 
@@ -3454,12 +3455,12 @@ void __stdcall UI_DrawMercenaryHealthBar() {
       int nScreenY;
       GAME::UnlockFps::AddUnitRenderOffsetOrigin(pMercUnit, &nPrecisionX, &nPrecisionY);
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
-      switch (Path::DRAW_GetTypeOfBorder()) {
+      switch (Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nScreenX -= ScreenSizeX / 4;
+          nScreenX -= ::D2Client::UI::Layout::PanelShift();
           break;
         case 2:
-          nScreenX += ScreenSizeX / 4;
+          nScreenX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
 
@@ -3645,7 +3646,7 @@ void __stdcall DRAW_UI_DeathMessage() {
 
 // 1.14d mac: 000f9f83
 void __fastcall UI_DrawPlayerNameOverhead(D2UnitStrc * pUnit) {
-    const uint32_t eBorderType = Path::DRAW_GetTypeOfBorder();
+    const uint32_t eBorderType = Path::DRAW_GetWorldTypeOfBorder();
     if (eBorderType == 3) {
       return;
     }
@@ -3666,19 +3667,19 @@ void __fastcall UI_DrawPlayerNameOverhead(D2UnitStrc * pUnit) {
     ptScreen.x -= rcView.left;
     switch (eBorderType) {
       case 1:
-        ptScreen.x -= ScreenSizeX / 4;
-        if (ptScreen.x > ScreenSizeX / 2) {
+        ptScreen.x -= ::D2Client::UI::Layout::PanelShift();
+        if (ptScreen.x > ::D2Client::UI::Layout::RightPanelLeft()) {
           return;
         }
         break;
       case 2:
-        ptScreen.x += ScreenSizeX / 4;
-        if (ptScreen.x < ScreenSizeX / 2) {
+        ptScreen.x += ::D2Client::UI::Layout::PanelShift();
+        if (ptScreen.x < ::D2Client::UI::Layout::LeftPanelRight()) {
           return;
         }
         break;
     }
-    if (ptScreen.y <= 0 || ptScreen.y >= ScreenSizeX || ptScreen.x <= -0x32 || ptScreen.x >= Inv::ScreenSizeY + 0x32) {
+    if (ptScreen.y <= 0 || ptScreen.y >= ScreenSizeX + ::D2Client::UI::Layout::ExtraY() || ptScreen.x <= -0x32 || ptScreen.x >= Inv::ScreenSizeY + 0x32 + ::D2Client::UI::Layout::ExtraX()) {
       return;
     }
 
@@ -4490,15 +4491,15 @@ BOOL __stdcall DRAW_CheckTickRateLimiter() {
 // 1.14d mac: 000f9e2e
 uint32_t __fastcall DRAW_GetVisibleViewportBounds(int * pnBounds) {
     *pnBounds = 0;
-    pnBounds[2] = ScreenSizeX;
+    pnBounds[2] = ::D2Client::UI::Layout::WorldW();
     pnBounds[1] = 0;
-    pnBounds[3] = ScreenSizeX;
+    pnBounds[3] = ScreenSizeX + ::D2Client::UI::Layout::ExtraY();
     if (!Draw::GFX_bShowUIFlag.TradePrompt && !Draw::GFX_bShowUIFlag.StashMenu && !Draw::GFX_bShowUIFlag.CubeMenu && !Draw::GFX_bShowUIFlag.NpcShop && !Draw::GFX_bShowUIFlag.GuildVault && !Draw::GFX_bShowUIFlag.SteegStone) {
       if (Draw::GFX_bShowUIFlag._x1D || Draw::GFX_bShowUIFlag.PartyMenu || Draw::GFX_bShowUIFlag.CharStat || Draw::GFX_bShowUIFlag.Quest || Draw::GFX_bShowUIFlag.MercMenu || Draw::GFX_bShowUIFlag.UnusedScroll || Draw::GFX_bShowUIFlag.WaypointMenu) {
-        *pnBounds = ScreenSizeX / 2;
+        *pnBounds = ::D2Client::UI::Layout::LeftPanelRight();
       }
       if (Draw::GFX_bShowUIFlag.Inventory || Draw::GFX_bShowUIFlag.Skill) {
-        pnBounds[2] = ScreenSizeX / 2;
+        pnBounds[2] = ::D2Client::UI::Layout::RightPanelLeft();
       }
 
       return (uint32_t)(*pnBounds != pnBounds[2]);
@@ -4669,7 +4670,7 @@ void __fastcall DRAW_MonsterHealthBar(D2UnitStrc * pUnit) {
 // Draw UI label showing unit name/life under mouse cursor during gameplay
 // 1.14d mac: 000f5e90
 void __fastcall DRAW_UnitUnderMouse(D2UnitStrc * pUnit) {
-    if (Path::DRAW_GetTypeOfBorder() == 3) {
+    if (Path::DRAW_GetWorldTypeOfBorder() == 3) {
       return;
     }
     if (!pUnit) {
@@ -4691,12 +4692,12 @@ void __fastcall DRAW_UnitUnderMouse(D2UnitStrc * pUnit) {
       int nScreenY;
       GAME::UnlockFps::AddUnitRenderOffsetOrigin(pUnit, &nPrecisionX, &nPrecisionY);
       D2gfx::D2GFX::D2GFX_AdjustPerspectivePosition(nPrecisionX, nPrecisionY, 0, &nScreenX, &nScreenY);
-      switch (Path::DRAW_GetTypeOfBorder()) {
+      switch (Path::DRAW_GetWorldTypeOfBorder()) {
         case 1:
-          nScreenX -= ScreenSizeX / 4;
+          nScreenX -= ::D2Client::UI::Layout::PanelShift();
           break;
         case 2:
-          nScreenX += ScreenSizeX / 4;
+          nScreenX += ::D2Client::UI::Layout::PanelShift();
           break;
       }
 
@@ -5073,22 +5074,27 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_GAME:
         nHandlerCount = 4;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), Draw::g_UIFlagInitDrawMouseDown, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(Draw::g_UIFlagInitDrawMouseDown, nHandlerCount, ::D2Client::UI::Layout::REGION_BAR);
       return;
       case eD2UIvars::UI_SKILLSELECT:
         nHandlerCount = 1;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), &gUIFlagDrawMercInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(&gUIFlagDrawMercInit, nHandlerCount, ::D2Client::UI::Layout::REGION_BAR);
       return;
       case eD2UIvars::UI_SKILLTREE:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawTownInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawTownInit, nHandlerCount, ::D2Client::UI::Layout::REGION_RIGHT);
       return;
       case eD2UIvars::UI_STATSCREEN:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawSkillInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawSkillInit, nHandlerCount, ::D2Client::UI::Layout::REGION_LEFT);
       return;
       case eD2UIvars::UI_INVENTORY:
         Inv::INV_ResetInventoryState();
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawConsoleInit, 4);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawConsoleInit, 4, ::D2Client::UI::Layout::REGION_RIGHT);
       return;
       case eD2UIvars::UI_CHATBOX:
         Chat::CHAT_InitIME();
@@ -5102,6 +5108,7 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_NEWSTATS:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawAreaInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawAreaInit, nHandlerCount, ::D2Client::UI::Layout::REGION_BAR);
       return;
       case eD2UIvars::UI_HIREABLES:
         nHandlerCount = 1;
@@ -5110,6 +5117,7 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_NEWSKILLS:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawHealthInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawHealthInit, nHandlerCount, ::D2Client::UI::Layout::REGION_BAR);
       return;
       case eD2UIvars::UI_NPCMENU:
 
@@ -5132,6 +5140,7 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_ESCMENU:
         nHandlerCount = 7;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawManufactureInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawManufactureInit, nHandlerCount, ::D2Client::UI::Layout::REGION_CENTER);
       GAME::Select::SELECT_UpdateUnitSelection(nullptr);
       return;
       case eD2UIvars::UI_CONFIG:
@@ -5143,10 +5152,12 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       Inv::SelectDefaultTabForNPC();
       UI_SetMultipleButtonKeyBindings(&gnUIFlagShopKeyBindings);
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gaUIFlagInitNpcShopHandlers, 8);
+      ::D2Client::UI::Layout::BindHandlers(gaUIFlagInitNpcShopHandlers, 8, ::D2Client::UI::Layout::REGION_SIDES);
       return;
       case eD2UIvars::UI_QUESTSCREEN:
         UI_SetMultipleButtonKeyBindings(&gnUIFlagQuestScreenKeyBindings);
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawGoldInit, 7);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawGoldInit, 7, ::D2Client::UI::Layout::REGION_LEFT);
       return;
       case eD2UIvars::UI_QUESTLOG:
         nHandlerCount = 4;
@@ -5155,18 +5166,22 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_QUESTSCROLL:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gaUIFlagInitQuestScrollHandlers, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gaUIFlagInitQuestScrollHandlers, nHandlerCount, ::D2Client::UI::Layout::REGION_LEFT);
       return;
       case eD2UIvars::UI_WAYPOINT:
         nHandlerCount = 5;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawMapInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawMapInit, nHandlerCount, ::D2Client::UI::Layout::REGION_LEFT);
       return;
       case eD2UIvars::UI_MINIPANEL:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), g_UIFlagInitDrawUnknown, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(g_UIFlagInitDrawUnknown, nHandlerCount, ::D2Client::UI::Layout::REGION_BAR);
       return;
       case eD2UIvars::UI_PARTYSCREEN:
         nHandlerCount = 2;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawLevelInit, nHandlerCount);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawLevelInit, nHandlerCount, ::D2Client::UI::Layout::REGION_LEFT);
       Party::ResetPartyUi();
       return;
       case eD2UIvars::UI_MPTRADE:
@@ -5175,18 +5190,21 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       Inv::INV_ResetOverlayFlag();
       UI_SetMultipleButtonKeyBindings(&gnUIFlagTradeKeyBindings);
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawInventoryInit, 0xd);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawInventoryInit, 0xd, ::D2Client::UI::Layout::REGION_SIDES);
       return;
       case eD2UIvars::UI_STASH:
         CmdTbl::CMD_ToggleKeyConfigMode(2, 1);
       Inv::INV_LoadStashImages();
       UI_SetMultipleButtonKeyBindings(&gnUIFlagStashKeyBindings);
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawInfoInit, 8);
+      ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawInfoInit, 8, ::D2Client::UI::Layout::REGION_SIDES);
       return;
       case eD2UIvars::UI_CUBE:
         CmdTbl::CMD_ToggleKeyConfigMode(2, 1);
       Inv::INV_LoadCubeImages();
       UI_SetMultipleButtonKeyBindings(&gnUIFlagCubeKeyBindings);
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gaUIFlagInitCubeHandlers, 7);
+      ::D2Client::UI::Layout::BindHandlers(gaUIFlagInitCubeHandlers, 7, ::D2Client::UI::Layout::REGION_SIDES);
       return;
       case eD2UIvars::UI_MSGLOG:
         Text::TEXT_OpenMessageLogDialog();
@@ -5194,6 +5212,7 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_BELTROWS:
         UI_SetMultipleButtonKeyBindings(&gnUIFlagBeltKeyBindings);
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), g_UIFlagInitDrawPanel1, 2);
+      ::D2Client::UI::Layout::BindHandlers(g_UIFlagInitDrawPanel1, 2, ::D2Client::UI::Layout::REGION_BAR);
       return;
       case eD2UIvars::UI_HELPSCREEN:
         nHandlerCount = 5;
@@ -5489,7 +5508,7 @@ DWORD __fastcall SetUIFlag(eD2UIvars eUI, eD2UIvarsSetType neD2UIvarsSetType, DW
       if (iVar1) {
         Path::TypeOfUiOverlayOverWorld(1);
         if (bAdjustMouse) {
-          iVar1 = ScreenSizeX / 4;
+          iVar1 = ::D2Client::UI::Layout::PanelShift();
           if (iVar2 > iVar1) {
             Cursor::SetMouseXY(iVar2 - iVar1, y);
             break;
@@ -5497,8 +5516,8 @@ DWORD __fastcall SetUIFlag(eD2UIvars eUI, eD2UIvarsSetType neD2UIvarsSetType, DW
         }
       } else {
         Path::TypeOfUiOverlayOverWorld(0);
-        if (bAdjustMouse && iVar2 < ScreenSizeX / 2) {
-          Cursor::SetMouseXY(ScreenSizeX / 4 + iVar2, y);
+        if (bAdjustMouse && iVar2 < ::D2Client::UI::Layout::RightPanelLeft()) {
+          Cursor::SetMouseXY(::D2Client::UI::Layout::PanelShift() + iVar2, y);
           break;
         }
       }
@@ -5524,8 +5543,8 @@ DWORD __fastcall SetUIFlag(eD2UIvars eUI, eD2UIvarsSetType neD2UIvarsSetType, DW
               break;
             }
 
-            iVar1 = ScreenSizeX / 4;
-            if (iVar2 >= ScreenSizeX - iVar1) {
+            iVar1 = ::D2Client::UI::Layout::PanelShift();
+            if (iVar2 >= ::D2Client::UI::Layout::WorldW() - iVar1) {
               break;
             }
 
@@ -5537,11 +5556,11 @@ DWORD __fastcall SetUIFlag(eD2UIvars eUI, eD2UIvarsSetType neD2UIvarsSetType, DW
           if (!bAdjustMouse) {
             break;
           }
-          if (iVar2 <= ScreenSizeX / 2) {
+          if (iVar2 <= ::D2Client::UI::Layout::LeftPanelRight()) {
             break;
           }
 
-          Cursor::SetMouseXY(iVar2 - ScreenSizeX / 4, y);
+          Cursor::SetMouseXY(iVar2 - ::D2Client::UI::Layout::PanelShift(), y);
           break;
         }
       if (iVar1) {
@@ -5652,8 +5671,8 @@ BOOL __fastcall UI_CloseActivePanels(int32_t bForceAutomap, int32_t bAdjustMouse
                 case eD2UIvars::UI_SKILLTREE:
                   if (!Draw::GFX_bShowUIFlag.CharStat && !Draw::GFX_bShowUIFlag.WaypointMenu && !Draw::GFX_bShowUIFlag.Quest && !Draw::GFX_bShowUIFlag.PartyPane && !Draw::GFX_bShowUIFlag.MercMenu && !Draw::GFX_bShowUIFlag.UnusedScroll && !Draw::GFX_bShowUIFlag.PartyMenu) {
                     Path::TypeOfUiOverlayOverWorld(0);
-                    if (bAdjustMouse && nCursorX < ScreenSizeX / 2) {
-                      Cursor::SetMouseXY(ScreenSizeX / 4 + nCursorX, nMouseY);
+                    if (bAdjustMouse && nCursorX < ::D2Client::UI::Layout::RightPanelLeft()) {
+                      Cursor::SetMouseXY(::D2Client::UI::Layout::PanelShift() + nCursorX, nMouseY);
                     }
                   } else {
                     eOverlayMode = 2;
@@ -5679,8 +5698,8 @@ BOOL __fastcall UI_CloseActivePanels(int32_t bForceAutomap, int32_t bAdjustMouse
                     goto apply_overlay_mode;
                   }
                 Path::TypeOfUiOverlayOverWorld(0);
-                if (bAdjustMouse && nCursorX > ScreenSizeX / 2) {
-                  Cursor::SetMouseXY(nCursorX - ScreenSizeX / 4, nMouseY);
+                if (bAdjustMouse && nCursorX > ::D2Client::UI::Layout::LeftPanelRight()) {
+                  Cursor::SetMouseXY(nCursorX - ::D2Client::UI::Layout::PanelShift(), nMouseY);
                 }
 
                 break;
@@ -6755,8 +6774,8 @@ void __stdcall DRAW_ConfigControlsMenu() {
     static int gnUICtrlConfigLastMouseY; D2_STATIC_GUARD_BSS(gnUICtrlConfigLastMouseY, "D2Client::UI::ui::DRAW_ConfigControlsMenu::gnUICtrlConfigLastMouseY");
     static int gnUICtrlConfigLastMouseX; D2_STATIC_GUARD_BSS(gnUICtrlConfigLastMouseX, "D2Client::UI::ui::DRAW_ConfigControlsMenu::gnUICtrlConfigLastMouseX");
 
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     UI_InitializeStatDescriptionPointers();
     if (gnUICtrlConfigLastMouseX != nMouseX || gnUICtrlConfigLastMouseY != nMouseY || gnUICtrlConfigMouseButtonState) {
       gnUICtrlConfigLastMouseX = nMouseX;
@@ -6869,7 +6888,7 @@ void __stdcall InitConfigUiFlags(D2UIMouseMsgStrc * pMsg) {
     }
 
     gnUICtrlConfigMouseButtonState = 1;
-    UI_UpdateConfigControlsState((uint32_t)pMsg->uLParam.sMousePos.nMouseX, (uint32_t)pMsg->uLParam.sMousePos.nMouseY);
+    UI_UpdateConfigControlsState((uint32_t)::D2Client::UI::Layout::MsgX(pMsg), (uint32_t)::D2Client::UI::Layout::MsgY(pMsg));
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
@@ -7101,8 +7120,8 @@ void __stdcall INPUT_ConfigMouseDown(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    uint32_t nMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    uint32_t nMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     UI_ConfigHandleMouseClick(nMouseX, nMouseY);
     gnUICtrlConfigMouseButtonState = 0;
     UI_UpdateConfigControlsState(nMouseX, nMouseY);
@@ -7141,8 +7160,8 @@ void __stdcall INPUT_ConfigScreenOpen(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    uint32_t nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    uint32_t nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    uint32_t nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gsUIFlagInit0, 6);
     _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), &gsUIFlagInit3, 1);
     _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), &gsUIFlagInit2, 1);
@@ -7399,8 +7418,8 @@ BOOL __fastcall UI_IsMouseOnStatButton(int32_t nPanelMode, int32_t nMouseX, int3
 
 // 1.14d mac: 000bf59a
 int __stdcall UI_GetNewStatPointsCount() {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX > ScreenSizeX / 2 - 0xc2 && nMouseX < ScreenSizeX / 2 - 0xa0 && nMouseY > Inv::ScreenSizeY - 0x2a && nMouseY < Inv::ScreenSizeY - 8) {
       return 1;
     }
@@ -7426,8 +7445,8 @@ BOOL __fastcall UI_IsMouseOnSkillButton(int32_t nPanelMode, int32_t nMouseX, int
 
 // 1.14d mac: 000bf662
 int __stdcall UI_GetNewSkillPointsCount() {
-    int nMouseX = Cursor::GetMouseX();
-    int nMouseY = Cursor::GetMouseY();
+    int nMouseX = ::D2Client::UI::Layout::UiMouseX();
+    int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (nMouseX > ScreenSizeX / 2 + 0xa3 && nMouseX < ScreenSizeX / 2 + 0xc5 && nMouseY > Inv::ScreenSizeY - 0x2a && nMouseY < Inv::ScreenSizeY - 8) {
       return 1;
     }
@@ -7437,8 +7456,8 @@ int __stdcall UI_GetNewSkillPointsCount() {
 
 // 1.14d mac: 000bf6c1
 void __stdcall INPUT_StatScreenButtonDown(D2UIMouseMsgStrc * pMsg) {
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     DWORD eResMode = D2gfx::D2GFX::D2GFX_GetResolutionMode();
     if (eResMode == 2 && GetUIFlag(eD2UIvars::UI_ESCMENU)) {
       return;
@@ -7477,8 +7496,8 @@ void __stdcall INPUT_StatScreenButtonDown(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000bf7a0
 void __stdcall INPUT_SkillTreeButtonDown(D2UIMouseMsgStrc * pMsg) {
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     DWORD eResMode = D2gfx::D2GFX::D2GFX_GetResolutionMode();
     if (eResMode == 2 && GetUIFlag(eD2UIvars::UI_ESCMENU)) {
       return;
@@ -7519,8 +7538,8 @@ void __stdcall INPUT_SkillTreeButtonDown(D2UIMouseMsgStrc * pMsg) {
 void __stdcall INPUT_StatScreenButtonUp(D2UIMouseMsgStrc * pMsg) {
     BOOL bEscMenuOpen;
     uint32_t eBorderType;
-    uint32_t nMouseX = (uint32_t)pMsg->uLParam.sMousePos.nMouseX;
-    uint32_t nMouseY = (uint32_t)pMsg->uLParam.sMousePos.nMouseY;
+    uint32_t nMouseX = (uint32_t)::D2Client::UI::Layout::MsgX(pMsg);
+    uint32_t nMouseY = (uint32_t)::D2Client::UI::Layout::MsgY(pMsg);
     DWORD eResMode = D2gfx::D2GFX::D2GFX_GetResolutionMode();
     if (eResMode == 2) {
       bEscMenuOpen = GetUIFlag(eD2UIvars::UI_ESCMENU);
@@ -7568,8 +7587,8 @@ void __stdcall INPUT_StatScreenButtonUp(D2UIMouseMsgStrc * pMsg) {
 void __stdcall INPUT_SkillTreeButtonUp(D2UIMouseMsgStrc * pMsg) {
     BOOL bEscMenuOpen;
     uint32_t eBorderType;
-    int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
-    int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
+    int nMouseX = ::D2Client::UI::Layout::MsgX(pMsg);
+    int nMouseY = ::D2Client::UI::Layout::MsgY(pMsg);
     DWORD eResMode = D2gfx::D2GFX::D2GFX_GetResolutionMode();
     if (eResMode == 2) {
       bEscMenuOpen = GetUIFlag(eD2UIvars::UI_ESCMENU);
@@ -7698,7 +7717,7 @@ void __stdcall DRAW_UI_NewStatPoints_II() {
     sGfxData.nDirection = 0;
     sGfxData.pDC6 = gpUIStatLevelUpPanelImages;
     if (D2gfx::D2GFX::D2GFX_GetResolutionMode() != 2) {
-      if (gbUIStatButtonHovered && UI_IsMouseOnStatButton(eBorderType, Cursor::GetMouseX(), Cursor::GetMouseY())) {
+      if (gbUIStatButtonHovered && UI_IsMouseOnStatButton(eBorderType, ::D2Client::UI::Layout::UiMouseX(), ::D2Client::UI::Layout::UiMouseY())) {
         sGfxData.nFrameNumber = 1;
       } else {
         sGfxData.nFrameNumber = 0;
@@ -7799,7 +7818,7 @@ void __stdcall Draw_UI_NewStatPoints() {
     sGfxData.nDirection = 0;
     sGfxData.pDC6 = gpUIStatLevelUpPanelImages;
     if (D2gfx::D2GFX::D2GFX_GetResolutionMode() != 2) {
-      if (gbUISkillButtonHovered && UI_IsMouseOnSkillButton(eBorderType, Cursor::GetMouseX(), Cursor::GetMouseY())) {
+      if (gbUISkillButtonHovered && UI_IsMouseOnSkillButton(eBorderType, ::D2Client::UI::Layout::UiMouseX(), ::D2Client::UI::Layout::UiMouseY())) {
         sGfxData.nFrameNumber = 1;
       } else {
         sGfxData.nFrameNumber = 0;
@@ -7846,9 +7865,9 @@ void __stdcall DRAW_UI_TradePrompt() {
     eD2LevelId eLevelId;
     BOOL bIsTown;
     int nMouseX2;
-    nMouseX2 = Cursor::GetMouseX();
+    nMouseX2 = ::D2Client::UI::Layout::UiMouseX();
     int nMouseY;
-    nMouseY = Cursor::GetMouseY();
+    nMouseY = ::D2Client::UI::Layout::UiMouseY();
     if (Trade::g_nTradeWindowState > 2) {
       bIsDialogActive = DRAW_IsDialogActive();
       if (!bIsDialogActive) {

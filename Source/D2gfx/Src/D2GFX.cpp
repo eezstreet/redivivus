@@ -235,8 +235,54 @@ void __stdcall D2GFX_SetDrawStringHook(pfnDrawStringHook pfnHook) {
     gpfnDrawStringHook = pfnHook;
 }
 
+// Redivivus: the in-game UI is laid out for 800x600 and the screen may be larger. Each panel is drawn in UI
+// coordinates between D2GFX_SetUiOrigin calls, which put the panel on the screen: the origin is added to every
+// 2D draw below (and to the mouse by the UI, see D2Client/UI/UiLayout.h). It is zero at the stock sizes.
+static int gnUiOriginX = 0;
+static int gnUiOriginY = 0;
+
+void __stdcall D2GFX_SetUiOrigin(int32_t nX, int32_t nY) {
+    gnUiOriginX = nX;
+    gnUiOriginY = nY;
+}
+
+void __stdcall D2GFX_GetUiOrigin(int32_t* pnX, int32_t* pnY) {
+    *pnX = gnUiOriginX;
+    *pnY = gnUiOriginY;
+}
+
+// The size of the screen, which is the world's: the UI keeps the 800x600 of its layout.
+int32_t __stdcall D2GFX_GetWorldWidth() {
+    return RENDERER_nWindowWidth;
+}
+
+int32_t __stdcall D2GFX_GetWorldHeight() {
+    return RENDERER_nWindowHeight;
+}
+
 int __stdcall D2GFX_DrawHdString(const unsigned short* wsz, int nX, int nY, int nWidth, int nPalette, int bCenter, int nFont, int nLineStep, const D2HdTextBoxStrc* pBox) {
-    return gpfnDrawStringHook ? gpfnDrawStringHook(wsz, nX, nY, nWidth, nPalette, bCenter, nFont, nLineStep, pBox) : 0;
+    if (!gpfnDrawStringHook) {
+      return 0;
+    }
+    if (!gnUiOriginX && !gnUiOriginY) {
+      return gpfnDrawStringHook(wsz, nX, nY, nWidth, nPalette, bCenter, nFont, nLineStep, pBox);
+    }
+
+    D2HdTextBoxStrc sBox;
+    const D2HdTextBoxStrc* pShifted = pBox;
+    if (pBox) {
+      sBox = *pBox;
+      if (sBox.nClipTop != sBox.nClipBottom) {
+        sBox.nClipTop += gnUiOriginY;
+        sBox.nClipBottom += gnUiOriginY;
+      }
+      if (sBox.nClipLeft != sBox.nClipRight) {
+        sBox.nClipLeft += gnUiOriginX;
+        sBox.nClipRight += gnUiOriginX;
+      }
+      pShifted = &sBox;
+    }
+    return gpfnDrawStringHook(wsz, nX + gnUiOriginX, nY + gnUiOriginY, nWidth, nPalette, bCenter, nFont, nLineStep, pShifted);
 }
 
 // Redivivus: see D2gfx.public.h.
@@ -434,6 +480,26 @@ void __stdcall ShowOSCursor() {
 }
 #endif
 
+// Redivivus: the size of resolution mode 2 (in game), 800x600 until a custom size is set. Modes 0 and 1 are
+// always 640x480 and 800x600, as in the original game.
+static int gnCustomWidth = 0;
+static int gnCustomHeight = 0;
+
+void __stdcall D2GFX_SetCustomResolution(int32_t nWidth, int32_t nHeight) {
+    if (nWidth < 800 || nHeight < 600) {
+      nWidth = 0;
+      nHeight = 0;
+    }
+    if (nWidth > 8192) {
+      nWidth = 8192;
+    }
+    if (nHeight > 8192) {
+      nHeight = 8192;
+    }
+    gnCustomWidth = nWidth;
+    gnCustomHeight = nHeight;
+}
+
 // 1.14d mac: 002b56e7
 void __stdcall D2GFX_GetWindowSizeByResolutionMode(int32_t nResolutionMode, int * nWidth, int * nHeight) {
     int32_t nLine;
@@ -443,10 +509,12 @@ void __stdcall D2GFX_GetWindowSizeByResolutionMode(int32_t nResolutionMode, int 
       *nHeight = 480;
       return;
       case 1:
-
-      case 2:
         *nWidth = 800;
       *nHeight = 600;
+      return;
+      case 2:
+        *nWidth = gnCustomWidth ? gnCustomWidth : 800;
+      *nHeight = gnCustomHeight ? gnCustomHeight : 600;
       return;
       case 3:
         *nWidth = 0x540;
@@ -701,11 +769,20 @@ BOOL __stdcall D2GFX_ResizeWindow(int32_t nResolution, BOOL bForceResize) {
       return 1;
     }
 
+    // Redivivus: the in-game mode may have a custom size, so a change of mode can change the size of the window.
+    int nOldWidth = 0;
+    int nOldHeight = 0;
+    int nNewWidth = 0;
+    int nNewHeight = 0;
+    D2GFX_GetWindowSizeByResolutionMode((int32_t)gnD2GFXResolutionMode, &nOldWidth, &nOldHeight);
+    D2GFX_GetWindowSizeByResolutionMode(nResolution, &nNewWidth, &nNewHeight);
+    const bool bSizeChanged = nOldWidth != nNewWidth || nOldHeight != nNewHeight;
+
     gnD2GFXResolutionMode = nResolution;
     if (bD2GFX_Windowed == 1) {
       tagRECT rcCurrentClient = {0};
       GetClientRect(hwndD2GFX_Window, &rcCurrentClient);
-      if (rcCurrentClient.right - rcCurrentClient.left <= 0x320 && rcCurrentClient.bottom - rcCurrentClient.top <= 0x258) {
+      if (bSizeChanged || (rcCurrentClient.right - rcCurrentClient.left <= 0x320 && rcCurrentClient.bottom - rcCurrentClient.top <= 0x258)) {
         rcNewWindow.left = 0;
         rcNewWindow.top = 0;
         D2GFX_GetWindowSizeByResolutionMode(nResolution, (int*)&rcNewWindow.right, (int*)&rcNewWindow.bottom);
@@ -732,7 +809,14 @@ BOOL __stdcall D2GFX_UpdateWindowSize(int32_t nResolutionMode) {
       HWND hWnd = hwndD2GFX_Window;
       RECT rcClient = { 0 };
       GetClientRect(hWnd, &rcClient);
-      if (rcClient.right - rcClient.left <= 800 && rcClient.bottom - rcClient.top <= 600) {
+      int nModeWidth = 800;
+      int nModeHeight = 600;
+      D2GFX_GetWindowSizeByResolutionMode(nResolutionMode, &nModeWidth, &nModeHeight);
+      if (nModeWidth < 800) {
+        nModeWidth = 800;
+        nModeHeight = 600;
+      }
+      if (rcClient.right - rcClient.left <= nModeWidth && rcClient.bottom - rcClient.top <= nModeHeight) {
         RECT rcWorkArea = { 0 };
         SystemParametersInfoA(SPI_GETWORKAREA, 0, &rcWorkArea, 0);
         const int nWorkAreaHeight = rcWorkArea.bottom - rcWorkArea.top;
@@ -1018,6 +1102,12 @@ uint32_t __stdcall D2GFX_IsWindowActive() {
 }
 
 void __stdcall D2GFX_DrawRectEx(RECT * pRect, BYTE nPaletteIndex) {
+    if (gnUiOriginX || gnUiOriginY) {
+      RECT sRect = *pRect;
+      OffsetRect(&sRect, gnUiOriginX, gnUiOriginY);
+      RENDERER_CurrentRenderedFunctions->nfpDrawRectEx(&sRect, nPaletteIndex);
+      return;
+    }
     RENDERER_CurrentRenderedFunctions->nfpDrawRectEx(pRect, nPaletteIndex);
 }
 
@@ -1027,7 +1117,7 @@ void __stdcall D2GFX_DrawSolidRectEx(int32_t nXStart, int32_t nYStart, int32_t n
       return;
     }
 
-    RENDERER_CurrentRenderedFunctions->nfpDrawSolidRectEx(nXStart, nYStart, nXEnd, nYEnd, nColor, nDrawMode);
+    RENDERER_CurrentRenderedFunctions->nfpDrawSolidRectEx(nXStart + gnUiOriginX, nYStart + gnUiOriginY, nXEnd + gnUiOriginX, nYEnd + gnUiOriginY, nColor, nDrawMode);
 }
 
 // 1.14d mac: 002b50f2
@@ -1036,11 +1126,11 @@ void __stdcall D2GFX_DrawSolidRectAlpha(int32_t nXStart, int32_t nYStart, int32_
       return;
     }
 
-    RENDERER_CurrentRenderedFunctions->nfpDrawSolidRectAlpha(nXStart, nYStart, nXEnd, nYEnd, dwColor, (uint8_t)nAlpha);
+    RENDERER_CurrentRenderedFunctions->nfpDrawSolidRectAlpha(nXStart + gnUiOriginX, nYStart + gnUiOriginY, nXEnd + gnUiOriginX, nYEnd + gnUiOriginY, dwColor, (uint8_t)nAlpha);
 }
 
 void __stdcall D2GFX_DrawLine(int32_t nXStart, int32_t nYStart, int32_t nXEnd, int32_t nYEnd, DWORD nColor, DWORD nAlpha) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawLine(nXStart, nYStart, nXEnd, nYEnd, nColor, (uint8_t)nAlpha);
+    RENDERER_CurrentRenderedFunctions->nfpDrawLine(nXStart + gnUiOriginX, nYStart + gnUiOriginY, nXEnd + gnUiOriginX, nYEnd + gnUiOriginY, nColor, (uint8_t)nAlpha);
 }
 
 // 1.14d mac: 002b513c
@@ -1077,13 +1167,13 @@ void __stdcall D2GFX_DrawPerspectiveImage(D2GfxDataStrc * pData, int32_t nPosX, 
 
 // 1.14d mac: 002b55d8
 BOOL __stdcall D2GFX_DrawImage(D2GfxDataStrc * pGfxData, int32_t nPositionX, int32_t nPositionY, int32_t dwGamma, DRAWMODE eDrawMode, D2GamePalShiftGreenBloodStrc * pPalette) {
-    BOOL BVar1 = RENDERER_CurrentRenderedFunctions->nfpDrawImage(pGfxData, nPositionX, nPositionY, dwGamma, eDrawMode, pPalette->abyRemap);
+    BOOL BVar1 = RENDERER_CurrentRenderedFunctions->nfpDrawImage(pGfxData, nPositionX + gnUiOriginX, nPositionY + gnUiOriginY, dwGamma, eDrawMode, pPalette->abyRemap);
     return BVar1;
 }
 
 // 1.14d mac: 002b55f2
 void __stdcall D2GFX_DrawShiftedImage(D2GfxDataStrc * pDC6Context, int32_t nPositionX, int32_t nPositionY, int32_t dwGamma, DRAWMODE eMode, GLOBALPALLETE nGlobalPaletteShift) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawShiftedImage(pDC6Context, nPositionX, nPositionY, dwGamma, eMode, nGlobalPaletteShift);
+    RENDERER_CurrentRenderedFunctions->nfpDrawShiftedImage(pDC6Context, nPositionX + gnUiOriginX, nPositionY + gnUiOriginY, dwGamma, eMode, nGlobalPaletteShift);
 }
 
 void __stdcall D2GFX_DrawVerticalCropImage(D2GfxDataStrc * pDC6Context, int32_t nPositionX, int32_t nPositionY, int32_t nPercentHideFromBottom, int32_t nPercentShowFromBottom, DRAWMODE nDrawMode) {
@@ -1091,21 +1181,28 @@ void __stdcall D2GFX_DrawVerticalCropImage(D2GfxDataStrc * pDC6Context, int32_t 
       return;
     }
 
-    RENDERER_CurrentRenderedFunctions->nfpDrawVerticalCropImage(pDC6Context, nPositionX, nPositionY, nPercentHideFromBottom, nPercentShowFromBottom, nDrawMode);
+    RENDERER_CurrentRenderedFunctions->nfpDrawVerticalCropImage(pDC6Context, nPositionX + gnUiOriginX, nPositionY + gnUiOriginY, nPercentHideFromBottom, nPercentShowFromBottom, nDrawMode);
 }
 
 void __stdcall D2GFX_DrawSprite6(D2GfxDataStrc * pDC6Context, int32_t nPosX, int32_t nPosY, D2GfxTileRectStrc * pClipRect, int32_t nDrawMode) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawClippedImage(pDC6Context, nPosX, nPosY, pClipRect, nDrawMode);
+    if ((gnUiOriginX || gnUiOriginY) && pClipRect) {
+      // The clip is in screen pixels like the position (left, right, top, bottom).
+      int32_t* pClip = (int32_t*)pClipRect;
+      int32_t aClip[4] = {pClip[0] + gnUiOriginX, pClip[1] + gnUiOriginX, pClip[2] + gnUiOriginY, pClip[3] + gnUiOriginY};
+      RENDERER_CurrentRenderedFunctions->nfpDrawClippedImage(pDC6Context, nPosX + gnUiOriginX, nPosY + gnUiOriginY, (D2GfxTileRectStrc*)aClip, nDrawMode);
+      return;
+    }
+    RENDERER_CurrentRenderedFunctions->nfpDrawClippedImage(pDC6Context, nPosX + gnUiOriginX, nPosY + gnUiOriginY, pClipRect, nDrawMode);
 }
 
 // 1.14d mac: 002b5649
 void __stdcall D2GFX_DrawShadow(D2GfxDataStrc * pDC6Context, int32_t nPositionX, int32_t nPositionY) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawShadow(pDC6Context, nPositionX + 2, nPositionY);
+    RENDERER_CurrentRenderedFunctions->nfpDrawShadow(pDC6Context, nPositionX + 2 + gnUiOriginX, nPositionY + gnUiOriginY);
 }
 
 // 1.14d mac: 002b567f
 void __stdcall D2GFX_DrawImageColoredShape(D2GfxDataStrc * pDC6Context, int32_t nPositionX, int32_t nPositionY, BYTE nPaletteIndex) {
-    RENDERER_CurrentRenderedFunctions->nfpDrawImageFast(pDC6Context, nPositionX, nPositionY, nPaletteIndex);
+    RENDERER_CurrentRenderedFunctions->nfpDrawImageFast(pDC6Context, nPositionX + gnUiOriginX, nPositionY + gnUiOriginY, nPaletteIndex);
 }
 
 void __stdcall D2GFX_UpdateScaleFactor() {

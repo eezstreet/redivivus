@@ -297,11 +297,12 @@ GlyphInfo MakeGlyph(State* p, wchar_t c, int nFont, int nSub) {
     HFONT hFont = FontAt(L.bTitle, nBig, L.fWeight);
     HGDIOBJ hOld = SelectObject(gGlyphDC, hFont);
     const int nPad = 16, nBigCell = kCellPx * kSS;
+    const int nPadY = 56;  // rows above the baseline: the tall capitals of the big title font reach 25+ px
     memset(gGlyphBits, 0, sizeof(uint32_t) * nBigCell * nBigCell);
     SetTextColor(gGlyphDC, 0xffffff);
     SetBkMode(gGlyphDC, TRANSPARENT);
     SetTextAlign(gGlyphDC, TA_BASELINE | TA_LEFT);
-    TextOutW(gGlyphDC, nPad * kSS + nSub, nPad * kSS, &c, 1);
+    TextOutW(gGlyphDC, nPad * kSS + nSub, nPadY * kSS, &c, 1);
     GdiFlush();
     SelectObject(gGlyphDC, hOld);
     DeleteObject(hFont);
@@ -357,7 +358,7 @@ GlyphInfo MakeGlyph(State* p, wchar_t c, int nFont, int nSub) {
     info.nW = nW;
     info.nH = nH;
     info.nOffX = nMinX - nPad;
-    info.nOffY = nMinY - nPad;  // from the baseline to the ink's top (negative: above)
+    info.nOffY = nMinY - nPadY;  // from the baseline to the ink's top (negative: above)
     gShelfX += nW + 1;
     if (nH > gShelfH) gShelfH = nH;
     return info;

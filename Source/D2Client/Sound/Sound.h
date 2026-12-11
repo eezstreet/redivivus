@@ -236,11 +236,7 @@ namespace D2Client::Sound {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-BOOL __stdcall SOUND_IsDirectSoundAvailable_For3DSoundItem();
-void __fastcall SOUND_ToggleSoundMixerBinary_For3DSoundItem(struct D2EscMenuItemStrc * pItem, struct D2UIMouseMsgStrc * pMsg);
 int32_t __fastcall SOUND_ToggleSoundMixerBinary();
-BOOL __stdcall SOUND_IsEaxAvailable_ForEaxItem();
-void __fastcall SOUND_CycleSoundMixerMode_ForEaxItem(struct D2EscMenuItemStrc * pItem, struct D2UIMouseMsgStrc * pMsg);
 int32_t __fastcall SOUND_CycleSoundMixerMode();
 float __stdcall SOUND_CalculatePanning(float fParam1, float fParam2, float fParam3);
 struct D2SoundChannelStrc * __stdcall SOUND_GetChannelArray();

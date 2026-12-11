@@ -100,6 +100,8 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 | `-goldsound <0/1>` | `[GAMEPLAY] GOLDSOUND` | Play a coin sound when gold is picked up. On by default. |
 | `-shiftcompare <0/1>` | `[GAMEPLAY] SHIFTCOMPARE` | Hold Shift (whatever key is bound to the click modifier) over an item in your inventory, stash, cube, trade or a shop to see the item you have equipped in that slot beside it. Rings compare against the right ring; the second weapon set and the mercenary's gear are not compared. On by default. |
 
+**In-game settings.** The ESC menu (Options) changes Video and Gameplay settings while playing and saves them to this ini file: Resolution (640x480, 800x600 or Custom, with typed Width and Height), Color Grading (the `gritty` LUT), VSync, Interpolate Frames (`UNLOCKFPS` and `FRAMEINTERP` together) and Auto Gold Pickup. Color Grading and VSync show only on the OpenGL renderer. All menu text comes from `data\local\lng\<lang>\redivivus.tbl` (keys `EscMenu*`, including `EscMenuWidth` and `EscMenuHeight`); a key missing from the table shows as its name.
+
 ### Choosing the renderer
 
 The renderer is decided once, at start-up, in this order:

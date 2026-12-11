@@ -348,7 +348,7 @@ static D2UIFlagInitStrc gUIFlagDrawPanelInit = {
     /* .nMessageOrKeyCode = */ 0x20a,
     /* .pfHandler = */ &D2Client::UI::ui::INPUT_SkillTreeScroll
 }; D2_STATIC_GUARD(gUIFlagDrawPanelInit, "gUIFlagDrawPanelInit");
-static D2UIFlagInitStrc gUIFlagDrawManufactureInit[7] = {
+static D2UIFlagInitStrc gUIFlagDrawManufactureInit[29] = {
     {
         /* .eEventType = */ 0x0,
         /* .nMessageOrKeyCode = */ 0x201,
@@ -383,6 +383,116 @@ static D2UIFlagInitStrc gUIFlagDrawManufactureInit[7] = {
         /* .eEventType = */ 0x3,
         /* .nMessageOrKeyCode = */ 0xd,
         /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuExecuteSelection
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x8,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x1b,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x30,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x31,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x32,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x33,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x34,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x35,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x36,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x37,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x38,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x39,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x60,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x61,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x62,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x63,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x64,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x65,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x66,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x67,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x68,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
+    },
+    {
+        /* .eEventType = */ 0x3,
+        /* .nMessageOrKeyCode = */ 0x69,
+        /* .pfHandler = */ &D2Client::UI::EscMenu::INPUT_EscMenuEditKey
     }
 }; D2_STATIC_GUARD(gUIFlagDrawManufactureInit, "gUIFlagDrawManufactureInit");
 static D2UIFlagInitStrc gaUIFlagInitTable[22] = {
@@ -5138,7 +5248,7 @@ void __fastcall SetUiFlagInit(eD2UIvars eUIVar) {
       case eD2UIvars::UI_0x20:
         return;
       case eD2UIvars::UI_ESCMENU:
-        nHandlerCount = 7;
+        nHandlerCount = 29;
       _Message::MESSAGE_RegisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawManufactureInit, nHandlerCount);
       ::D2Client::UI::Layout::BindHandlers(gUIFlagDrawManufactureInit, nHandlerCount, ::D2Client::UI::Layout::REGION_CENTER);
       GAME::Select::SELECT_UpdateUnitSelection(nullptr);
@@ -5295,7 +5405,7 @@ void __fastcall UI_UnregisterHandlersForPanel(eD2UIvars ePanel) {
       npcmenu::CloseNPCInteract();
       return;
       case eD2UIvars::UI_ESCMENU:
-      _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawManufactureInit, 7);
+      _Message::MESSAGE_UnregisterEventHandlerBatch(D2gfx::D2GFX::GetHwnd(), gUIFlagDrawManufactureInit, 29);
       GAME::Select::ClearSelectedUnit();
       return;
       case eD2UIvars::UI_CONFIG:

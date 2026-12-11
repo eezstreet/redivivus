@@ -103,6 +103,8 @@ BOOL __fastcall DrawShadowTile(D2TileLibraryEntryStrc*, int, int, int, int);
 // ---- Post-processing (GlPost.cpp) ----------------------------------------------------------
 bool PostInit(State* p);
 void PostResize(State* p);
+// Loads the LUT now in Settings::szLut (none: no grading), after the one that was loaded.
+void PostReload(State* p);
 void PostShutdown();
 void PostWorld(State* p, int nLeft, int nTop, int nRight, int nBottom);
 // The game's brightness slider (D2GFX_SetGamma) and contrast option (option 0xb), applied at present.

@@ -798,12 +798,6 @@ uint32_t __stdcall CLIENT_IsArenaMode() {
     return CLIENT_ArenaFlags >> 8 & 1;
 }
 
-// Small callback/thunk that reads a party names field from ECX+0x124 and forwards it to AUTOMAP_SetPartyNames.
-// 1.14d mac: 000dc0d4
-void __fastcall AUTOMAP_UpdatePartyNamesCallback(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    UI::Automap::AUTOMAP_SetPartyNames(pItem->nImageIndex);
-}
-
 // 1.14d mac: 0011e7c0
 void __fastcall MONUNIQUE_Clt_SpawnPainWormDeathExplosion(D2UnitStrc * pUnit, int32_t nUMod, int32_t bIsChampion) {
     UNIT::MonUnique::MONUNIQUE_PregnantCorpseBurst(pUnit);

@@ -16,36 +16,6 @@ static D2ClientSoundChannelStrc gaSoundChannels[16] = {}; D2_STATIC_GUARD(gaSoun
 
 namespace D2Client::GAME::Sound {
 
-// JMP thunk
-// 1.14d mac: 000dcc06
-BOOL __stdcall SOUND_IsInitialized_ForSoundOptionsItem() {
-    return ::D2Client::GAME::Sound::SOUND_IsInitializedDup();
-}
-
-// JMP thunk
-// 1.14d mac: 000dc84c
-BOOL __stdcall SOUND_IsInitialized_ForSoundVolumeItem() {
-    return ::D2Client::GAME::Sound::SOUND_IsInitializedDup();
-}
-
-// JMP thunk
-// 1.14d mac: 000dc93b
-BOOL __stdcall SOUND_IsInitialized_ForMusicVolumeItem() {
-    return ::D2Client::GAME::Sound::SOUND_IsInitializedDup();
-}
-
-// JMP thunk
-// 1.14d mac: 000dca80
-BOOL __stdcall SOUND_Is3DMixerActive_For3DBiasItem() {
-    return ::D2Client::GAME::Sound::SOUND_Is3DMixerActive();
-}
-
-// JMP thunk
-// 1.14d mac: 000dcb6f
-BOOL __stdcall SOUND_IsInitialized_ForNpcSpeechItem() {
-    return ::D2Client::GAME::Sound::SOUND_IsInitializedDup();
-}
-
 // 1.14d mac: 000939b3
 BOOL __fastcall SOUND_ParseStreamWavHeader(D2SoundsTxt * pSoundStream) {
     WAVEFORMATEX sWaveFormat;

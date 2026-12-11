@@ -147,8 +147,6 @@ BOOL __fastcall fpDrawGroundTile(struct D2TileLibraryEntryStrc * nTileBlockPtr, 
 void __fastcall fpFillYBufferTable(void * ppvBits, int32_t nWidth, int32_t nHeight, int32_t a4);
 } // namespace D2gfx
 namespace D2gfx::D2GFX {
-BOOL __stdcall D2GFX_GetPerspectiveCapable_ForPerspectiveItem();
-BOOL __stdcall D2GFX_CheckGamma_ForGammaItem();
 BOOL __stdcall D2GFX_Release();
 eD2RendererMode __stdcall D2GFX_GetRendererMode();
 DWORD __stdcall D2GFX_GetResolutionMode();
@@ -175,6 +173,13 @@ void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom);
 // frame, clamped to it) and 0 for game -> window. No hook: coordinates are the same.
 typedef void (__stdcall *pfnMouseMapHook)(int bToGame, int* pX, int* pY);
 void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook);
+// Redivivus: video settings the player changes in game (ESC menu). The renderer that has one installs a hook that
+// answers it: a read (bSet 0) returns the value, a write (bSet 1) applies nValue, or szValue for a name, and
+// returns the value now in force. -1 when no renderer has the setting.
+enum { D2GFX_VIDEO_VSYNC = 1, D2GFX_VIDEO_LUT = 2 };
+typedef int (__stdcall *pfnVideoSettingHook)(int nSetting, int bSet, const char* szValue, int nValue);
+void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook);
+int __stdcall D2GFX_VideoSetting(int nSetting, int bSet, const char* szValue, int nValue);
 // An lParam of a mouse message with its position mapped to game coordinates.
 LPARAM __stdcall D2GFX_MapMouseMessage(LPARAM lParam);
 // The lParam of a mouse message for a position given in game coordinates (the reverse of the above), for the

@@ -85,12 +85,12 @@ int32_t __fastcall fAPPMODE_client_ReturnAppMode_Caller(D2IniConfigStrc * pD2Ini
 }
 
 // 1.14d mac: 0005df4c
-void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe) {
+void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe, BOOL bForce) {
     // Static local variables (originally global data)
     static int gbScreenResolutionChangeInitInProgress = 0x280; D2_STATIC_GUARD(gbScreenResolutionChangeInitInProgress, "D2Client::ClientModeInGame::CLIENT_SetScreenResolution::gbScreenResolutionChangeInitInProgress");
 
     DWORD dwScreenSize = D2gfx::D2GFX::D2GFX_GetResolutionMode();
-    if (RequestedScreenModeMaybe == dwScreenSize) {
+    if (RequestedScreenModeMaybe == dwScreenSize && !bForce) {
       return;
     }
 
@@ -116,7 +116,7 @@ void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe) {
     UI::SpellSel::WindowSizeX = UI::ui::ScreenSizeX;
     UI::ui::WindowSizeY = UI::Inv::ScreenSizeY - 0x28;
     gbScreenResolutionChangeInitInProgress = UI::ui::ScreenSizeX;
-    D2Win::D2GFX::D2GFX_SetVideoMode(RequestedScreenModeMaybe);
+    D2Win::D2GFX::D2GFX_SetVideoMode(RequestedScreenModeMaybe, bForce);
     uint32_t nBorderType = UI::Path::DRAW_GetTypeOfBorder();
     UI::Path::TypeOfUiOverlayOverWorld(nBorderType);
     UI::Automap::AUTOMAP_CenterOnPlayer(1);

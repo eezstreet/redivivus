@@ -247,6 +247,17 @@ bool PostInit(State* p) {
     return true;
 }
 
+void PostReload(State* p) {
+    D2gfx::D2GFX::D2GFX_SetPostWorldHook(nullptr);
+    if (gSceneFbo) gl::DeleteFramebuffers(1, &gSceneFbo);
+    if (gSceneTex) gl::DeleteTextures(1, &gSceneTex);
+    if (gLutTex) gl::DeleteTextures(1, &gLutTex);
+    if (gVao) gl::DeleteVertexArrays(1, &gVao);
+    if (gProgram) gl::DeleteProgram(gProgram);
+    gSceneFbo = gSceneTex = gLutTex = gVao = gProgram = 0;
+    PostInit(p);
+}
+
 void PostResize(State* p) {
     if (gProgram) {
         SceneTargetCreate(p);

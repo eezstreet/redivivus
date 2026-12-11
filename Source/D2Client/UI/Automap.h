@@ -208,7 +208,6 @@ void __stdcall AUTOMAP_DrawPlayersAndParty();
 // (game password, level name, version, difficulty, server IP, expansion tag).
 // Source: .\\UI\\automap.cpp
 void __stdcall AUTOMAP_Draw();
-BOOL __stdcall AUTOMAP_GetParty_ForEscMenuItem();
 #endif // D2_MODULE_D2Client
 // 10 internal functions (defined in .cpp)
 

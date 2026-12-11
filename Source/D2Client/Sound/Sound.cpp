@@ -32,30 +32,6 @@ int32_t int32_t_007c8c98 = 0; D2_GLOBAL_GUARD(int32_t_007c8c98, "int32_t_007c8c9
 
 namespace D2Client::Sound {
 
-// JMP thunk
-// 1.14d mac: 000dca2a
-BOOL __stdcall SOUND_IsDirectSoundAvailable_For3DSoundItem() {
-    return ::D2Client::Sound::SOUND_IsDirectSoundAvailable();
-}
-
-// JMP thunk: the 3D sound item's click callback. 0047ce40 is referenced only by the item's entry
-// in the escape menu table.
-void __fastcall SOUND_ToggleSoundMixerBinary_For3DSoundItem(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    SOUND_ToggleSoundMixerBinary();
-}
-
-// JMP thunk
-// 1.14d mac: 000dca55
-BOOL __stdcall SOUND_IsEaxAvailable_ForEaxItem() {
-    return ::D2Client::Sound::SOUND_IsEaxAvailable();
-}
-
-// JMP thunk: the EAX item's click callback. 0047cec0 is referenced only by the item's entry in
-// the escape menu table.
-void __fastcall SOUND_CycleSoundMixerMode_ForEaxItem(D2EscMenuItemStrc * pItem, D2UIMouseMsgStrc * pMsg) {
-    SOUND_CycleSoundMixerMode();
-}
-
 float __stdcall SOUND_CalculatePanning(float fParam1, float fParam2, float fParam3) {
     float fLow = max(fParam1, fParam2); // steer-ok: windef.h min/max macros
     return min(fLow, fParam3); // steer-ok: windef.h min/max macros

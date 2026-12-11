@@ -104,7 +104,8 @@ void __stdcall SetResolutionModeWithEndCutScene(int32_t nResolutionMode) {
 }
 
 // 1.14d mac: 0004a4dc
-BOOL __stdcall D2GFX_SetVideoMode(int32_t nResolutionMode) {
+// Redivivus: bForce resizes even when the mode is the one the window is in (the in-game size can change inside mode 2).
+BOOL __stdcall D2GFX_SetVideoMode(int32_t nResolutionMode, BOOL bForce) {
     // Static local variables (originally global data)
     // also labelled: WindowRect, lpRect_007d5580
 static RECT gWindowRect = {}; D2_STATIC_GUARD(gWindowRect, "D2Win::D2GFX::D2GFX_SetVideoMode::gWindowRect");
@@ -118,7 +119,7 @@ static RECT gWindowRect = {}; D2_STATIC_GUARD(gWindowRect, "D2Win::D2GFX::D2GFX_
 
     gnResolutionMode = nResolutionMode;
     D2CMP::SRC::SpriteCache::SPRITECACHE_Shutdown(1);
-    BOOL bResult = D2gfx::D2GFX::D2GFX_ResizeWindow(nResolutionMode, 0);
+    BOOL bResult = D2gfx::D2GFX::D2GFX_ResizeWindow(nResolutionMode, bForce);
     if (!bResult) {
       Fog::Src::LogManager::LOGFILE_WriteStringToFile("Failed to resize window... this is fatal!");
       exit(-1);

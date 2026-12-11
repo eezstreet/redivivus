@@ -34,7 +34,7 @@ BOOL __stdcall D2GFX_ShutdownSpriteCacheAndWindow();
 // (D2GFX_BeginCutScene).
 DWORD __stdcall BeginCutSceneAtResolutionMode0();
 void __stdcall SetResolutionModeWithEndCutScene(int32_t nResolutionMode);
-BOOL __stdcall D2GFX_SetVideoMode(int32_t nResolutionMode);
+BOOL __stdcall D2GFX_SetVideoMode(int32_t nResolutionMode, BOOL bForce);
 // @wasnamed D2GFX_ClearCaches - one name on two different functions.
 // @evidence Body is one instruction: JMP 0x004f5d50. Thunk sharing its target's name.
 void __stdcall thunk_D2GFX_ClearCaches();

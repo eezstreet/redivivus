@@ -2827,12 +2827,6 @@ void __stdcall AUTOMAP_Draw() {
     D2Win::Src::D2WinFont::SetAndReturnLastFont(nPrevFont);
 }
 
-// JMP thunk
-// 1.14d mac: 000dc0cb
-BOOL __stdcall AUTOMAP_GetParty_ForEscMenuItem() {
-    return ::D2Client::UI::Automap::AUTOMAP_GetParty();
-}
-
 } // namespace D2Client::UI::Automap
 
 // =============================================================================

@@ -128,11 +128,6 @@ namespace D2Client::GAME::Sound {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-BOOL __stdcall SOUND_IsInitialized_ForSoundOptionsItem();
-BOOL __stdcall SOUND_IsInitialized_ForSoundVolumeItem();
-BOOL __stdcall SOUND_IsInitialized_ForMusicVolumeItem();
-BOOL __stdcall SOUND_Is3DMixerActive_For3DBiasItem();
-BOOL __stdcall SOUND_IsInitialized_ForNpcSpeechItem();
 BOOL __fastcall SOUND_ParseStreamWavHeader(struct D2SoundsTxt * pSoundStream);
 // Sets the EAX reverb environment for the current room if the active sound mixer supports 3D audio and the requested environment ID differs from the current one. Reads all EAX parameters (room volume, HF, decay, reflections, reverb, size, diffusion, air absorption, room rolloff) from the SoundEnvironTxt record for nEnvId, scales integer fields by /1000 to floats, and calls SOUND_ApplyEAXEnvironment. Updates gnCurrentEaxEnvironmentId.
 void __fastcall SOUND_SetEaxEnvironment(int32_t nEnvId);

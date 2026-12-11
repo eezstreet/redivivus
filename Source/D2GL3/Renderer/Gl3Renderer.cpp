@@ -30,6 +30,7 @@ namespace D2GL3 {
 namespace {
 
 void __stdcall MouseMap(int bToGame, int* pX, int* pY);
+int __stdcall VideoSetting(int nSetting, int bSet, const char* szValue, int nValue);
 
 State* gpState = nullptr;
 CRITICAL_SECTION gLock;
@@ -291,12 +292,14 @@ BOOL __fastcall CreateRenderWindow(HWND hWnd, int nResolutionMode) {
     }
     SetSwapInterval(pD2GFXRenderedDataStrc && pD2GFXRenderedDataStrc->bVSync ? 1 : 0);
     D2gfx::D2GFX::D2GFX_SetMouseMapHook(&MouseMap);
+    D2gfx::D2GFX::D2GFX_SetVideoSettingHook(&VideoSetting);
     return 1;
 }
 
 BOOL __stdcall DestroyRenderWindow() {
     State* p = gpState;
     D2gfx::D2GFX::D2GFX_SetMouseMapHook(nullptr);
+    D2gfx::D2GFX::D2GFX_SetVideoSettingHook(nullptr);
     if (p && p->bContext) {
         PostShutdown();
         TextShutdown();
@@ -338,6 +341,26 @@ BOOL __fastcall EndScene1() {
     Flush(gpState);
     LeaveCriticalSection(&gLock);
     return 1;
+}
+
+// The settings the ESC menu changes in game (see D2GFX_SetVideoSettingHook): vertical sync, and the colour grading
+// LUT, whose name is szValue ("" for none).
+int __stdcall VideoSetting(int nSetting, int bSet, const char* szValue, int nValue) {
+    if (nSetting == D2gfx::D2GFX::D2GFX_VIDEO_VSYNC) {
+        if (bSet && pD2GFXRenderedDataStrc) {
+            pD2GFXRenderedDataStrc->bVSync = nValue != 0;
+            SetSwapInterval(nValue ? 1 : 0);
+        }
+        return pD2GFXRenderedDataStrc && pD2GFXRenderedDataStrc->bVSync;
+    }
+    if (nSetting == D2gfx::D2GFX::D2GFX_VIDEO_LUT) {
+        if (bSet && gpState) {
+            strncpy(GetSettings().szLut, szValue ? szValue : "", sizeof(GetSettings().szLut) - 1);
+            PostReload(gpState);
+        }
+        return GetSettings().szLut[0] != 0 && GetSettings().nLutStrength > 0;
+    }
+    return -1;
 }
 
 // The mouse between window and game coordinates (see D2GFX_SetMouseMapHook). A window position is clamped

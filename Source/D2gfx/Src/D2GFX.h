@@ -268,9 +268,6 @@ D2_PACKED_BEGIN struct __attribute__((packed)) _AppBarData {
 #include "Source/D2gfx/D2gfx.public.h"
 namespace D2gfx::D2GFX {
 
-// Function declarations
-BOOL __stdcall D2GFX_GetPerspectiveCapable_ForPerspectiveItem();
-BOOL __stdcall D2GFX_CheckGamma_ForGammaItem();
 BOOL __stdcall D2GFX_Release();
 eD2RendererMode __stdcall D2GFX_GetRendererMode();
 DWORD __stdcall D2GFX_GetResolutionMode();
@@ -289,6 +286,8 @@ void __stdcall D2GFX_EnableVSync();
 void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked);
 void __stdcall D2GFX_SetPostWorldHook(pfnPostWorldHook pfnHook);
 void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom);
+void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook);
+int __stdcall D2GFX_VideoSetting(int nSetting, int bSet, const char* szValue, int nValue);
 void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook);
 LPARAM __stdcall D2GFX_MapMouseMessage(LPARAM lParam);
 LPARAM __stdcall D2GFX_MakeMouseMessage(int nX, int nY);

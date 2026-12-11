@@ -13,12 +13,15 @@
 namespace D2Lang::StrTable::strtable {
 static D2StringTableTblFileStrc * gpStringTableBase = 0; D2_STATIC_GUARD(gpStringTableBase, "D2Lang::StrTable::strtable::gpStringTableBase");
 static D2StringTableTblFileStrc * gpStringTablePatchD2 = 0; D2_STATIC_GUARD(gpStringTablePatchD2, "D2Lang::StrTable::strtable::gpStringTablePatchD2");
+static D2StringTableTblFileStrc * gpStringTableRedivivus = 0; D2_STATIC_GUARD(gpStringTableRedivivus, "D2Lang::StrTable::strtable::gpStringTableRedivivus");
 static D2StringTableTblFileStrc * gpStringTableExpansion = 0; D2_STATIC_GUARD(gpStringTableExpansion, "D2Lang::StrTable::strtable::gpStringTableExpansion");
 static uint16_t * * gpStringIndexBase = 0; D2_STATIC_GUARD(gpStringIndexBase, "D2Lang::StrTable::strtable::gpStringIndexBase");
 static uint16_t * * gpStringIndexPatchD2 = 0; D2_STATIC_GUARD(gpStringIndexPatchD2, "D2Lang::StrTable::strtable::gpStringIndexPatchD2");
+static uint16_t * * gpStringIndexRedivivus = 0; D2_STATIC_GUARD(gpStringIndexRedivivus, "D2Lang::StrTable::strtable::gpStringIndexRedivivus");
 static uint16_t * * gpStringIndexExpansion = 0; D2_STATIC_GUARD(gpStringIndexExpansion, "D2Lang::StrTable::strtable::gpStringIndexExpansion");
 static uint16_t * gpStringBufferBase = 0; D2_STATIC_GUARD(gpStringBufferBase, "D2Lang::StrTable::strtable::gpStringBufferBase");
 static uint16_t * gpStringBufferPatchD2 = 0; D2_STATIC_GUARD(gpStringBufferPatchD2, "D2Lang::StrTable::strtable::gpStringBufferPatchD2");
+static uint16_t * gpStringBufferRedivivus = 0; D2_STATIC_GUARD(gpStringBufferRedivivus, "D2Lang::StrTable::strtable::gpStringBufferRedivivus");
 static uint16_t * gpStringBufferExpansion = 0; D2_STATIC_GUARD(gpStringBufferExpansion, "D2Lang::StrTable::strtable::gpStringBufferExpansion");
 static int gnStringTableRefCount = 0; D2_STATIC_GUARD(gnStringTableRefCount, "D2Lang::StrTable::strtable::gnStringTableRefCount");
 } // namespace D2Lang::StrTable::strtable
@@ -36,7 +39,14 @@ uint16_t * __fastcall STRTABLE_GetStringByIndex(D2StringTableTblFileStrc * pStrT
 // 1.14d mac: 002b914c
 D2_INLINE uint16_t * __fastcall GetLocaleString(uint16_t nStringIndex) {
     uint16_t* pResult;
-    if (nStringIndex >= 20000) {
+    // redivivus.tbl: ids 30000 and up
+    if (nStringIndex >= 30000 && gpStringTableRedivivus) {
+      pResult = STRTABLE_GetStringByIndex(gpStringTableRedivivus, gpStringIndexRedivivus, nStringIndex - 30000);
+      if (pResult) {
+        return pResult;
+      }
+    }
+    if (nStringIndex >= 20000 && nStringIndex < 30000) {
       if (!gpStringTableExpansion) {
         nStringIndex = 0x2b46;
       } else {
@@ -590,6 +600,10 @@ uint16_t __stdcall STRTABLE_LookupString(uint8_t * pbKey, uint16_t * * ppwszText
           return 0;
         }
 
+        uVar1 = STRTABLE_FindStringByKey(gpStringIndexRedivivus, pbKey, ppwszText, gpStringTableRedivivus);
+        if (uVar1 != 0xffff) {
+          return uVar1 + 30000;
+        }
         uVar1 = STRTABLE_FindStringByKey(gpStringIndexPatchD2, pbKey, ppwszText, gpStringTablePatchD2);
         if (uVar1 != 0xffff) {
           return uVar1 + 10000;
@@ -640,6 +654,18 @@ void __stdcall STRINGTABLE_FreeStringTables() {
 
     D2_FREE_AT(gpStringTableBase, ".\\StrTable\\strtable.cpp", 0x121);
     gpStringTableBase = 0;
+    if (gpStringIndexRedivivus) {
+      D2_FREE_AT(gpStringIndexRedivivus, ".\\StrTable\\strtable.cpp", 0x33c);
+      gpStringIndexRedivivus = 0;
+    }
+    if (gpStringBufferRedivivus) {
+      D2_FREE_AT(gpStringBufferRedivivus, ".\\StrTable\\strtable.cpp", 0x341);
+      gpStringBufferRedivivus = 0;
+    }
+    if (gpStringTableRedivivus) {
+      D2_FREE_AT(gpStringTableRedivivus, ".\\StrTable\\strtable.cpp", 0x121);
+      gpStringTableRedivivus = 0;
+    }
     if (gpStringIndexPatchD2) {
       D2_FREE_AT(gpStringIndexPatchD2, ".\\StrTable\\strtable.cpp", 0x33c);
       gpStringIndexPatchD2 = 0;
@@ -914,6 +940,11 @@ static void STRTABLE_LoadAbbreviationSymbols() {
 static uint16_t * __fastcall STRTABLE_LoadStringTableFile(char * szFileName) {
     uint32_t wComputedCRC;
     D2StringTableTblFileStrc* pArchive = (D2StringTableTblFileStrc*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File((D2PoolManagerStrc*)MPQ_d2data, szFileName, nullptr, ".\\StrTable\\strtable.cpp", 0xc0);
+    if (!pArchive) {
+      // The file is missing (redivivus.tbl belongs in data\local\lng\<lang> beside d2.exe, or in an MPQ).
+      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt(szFileName, Fog::Src::ErrorManager::GetInstructionPointer(), 0xc1);
+      exit(-1);
+    }
     STRTABLE_CalculateCRC((uint16_t*)&wComputedCRC, (uint8_t*)pArchive, pArchive->dwDataStartOffset, pArchive->dwFileSize);
     if ((uint16_t)wComputedCRC != pArchive->wCRC) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xce);
@@ -1001,6 +1032,35 @@ int __fastcall TABLES_LoadStrings(D2PoolManagerStrc * pPoolManager, char * szTex
       char* szString = (char*)gpStringTableBase + pNodes[i].dwStringOffset;
       int nChars = Unicode::UNISYS::UNICODE_GetWideCharCount(szString, pNodes[i].wStringLength) + 1;
       UTF8_ConvertToWideChar(gpStringIndexBase[i], szString, nChars);
+      pBuffer += nChars;
+    }
+
+    // redivivus.tbl is loaded before patchstring.tbl and wins key lookups over it.
+    strncpy(szFormat, "data\\local\\lng\\%s\\redivivus.tbl", 0x103);
+    sprintf(szPath, szFormat, szLang);
+    gpStringTableRedivivus = (D2StringTableTblFileStrc*)STRTABLE_LoadStringTableFile(szPath);
+    if (!gpStringTableRedivivus) {
+      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1b0);
+      exit(-1);
+    }
+
+    pTable = gpStringTableRedivivus;
+    gpStringIndexRedivivus = (uint16_t**)D2_ALLOC_AT(pTable->nNodeCount * sizeof(uint16_t*), ".\\StrTable\\strtable.cpp", 0x1b2);
+    memset(gpStringIndexRedivivus, 0, pTable->nNodeCount * sizeof(uint16_t*));
+    pNodes = (D2StringTableTblNodeStrc*)((uint16_t*)(pTable + 1) + pTable->wIndexCount);
+    nTotalChars = 0;
+    for (int i = 0; i < pTable->nNodeCount; ++i) {
+      char* szString = (char*)gpStringTableRedivivus + pNodes[i].dwStringOffset;
+      nTotalChars += Unicode::UNISYS::UNICODE_GetWideCharCount(szString, pNodes[i].wStringLength) + 1;
+    }
+
+    gpStringBufferRedivivus = (uint16_t*)D2_ALLOC_AT(nTotalChars * sizeof(uint16_t), ".\\StrTable\\strtable.cpp", 0x1b8);
+    pBuffer = gpStringBufferRedivivus;
+    for (int i = 0; i < pTable->nNodeCount; ++i) {
+      gpStringIndexRedivivus[i] = pBuffer;
+      char* szString = (char*)gpStringTableRedivivus + pNodes[i].dwStringOffset;
+      int nChars = Unicode::UNISYS::UNICODE_GetWideCharCount(szString, pNodes[i].wStringLength) + 1;
+      UTF8_ConvertToWideChar(gpStringIndexRedivivus[i], szString, nChars);
       pBuffer += nChars;
     }
 

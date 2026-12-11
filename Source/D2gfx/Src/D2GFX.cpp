@@ -106,18 +106,6 @@ static int gnTileClipRight = 0; D2_STATIC_GUARD(gnTileClipRight, "D2gfx::gnTileC
 namespace D2gfx::D2GFX {
 
 // JMP thunk
-// 1.14d mac: 000dc320
-BOOL __stdcall D2GFX_GetPerspectiveCapable_ForPerspectiveItem() {
-    return ::D2gfx::D2GFX::D2GFX_GetPerspectiveCapable();
-}
-
-// JMP thunk
-// 1.14d mac: 000dc40a
-BOOL __stdcall D2GFX_CheckGamma_ForGammaItem() {
-    return ::D2gfx::D2GFX::D2GFX_CheckGamma();
-}
-
-// JMP thunk
 void thunk_D2GFX_ResetViewport() {
     ::D2gfx::D2GFX::D2GFX_ResetViewport();
 }
@@ -296,6 +284,17 @@ void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom) {
     if (gpfnPostWorldHook) {
       gpfnPostWorldHook(nLeft, nTop, nRight, nBottom);
     }
+}
+
+// Redivivus: see D2gfx.public.h.
+static pfnVideoSettingHook gpfnVideoSettingHook = 0;
+
+void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook) {
+    gpfnVideoSettingHook = pfnHook;
+}
+
+int __stdcall D2GFX_VideoSetting(int nSetting, int bSet, const char* szValue, int nValue) {
+    return gpfnVideoSettingHook ? gpfnVideoSettingHook(nSetting, bSet, szValue, nValue) : -1;
 }
 
 // Redivivus: see D2gfx.public.h.
@@ -776,7 +775,7 @@ BOOL __stdcall D2GFX_ResizeWindow(int32_t nResolution, BOOL bForceResize) {
     int nNewHeight = 0;
     D2GFX_GetWindowSizeByResolutionMode((int32_t)gnD2GFXResolutionMode, &nOldWidth, &nOldHeight);
     D2GFX_GetWindowSizeByResolutionMode(nResolution, &nNewWidth, &nNewHeight);
-    const bool bSizeChanged = nOldWidth != nNewWidth || nOldHeight != nNewHeight;
+    const bool bSizeChanged = bForceResize || nOldWidth != nNewWidth || nOldHeight != nNewHeight;
 
     gnD2GFXResolutionMode = nResolution;
     if (bD2GFX_Windowed == 1) {

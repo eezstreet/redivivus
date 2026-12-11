@@ -74,7 +74,8 @@ void __stdcall CLIENTMODE_SetCharacterDied();
 void __fastcall D2CLIENT_SetExitVar1(BOOL bResult);
 // Client app-mode entry. Init memory/UI, load language + string tables, init TXT tables, then run pfModes[] loop. Returns to launcher based on quit/game type.
 int32_t __stdcall fAPPMODE_client_ReturnAppMode(HMODULE hModule, struct D2IniConfigStrc * pIniData);
-void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe);
+// Redivivus: bForce re-applies the mode, for a change of the custom size of mode 2.
+void __fastcall CLIENT_SetScreenResolution(DWORD RequestedScreenModeMaybe, BOOL bForce = 0);
 uint32_t __stdcall CLIENTMODE_WaitForQServerConnection(uint32_t dwUnused);
 int __stdcall FreeQServer();
 int __stdcall CLIENTMODE_InitializeCallback();

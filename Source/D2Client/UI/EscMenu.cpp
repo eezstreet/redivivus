@@ -420,6 +420,13 @@ void SetAutoGold(int n) {
     SaveIni("GAMEPLAY", "AUTOGOLD", n);
 }
 
+int GetIlvl() { return ClientModeInGame::D2IniData_client->bSHOWILVL; }
+void SetIlvl(int n) { ClientModeInGame::D2IniData_client->bSHOWILVL = n != 0; SaveIni("GAMEPLAY", "SHOWILVL", n); }
+int GetSockets() { return ClientModeInGame::D2IniData_client->bSHOWSOCKETS; }
+void SetSockets(int n) { ClientModeInGame::D2IniData_client->bSHOWSOCKETS = n != 0; SaveIni("GAMEPLAY", "SHOWSOCKETS", n); }
+int GetHpMp() { return ClientModeInGame::D2IniData_client->bALWAYSHPMP; }
+void SetHpMp(int n) { ClientModeInGame::D2IniData_client->bALWAYSHPMP = n != 0; SaveIni("GAMEPLAY", "ALWAYSHPMP", n); }
+
 // automap
 int GetMapMode() { return Automap::AUTOMAP_GetMiniMapType(); }
 void SetMapMode(int n) { Automap::AUTOMAP_SetMiniMapType(n); SaveReg("AutoMapMode", n); }
@@ -493,6 +500,9 @@ const Row kAutomap[] = {
 const Row kGameplay[] = {
     { ROW_TITLE, "EscMenuGameplayOptions" },
     { ROW_CHOICE, "EscMenuAutoGoldPickup", { OFF_ON }, 0, 0, 0, GetAutoGold, SetAutoGold },
+    { ROW_CHOICE, "EscMenuShowItemLevel", { OFF_ON }, 0, 0, 0, GetIlvl, SetIlvl },
+    { ROW_CHOICE, "EscMenuShowItemSockets", { OFF_ON }, 0, 0, 0, GetSockets, SetSockets },
+    { ROW_CHOICE, "EscMenuAlwaysShowHealthMana", { OFF_ON }, 0, 0, 0, GetHpMp, SetHpMp },
     BACK,
 };
 

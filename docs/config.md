@@ -99,8 +99,11 @@ launcher. (`-client` is not accepted: the client always starts from the launcher
 | `-goldpopup <0/1>` | `[GAMEPLAY] GOLDPOPUP` | Show `+X Gold` rising from where each pile lay when it is picked up, one per pile. Not shown while a shop, stash or trade window is open. On by default. |
 | `-goldsound <0/1>` | `[GAMEPLAY] GOLDSOUND` | Play a coin sound when gold is picked up. On by default. |
 | `-shiftcompare <0/1>` | `[GAMEPLAY] SHIFTCOMPARE` | Hold Shift (whatever key is bound to the click modifier) over an item in your inventory, stash, cube, trade or a shop to see the item you have equipped in that slot beside it. Rings compare against the right ring; the second weapon set and the mercenary's gear are not compared. On by default. |
+| `-showilvl <0/1>` | `[GAMEPLAY] SHOWILVL` | Show the item level under the name in item tooltips (the text is the `ItemLevel` key of `redivivus.tbl`). Off by default. |
+| `-showsockets <0/1>` | `[GAMEPLAY] SHOWSOCKETS` | Add `[sockets/maximum]` to the name of a socketed item (for example `Short Sword [1/1]`), including the name shown on the ground. Off by default. |
+| `-alwayshpmp <0/1>` | `[GAMEPLAY] ALWAYSHPMP` | Show the life and mana numbers over the orbs all the time, not only when the mouse is over them. Off by default. |
 
-**In-game settings.** The ESC menu (Options) changes Video and Gameplay settings while playing and saves them to this ini file: Resolution (640x480, 800x600 or Custom, with typed Width and Height), Color Grading (the `gritty` LUT), VSync, Interpolate Frames (`UNLOCKFPS` and `FRAMEINTERP` together) and Auto Gold Pickup. Color Grading and VSync show only on the OpenGL renderer. All menu text comes from `data\local\lng\<lang>\redivivus.tbl` (keys `EscMenu*`, including `EscMenuWidth` and `EscMenuHeight`); a key missing from the table shows as its name.
+**In-game settings.** The ESC menu (Options) changes Video and Gameplay settings while playing and saves them to this ini file: Resolution (640x480, 800x600 or Custom, with typed Width and Height), Color Grading (the `gritty` LUT), VSync, Interpolate Frames (`UNLOCKFPS` and `FRAMEINTERP` together) Auto Gold Pickup, Show Item Level, Show Item Sockets and Always Show Life/Mana. Color Grading and VSync show only on the OpenGL renderer. All menu text comes from `data\local\lng\<lang>\redivivus.tbl` (keys `EscMenu*`, including `EscMenuWidth` and `EscMenuHeight`); a key missing from the table shows as its name.
 
 ### Choosing the renderer
 

@@ -3410,6 +3410,16 @@ void __fastcall UI_FormatItemNameWithQuality(D2UnitStrc * pUnit, uint16_t * wszT
       __frame0.wszItemName = L'\0';
       Fog::File::CONTAINER_InitializeBuffer(__frame0.wszItemNameTail, 2, 0x7f, D2Lang::Unicode::UNISYS::STRING_ZeroOneWCHAR);
       Inv::GetItemName(pUnit, &__frame0.wszItemName, 0x100);
+      if (ClientModeInGame::D2IniData_client && ClientModeInGame::D2IniData_client->bSHOWSOCKETS
+          && D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(&__frame0.wszItemName) < 100
+          && D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_SOCKETED, 0x5ef, ".\\UI\\ui.cpp")) {
+        // Redivivus: SHOWSOCKETS. " [sockets/maximum]" after the name of a socketed item.
+        char szSockets[24];
+        wsprintfA(szSockets, " [%d/%d]", (int)D2Common::ITEMS::Items::ITEM_GetSocketsCount(pUnit), (int)D2Common::ITEMS::Items::ITEM_GetMaxSockCount(pUnit));
+        uint16_t wszSockets[24];
+        D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszSockets, szSockets, 23);
+        D2Lang::Unicode::UNISYS::AppendToBuffer(&__frame0.wszItemName, wszSockets);
+      }
       pTmpStr = pOutput;
       if (!pOutput) {
         D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(&__frame0.wszItemName, nHealthBarScreenX, gnMercenaryHealthBarScreenY, nColorCode, 1);

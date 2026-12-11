@@ -4,6 +4,7 @@
 #include "Source/D2Client/Engine/Cursor.h"
 #include "Source/D2Client/D2GfxDataStrc.h"
 #include "Source/D2Client/D2UiPartyStrc.h"
+#include "Source/D2Client/D2IniConfigStrc.h"
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Game/Game.h"
 #include "Source/D2Client/Game/Msg.h"
@@ -1174,7 +1175,8 @@ void __stdcall PANEL_DrawPanelLayout() {
       wszMpFormatted[i] = L'\0';
     }
 
-    if (bShowHpText || nMouseX >= 0x1e && nMouseX <= 0x1e + 0x50 && nMouseY >= Inv::ScreenSizeY - 0x4b && nMouseY <= Inv::ScreenSizeY - 0xf) {
+    const bool bAlwaysShow = ClientModeInGame::D2IniData_client && ClientModeInGame::D2IniData_client->bALWAYSHPMP;
+    if (bAlwaysShow || bShowHpText || nMouseX >= 0x1e && nMouseX <= 0x1e + 0x50 && nMouseY >= Inv::ScreenSizeY - 0x4b && nMouseY <= Inv::ScreenSizeY - 0xf) {
       int nLife = PANEL_GetSmoothedStatValue(eD2UnitStat::UNITSTAT_hitpoints) >> 8;
       int nMaxLife = D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pPlayer) >> 8;
       D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
@@ -1188,7 +1190,7 @@ void __stdcall PANEL_DrawPanelLayout() {
       D2Win::Src::D2WinFont::DRAW_text(wszHpText, 0x41 - nHalfWidth, Inv::ScreenSizeY - 0x5f, 0, 0);
     }
 
-    if (bShowmpText || nMouseX >= ui::ScreenSizeX - 0x6f && nMouseX <= ui::ScreenSizeX - 0x1f && nMouseY >= Inv::ScreenSizeY - 0x4b && nMouseY <= Inv::ScreenSizeY - 0xf) {
+    if (bAlwaysShow || bShowmpText || nMouseX >= ui::ScreenSizeX - 0x6f && nMouseX <= ui::ScreenSizeX - 0x1f && nMouseY >= Inv::ScreenSizeY - 0x4b && nMouseY <= Inv::ScreenSizeY - 0xf) {
       int nMana = PANEL_GetSmoothedStatValue(eD2UnitStat::UNITSTAT_mana) >> 8;
       D2Lang::Unicode::UNISYS::UNICODE_FormatWideString(100, wszMpFormatted, D2Lang::StrTable::strtable::GetLocaleString(0x1046), nMana, D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pPlayer) >> 8);
       D2Lang::Unicode::UNISYS::AppendToBuffer(wszMpText, wszMpFormatted);

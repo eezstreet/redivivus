@@ -401,6 +401,9 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2IniConfigStrc {
     /* 0x3C2 */ uint8_t isLadder;
     /* 0x3C3 */ uint8_t padding_0x3C3[8];
     /* 0x3CB */ eD2PlayerStatus neD2PlayerStatus;
+    /* 0x3CD */ bool bSHOWILVL; // Redivivus: [GAMEPLAY] SHOWILVL - the item level in item tooltips
+    /* 0x3CE */ bool bSHOWSOCKETS; // Redivivus: [GAMEPLAY] SHOWSOCKETS - [sockets/maximum] on the names of socketed items on the ground
+    /* 0x3CF */ bool bALWAYSHPMP; // Redivivus: [GAMEPLAY] ALWAYSHPMP - the life and mana numbers are always shown
 }; D2_PACKED_END
 
 #endif // D2_DEFINED_D2IniConfigStrc

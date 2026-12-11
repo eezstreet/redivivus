@@ -7359,6 +7359,23 @@ void __stdcall LoadItemDesc(D2UnitStrc * pUnit, int32_t bUsePlayer) {
         if (D2Common::ITEMS::Items::CheckItemFlag(pItemToDescribe, eD2ItemFlag::ITEMFLAG_BROKEN, 0x10a7, ".\\UI\\inv.cpp")) {
           nItemColor = 1;
         }
+        if (ClientModeInGame::D2IniData_client && ClientModeInGame::D2IniData_client->bSHOWILVL) {
+          // Redivivus: SHOWILVL. The lines are stacked from the bottom, so this one, added just before the name, is the one under it.
+          uint16_t wszItemLevel[64];
+          uint16_t* pwszLabel = nullptr;
+          if (D2Lang::StrTable::strtable::STRTABLE_LookupString((uint8_t*)"ItemLevel", &pwszLabel)) {
+            D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszItemLevel, pwszLabel);
+          } else {
+            D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszItemLevel, "Item Level: ", 63);
+          }
+          char szLevel[16];
+          Storm::Source::SSTR::SStrPrintf(szLevel, 15, "%d", D2Common::ITEMS::Items::ITEM_GetItemData_nItemLevel(pItemToDescribe));
+          uint16_t wszLevel[16];
+          D2Lang::Unicode::UNISYS::STRING_CopyCharToWCharWithSetMaxSize(wszLevel, szLevel, 15);
+          D2Lang::Unicode::UNISYS::AppendToBuffer(wszItemLevel, wszLevel);
+          D2Lang::Unicode::UNISYS::AppendToBuffer(wszItemLevel, pwszNewLine);
+          D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszItemLevel, 0));
+        }
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(szItemName, nItemColor));
         if (g_nCurrentInventoryPage && g_nCurrentInventoryPage - 1U <= 8) {
           INV_FormatItemTooltipWithCost(wszWorkBuf, szItemDescription);

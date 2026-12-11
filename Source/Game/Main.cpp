@@ -21,7 +21,7 @@
 #if D2_TARGET_CLIENT
 #elif D2_TARGET_SERVER
 #include "Redivivus/Server/ServerHost.h"
-static_assert(sizeof(void*) != 4 || sizeof(D2IniConfigStrc) == 0x3cd, "D2IniConfigStrc is 0x3cd bytes on 32-bit");
+static_assert(sizeof(void*) != 4 || sizeof(D2IniConfigStrc) == 0x3d0, "D2IniConfigStrc is 0x3d0 bytes on 32-bit");
 #else
 #error "Main.cpp: define exactly one of D2_TARGET_CLIENT or D2_TARGET_SERVER"
 #endif

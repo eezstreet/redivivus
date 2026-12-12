@@ -8,6 +8,8 @@
 
 struct D2UnitStrc;
 struct SGAMEDATA;
+enum class eD2Quests : uint32_t;
+enum class eD2QuestState : uint32_t;
 
 namespace D2Game::Quests::Host {
 
@@ -28,7 +30,17 @@ int32_t QUESTHOST_GetState(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* 
 void QUESTHOST_OnJoin(::SGAMEDATA* pGame, D2UnitStrc* pPlayer);
 // For vanilla code that knows something the events do not (the Den of Evil being cleared).
 // Whether the player meets what the quest asks before it can start (the quests it follows, class, level).
+// The state of a quest whose NPC dialog and quest marks apply to the player now (QUESTENGINE_DialogState), or null.
+const D2QuestStateStrc* QUESTHOST_DialogState(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szQuestKey);
 int32_t QUESTHOST_CanStart(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szQuestKey);
+
+// The vanilla quest bits of a registry quest (see D2Common::QuestBits): what the quest's state declares plus what the
+// code set itself. Setting or clearing one sends the player's client the quest record again.
+int32_t QUESTHOST_HasBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState);
+void QUESTHOST_GrantRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit);
+void QUESTHOST_FinishRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit);
+void QUESTHOST_SetBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState);
+void QUESTHOST_UnsetBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState);
 
 void QUESTHOST_OnCustom(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nCode, int32_t nValue);
 

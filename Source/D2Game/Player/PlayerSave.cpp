@@ -92,7 +92,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1146,11 +1145,6 @@ int __fastcall _oldSaveGameLoadingPart2(D2UnitStrc * pUnit, int * pnSaveData, ui
     }
     if (pQuestData->nVersion != 6) {
       return 2;
-    }
-
-    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    for (int nAct = 0; nAct < (int)(sizeof(pPlayerData->pQuestRecord) / sizeof(pPlayerData->pQuestRecord[0])); nAct++) {
-      D2Common::QuestRecord::ReadQuestRecordFromBuffer(pPlayerData->pQuestRecord[nAct], pQuestData->pActQuests[nAct], 0x60, 1);
     }
 
     *pnBytesConsumed = sizeof(questData);

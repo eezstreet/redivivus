@@ -72,11 +72,6 @@ void __fastcall ITEM_InitializeDroppedItem(D2UnitStrc * pUnit, ::SGAMEDATA * pGa
       nItemClassId = pUnit->nClassId;
     }
 
-    D2ItemsTxt* pItemsTxt = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-    if (pItemsTxt->bQuest) {
-      Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, static_cast<eD2QuestsInternal>(pItemsTxt->bQuest - eD2QuestsInternal::QUESTINT_DenOfEvil));
-    }
-
     GAME::Event::EVENT_ClearTimerList(pGame, pUnit);
 }
 

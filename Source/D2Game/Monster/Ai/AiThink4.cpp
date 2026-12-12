@@ -68,22 +68,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q4.h"
-#include "Source/D2Game/Quests/A2Q2.h"
-#include "Source/D2Game/Quests/A2Q4.h"
-#include "Source/D2Game/Quests/A2Q6.h"
-#include "Source/D2Game/Quests/A2Q7.h"
-#include "Source/D2Game/Quests/A3Q3.h"
-#include "Source/D2Game/Quests/A3Q5.h"
-#include "Source/D2Game/Quests/A3Q7.h"
-#include "Source/D2Game/Quests/A4Q2.h"
-#include "Source/D2Game/Quests/A5Q1.h"
-#include "Source/D2Game/Quests/A5Q2.h"
-#include "Source/D2Game/Quests/A5Q3.h"
-#include "Source/D2Game/Quests/A5Q4.h"
-#include "Source/D2Game/Quests/A5Q5.h"
-#include "Source/D2Game/Quests/A5Q6.h"
-#include "Source/D2Game/Quests/Quests/Quest40.h"
 #include "Source/D2Game/Skills/SkillEMonst.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Seed.h"
@@ -123,7 +107,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1352,7 +1335,6 @@ void __fastcall AI_Fn1_Overseer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiPar
     D2MonStatsTxt* pMonStats = pAiParam->pMonStats;
     D2SeedStrc* pSeed = &pUnit->sSeed;
     D2AiGeneralStrc* pAiGeneral = pAiParam->pMonsterAiGeneral;
-    Quests::QUESTS::A5Q1::Q31_OnOverseerDeath(pGame, pUnit);
     D2UnitStrc* pMinion = MONSTERAI_GetAliveKillerUnit(pGame, pUnit);
     if (pMonStats->aSkill[0] >= 0 && MONSTERAI_IsMonsterAttacking(pUnit) && pGame->dwGameFrame > pAiGeneral->nArgs[0]
         && pMinion && MONSTERAI_HasSkillInSlots(pUnit, pMonStats->aSkill[0])) {
@@ -3875,70 +3857,6 @@ void __fastcall AI_Fn1_Npc(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStr
       return;
     }
 
-    D2CoordStrc sQuestCoord;
-    switch (static_cast<eD2MonsterClassId>(D2Common::Units::GetClassIdInline(pUnit))) {
-      case eD2MonsterClassId::MonsterUnitOrmus:
-        if (Quests::QUESTS::A3Q3::Q20_GetSerpentLocation(pGame, (uint32_t*)&sQuestCoord.nX)) {
-          if (MONSTERAI_GetDistanceToCoords(pUnit, sQuestCoord.nX, sQuestCoord.nY) > 3) {
-            WalkToCoords(pGame, pUnit, sQuestCoord.nX, sQuestCoord.nY);
-          } else {
-            MONSTERAI_CommandSkillAtPosition(pGame, pUnit, static_cast<int32_t>(eD2MonsterAnimMode::Skill1), 0, 0);
-            Quests::QUESTS::A3Q3::Q20_ActivateSerpentObject(pGame);
-          }
-          return;
-        }
-        break;
-      case eD2MonsterClassId::MonsterUnitJerhyn:
-        {
-          if (!Quests::QUESTS::QUEST_ShouldBlockJerhyn(pGame)) {
-            PlanNextAiMove(pGame, pUnit, 40);
-            return;
-          }
-
-          int32_t bMove;
-          int32_t bWait;
-          Quests::QUESTS::QUEST_JerhynNpcAILogic(pGame, pUnit, &bMove, &bWait);
-          if (bWait) {
-            PlanNextAiMove(pGame, pUnit, 20);
-          }
-
-          if (!bMove) {
-            return;
-          }
-
-          if (Quests::QUESTS::A2Q4::Q12_CheckJerhynGateOpen(pGame, pUnit)) {
-            D2MonsterAiCmdStrc* pAiCmd = Ai::AiGeneral::AI_CreateCmdIfNotExists(pGame, pUnit, 10, 0);
-            if (pAiCmd) {
-              pAiCmd->nCmdArg[1] = D2Common::Units::GetXPosFromDynamicPathUnit(pUnit) + 9;
-              pAiCmd->nCmdArg[2] = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit);
-              PlanNextAiMove(pGame, pUnit, 50);
-              return;
-            }
-          }
-          break;
-        }
-      case eD2MonsterClassId::MonsterUnitAlkor:
-        if (Quests::QUESTS::A3Q5::Q22_IsGoldenBirdQuestActive(pGame)) {
-          MONSTERAI_CommandSkillAtPosition(pGame, pUnit, static_cast<int32_t>(eD2MonsterAnimMode::Skill1), 0, 0);
-          Quests::QUESTS::A3Q5::Q21_ClearGoldenBirdQuestFlag(pGame);
-          return;
-        }
-        break;
-      case eD2MonsterClassId::MonsterUnitDeckardCain5:
-        if (Quests::QUESTS::A1Q4::Q04_GetCainPortalCoordinates(pGame, pUnit, &sQuestCoord.nX)) {
-          if (MONSTERAI_GetDistanceToCoords(pUnit, sQuestCoord.nX, sQuestCoord.nY) > 2) {
-            WalkToCoords(pGame, pUnit, sQuestCoord.nX, sQuestCoord.nY);
-            return;
-          }
-
-          Quests::QUESTS::A1Q4::Q04_SetTristramActiveFlag(pGame, pUnit);
-        }
-        break;
-      case eD2MonsterClassId::MonsterUnitDrehya1:
-        Quests::QUESTS::A5Q4::Q34_NpcSpawnPortalInAct5(pGame, pUnit);
-        break;
-    }
-
     if (!_PlayerNpcInteraction(pGame, pUnit, pAiParam) && !AI_Monster_ExecuteAiCommands(pGame, pUnit, pAiParam) && !AI_Monster_ExecuteMapAiBehavior(pGame, pUnit, pAiParam)) {
       PlanNextAiMove(pGame, pUnit, 8);
     }
@@ -3991,19 +3909,6 @@ void __fastcall AITHINK_Fn1_NpcStationary(::SGAMEDATA * pGame, D2UnitStrc * pUni
         --pAiGeneral->nArgs[1];
       }
     } else if (pUnit) {
-      if (pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitTyrael2) {
-        if (Quests::QUESTS::A2Q7::Q14_IsNpcStationary(pGame, pUnit) && AI_Monster_TryDefaultIdleIfNoSub(pGame, pUnit)) {
-          MONSTERAI_CommandSkillAtPosition(pGame, pUnit, 0, 0, 0);
-          Quests::QUESTS::A2Q6::Q14_PlayCompletionSoundAll(pGame);
-          return;
-        }
-      } else if (pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitIzual2) {
-        if (Quests::QUESTS::A4Q2::Q26_CheckIzualNearPlayer(pGame, pUnit) && AI_Monster_TryDefaultIdleIfNoSub(pGame, pUnit)) {
-          MONSTERAI_CommandSkillAtPosition(pGame, pUnit, 0, 0, 0);
-          Quests::QUESTS::A4Q2::Q26_PlayIzualCompleteSoundToAll(pGame);
-          return;
-        }
-      }
     }
 
     PlanNextAiMove(pGame, pUnit, 20);
@@ -4037,43 +3942,11 @@ void __fastcall AITHINK_Fn1_JarJar(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Ai
     }
 
     D2MonsterAiCmdStrc* pHomeCmd = Ai::AiGeneral::FindMonsterAiCmd(pUnit, 10, 0);
-    if (!Quests::QUESTS::A2Q4::Q12_IsSanctuaryComplete(pGame)) {
-      D2CoordStrc sSummonerCoord;
-      sSummonerCoord.nX = pHomeCmd->nCmdArg[1];
-      sSummonerCoord.nY = pHomeCmd->nCmdArg[2];
-      BOOL bFree = TRUE;
-      if (Quests::QUESTS::A2Q4::Q12_GetSummonerCoords(pGame, &sSummonerCoord)) {
-        bFree = FALSE;
-      }
-
-      if (pHomeCmd->nCmdArg[4] < pGame->dwGameFrame && pGame->dwGameFrame - pHomeCmd->nCmdArg[4] < 200) {
-        PlanNextAiMove(pGame, pUnit, 20);
-        return;
-      }
-
-      if (MONSTERAI_GetDistanceToCoords(pUnit, sSummonerCoord.nX, sSummonerCoord.nY) > 1) {
-        WalkToCoords(pGame, pUnit, sSummonerCoord.nX, sSummonerCoord.nY);
-        pHomeCmd->nCmdArg[4] = pGame->dwGameFrame;
-        return;
-      }
-
-      if (bFree) {
-        if (_PlayerNpcInteraction(pGame, pUnit, pAiParam)) {
-          pHomeCmd->nCmdArg[4] = pGame->dwGameFrame;
-        } else {
-          PlanNextAiMove(pGame, pUnit, 20);
-        }
-      } else {
-        PlanNextAiMove(pGame, pUnit, 20);
-      }
-      return;
-    }
-
     if (pHomeCmd) {
       BOOL bIsClose;
       D2UnitStrc* pNearest = MONSTERAI_FindNearestUnit(pGame, pUnit, &bIsClose);
       const int32_t nDistToNearest = AI::GetDistance(pUnit, pNearest);
-      if (Quests::QUESTS::A2Q4::Q12_CheckJournalState(pGame) && MONSTERAI_GetDistanceToCoords(pUnit, pHomeCmd->nCmdArg[1], pHomeCmd->nCmdArg[2] - 3) > 2) {
+      if (MONSTERAI_GetDistanceToCoords(pUnit, pHomeCmd->nCmdArg[1], pHomeCmd->nCmdArg[2] - 3) > 2) {
         WalkToCoords(pGame, pUnit, pHomeCmd->nCmdArg[1], pHomeCmd->nCmdArg[2] - 3);
         return;
       }
@@ -4106,144 +3979,25 @@ void __fastcall AITHINK_Fn1_JarJar(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Ai
     PlanNextAiMove(pGame, pUnit, 120);
 }
 
-// 1.14d mac: 002a5bfb
-uint32_t __fastcall AI_QuestNpc_InitializeQuestPhase(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-    fpQuestNpcPhaseFn pfnStoreCoordsFunc;
-    BOOL bCoordsStored;
-    fpGameMechanicQuest pfnInitFunc;
-    D2MonsterAiCmdStrc* pPhaseCmd = Ai::AiGeneral::AI_CreateCmdIfNotExists(pGame, pUnit, 3, 0);
-    if (pPhaseCmd && !pPhaseCmd->nCmdArg[1] && !pPhaseCmd->nCmdArg[2]) {
-      int32_t nPos;
-      nPos = D2Common::Units::GetXPosFromDynamicPathUnit(pUnit);
-      pPhaseCmd->nCmdArg[1] = nPos + 3;
-      nPos = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit);
-      pPhaseCmd->nCmdArg[2] = nPos + 3;
-      pfnStoreCoordsFunc = Quests::QUESTS::A1Q4::Q04_StoreCairnStonesPosition;
-      pfnInitFunc = Quests::QUESTS::A1Q4::Q04_InitializeTristramObjects;
-      if (pUnit && pUnit->nClassId == 0x20f) {
-        pfnStoreCoordsFunc = Quests::QUESTS::A5Q3::Q33_StoreAnyaPosition;
-        pfnInitFunc = Quests::QUESTS::A5Q3::Q33_StartAnyaRescuePhase;
-      }
-
-      bCoordsStored = (*pfnStoreCoordsFunc)(pGame, pUnit);
-      if (!bCoordsStored) {
-        (*pfnInitFunc)(pGame, pUnit);
-        D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0, 0);
-        nPos = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit);
-        MONSTERAI_CommandSkillAtPosition(pGame, pUnit, 0xc, D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), nPos);
-      }
-
-      pPhaseCmd->nCmdArg[3] = 1;
-      pPhaseCmd->nCmdArg[4] = 0;
-      PlanNextAiMove(pGame, pUnit, 1);
-      return 1;
-    }
-
-    return 0;
-}
-
-// Server-side AI tick for quest NPCs that travel/act outside town (Cain rescue in A1Q4, frozen Anya rescue in A5Q3; branches on classId 0x20f=Anya). Runs the quest-phase state machine via AI_QuestNpc_InitializeQuestPhase, then drives the NPC: handles player interaction, walks toward quest target coords (cmd 3 args), invokes per-quest spawn/init callbacks (Q04_SpawnCainCage/Q33_SpawnPortalNearAnya etc.), and on arrival casts skill 0xc and zeroes the NPC's HP. Schedules the next AI move (delays 0x14/0x28) and returns.
+// Server-side AI tick for friendly quest NPCs outside town: they idle and answer interaction.
 // 1.14d mac: 002a5de2
 void __fastcall AITHINK_Fn1_NpcOutOfTown(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-    int32_t nDistToTarget;
-    fpQuestNpcPhaseFn pfnSpawnFunc;
-    POINT ptDest;
-    fpGameMechanicQuest pfnGameMechanicQuest;
-    bool bIsAnya = false;
-    if (pUnit && pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitDrehya2) {
-      bIsAnya = true;
-    }
-
-    uint32_t bQuestPhaseOk = AI_QuestNpc_InitializeQuestPhase(pGame, pUnit, pAiParam);
-    if (bQuestPhaseOk) {
-      return;
-    }
-    if (bIsAnya) {
-      Quests::QUESTS::A5Q3::Q33_OnNpcNotifyPlayers(pGame);
-    }
-    BOOL nQuestResult;
+    BOOL bHasAiSub;
     if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && pUnit->pUnitData.pUnitDataMonster) {
-      nQuestResult = MonsterAI::HasAiSub(pUnit->pUnitData.pUnitDataMonster->pMonsterAi);
+      bHasAiSub = MonsterAI::HasAiSub(pUnit->pUnitData.pUnitDataMonster->pMonsterAi);
     } else {
-      nQuestResult = MonsterAI::HasAiSub(nullptr);
+      bHasAiSub = MonsterAI::HasAiSub(nullptr);
     }
-    if (nQuestResult) {
+    if (bHasAiSub) {
       PlanNextAiMove(pGame, pUnit, 0x28);
       return;
     }
 
-    D2MonsterAiCmdStrc* pPhaseCmd = Ai::AiGeneral::FindMonsterAiCmd(pUnit, 3, 0);
     if (!(!pUnit || pUnit->eAnimMode.ePlayerMode != eD2PlayerAnimMode::Kick)) {
       return;
     }
 
     _PlayerNpcInteraction(pGame, pUnit, pAiParam);
-    if (pPhaseCmd) {
-      fpQuestNpcGetPosFn pfnGetPosFunc;
-      if (pPhaseCmd->nCmdArg[3] >= 2) {
-        pPhaseCmd->nCmdArg[3]++;
-        pfnGetPosFunc = Quests::QUESTS::A1Q4::Q04_GetCainPosition;
-        pfnGameMechanicQuest = Quests::QUESTS::A1Q4::Q04_InitializeTristramObjects;
-        if (bIsAnya) {
-          pfnGetPosFunc = Quests::QUESTS::A5Q3::Q33_GetAnyaOrPortalCoords;
-          pfnGameMechanicQuest = Quests::QUESTS::A5Q3::Q33_StartAnyaRescuePhase;
-        }
-
-        nQuestResult = (*pfnGetPosFunc)(pGame, pUnit, &ptDest);
-        if (nQuestResult) {
-          if (pPhaseCmd->nCmdArg[3] < 8) {
-            nDistToTarget = MONSTERAI_GetDistanceToCoords(pUnit, ptDest.x, ptDest.y);
-            if ((uint32_t)nDistToTarget > 0) {
-              WalkToCoords(pGame, pUnit, ptDest.x, ptDest.y);
-              return;
-            }
-          }
-
-          (*pfnGameMechanicQuest)(pGame, pUnit);
-          D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0, 0);
-          nDistToTarget = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit);
-          MONSTERAI_CommandSkillAtPosition(pGame, pUnit, 0xc, D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), nDistToTarget);
-          return;
-        }
-      } else {
-        nDistToTarget = MONSTERAI_GetDistanceToCoords(pUnit, pPhaseCmd->nCmdArg[1], pPhaseCmd->nCmdArg[2]);
-        if (nDistToTarget > 1 && pPhaseCmd->nCmdArg[4] <= 5) {
-          pPhaseCmd->nCmdArg[4]++;
-          if (bIsAnya) {
-            bQuestPhaseOk = Quests::QUESTS::A5Q3::Q33_IsFrozenAnyaAlive(pGame);
-            if (bQuestPhaseOk) {
-              PlanNextAiMove(pGame, pUnit, 0x14);
-              pPhaseCmd->nCmdArg[4] = 0;
-              return;
-            }
-          }
-
-          WalkToCoords(pGame, pUnit, pPhaseCmd->nCmdArg[1], pPhaseCmd->nCmdArg[2]);
-          return;
-        }
-        if (pPhaseCmd->nCmdArg[3] == 1) {
-          pfnSpawnFunc = Quests::QUESTS::A1Q4::Q04_SpawnCainCage;
-          if (bIsAnya) {
-            pfnSpawnFunc = Quests::QUESTS::A5Q3::Q33_SpawnPortalNearAnya;
-          }
-
-          nQuestResult = (*pfnSpawnFunc)(pGame, pUnit);
-          if (!nQuestResult) {
-            pPhaseCmd->nCmdArg[3] = 1;
-            pPhaseCmd->nCmdArg[4] = 1;
-            PlanNextAiMove(pGame, pUnit, 0x14);
-            return;
-          }
-
-          pPhaseCmd->nCmdArg[3] = 2;
-        }
-      }
-
-      PlanNextAiMove(pGame, pUnit, 0x14);
-      return;
-    }
-
-    AI_QuestNpc_InitializeQuestPhase(pGame, pUnit, pAiParam);
     PlanNextAiMove(pGame, pUnit, 0x28);
 }
 
@@ -5482,65 +5236,7 @@ void __fastcall AITHINK_Fn1_7TIllusion(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
 // AI tick for the Dark Wanderer (Act 3 Q7 boss). Queries Q24_GetDarkWandererSpawnCoords; if coords unavailable or target too far (≥20 units) idles. State machine in dwArg0: 1=walk to spawn coords, 2=poll distance and cast BaalMonsterSpawn skill at position (mode 0) + start portal timer once within 2 units (retries up to 3 times via ApplyCombatAndMonStats before forcing cast). Directly tied to quest progression logic.
 // 1.14d mac: 002a8b26
 void __fastcall AITHINK_Fn1_DarkWanderer(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-    D2CoordStrc sSpawnCoord;
-    D2UnitStrc* pDVar2 = pAiParam->pTarget;
-    int nDistToTarget = pAiParam->nDistanceToTarget;
-    D2AiGeneralStrc* pDVar1 = pAiParam->pMonsterAiGeneral;
-    BOOL bHasSpawnCoords = Quests::QUESTS::A3Q7::Q24_GetDarkWandererSpawnCoords(pGame, pUnit, &sSpawnCoord);
-    if (!bHasSpawnCoords) {
-      PlanNextAiMove(pGame, pUnit, 10);
-      return;
-    }
-
-    uint32_t nDistToSpawn;
-    if (!pDVar1->nArgs[0]) {
-      pDVar1->nArgs[0] = 1;
-      pDVar1->nArgs[1] = 0;
-      pDVar1->nArgs[2] = 0;
-    }
-    if (!pDVar2) {
-      PlanNextAiMove(pGame, pUnit, 10);
-      return;
-    }
-    if (nDistToTarget >= 0x14) {
-      PlanNextAiMove(pGame, pUnit, 0x28);
-      return;
-    }
-
-    {
-      if (pDVar1->nArgs[0] == 1) {
-        WalkToCoords(pGame, pUnit, sSpawnCoord.nX, sSpawnCoord.nY);
-        pDVar1->nArgs[0] = 2;
-        return;
-      }
-      if (pDVar1->nArgs[0] == 2) {
-        nDistToSpawn = MONSTERAI_GetDistanceToCoords(pUnit, sSpawnCoord.nX, sSpawnCoord.nY);
-        if (nDistToSpawn < 2) {
-          if (pUnit) {
-            pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_NOTC;
-          }
-
-          MONSTERAI_CommandSkillAtPosition(pGame, pUnit, 0, 0, 0);
-          Quests::QUESTS::A3Q7::Q24_StartDarkWandererPortalTimer(pGame, pUnit);
-          return;
-        }
-        if (pDVar1->nArgs[1] < 3) {
-          pDVar1->nArgs[1]++;
-          AITACTICS_SetPathOverrides(pUnit, 1, 0, '\0');
-          WalkToCoords(pGame, pUnit, sSpawnCoord.nX, sSpawnCoord.nY);
-          return;
-        }
-        if (pUnit) {
-          pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_NOTC;
-        }
-
-        MONSTERAI_CommandSkillAtPosition(pGame, pUnit, 0, 0, 0);
-        Quests::QUESTS::A3Q7::Q24_StartDarkWandererPortalTimer(pGame, pUnit);
-        return;
-      }
-    }
-    PlanNextAiMove(pGame, pUnit, 0x28);
-    return;
+    PlanNextAiMove(pGame, pUnit, 10);
 }
 
 // 1.14d mac: 002a8ca9
@@ -7727,56 +7423,6 @@ void __fastcall AITHINK_Fn1_DeathMauler(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
 // Server-side monster AI think routine for the "Wussie" (A5 quest, freed-prisoner/barricade NPCs). If a quest barricade portal exists (Q32_FindBarricadePortal): if still alive, walks toward the portal (distance-gated, RNG-driven between walk/random-offset/idle); if destroyed, increments the wussie kill count, fires the AITHINK timer trigger and despawns the unit (removes collision, frees server unit). Otherwise finds the nearest player; when all prisoners are freed (Q32) it has a 10% chance to send SCMD 0x8A (NPC-wants-interact) to that player's client; if prisoners remain it triggers barricade-destroyed handling and may schedule the next move. Falls back to PlanNextAiMove(0x19) idle.
 // 1.14d mac: 002aea31
 void __fastcall AITHINK_Fn1_Wussie(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-    D2UnitStrc* pPortal = nullptr;
-    D2SeedStrc* pSeed = &pUnit->sSeed;
-    if (Quests::QUESTS::A5Q2::Q32_FindBarricadePortal(pGame, pUnit, &pPortal)) {
-      if (pPortal && (Quests::QUESTS::A5Q2::Q32_CheckWussieBarricade(pGame, pUnit) || MONSTERAI_GetDistanceToCoords(pUnit, D2Common::Units::GetXPosFromDynamicPathUnit(pPortal), D2Common::Units::GetYPosFromDynamicPathUnit(pPortal)) < 4)) {
-        Quests::QUESTS::A5Q2::Q32_IncrementWussieKillCount(pGame, 0, pUnit);
-        D2Common::PATH::DynamicPath::ZeroPathPointsSize(pUnit->pPath.pDynamicPath);
-        GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0);
-        const int nUnitGUID = pUnit->nUnitGUID;
-        const eD2UnitType eUnitType = pUnit->eUnitType;
-        D2Common::DUNGEON::Dungeon::AllocDrlgDelete(D2Common::Units::UNITS_GetRoom(pUnit), eUnitType, nUnitGUID);
-        D2Common::Units::RemoveCollision_Vector(pUnit);
-        D2Common::Unit::RemoveUnitFromRoom(pUnit);
-        UNIT::SUnit::FreeServerUnit(pGame, pUnit);
-        return;
-      }
-
-      if (pPortal) {
-        if ((int32_t)(D2_SeedRoll(pSeed) % 100) < 70) {
-          MONSTERAI_CommandWalkToUnit(pGame, pUnit, pPortal, 7);
-        } else if ((int32_t)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < 10) {
-          WalkRandomOffset(pGame, pUnit, 4);
-        } else {
-          PlanNextAiMove(pGame, pUnit, 10);
-        }
-        return;
-      }
-    } else {
-      BOOL bSearchFlags = 0;
-      D2UnitStrc* pNearestPlayer = MONSTERAI_FindNearestUnit(pGame, pUnit, &bSearchFlags);
-      if (pNearestPlayer && pNearestPlayer->eUnitType == eD2UnitType::UNIT_PLAYER) {
-        if (Quests::QUESTS::Q32_CheckNearbyPrisoners(pGame, pNearestPlayer, pUnit)) {
-          Quests::QUESTS::A5Q2::Q32_OnBarricadeDestroyed(pGame, pNearestPlayer, pUnit);
-          if (pUnit->nNodeTableIndex == 11) {
-            GAME::Targets::AddNodeToTable(pGame, pUnit, nullptr, 8);
-            PlanNextAiMove(pGame, pUnit, 25);
-            return;
-          }
-        } else {
-          Quests::QUESTS::A5Q2::Q32_OnWussieAllPrisonersFreed(pGame, pNearestPlayer, pUnit);
-          if ((int32_t)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 1000) < 100) {
-            D2GSPacketSrv0x8A tPacket;
-            tPacket.nPacketId = 0x8a;
-            tPacket.nUnitType = 1;
-            tPacket.nUnitGUID = GetGUIDInline(pUnit);
-            GAME::SCmd::NET_D2GS_SERVER_Send_0x8A_NpcWantsInteract(UNIT::SUnit::SUNIT_GetClient(pNearestPlayer, ".\\Ai\\AiThink4.cpp", 0x14ff), &tPacket);
-          }
-        }
-      }
-    }
-
     PlanNextAiMove(pGame, pUnit, 25);
 }
 
@@ -7794,7 +7440,6 @@ void __fastcall AITHINK_Fn1_Nihlathak(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
     int32_t bEngagedInCombat = pAiParam->bEngagedInCombat;
     D2MonStatsTxt* pMonStats = pAiParam->pMonStats;
     int32_t nDistanceToTarget = pAiParam->nDistanceToTarget;
-    Quests::QUESTS::A5Q4::Q34_OnNihlathakAI(pGame, pUnit);
     if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_inferno)) {
       D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_inferno, 0);
     }
@@ -7898,22 +7543,6 @@ void __fastcall AITHINK_Fn1_Nihlathak(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
 
 // 1.14d mac: 002af35d
 void __fastcall AITHINK_Fn1_AncientStatue(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
-    int32_t nTargetY;
-    BOOL nQuestResult = Quests::QUESTS::A5Q5::Q35_IsAncientsActive(pGame);
-    if (nQuestResult) {
-      int nAncientsState;
-      nAncientsState = Quests::QUESTS::A5Q5::Q35_GetAncientsState(pGame);
-      if (!nAncientsState) {
-        nQuestResult = D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_invis);
-        if (!nQuestResult) {
-          D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(D2Common::Units::UNITS_GetRoom(pUnit), nQuestResult);
-          nTargetY = D2Common::Units::GetYPosFromDynamicPathUnit(pUnit);
-          SERVER_UNIT_CastSkill(pGame, pUnit, 4, eD2Skills::SKILL_MinionSpawner, nullptr, D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), nTargetY);
-          return;
-        }
-      }
-    }
-
     PlanNextAiMove(pGame, pUnit, 0x19);
 }
 
@@ -7941,7 +7570,7 @@ BOOL __fastcall AI_SelectTarget_SameLevelFilter(D2UnitStrc * pSelf, D2UnitStrc *
 void __fastcall AITHINK_AncientKoric(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
     D2MonStatsTxt* pMonStats = pAiParam->pMonStats;
     D2SeedStrc* pSeed = &pUnit->sSeed;
-    if (Quests::QUESTS::A5Q5::GetQuestDataAncients(pGame) || D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
+    if (D2Common::DATATBLS::ItemStats::UNIT_GetUnitState(pUnit, eD2States::STATE_uninterruptable)) {
       PlanNextAiMove(pGame, pUnit, 25);
       return;
     }
@@ -8009,12 +7638,6 @@ void __fastcall AITHINK_AncientTalic(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2
     short int* nWhirlwindRange;
     uint32_t seedNext;
     D2MonStatsTxt* eAuraState = pAiParam->pMonStats;
-    BOOL bInMeleeRange = Quests::QUESTS::A5Q5::GetQuestDataAncients(pGame);
-    if (bInMeleeRange) {
-      PlanNextAiMove(pGame, pUnit, 0x19);
-      return;
-    }
-
     D2UnitStrc* pTarget = SelectTarget(pGame, pUnit, &nCollisionDist, (int*)&eSkill1, nullptr, AI_SelectTarget_SameLevelFilter);
     if (!pTarget) {
       PlanNextAiMove(pGame, pUnit, 0x19);
@@ -8022,7 +7645,7 @@ void __fastcall AITHINK_AncientTalic(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2
     }
 
     int32_t bAttacked;
-    bInMeleeRange = D2Common::Units::IsInMeleeRange(pUnit, pTarget, 0);
+    BOOL bInMeleeRange = D2Common::Units::IsInMeleeRange(pUnit, pTarget, 0);
     nCollisionDist = D2Common::Collision::GetCollisionDistance(pUnit, pTarget);
     if (bInMeleeRange) {
       seedNext = D2_SeedRoll(&pUnit->sSeed);
@@ -8071,11 +7694,6 @@ void __fastcall AITHINK_AncientTalic(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2
 // 1.14d mac: 002afbb2
 void __fastcall AITHINK_AncientMadawc(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
     D2MonStatsTxt* pMonStats = pAiParam->pMonStats;
-    if (Quests::QUESTS::A5Q5::GetQuestDataAncients(pGame)) {
-      PlanNextAiMove(pGame, pUnit, 25);
-      return;
-    }
-
     int nBestRisk;
     BOOL bInMeleeRange;
     D2UnitStrc* pTarget = SelectTarget(pGame, pUnit, &nBestRisk, &bInMeleeRange, nullptr, AI_SelectTarget_SameLevelFilter);
@@ -8176,6 +7794,15 @@ void __fastcall AITHINK_Fn0_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
 
 }
 
+// The super unique id behind a hardcoded index of the super uniques table.
+static uint32_t AITHINK4_GetHardcodedSuperUniqueIndex(uint32_t nHardcodedIndex) {
+    if (nHardcodedIndex <= 0x41) {
+      return (uint32_t)D2Common::ITEMS::Items::sgptDataTable->aTxtSuperUniquesHardcoded[nHardcodedIndex];
+    }
+
+    return -1;
+}
+
 // Server-side AI think for Baal's throne-room minion-wave controller (AI Function1). Gates on a per-monster next-wave frame counter (dwArg2) stored in the AiGeneral params; before that frame it just reschedules. Scans for nearby living monsters via ForEach(radius 0x40); while minions remain alive it idles. When the area is clear it advances the wave (dwArg0): for waves 0-4 it looks up the hardcoded SuperUnique for that wave (BAALWAVES_UniqueHardcodedIndex -> superuniques.txt), spawns/announces it (SERVER_UnitQueuePacket0xA4 sound), casts BaalCorpseExplode, sets the wave-in-progress bit (dwArg1|1) and arms the next-wave timer (+0xfa frames). On the final wave (>4, with the bit set) it transforms Baal into his real fight class 0x22f, re-attaches the correct AI, applies STATE_changeclass and a fresh statlist carrying shortparam1=0x22f. Otherwise (waves done) it does normal skill-1 casting against the current target subject to aurastate/auratargetstate checks and a difficulty-scaled seed-RNG roll. Pure server-side AI; no return value.
 // 1.14d mac: 002aff55
 void __fastcall AI_Fn1_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
@@ -8204,7 +7831,7 @@ void __fastcall AI_Fn1_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiP
     if (!sScan.pLOSFlagOrSecondary) {
       if (!(pAiParam->pMonsterAiGeneral->nArgs[1] & 1)) {
         if ((uint32_t)nWave <= 4) {
-          D2SuperUniquesTxt* pSuperUniqTxt = D2Common::DATATBLS::MonsterTbls::TXT_SuperUniques_GetLine(Quests::QUESTS::Quest40::TXT_SuperUniquesHardcoded_GetSuperUniqueIndex(BAALWAVES_UniqueHardcodedIndex[nWave]));
+          D2SuperUniquesTxt* pSuperUniqTxt = D2Common::DATATBLS::MonsterTbls::TXT_SuperUniques_GetLine(AITHINK4_GetHardcodedSuperUniqueIndex(BAALWAVES_UniqueHardcodedIndex[nWave]));
           if (!pSuperUniqTxt) {
             return;
           }
@@ -8247,7 +7874,7 @@ void __fastcall AI_Fn1_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiP
         return;
       }
 
-      const int32_t nMonsterPresetId = D2Common::DATATBLS::MonsterTbls::MONSTERTBLS_MapSuperUniqueId(2, Quests::QUESTS::Quest40::TXT_SuperUniquesHardcoded_GetSuperUniqueIndex(BAALWAVES_UniqueHardcodedIndex[nWave]));
+      const int32_t nMonsterPresetId = D2Common::DATATBLS::MonsterTbls::MONSTERTBLS_MapSuperUniqueId(2, AITHINK4_GetHardcodedSuperUniqueIndex(BAALWAVES_UniqueHardcodedIndex[nWave]));
       BaalThroneClearFunc(pUnit, nMonsterPresetId, pAiParam);
       return;
     }
@@ -8299,7 +7926,6 @@ void __fastcall AITHINK_Fn1_BaalToStairs(::SGAMEDATA * pGame, D2UnitStrc * pUnit
       int32_t nDistanceToPortal = D2Common::Collision::GetCollisionDistance(pUnit, pPortal);
       if (nDistanceToPortal < pMonStats->aip[0][pGame->nDifficulty]) {
         eD2UnitType eUnitType;
-        Quests::QUESTS::A5Q6::SetFlagToOpenedStairs(pGame);
         D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_invis, 1);
         D2Common::PATH::DynamicPath::ZeroPathPointsSize(pUnit->pPath.pDynamicPath);
         GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_AITHINK, 0);

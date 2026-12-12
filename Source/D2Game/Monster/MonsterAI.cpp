@@ -15,7 +15,6 @@
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q4.h"
 #include "Source/D2Game/Unit/SUNITNPC.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
@@ -225,10 +224,6 @@ static uint32_t __stdcall NPC_BeginInteraction(::SGAMEDATA * pGame, D2MonsterAiS
     if (!bInteractable) {
       return 1;
     }
-    /* DeckardCain1 */ if (!(pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitDeckardCain1 || (dwTmp = Quests::QUESTS::A1Q4::Q04_IsTristramActive(pGame) , !dwTmp))) {
-      return 0;
-    }
-
     for (; pAiSub; pAiSub = pAiSub->pNext) {
       if (pAiSub->pUnit == pPlayer) {
         return 1;
@@ -260,9 +255,8 @@ static uint32_t __stdcall NPC_BeginInteraction(::SGAMEDATA * pGame, D2MonsterAiS
     D2Common::Text::BuildPacket0x27Messages(pTxtMsg, &npcInfoPkt.nMessageCount);
     GAME::SCmd::NET_D2GS_SERVER_Send_0x27_NpcInfo(pClient, &npcInfoPkt);
     D2Common::Text::STRUCT_FreeTxtMessageForPacket0x27(pTxtMsg);
-    Quests::QUESTS::NET_D2GS_SERVER_Send_0x29_GAMEQUESTRECORD_Prepare(pGame, pClient);
     dwTmp = pNpcUnit->nUnitGUID;
-    GAME::SCmd::NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(pClient, 0x28, '\x01', dwTmp, Quests::QUESTS::GetQuestBitBuffer(pGame, pPlayer), questActionType);
+    GAME::SCmd::NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(pClient, 0x28, '\x01', dwTmp, questActionType);
     return 0;
 }
 
@@ -408,7 +402,6 @@ void __fastcall FreeAndResetAiSub(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2Uni
     bool bHasInteractInfo;
     uint32_t dwInteractUnitGUID;
     eD2UnitType eInteractUnitType;
-    Quests::QUESTS::QUEST_OnNpcDeactivate(pGame, pUnit, pMonster);
     D2MonsterAiSubStrc* pPrevSubAi = 0;
     D2MonsterAiSubStrc* pSubAi = pMonsterAi->pAiSub;
     if (!pSubAi) {

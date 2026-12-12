@@ -872,14 +872,10 @@ void __stdcall SHOP_CleanupAssets() {
 
 void __fastcall NET_D2GS_CLIENT_Handle0x50_QuestSpecial(D2GSPacketSrv0x50 * pPacket) {
     switch (pPacket->nMessageType) {
-      case 0x24:
-        UI::QuestLog::QUESTLOG_SetZooSpawnFlag((uint32_t)pPacket->aPayload[0]);
-      return;
       case 2:
         UI::npcmenu::Merc::NPCMENU_SetSelectedMercIndex(pPacket->aPayload[0]);
       return;
       case 1:
-        UI::QuestLog::QUESTLOG_HandleSpecialPacket(pPacket);
       return;
       case 3:
 
@@ -903,23 +899,14 @@ void __fastcall NET_D2GS_CLIENT_Handle0x50_QuestSpecial(D2GSPacketSrv0x50 * pPac
 // Handles GS→client packet 0x5E (quest availability update): copies 37 bytes (9 dwords + 1 byte) from packet payload into aQuestAvailabilityPacket global buffer, then sets bReceivedQuestAvailabilityPacket=1.
 // 1.14d mac: 0007ee6c
 void __fastcall NET_D2GS_CLIENT_Incoming0x5E_QUESTPICKS(char * pBytes) {
-    memcpy(aQuestAvailabilityPacket, pBytes + 1, sizeof(aQuestAvailabilityPacket));
-    bReceivedQuestAvailabilityPacket = 1;
+    (void)pBytes;
 }
 
 // 1.14d mac: 0007eea6
 uint32_t __stdcall GetQuestAvailabilityByIndex(int32_t nUnused, int32_t nQuestIndex) {
-    if (!bReceivedQuestAvailabilityPacket) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x60);
-      exit(-1);
-    } else {
-      if (!(nQuestIndex < 0x25)) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x65);
-        exit(-1);
-      }
-
-      return (uint32_t)aQuestAvailabilityPacket[nQuestIndex];
-    }
+    (void)nUnused;
+    (void)nQuestIndex;
+    return 0;  // the classic availability list is gone; the registry log decides what is open
 }
 
 void __fastcall thunk_ExitGamePlayCutScene(uint8_t * pPacket) {

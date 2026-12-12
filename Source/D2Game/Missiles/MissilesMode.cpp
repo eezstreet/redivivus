@@ -53,7 +53,6 @@
 #include "Source/D2Game/Objects/Objects.h"
 #include "Source/D2Game/Objects/ObjectsMode.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A5Q6.h"
 #include "Source/D2Game/Skills/SkillAss.h"
 #include "Source/D2Game/Skills/SkillBar.h"
 #include "Source/D2Game/Skills/SkillDruid.h"
@@ -93,7 +92,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -3852,11 +3850,6 @@ BOOL __fastcall MISSMODE_RedemptionHitWithMana(::SGAMEDATA * pGame, D2UnitStrc *
 static void __fastcall MISSMODE_PortalArrival(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     D2Common::Units::Missile::SetTargetX(pUnit, 1);
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    uint32_t bEveOfDestruction = Quests::QUESTS::CheckIntroductionFlagByInternalQuestId(pGame, eD2QuestsInternal::QUESTINT_EveOfDestruction);
-    if (bEveOfDestruction) {
-      Quests::QUESTS::A5Q6::SpawnTyrael(pGame, pRoom, pUnit);
-    }
-
     D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(pRoom, 1);
 }
 
@@ -3871,11 +3864,6 @@ BOOL __fastcall Missiles_SrvHitFunc_SpawnTyraelAndOpenPortal(::SGAMEDATA * pGame
       if (!nTargetX) {
         D2Common::Units::Missile::SetTargetX(pUnit, 1);
         pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-        _bQuestFlag = Quests::QUESTS::CheckIntroductionFlagByInternalQuestId(pGame, eD2QuestsInternal::QUESTINT_EveOfDestruction);
-        if (_bQuestFlag) {
-          Quests::QUESTS::A5Q6::SpawnTyrael(pGame, pRoom, pUnit);
-        }
-
         D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(pRoom, 1);
       }
     }
@@ -5927,11 +5915,6 @@ int __fastcall MISSILESMODE_SrvDoFn36_BaalFxControl(::SGAMEDATA * pGame, D2UnitS
       D2RoomStrc* pRoom;
       D2Common::Units::Missile::SetTargetX(pUnit, 1);
       pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-      bIsEveOfDestruction = Quests::QUESTS::CheckIntroductionFlagByInternalQuestId(pGame, eD2QuestsInternal::QUESTINT_EveOfDestruction);
-      if (bIsEveOfDestruction) {
-        Quests::QUESTS::A5Q6::SpawnTyrael(pGame, pRoom, pUnit);
-      }
-
       D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(pRoom, 1);
     }
 

@@ -68,22 +68,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q4.h"
-#include "Source/D2Game/Quests/A2Q2.h"
-#include "Source/D2Game/Quests/A2Q4.h"
-#include "Source/D2Game/Quests/A2Q6.h"
-#include "Source/D2Game/Quests/A2Q7.h"
-#include "Source/D2Game/Quests/A3Q3.h"
-#include "Source/D2Game/Quests/A3Q5.h"
-#include "Source/D2Game/Quests/A3Q7.h"
-#include "Source/D2Game/Quests/A4Q2.h"
-#include "Source/D2Game/Quests/A5Q1.h"
-#include "Source/D2Game/Quests/A5Q2.h"
-#include "Source/D2Game/Quests/A5Q3.h"
-#include "Source/D2Game/Quests/A5Q4.h"
-#include "Source/D2Game/Quests/A5Q5.h"
-#include "Source/D2Game/Quests/A5Q6.h"
-#include "Source/D2Game/Quests/Quests/Quest40.h"
 #include "Source/D2Game/Skills/SkillEMonst.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Seed.h"
@@ -123,7 +107,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1735,7 +1718,6 @@ void __fastcall AITHINK_Fn1_GreaterMummy(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     sScan.bUndeadOnly = 0;
     sScan.bAllowType8 = 0;
     if (D2Common::Units::GetClassIdInline(pUnit) == D2Common::DATATBLS::MonsterTbls::ValidateClassIdInline(static_cast<int32_t>(eD2MonsterClassId::MonsterUnitRadament))) {
-      Quests::QUESTS::A2Q2::Q09_AICallback_GreaterMummy(pGame, pUnit);
       sScan.nMaxScanRadius = (pMonStats->aip[4][pGame->nDifficulty] + 10) * (pMonStats->aip[4][pGame->nDifficulty] + 10);
       sScan.bUndeadOnly = 1;
       if (!pGame->nDifficulty) {
@@ -3690,8 +3672,7 @@ void __fastcall AITHINK_Fn1_ZakarumZealot(::SGAMEDATA * pGame, D2UnitStrc * pUni
         eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
         eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
         if (eActNo == eAct::ACT_III) {
-          D2BitBufferStrc* pQuestRecord = Quests::QUESTS::GetQuestBitBuffer(pGame, pTargetUnit);
-          bBlackenedTempleComplete = D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheBlackenedTemple, eD2QuestState::QUESTSTATE_Completed);
+          bBlackenedTempleComplete = Quests::QUESTS::QUEST_HasState(pGame, pTargetUnit, eD2Quests::QUEST_TheBlackenedTemple, eD2QuestState::QUESTSTATE_Completed);
           if (bBlackenedTempleComplete) {
             AITACTICS_SetPathOverrides(pUnit, 0, eRunSpeedPct, '\0');
             bRanAway = MONSTERAI_CommandRunAwayFromUnit(pGame, pUnit, pTargetRaw, 8, 1);
@@ -4297,7 +4278,6 @@ void __fastcall AI_Fn1_Summoner(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiPar
     D2AiGeneralStrc* pAiGeneral = pAiParam->pMonsterAiGeneral;
     D2SeedStrc* pSeed = &pUnit->sSeed;
     if (!pAiGeneral->nArgs[0]) {
-      Quests::QUESTS::A2Q6::Q13_AICallback_Summoner(pGame, pUnit);
       pAiGeneral->nArgs[0] = 1;
     }
 
@@ -4372,7 +4352,6 @@ void __fastcall AI_Fn1_Izual(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamS
     const int32_t nTargetY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pAttacker);
     if (!pAiGeneral->nArgs[0]) {
       pAiGeneral->nArgs[0] = 1;
-      Quests::QUESTS::A4Q2::Q26_NotifyIzualKilledToPlayers(pGame);
     }
 
     if (pAiGeneral->nArgs[1]) {

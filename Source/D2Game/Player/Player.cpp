@@ -17,7 +17,6 @@
 #include "Source/D2Game/Player/PlayerModes.h"
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
-#include "Source/D2Game/Quests/A5Q5.h"
 #include "Source/D2Game/Unit/Party.h"
 #include "Source/D2Game/Unit/PlayerList.h"
 #include "Source/D2Game/Unit/SUNITNPC.h"
@@ -442,15 +441,12 @@ void __fastcall PLAYER_EndInteraction(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
         switch (eInteractUnitType) {
           case eD2UnitType::UNIT_MONSTER:
             UNIT::SUNITNPC::SUNITNPC_CloseNpcInteraction(pGame, pUnit, pInteractUnit);
-          Quests::QUESTS::A5Q5::Q35_OnPlayerLeavesSummit(pGame, pUnit);
           return;
           case eD2UnitType::UNIT_OBJECT:
             Objects::ObjectsMode::OBJMODE_HandleObjectDeactivation(pGame, pUnit, pInteractUnit);
-          Quests::QUESTS::A5Q5::Q35_OnPlayerLeavesSummit(pGame, pUnit);
           return;
           case eD2UnitType::UNIT_PLAYER:
             PlayerTrade::thunk_PLRTRADE_AbortTrade(pGame, pUnit);
-          Quests::QUESTS::A5Q5::Q35_OnPlayerLeavesSummit(pGame, pUnit);
           return;
           case eD2UnitType::UNIT_ITEM:
             pItemTxt = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(pInteractUnit->nClassId);
@@ -461,7 +457,6 @@ void __fastcall PLAYER_EndInteraction(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
       }
     }
 
-    Quests::QUESTS::A5Q5::Q35_OnPlayerLeavesSummit(pGame, pUnit);
 }
 
 // Ends the player's active interaction with any unit type (player trade, NPC, object, or Horadric Cube item). Dispatches to the appropriate close handler per unit type, then sends packet 0x62 (MakeUnitTargetable) to notify the client the interaction has ended.
@@ -588,7 +583,6 @@ void __fastcall PLAYER_DestroyPortalPair(::SGAMEDATA * pGame, D2UnitStrc * pUnit
         return;
       }
 
-      Quests::QUESTS::A5Q5::QUEST_OnPlayerLeaveArreatSummit(pGame, pPortal);
       pPairedPortal = UNIT::SUnit::UNITS_FindPortalOwnerUnit(pGame, pPortal);
       pRoom = D2Common::Units::UNITS_GetRoom(pPortal);
       if (pRoom) {
@@ -601,7 +595,6 @@ void __fastcall PLAYER_DestroyPortalPair(::SGAMEDATA * pGame, D2UnitStrc * pUnit
         return;
       }
 
-      Quests::QUESTS::A5Q5::QUEST_OnPlayerLeaveArreatSummit(pGame, pPairedPortal);
       pRoom = D2Common::Units::UNITS_GetRoom(pPairedPortal);
       if (pRoom) {
         D2Common::DUNGEON::Dungeon::AllocDrlgDelete(pRoom, eD2UnitType::UNIT_OBJECT, GetGUIDInline(pPairedPortal));

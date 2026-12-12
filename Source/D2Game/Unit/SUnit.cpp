@@ -58,8 +58,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q2.h"
-#include "Source/D2Game/Quests/A5Q3.h"
 #include "Source/D2Game/Unit/Item.h"
 #include "Source/D2Game/Unit/Party.h"
 #include "Source/D2Game/Unit/PlayerList.h"
@@ -93,7 +91,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -2165,7 +2162,6 @@ void __fastcall UNITS_UnlinkUnitFromRoom(D2UnitStrc * pUnit, ::SGAMEDATA * pGame
 // @sourcefile .\UNIT\SUnit.cpp
 // 1.14d mac: 00277a00
 void __fastcall FreeServerUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
-    D2UnitQuestDataListStrc* pQuestDataList;
     if (!pGame) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x59);
       exit(-1);
@@ -2179,12 +2175,6 @@ void __fastcall FreeServerUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
       }
 
       UNITS_UnlinkUnitFromRoom(pUnit, pGame, 0);
-      pQuestDataList = pUnit->uSideData.pServerSide.pQuestEventList;
-      if (pQuestDataList) {
-        Quests::QUESTS::FreeQuestDataList(pGame, pQuestDataList);
-        pUnit->uSideData.pClientSide.nSfxMode = 0;
-      }
-
       switch (pUnit->eUnitType) {
         case eD2UnitType::UNIT_PLAYER:
           GAME::Targets::UNIT_FreeUnitNodes(pGame, pUnit);

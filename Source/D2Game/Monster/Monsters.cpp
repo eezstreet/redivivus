@@ -57,7 +57,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Quests/QUESTS.twin.inline.h"
-#include "Source/D2Game/Quests/A5Q3.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
@@ -91,7 +90,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -137,7 +135,6 @@
 #include "Source/D2Common/Units/Missile.h"
 #include "Source/D2Game/D2GameRoot.h"
 #include "Source/D2Game/Monster/Monsters.data.h"
-#include "Source/D2Game/Quests/Quests/Quest40.h"
 #include "Source/D2Game/Skills/SkillSor.h"
 #include "Source/Fog/Src/Safesock.h"
 
@@ -1110,7 +1107,6 @@ static D2UnitStrc * __stdcall SERVER_SpawnMonsterInternal(int32_t nClassId, ::SG
       }
     }
 
-    Quests::QUESTS::QUEST_CheckGoldenBirdDrop(pGame, pMonster);
     Ai::AiGeneral::AssignMinionOwner(pGame, pMonster, !pMonster ? -1 : pMonster->nUnitGUID, eD2UnitType::UNIT_MONSTER, 1, 0);
     return pMonster;
 }
@@ -3339,38 +3335,31 @@ D2UnitStrc * __fastcall SERVER_SpawnMonster(::SGAMEDATA * pGame, D2RoomStrc * pR
           switch (static_cast<eD2SuperUniqueId>(nSuperUniqueId)) {
             case eD2SuperUniqueId::SUPERUNIQUE_THE_COUNTESS:
               D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-            Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_ForgottenTower);
             break;
             case eD2SuperUniqueId::SUPERUNIQUE_NIHLATHAK_BOSS:
-              Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
             break;
             case eD2SuperUniqueId::SUPERUNIQUE_SIEGE_BOSS:
               D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-            Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_SiegeOnHaggorath);
             break;
             case eD2SuperUniqueId::SUPERUNIQUE_ANCIENT_BARBARIAN_1:
 
             case eD2SuperUniqueId::SUPERUNIQUE_ANCIENT_BARBARIAN_2:
 
             case eD2SuperUniqueId::SUPERUNIQUE_ANCIENT_BARBARIAN_3:
-              Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_RiteOfPassage);
             break;
             case eD2SuperUniqueId::SUPERUNIQUE_ISMAIL_VILEHAND:
 
             case eD2SuperUniqueId::SUPERUNIQUE_GELEB_FLAMEFINGER:
 
             case eD2SuperUniqueId::SUPERUNIQUE_TOORC_ICEFIST:
-              Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_TheBlackenedTemple);
             break;
             case eD2SuperUniqueId::SUPERUNIQUE_THE_COW_KING:
-              Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_TheSearchForCain);
             break;
             case eD2SuperUniqueId::SUPERUNIQUE_INFECTOR_OF_SOULS:
 
             case eD2SuperUniqueId::SUPERUNIQUE_LORD_DE_SEIS:
 
             case eD2SuperUniqueId::SUPERUNIQUE_GRAND_VIZIER_OF_CHAOS:
-              Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_TerrorsEnd);
             break;
           }
         }
@@ -3660,22 +3649,18 @@ D2UnitStrc * __fastcall SPAWN_UniqueMonster(::SGAMEDATA * pGame, D2RoomStrc * pR
     switch (static_cast<eD2MonsterClassId>(Quests::QUESTS::Unreferenced_00543560(nClassId))) {
       case eD2MonsterClassId::MonsterUnitHungryDead:
         D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_ForgottenTower);
         Monster::AI::AttachCorrectAiFunctionToMonster(pGame, pUnit, pMonsterAiGeneral, 0xd);
         break;
       case eD2MonsterClassId::MonsterUnitCrusher:
       case eD2MonsterClassId::MonsterUnitWailingBeast:
       case eD2MonsterClassId::MonsterUnitSandRaider1:
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_TheBlackenedTemple);
         Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
         break;
       case eD2MonsterClassId::MonsterUnitGorgon3:
       case eD2MonsterClassId::MonsterUnitGorgon4:
       case eD2MonsterClassId::MonsterUnitGhost1:
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_TerrorsEnd);
         break;
       case eD2MonsterClassId::MonsterUnitWraith1:
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_TheSearchForCain);
         break;
       case eD2MonsterClassId::MonsterUnitAfflicted:
         for (nBoneCount = D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, 5) + 2; nBoneCount; nBoneCount--) {
@@ -3689,21 +3674,18 @@ D2UnitStrc * __fastcall SPAWN_UniqueMonster(::SGAMEDATA * pGame, D2RoomStrc * pR
         break;
       case eD2MonsterClassId::MonsterUnitDarkShape:
         Monster::Create::SpawnMinions_BySlot(pGame, pUnit, 0x1c5, eD2MonsterAnimMode::Neutral, 0x14, 0x14, 0);
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_SiegeOnHaggorath);
         Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
         D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
         break;
       case eD2MonsterClassId::MonsterUnitDarkHunter:
       case eD2MonsterClassId::MonsterUnitVileHunter:
       case eD2MonsterClassId::MonsterUnitDarkStalker:
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_RiteOfPassage);
         Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
         break;
       case eD2MonsterClassId::MonsterUnitDevilkinShaman2:
         Ai::AiGeneral::AssignMinionOwner(pGame, pUnit, D2Common::Units::GetGUIDInline(pUnit), eD2UnitType::UNIT_MONSTER, 1, 0);
         nUModCount = D2Common::Monsters::MONSTERS::GetMonsterBaseId(D2Common::Units::UNITS_GetRoom(pUnit), 0x1c5);
         Monster::Create::SpawnMinions_BySlot(pGame, pUnit, nUModCount, eD2MonsterAnimMode::Neutral, 10, 0x14, 0x40);
-        Quests::QUESTS::QUEST_AttachToUnitByQuestId(pGame, pUnit, eD2QuestsInternal::QUESTINT_BetrayalOfHaggorath);
         break;
       case eD2MonsterClassId::MonsterUnitWarpedShaman:
         Monster::Create::SpawnMinions_BySlot(pGame, pUnit, 0x17d, eD2MonsterAnimMode::Neutral, 0x14, 10, 0x40);

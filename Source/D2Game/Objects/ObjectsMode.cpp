@@ -64,9 +64,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A2Q4.h"
-#include "Source/D2Game/Quests/A2Q6.h"
-#include "Source/D2Game/Quests/A5Q5.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Unit/Item.h"
 #include "Source/D2Game/Unit/PlayerList.h"
@@ -108,7 +105,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -148,19 +144,6 @@
 #include "Source/D2Common/Items/ItemMods.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
-#include "Source/D2Game/Quests/A1Q3.h"
-#include "Source/D2Game/Quests/A1Q4.h"
-#include "Source/D2Game/Quests/A1Q5.h"
-#include "Source/D2Game/Quests/A2Q2.h"
-#include "Source/D2Game/Quests/A2Q3.h"
-#include "Source/D2Game/Quests/A3Q1.h"
-#include "Source/D2Game/Quests/A3Q2.h"
-#include "Source/D2Game/Quests/A3Q3.h"
-#include "Source/D2Game/Quests/A3Q5.h"
-#include "Source/D2Game/Quests/A4Q2.h"
-#include "Source/D2Game/Quests/A4Q3.h"
-#include "Source/D2Game/Quests/A5Q3.h"
-#include "Source/D2Game/Quests/A5Q6.h"
 #include "Source/Fog/Src/Safesock.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Game/Player/PlayerMsg.inline.h"
@@ -215,13 +198,13 @@ static D2ObjectOperateFnFunc OBJECTSOPERATEFN[101] = {
     &D2Game::Objects::ObjectsMode::OBJOP_OpenChestNoMonster,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenSparklyChest,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenTrapChestSkillTrigger,
-    &D2Game::Quests::QUESTS::A1Q5::OBJOP_A1Q5_ReadTowerTome,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_DetonateExplosiveBarrel,
     &D2Game::Objects::ObjectsMode::OBJOP_ToggleDoor,
-    &D2Game::Quests::QUESTS::A1Q4::OBJOP_A1Q4_ActivateCairnStone,
-    &D2Game::Quests::QUESTS::A1Q4::OBJOP_A1Q4_OpenCainGibbet,
+    nullptr,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_OperateFunction11,
-    &D2Game::Quests::QUESTS::A1Q4::OBJOP_A1Q4_ActivateInifussTree,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_ActivateSimple,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenContainer,
     &D2Game::Objects::ObjectsMode::Objects_OperateFn15_Portal,
@@ -230,17 +213,17 @@ static D2ObjectOperateFnFunc OBJECTSOPERATEFN[101] = {
     &D2Game::Objects::ObjectsMode::OBJOP_OpenSecretDoor,
     &D2Game::Objects::ObjectsMode::OBJOP_SpawnArmorDrop,
     &D2Game::Objects::ObjectsMode::OBJOP_SpawnWeaponDrop,
-    &D2Game::Quests::QUESTS::A1Q3::OBJOP_A1Q3_UseMalus,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_ActivateHealingWell,
     &D2Game::Objects::ObjectsMode::OBJOP_ActivateWaypoint,
-    &D2Game::Quests::QUESTS::A2Q3::OBJOP_A2Q3_ActivateTaintedSunAltar,
-    &D2Game::Quests::QUESTS::A2Q6::OBJOP_A2Q6_UseHoradricOrifice,
+    nullptr,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_SearchBookshelf,
     &D2Game::Objects::ObjectsMode::OBJOP_UseTeleportPad,
-    &D2Game::Quests::QUESTS::A3Q1::OBJOP_A3Q1_ActivateLamEsensTome,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenSlimeDoor,
     &D2Game::Objects::ObjectsMode::OBJOP_ExplodingTrap,
-    &D2Game::Quests::QUESTS::A3Q3::OBJOP_A3Q3_ActivateGidbinn,
+    nullptr,
     &D2Game::PLAYER::PlayerTrade::Objects_OperateFn32_OpenStash,
     &D2Game::Objects::ObjectsMode::OBJOP_SpawnRewardItem,
     &D2Game::Objects::ObjectsMode::OBJOP_A2Q4_ArcaneSanctuaryPortal,
@@ -248,41 +231,41 @@ static D2ObjectOperateFnFunc OBJECTSOPERATEFN[101] = {
     nullptr,
     nullptr,
     nullptr,
-    &D2Game::Quests::QUESTS::A2Q2::OBJOP_A2Q2_OpenHoradricCubeChest,
-    &D2Game::Quests::QUESTS::A2Q2::OBJOP_A2Q2_OpenHoradricScrollChest,
-    &D2Game::Quests::QUESTS::A2Q2::OBJOP_A2Q2_OpenStaffOfKingsChest,
-    &D2Game::Quests::QUESTS::A2Q4::OBJOP_A2Q4_ReadHorazonsJournal,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_ActivatePortalObject,
-    &D2Game::Quests::QUESTS::A3Q2::OBJOP_UseStairDirect,
-    &D2Game::Quests::QUESTS::A3Q2::OBJOP_A3Q2_PullSewerLever,
+    nullptr,
+    nullptr,
     &D2Game::Objects::ObjectsMode::Objects_OperateFn46_PortalToAct4,
     &D2Game::Objects::ObjectsMode::OBJOP_UseWaygate,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenUnlockedChest,
-    &D2Game::Quests::QUESTS::A4Q3::OBJOP_A4Q3_HellforgeSmash,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_UseStairAlias,
     &D2Game::Objects::ObjectsMode::OBJOP_TimedDestructible,
-    &D2Game::Quests::QUESTS::A4Q2::OBJOP_A4Q2_DiabloSealActivateKillChaos,
-    &D2Game::Quests::QUESTS::A3Q5::OBJOP_A3Q5_SmashCompellingOrb,
-    &D2Game::Quests::QUESTS::OBJOP_A4Q2_DiabloSealCreateGlow1,
-    &D2Game::Quests::QUESTS::OBJOP_A4Q2_DiabloSealCreateGlow2,
-    &D2Game::Quests::QUESTS::OBJOP_A4Q2_DiabloSealCreateGlow3,
-    &D2Game::Quests::QUESTS::A3Q2::OBJOP_A3Q2_KhalimsRelicPortalDrop1,
-    &D2Game::Quests::QUESTS::A3Q2::OBJOP_A3Q2_KhalimsRelicPortalDrop2,
-    &D2Game::Quests::QUESTS::A3Q2::OBJOP_A3Q2_KhalimsRelicPortalDrop3,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenTimedDoor,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_AncientsTriggerSound1,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_AncientsTriggerSound2,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_AncientsTriggerSound3,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_AncientsAltarActivate,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_WorldstonePortalActivate,
-    &D2Game::Quests::QUESTS::A5Q3::OBJOP_A5Q3_RescueAnyaFromPortal,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenBossChestSpawnUniques,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_AncientsQuestStateQuery,
-    &D2Game::Quests::QUESTS::A5Q6::OBJOP_A5Q6_WorldstoneLevelTransition,
-    &D2Game::Quests::QUESTS::A5Q5::OBJOP_A5Q5_WorldstoneStairPortal,
-    &D2Game::Quests::QUESTS::A5Q6::OBJOP_A5Q6_TyraelPortalToEnd,
-    &D2Game::Quests::QUESTS::A4Q2::OBJOP_A4Q2_PandemoniumFortressGate,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     nullptr,
     nullptr,
     nullptr,
@@ -2601,12 +2584,10 @@ BOOL __fastcall OBJOP_A2Q4_ArcaneSanctuaryPortal(D2ObjectOperateFnArg * pOperati
     }
     if (eLevelId == eD2LevelId::LEVEL_ArcaneSanctuary) {
       GAME::Level::InitLevel(pOperation->sArg.pGame, pOperation->pAttacker, eD2LevelId::LEVEL_PalaceCellarLevel3, 0);
-      Quests::QUESTS::A2Q4::Q12_SetObjectOperateState(pOperation->sArg.pGame, 0x4a);
       return 0;
     }
     if (eLevelId == eD2LevelId::LEVEL_PalaceCellarLevel3) {
       GAME::Level::InitLevel(pOperation->sArg.pGame, pOperation->pAttacker, eD2LevelId::LEVEL_ArcaneSanctuary, 0xb);
-      Quests::QUESTS::A2Q4::Q12_SetObjectOperateState(pOperation->sArg.pGame, 0x36);
     }
 
     return 0;
@@ -2615,28 +2596,8 @@ BOOL __fastcall OBJOP_A2Q4_ArcaneSanctuaryPortal(D2ObjectOperateFnArg * pOperati
 // Object operate-fn (index 46): activates the portal to Act 4 (Pandemonium Fortress). Guards: victim object must be alive (not Death mode) and the attacker must have QUEST_TheGuardian in JustCompleted or Completed state. Calls QUEST_HandleKhalimsWillCompletion, and if the victim is in DuranceOfHateLevel3 also unlocks the ThePandemoniumFortress waypoint and calls InitLevel to load Act 4. Returns 0.
 // 1.14d mac: 001f2de1
 BOOL __fastcall Objects_OperateFn46_PortalToAct4(D2ObjectOperateFnArg * pOperation) {
-    int32_t nWaypointId;
-    D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pOperation->sArg.pVictim);
-    eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (GetAnimModeInline(pOperation->sArg.pVictim) == eD2MonsterAnimMode::Death) {
-      return 0;
-    }
-
-    if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pOperation->sArg.pGame, pOperation->pAttacker), eD2Quests::QUEST_TheGuardian, eD2QuestState::QUESTSTATE_JustCompleted)
-        && !D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pOperation->sArg.pGame, pOperation->pAttacker), eD2Quests::QUEST_TheGuardian, eD2QuestState::QUESTSTATE_Completed)) {
-      return 0;
-    }
-
-    Quests::QUESTS::QUEST_HellPortalActChange(pOperation->sArg.pGame, pOperation->pAttacker, eLevelId, pOperation->sArg.pVictim);
-    if (eLevelId == eD2LevelId::LEVEL_DuranceOfHateLevel3) {
-      D2WaypointStrc* pWaypoint = PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pOperation->sArg.pGame, pOperation->pAttacker);
-      if (D2Common::Waypoints::FindWaypointIdByLevelId(eD2LevelId::LEVEL_ThePandemoniumFortress, (int16_t*)&nWaypointId)) {
-        D2Common::Waypoints::EnableWaypoint(pWaypoint, (uint16_t)nWaypointId);
-      }
-
-      GAME::Level::InitLevel(pOperation->sArg.pGame, pOperation->pAttacker, eD2LevelId::LEVEL_ThePandemoniumFortress, 0);
-    }
-
+    // The Act 4 portal belonged to The Guardian, which is gone.
+    (void)pOperation;
     return 0;
 }
 
@@ -2699,12 +2660,6 @@ BOOL __fastcall Objects_OperateFn15_Portal(D2ObjectOperateFnArg * pOperation) {
     }
 
     if (D2Common::Units::UNITS_GetRoom(pOperation->sArg.pVictim)) {
-      D2BitBufferStrc* pQuestRecord = Quests::QUESTS::GetQuestBitBuffer(pOperation->sArg.pGame, pOperation->pAttacker);
-      if (!pQuestRecord) {
-        UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
-        return 0;
-      }
-
       eD2LevelId eLevelId = (eD2LevelId)pOperation->sArg.pVictim->pUnitData.pUnitDataObject->nShrineId;
       D2LevelDefsTxt* pTxtLevelDefs = D2Common::DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(eLevelId);
       if (!pTxtLevelDefs) {
@@ -2716,11 +2671,11 @@ BOOL __fastcall Objects_OperateFn15_Portal(D2ObjectOperateFnArg * pOperation) {
         int32_t nPlayerPortalGUID = PLAYER::Player::GetPlayerUniqueId(pOperation->pAttacker);
         if (nPlayerPortalGUID != GetGUIDInline(pOperation->sArg.pVictim) && pPairedPortal && nPlayerPortalGUID != D2Common::Units::GetGUID(pPairedPortal)) {
           if (pOperation->sArg.pGame->bExpansion) {
-            if (pTxtLevelDefs->QuestFlagEx > 0 && !D2Common::QuestRecord::GetQuestState(pQuestRecord, (eD2Quests)pTxtLevelDefs->QuestFlagEx, eD2QuestState::QUESTSTATE_Completed)) {
+            if (pTxtLevelDefs->QuestFlagEx > 0 && !Quests::QUESTS::QUEST_HasState(pOperation->sArg.pGame, pOperation->pAttacker, (eD2Quests)pTxtLevelDefs->QuestFlagEx, eD2QuestState::QUESTSTATE_Completed)) {
               UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
               return 0;
             }
-          } else if (pTxtLevelDefs->QuestFlag > 0 && !D2Common::QuestRecord::GetQuestState(pQuestRecord, (eD2Quests)pTxtLevelDefs->QuestFlag, eD2QuestState::QUESTSTATE_Completed)) {
+          } else if (pTxtLevelDefs->QuestFlag > 0 && !Quests::QUESTS::QUEST_HasState(pOperation->sArg.pGame, pOperation->pAttacker, (eD2Quests)pTxtLevelDefs->QuestFlag, eD2QuestState::QUESTSTATE_Completed)) {
             UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pOperation->pAttacker, 0x13, pOperation->pAttacker);
             return 0;
           }
@@ -2773,7 +2728,6 @@ BOOL __fastcall Objects_OperateFn15_Portal(D2ObjectOperateFnArg * pOperation) {
         D2Common::DUNGEON::Dungeon::AllocDrlgDelete(pRoom, eD2UnitType::UNIT_OBJECT, GetGUIDInline(pOperation->sArg.pVictim));
         UNIT::SUnit::FreeServerUnit(pOperation->sArg.pGame, pOperation->sArg.pVictim);
         D2Common::DUNGEON::Dungeon::ToggleHasPortalFlagRoom(pRoom, 1);
-        Quests::QUESTS::A5Q5::QUEST_OnPlayerLeaveArreatSummit(pOperation->sArg.pGame, pPairedPortal);
         pRoom = D2Common::Units::UNITS_GetRoom(pPairedPortal);
         D2Common::DUNGEON::Dungeon::AllocDrlgDelete(pRoom, eD2UnitType::UNIT_OBJECT, pPairedPortal->nUnitGUID);
         UNIT::SUnit::FreeServerUnit(pOperation->sArg.pGame, pPairedPortal);
@@ -3183,7 +3137,6 @@ int __fastcall _x44PacketHandler(::SGAMEDATA * pGame, DWORD dwPlayerGUID, DWORD 
             D2ObjectsTxt* pTxtObjects = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pObject->nClassId);
             if (pObject->nClassId == 0x98) {
               D2Common::Units::ChangeAnimMode(pObject, 2);
-              Quests::QUESTS::A2Q6::Q14_OnStaffUsedInOrifice(pGame, pPlayer, pObject);
               return 1;
             }
 

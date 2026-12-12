@@ -44,6 +44,27 @@ void QUESTDEF_LegacyBits(D2QuestBuilderStrc* pB, int32_t nMask) {
     }
 }
 
+void QUESTDEF_Say(D2QuestBuilderStrc* pB, int32_t nNpc, int32_t nString, int32_t nKind) {
+    D2QuestStateStrc* pState = CurrentState(pB);
+    if (!pState || pState->nNumDialog >= D2QUEST_MAX_DIALOG) {
+        pB->nErrors++;
+        return;
+    }
+    D2QuestDialogStrc* pLine = &pState->aDialog[pState->nNumDialog++];
+    pLine->nNpc = nNpc;
+    pLine->nString = nString;
+    pLine->nKind = nKind;
+}
+
+void QUESTDEF_Icon(D2QuestBuilderStrc* pB, int32_t nNpc) {
+    D2QuestStateStrc* pState = CurrentState(pB);
+    if (!pState || pState->nNumIcons >= D2QUEST_MAX_ICONS) {
+        pB->nErrors++;
+        return;
+    }
+    pState->aIconNpc[pState->nNumIcons++] = nNpc;
+}
+
 void QUESTDEF_Hidden(D2QuestBuilderStrc* pB) { pB->sDef.bHidden = 1; }
 void QUESTDEF_Legacy(D2QuestBuilderStrc* pB, int32_t nVanillaQuest) { pB->sDef.nLegacyQuest = nVanillaQuest + 1; }
 

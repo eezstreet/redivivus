@@ -5300,7 +5300,7 @@ int32_t __fastcall ITEMS_CalcTransactionCost(D2UnitStrc * pUnit, D2UnitStrc * pI
     // npc.txt keeps the three quest columns of each kind as one array (the loop walks them by index);
     // D2NpcTxt names them A/B/C, so they are indexed from the first.
     for (int nQuest = 0; nQuest < 3; ++nQuest) {
-      if (pNpcTxt->questflag[nQuest] && (QuestRecord::GetQuestState(pQuestBitBuffer, static_cast<eD2Quests>(pNpcTxt->questflag[nQuest]), eD2QuestState::QUESTSTATE_Completed) == 1 || QuestRecord::GetQuestState(pQuestBitBuffer, static_cast<eD2Quests>(pNpcTxt->questflag[nQuest]), eD2QuestState::QUESTSTATE_RewardAwaits) == 1)) {
+      if (pQuestBitBuffer && pNpcTxt->questflag[nQuest] && (QuestRecord::GetQuestState(pQuestBitBuffer, static_cast<eD2Quests>(pNpcTxt->questflag[nQuest]), eD2QuestState::QUESTSTATE_Completed) == 1 || QuestRecord::GetQuestState(pQuestBitBuffer, static_cast<eD2Quests>(pNpcTxt->questflag[nQuest]), eD2QuestState::QUESTSTATE_RewardAwaits) == 1)) {
         if (nSellPrice > 0xffff && pNpcTxt->questsellmult[nQuest]) {
           nSellPrice = nSellPrice / 1024 * pNpcTxt->questsellmult[nQuest];
         } else {

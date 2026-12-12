@@ -36,7 +36,6 @@ struct D2UnitDataPlayerInteractedNPCStrc;
 struct D2UnitDataPlayerPetsStrc;
 struct D2UnitFindArgStrc;
 struct D2UnitPlayerListStrc;
-struct D2UnitQuestDataListStrc;
 struct D2UnitStrc;
 struct D2WaypointStrc;
 struct SGAMEDATA;
@@ -119,8 +118,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataPlayerSkillUnknown {
 #pragma pack(push, 1)
 struct D2UnitDataPlayerStrc {
     /* 0x000 */ char szCharName[16]; // Inline character name, max 15 chars + null
-    /* 0x010 */ struct D2BitBufferStrc * pQuestRecord[3]; // struct D2BitBufferStrc* per difficulty
-    /* 0x01C */ struct D2WaypointStrc * pWaypoint[3]; // struct D2WaypointStrc* per difficulty
+    /* 0x010 */ struct D2WaypointStrc * pWaypoint[3]; // struct D2WaypointStrc* per difficulty
     /* 0x028 */ uint32_t unk0x28;
     /* 0x02C */ int32_t nPortalFlags; // Portal flags from GetPortalFlagFromLevelId
     /* 0x030 */ void * pMonsterAi;

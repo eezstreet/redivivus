@@ -243,16 +243,7 @@ int32_t __fastcall SaveQuests(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t *
     pSaveQuests.nMagic = 0x216f6f57;
     pSaveQuests.nVersion = 6;
     pSaveQuests.nSize = 0x12a;
-    char (*pOutputBuffer)[96] = pSaveQuests.pActQuests;
-    D2BitBufferStrc** ppQuestBuf = pPlayerData->pQuestRecord;
-    int i = 3;
-    do {
-      D2Common::QuestRecord::CopyQuestBitBuffer(*ppQuestBuf, (uint8_t*)pOutputBuffer, 0x60, 1);
-      ppQuestBuf++;
-      pOutputBuffer++;
-      i--;
-    } while (i);
-
+    // The classic quest bits are empty: the quest state is in the QST2 section that follows, and the block stays so the layout holds.
     D2SaveFileQuestsStrc* pSrc = &pSaveQuests;
     /* Safety check */ memcpy(pDst, pSrc, 0x12a);
     *pStartAddress = pEnd;
@@ -448,7 +439,7 @@ int __fastcall SaveCorpseItems(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t 
         for (; pItem; pItem = D2Common::INVENTORY::Inventory::INVENTORY_GetNextItem(pItem)) {
           D2UnitStrc* pCarriedItem = D2Common::INVENTORY::Inventory::GetCarriedItem(pItem);
           if (!D2Common::ITEMS::Items::ITEMS_IsA(pCarriedItem, eD2ItemTypes::ITEMTYPE_Gold)) {
-            nTotalCost += D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pUnit, pCarriedItem, 3, Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), 0x201, 0);
+            nTotalCost += D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pUnit, pCarriedItem, 3, nullptr, 0x201, 0);
           }
         }
 
@@ -839,11 +830,6 @@ int __fastcall PLRSAVE_ReadQuestsFromBuffer(::SGAMEDATA * pGame, D2UnitStrc * pU
     }
     if (pBufStart[1] != 6) {
       return 0xf;
-    }
-
-    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    for (int nActCount = 0; nActCount < (int)(sizeof(pPlayerData->pQuestRecord) / sizeof(pPlayerData->pQuestRecord[0])); nActCount++) {
-      D2Common::QuestRecord::ReadQuestRecordFromBuffer(pPlayerData->pQuestRecord[nActCount], (char*)pBufStart + 10 + nActCount * 0x60, 0x60, 1);
     }
 
     *ppQuestBuffer = (int*)((char*)pBufStart + 0x12aU);

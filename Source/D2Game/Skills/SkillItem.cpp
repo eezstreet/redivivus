@@ -56,8 +56,6 @@
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Player/PlayerModes.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
-#include "Source/D2Game/Quests/A5Q3.h"
-#include "Source/D2Game/Quests/A5Q5.h"
 #include "Source/D2Game/Skills/SkillNec.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Unit/Monster.h"
@@ -94,7 +92,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -673,10 +670,8 @@ BOOL __fastcall SKILLITEM_TownPortalScrollSpell(::SGAMEDATA * pGame, D2UnitStrc 
             pPrevPortalOwner = UNIT::SUnit::UNITS_FindPortalOwnerUnit(pGame, pNewPortal);
             if (pPrevPortalOwner) {
               Objects::OBJECTS_SetUnitIdInTimerArg(pPrevPortalOwner, pUnit->nUnitGUID);
-              Quests::QUESTS::A5Q5::Q35_OnPlayerDeath(pGame, pPrevPortalOwner);
             }
 
-            Quests::QUESTS::A5Q5::Q35_OnPlayerDeath(pGame, pNewPortal);
           }
         }
         if (pItem) {

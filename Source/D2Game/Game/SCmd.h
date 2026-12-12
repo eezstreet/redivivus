@@ -16,7 +16,6 @@
 // Forward declarations
 struct D2BitBufferStrc;
 struct D2ClientStrc;
-struct D2GSPacketClt0x89;
 struct D2GSPacketSrv0x26;
 struct D2GSPacketSrv0x27;
 struct D2GSPacketSrv0x4E;
@@ -540,7 +539,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x4D_SKILL_XY(struct D2ClientStrc * pClient
 // Smart optimization: avoids sending GUID for units client might not know about yet.
 // Sent for all skill casts: player, monster, missile triggers.
 void __fastcall NET_D2GS_SERVER_Send_0x4C_UnitCastSkill_Target_0x4D_UnitCastSkill_XY(struct D2ClientStrc * pClient, uint8_t nUnitType, uint32_t dwAttackerGUID, uint8_t nTargetType, uint32_t dwTargetGUID, eD2Skills wSkillId, uint16_t wUnused, uint8_t nSkillLevel, int32_t nPacketIdModifier);
-void __fastcall NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(struct D2ClientStrc * pClient, uint8_t nPacketId, uint8_t nUpdateType, uint32_t nUnitGUID, struct D2BitBufferStrc * pBitBuffer, uint8_t nActionType);
+void __fastcall NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(struct D2ClientStrc * pClient, uint8_t nPacketId, uint8_t nUpdateType, uint32_t nUnitGUID, uint8_t nActionType);
 void __fastcall NET_D2GS_SERVER_Send_0x62_INTERACTION_STOP(struct D2ClientStrc * pClient, uint8_t nPacketId, char eUnitType, int32_t nMonsterGUID, uint32_t dwParam5);
 void __fastcall NET_D2GS_SERVER_Send_0x29_GAMEQUESTRECORD(struct D2ClientStrc * pClient, uint8_t * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x2D_QuestSync(struct D2ClientStrc * pClient, const uint8_t * pBytes, int32_t nSize);
@@ -550,7 +549,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x2C_PlaySound(struct D2ClientStrc * pClien
 void __fastcall NET_D2GS_SERVER_Send_0x4E_ADDTOMERCENARYLIST(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x4E * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x50_QuestSpecial(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x50 * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x5E_QUESTPICKS(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x5E * pPacket0x5E);
-void __fastcall NET_D2GS_SERVER_Send_0x52_PlayerQuestLog(struct D2ClientStrc * pClient, uint8_t * pPacket);
 // Blizzard packet name SCMD_UNIT_DOOVERLAY. This function's only two callers are both
 // PLAYER_SendOverlayToClient (005715e0, 005715f1), and the handler it feeds
 // (NET_D2GS_CLIENT_Incoming0x11_UnitDoOverlay @0045d0f0) bounds-checks the payload against the
@@ -586,7 +584,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x8D_PLAYERPARTY(struct D2UnitStrc * pUnit,
 void __fastcall NET_D2GS_SERVER_Send_0x8E_LINKDEADBODY_Argument(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, uint8_t * pPacketBuf);
 void __fastcall NET_D2GS_SERVER_Send_0x8E_CorpseAssign_Sender(::SGAMEDATA * pGame, int32_t nUnitGUID, int32_t nCorpseGUID, bool byCorpseFlagArg);
 void __fastcall NET_D2GS_SERVER_Send_0x8E_CorpseAssign(struct D2ClientStrc * pClient, uint32_t dwUnitGUID_param, uint32_t dwCorpseGUIDArg, bool byCorpseFlagArg);
-void __fastcall NET_D2GS_SERVER_Send_0x89_QUESTEVENTTRIGGER(struct D2ClientStrc * pClient, struct D2GSPacketClt0x89 * pPacket0x89);
 void __fastcall NET_D2GS_SERVER_Send_0x8A_NpcWantsInteract(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x8A * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x8F_HEARTBEAT_PING(struct D2ClientStrc * pClient, int32_t dwSendTick);
 void __fastcall NET_D2GS_SERVER_Send_0x91_WELCOME_BACK(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x91 * pD2GSPacketSrv0x91);

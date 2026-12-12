@@ -1,3 +1,4 @@
+#include "Source/D2Common/Quests/Core/QuestWire.h"
 #include "Source/D2Game/Game/SCmd.h"
 #include "Source/D2Client/D2ClientStrc.h"
 #include "Source/D2Client/D2GSPacketSrv0x03.h"
@@ -62,7 +63,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A4Q2.h"
 #include "Source/D2Game/Unit/Party.h"
 #include "Source/D2Game/Unit/PlayerList.h"
 #include "Source/D2Game/Unit/SUnit.h"
@@ -100,7 +100,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1655,13 +1654,13 @@ void __fastcall NET_D2GS_SERVER_Send_0x4C_UnitCastSkill_Target_0x4D_UnitCastSkil
 }
 
 // 1.14d mac: 001b35cc
-void __fastcall NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(D2ClientStrc * pClient, uint8_t nPacketId, uint8_t nUpdateType, uint32_t nUnitGUID, D2BitBufferStrc * pBitBuffer, uint8_t nActionType) {
+void __fastcall NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(D2ClientStrc * pClient, uint8_t nPacketId, uint8_t nUpdateType, uint32_t nUnitGUID, uint8_t nActionType) {
     D2GSPacketSrv0x28 sPacket0x28;
     sPacket0x28.nPacketId = nPacketId;
     sPacket0x28.nUpdateType = nUpdateType;
     sPacket0x28.nUnitGUID = nUnitGUID;
     sPacket0x28.nActionType = nActionType;
-    D2Common::QuestRecord::CopyQuestBitBuffer(pBitBuffer, sPacket0x28.szQuestBits, 0x60, 0);
+    memset(sPacket0x28.szQuestBits, 0, sizeof(sPacket0x28.szQuestBits));  // the quest bits travel in the quest sync packet
     SCMD_QueuePacketForClient(pClient, &sPacket0x28.nPacketId, 0x67);
 }
 
@@ -1733,11 +1732,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x50_QuestSpecial(D2ClientStrc * pClient, D
 // 1.14d mac: 001b37c8
 void __fastcall NET_D2GS_SERVER_Send_0x5E_QUESTPICKS(D2ClientStrc * pClient, D2GSPacketSrv0x5E * pPacket0x5E) {
     SCMD_QueuePacketForClient(pClient, &pPacket0x5E->nPacketId, 0x26);
-}
-
-// 1.14d mac: 001b37e5
-void __fastcall NET_D2GS_SERVER_Send_0x52_PlayerQuestLog(D2ClientStrc * pClient, uint8_t * pPacket) {
-    SCMD_QueuePacketForClient(pClient, pPacket, 0x2a);
 }
 
 // Blizzard packet name SCMD_UNIT_DOOVERLAY. This function's only two callers are both
@@ -2004,11 +1998,6 @@ void __fastcall NET_D2GS_SERVER_Send_0x8E_CorpseAssign(D2ClientStrc * pClient, u
     aPacket.nPacketId = 0x8e;
     aPacket.nAssign = byCorpseFlagArg;
     SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 10);
-}
-
-// 1.14d mac: 001b3e2d
-void __fastcall NET_D2GS_SERVER_Send_0x89_QUESTEVENTTRIGGER(D2ClientStrc * pClient, D2GSPacketClt0x89 * pPacket0x89) {
-    SCMD_QueuePacketForClient(pClient, &pPacket0x89->nPacketId, 2);
 }
 
 // 1.14d mac: 001b3e4a

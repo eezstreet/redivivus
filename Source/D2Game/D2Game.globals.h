@@ -15,7 +15,6 @@
 
 // Forward declarations
 struct D2MonsterEquipEntryStrc;
-struct D2NPCMessageTableStrc;
 struct D2ObjectOperateFnArg;
 struct D2PlayerModeFnPairStrc;
 struct D2ShrinesTableEntryStrc;
@@ -86,144 +85,18 @@ extern BOOL gbSaveFileWritingEnabled;
 namespace D2Game::Quests::QUESTS {
 extern BOOL DEBUGPRINT;
 } // namespace D2Game::Quests::QUESTS
-namespace D2Game::Quests::QUESTS::A1Q0 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::A1Q0
 namespace D2Game::Quests::QUESTS::A1Q1 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
 } // namespace D2Game::Quests::QUESTS::A1Q1
 namespace D2Game::Quests::QUESTS::A1Q2 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
 } // namespace D2Game::Quests::QUESTS::A1Q2
 namespace D2Game::Quests::QUESTS::A1Q3 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
 } // namespace D2Game::Quests::QUESTS::A1Q3
 namespace D2Game::Quests::QUESTS::A1Q4 {
-extern D2NPCMessageTableStrc aNpcGossipData[11];
 } // namespace D2Game::Quests::QUESTS::A1Q4
 namespace D2Game::Quests::QUESTS::A1Q5 {
-extern D2NPCMessageTableStrc aNpcGossipData[5];
 } // namespace D2Game::Quests::QUESTS::A1Q5
 namespace D2Game::Quests::QUESTS::A1Q6 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
 } // namespace D2Game::Quests::QUESTS::A1Q6
-namespace D2Game::Quests::QUESTS::A1Q7 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
-} // namespace D2Game::Quests::QUESTS::A1Q7
-namespace D2Game::Quests::QUESTS::A2Q0 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::A2Q0
-namespace D2Game::Quests::QUESTS::A2Q1 {
-extern D2NPCMessageTableStrc aNpcGossipData[9];
-} // namespace D2Game::Quests::QUESTS::A2Q1
-namespace D2Game::Quests::QUESTS::A2Q2 {
-extern D2NPCMessageTableStrc aNpcGossipData[11];
-} // namespace D2Game::Quests::QUESTS::A2Q2
-namespace D2Game::Quests::QUESTS::A2Q3 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
-} // namespace D2Game::Quests::QUESTS::A2Q3
-namespace D2Game::Quests::QUESTS::A2Q4 {
-extern D2NPCMessageTableStrc aNpcGossipData[12];
-} // namespace D2Game::Quests::QUESTS::A2Q4
-namespace D2Game::Quests::QUESTS::A2Q5 {
-extern D2NPCMessageTableStrc aNpcGossipData[4];
-} // namespace D2Game::Quests::QUESTS::A2Q5
-namespace D2Game::Quests::QUESTS::A2Q6 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
-} // namespace D2Game::Quests::QUESTS::A2Q6
-namespace D2Game::Quests::QUESTS::A2Q7 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
-} // namespace D2Game::Quests::QUESTS::A2Q7
-namespace D2Game::Quests::QUESTS::A2Q8 {
-extern D2NPCMessageTableStrc aNpcGossipData[2];
-} // namespace D2Game::Quests::QUESTS::A2Q8
-namespace D2Game::Quests::QUESTS::A3Q0 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::A3Q0
-namespace D2Game::Quests::QUESTS::A3Q1 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
-} // namespace D2Game::Quests::QUESTS::A3Q1
-namespace D2Game::Quests::QUESTS::A3Q2 {
-extern D2NPCMessageTableStrc aNpcGossipData[13];
-} // namespace D2Game::Quests::QUESTS::A3Q2
-namespace D2Game::Quests::QUESTS::A3Q3 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
-} // namespace D2Game::Quests::QUESTS::A3Q3
-namespace D2Game::Quests::QUESTS::A3Q4 {
-extern D2NPCMessageTableStrc aNpcGossipData[9];
-} // namespace D2Game::Quests::QUESTS::A3Q4
-namespace D2Game::Quests::QUESTS::A3Q5 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
-} // namespace D2Game::Quests::QUESTS::A3Q5
-namespace D2Game::Quests::QUESTS::A3Q6 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
-} // namespace D2Game::Quests::QUESTS::A3Q6
-namespace D2Game::Quests::QUESTS::A4Q0 {
-extern D2NPCMessageTableStrc aNpcGossipData[2];
-} // namespace D2Game::Quests::QUESTS::A4Q0
-namespace D2Game::Quests::QUESTS::A4Q1 {
-extern D2NPCMessageTableStrc aNpcGossipData[6];
-} // namespace D2Game::Quests::QUESTS::A4Q1
-namespace D2Game::Quests::QUESTS::A4Q2 {
-extern D2NPCMessageTableStrc aNpcGossipData[7];
-} // namespace D2Game::Quests::QUESTS::A4Q2
-namespace D2Game::Quests::QUESTS::A4Q3 {
-extern D2NPCMessageTableStrc aNpcGossipData[5];
-} // namespace D2Game::Quests::QUESTS::A4Q3
-namespace D2Game::Quests::QUESTS::A4Q4 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::A4Q4
-namespace D2Game::Quests::QUESTS::A5Q1 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
-} // namespace D2Game::Quests::QUESTS::A5Q1
-namespace D2Game::Quests::QUESTS::A5Q2 {
-extern D2NPCMessageTableStrc aNpcGossipData[12];
-} // namespace D2Game::Quests::QUESTS::A5Q2
-namespace D2Game::Quests::QUESTS::A5Q3 {
-extern D2NPCMessageTableStrc aNpcGossipData[10];
-extern char gaQ33_Normal_AmazonBowCodes[5][4];
-extern char gaQ33_Normal_SorceressOrbCodes[5][4];
-extern char gaQ33_Normal_NecromancerWandCodes[5][4];
-extern char gaQ33_Normal_PaladinScepterCodes[5][4];
-extern char gaQ33_Normal_BarbarianAxeCodes[5][4];
-extern char gaQ33_Normal_DruidHelmCodes[5][4];
-extern char gaQ33_Normal_AssassinClawCodes[7][4];
-extern char gaQ33_Nightmare_AmazonBowCodes[5][4];
-extern char gaQ33_Nightmare_SorceressOrbCodes[5][4];
-extern char gaQ33_Nightmare_NecromancerWandCodes[5][4];
-extern char gaQ33_Nightmare_PaladinScepterCodes[5][4];
-extern char gaQ33_Nightmare_BarbarianAxeCodes[5][4];
-extern char gaQ33_Nightmare_DruidHelmCodes[5][4];
-extern char gaQ33_Nightmare_AssassinClawCodes[7][4];
-extern char gaQ33_Hell_AmazonBowCodes[5][4];
-extern char gaQ33_Hell_SorceressOrbCodes[5][4];
-extern char gaQ33_Hell_NecromancerWandCodes[5][4];
-extern char gaQ33_Hell_PaladinScepterCodes[5][4];
-extern char gaQ33_Hell_BarbarianAxeCodes[5][4];
-extern char gaQ33_Hell_DruidHelmCodes[5][4];
-extern char gaQ33_Hell_AssassinClawCodes[7][4];
-} // namespace D2Game::Quests::QUESTS::A5Q3
-namespace D2Game::Quests::QUESTS::A5Q4 {
-extern D2NPCMessageTableStrc aNpcGossipData[8];
-} // namespace D2Game::Quests::QUESTS::A5Q4
-namespace D2Game::Quests::QUESTS::A5Q5 {
-extern D2NPCMessageTableStrc aNpcGossipData[9];
-} // namespace D2Game::Quests::QUESTS::A5Q5
-namespace D2Game::Quests::QUESTS::A5Q6 {
-extern D2NPCMessageTableStrc aNpcGossipData[9];
-} // namespace D2Game::Quests::QUESTS::A5Q6
-namespace D2Game::Quests::QUESTS::Quest37 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::Quest37
-namespace D2Game::Quests::QUESTS::Quest38 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::Quest38
-namespace D2Game::Quests::QUESTS::Quest39 {
-extern D2NPCMessageTableStrc aNpcGossipData[3];
-} // namespace D2Game::Quests::QUESTS::Quest39
-namespace D2Game::Quests::QUESTS::Quest40 {
-extern D2NPCMessageTableStrc aNpcGossipData[4];
-} // namespace D2Game::Quests::QUESTS::Quest40
 namespace D2Game::SKILLS::SkillNec {
 extern uint8_t gaSkeletonComponentsByMasteryLvl[11][9];
 } // namespace D2Game::SKILLS::SkillNec

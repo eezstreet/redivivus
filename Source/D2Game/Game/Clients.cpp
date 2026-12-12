@@ -41,7 +41,6 @@
 #include "Source/D2Game/Player/PlayerSave.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A5Q3.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Unit/Item.h"
 #include "Source/D2Game/Unit/Party.h"
@@ -83,7 +82,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1440,7 +1438,12 @@ void __fastcall CLIENT_PlacePlayerInRoom(D2ClientStrc * pClient, D2UnitStrc * pU
     int32_t nSpawnX;
     int32_t nSpawnY;
     if (!pRoom) {
-      const eD2LevelId eTownLevelId = (eD2LevelId)D2Common::DUNGEON::Dungeon::GetTownLevelIdFromAct(pGame->pAct[bActNo]);
+      // Act 1 starts in the Outer Cloister (LvlPrest "Act 1 - Courtyard 1", def 166) instead of the Rogue Encampment. The act's town level stays the
+      // Encampment, since the Act 1 outdoor layout is anchored to it; only the spawn level differs.
+      eD2LevelId eTownLevelId = (eD2LevelId)D2Common::DUNGEON::Dungeon::GetTownLevelIdFromAct(pGame->pAct[bActNo]);
+      if (bActNo == 0) {
+        eTownLevelId = eD2LevelId::LEVEL_OuterCloister;
+      }
       pRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[bActNo], eTownLevelId, 0, &nSpawnX, &nSpawnY, D2Common::Units::GetUnitSizeX(pUnit));
       if (!pRoom) {
         Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a1);
@@ -1622,10 +1625,6 @@ int32_t __fastcall CLIENT_LoadCharacterAndSendGameData(D2ClientStrc * pClient, :
       D2Common::Stats::StatsEx::STATLIST_IterateChangedStats(pPlayerUnitOut, pPlayerUnitOut, PLAYER::PlayerMsg::SendAttributeUpdate);
       PLAYER::PlayerMsg::NET_D2GS_SERVER_Send_LifeManaStaminaLocationUpdate(pPlayerUnitOut, pPlayerUnitOut, 1);
       UNIT::ITEM_ProcessInventoryUpdates(pGame, pPlayerUnitOut);
-      if (pGame->bExpansion) {
-        Quests::QUESTS::A5Q3::CalculateBonusResistances(pGame, pPlayerUnitOut);
-      }
-
       return 0;
     }
 }
@@ -1874,7 +1873,6 @@ void __fastcall CleanUpClient(::SGAMEDATA * pGame, uint32_t nClientId, int32_t b
       UNIT::Party::PARTY_RemoveUnitFromParty(pGame, pUnit);
       PLAYER::PlayerPets::FreePets(pGame, pUnit);
       UNIT::sunitproxy::SUNITPROXY_OnClientRemoved(pGame, pUnit);
-      Quests::QUESTS::QUEST_OnPlayerDisconnect(pGame, pUnit);
       PLAYER::PlayerTrade::PLRTRADE_AbortTrade(pGame, pUnit);
       D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
       if (pRoom) {

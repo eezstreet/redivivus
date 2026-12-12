@@ -974,21 +974,7 @@ void __stdcall INV_DrawSocketedItems(D2UnitStrc * pUnit, D2GridScreenCoordinates
 }
 
 static BOOL INV_IsQuestItemConsumable(D2ItemsTxt * pUnit) {
-    int nItemCode = pUnit->dwCode;
-    if (nItemCode == 0x20737361) {
-      if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05)) {
-        return 1;
-      }
-    } else if (nItemCode == 0x207a7978) {
-      if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_TheGoldenBird, eD2QuestState::QUESTSTATE_Step0x05)) {
-        return 1;
-      }
-    } else if (nItemCode == 0x20327274) {
-      if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x08) || D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x07)) {
-        return 1;
-      }
-    }
-
+    (void)pUnit;
     return 0;
 }
 

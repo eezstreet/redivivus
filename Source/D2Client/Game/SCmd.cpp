@@ -92,7 +92,6 @@
 #include "Source/D2Game/Game/SCmd.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Game/Player/PlayerMsg.h"
-#include "Source/D2Game/Quests/A4Q2.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Net/D2Net.h"
@@ -173,7 +172,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1485,7 +1483,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x51_NEWOBJECT(D2GSPacketSrv0x51 * pByte
 // JMP thunk
 // 1.14d mac: 0007895e
 void __fastcall NET_D2GS_CLIENT_Incoming0x52(char * pBytes) {
-    ::D2Client::UI::QuestLog::NET_D2GS_CLIENT_Incoming0x52_QUESTSTATUS(pBytes);
+    (void)pBytes;  // the classic quest-log state array is gone; the registry log replaces it
 }
 
 // 1.14d mac: 00077a8b
@@ -1860,7 +1858,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x62_INTERACTION_STOP(D2GSPacketSrv0x62 
 
 // 1.14d mac: 000784f4
 void __fastcall NET_D2GS_CLIENT_Incoming0x29_GAMEQUESTRECORD(D2GSPacketSrv0x29 * pBytes) {
-    UI::npcmenu::NPCMENU_ReadGameQuestRecord(pBytes->szQuestBits);
+    (void)pBytes;  // the game's quest bits arrive over the quest sync packet
 }
 
 using ::D2Common::Units::GetTypeInline;
@@ -2690,8 +2688,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x2D_QuestSync(char * pBytes) {
 
 // 1.14d mac: 00078bf5
 void __fastcall NET_D2GS_CLIENT_Incoming0x5D(D2GSPacketSrv0x5D * pBytes) {
-    D2GSPacketSrv0x5D sPacket = *pBytes;
-    UI::QuestLog::QUESTLOG_HandleQuestStatePacket(1, &sPacket);
+    (void)pBytes;  // the registry log tells the quest log what changed
 }
 
 // JMP thunk

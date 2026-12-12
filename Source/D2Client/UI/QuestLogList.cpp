@@ -93,15 +93,6 @@ static int32_t IsFinished(const D2QuestRecordStrc* pRec) {
     return pRec->nOutcome != QOUTCOME_NONE;
 }
 
-static int32_t IsRegistered(int32_t nVanillaQuest) {
-    for (int32_t i = 0; i < D2Common::QuestDef::QUESTDEF_GetCount(); i++) {
-        if (D2Common::QuestDef::QUESTDEF_GetByIndex(i)->nLegacyQuest == nVanillaQuest + 1) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 static void Rebuild() {
     gnEntries = 0;
     const D2QuestRecordLogStrc* pLog = QuestView::QUESTVIEW_GetLog();
@@ -113,21 +104,6 @@ static void Rebuild() {
             pEntry->pRec = &pLog->aRecords[i];
             pEntry->bFinished = IsFinished(pEntry->pRec);
         }
-    }
-
-    for (int32_t nRow = 0; nRow < QuestLog::QUESTLOG_GetLegacyCount() && gnEntries < MAX_ENTRIES; nRow++) {
-        int32_t nQuestId;
-        int32_t nState;
-        uint16_t wTitle;
-        D2ListEntryStrc* pEntry = &gaEntries[gnEntries];
-        if (!QuestLog::QUESTLOG_GetLegacyQuest(nRow, &nQuestId, &wTitle, pEntry->wszText, &nState) || nState == 2 || wTitle == 0xe8c || IsRegistered(nQuestId)) {
-            continue;
-        }
-        pEntry->dwKey = LEGACY_KEY | (uint32_t)nQuestId;
-        pEntry->pRec = nullptr;
-        pEntry->wTitleId = wTitle;
-        pEntry->bFinished = nState == 0 || nState == 1;
-        gnEntries++;
     }
 }
 

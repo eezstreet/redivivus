@@ -716,10 +716,6 @@ namespace D2Game::PLAYER::PlayerSave {
 
 } // namespace D2Game::PLAYER::PlayerSave
 
-namespace D2Game::Quests::QUESTS::Quest40 {
-
-} // namespace D2Game::Quests::QUESTS::Quest40
-
 namespace D2Game::Quests::QUESTS::A5Q1 {
 
 } // namespace D2Game::Quests::QUESTS::A5Q1
@@ -744,14 +740,6 @@ namespace D2Game::Quests::QUESTS::A5Q6 {
 
 } // namespace D2Game::Quests::QUESTS::A5Q6
 
-namespace D2Game::Quests::QUESTS::Quest37 {
-
-} // namespace D2Game::Quests::QUESTS::Quest37
-
-namespace D2Game::Quests::QUESTS::A1Q0 {
-
-} // namespace D2Game::Quests::QUESTS::A1Q0
-
 namespace D2Game::Quests::QUESTS::A1Q1 {
 
 } // namespace D2Game::Quests::QUESTS::A1Q1
@@ -775,14 +763,6 @@ namespace D2Game::Quests::QUESTS::A1Q5 {
 namespace D2Game::Quests::QUESTS::A1Q6 {
 
 } // namespace D2Game::Quests::QUESTS::A1Q6
-
-namespace D2Game::Quests::QUESTS::A1Q7 {
-
-} // namespace D2Game::Quests::QUESTS::A1Q7
-
-namespace D2Game::Quests::QUESTS::Quest38 {
-
-} // namespace D2Game::Quests::QUESTS::Quest38
 
 namespace D2Game::Quests::QUESTS::A2Q0 {
 
@@ -843,10 +823,6 @@ namespace D2Game::Quests::QUESTS::A4Q3 {
 namespace D2Game::Quests::QUESTS::A4Q4 {
 
 } // namespace D2Game::Quests::QUESTS::A4Q4
-
-namespace D2Game::Quests::QUESTS::Quest39 {
-
-} // namespace D2Game::Quests::QUESTS::Quest39
 
 namespace D2Game::Quests::QUESTS::A3Q0 {
 

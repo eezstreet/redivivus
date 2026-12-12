@@ -7,7 +7,6 @@
 #include "Source/D2Game/Items/Items/Drop.h"
 #include "Source/D2Game/Monster/MonsterAI.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q4.h"
 #include "Source/D2Game/Unit/Item.h"
 #include "Source/D2Game/Unit/SUNITNPC.h"
 #include "Source/D2Game/Unit/SUnit.h"
@@ -1329,7 +1328,6 @@ void __fastcall IterateNpcIntroUnits(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD
         return;
       case eD2LevelId::LEVEL_LutGholein:
         Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, eAct::ACT_II);
-        Quests::QUESTS::A1Q4::ForceStartQuest(pGame, pUnit);
         return;
       case eD2LevelId::LEVEL_KurastDocktown:
         Quests::QUESTS::INTRONPC_FillInPacketWithIntroNpcIdsInAct(pGame, pUnit, eAct::ACT_III);

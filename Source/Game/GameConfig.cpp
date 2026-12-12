@@ -759,7 +759,20 @@ int StringFieldSize(int nOffset) {
 // switch, a number and a string sit in D2IniConfigStrc; the command line and the ini both come here.
 void StoreOption(D2IniConfigStrc* pIni, int nIdx, const char* szValue) {
     const int nOffset = D2IniConfigValues[nIdx].nOffset;
-    char* pField = pIni->bD2ExpMpqExistsOrLanugageCode + nOffset;
+    // The table holds the 32-bit offsets. On a 64-bit build the two pointer members of the packed struct (pTrueFunction at 0x211,
+    // pBNetClientCallbacks at 0x225) are 4 bytes wider each, which moves every field behind them.
+    int nRealOffset = nOffset;
+    if (sizeof(void*) == 8) {
+        if (nOffset == 0x225) {
+            // -comint: the table says 0x225, the struct puts nCOMINT behind pBNetClientCallbacks.
+            nRealOffset = (int)offsetof(D2IniConfigStrc, nCOMINT);
+        } else if (nOffset >= 0x229) {
+            nRealOffset += 8;
+        } else if (nOffset >= 0x215) {
+            nRealOffset += 4;
+        }
+    }
+    char* pField = pIni->bD2ExpMpqExistsOrLanugageCode + nRealOffset;
     switch (D2IniConfigValues[nIdx].nType) {
       case D2Config::OPT_BOOL:
         *pField = D2Config::ParseBool(szValue) ? 1 : 0;

@@ -469,7 +469,6 @@ void __fastcall GAME_DestroyGame(uint32_t nGameToken, ::SGAMEDATA * pGame) {
     GAME_ClearGameToken(nGameToken);
     Monster::MonsterRegion::FreeMonsterRegion(pGame->pMemoryPool, pGame->pMonsterRegion);
     Objects::ObjectsRgn::FreeObjectControl(pGame);
-    Quests::QUESTS::FreeQuestControl(pGame);
     UNIT::sunitproxy::FreeNpcControl(pGame);
     Clients::FreeClientList(pGame);
     Level::FreeAllUnits(pGame);
@@ -1105,9 +1104,6 @@ void __fastcall ServerGameLoop(::SGAMEDATA * pGame) {
     UpdateClients(pGame);
     Level::ProcessUnitUpdateFlags(pGame);
     Clients::FreePendingDrlgDeletes(pGame);
-    /* Every 20th frame */ if (!(pGame->dwGameFrame % 0x14)) {
-      Quests::QUESTS::QUEST_ProcessQuestTimers(pGame);
-    }
     /* Every 12 frames */ if (!(pGame->dwGameFrame % 0xc)) {
       CleanupIdleRooms(pGame);
     }
@@ -2490,7 +2486,6 @@ uint32_t __stdcall GAME_CreateBattleNetGame(char * szGameName, char * szGamePass
     uint32_t nSeedHigh = Objects::ObjectsRgn::AllocObjectControl(pGame);
     pGame->pInitSeed.nSeedHigh = nSeedHigh;
     UNIT::sunitproxy::SUNITPROXY_AllocNpcControl(pGame);
-    Quests::QUESTS::AllocQuestControl(pGame);
     QSERVER_PutNewGameOnTokenList(nHashToken, (uint16_t)nQServerToken);
     uint32_t nHighResTime = Fog::Src::LogManager::LOGMGR_GetHighResolutionTime();
     pGame->dwLastActivityTime = nHighResTime;
@@ -2566,7 +2561,6 @@ void __fastcall GAME_CreateSingleplayerGame(int32_t nClientId, char * szGameName
     Monster::MonsterRegion::AllocMonsterRegionForGame(pGame);
     pGame->pInitSeed.nSeedHigh = Objects::ObjectsRgn::AllocObjectControl(pGame);
     UNIT::sunitproxy::SUNITPROXY_AllocNpcControl(pGame);
-    Quests::QUESTS::AllocQuestControl(pGame);
     QSERVER_PutNewGameOnTokenList(dwGameToken, pGame->nServerToken);
     SCmd::NET_D2GS_SERVER_Send_0x01_NEWGAME(pClient, 1, pGame);
     SCmd::NET_D2GS_SERVER_SendStateCommand(pClient, 0);

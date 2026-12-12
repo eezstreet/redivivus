@@ -1,0 +1,91 @@
+#include "Source/D2Common/Quests/Core/QuestBits.h"
+#include "Source/D2Common/Quests/Core/QuestDef.h"
+#include "Source/D2Common/Quests/Core/QuestStore.h"
+
+#define QBITS_JUST_COMPLETED (1u << 13)
+#define QBITS_CANNOT_COMPLETE (1u << 14)
+#define QBITS_FINISHED_BEFORE (1u << 15)
+
+namespace D2Common::QuestBits {
+
+const D2QuestDefStrc* QUESTBITS_FindDef(int32_t nVanillaQuest) {
+    for (int32_t i = 0; i < D2Common::QuestDef::QUESTDEF_GetCount(); i++) {
+        const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_GetByIndex(i);
+        if (pDef->nLegacyQuest == nVanillaQuest + 1) {
+            return pDef;
+        }
+    }
+    return 0;
+}
+
+int32_t QUESTBITS_Get(const D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, int32_t nBit) {
+    const D2QuestDefStrc* pDef = QUESTBITS_FindDef(nVanillaQuest);
+    if (!pDef || nBit < 0 || nBit > 15) {
+        return 0;
+    }
+    const D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Find((D2QuestRecordLogStrc*)pLog, pDef->dwId);
+    if (!pRec) {
+        return 0;
+    }
+    // The vanilla bits only ever accumulated: the steps of a quest stay set while it goes on, and finishing it ends the
+    // wait for the reward. States are listed in the order a player reaches them.
+    const uint32_t dwOwn = pRec->dwFlags >> 16;
+    uint32_t dwMask = 0;
+    int32_t nCurrent = -1;
+    for (int32_t i = 0; i < pDef->nNumStates; i++) {
+        if (pDef->aStates[i].dwId == pRec->dwState) {
+            nCurrent = i;
+        }
+    }
+    for (int32_t i = 0; i <= nCurrent; i++) {
+        dwMask |= (uint32_t)pDef->aStates[i].nLegacyBits;
+    }
+    if (dwMask & 1) {
+        dwMask &= ~2u;
+    }
+    if (dwOwn & QBITS_FINISHED_BEFORE) {
+        dwMask &= ~(QBITS_JUST_COMPLETED | QBITS_CANNOT_COMPLETE);  // what this game did is not this game's any more
+    }
+    return ((dwMask | dwOwn) >> nBit) & 1;
+}
+
+void QUESTBITS_OnLoad(D2QuestRecordLogStrc* pLog) {
+    for (int32_t i = 0; i < pLog->nNumRecords; i++) {
+        D2QuestRecordStrc* pRec = &pLog->aRecords[i];
+        const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindById(pRec->dwId);
+        if (!pDef || !pDef->nLegacyQuest || !QUESTBITS_Get(pLog, pDef->nLegacyQuest - 1, 1)) {
+            continue;
+        }
+        // The reward of a quest done in an earlier game is still waiting: the game it was done in is over.
+        pRec->dwFlags &= ~((QBITS_JUST_COMPLETED | QBITS_CANNOT_COMPLETE) << 16);
+        pRec->dwFlags |= QBITS_FINISHED_BEFORE << 16;
+    }
+}
+
+int32_t QUESTBITS_Set(D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, int32_t nBit) {
+    const D2QuestDefStrc* pDef = QUESTBITS_FindDef(nVanillaQuest);
+    if (!pDef || nBit < 0 || nBit > 15) {
+        return 0;
+    }
+    D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Ensure(pLog, pDef->dwId);
+    if (!pRec) {
+        return 0;
+    }
+    pRec->dwFlags |= 1u << (16 + nBit);
+    return 1;
+}
+
+int32_t QUESTBITS_Unset(D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, int32_t nBit) {
+    const D2QuestDefStrc* pDef = QUESTBITS_FindDef(nVanillaQuest);
+    if (!pDef || nBit < 0 || nBit > 15) {
+        return 0;
+    }
+    D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Find(pLog, pDef->dwId);
+    if (!pRec) {
+        return 0;
+    }
+    pRec->dwFlags &= ~(1u << (16 + nBit));
+    return 1;
+}
+
+}  // namespace D2Common::QuestBits

@@ -226,7 +226,6 @@ struct D2UnitDataServerSide;
 struct D2UnitFindArgStrc;
 struct D2UnitFindDataStrc;
 struct D2UnitFindsStrc;
-struct D2UnitQuestDataListStrc;
 struct D2UnitStrc;
 struct D2WaypointStrc;
 struct D2fpSkillFuncSub;
@@ -7869,7 +7868,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2UnitDataServerSide {
     /* 0x09 */ uint8_t field_0x9;
     /* 0x0A */ int16_t nEventSound; // event sound (timer update type) set by SetupUpdateEvent_AttachEventSound, sent by UNITMSG_SendSoundPacketToClient
     /* 0x0C */ struct D2UnitStrc * pUpdateUnit; // Pointer to the unit being updated
-    /* 0x10 */ struct D2UnitQuestDataListStrc * pQuestEventList; // Linked list of quest event data attached to this unit
+    /* 0x10 */ void * pReserved10; // the vanilla quest event list lived here; the slot stays so the layout holds
     /* 0x14 */ uint8_t bSparkChest; // True if this is a sparkly chest
     /* 0x15 */ uint8_t field_0x15;
     /* 0x16 */ uint8_t field_0x16;

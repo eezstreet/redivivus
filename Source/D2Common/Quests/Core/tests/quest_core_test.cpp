@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Source/D2Common/Quests/Core/QuestBits.h"
 #include "Source/D2Common/Quests/Core/QuestDef.h"
 #include "Source/D2Common/Quests/Core/QuestEngine.h"
 #include "Source/D2Common/Quests/Core/QuestStore.h"
@@ -39,6 +40,7 @@ static int32_t gnItems[MAX_PLAYERS];
 static int32_t gnChanges[MAX_PLAYERS];
 static int32_t gnFinishedNotes[MAX_PLAYERS];
 static uint32_t gdwNow = 100;
+static int32_t gnHeld[MAX_PLAYERS];          // the amulets each player holds, for the turn-in checks
 
 static void HostInfo(void*, uint32_t dwPlayer, D2QuestPlayerInfoStrc* pInfo) { *pInfo = gaInfo[dwPlayer]; }
 static int32_t HostKnowsSkill(void*, uint32_t, int32_t nSkill) { return nSkill == 36; }
@@ -62,7 +64,14 @@ static void HostWaypoint(void*, uint32_t, int32_t) {}
 static void HostMessage(void*, uint32_t, const char*) {}
 static void HostSound(void*, uint32_t, int32_t) {}
 
-static D2QuestHostStrc gHost = { 0, HostInfo, HostKnowsSkill, HostStore, HostParty, HostNow, HostChanged, HostExp, HostGold, HostItem, HostWaypoint, HostMessage, HostSound };
+static int32_t HostCountItems(void*, uint32_t dwPlayer, int32_t nCode) { return nCode == ITEM_AMULET ? gnHeld[dwPlayer] : 0; }
+static int32_t HostTakeItems(void*, uint32_t dwPlayer, int32_t nCode, int32_t nCount) {
+    if (nCode != ITEM_AMULET || gnHeld[dwPlayer] < nCount) return 0;
+    gnHeld[dwPlayer] -= nCount;
+    return 1;
+}
+
+static D2QuestHostStrc gHost = { 0, HostInfo, HostKnowsSkill, HostStore, HostParty, HostNow, HostChanged, HostExp, HostGold, HostItem, HostWaypoint, HostMessage, HostSound, 0, 0, 0, 0, HostCountItems, HostTakeItems };
 
 static void ResetWorld() {
     memset(gaStores, 0, sizeof(gaStores));
@@ -98,9 +107,12 @@ static void DefineHunt() {
     QUESTDEF_Credit(&q, QCREDIT_PARTY);
     QUESTDEF_Require(&q, QUESTREQ_MinLevel, 5, 0);
     QUESTDEF_State(&q, "start");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x40, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
     QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_AKARA, D2QUEST_ANY);
     QUESTDEF_To(&q, "hunting");
     QUESTDEF_State(&q, "hunting");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x41, QDLG_OPTION);
     QUESTDEF_Status(&q, "HuntStatus", "HuntText");
     QUESTDEF_Objective(&q, "kill", "HuntKill", QEVENT_KILL, MON_FALLEN, 3);
     QUESTDEF_Objective(&q, "item", "HuntItem", QEVENT_ITEM_PICKUP, ITEM_AMULET, 1);
@@ -138,6 +150,20 @@ static void DefineFork() {
     CHECK(QUESTDEF_Register(&q));
 }
 
+// Hand in five of an item: the turn-in only happens when the player has them all, and takes exactly five.
+static void DefineTurnIn() {
+    D2QuestBuilderStrc q;
+    QUESTDEF_Begin(&q, "t.turnin", 0, "TurnInTitle");
+    QUESTDEF_State(&q, "start");
+    QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_AKARA, D2QUEST_ANY);
+    QUESTDEF_If(&q, QUESTREQ_HasItems, ITEM_AMULET, "5");
+    QUESTDEF_Do(&q, QUESTACT_TakeItems, ITEM_AMULET, "5");
+    QUESTDEF_To(&q, "done");
+    QUESTDEF_State(&q, "done");
+    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
+    CHECK(QUESTDEF_Register(&q));
+}
+
 static void DefineClassOnly() {
     D2QuestBuilderStrc q;
     QUESTDEF_Begin(&q, "t.class", 0, "ClassTitle");
@@ -156,9 +182,10 @@ int main() {
     DefineHunt();
     DefineFork();
     DefineClassOnly();
+    DefineTurnIn();
     char szProblems[512];
     CHECK(QUESTDEF_Validate(szProblems, sizeof(szProblems)) == 0);
-    CHECK(QUESTDEF_GetCount() == 3);
+    CHECK(QUESTDEF_GetCount() == 4);
 
     // A duplicate key is refused, a quest with a missing target state fails validation.
     {
@@ -173,14 +200,38 @@ int main() {
         CHECK(QUESTDEF_Validate(szProblems, sizeof(szProblems)) == 1);
     }
 
+    // Turning in five items: four are not enough and nothing is taken; seven leave two behind.
+    ResetWorld();
+    memset(gnHeld, 0, sizeof(gnHeld));
+    gnHeld[0] = 4;
+    Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);
+    CHECK(QUESTENGINE_GetStatus(&gHost, 0, Def("t.turnin")) == QSTATUS_NOT_STARTED && gnHeld[0] == 4);
+    gnHeld[0] = 7;
+    Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);
+    CHECK(QUESTENGINE_GetStatus(&gHost, 0, Def("t.turnin")) == QSTATUS_FINISHED && gnHeld[0] == 2);
+    Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);  // already done: nothing more is taken
+    CHECK(gnHeld[0] == 2);
+    memset(gnHeld, 0, sizeof(gnHeld));
+
     // Requirements: a level 4 player cannot start the level 5 quest; once level 5 they can.
     ResetWorld();
     gaInfo[0].nLevel = 4;
     Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);
     CHECK(QUESTENGINE_GetStatus(&gHost, 0, Def("t.hunt")) == QSTATUS_NOT_STARTED);
     CHECK(!Rec(0, "t.hunt"));
+    CHECK(!QUESTENGINE_DialogState(&gHost, 0, Def("t.hunt")));  // not startable: the NPC offers nothing
     gaInfo[0].nLevel = 5;
+    {
+        const D2QuestStateStrc* pState = QUESTENGINE_DialogState(&gHost, 0, Def("t.hunt"));  // startable: the offer
+        CHECK(pState && pState->nNumDialog == 1 && pState->aDialog[0].nString == 0x40 && pState->aDialog[0].nKind == QDLG_SAY);
+        CHECK(pState && pState->nNumIcons == 1 && pState->aIconNpc[0] == NPC_AKARA);
+    }
     Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);
+    {
+        const D2QuestStateStrc* pState = QUESTENGINE_DialogState(&gHost, 0, Def("t.hunt"));  // started: the current state's line
+        CHECK(pState && pState->nNumDialog == 1 && pState->aDialog[0].nString == 0x41 && pState->aDialog[0].nKind == QDLG_OPTION);
+        CHECK(pState && pState->nNumIcons == 0);
+    }
     CHECK(QUESTENGINE_GetStatus(&gHost, 0, Def("t.hunt")) == QSTATUS_ACTIVE);
     CHECK(Rec(0, "t.hunt")->dwStarted == 100);
 
@@ -393,7 +444,33 @@ int main() {
         CHECK(QUESTDEF_FindByKey("a1.warriv_intro") && QUESTDEF_FindByKey("a1.den_of_evil") && QUESTDEF_FindByKey("a1.sisters_burial_grounds"));
         CHECK(QUESTDEF_FindByKey("a1.search_for_cain") && QUESTDEF_FindByKey("a1.tools_of_the_trade") && QUESTDEF_FindByKey("a1.forgotten_tower"));
         CHECK(QUESTDEF_FindByKey("a1.sisters_to_the_slaughter"));
-        CHECK(QUESTDEF_GetCount() == 7);
+        CHECK(QUESTDEF_GetCount() == 8);
+
+        // The vanilla quest bits are a view of the registry: a state answers for the bits it declares, the code adds its own.
+        {
+            static D2QuestRecordLogStrc sLog;
+            memset(&sLog, 0, sizeof(sLog));
+            const D2QuestDefStrc* pCain = QUESTDEF_FindByKey("a1.search_for_cain");
+            CHECK(pCain && D2Common::QuestBits::QUESTBITS_FindDef(4) == pCain);
+            CHECK(!D2Common::QuestBits::QUESTBITS_Get(&sLog, 4, 4));
+            const D2QuestStateStrc* pRescue = 0;
+            for (int32_t i = 0; pCain && i < pCain->nNumStates; i++) {
+                if (pCain->aStates[i].nLegacyBits & (1 << 4)) {
+                    pRescue = &pCain->aStates[i];
+                }
+            }
+            CHECK(pRescue);
+            D2QuestRecordStrc* pRec = QUESTSTORE_Ensure(&sLog, pCain->dwId);
+            CHECK(pRec);
+            pRec->dwState = pRescue->dwId;
+            CHECK(D2Common::QuestBits::QUESTBITS_Get(&sLog, 4, 4));
+            CHECK(!D2Common::QuestBits::QUESTBITS_Get(&sLog, 4, 14));
+            CHECK(D2Common::QuestBits::QUESTBITS_Set(&sLog, 4, 14));
+            CHECK(D2Common::QuestBits::QUESTBITS_Get(&sLog, 4, 14) && D2Common::QuestBits::QUESTBITS_Get(&sLog, 4, 4));
+            CHECK(D2Common::QuestBits::QUESTBITS_Unset(&sLog, 4, 14));
+            CHECK(!D2Common::QuestBits::QUESTBITS_Get(&sLog, 4, 14));
+            CHECK(!D2Common::QuestBits::QUESTBITS_Get(&sLog, 40, 0));  // no registry quest stands in for it
+        }
     }
 
     if (gnFailures) {

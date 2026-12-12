@@ -63,9 +63,9 @@ struct D2PlayerListStrc;
 struct D2PlayerListSubStrc;
 struct D2PoolManagerStrc;
 struct D2QServerClientStrcExt;
-struct D2QuestDataStrc;
+
 struct D2QuestLogEntryStrc;
-struct D2QuestTimerStrc;
+
 struct D2RoomStrc;
 struct D2RosterLinkListStrc;
 struct D2RosterPetSeedStrc;

@@ -123,12 +123,12 @@ void __fastcall NPCMENU_HandleMercListPacket(D2GSPacketSrv0x8A * pPacket) {
       return;
     }
 
-    BOOL bQuestState = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_Step0x08);
+    BOOL bQuestState = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_Step0x08);
     if (bQuestState) {
       return;
     }
 
-    bQuestState = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_RewardAwaits);
+    bQuestState = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (bQuestState) {
       return;
     }

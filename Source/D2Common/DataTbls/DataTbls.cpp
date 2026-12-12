@@ -373,7 +373,21 @@ void __fastcall TXT_States_AllocItemTypesStateDataTable(D2AllStatesDataTbl * * p
 
 void __stdcall StoreDataTables(char * szFileName, void * pWriteBuffer, size_t nSize, uint32_t nRecordCount) {
     char szFilePath[260];
-    /* LPCSTR param_2 for wsprintfA */ /* LPSTR param_1 for wsprintfA */ wsprintfA(szFilePath, "%s\\%s", "DATA\\GLOBAL\\EXCEL", szFileName);
+    // The compiled .bin is read straight back through the file system (-direct) or the MPQs, so it has to land beside the exe, not in the working directory
+    // (which is the project folder under a debugger). If it cannot be written, the stock .bin from the MPQs is loaded instead and the edited .txt is ignored.
+    char szDir[260];
+    GetModuleFileNameA(nullptr, szDir, sizeof(szDir));
+    char* pSlash = strrchr(szDir, '\\');
+    if (pSlash) {
+      *pSlash = 0;
+    }
+    strcat(szDir, "\\data");
+    CreateDirectoryA(szDir, nullptr);
+    strcat(szDir, "\\global");
+    CreateDirectoryA(szDir, nullptr);
+    strcat(szDir, "\\excel");
+    CreateDirectoryA(szDir, nullptr);
+    wsprintfA(szFilePath, "%s\\%s", szDir, szFileName);
     FILE* _File = fopen(szFilePath, "wb");
     if (_File) {
       fwrite(&nRecordCount, 4, 1, _File);
@@ -390,6 +404,36 @@ void * __fastcall ARCHIVE_LoadDataTables(D2PoolManagerStrc * pMemory, char * szT
     return pDVar1;
 }
 
+// With -direct, a loose .bin written by an earlier -txt run beats the MPQ's, but it goes stale as soon as its .txt is edited. True when a loose .txt
+// beside the exe is newer than the loose .bin (or the .bin is missing), so that run compiles the .txt instead of loading the old .bin.
+static BOOL DATATBLS_LooseTxtIsNewer(const char * szTableName) {
+    char szPath[260];
+    GetModuleFileNameA(nullptr, szPath, sizeof(szPath));
+    char* pSlash = strrchr(szPath, '\\');
+    if (!pSlash) {
+      return 0;
+    }
+
+    pSlash[1] = 0;
+    const char* szFile = !_stricmp(szTableName, "leveldefs") ? "levels" : szTableName;
+    char szTxt[260];
+    char szBin[260];
+    _snprintf(szTxt, sizeof(szTxt), "%sdata\\global\\excel\\%s.txt", szPath, szFile);
+    _snprintf(szBin, sizeof(szBin), "%sdata\\global\\excel\\%s.bin", szPath, szFile);
+    szTxt[sizeof(szTxt) - 1] = 0;
+    szBin[sizeof(szBin) - 1] = 0;
+    WIN32_FILE_ATTRIBUTE_DATA sTxt;
+    WIN32_FILE_ATTRIBUTE_DATA sBin;
+    if (!GetFileAttributesExA(szTxt, GetFileExInfoStandard, &sTxt)) {
+      return 0;
+    }
+    if (!GetFileAttributesExA(szBin, GetFileExInfoStandard, &sBin)) {
+      return 1;
+    }
+
+    return CompareFileTime(&sTxt.ftLastWriteTime, &sBin.ftLastWriteTime) > 0;
+}
+
 // Loads and compiles a DataTbls .txt/.bin table into a parsed binary struct array. If sgtDataTable.bUseTxt is set, loads the .txt via ARCHIVE_LoadDataTables (mapping "leveldefs"->"levels"), parses each line into nEndOffset-sized records via Fog Excel, and writes a ".bin" cache through StoreDataTables. Then loads the table for use (.bin if gpaMiscTxtTables else freshly parsed .txt), returns the record buffer and writes the row count to *nTxtTableSize. Halts via ErrorManager on load failure.
 // @sourcefile .\DATATBLS\DataTbls.cpp
 void * __stdcall CompileTxt(D2PoolManagerStrc * pMemory, char * szTableName, D2BinFieldInputStrc * pBinFieldInput, int * nTxtTableSize, int32_t nEndOffset) {
@@ -403,7 +447,7 @@ void * __stdcall CompileTxt(D2PoolManagerStrc * pMemory, char * szTableName, D2B
     char szTableNameBuf[256];
     uint32_t dwStackCookie;
     uint32_t nSize = 0;
-    if (MonsterTbls::sgtDataTable.bUseTxt) {
+    if (MonsterTbls::sgtDataTable.bUseTxt || DATATBLS_LooseTxtIsNewer(szTableName)) {
       void* pArchiveTxt;
       nStrCmpResult = _stricmp(szTableName, "leveldefs");
       if (!nStrCmpResult) {

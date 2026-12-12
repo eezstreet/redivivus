@@ -7,7 +7,6 @@
 #include "Source/D2Game/Monster/MonsterRegion.h"
 #include "Source/D2Game/Monster/Monsters.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A4Q2.h"
 #include "Source/D2Game/Skills/SkillItem.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Headers/d2_platform.h"
@@ -409,7 +408,7 @@ static D2UnitStrc * __stdcall SPAWN_SpawnMonsterWithCollisionObj(::SGAMEDATA * p
     }
     if (nClassId == eD2MonsterClassId::MonsterUnitPrisondoor) {
       nX--;
-      _bRescueQuestDone = Quests::QUESTS::CheckIntroductionFlagByInternalQuestId(pGame, eD2QuestsInternal::QUESTINT_RescueOnMountArreat);
+      _bRescueQuestDone = 0;
       if (!_bRescueQuestDone) {
         eAnimMode = eD2MonsterAnimMode::Dead;
       }
@@ -490,12 +489,12 @@ D2UnitStrc * __fastcall SpawnMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, in
     if (bMonStatsId == TRUE) {
       switch (static_cast<eD2MonsterClassId>(SPAWN_SanitizeClassId(nMonCode))) {
         case eD2MonsterClassId::MonsterUnitCatapultE:
-          if (Quests::QUESTS::CheckIntroductionFlagByInternalQuestId(pGame, eD2QuestsInternal::QUESTINT_SiegeOnHaggorath) && D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eD2LevelId::LEVEL_BloodyFoothills) {
+          if (0 && D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eD2LevelId::LEVEL_BloodyFoothills) {
             nMonCode = SPAWN_SanitizeClassId(0x1f3);
           }
           break;
         case eD2MonsterClassId::MonsterUnitCatapultspotter2:
-          if (Quests::QUESTS::CheckIntroductionFlagByInternalQuestId(pGame, eD2QuestsInternal::QUESTINT_SiegeOnHaggorath) && D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eD2LevelId::LEVEL_BloodyFoothills) {
+          if (0 && D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eD2LevelId::LEVEL_BloodyFoothills) {
             nMonCode = SPAWN_SanitizeClassId(0x206);
           }
           break;
@@ -713,13 +712,6 @@ static BOOL MONSTER_CanSpawnInRoom(D2RoomStrc * pRoom, ::SGAMEDATA * pGame) {
     }
 
     eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevelId == eD2LevelId::LEVEL_ChaosSanctuary) {
-      BOOL bAllSealsActive = Quests::QUESTS::A4Q2::Q27_GetAllSealsActivated(pGame);
-      if (bAllSealsActive) {
-        return 0;
-      }
-    }
-
     return 1;
 }
 

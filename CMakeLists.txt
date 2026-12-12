@@ -355,9 +355,11 @@ endif()
 if(REDIVIVUS_GL3 AND WIN32 AND NOT REDIVIVUS_SERVER)
     add_custom_command(TARGET d2 POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/Source/D2GL3/lut" "$<TARGET_FILE_DIR:d2>/data/global/lut")
-    # The game strings of this project (redivivus.tbl and any other files under data/local), found beside d2.exe with -direct.
-    add_custom_command(TARGET d2 POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/data/local" "$<TARGET_FILE_DIR:d2>/data/local")
+    # The loose game data of this project (data/global/excel, data/local/lng/.../redivivus.tbl, ...), found beside d2.exe with -direct (for debugging).
+    # A separate always-run target rather than a POST_BUILD of d2: a POST_BUILD only runs when d2 relinks, so data-only edits (excel, ds1) were not copied.
+    add_custom_target(d2_data ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/data" "$<TARGET_FILE_DIR:d2>/data")
+    add_dependencies(d2 d2_data)
     # HD text fonts, if the developer has put any in Source/D2GL3/fonts (they are not in the repository).
     add_custom_command(TARGET d2 POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/Source/D2GL3/fonts" "$<TARGET_FILE_DIR:d2>/data/global/fonts")
@@ -409,6 +411,7 @@ add_executable(quest_core_test EXCLUDE_FROM_ALL
     "${D2_ROOT}/Source/D2Common/Quests/Core/tests/quest_core_test.cpp"
     "${D2_ROOT}/Source/D2Common/Quests/Core/QuestDef.cpp"
     "${D2_ROOT}/Source/D2Common/Quests/Core/QuestStore.cpp"
+    "${D2_ROOT}/Source/D2Common/Quests/Core/QuestBits.cpp"
     "${D2_ROOT}/Source/D2Common/Quests/Core/QuestEngine.cpp"
     "${D2_ROOT}/Source/D2Common/Quests/Core/QuestWire.cpp"
     "${D2_ROOT}/Source/D2Game/Quests/Defs/QuestDefs.cpp")

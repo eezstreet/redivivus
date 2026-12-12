@@ -113,6 +113,7 @@ void __stdcall NPCMENU_Initialize();
 void __stdcall NPCMENU_Cleanup();
 void __fastcall NPCMENU_SetTransactionMode(struct D2GSPacketSrv0x50 * pMsg);
 void __fastcall NPCMENU_ReadGameQuestRecord(uint8_t * pQuestBits);
+void __fastcall NPCMENU_ReadPlayerQuestRecord(const uint8_t * pQuestBits);
 void __fastcall thunk_SetInventoryNeedsRefresh(struct D2UnitStrc * pNpcUnit);
 void __stdcall NPCMENU_ExecuteShopTransaction(int32_t bSkipConfirm, uint8_t byMode);
 void __stdcall NPCMENU_CancelShopTransaction();
@@ -131,6 +132,8 @@ void __stdcall NPCMENU_ShowTransactionConfirmDialog();
 BOOL __fastcall GetInteractedUnitGuid(int * pNpcGUID);
 // Returns gpNpcMenuBitBuffer, the NPC menu's quest record.
 struct D2BitBufferStrc * __stdcall GetQuestInfo();
+BOOL __fastcall NPCMENU_HasQuestState(eD2Quests eQuest, eD2QuestState eState);
+BOOL __fastcall NPCMENU_HasGameQuestState(eD2Quests eQuest, eD2QuestState eState);
 // Resets the NPC menu: nMercNameId = -1, NPCMENU_Cleanup, NPCMENU_Initialize, clears gbNpcMenuRandomDialogSeed and the two flag bytes (+0x11, bUpdated) of every D2NPCSpeech entry.
 void __stdcall ResetNPCSpeeches();
 // Returns 1 when the player is interacting with an NPC that still exists client-side and the NPC UI state (nUnknownUiRelatedMaybe) is 1, the NPC menu/talk state. Otherwise 0.

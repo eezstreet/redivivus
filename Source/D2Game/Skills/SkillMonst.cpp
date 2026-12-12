@@ -1220,7 +1220,6 @@ int __fastcall SKILLMONST_ResurrectUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit)
         pUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_NOXP | eD2UnitFlags::UNITFLAG_NOTC;
         Monster::MONSTERAI_RescheduleThink(pGame, pUnit);
         Monster::MonsterRegion::DecreaseMonKillCount(pGame->pMonsterRegion, pUnit);
-        Quests::QUESTS::AttachToUnit(pGame, pUnit, pRoom, 0);
         D2Common::PATH::DynamicPath::PATH_ChangeCollisionType(pUnit->pPath.pDynamicPath, 0x100);
         D2Common::PATH::DynamicPath::PATH_UpdateCollisionWidth(pUnit);
         eUnitType = pUnit->eUnitType;

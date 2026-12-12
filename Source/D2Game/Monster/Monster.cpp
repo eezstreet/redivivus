@@ -641,7 +641,6 @@ void __fastcall STRUCT_FillDataMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, 
 
       eAnimMode = pUnit->eAnimMode.eMonsterMode;
       if (eAnimMode != eD2MonsterAnimMode::Death && eAnimMode != eD2MonsterAnimMode::Dead) {
-        Quests::QUESTS::AttachToUnit(pGame, pUnit, pRoom, 1);
         UNIT::SUnit::InitAnimFrame(pUnit);
         return;
       }

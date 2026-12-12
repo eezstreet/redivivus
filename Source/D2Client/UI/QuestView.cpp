@@ -3,6 +3,7 @@
 #include "Source/D2Common/Quests/Core/QuestWire.h"
 #include "Source/D2Game/Quests/Defs/QuestDefs.h"
 #include "Source/D2Client/UI/QuestLog.h"
+#include "Source/D2Client/UI/npcmenu.h"
 #include "Source/D2Client/UI/QuestLogList.h"
 #include "Source/D2Client/Sound/Sound.h"
 
@@ -21,6 +22,20 @@ void QUESTVIEW_Receive(const uint8_t* pPacket, int32_t nSize) {
     // The quest definitions are in this same executable; a joined game does not run the server that registers them.
     if (!D2Common::QuestDef::QUESTDEF_GetCount()) {
         D2Game::Quests::Defs::QUESTDEFS_RegisterAll();
+    }
+
+    int32_t nWhich = 0;
+    const uint8_t* pBits = nullptr;
+    int32_t nBits = 0;
+    if (D2Common::QuestWire::QUESTWIRE_ReadBits(pPacket, nSize, &nWhich, &pBits, &nBits)) {
+        if (nBits == 0x60) {
+            if (nWhich == 0) {
+                npcmenu::NPCMENU_ReadPlayerQuestRecord(pBits);
+            } else {
+                npcmenu::NPCMENU_ReadGameQuestRecord((uint8_t*)pBits);
+            }
+        }
+        return;
     }
 
     int32_t nKind = 0;

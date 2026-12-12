@@ -1,4 +1,5 @@
 #include "Source/D2Game/Unit/SUNITNPC.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Client/D2ClientStrc.h"
 #include "Source/D2Client/D2GSPacketSrv0x4E.h"
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
@@ -51,10 +52,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q1.h"
-#include "Source/D2Game/Quests/A1Q3.h"
-#include "Source/D2Game/Quests/A5Q1.h"
-#include "Source/D2Game/Quests/A5Q4.h"
 #include "Source/D2Game/Skills/Items.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Seed.h"
@@ -98,7 +95,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -872,15 +868,8 @@ void __fastcall NPC_ProcessMercHire(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2U
     const int32_t nPlayerLevel = SUNITNPC_GetActCappedLevel(pGame, pNPC, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0));
     D2Common::Units::GetPlayerData(pUnit);
     if (pNPC) {
-      /* Qualkehk */ if (pNPC->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitQualkehk) {
-        if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_RescueOnMountArreat, eD2QuestState::QUESTSTATE_Completed)) {
-          GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x654), 0x2a, 0xb, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 0);
-          return;
-        }
-      }
-
       if (pNPC->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitKashya && nPlayerLevel < 8) {
-        if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_SistersBurialGrounds, eD2QuestState::QUESTSTATE_Completed)) {
+        if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_SistersBurialGrounds, eD2QuestState::QUESTSTATE_Completed)) {
           GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x65f), 0x2a, 0xb, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 0);
           return;
         }
@@ -1159,8 +1148,7 @@ BOOL __fastcall SUNITNPC_BuyItem(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D2Un
       }
 
       uint32_t nDifficulty = pGame->nDifficulty;
-      D2BitBufferStrc* pQuestFlags = D2Common::Units::GetPlayerData(pPlayer)->pQuestRecord[nDifficulty];
-      int32_t nCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pStoreItem, nDifficulty, pQuestFlags, nNpcClassId, nTransactionType);
+      int32_t nCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pStoreItem, nDifficulty, nullptr, nNpcClassId, nTransactionType);
       int32_t nGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_gold, 0);
       const int32_t nBankGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_goldbank, 0);
       if (nCost > nGold + nBankGold) {
@@ -1206,7 +1194,7 @@ BOOL __fastcall SUNITNPC_BuyItem(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D2Un
       if (bStackBuy && D2Common::ITEMS::Items::ITEM_GetTxtItemTypes_autostack(pStoreItem)) {
         const int32_t nStoreQuantity = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pStoreItem, eD2UnitStat::UNITSTAT_quantity, 0);
         D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pStoreItem, eD2UnitStat::UNITSTAT_quantity, 1, 0);
-        nCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pStoreItem, pGame->nDifficulty, Quests::QUESTS::GetQuestBitBuffer(pGame, pPlayer), !pNpc ? -1 : pNpc->nClassId, 0);
+        nCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pStoreItem, pGame->nDifficulty, nullptr, !pNpc ? -1 : pNpc->nClassId, 0);
         D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pStoreItem, eD2UnitStat::UNITSTAT_quantity, nStoreQuantity, 0);
         const int32_t nAffordable = (uint32_t)(nGold + nBankGold) / (uint32_t)nCost;
         int nStackSpace;
@@ -1386,8 +1374,7 @@ int32_t __fastcall SUNITNPC_ProcessRepair(::SGAMEDATA * pGame, D2UnitStrc * pUni
 
     if (nRepairFlags & 0x80000000) {
       const uint8_t nDifficulty = pGame->nDifficulty;
-      D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[nDifficulty];
-      const int32_t nRepairCost = D2Common::ITEMS::Items::ITEMS_CalculateRepairAllCost(pGame, pUnit, pNpcUnit->nClassId, nDifficulty, pQuestRecord, nullptr);
+      const int32_t nRepairCost = D2Common::ITEMS::Items::ITEMS_CalculateRepairAllCost(pGame, pUnit, pNpcUnit->nClassId, nDifficulty, nullptr, nullptr);
       if (!nRepairCost) {
         GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x9dd), 0x2a, 2, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 1);
         return 0;
@@ -1399,7 +1386,7 @@ int32_t __fastcall SUNITNPC_ProcessRepair(::SGAMEDATA * pGame, D2UnitStrc * pUni
       }
 
       const uint32_t nNpcClassId = pNpcUnit->nClassId;
-      D2Common::ITEMS::Items::ITEMS_CalculateRepairAllCost(pGame, pUnit, nNpcClassId, pGame->nDifficulty, Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), (pfnItemTransactionCb)SUNITNPC_RepairAllItemCallback);
+      D2Common::ITEMS::Items::ITEMS_CalculateRepairAllCost(pGame, pUnit, nNpcClassId, pGame->nDifficulty, nullptr, (pfnItemTransactionCb)SUNITNPC_RepairAllItemCallback);
       GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x9e8), 0x2a, 2, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 1);
       return 0;
     }
@@ -1428,7 +1415,7 @@ int32_t __fastcall SUNITNPC_ProcessRepair(::SGAMEDATA * pGame, D2UnitStrc * pUni
     }
 
     const int32_t nVendorClassId = pNpcUnit->nClassId;
-    const int32_t nCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pUnit, pItem, pGame->nDifficulty, Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), nVendorClassId, 3);
+    const int32_t nCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pUnit, pItem, pGame->nDifficulty, nullptr, nVendorClassId, 3);
     if (!CheckIfPlayerCanAffordCost(pGame, pUnit, nCost)) {
       const int32_t nGold = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0);
       if (nMaxDurability > nDurability) {
@@ -1485,7 +1472,7 @@ void __fastcall SUNITNPC_HandleIdentify(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
       return;
     }
 
-    if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) != 1 && D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits) != 1 && !CheckIfPlayerCanAffordCost(pGame, pUnit, nUnidentifiedCount * 100)) {
+    if (Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) != 1 && Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits) != 1 && !CheckIfPlayerCanAffordCost(pGame, pUnit, nUnidentifiedCount * 100)) {
       GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0xa90), 0x2a, 0xc, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 0);
       return;
     }
@@ -2135,7 +2122,7 @@ eD2ServerIncomingStatus __fastcall SUNITNPC_SellItem(::SGAMEDATA * pGame, D2Unit
             return eD2ServerIncomingStatus::SERVERSTATUS_BAD_PARAMS;
           }
 
-          int32_t nSellPrice = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pItem, pGame->nDifficulty, Quests::QUESTS::GetQuestBitBuffer(pGame, pPlayer), !pNpc ? -1 : pNpc->nClassId, 1);
+          int32_t nSellPrice = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pItem, pGame->nDifficulty, nullptr, !pNpc ? -1 : pNpc->nClassId, 1);
           BOOL bResellable = 1;
           if (D2Common::ITEMS::Items::GetItemQuality(pItem) == eD2ItemQuality::QUALITY_LOW) {
             D2LowQualityItemsTxt* pLowQualityTxt = D2Common::DATATBLS::ItemTbls::TXT_LowQualityItems_GetLine(D2Common::ITEMS::Items::ITEM_GetItemData_nFileIndex(pItem));
@@ -2202,7 +2189,7 @@ eD2ServerIncomingStatus __fastcall SUNITNPC_SellItem(::SGAMEDATA * pGame, D2Unit
                     D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pResaleItem, eD2UnitStat::UNITSTAT_durability, nMaxDurability, 0);
                     const int32_t nMaxStack = D2Common::ITEMS::Items::ITEM_GetMaxStack(pResaleItem);
                     D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pResaleItem, eD2UnitStat::UNITSTAT_quantity, nMaxStack, 0);
-                    const int32_t nResalePrice = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pResaleItem, pGame->nDifficulty, Quests::QUESTS::GetQuestBitBuffer(pGame, pPlayer), !pNpc ? -1 : pNpc->nClassId, 1);
+                    const int32_t nResalePrice = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pResaleItem, pGame->nDifficulty, nullptr, !pNpc ? -1 : pNpc->nClassId, 1);
                     if (nSellPrice > nResalePrice) {
                       nSellPrice = nResalePrice;
                     }
@@ -2216,7 +2203,7 @@ eD2ServerIncomingStatus __fastcall SUNITNPC_SellItem(::SGAMEDATA * pGame, D2Unit
                 D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pResaleItem, eD2UnitStat::UNITSTAT_durability, nMaxDurability, 0);
                 const int32_t nMaxStack = D2Common::ITEMS::Items::ITEM_GetMaxStack(pResaleItem);
                 D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pResaleItem, eD2UnitStat::UNITSTAT_quantity, nMaxStack, 0);
-                const int32_t nResalePrice = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pResaleItem, pGame->nDifficulty, Quests::QUESTS::GetQuestBitBuffer(pGame, pPlayer), !pNpc ? -1 : pNpc->nClassId, 1);
+                const int32_t nResalePrice = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(pPlayer, pResaleItem, pGame->nDifficulty, nullptr, !pNpc ? -1 : pNpc->nClassId, 1);
                 if (nSellPrice > nResalePrice) {
                   nSellPrice = nResalePrice;
                 }
@@ -2446,7 +2433,7 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       }
 
       D2UnitStrc* pItem = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_ITEM, nGuid);
-      if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+      if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits)) {
         sPacket.nUIType = 7;
         GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
         ITEMS::ItemMode::SERVER_DropItemFromPlayer(pGame, pUnit, nGuid);
@@ -2509,7 +2496,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
           ITEMS::Items::Drop::DropItem(pGame, nullptr, pImbued, pDropRoom, ptDrop.x, ptDrop.y);
         }
 
-        Quests::QUESTS::A1Q3::DeactivateToolsOfTrade(pGame, pUnit);
         sPacket.nUIType = 6;
         GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
         return 0;
@@ -2522,17 +2508,17 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
     } else if (nNpcClassId == 0x94) {
       /* Akara resets skills and stats */
       if (pGame->nDifficulty == 2
-          && D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed) == 1
-          && !D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)
-          && !D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed)) {
-        Quests::QUESTS::A1Q1::RESPEC_GrantRespecReward(pGame, pUnit);
+          && Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed) == 1
+          && !Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)
+          && !Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed)) {
+        Quests::Host::QUESTHOST_GrantRespec(pGame, pUnit);
       }
 
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+      if (Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)) {
         SKILLS::SkillsServer::ClearSkills(pGame, pUnit);
         SUnitMsg::ClearStats(pGame, pUnit);
         SUnit::SetupUpdateEvent_AttachEventSound(pUnit, UNITEVENTCALLBACK_AITHINK, pUnit);
-        Quests::QUESTS::A1Q1::DeactivateRespecQuest(pGame, pUnit);
+        Quests::Host::QUESTHOST_FinishRespec(pGame, pUnit);
       }
       return 0;
     } else if (nNpcClassId == 0x1ff) {
@@ -2547,7 +2533,7 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       }
 
       D2UnitStrc* pItem = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_ITEM, nGuid);
-      if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_SiegeOnHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+      if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_SiegeOnHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits)) {
         sPacket.nUIType = 7;
         GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
         ITEMS::ItemMode::SERVER_DropItemFromPlayer(pGame, pUnit, nGuid);
@@ -2610,7 +2596,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
           ITEMS::Items::Drop::DropItem(pGame, nullptr, pSocketed, pDropRoom, ptDrop.x, ptDrop.y);
         }
 
-        Quests::QUESTS::A5Q1::Q31_ClaimReward(pGame, pUnit);
         sPacket.nUIType = 6;
         GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
         return 0;
@@ -2632,7 +2617,7 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       }
 
       D2UnitStrc* pItem = SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_ITEM, nGuid);
-      if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+      if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_BetrayalOfHaggorath, eD2QuestState::QUESTSTATE_RewardAwaits)) {
         sPacket.nUIType = 7;
         GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
         ITEMS::ItemMode::SERVER_DropItemFromPlayer(pGame, pUnit, nGuid);
@@ -2674,7 +2659,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
 
         D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pNamed, eD2ItemFlag::ITEMFLAG_PLAYERNAME, 1);
         D2Common::ITEMS::Items::ITEMS_SetPlayerName(pNamed, D2Common::Units::GetPlayerData(pUnit)->szCharName);
-        Quests::QUESTS::A5Q4::Q34_ClaimReward(pGame, pUnit);
         sPacket.nUIType = 6;
         GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
         return 0;
@@ -2686,12 +2670,11 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       return 0;
     } else if (nNpcClassId == 0x9b) {
       /* Warriv, act 1 to act 2 */
-      if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed)) {
+      if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed)) {
         return 0;
       }
 
       PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_LutGholein, 0);
-      Quests::QUESTS::QUEST_ProcessActTransition(pGame, pUnit, pNpc, static_cast<int32_t>(eD2LevelId::LEVEL_LutGholein), static_cast<int32_t>(eD2LevelId::LEVEL_RogueEncampment));
       if (D2Common::Waypoints::FindWaypointIdByLevelId(eD2LevelId::LEVEL_LutGholein, (int16_t*)&nWaypointId)) {
         D2Common::Waypoints::EnableWaypoint(PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pGame, pUnit), nWaypointId);
       }
@@ -2699,42 +2682,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
     } else if (nNpcClassId == 0xaf) {
       /* Warriv, act 2 back to act 1 */
       PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_RogueEncampment, 5);
-      return 0;
-    } else if (nNpcClassId == 0xd2) {
-      /* Meshif, act 2 to act 3 */
-      if (static_cast<uint32_t>(pQState) || !D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheSevenTombs, eD2QuestState::QUESTSTATE_Completed)) {
-        return 0;
-      }
-
-      PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_KurastDocktown, 0);
-      Quests::QUESTS::QUEST_ProcessActTransition(pGame, pUnit, pNpc, static_cast<int32_t>(eD2LevelId::LEVEL_KurastDocktown), static_cast<int32_t>(eD2LevelId::LEVEL_LutGholein));
-      if (D2Common::Waypoints::FindWaypointIdByLevelId(eD2LevelId::LEVEL_KurastDocktown, (int16_t*)&nWaypointId)) {
-        D2Common::Waypoints::EnableWaypoint(PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pGame, pUnit), nWaypointId);
-      }
-      return 0;
-    } else if (nNpcClassId == 0x108) {
-      /* Meshif, act 3 back to act 2 */
-      if (!static_cast<uint32_t>(pQState)) {
-        PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_LutGholein, 5);
-      }
-      return 0;
-    } else if (nNpcClassId == 0x16f) {
-      /* Tyrael, act 4 to act 5 */
-      if (static_cast<uint32_t>(pQState) || !pGame->bExpansion || !D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed)) {
-        return 0;
-      }
-
-      PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_Harrogath, 0);
-      Quests::QUESTS::QUEST_ProcessActTransition(pGame, pUnit, pNpc, static_cast<int32_t>(eD2LevelId::LEVEL_Harrogath), static_cast<int32_t>(eD2LevelId::LEVEL_ThePandemoniumFortress));
-      if (D2Common::Waypoints::FindWaypointIdByLevelId(eD2LevelId::LEVEL_Harrogath, (int16_t*)&nWaypointId)) {
-        D2Common::Waypoints::EnableWaypoint(PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pGame, pUnit), nWaypointId);
-      }
-      return 0;
-    } else if (nNpcClassId == 0x208) {
-      /* Cain, act 5 back to act 4 */
-      if (!static_cast<uint32_t>(pQState)) {
-        PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_ThePandemoniumFortress, 5);
-      }
       return 0;
     }
 

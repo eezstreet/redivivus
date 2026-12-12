@@ -13,6 +13,7 @@
 #define QCUSTOM_CAIN_DECIPHERED 8 // Akara deciphered the scroll
 #define QCUSTOM_CAIN_REPORTED 9   // Akara took the report and gave the reward
 #define QCUSTOM_WARRIV_GREETED 10 // Warriv said his first words to the player
+#define QCUSTOM_RESPEC_USED 11    // Akara reset the player's stats and skills
 #define QCUSTOM_CAIN_RESCUED 3    // Deckard Cain was freed from the gibbet in Tristram
 
 namespace D2Game::Quests::Defs {

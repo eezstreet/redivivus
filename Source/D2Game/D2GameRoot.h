@@ -15,7 +15,6 @@
 // Forward declarations
 struct D2ClientStrc;
 struct D2DrlgActStrc;
-struct D2QuestDataStrc;
 struct D2RoomStrc;
 struct D2StatListExStrc;
 struct D2UnitStrc;
@@ -52,11 +51,8 @@ void __fastcall nullsub_B(::SGAMEDATA * pGame, struct D2UnitStrc * pAttacker, st
 // Task queue: calculates time until next scheduled task. Enters critical section for task slot (nParam & 0x1F), reads first task timestamp from priority queue, and returns delta from current timestamp.
 void __fastcall Q33_SetCompleteForPartyMember(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
 void __fastcall Q03_AutoCompleteIfHighLevel(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
-// A2Q3 - per-party-member cb (Q11_SetTaintedSunRewardOnPartyMember; invoked by Q11_PropagateRewardToParty).
 // For each in-game party member not already Completed/RewardAwaits, mark their record JustCompleted + RewardAwaits
 // so partymates near the destroyed altar also get the Tainted-Sun reward credit.
-void __fastcall Q11_SetTaintedSunRewardOnPartyMember(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
-uint8_t __fastcall Q11_OnEndCallback(::SGAMEDATA * pGame, struct D2QuestDataStrc * pQuestData);
 void __fastcall Q12_SetArcaneCompleteOnPartyMember(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);
 void __fastcall MONSTER_ScheduleEventOnGetHitOrDeath(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, uint32_t dwParam1, int32_t nParam2);
 BOOL __fastcall Q24_PartyMember_SetAbleGoToAct4(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, void * pArg);

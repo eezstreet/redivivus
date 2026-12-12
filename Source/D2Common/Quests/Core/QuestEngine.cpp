@@ -133,6 +133,21 @@ int32_t QUESTENGINE_GetStatus(const D2QuestHostStrc* pHost, uint32_t dwPlayer, c
     return pState->bFinished ? QSTATUS_FINISHED : QSTATUS_ACTIVE;
 }
 
+const D2QuestStateStrc* QUESTENGINE_DialogState(const D2QuestHostStrc* pHost, uint32_t dwPlayer, const D2QuestDefStrc* pDef) {
+    D2QuestPlayerInfoStrc sInfo;
+    memset(&sInfo, 0, sizeof(sInfo));
+    pHost->fpInfo(pHost->pUser, dwPlayer, &sInfo);
+    if (!(pDef->nDifficultyMask & (1 << sInfo.nDifficulty))) {
+        return 0;
+    }
+    D2QuestRecordLogStrc* pLog = GetLog(pHost, dwPlayer, sInfo.nDifficulty);
+    D2QuestRecordStrc* pRec = pLog ? QUESTSTORE_Find(pLog, pDef->dwId) : 0;
+    if (!pRec || pRec->dwState == pDef->aStates[0].dwId) {
+        return QUESTENGINE_RequirementsMet(pHost, dwPlayer, pDef) ? &pDef->aStates[0] : 0;
+    }
+    return QUESTDEF_FindState(pDef, pRec->dwState);
+}
+
 static int32_t EventMatches(int32_t nWantType, int32_t nWantA, int32_t nWantB, const D2QuestEventStrc* pEvent) {
     return nWantType == pEvent->nType
         && (nWantA == D2QUEST_ANY || nWantA == pEvent->nA)
@@ -319,6 +334,19 @@ int32_t QUESTREQ_QuestActive(const D2QuestCtxStrc* pCtx, int32_t, const char* sz
 
 int32_t QUESTREQ_HasItem(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { return pCtx->pHost->fpHasItem && pCtx->pHost->fpHasItem(pCtx->pHost->pUser, pCtx->dwPlayer, nArg); }
 
+// A count written as a decimal string; 1 when absent, never less than 1.
+static int32_t ParseCount(const char* szArg) {
+    int32_t nCount = 0;
+    for (; szArg && *szArg >= '0' && *szArg <= '9' && nCount < 100000; szArg++) {
+        nCount = nCount * 10 + (*szArg - '0');
+    }
+    return nCount < 1 ? 1 : nCount;
+}
+
+int32_t QUESTREQ_HasItems(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg) {
+    return pCtx->pHost->fpCountItems && pCtx->pHost->fpCountItems(pCtx->pHost->pUser, pCtx->dwPlayer, nArg) >= ParseCount(szArg);
+}
+
 int32_t QUESTREQ_HasFlag(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) {
     return pCtx->pRec && (pCtx->pRec->dwFlags & (uint32_t)nArg) == (uint32_t)nArg;
 }
@@ -333,6 +361,11 @@ void QUESTACT_GiveSkillPoints(D2QuestCtxStrc* pCtx, int32_t nArg, const char*) {
 void QUESTACT_GiveStatPoints(D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { if (pCtx->pHost->fpGivePoints) pCtx->pHost->fpGivePoints(pCtx->pHost->pUser, pCtx->dwPlayer, 1, nArg); }
 void QUESTACT_Reward(D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg) { if (pCtx->pHost->fpReward) pCtx->pHost->fpReward(pCtx->pHost->pUser, pCtx->dwPlayer, szArg ? atoi(szArg) : 0, nArg); }
 void QUESTACT_RemoveItem(D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { if (pCtx->pHost->fpRemoveItem) pCtx->pHost->fpRemoveItem(pCtx->pHost->pUser, pCtx->dwPlayer, nArg); }
+void QUESTACT_TakeItems(D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg) {
+    if (pCtx->pHost->fpTakeItems) {
+        pCtx->pHost->fpTakeItems(pCtx->pHost->pUser, pCtx->dwPlayer, nArg, ParseCount(szArg));
+    }
+}
 void QUESTACT_Message(D2QuestCtxStrc* pCtx, int32_t, const char* szArg) { pCtx->pHost->fpMessage(pCtx->pHost->pUser, pCtx->dwPlayer, szArg); }
 void QUESTACT_Sound(D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { pCtx->pHost->fpSound(pCtx->pHost->pUser, pCtx->dwPlayer, nArg); }
 

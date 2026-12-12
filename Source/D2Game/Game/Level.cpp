@@ -32,7 +32,6 @@
 #include "Source/D2Game/Objects/Objects.h"
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Player/PlayerPets.h"
-#include "Source/D2Game/Quests/A2Q3.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitInactive.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
@@ -59,7 +58,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -370,7 +368,6 @@ static void InitDrlgAct(::SGAMEDATA * pGame, char nActNo) {
 
     D2DrlgActStrc* pDrlgAct = D2Common::DUNGEON::Dungeon::AllocAct(nActNo, pGame->pInitSeed.nSeedLow, 0, pGame, pGame->nDifficulty, pGame->pMemoryPool, townLevelId, nullptr, nullptr);
     pGame->pAct[(uint8_t)nActNo] = pDrlgAct;
-    Quests::QUESTS::A2Q3::Q11_InitTaintedSunForAct(pGame, nActNo);
 }
 
 // Server-side act transition: warps a client's player unit to a destination act/level (e.g. waypoint/portal to another act). No-op in arena levels. Derives the target act from eLevel, lazily initializes the act's DRLG if absent, sets connection state, frees non-expansion pets, clears progressive states, spawns/finds a free room+coords (collision-checked with GetFreeCoordinates), then relinks the unit: clears old room, sends state command, sets client+unit act and pDrlgAct, tells the client to load the act, attaches the spawn room, sets the TELEPORTED flag, updates visibility, and re-manages pets at the new position. Halts via Fog::ErrorManager on failure paths.

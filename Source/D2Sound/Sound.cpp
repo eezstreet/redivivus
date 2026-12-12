@@ -92,8 +92,9 @@ void __fastcall SOUND_ApplyEAXEnvironment(D2SoundEaxEnvironStrc * pEnviron) {
 void __stdcall SOUND_ShutdownDirectSound() {
     gnDirectSoundInitialized = 0;
     Src::D2SoundSmp::SOUNDSMP_SetGlobalVolume(0);
-    SOUND_FreeMusicBuffer();
+    // The sound thread reads the music buffer, so it is stopped before the buffer is freed.
     SOUND_StopSoundThread();
+    SOUND_FreeMusicBuffer();
     SOUND_ReleaseEAXInterfaces();
     if (gpDSoundPrimaryBuffer) {
       gpDSoundPrimaryBuffer->Release();

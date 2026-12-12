@@ -1200,24 +1200,7 @@ bool __fastcall OBJECT_ClientFn_PlayActBossCinematic(D2UnitStrc * pUnit) {
 // Provenance: 1.14d asm 004bdc10.
 // 1.14d mac: 001205dd
 bool __fastcall OBJECT_ClientFn_RiteOfPassageAncients(D2UnitStrc * pUnit) {
-    if (!pUnit || pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
-      D2UnitStrc* const pPlayer = Player::GetPlayerUnit_UI();
-      if (pPlayer && D2Common::QuestRecord::GetQuestState(UI::npcmenu::GetQuestInfo(), eD2Quests::QUEST_RiteOfPassage, eD2QuestState::QUESTSTATE_Completed)
-          && !D2Common::QuestRecord::GetQuestState(UI::npcmenu::GetQuestInfo(), eD2Quests::QUEST_RiteOfPassage, eD2QuestState::QUESTSTATE_Step0x04)) {
-        D2UnitStrc* const pTarget = Player::GetPlayerUnit_UI();
-        const int32_t nDistance = D2Common::Collision::GetCollisionDistance(pUnit, pTarget);
-        if (nDistance < 25) {
-          if (pPlayer->pPath.pDynamicPath) {
-            D2Common::PATH::DynamicPath::ZeroPathPointsSize(pPlayer->pPath.pDynamicPath);
-          }
-
-          UnitMode::UNITMODE_ExecuteSkillAction(eD2UnitModeAction::UNITMODEACTION_ITEM_INTERACT, pPlayer, 2, pUnit->nUnitGUID, 0);
-          D2Common::Units::ChangeAnimMode(pUnit, 2);
-          Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
-        }
-      }
-    }
-
+    (void)pUnit;
     return true;
 }
 
@@ -1301,37 +1284,7 @@ bool __fastcall OBJECT_ClientFn_OperateToOpened(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 001207ee
 bool __fastcall OBJECT_ClientFn_Zoo(D2UnitStrc * pUnit) {
-    int nSpawnY;
-    uint8_t byZooSpawnFlag = UI::QuestLog::QUESTLOG_GetZooSpawnFlag();
-    if (byZooSpawnFlag == '\0') {
-      return true;
-    }
-
-    bool bFoundZooDummy = UI::QuestLog::QUESTLOG_FindZooDummyMonster();
-    if (bFoundZooDummy) {
-      return true;
-    }
-
-    eD2UnitType eUnitType = pUnit->eUnitType;
-    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      nSpawnY = pUnit->pPath.pStaticPath->nPosY;
-    } else if (pUnit->pPath.pDynamicPath) {
-      nSpawnY = D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath);
-    } else {
-      nSpawnY = 0;
-    }
-
-    int nSpawnX;
-    eUnitType = pUnit->eUnitType;
-    if (eUnitType == eD2UnitType::UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
-      nSpawnX = pUnit->pPath.pStaticPath->nPosX;
-    } else if (pUnit->pPath.pDynamicPath) {
-      nSpawnX = D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath);
-    } else {
-      nSpawnX = 0;
-    }
-
-    UI::QuestLog::QUESTLOG_SpawnZooDummyMonsters(nSpawnX, nSpawnY);
+    (void)pUnit;
     return true;
 }
 

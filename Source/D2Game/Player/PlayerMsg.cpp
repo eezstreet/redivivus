@@ -101,7 +101,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -3720,7 +3719,6 @@ eD2ServerIncomingStatus __fastcall SCMD_0x3E_QuestItemPickup(::SGAMEDATA * pGame
       }
     }
 
-    Quests::QUESTS::QUEST_HandleClientQuestMessage(pGame, pUnit, dwQuestUnitGUID);
     eVar1 = eD2ServerIncomingStatus::SERVERSTATUS_OK;
     return (eD2ServerIncomingStatus)eVar1;
 }
@@ -3756,7 +3754,6 @@ eD2ServerIncomingStatus __fastcall SCMD_0x40_RefreshQuestData(::SGAMEDATA * pGam
       return eD2ServerIncomingStatus::SERVERSTATUS_BAD_PARAMS;
     }
 
-    Quests::QUESTS::RefreshQuestDataForUnit(pGame, pUnit);
     Quests::Host::QUESTHOST_SendFullSync(pGame, pUnit);
     return eD2ServerIncomingStatus::SERVERSTATUS_OK;
 }
@@ -4182,8 +4179,7 @@ eD2ServerIncomingStatus __fastcall SCMD_0x58_MarkQuestDone(::SGAMEDATA * pGame, 
 
     int32_t nQuest = pPacket->nQuestId;
     if (nQuest < (int32_t)eD2Quests::QUEST_ActIntroduced) {
-      D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-      D2Common::QuestRecord::SetQuestState(pQuestRecord, (eD2Quests)nQuest, eD2QuestState::QUESTSTATE_BoxGrayed);
+      Quests::Host::QUESTHOST_SetBit(pGame, pUnit, (eD2Quests)nQuest, eD2QuestState::QUESTSTATE_BoxGrayed);
       return eD2ServerIncomingStatus::SERVERSTATUS_OK;
     }
 

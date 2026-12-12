@@ -30,6 +30,8 @@ static void QUESTS_DenOfEvil() {
     QUESTDEF_Credit(&q, QCREDIT_PARTY);
     QUESTDEF_Legacy(&q, 1);  // QUEST_DenOfEvil
     QUESTDEF_State(&q, "start");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x40, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_AKARA, GOSSIP_ACCEPT_DEN);
     QUESTDEF_To(&q, "hunting");
     // Doing the deed before taking the quest counts: the player can still claim the reward.
@@ -38,15 +40,19 @@ static void QUESTS_DenOfEvil() {
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_DEN_CLEARED, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "hunting");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x41, QDLG_OPTION);
     QUESTDEF_Objective(&q, "enter", "3735", QEVENT_ENTER_LEVEL, LEVEL_DEN_OF_EVIL, 1);
     QUESTDEF_OnObjectivesDone(&q, "clearing");
     QUESTDEF_State(&q, "clearing");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x47, QDLG_OPTION);
     QUESTDEF_Objective(&q, "clear", "3736", QEVENT_CUSTOM, QCUSTOM_DEN_CLEARED, 1);
     // "Monsters remaining:" with the number (3739 "One monster left." for the last one), shown once 5 or fewer are left like the original.
     QUESTDEF_ObjectiveValue(&q, "left", "3738", QEVENT_CUSTOM, QCUSTOM_DEN_REMAINING, 5);
     QUESTDEF_Side(&q);
     QUESTDEF_OnObjectivesDone(&q, "report");
     QUESTDEF_State(&q, "report");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x4c, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
     QUESTDEF_LegacyBits(&q, 1 << 1);  // reward awaits
     QUESTDEF_Status(&q, "3740", "3740");
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_AKARA, GOSSIP_CLAIM_DEN);
@@ -75,6 +81,22 @@ static void QUESTS_WarrivIntro() {
     QUESTDEF_Register(&q);
 }
 
+// The free respec Akara gives for the Den of Evil: a quest the player never sees. Clearing the Den leaves its reward waiting
+// (the vanilla bits RewardAwaits and JustCompleted, set by the code that grants it); using it finishes the quest.
+static void QUESTS_FreeRespec() {
+    D2QuestBuilderStrc q;
+    QUESTDEF_Begin(&q, "a1.free_respec", 0, "");
+    QUESTDEF_Hidden(&q);
+    QUESTDEF_Legacy(&q, 41);  // QUEST_Respec
+    QUESTDEF_State(&q, "start");
+    QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_RESPEC_USED, D2QUEST_ANY);
+    QUESTDEF_To(&q, "done");
+    QUESTDEF_State(&q, "done");
+    QUESTDEF_LegacyBits(&q, 1 << 0);
+    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
+    QUESTDEF_Register(&q);
+}
+
 // Sisters' Burial Grounds: Kashya asks for Blood Raven, who waits in the Burial Grounds. The text ids are the vanilla log's
 // (gaQuestDescData_SistersBurialGrounds).
 static void QUESTS_SistersBurialGrounds() {
@@ -84,6 +106,8 @@ static void QUESTS_SistersBurialGrounds() {
     QUESTDEF_Legacy(&q, 2);  // QUEST_SistersBurialGrounds
     QUESTDEF_Require(&q, QUESTREQ_QuestFinished, 0, "a1.den_of_evil");
     QUESTDEF_State(&q, "start");
+    QUESTDEF_Say(&q, NPC_KASHYA, 0x51, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_KASHYA);
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_KASHYA, GOSSIP_ACCEPT_BLOOD_RAVEN);
     QUESTDEF_To(&q, "hunting");
     QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LVL_BURIAL_GROUNDS, D2QUEST_ANY);
@@ -91,21 +115,26 @@ static void QUESTS_SistersBurialGrounds() {
     QUESTDEF_On(&q, QEVENT_KILL, MON_BLOODRAVEN, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "hunting");
+    QUESTDEF_Say(&q, NPC_KASHYA, 0x52, QDLG_OPTION);
     QUESTDEF_Objective(&q, "enter", "3741", QEVENT_ENTER_LEVEL, LVL_BURIAL_GROUNDS, 1);
     QUESTDEF_OnObjectivesDone(&q, "slaying");
     QUESTDEF_On(&q, QEVENT_KILL, MON_BLOODRAVEN, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "slaying");
+    QUESTDEF_Say(&q, NPC_KASHYA, 0x57, QDLG_OPTION);
     QUESTDEF_Status(&q, "3742", "3742");
     QUESTDEF_On(&q, QEVENT_KILL, MON_BLOODRAVEN, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "report");
+    QUESTDEF_Say(&q, NPC_KASHYA, 0x5c, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_KASHYA);
     QUESTDEF_LegacyBits(&q, 1 << 1);  // reward awaits
     QUESTDEF_Status(&q, "3743", "3743");
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_KASHYA, GOSSIP_CLAIM_BLOOD_RAVEN);
     QUESTDEF_Do(&q, QUESTACT_Reward, NPC_KASHYA, "1");  // QREWARD_HIRE_MERC: Kashya's rogue
     QUESTDEF_To(&q, "done");
     QUESTDEF_State(&q, "done");
+    QUESTDEF_Say(&q, NPC_KASHYA, 0x5c, QDLG_OPTION);
     QUESTDEF_LegacyBits(&q, 1 << 0);  // completed
     QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
     QUESTDEF_Register(&q);
@@ -119,6 +148,8 @@ static void QUESTS_SearchForCain() {
     QUESTDEF_Legacy(&q, 4);  // QUEST_TheSearchForCain
     QUESTDEF_Require(&q, QUESTREQ_QuestFinished, 0, "a1.sisters_burial_grounds");
     QUESTDEF_State(&q, "start");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x61, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_ACCEPTED, D2QUEST_ANY);
     QUESTDEF_To(&q, "scroll");
     QUESTDEF_On(&q, QEVENT_ITEM_PICKUP, ITEM_SCROLL_OF_INIFUSS, D2QUEST_ANY);
@@ -128,6 +159,7 @@ static void QUESTS_SearchForCain() {
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_RESCUED, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "scroll");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x63, QDLG_OPTION);
     QUESTDEF_Status(&q, "3744", "3744");
     QUESTDEF_On(&q, QEVENT_ITEM_PICKUP, ITEM_SCROLL_OF_INIFUSS, D2QUEST_ANY);
     QUESTDEF_To(&q, "decipher");
@@ -136,6 +168,8 @@ static void QUESTS_SearchForCain() {
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_RESCUED, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "decipher");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x70, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
     QUESTDEF_Status(&q, "3745", "3745");
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_DECIPHERED, D2QUEST_ANY);
     QUESTDEF_To(&q, "stones");
@@ -144,22 +178,29 @@ static void QUESTS_SearchForCain() {
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_RESCUED, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "stones");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x75, QDLG_OPTION);
     QUESTDEF_Status(&q, "3746", "3746");
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIRN_SOLVED, D2QUEST_ANY);
     QUESTDEF_To(&q, "rescue");
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_RESCUED, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "rescue");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x75, QDLG_OPTION);
     QUESTDEF_LegacyBits(&q, 1 << 4);  // step 4: the stones are solved
     QUESTDEF_Status(&q, "3747", "3747");
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_RESCUED, D2QUEST_ANY);
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "report");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x76, QDLG_SAY);
+    QUESTDEF_Say(&q, NPC_CAIN5, 0x7b, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
+    QUESTDEF_Icon(&q, NPC_CAIN5);
     QUESTDEF_LegacyBits(&q, (1 << 1) | (1 << 13));  // reward awaits, just completed
     QUESTDEF_Status(&q, "3734", "3734");
     QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_CAIN_REPORTED, D2QUEST_ANY);
     QUESTDEF_To(&q, "done");
     QUESTDEF_State(&q, "done");
+    QUESTDEF_Say(&q, NPC_AKARA, 0x76, QDLG_OPTION);
     QUESTDEF_LegacyBits(&q, 1 << 0);  // completed
     QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
     QUESTDEF_Register(&q);
@@ -174,15 +215,20 @@ static void QUESTS_ToolsOfTheTrade() {
     QUESTDEF_Legacy(&q, 3);  // QUEST_ToolsOfTheTrade
     QUESTDEF_Require(&q, QUESTREQ_QuestFinished, 0, "a1.search_for_cain");
     QUESTDEF_State(&q, "start");
+    QUESTDEF_Say(&q, NPC_CHARSI, 0x92, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_CHARSI);
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_CHARSI, GOSSIP_ACCEPT_MALUS);
     QUESTDEF_To(&q, "hunting");
     QUESTDEF_On(&q, QEVENT_ITEM_PICKUP, ITEM_HORADRIC_MALUS, D2QUEST_ANY);
     QUESTDEF_To(&q, "carrying");
     QUESTDEF_State(&q, "hunting");
+    QUESTDEF_Say(&q, NPC_CHARSI, 0x96, QDLG_OPTION);
     QUESTDEF_Status(&q, "3755", "3755");
     QUESTDEF_On(&q, QEVENT_ITEM_PICKUP, ITEM_HORADRIC_MALUS, D2QUEST_ANY);
     QUESTDEF_To(&q, "carrying");
     QUESTDEF_State(&q, "carrying");
+    QUESTDEF_Say(&q, NPC_CHARSI, 0xa3, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_CHARSI);
     QUESTDEF_Status(&q, "3756", "3756");
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_CHARSI, GOSSIP_GIVE_MALUS);
     QUESTDEF_If(&q, QUESTREQ_HasItem, ITEM_CODE_HDM, "");
@@ -235,6 +281,8 @@ static void QUESTS_SistersToTheSlaughter() {
     QUESTDEF_Credit(&q, QCREDIT_PARTY);
     QUESTDEF_Legacy(&q, 6);  // QUEST_SistersToTheSlaughter
     QUESTDEF_State(&q, "start");
+    QUESTDEF_Say(&q, NPC_CAIN5, 0xa6, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_CAIN5);
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_CAIN5, GOSSIP_ACCEPT_ANDARIEL);
     QUESTDEF_To(&q, "hunting");
     QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LVL_CATACOMBS1, D2QUEST_ANY);
@@ -245,6 +293,7 @@ static void QUESTS_SistersToTheSlaughter() {
     QUESTDEF_Do(&q, QUESTACT_Reward, 0, "3");  // QREWARD_ACT_CLEARED
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "hunting");
+    QUESTDEF_Say(&q, NPC_CAIN5, 0xa7, QDLG_OPTION);
     QUESTDEF_Status(&q, "3758", "3758");
     QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LVL_CATACOMBS4, D2QUEST_ANY);
     QUESTDEF_To(&q, "lair");
@@ -252,11 +301,16 @@ static void QUESTS_SistersToTheSlaughter() {
     QUESTDEF_Do(&q, QUESTACT_Reward, 0, "3");
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "lair");
+    QUESTDEF_Say(&q, NPC_CAIN5, 0xad, QDLG_OPTION);
     QUESTDEF_Status(&q, "3759", "3759");
     QUESTDEF_On(&q, QEVENT_KILL, MON_ANDARIEL, D2QUEST_ANY);
     QUESTDEF_Do(&q, QUESTACT_Reward, 0, "3");
     QUESTDEF_To(&q, "report");
     QUESTDEF_State(&q, "report");
+    QUESTDEF_Say(&q, NPC_CAIN5, 0xb8, QDLG_SAY);
+    QUESTDEF_Say(&q, NPC_WARRIV, 0xb7, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_CAIN5);
+    QUESTDEF_Icon(&q, NPC_WARRIV);
     QUESTDEF_LegacyBits(&q, (1 << 1) | (1 << 13));  // reward awaits, just completed
     QUESTDEF_Status(&q, "3760", "3760");
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_WARRIV1, GOSSIP_WARRIV_ACT2);
@@ -274,6 +328,7 @@ void QUESTDEFS_RegisterAct1() {
     QUESTS_ForgottenTower();
     QUESTS_SistersToTheSlaughter();
     QUESTS_WarrivIntro();
+    QUESTS_FreeRespec();
     QUESTS_DenOfEvil();
 }
 

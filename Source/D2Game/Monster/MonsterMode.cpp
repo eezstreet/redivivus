@@ -79,7 +79,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -125,7 +124,6 @@
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Game/Event/Dispatch/Monster.h"
-#include "Source/D2Game/Quests/Quests/Quest40.h"
 #include "Source/D2Headers/d2_pool.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2MonsterPathParamStrc) == 0x24, "D2_NEW_AT(D2MonsterPathParamStrc): the 32-bit layout must be the 0x24 bytes 1.14d allocates");
@@ -452,18 +450,12 @@ void __stdcall SERVER_ITEM_DecideDrops(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
               }
             }
             if (pAttacker && pAttacker->eUnitType == eD2UnitType::UNIT_PLAYER) {
-              pBitBuffer = Quests::QUESTS::GetQuestBitBuffer(pGame, pAttacker);
-              if (pBitBuffer) {
-                bQuestFinished = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, eD2QuestState::QUESTSTATE_FinishedInPreviousGame);
-                if (bQuestFinished != 1) {
-                  _bHasCurseState = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, eD2QuestState::QUESTSTATE_RewardAwaits);
-                  if (_bHasCurseState != 1) {
-                    _bHasCurseState = D2Common::QuestRecord::GetQuestState(pBitBuffer, (eD2Quests)pMonStats->TCQuestId, (eD2QuestState)(uint8_t)pMonStats->TCQuestCP);
-                    if (_bHasCurseState != 1) {
-                      nSelectedTC_00 = pMonStats->TreasureClass[nDifficulty].TreasureClass4;
-                    }
-                  }
-                }
+              // The quest treasure class drops until the quest is finished, its reward is waiting, or the quest's TCQuestCP state is reached.
+              const eD2Quests eTcQuest = (eD2Quests)pMonStats->TCQuestId;
+              if (!Quests::QUESTS::QUEST_HasState(pGame, pAttacker, eTcQuest, eD2QuestState::QUESTSTATE_FinishedInPreviousGame)
+                  && !Quests::QUESTS::QUEST_HasState(pGame, pAttacker, eTcQuest, eD2QuestState::QUESTSTATE_RewardAwaits)
+                  && !Quests::QUESTS::QUEST_HasState(pGame, pAttacker, eTcQuest, (eD2QuestState)(uint8_t)pMonStats->TCQuestCP)) {
+                nSelectedTC_00 = pMonStats->TreasureClass[nDifficulty].TreasureClass4;
               }
             }
           }

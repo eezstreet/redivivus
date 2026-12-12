@@ -34,7 +34,7 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataMonsterStrc) == 0x60, "D2
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitStrc) == 0xf4, "D2_NEW_AT(D2UnitStrc): the 32-bit layout must be the 0xf4 bytes 1.14d allocates");
 
-static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataPlayerStrc) == 0x170, "D2_NEW_AT(D2UnitDataPlayerStrc): the 32-bit layout is the 0x16c bytes 1.14d allocates plus Redivivus' pQuestStore");
+static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataPlayerStrc) == 0x164, "D2_NEW_AT(D2UnitDataPlayerStrc): the 32-bit layout is the 0x16c bytes 1.14d allocates, less the quest bit buffers, plus Redivivus' pQuestStore");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2StaticPathStrc) == 0x20, "D2_NEW_AT(D2StaticPathStrc): the 32-bit layout must be the 0x20 bytes 1.14d allocates");
 
@@ -1657,8 +1657,6 @@ void __stdcall AllocPlayerData(D2UnitStrc * pUnit) {
       pUnitDataPlayer->pQuestStore = (D2QuestStoreStrc*)D2_ALLOC_POOL_AT(pUnit->pMemory, sizeof(D2QuestStoreStrc), ".\\UNITS\\Units.cpp", 0xf53);
       D2Common::QuestStore::QUESTSTORE_Clear(pUnitDataPlayer->pQuestStore);
       for (iActIdx = 0; iActIdx < 3; iActIdx++) {
-        pQuestBuf = (D2BitBufferStrc*)QuestRecord::CreateBitBuffer(GetMemPool(pUnit));
-        pUnit->pUnitData.pUnitDataPlayer->pQuestRecord[iActIdx] = pQuestBuf;
         pWaypoint = (D2WaypointStrc*)Waypoints::Alloc(GetMemPool(pUnit));
         pUnit->pUnitData.pUnitDataPlayer->pWaypoint[iActIdx] = pWaypoint;
       }
@@ -1684,17 +1682,9 @@ void __stdcall FreePlayerData(D2PoolManagerStrc * pMemory, D2UnitStrc * pUnit) {
         exit(-1);
       }
 
-      iActIdx = 0x1c;
-      do {
-#if D2_ARCH_X86
-        QuestRecord::FreeQuestRecordPool(pMemory, *(D2BitBufferStrc**)(pUnit->pUnitData.pUnitDataPlayer->szCharName + iActIdx - 0xc));
-        Waypoints::Free(pMemory, *(D2WaypointStrc**)(pUnit->pUnitData.pUnitDataPlayer->szCharName + iActIdx));
-#elif D2_ARCH_X64 || D2_ARCH_ARM64
-        QuestRecord::FreeQuestRecordPool(pMemory, pUnit->pUnitData.pUnitDataPlayer->pQuestRecord[(iActIdx - 0x1c) / 4]);
-        Waypoints::Free(pMemory, pUnit->pUnitData.pUnitDataPlayer->pWaypoint[(iActIdx - 0x1c) / 4]);
-#endif
-        iActIdx += 4;
-      } while (iActIdx < 0x28);
+      for (iActIdx = 0; iActIdx < 3; iActIdx++) {
+        Waypoints::Free(pMemory, pUnit->pUnitData.pUnitDataPlayer->pWaypoint[iActIdx]);
+      }
 
       Txt::Cube::FIELDTBLS_FreePlayerData_STUB(pUnit);
       if (pUnit->pUnitData.pUnitDataPlayer->pQuestStore) {

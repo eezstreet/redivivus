@@ -23,7 +23,7 @@ static int32_t Finish(uint8_t* pOut, int32_t n) {
 }
 
 int32_t QUESTWIRE_BuildRecord(const D2QuestRecordStrc* pRec, uint8_t* pOut, int32_t nCap) {
-    if (nCap < 3 + 4 + 4 + 1 + 1 + 2 * D2QUEST_MAX_OBJECTIVES + 8) {
+    if (nCap < 3 + 4 + 4 + 1 + 1 + 2 * D2QUEST_MAX_OBJECTIVES + 12) {
         return 0;
     }
 
@@ -38,6 +38,7 @@ int32_t QUESTWIRE_BuildRecord(const D2QuestRecordStrc* pRec, uint8_t* pOut, int3
     }
     n = PutU32(pOut, n, pRec->dwStarted);
     n = PutU32(pOut, n, pRec->dwFinished);
+    n = PutU32(pOut, n, pRec->dwFlags);
     return Finish(pOut, n);
 }
 
@@ -58,6 +59,29 @@ int32_t QUESTWIRE_BuildNotify(int32_t nKind, uint32_t dwQuest, uint8_t* pOut, in
     return Finish(pOut, n);
 }
 
+int32_t QUESTWIRE_BuildBits(int32_t nWhich, const uint8_t* pBits, int32_t nBits, uint8_t* pOut, int32_t nCap) {
+    if (nBits < 0 || nBits > 255 || nCap < 6 + nBits) {
+        return 0;
+    }
+    int32_t n = Head(pOut, QSUB_BITS);
+    n = PutU8(pOut, n, (uint32_t)nWhich);
+    n = PutU8(pOut, n, (uint32_t)nBits);
+    for (int32_t i = 0; i < nBits; i++) {
+        n = PutU8(pOut, n, pBits[i]);
+    }
+    return Finish(pOut, n);
+}
+
+int32_t QUESTWIRE_ReadBits(const uint8_t* pPacket, int32_t nSize, int32_t* pnWhich, const uint8_t** ppBits, int32_t* pnBits) {
+    if (nSize < 6 || pPacket[0] != D2QUEST_PACKET_ID || (int32_t)GetU16(pPacket + 1) != nSize || pPacket[3] != QSUB_BITS || nSize != 6 + pPacket[5]) {
+        return 0;
+    }
+    *pnWhich = pPacket[4];
+    *pnBits = pPacket[5];
+    *ppBits = pPacket + 6;
+    return 1;
+}
+
 int32_t QUESTWIRE_Apply(D2QuestRecordLogStrc* pLog, const uint8_t* pPacket, int32_t nSize, int32_t* pnKind, uint32_t* pdwQuest) {
     if (nSize < 4 || pPacket[0] != D2QUEST_PACKET_ID || (int32_t)GetU16(pPacket + 1) != nSize) {
         return 0;
@@ -69,6 +93,9 @@ int32_t QUESTWIRE_Apply(D2QuestRecordLogStrc* pLog, const uint8_t* pPacket, int3
         case QSUB_CLEAR:
             pLog->nNumRecords = 0;
             return QSUB_CLEAR;
+
+        case QSUB_BITS:
+            return QSUB_BITS;  // opaque to the log: QUESTWIRE_ReadBits
 
         case QSUB_NOTIFY:
             if (nBody < 5) {
@@ -83,7 +110,7 @@ int32_t QUESTWIRE_Apply(D2QuestRecordLogStrc* pLog, const uint8_t* pPacket, int3
                 return 0;
             }
             const int32_t nCounters = p[9];
-            if (nCounters > D2QUEST_MAX_OBJECTIVES || nBody != 10 + 2 * nCounters + 8) {
+            if (nCounters > D2QUEST_MAX_OBJECTIVES || nBody != 10 + 2 * nCounters + 12) {
                 return 0;
             }
             D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Ensure(pLog, GetU32(p));
@@ -98,6 +125,7 @@ int32_t QUESTWIRE_Apply(D2QuestRecordLogStrc* pLog, const uint8_t* pPacket, int3
             }
             pRec->dwStarted = GetU32(p + 10 + 2 * nCounters);
             pRec->dwFinished = GetU32(p + 14 + 2 * nCounters);
+            pRec->dwFlags = GetU32(p + 18 + 2 * nCounters);
             return QSUB_RECORD;
         }
     }

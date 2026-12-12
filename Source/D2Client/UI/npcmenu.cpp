@@ -1,5 +1,7 @@
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/npcmenu.h"
+#include "Source/D2Common/Quests/Core/QuestBits.h"
+#include "Source/D2Client/UI/QuestView.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
@@ -3662,9 +3664,9 @@ void __stdcall NPCMENU_SelectRandomDialogOption(D2NPCSpeechStrc * pSpeech) {
             return;
           }
 
-          if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, pSpeech->pBank[*pnGossip].eQuest, eD2QuestState::QUESTSTATE_Completed) == pSpeech->pBank[*pnGossip].nQuestCompleted) {
+          if (NPCMENU_HasQuestState(pSpeech->pBank[*pnGossip].eQuest, eD2QuestState::QUESTSTATE_Completed) == pSpeech->pBank[*pnGossip].nQuestCompleted) {
             if (pSpeech->pBank == gaNpcSpeechBank_725cb0 && pSpeech->pBank[*pnGossip].wStringId == 0xff
-                && D2Common::QuestRecord::GetQuestState(gNpcMenuState.pGameQuestRecord, eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_JustCompleted) == 1) {
+                && NPCMENU_HasGameQuestState(eD2Quests::QUEST_TheArcaneSanctuary, eD2QuestState::QUESTSTATE_JustCompleted) == 1) {
               *pnGossip = 2;
             }
             return;
@@ -3788,11 +3790,11 @@ static int32_t __stdcall NPCMENU_CheckQuestDependentCallbacks(D2NpcQuestCallback
       D2NpcQuestCallbackEntry* pEntry = &pCallbackTable[i];
       if (pEntry->nNpcClassId == nNpcClassId) {
         if (pEntry->bCheckState) {
-          if (D2Common::QuestRecord::GetQuestState(pBitBuffer, static_cast<eD2Quests>(pEntry->nQuestId), static_cast<eD2QuestState>(pEntry->nQuestFlag))) {
+          if (NPCMENU_HasQuestState(static_cast<eD2Quests>(pEntry->nQuestId), static_cast<eD2QuestState>(pEntry->nQuestFlag))) {
             nResult = pEntry->pfnCallback();
           }
         } else {
-          if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, static_cast<eD2Quests>(pEntry->nQuestId), static_cast<eD2QuestState>(pEntry->nQuestFlag))) {
+          if (!NPCMENU_HasQuestState(static_cast<eD2Quests>(pEntry->nQuestId), static_cast<eD2QuestState>(pEntry->nQuestFlag))) {
             nResult = pEntry->pfnCallback();
           }
         }
@@ -4319,9 +4321,24 @@ void __fastcall NPCMENU_SetTransactionMode(D2GSPacketSrv0x50 * pMsg) {
     gNpcMenuState.bTransactionMode2 = pMsg->nMessageType;
 }
 
+void __fastcall NPCMENU_ReadPlayerQuestRecord(const uint8_t * pQuestBits) {
+    (void)pQuestBits;  // the registry log answers the quest bits now
+}
+
+// The one place the client asks the vanilla quest bits the server sent (the player's, or the game's). Every reader goes through here.
+BOOL __fastcall NPCMENU_HasQuestState(eD2Quests eQuest, eD2QuestState eState) {
+    return D2Common::QuestBits::QUESTBITS_Get(UI::QuestView::QUESTVIEW_GetLog(), (int32_t)eQuest, (int32_t)eState) == 1;
+}
+
+BOOL __fastcall NPCMENU_HasGameQuestState(eD2Quests eQuest, eD2QuestState eState) {
+    (void)eQuest;
+    (void)eState;
+    return 0;  // the one game-wide bit a reader asked for (Act 2) went with the acts
+}
+
 // 1.14d mac: 000c65eb
 void __fastcall NPCMENU_ReadGameQuestRecord(uint8_t * pQuestBits) {
-    D2Common::QuestRecord::ReadQuestRecordFromBuffer(gNpcMenuState.pGameQuestRecord, (char*)pQuestBits, 0x60, 0);
+    (void)pQuestBits;
 }
 
 // JMP thunk; HandleItemInShop passes the shop NPC, which it ignores.
@@ -4572,7 +4589,7 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
             memset(pszBuffer, 0, 2 * sizeof(*pszBuffer));
             return 1;
           }
-          *pTransactionCost = D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) ? 0 : 100;
+          *pTransactionCost = NPCMENU_HasQuestState(eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) ? 0 : 100;
           nStrTableId = 0xd04;
           break;
 
@@ -5678,7 +5695,7 @@ void __stdcall NPCMENU_OpenInteractionDialog() {
         }
       } else if (nStringId == 0xfb4) {
         BOOL bChargeForIdentify = FALSE;
-        if (!D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) && !D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+        if (!NPCMENU_HasQuestState(eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) && !NPCMENU_HasQuestState(eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits)) {
           bChargeForIdentify = TRUE;
         }
 
@@ -5702,12 +5719,12 @@ void __stdcall NPCMENU_OpenInteractionDialog() {
           continue;
         }
       } else if (nStringId == 0x2ba0) {
-        if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed)) {
+        if (NPCMENU_HasQuestState(eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed)) {
           continue;
         }
 
-        if (D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits) != 1) {
-          if (GAME::Game::GetDificulity() != eD2Difficulty::DIFFICULTY_HELL || D2Common::QuestRecord::GetQuestState(gNpcMenuState.pBitBuffer, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)) {
+        if (NPCMENU_HasQuestState(eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits) != 1) {
+          if (GAME::Game::GetDificulity() != eD2Difficulty::DIFFICULTY_HELL || NPCMENU_HasQuestState(eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits)) {
             continue;
           }
         }
@@ -6981,8 +6998,8 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     BOOL bMonInteractFlag;
     D2UnitStrc* pPlayerUnit_lcl;
     int32_t nLine;
+    (void)pQuestBuffer;  // the player's quest bits arrive over the quest sync packet (NPCMENU_ReadPlayerQuestRecord)
     if (nUpdateType == 6) {
-      D2Common::QuestRecord::ReadQuestRecordFromBuffer(gNpcMenuState.pBitBuffer, pQuestBuffer, 0x60, 0);
       return;
     }
 

@@ -613,6 +613,12 @@ void __fastcall ParsePresetsOfDrlgFile(D2DrlgFileStrc * pFile, D2PoolManagerStrc
     static char * gpD2DrlgFileBuffer = (char*)"HDM"; D2_STATIC_GUARD(gpD2DrlgFileBuffer, "D2Common::Drlg::Preset::ParsePresetsOfDrlgFile::gpD2DrlgFileBuffer");
 
     int32_t* pData = (int32_t*)Fog::Src::ArchiveFile::D2FILE_AllocAndLoadD2File(pMemory, pBuffer, nullptr, ".\\DRLG\\Preset.cpp", 0x300);
+    if (!pData) {
+      // A level's file list names a .ds1 that is not in the MPQs or beside the exe (with -direct).
+      Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"DRLG: cannot load the level file '%s'", pBuffer);
+      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x300);
+      exit(-1);
+    }
     pFile->pDS1File = pData;
     uint32_t nAct = 0;
     int nVersion = *pData++;

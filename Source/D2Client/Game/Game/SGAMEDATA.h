@@ -22,8 +22,6 @@ struct D2InactiveUnitListStrc;
 struct D2ObjectControlSub0x1110;
 struct D2ObjectRngStrc;
 struct D2PoolManagerStrc;
-struct D2QuestDataStrc;
-struct D2QuestTimerStrc;
 struct D2TimerListStrc;
 struct D2TimerStrc;
 struct D2UnitNodeStrc;
@@ -107,20 +105,6 @@ struct D2ObjectRngShrines {
 };
 
 #endif // D2_DEFINED_D2ObjectRngShrines
-#ifndef D2_DEFINED_D2QuestControlStrc
-#define D2_DEFINED_D2QuestControlStrc
-struct D2QuestControlStrc {
-    /* 0x00 */ struct D2QuestDataStrc * pQuestData;
-    /* 0x04 */ BOOL bExecuting;
-    /* 0x08 */ BOOL bPickedSet;
-    /* 0x0C */ struct D2BitBufferStrc * pQuestFlags;
-    /* 0x10 */ struct D2QuestTimerStrc * pTimer;
-    /* 0x14 */ int nTickcount;
-    /* 0x18 */ D2SeedStrc sSeed;
-    /* 0x20 */ uint8_t nEventId;
-};
-
-#endif // D2_DEFINED_D2QuestControlStrc
 #ifndef D2_DEFINED_D2TimerQueueStrc
 #define D2_DEFINED_D2TimerQueueStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2TimerQueueStrc {
@@ -176,7 +160,7 @@ struct SGAMEDATA : public TSHashObject<SGAMEDATA, HASHKEY_NONE> {
     /* 0x00EC */ uint32_t dwMonSeed;
     /* 0x00F0 */ struct D2MonsterRegionStrc * pMonsterRegion[1024];
     /* 0x10F0 */ struct D2ObjectControlStrc * pObjectControl;
-    /* 0x10F4 */ struct D2QuestControlStrc * pQuestControl;
+    /* 0x10F4 */ void * pReserved10F4; // the vanilla quest control lived here; the slot stays so the layout holds
     /* 0x10F8 */ struct D2UnitNodeStrc * pUnitNodes[10];
     /* 0x1120 */ struct D2UnitStrc * pUnitList[5][128]; // per unit type (player, monster, object, missile, item), 128 GUID hash buckets each; asm: memset/lea per type at +0x1120+type*0x200
     /* 0x1B20 */ struct D2UnitStrc * pWarpTileList;

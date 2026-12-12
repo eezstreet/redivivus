@@ -1,6 +1,5 @@
 #include "Source/Fog/Skills.h"
 #include "Source/D2Client/Unit/Item.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Headers/d2_platform.h"
 
 #ifndef RECON_FPTD_fnSkillCalcMethod

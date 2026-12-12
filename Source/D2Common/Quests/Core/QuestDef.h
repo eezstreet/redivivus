@@ -56,6 +56,11 @@ void QUESTDEF_Difficulties(D2QuestBuilderStrc* pB, int32_t nMask);
 void QUESTDEF_Require(D2QuestBuilderStrc* pB, fpQuestPredicate fpFunc, int32_t nArg, const char* szArg);
 
 void QUESTDEF_State(D2QuestBuilderStrc* pB, const char* szKey);
+// What an NPC says, or offers, while the quest is in the state being declared (see D2QuestDialogStrc). For a quest
+// that is not started, put them in the first state: they show once its requirements are met.
+void QUESTDEF_Say(D2QuestBuilderStrc* pB, int32_t nNpc, int32_t nString, int32_t nKind);
+// The NPC shows the exclamation mark over its head in the state being declared.
+void QUESTDEF_Icon(D2QuestBuilderStrc* pB, int32_t nNpc);
 void QUESTDEF_Status(D2QuestBuilderStrc* pB, const char* szStatusKey, const char* szTextKey);
 void QUESTDEF_Finished(D2QuestBuilderStrc* pB, int32_t nOutcome);
 void QUESTDEF_Objective(D2QuestBuilderStrc* pB, const char* szKey, const char* szTextKey, int32_t nEvent, int32_t nA, int32_t nTarget);

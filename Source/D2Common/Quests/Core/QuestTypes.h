@@ -14,6 +14,8 @@
 #define D2QUEST_MAX_OBJECTIVES 6      // objectives per state
 #define D2QUEST_MAX_ACTIONS 4         // actions per transition
 #define D2QUEST_MAX_REQUIREMENTS 6    // start requirements per quest
+#define D2QUEST_MAX_DIALOG 8          // lines of NPC dialog per state
+#define D2QUEST_MAX_ICONS 2           // NPCs that show the quest mark per state
 #define D2QUEST_MAX_RECORDS 96        // records in a player's log, per difficulty
 #define D2QUEST_MAX_PARTY 8           // players one event can credit
 #define D2QUEST_UNKNOWN_BYTES 32      // saved fields of a record that this build does not understand, kept verbatim
@@ -153,6 +155,17 @@ struct D2QuestTransitionStrc {
     uint32_t dwTo;
 };
 
+// One line an NPC has for the player while a quest is in a state: spoken when the NPC is talked to (QDLG_SAY), or a
+// choice in the NPC's menu (QDLG_OPTION). nString is the line's string index; choosing an option raises QEVENT_GOSSIP
+// with that index.
+#define QDLG_SAY 0
+#define QDLG_OPTION 2
+struct D2QuestDialogStrc {
+    int32_t nNpc;                          // monster class of the NPC
+    int32_t nString;
+    int32_t nKind;                         // QDLG_
+};
+
 struct D2QuestStateStrc {
     const char* szKey;
     uint32_t dwId;
@@ -170,6 +183,10 @@ struct D2QuestStateStrc {
     int32_t nNumDoneActions;
     D2QuestActionStrc aOnEnter[D2QUEST_MAX_ACTIONS];
     int32_t nNumOnEnter;
+    D2QuestDialogStrc aDialog[D2QUEST_MAX_DIALOG];
+    int32_t nNumDialog;
+    int32_t aIconNpc[D2QUEST_MAX_ICONS];   // NPCs that show the exclamation mark in this state
+    int32_t nNumIcons;
     int32_t nLegacyBits;                   // vanilla quest bits (1 << eD2QuestState) the game keeps in step with this state, for what still reads them
 };
 
@@ -212,6 +229,10 @@ struct D2QuestHostStrc {
     // Items by item code (the four characters of items.txt packed into a dword, as the vanilla code writes them).
     int32_t (*fpHasItem)(void* pUser, uint32_t dwPlayer, int32_t nItemCode);
     void (*fpRemoveItem)(void* pUser, uint32_t dwPlayer, int32_t nItemCode);
+    // How many of the item the player can hand over (stacks count by quantity), and taking exactly nCount of them. The
+    // game decides which of the player's items count; fpTakeItems takes all nCount or nothing, and returns 1 if it did.
+    int32_t (*fpCountItems)(void* pUser, uint32_t dwPlayer, int32_t nItemCode);
+    int32_t (*fpTakeItems)(void* pUser, uint32_t dwPlayer, int32_t nItemCode, int32_t nCount);
 };
 
 #define QREWARD_HIRE_MERC 1   // nArg = the npc class that offers the mercenary

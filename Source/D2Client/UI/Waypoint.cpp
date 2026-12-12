@@ -211,7 +211,7 @@ static void Waypoint_SetWaypointArea(int32_t nAct) {
       case 4:
         eQuestState = eD2QuestState::QUESTSTATE_Completed;
       eQuestId = eD2Quests::QUEST_AbleGoToAct5;
-      bQuestComplete = D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eQuestState);
+      bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
       if (!bQuestComplete) {
         nAct = 3;
       }
@@ -219,7 +219,7 @@ static void Waypoint_SetWaypointArea(int32_t nAct) {
       case 3:
         eQuestState = eD2QuestState::QUESTSTATE_Completed;
       eQuestId = eD2Quests::QUEST_AbleGoToAct4;
-      bQuestComplete = D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eQuestState);
+      bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
       if (!bQuestComplete) {
         nAct = 2;
       }
@@ -232,7 +232,7 @@ static void Waypoint_SetWaypointArea(int32_t nAct) {
 
     eQuestState = eD2QuestState::QUESTSTATE_Completed;
     eQuestId = eD2Quests::QUEST_AbleGoToAct3;
-    bQuestComplete = D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eQuestState);
+    bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
     if (!bQuestComplete) {
       nAct = 1;
     }
@@ -240,7 +240,7 @@ static void Waypoint_SetWaypointArea(int32_t nAct) {
     check_act2_access:
     eQuestState = eD2QuestState::QUESTSTATE_Completed;
     eQuestId = eD2Quests::QUEST_AbleGoToAct2;
-    bQuestComplete = D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eQuestId, eQuestState);
+    bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
     if (!bQuestComplete) {
       nAct = 0;
     }
@@ -373,22 +373,22 @@ void __stdcall DRAW_UI_Waypoint() {
         uint8_t bUnlocked = 1;
         switch (nAct) {
           case 1:
-            if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct2, eD2QuestState::QUESTSTATE_Completed)) {
+            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_AbleGoToAct2, eD2QuestState::QUESTSTATE_Completed)) {
               bUnlocked = 0;
             }
             break;
           case 2:
-            if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
+            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
               bUnlocked = 0;
             }
             break;
           case 3:
-            if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_AbleGoToAct4, eD2QuestState::QUESTSTATE_Completed)) {
+            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_AbleGoToAct4, eD2QuestState::QUESTSTATE_Completed)) {
               bUnlocked = 0;
             }
             break;
           case 4:
-            if (!D2Common::QuestRecord::GetQuestState(npcmenu::GetQuestInfo(), eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed)) {
+            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed)) {
               bUnlocked = 0;
             }
             if (!Fog::D2CheckExpansionGame() || !GAME::Game::CLIENT_CheckExpansion()) {

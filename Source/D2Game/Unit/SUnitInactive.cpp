@@ -46,8 +46,6 @@
 #include "Source/D2Game/Objects/Objects.h"
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A4Q2.h"
-#include "Source/D2Game/Quests/A5Q3.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
@@ -78,7 +76,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -600,7 +597,6 @@ static void __stdcall SUNITINACTIVE_DeactivateMonster(::SGAMEDATA * pGame, D2Uni
 
     if (Monsters::CheckMonsterType(pUnit, 1)) {
       pInactiveRec->nTypeFlags |= 1;
-      Quests::QUESTS::QUEST_OnGoldenBirdCouncilKilled(pGame, pUnit);
     }
 
     if (Monsters::CheckMonsterType(pUnit, 0x10)) {
@@ -680,10 +676,6 @@ static void __stdcall SUNITINACTIVE_RoomInitMonsters(::SGAMEDATA * pGame, D2Room
 
     D2InactiveMonsterRecordStrc* pNext = pList->pInactiveMonsters;
     BOOL bSealsActivated = 0;
-    if (D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom) == eD2LevelId::LEVEL_ChaosSanctuary && Quests::QUESTS::A4Q2::Q27_GetAllSealsActivated(pGame)) {
-      bSealsActivated = 1;
-    }
-
     while (pNext) {
       D2InactiveMonsterRecordStrc* pRecord = pNext;
       pNext = pRecord->pNext;

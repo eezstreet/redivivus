@@ -9,7 +9,6 @@
 #include "Source/D2Game/Game/Clients.data.h"
 #include "Source/D2Game/Game/Task.data.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
-#include "Source/D2Game/Quests/A2Q3.h"
 
 namespace D2Game {
 
@@ -82,13 +81,13 @@ void __fastcall nullsub_B(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2UnitStr
 // 1.14d mac: 00218f12
 void __fastcall Q03_AutoCompleteIfHighLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_Completed);
+    D2QuestBitsStrc pBitBuffer = Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit);
+    BOOL BVar1 = Quests::QUESTS::QUESTBITS_Get(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_Completed);
     if (BVar1 == 1) {
       return;
     }
 
-    BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits);
+    BVar1 = Quests::QUESTS::QUESTBITS_Get(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits);
     if (BVar1 == 1) {
       return;
     }
@@ -98,46 +97,8 @@ void __fastcall Q03_AutoCompleteIfHighLevel(::SGAMEDATA * pGame, D2UnitStrc * pU
       return;
     }
 
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_JustCompleted);
-    D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits);
-}
-
-// A2Q3 - per-party-member cb (Q11_SetTaintedSunRewardOnPartyMember; invoked by Q11_PropagateRewardToParty).
-// For each in-game party member not already Completed/RewardAwaits, mark their record JustCompleted + RewardAwaits
-// so partymates near the destroyed altar also get the Tainted-Sun reward credit.
-// 1.14d mac: 0022436f
-void __fastcall Q11_SetTaintedSunRewardOnPartyMember(::SGAMEDATA * pGame, D2UnitStrc * pUnit, void * pArg) {
-    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
-    D2BitBufferStrc* pBitBuffer = pPlayerData->pQuestRecord[pGame->nDifficulty];
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_Completed);
-    if (BVar1 == 1) {
-      return;
-    }
-
-    /* GetQuestState(buf, A2Q3, 1=RewardAwaits) - skip if reward already pending */ BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
-    if (BVar1 == 1) {
-      return;
-    }
-
-    D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    if (!pRoom) {
-      return;
-    }
-
-    eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    if (eLevel == eD2LevelId::LEVEL_None) {
-      return;
-    }
-
-    eAct eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-    if (eActNo != eAct::ACT_II) {
-      return;
-    }
-
-    /* SetQuestState(buf, A2Q3, 0xd=JustCompleted) - grant party member completion
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_JustCompleted);
-    /* SetQuestState(buf, A2Q3, 1=RewardAwaits) - party member's reward now pending
-                          */ D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheTaintedSun, eD2QuestState::QUESTSTATE_RewardAwaits);
+    Quests::QUESTS::QUESTBITS_Set(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_JustCompleted);
+    Quests::QUESTS::QUESTBITS_Set(pBitBuffer, eD2Quests::QUEST_ToolsOfTheTrade, eD2QuestState::QUESTSTATE_RewardAwaits);
 }
 
 // 1.14d mac: 001e7c44

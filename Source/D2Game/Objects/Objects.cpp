@@ -34,7 +34,6 @@
 #include "Source/D2Game/Monster/Create.h"
 #include "Source/D2Game/Monsters/Spawn.h"
 #include "Source/D2Game/Objects/ObjectsRgn.h"
-#include "Source/D2Game/Quests/A2Q6.h"
 #include "Source/D2Game/Seed.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
@@ -66,7 +65,6 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -107,25 +105,6 @@
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Objects/Objects.data.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A1Q4.h"
-#include "Source/D2Game/Quests/A1Q5.h"
-#include "Source/D2Game/Quests/A1Q6.h"
-#include "Source/D2Game/Quests/A2Q2.h"
-#include "Source/D2Game/Quests/A2Q4.h"
-#include "Source/D2Game/Quests/A3Q1.h"
-#include "Source/D2Game/Quests/A3Q2.h"
-#include "Source/D2Game/Quests/A3Q3.h"
-#include "Source/D2Game/Quests/A3Q5.h"
-#include "Source/D2Game/Quests/A3Q6.h"
-#include "Source/D2Game/Quests/A3Q7.h"
-#include "Source/D2Game/Quests/A4Q2.h"
-#include "Source/D2Game/Quests/A4Q3.h"
-#include "Source/D2Game/Quests/A5Q1.h"
-#include "Source/D2Game/Quests/A5Q2.h"
-#include "Source/D2Game/Quests/A5Q3.h"
-#include "Source/D2Game/Quests/A5Q5.h"
-#include "Source/D2Game/Quests/A5Q6.h"
-#include "Source/D2Game/Quests/Quests/Quest40.h"
 #include "Source/D2Game/Seed.inline.h"
 #include "Source/Fog/Src/Safesock.h"
 #include "Source/D2Common/Units/Units.inline.h"
@@ -385,7 +364,7 @@ D2UnitStrc * __fastcall MakeRandomSparklyChest(::SGAMEDATA * pGame, D2RoomStrc *
 
 // 1.14d mac: 001ee367
 D2UnitStrc * __fastcall OBJECT_CreateTombPortal(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
-    uint32_t nArkaneTombId = Quests::QUESTS::A2Q6::A2Q6_GetNextFalseTombPortalClassIdForGame(pGame);
+    uint32_t nArkaneTombId = 0x133;
     if (!pRoom) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x187);
       exit(-1);
@@ -471,82 +450,82 @@ void __fastcall OBJECT_InitializeObject(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
     &D2Game::Objects::Objects_InitFn01_Shrine,
     &D2Game::Objects::Objects_InitFn02_Urn,
     &D2Game::Objects::Objects_InitFn03_Chest,
-    &D2Game::Quests::QUESTS::A1Q5::Objects_InitFn04_TowerTome,
+    nullptr,
     &D2Game::Objects::Objects_InitFn05_Door,
-    &D2Game::Quests::QUESTS::A1Q4::Objects_InitFn06_CairnStone,
+    nullptr,
     &D2Game::Quests::QUESTS::Objects_InitFn07_CainGibbet,
     &D2Game::Objects::Objects_InitFn08_Torch,
-    &D2Game::Quests::QUESTS::A1Q4::Objects_InitFn09_InifussTree,
+    nullptr,
     &D2Game::Objects::Objects_InitFn10,
     &D2Game::Objects::Objects_InitFn11_TownPortal,
     &D2Game::Objects::Objects_InitFn12_PermanentPortal,
-    &D2Game::Quests::QUESTS::A1Q4::Objects_InitFn13_InvisibleObject,
+    nullptr,
     &D2Game::Objects::Objects_InitFn14,
     &D2Game::Quests::QUESTS::Objects_InitFn15_Malus,
     &D2Game::Objects::Objects_InitFn16_Well,
     &D2Game::Objects::ObjectsRgn::Objects_InitFn17_Waypoint,
-    &D2Game::Quests::QUESTS::Objects_InitFn18_JerhynPosition,
-    &D2Game::Quests::QUESTS::Objects_InitFn19_JerhynPosition,
-    &D2Game::Quests::QUESTS::Objects_InitFn20_TaintedSunAltar,
-    &D2Game::Quests::QUESTS::A2Q6::Objects_InitFn21_HoradricOrifice,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::Objects_InitFn22_Fire,
-    &D2Game::Quests::QUESTS::Objects_InitFn23_LamEsenTome,
+    nullptr,
     &D2Game::Objects::Objects_InitFn24_FloorTrap,
-    &D2Game::Quests::QUESTS::A3Q3::Objects_InitFn25_Gidbinn,
+    nullptr,
     &D2Game::Objects::Objects_InitFn26,
     &D2Game::Objects::Objects_InitFn27_GooPile,
     &D2Game::Objects::Objects_InitFn28_GoldPlaceholder,
-    &D2Game::Quests::QUESTS::A2Q4::Objects_InitFn29_ArcaneSanctuaryPortal,
-    &D2Game::Quests::QUESTS::A2Q4::Objects_InitFn30_HaremBlocker,
-    &D2Game::Quests::QUESTS::A2Q2::Objects_InitFn31,
-    &D2Game::Quests::QUESTS::A2Q2::Objects_InitFn32_HoradricScrollChest,
-    &D2Game::Quests::QUESTS::A2Q2::Objects_InitFn33,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::Objects_InitFn34_HellBrazier,
     nullptr,
     nullptr,
-    &D2Game::Quests::QUESTS::A2Q6::Objects_InitFn37,
-    &D2Game::Quests::QUESTS::A2Q6::Objects_InitFn38_TyraelsDoor,
-    &D2Game::Quests::QUESTS::A3Q3::Objects_InitFn39_GidbinnAltar,
     nullptr,
-    &D2Game::Quests::QUESTS::A3Q2::Objects_InitFn41_SewerStairs,
-    &D2Game::Quests::QUESTS::A3Q2::Objects_InitFn42_SewerLever,
-    &D2Game::Quests::QUESTS::A3Q7::Objects_InitFn43_DarkWanderer,
-    &D2Game::Quests::QUESTS::A3Q6::Objects_InitFn44_HellGatePortal,
-    &D2Game::Quests::QUESTS::A3Q6::Objects_InitFn45_MephistoBridge,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::Objects_InitFn46,
-    &D2Game::Quests::QUESTS::A1Q6::Objects_InitFn47_CountessChest,
-    &D2Game::Quests::QUESTS::A4Q3::Objects_InitFn48_HellForge,
-    &D2Game::Quests::QUESTS::A3Q1::Objects_InitFn49_HratliStart,
-    &D2Game::Quests::QUESTS::A3Q1::Objects_InitFn50_HratliEnd,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::Objects_InitFn51_TrappedSoul,
-    &D2Game::Quests::QUESTS::A3Q7::Objects_InitFn52_NatalyaStart,
-    &D2Game::Quests::QUESTS::A3Q5::Objects_InitFn53_MephistoDoor,
-    &D2Game::Quests::QUESTS::A1Q4::Objects_InitFn54_CainStartPosition,
-    &D2Game::Quests::QUESTS::A4Q2::Objects_InitFn55_DiabloStartPoint,
-    &D2Game::Quests::QUESTS::A4Q2::Objects_InitFn56_Seal,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
     &D2Game::Objects::Objects_InitFn57_SparklyChest,
     &D2Game::Objects::Objects_InitFn58_Fissure,
     &D2Game::Objects::Objects_InitFn59_VileDogAfterglow,
-    &D2Game::Quests::QUESTS::A3Q5::Objects_InitFn60_CompellingOrb,
-    &D2Game::Quests::QUESTS::A1Q4::Objects_InitFn61_CainPortal,
-    &D2Game::Quests::QUESTS::A5Q2::Objects_InitFn62_CagedWussie,
-    &D2Game::Quests::QUESTS::A5Q5::Objects_InitFn63_AncientStatue3,
-    &D2Game::Quests::QUESTS::A5Q5::Objects_InitFn64_AncientStatue1,
-    &D2Game::Quests::QUESTS::A5Q5::Objects_InitFn65_AncientStatue2,
-    &D2Game::Quests::QUESTS::Quest40::Objects_InitFn66_DrehyaStartInTown,
-    &D2Game::Quests::QUESTS::A5Q3::Objects_InitFn67_DrehyaStartOutsideTown,
-    &D2Game::Quests::QUESTS::A5Q3::Objects_InitFn68_NihlathakStartInTown,
-    &D2Game::Quests::QUESTS::A5Q3::Objects_InitFn69_NihlathakStartOutsideTown,
-    &D2Game::Quests::QUESTS::A5Q1::Objects_InitFn70,
-    &D2Game::Quests::QUESTS::A5Q1::Objects_InitFn71_LarzukStandard,
-    &D2Game::Quests::QUESTS::A5Q5::Objects_InitFn72_AncientsAltar,
-    &D2Game::Quests::QUESTS::A5Q5::Objects_InitFn73_AncientsDoor,
-    &D2Game::Quests::QUESTS::A5Q3::Objects_InitFn74_FrozenAnya,
-    &D2Game::Quests::QUESTS::A5Q6::Objects_InitFn75_BaalsPortal,
-    &D2Game::Quests::QUESTS::A5Q5::Objects_InitFn76_SummitDoor,
-    &D2Game::Quests::QUESTS::A5Q6::Objects_InitFn77_LastPortal,
-    &D2Game::Quests::QUESTS::A4Q3::Objects_InitFn78_LastLastPortal,
-    &D2Game::Quests::QUESTS::A5Q6::Objects_InitFn79_Zoo
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr,
+    nullptr
 }; D2_STATIC_GUARD(OBJECTSINITFN, "D2Game::Objects::OBJECT_InitializeObject::OBJECTSINITFN");
 
     D2ObjectsTxt* pObjectsTxt = D2Common::Units::GetObjectTxtRecordFromObject(pUnit);

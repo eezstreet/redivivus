@@ -108,7 +108,6 @@ namespace D2Client::UI::QuestLog {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
-void __stdcall QUESTLOG_SetActiveActFromPlayerRoom();
 void __stdcall QUESTLOG_ResetState();
 // Lazy-loads all quest log DC6 image assets on first call. Checks INV_GetItemDescDirtyFlag to avoid redundant loads, then conditionally loads 6 DC6 files via IMAGE_LoadDC6Ex: questbackground, questtabs (classic vs expansion variant), questsockets, questdone, invps, and questlast. All file paths are sprintf-formatted into a 260-byte buffer using format strings from gTxtCompilationMemPool.pOverflow with "DATA\\GLOBAL" directory prefix.
 void __stdcall LoadQuestimages();
@@ -119,32 +118,21 @@ void QUESTLOG_NotifyRegistryNews();
 // The vanilla quest log, for the registry log to list what is not ported yet: how many rows the vanilla quest table has,
 // and for a row what the vanilla log would show now (its quest id, the title and the current step's text, and eState:
 // 0 just completed, 1 completed, 2 not shown, 3 in progress). False for a row that is not a quest.
-int32_t QUESTLOG_GetLegacyCount();
-int32_t QUESTLOG_GetLegacyQuest(int32_t nRow, int32_t* pnQuestId, uint16_t* pwTitleId, uint16_t* wszText, int32_t* pnState);
-void __fastcall QUESTLOG_AcknowledgeNewQuests(int32_t nAct);
 int __fastcall QUESTLOG_ScrollCompleteCallback_ClearButton(void * pUserParam, uint32_t nReason, int bDismissed);
 void __stdcall QUESTLOG_OnCloseClick(struct D2UIMouseMsgStrc * pMsg);
-void __fastcall QUESTLOG_HandleSpecialPacket(struct D2GSPacketSrv0x50 * pPacket);
 void __stdcall QUESTLOG_CloseAndFreeImages();
 bool __stdcall QUESTLOG_IsPointInQuestLog(int32_t nX, int32_t nY);
 void __stdcall QUESTLOG_OnQuestLogMouseDown(struct D2UIMouseMsgStrc * pMsg);
 void __stdcall QUESTLOG_DrawQuestLogButton();
-void __fastcall QUESTLOG_SelectQuestByIndex(int32_t nQuestId);
 void __fastcall QUESTLOG_ClearMissileFlagCb_Missile146(struct D2UnitStrc * pUnit);
 void __fastcall QUESTLOG_ClearMissileFlagCb_Missile527(struct D2UnitStrc * pUnit);
 // QuestLog.cpp - Client handler for 0x5D quest state packets, plays sounds and updates UI
 void __fastcall QUESTLOG_HandleQuestStatePacket(uint32_t dwUnused, struct D2GSPacketSrv0x5D * pPacket);
 void __stdcall QUESTLOG_ResetNpcDialogState();
 void __stdcall QUESTLOG_ResetQuestFilterArrays();
-void __stdcall QUESTLOG_ResetQuestSelections();
 void __stdcall QUESTLOG_PlayLevelUpCinematic();
 void __stdcall QUESTLOG_PlayActBossCinematic();
-void __fastcall QUESTLOG_SetZooSpawnFlag(uint32_t nZooSpawnCounter);
-uint8_t __stdcall QUESTLOG_GetZooSpawnFlag();
-bool QUESTLOG_FindZooDummyMonster();
-void __fastcall QUESTLOG_SpawnZooDummyMonsters(int32_t nSpawnX, int32_t nSpawnY);
 // Loads quest icons for an act from gQuestIconsPerActTable. Reads act index, iterates quest icon range per act, loads DC6 files to global quest icon array. Handles expansion/classic quest sets.
-void __stdcall QUESTLOG_LoadQuestIconsForAct(int nActIndex, int32_t bResetSelection);
 void __stdcall GameOverWtf();
 // Draws quest log UI. Uses gQuestIconsPerActTable to map act to quest icon ranges, draws quest list with completion status, highlights selected quest. Main rendering loop for quest UI panel.
 void __stdcall DRAW_UI_Quest();
@@ -152,7 +140,6 @@ void __stdcall DRAW_UI_Quest();
 // QUESTLOG_HitTestCloseButton returns a bool; only AL is tested after the call (004a3f9d).
 void __stdcall QUESTLOG_OnMouseDown(struct D2UIMouseMsgStrc * pMsg);
 void __fastcall QUESTLOG_ToggleQuestScreen(DWORD bAdjustMouse);
-void __fastcall NET_D2GS_CLIENT_Incoming0x52_QUESTSTATUS(char * pBytes);
 void __stdcall QUESTLOG_OnButtonMouseUp(struct D2UIMouseMsgStrc * pMsg);
 // Checks quest availability by index. Scans gQuestIconsPerActTable to map index to quest ID, validates quest state (not just completed, reward awaits, can complete). Returns 1 if quest is available for interaction.
 BOOL __fastcall QUESTLOG_IsQuestAvailableForInteraction(int32_t nQuestIconIndex);

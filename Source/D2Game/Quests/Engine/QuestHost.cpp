@@ -4,12 +4,12 @@
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Unit/Party.h"
 #include "Source/D2Game/Unit/SUNITNPC.h"
-#include "Source/D2Game/Quests/A1Q1.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Common/Quests/Core/QuestEngine.h"
 #include "Source/D2Game/Quests/Defs/QuestDefs.h"
+#include "Source/D2Common/Quests/Core/QuestBits.h"
 #include "Source/D2Common/Quests/Core/QuestStore.h"
 #include "Source/D2Common/Quests/Core/QuestWire.h"
 #include "Source/D2Game/Game/SCmd.h"
@@ -97,51 +97,33 @@ static D2ClientStrc* GetClient(::SGAMEDATA* pGame, uint32_t dwPlayer) {
     return pPlayerData ? pPlayerData->pClient : nullptr;
 }
 
-// Keeps the vanilla quest bits in step with a registry quest that declares them (QUESTDEF_LegacyBits), so everything
-// that still reads the bits sees the registry's progress.
-static void MirrorLegacyBits(::SGAMEDATA* pGame, uint32_t dwPlayer, const D2QuestChangeStrc* pChange) {
-    const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindById(pChange->dwQuest);
-    const D2QuestStateStrc* pState = pDef ? D2Common::QuestDef::QUESTDEF_FindState(pDef, pChange->dwTo) : nullptr;
-    D2UnitStrc* pUnit = GetPlayer(pGame, dwPlayer);
-    if (!pDef || !pDef->nLegacyQuest || !pState || !pState->nLegacyBits || !pUnit) {
-        return;
-    }
-
-    D2BitBufferStrc* pBits = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-    const eD2Quests eQuest = (eD2Quests)(pDef->nLegacyQuest - 1);
-    for (int32_t nBit = 0; nBit < 16; nBit++) {
-        if (pState->nLegacyBits & (1 << nBit)) {
-            D2Common::QuestRecord::SetQuestState(pBits, eQuest, (eD2QuestState)nBit);
-        }
-    }
-    if (pState->nLegacyBits & 1) {  // completed: nothing is awaiting any more
-        D2Common::QuestRecord::UnsetQuestState(pBits, eQuest, eD2QuestState::QUESTSTATE_RewardAwaits);
-    }
-    D2Game::Quests::QUESTS::QUEST_SendQuestInfoToUnit(pGame, pUnit);
-}
-
-// A quest changed for a player: send the new record, then the news that makes the log button flash.
-static void HostChanged(void* pUser, uint32_t dwPlayer, const D2QuestChangeStrc* pChange) {
-    ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
-    MirrorLegacyBits(pGame, dwPlayer, pChange);
+// Tells a player's client where they are in one quest.
+static void SendRecord(::SGAMEDATA* pGame, uint32_t dwPlayer, uint32_t dwQuest) {
     D2ClientStrc* pClient = GetClient(pGame, dwPlayer);
-    D2QuestStoreStrc* pStore = HostStore(pUser, dwPlayer);
+    D2QuestStoreStrc* pStore = HostStore(pGame, dwPlayer);
     if (!pClient || !pStore) {
         return;
     }
 
     uint8_t aPacket[D2QUEST_PACKET_MAX];
-    D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Find(&pStore->aLogs[pGame->nDifficulty], pChange->dwQuest);
-    int32_t nSize = pRec ? D2Common::QuestWire::QUESTWIRE_BuildRecord(pRec, aPacket, sizeof(aPacket)) : 0;
+    D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Find(&pStore->aLogs[pGame->nDifficulty], dwQuest);
+    const int32_t nSize = pRec ? D2Common::QuestWire::QUESTWIRE_BuildRecord(pRec, aPacket, sizeof(aPacket)) : 0;
     if (nSize) {
         GAME::SCmd::NET_D2GS_SERVER_Send_0x2D_QuestSync(pClient, aPacket, nSize);
     }
+}
 
-    if (pChange->eKind == QCHANGE_QUIET) {
+// A quest changed for a player: send the new record, then the news that makes the log button flash.
+static void HostChanged(void* pUser, uint32_t dwPlayer, const D2QuestChangeStrc* pChange) {
+    ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
+    SendRecord(pGame, dwPlayer, pChange->dwQuest);
+    D2ClientStrc* pClient = GetClient(pGame, dwPlayer);
+    if (!pClient || pChange->eKind == QCHANGE_QUIET) {
         return;
     }
 
-    nSize = D2Common::QuestWire::QUESTWIRE_BuildNotify(pChange->eKind, pChange->dwQuest, aPacket, sizeof(aPacket));
+    uint8_t aPacket[D2QUEST_PACKET_MAX];
+    const int32_t nSize = D2Common::QuestWire::QUESTWIRE_BuildNotify(pChange->eKind, pChange->dwQuest, aPacket, sizeof(aPacket));
     if (nSize) {
         GAME::SCmd::NET_D2GS_SERVER_Send_0x2D_QuestSync(pClient, aPacket, nSize);
     }
@@ -187,6 +169,17 @@ static void HostGivePoints(void* pUser, uint32_t dwPlayer, int32_t nKind, int32_
     }
 }
 
+// Akara's free respec: the registry holds it as bits of the vanilla Respec quest, which is how the NPC code asks about it.
+void QUESTHOST_GrantRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit) {
+    QUESTHOST_SetBit(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_JustCompleted);
+    QUESTHOST_SetBit(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits);
+}
+
+void QUESTHOST_FinishRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit) {
+    QUESTHOST_SetBit(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_Completed);
+    QUESTHOST_UnsetBit(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits);
+}
+
 static void HostReward(void* pUser, uint32_t dwPlayer, int32_t nKind, int32_t nArg) {
     ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
     D2UnitStrc* pUnit = GetPlayer(pGame, dwPlayer);
@@ -195,7 +188,7 @@ static void HostReward(void* pUser, uint32_t dwPlayer, int32_t nKind, int32_t nA
     } else if (pUnit && nKind == QREWARD_ACT_CLEARED) {
         GAME::Clients::SetClientStatus(UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\QUESTS\\QUESTS.CPP", 0x1c3), 1, (uint32_t)pGame->nDifficulty);
     } else if (pUnit && nKind == QREWARD_RESPEC) {
-        QUESTS::A1Q1::RESPEC_GrantRespecReward(pGame, pUnit);
+        QUESTHOST_GrantRespec(pGame, pUnit);
     }
 }
 
@@ -203,6 +196,18 @@ static int32_t HostHasItem(void* pUser, uint32_t dwPlayer, int32_t nItemCode) {
     ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
     D2UnitStrc* pUnit = GetPlayer(pGame, dwPlayer);
     return pUnit && ITEMS::Items::Drop::HasQuestItem(pGame, pUnit, (uint32_t)nItemCode) != nullptr;
+}
+
+static int32_t HostCountItems(void* pUser, uint32_t dwPlayer, int32_t nItemCode) {
+    ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
+    D2UnitStrc* pUnit = GetPlayer(pGame, dwPlayer);
+    return pUnit ? QUESTS::QUEST_CountItems(pGame, pUnit, (uint32_t)nItemCode) : 0;
+}
+
+static int32_t HostTakeItems(void* pUser, uint32_t dwPlayer, int32_t nItemCode, int32_t nCount) {
+    ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
+    D2UnitStrc* pUnit = GetPlayer(pGame, dwPlayer);
+    return pUnit && QUESTS::QUEST_TakeItems(pGame, pUnit, (uint32_t)nItemCode, nCount);
 }
 
 static void HostRemoveItem(void* pUser, uint32_t dwPlayer, int32_t nItemCode) {
@@ -265,6 +270,8 @@ const D2QuestHostStrc* QUESTHOST_Get(::SGAMEDATA* pGame) {
     gsHost.fpReward = HostReward;
     gsHost.fpHasItem = HostHasItem;
     gsHost.fpRemoveItem = HostRemoveItem;
+    gsHost.fpCountItems = HostCountItems;
+    gsHost.fpTakeItems = HostTakeItems;
     gsHost.fpGiveItem = HostGiveItem;
     gsHost.fpUnlockWaypoint = HostUnlockWaypoint;
     gsHost.fpMessage = HostMessage;
@@ -333,6 +340,14 @@ int32_t QUESTHOST_GetState(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* 
     return D2Common::QuestEngine::QUESTENGINE_GetStatus(pHost, pPlayer->nUnitGUID, pDef);
 }
 
+const D2QuestStateStrc* QUESTHOST_DialogState(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szQuestKey) {
+    const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindByKey(szQuestKey);
+    if (!pDef || !pPlayer) {
+        return nullptr;
+    }
+    return D2Common::QuestEngine::QUESTENGINE_DialogState(QUESTHOST_Get(pGame), pPlayer->nUnitGUID, pDef);
+}
+
 int32_t QUESTHOST_CanStart(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szQuestKey) {
     const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindByKey(szQuestKey);
     if (!pDef || !pPlayer) {
@@ -343,8 +358,33 @@ int32_t QUESTHOST_CanStart(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* 
 
 void QUESTHOST_OnJoin(::SGAMEDATA* pGame, D2UnitStrc* pPlayer) {
     QUESTHOST_Get(pGame);
+    D2QuestStoreStrc* pStore = pPlayer ? HostStore(pGame, pPlayer->nUnitGUID) : nullptr;
+    for (int32_t nDifficulty = 0; pStore && nDifficulty < D2QUEST_DIFFICULTIES; nDifficulty++) {
+        D2Common::QuestBits::QUESTBITS_OnLoad(&pStore->aLogs[nDifficulty]);
+    }
     SendFullSync(pGame, pPlayer);
     Dispatch(pGame, pPlayer, QEVENT_JOIN, 0, 0);
+}
+
+int32_t QUESTHOST_HasBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState) {
+    D2QuestStoreStrc* pStore = pPlayer ? HostStore(pGame, pPlayer->nUnitGUID) : nullptr;
+    return pStore && D2Common::QuestBits::QUESTBITS_Get(&pStore->aLogs[pGame->nDifficulty], (int32_t)eQuest, (int32_t)eState);
+}
+
+void QUESTHOST_SetBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState) {
+    D2QuestStoreStrc* pStore = pPlayer ? HostStore(pGame, pPlayer->nUnitGUID) : nullptr;
+    const D2QuestDefStrc* pDef = D2Common::QuestBits::QUESTBITS_FindDef((int32_t)eQuest);
+    if (pStore && pDef && D2Common::QuestBits::QUESTBITS_Set(&pStore->aLogs[pGame->nDifficulty], (int32_t)eQuest, (int32_t)eState)) {
+        SendRecord(pGame, pPlayer->nUnitGUID, pDef->dwId);
+    }
+}
+
+void QUESTHOST_UnsetBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState) {
+    D2QuestStoreStrc* pStore = pPlayer ? HostStore(pGame, pPlayer->nUnitGUID) : nullptr;
+    const D2QuestDefStrc* pDef = D2Common::QuestBits::QUESTBITS_FindDef((int32_t)eQuest);
+    if (pStore && pDef && D2Common::QuestBits::QUESTBITS_Unset(&pStore->aLogs[pGame->nDifficulty], (int32_t)eQuest, (int32_t)eState)) {
+        SendRecord(pGame, pPlayer->nUnitGUID, pDef->dwId);
+    }
 }
 
 void QUESTHOST_OnCustom(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nCode, int32_t nValue) {

@@ -45,7 +45,6 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
-#include "Source/D2Game/Quests/A5Q3.h"
 #include "Source/D2Game/Skills/SkillItem.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Unit/Party.h"
@@ -85,7 +84,6 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/D2Game.globals.h"
-#include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Task.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -1060,50 +1058,15 @@ BOOL __fastcall SERVER_CheckIfPickable(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
       return 1;
     }
 
-    const uint32_t dwCode = pItemsTxt->dwCode;
-    if (dwCode == 0x20737361) { // "ass"
-      D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-      if (!D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05)) {
-        return 0;
-      }
-    } else if (dwCode == 0x2034336a) { // "j34"
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheGoldenBird, eD2QuestState::QUESTSTATE_Completed)) {
-        return 0;
-      }
-    } else if (dwCode == 0x207a7978) { // "xyz"
-      if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheGoldenBird, eD2QuestState::QUESTSTATE_Step0x05)) {
-        return 0;
-      }
-    } else if (dwCode == 0x20333367) { // "g33"
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x07)) {
-        return 0;
-      }
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_BladeOfTheOldReligion, eD2QuestState::QUESTSTATE_Step0x08)) {
-        return 0;
-      }
-    } else if (dwCode == 0x20327274) { // "tr2"
-      if (!D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x08)) {
-        return 0;
-      }
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x07)) {
-        return 0;
-      }
-    }
-
     const int32_t nQuest = pItemsTxt->bQuest;
-    if (nQuest - eD2Quests::QUEST_DenOfEvil == eD2Quests::QUEST_RadamentsLair) {
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheHoradricStaff, eD2QuestState::QUESTSTATE_Completed) && pItemsTxt->dwCode != 0x20786f62) {
-        return 0;
-      }
-    } else if (nQuest - eD2Quests::QUEST_DenOfEvil == eD2Quests::QUEST_TheSearchForCain) {
-      if (D2Common::QuestRecord::GetQuestState(Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit), eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) && pItemsTxt->dwCode != 0x2067656c) {
+    if (nQuest - eD2Quests::QUEST_DenOfEvil == eD2Quests::QUEST_TheSearchForCain) {
+      if (Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) && pItemsTxt->dwCode != 0x2067656c) {
         return 0;
       }
     } else {
       for (uint32_t nRule = 0; nRule < _countof(gaQuestItemPickupRules); ++nRule) {
         if (pItemsTxt->bQuest == gaQuestItemPickupRules[nRule].nQuestItemBit) {
-          D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];
-          if (D2Common::QuestRecord::GetQuestState(pQuestRecord, gaQuestItemPickupRules[nRule].eQuestId, eD2QuestState::QUESTSTATE_Completed)) {
+          if (Quests::QUESTS::QUEST_HasState(pGame, pUnit, gaQuestItemPickupRules[nRule].eQuestId, eD2QuestState::QUESTSTATE_Completed)) {
             return 0;
           }
         }
@@ -2047,49 +2010,6 @@ BOOL __fastcall SpecialItemsBonuses(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWO
     }
 
     D2ItemsTxt* pItemTxt = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(pItem->nClassId);
-    D2BitBufferStrc* pQuestRecord = Quests::QUESTS::GetQuestBitBuffer(pGame, pUnit);
-    if (pItemTxt->dwCode == 0x20737361) {
-      SERVER_ITEM_SendStackableUsagePackets(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x10d5);
-      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05)) {
-        D2Common::QuestRecord::UnsetQuestState(pQuestRecord, eD2Quests::QUEST_RadamentsLair, eD2QuestState::QUESTSTATE_Step0x05);
-        D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, 1, 0);
-        Quests::QUESTS::SendQuestState(pUnit, 8);
-        ITEMMODE_ConsumeItem(pGame, pUnit, pItem);
-        return 1;
-      }
-
-      UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x13, pUnit);
-      return 1;
-    }
-
-    if (pItemTxt->dwCode == 0x207a7978) {
-      SERVER_ITEM_SendStackableUsagePackets(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x10e5);
-      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_TheGoldenBird, eD2QuestState::QUESTSTATE_Step0x05)) {
-        D2Common::QuestRecord::UnsetQuestState(pQuestRecord, eD2Quests::QUEST_TheGoldenBird, eD2QuestState::QUESTSTATE_Step0x05);
-        D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxhp, 0x1400, 0);
-        Quests::QUESTS::SendQuestState(pUnit, 0x12);
-        ITEMMODE_ConsumeItem(pGame, pUnit, pItem);
-        return 1;
-      }
-
-      UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x13, pUnit);
-      return 1;
-    }
-
-    if (pItemTxt->dwCode == 0x20327274) {
-      SERVER_ITEM_SendStackableUsagePackets(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x10f8);
-      if (D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x08) && !D2Common::QuestRecord::GetQuestState(pQuestRecord, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x07)) {
-        D2Common::QuestRecord::SetQuestState(pQuestRecord, eD2Quests::QUEST_PrisonOfIce, eD2QuestState::QUESTSTATE_Step0x07);
-        Quests::QUESTS::A5Q3::CalculateBonusResistances(pGame, pUnit);
-        Quests::QUESTS::SendQuestState(pUnit, 0x21);
-        ITEMMODE_ConsumeItem(pGame, pUnit, pItem);
-        return 1;
-      }
-
-      UNIT::SUnit::SetupUpdateEvent_AttachEventSound(pUnit, 0x13, pUnit);
-      return 1;
-    }
-
     if (pItemTxt->dwCode == 0x20616f74) {
       SERVER_ITEM_SendStackableUsagePackets(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x110d);
       SKILLS::SkillsServer::ClearSkills(pGame, pUnit);

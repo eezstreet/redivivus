@@ -2292,6 +2292,9 @@ static void PutRedNextLevelAreasInPlace(D2DrlgLevelStrc * pLevel) {
     ReplaceRoom(pLevel, DRLG_WORLDSTONE_WAYPOINT_ROOMS + nRoll, &nRoll);
 }
 
+// Set to 1 to skip DRLGMAZE_GenerateBarracksLayout (the Barracks is then not placed against the Outer Cloister).
+static const int gbDisableBarracksPlacement = 1;
+
 // DRLG Act1 maze generator for the Barracks level. Resolves the Outer Cloister (id 0x1b, a preset level) and the map file it picked (0/1/2: the side its gate is on), allocates the connector room in the matching direction (SW/NW/SE) via DRLGMAZE_AllocRoomExAndPickPreset + AllocDrlgOrth, and computes the X/Y offset needed to align the Barracks to that jail exit. Then seed-rolls to pick one of two replacement-room sets (gaDrlgBarracksReplacements_A/_B) and applies both via ReplaceRoom. Translates every room in the level by the computed offset, recomputes the level's bounding box (GetMinAndMaxCoordinatesFromLevel) and stores its world position/size. Mutates pDrlgLevelStrc->sSeed and room coords. Calls an indirect dispatch (gapfnBarracksFindEdgeRoom) to pick the jail exit room.
 static void __stdcall DRLGMAZE_GenerateBarracksLayout(D2DrlgLevelStrc * pDrlgLevelStrc) {
     // Static local variables (originally global data)
@@ -2990,7 +2993,12 @@ void __fastcall DRLGMAZE_GenerateLevel(D2DrlgLevelStrc * pLevel) {
 
     switch (static_cast<eD2LevelId>(pLevel->eD2LevelId)) {
       case eD2LevelId::LEVEL_Barracks:
-        DRLGMAZE_GenerateBarracksLayout(pLevel);
+        // Barracks placement (aligning it to the Outer Cloister gate) is disabled for now: the level is laid out like any other maze.
+        if (gbDisableBarracksPlacement) {
+          DRLGLEVEL_AdjustRoomCoordinates(pLevel);
+        } else {
+          DRLGMAZE_GenerateBarracksLayout(pLevel);
+        }
         break;
       case eD2LevelId::LEVEL_RiverOfFlame:
         DRLGMAZE_GenerateRiverOfFlames(pLevel);

@@ -163,12 +163,20 @@ bool LoadCube(const char* szPath) {
     return true;
 }
 
-// A LUT name from the settings to its game path: a bare name is data/global/lut/<name>.cube; a name with a
-// backslash is a game path as given.
+// A LUT name from the settings to its game path: a name (with or without subfolders, '/' or '\\') is
+// data\global\lut\<name>.cube; a name that already starts with "data\\" is a game path as given.
 void ResolveLutPath(const char* szName, char* szOut, size_t nSize) {
-    const bool bHasPath = strchr(szName, '\\') || strchr(szName, '/');
+    char szAct[16];
+    if (!_stricmp(szName, "act")) {  // follow the act: act1 .. act5
+        snprintf(szAct, sizeof(szAct), "act%d", GetSettings().nAct);
+        szName = szAct;
+    }
+    const bool bFullPath = !_strnicmp(szName, "data\\", 5) || !_strnicmp(szName, "data/", 5);
     const bool bHasExt = strlen(szName) > 5 && !_stricmp(szName + strlen(szName) - 5, ".cube");
-    snprintf(szOut, nSize, "%s%s%s", bHasPath ? "" : "data\\global\\lut\\", szName, bHasExt ? "" : ".cube");
+    snprintf(szOut, nSize, "%s%s%s", bFullPath ? "" : "data\\global\\lut\\", szName, bHasExt ? "" : ".cube");
+    for (char* c = szOut; *c; c++) {
+        if (*c == '/') *c = '\\';
+    }
 }
 
 void SceneTargetCreate(State* p) {
@@ -205,7 +213,8 @@ void __stdcall PostWorldHook(int nLeft, int nTop, int nRight, int nBottom) {
 bool PostInit(State* p) {
     const Settings& rSettings = GetSettings();
     LogGl("OpenGL post: LUT setting is '%s'", rSettings.szLut);
-    if (!rSettings.szLut[0] || rSettings.nLutStrength <= 0) {
+    const bool bNoAct = !_stricmp(rSettings.szLut, "act") && (rSettings.nAct < 1 || rSettings.nAct > 5);
+    if (!rSettings.szLut[0] || rSettings.nLutStrength <= 0 || bNoAct) {
         return true;  // nothing to do; no hook, so no cost
     }
 

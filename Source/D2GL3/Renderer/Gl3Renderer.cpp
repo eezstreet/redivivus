@@ -353,6 +353,15 @@ int __stdcall VideoSetting(int nSetting, int bSet, const char* szValue, int nVal
         }
         return pD2GFXRenderedDataStrc && pD2GFXRenderedDataStrc->bVSync;
     }
+    if (nSetting == D2gfx::D2GFX::D2GFX_VIDEO_ACT) {  // the act changed (1-5); only matters while the LUT is "act"
+        if (bSet && GetSettings().nAct != nValue) {
+            GetSettings().nAct = nValue;
+            if (gpState && !_stricmp(GetSettings().szLut, "act")) {
+                PostReload(gpState);
+            }
+        }
+        return GetSettings().nAct;
+    }
     if (nSetting == D2gfx::D2GFX::D2GFX_VIDEO_LUT) {
         if (bSet && gpState) {
             strncpy(GetSettings().szLut, szValue ? szValue : "", sizeof(GetSettings().szLut) - 1);

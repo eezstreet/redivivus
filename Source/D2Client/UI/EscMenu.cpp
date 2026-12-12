@@ -1,5 +1,6 @@
 ﻿#include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/EscMenu.h"
+#include "Source/D2Client/UI/Path.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -365,7 +366,7 @@ void SetHeight(int n) { SetSize(gnCustomW, n); }
 BOOL HasVideoHooks() { return D2gfx::D2GFX::D2GFX_VideoSetting(D2gfx::D2GFX::D2GFX_VIDEO_VSYNC, 0, nullptr, 0) >= 0; }
 int GetGrading() { return D2gfx::D2GFX::D2GFX_VideoSetting(D2gfx::D2GFX::D2GFX_VIDEO_LUT, 0, nullptr, 0); }
 void SetGrading(int n) {
-    const char* szLut = n ? "gritty" : "";
+    const char* szLut = n ? "act" : "";  // the LUT of the current act (act1..act5), until /lut or -lut picks one
     D2gfx::D2GFX::D2GFX_VideoSetting(D2gfx::D2GFX::D2GFX_VIDEO_LUT, 1, szLut, n);
     Storm::Source::SIni::SetString("VIDEO", "LUT", szLut);
 }
@@ -401,7 +402,8 @@ void SetPerspective(int n) {
     gnPerspective = n;
     SaveReg("Perspective", n);
     D2gfx::D2GFX::D2GFX_SetPerspective(n);
-    GAME::View::SetViewRectangleSize(GAME::Game::D2GameView, 0, 0, SpellSel::WindowSizeX, ui::WindowSizeY);
+    // The view is the world area of the layout (beside any open panels), not the whole window: Path sets it the same way.
+    UI::Path::TypeOfUiOverlayOverWorld(UI::Path::DRAW_GetWorldTypeOfBorder());
 }
 BOOL CanGamma() { return D2gfx::D2GFX::D2GFX_CheckGamma(); }
 int GetGamma() { return gnGamma; }

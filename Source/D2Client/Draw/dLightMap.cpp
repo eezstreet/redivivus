@@ -160,6 +160,7 @@ static uint32_t gaLightmapInterpBuffer[4096] = {}; D2_STATIC_GUARD(gaLightmapInt
 static int32_t gnLightmapInterpDirX = {}; D2_STATIC_GUARD(gnLightmapInterpDirX, "gnLightmapInterpDirX");
 namespace D2Client::Draw::LightMap {
 int gnLightmapWorldRefreshFlag = 0; D2_GLOBAL_GUARD(gnLightmapWorldRefreshFlag, "D2Client::Draw::LightMap::gnLightmapWorldRefreshFlag");
+int gnLightGrid = 0x30;
 int gnLightmapBufferState = 0; D2_GLOBAL_GUARD(gnLightmapBufferState, "D2Client::Draw::LightMap::gnLightmapBufferState");
 } // namespace D2Client::Draw::LightMap
 static int gnLightmapWorldMaxX = 0; D2_STATIC_GUARD(gnLightmapWorldMaxX, "gnLightmapWorldMaxX");
@@ -402,7 +403,7 @@ void __fastcall LIGHTMAP_ValidateAndReset(D2LightMapStrc * pLightMap) {
 
 static void __stdcall LIGHTMAP_FillGridRect(int nXStart, int nYStart, int nXEnd, uint32_t nColorARGB, int nYEnd) {
     for (int nY = nYStart; nY <= nYEnd; ++nY) {
-      D2LightMapCellStrc* pCell = &gaLightMapCells[nY * 0x30 + nXStart];
+      D2LightMapCellStrc* pCell = &gaLightMapCells[nY * gnLightGrid + nXStart];
       for (int nX = nXStart; nX <= nXEnd; ++nX) {
         pCell->nCollisionGrid = 0;
         pCell->nCellIntensity = (uint8_t)nColorARGB;
@@ -447,7 +448,7 @@ void __stdcall LIGHTMAP_InitFromPlayerAndRooms(uint32_t bForceBlack) {
     D2UnitStrc* pPlayerUnit = UNIT::Player::GetPlayerUnit_UI();
     D2RoomStrc* pRoom;
     if (!pPlayerUnit || !(pRoom = D2Common::Units::UNITS_GetRoom(pPlayerUnit)) || bForceBlack) {
-      LIGHTMAP_FillGridRect(0, 0, 0x2f, 0, 0x2f);
+      LIGHTMAP_FillGridRect(0, 0, gnLightGrid - 1, 0, gnLightGrid - 1);
       return;
     }
 
@@ -459,7 +460,7 @@ void __stdcall LIGHTMAP_InitFromPlayerAndRooms(uint32_t bForceBlack) {
     char nBlue = 0;
     uint32_t nIntensity = 0;
     ROOM_GetAmbientLightColor(pRoom, &nIntensity, &nRed, &nGreen, &nBlue, 1);
-    LIGHTMAP_FillGridRect(0, 0, 0x2f, nIntensity | ((uint8_t)nRed << 8) | ((uint8_t)nGreen << 0x10) | ((uint8_t)nBlue << 0x18), 0x2f);
+    LIGHTMAP_FillGridRect(0, 0, gnLightGrid - 1, nIntensity | ((uint8_t)nRed << 8) | ((uint8_t)nGreen << 0x10) | ((uint8_t)nBlue << 0x18), gnLightGrid - 1);
     for (int i = 0; i < nNumRooms; ++i) {
       if (ppRoomList[i] == pRoom) {
         continue;
@@ -471,27 +472,27 @@ void __stdcall LIGHTMAP_InitFromPlayerAndRooms(uint32_t bForceBlack) {
       D2Common::DUNGEON::Dungeon::DRLGROOM_GetRoomCoordinates(ppRoomList[i], &roomCoords);
       int nXStart = roomCoords.dwXStart - gnLightmapWorldRefreshFlag;
       int nXEnd = nXStart + roomCoords.dwXSize;
-      if (nXStart > 0x30 || nXEnd < 0) {
+      if (nXStart > gnLightGrid || nXEnd < 0) {
         continue;
       }
 
       int nYStart = roomCoords.dwYStart - gnLightmapBufferState;
       int nYEnd = nYStart + roomCoords.dwYSize;
-      if (nYStart > 0x30 || nYEnd < 0) {
+      if (nYStart > gnLightGrid || nYEnd < 0) {
         continue;
       }
 
       if (nXStart < 0) {
         nXStart = 0;
       }
-      if (nXEnd >= 0x30) {
-        nXEnd = 0x2f;
+      if (nXEnd >= gnLightGrid) {
+        nXEnd = gnLightGrid - 1;
       }
       if (nYStart < 0) {
         nYStart = 0;
       }
-      if (nYEnd >= 0x30) {
-        nYEnd = 0x2f;
+      if (nYEnd >= gnLightGrid) {
+        nYEnd = gnLightGrid - 1;
       }
 
       LIGHTMAP_FillGridRect(nXStart, nYStart, nXEnd, nColorARGB, nYEnd);
@@ -505,22 +506,22 @@ void __stdcall LIGHTMAP_ClearToBlack() {
       D2Common::Units::UNITS_GetRoom(pUnit);
     }
 
-    LIGHTMAP_FillGridRect(0, 0, 0x2f, 0, 0x2f);
+    LIGHTMAP_FillGridRect(0, 0, gnLightGrid - 1, 0, gnLightGrid - 1);
 }
 
 // 1.14d mac: 000625ad
 static void __stdcall LIGHTMAP_AddLightToCell(int nIntensity, uint8_t nRed, uint8_t nGreen, uint8_t nBlue, int nY, int nX) {
     const int nGridX = (nX >> 3) - gnLightmapWorldRefreshFlag;
-    if ((uint32_t)nGridX > 0x2f) {
+    if ((uint32_t)nGridX >= (uint32_t)gnLightGrid) {
       return;
     }
 
     const int nGridY = (nY >> 3) - gnLightmapBufferState;
-    if ((uint32_t)nGridY > 0x2f) {
+    if ((uint32_t)nGridY >= (uint32_t)gnLightGrid) {
       return;
     }
 
-    D2LightMapCellStrc* pCell = &gaLightMapCells[nGridY * 0x30 + nGridX];
+    D2LightMapCellStrc* pCell = &gaLightMapCells[nGridY * gnLightGrid + nGridX];
     const int nOld = pCell->nCellIntensity;
     const uint32_t nNew = (uint32_t)(nOld + nIntensity) < 0xff ? nOld + nIntensity : 0xff;
 
@@ -607,7 +608,7 @@ static inline uint8_t LIGHTMAP_GetCellCollision(int nX, int nY) {
     if (nCellX < 0) {
       return 1;
     }
-    if (nCellX >= 0x30) {
+    if (nCellX >= gnLightGrid) {
       return 1;
     }
 
@@ -615,11 +616,11 @@ static inline uint8_t LIGHTMAP_GetCellCollision(int nX, int nY) {
     if (nCellY < 0) {
       return 1;
     }
-    if (nCellY >= 0x30) {
+    if (nCellY >= gnLightGrid) {
       return 1;
     }
 
-    return gaLightMapCells[nCellY * 0x30 + nCellX].nCollisionGrid;
+    return gaLightMapCells[nCellY * gnLightGrid + nCellX].nCollisionGrid;
 }
 
 static void __fastcall LIGHTMAP_SampleGridToBuffer(D2LightMapStrc * pLightMap) {
@@ -1027,14 +1028,14 @@ void __stdcall LIGHTMAP_BuildCollisionFlags() {
       return;
     }
 
-    for (int nCellY = 0; nCellY < 0x30; nCellY++) {
-      for (int nCellX = 0; nCellX < 0x30; nCellX++) {
+    for (int nCellY = 0; nCellY < gnLightGrid; nCellY++) {
+      for (int nCellX = 0; nCellX < gnLightGrid; nCellX++) {
         pRoom = D2Common::Collision::DRLGROOM_FindBetterNearbyRoom(pRoom, gnLightmapWorldRefreshFlag + nCellX, gnLightmapBufferState + nCellY);
         if (!pRoom) {
           pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
         }
         if (static_cast<bool>(D2Common::Collision::CheckCollision_BlockPlayerMissile(pRoom, gnLightmapWorldRefreshFlag + nCellX, gnLightmapBufferState + nCellY, eCollisionFlags::COLLIDE_BLANK | eCollisionFlags::COLLIDE_BLOCK_MISSILE))) {
-          gaLightMapCells[nCellY * 0x30 + nCellX].nCollisionGrid = 1;
+          gaLightMapCells[nCellY * gnLightGrid + nCellX].nCollisionGrid = 1;
         }
       }
     }
@@ -1118,10 +1119,22 @@ void __stdcall dLightMapUpdate() {
       nQualityLevel = 0;
     }
 
-    gnLightmapWorldRefreshFlag = nPlayerX - 0x18;
-    gnLightmapBufferState = nQualityLevel - 0x18;
-    gnLightmapWorldMaxX = gnLightmapWorldRefreshFlag + 0x30;
-    gnLightmapWorldMaxY = gnLightmapBufferState + 0x30;
+    // The grid covers every subtile the view can show. A subtile is a 32x16 diamond, so a view of W x H pixels reaches
+    // (W / 32 + H / 16) / 2 subtiles from the player along each axis; the stock 800x600 keeps the original 48.
+    {
+      const int nW = D2gfx::D2GFX::D2GFX_GetWorldWidth();
+      const int nH = D2gfx::D2GFX::D2GFX_GetWorldHeight();
+      int nGrid = 0x30;
+      if (nW > 800 || nH > 600) {
+        nGrid = ((nW / 32 + nH / 16 + 1) / 2 + 4) * 2;
+        nGrid = nGrid < 0x30 ? 0x30 : (nGrid > kLightGridMax ? kLightGridMax : nGrid);
+      }
+      gnLightGrid = nGrid;
+    }
+    gnLightmapWorldRefreshFlag = nPlayerX - gnLightGrid / 2;
+    gnLightmapBufferState = nQualityLevel - gnLightGrid / 2;
+    gnLightmapWorldMaxX = gnLightmapWorldRefreshFlag + gnLightGrid;
+    gnLightmapWorldMaxY = gnLightmapBufferState + gnLightGrid;
     LIGHTMAP_InitFromPlayerAndRooms(0);
     LIGHTMAP_BuildCollisionFlags();
     nPlayerX = LightMap::LIGHTMAP_GetQualityLevel();
@@ -1197,7 +1210,7 @@ namespace D2Client::Draw::LightMap {
 
 // Initialized data
 
-D2LightMapCellStrc gaLightMapCells[2304] = {}; D2_GLOBAL_GUARD(gaLightMapCells, "D2Client::Draw::LightMap::gaLightMapCells");
+D2LightMapCellStrc gaLightMapCells[kLightGridMax * kLightGridMax] = {}; D2_GLOBAL_GUARD(gaLightMapCells, "D2Client::Draw::LightMap::gaLightMapCells");
 
 static void * keep_00474120 = (0 ? (LIGHTMAP_GetLightUnit(*(D2LightMapStrc * *)0), (void *)0) : (void *)0);
 static void * keep_00474a30 = (0 ? (LIGHTMAP_GetCellCollision(*(int *)0, *(int *)0), (void *)0) : (void *)0);

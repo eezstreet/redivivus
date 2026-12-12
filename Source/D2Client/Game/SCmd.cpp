@@ -1378,6 +1378,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x04_STARTACT(char * pBytes) {
       eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
       eActNo = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
       /* timing */ Engine::Gfx::GFX_UpdateGfxThrottled((uint32_t)eActNo);
+      D2gfx::D2GFX::D2GFX_VideoSetting(D2gfx::D2GFX::D2GFX_VIDEO_ACT, 1, nullptr, (int)eActNo + 1);
       pUnit = UNIT::Player::GetPlayerUnit_UI();
       if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && pUnit->pUnitData.pUnitDataPlayer)) {
         return;

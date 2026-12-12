@@ -69,7 +69,10 @@ union LIGHTMAP_ApplyStaticLightWithShadow_Slotm28 {
 
 namespace D2Client::Draw::LightMap {
 
-extern D2LightMapCellStrc gaLightMapCells[2304];
+// The light map is gnLightGrid x gnLightGrid cells (48 at 800x600, more for a larger view), at most kLightGridMax.
+constexpr int kLightGridMax = 288;
+extern int gnLightGrid;
+extern D2LightMapCellStrc gaLightMapCells[kLightGridMax * kLightGridMax];
 
 } // namespace D2Client::Draw::LightMap
 

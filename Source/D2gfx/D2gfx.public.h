@@ -176,7 +176,7 @@ void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook);
 // Redivivus: video settings the player changes in game (ESC menu). The renderer that has one installs a hook that
 // answers it: a read (bSet 0) returns the value, a write (bSet 1) applies nValue, or szValue for a name, and
 // returns the value now in force. -1 when no renderer has the setting.
-enum { D2GFX_VIDEO_VSYNC = 1, D2GFX_VIDEO_LUT = 2 };
+enum { D2GFX_VIDEO_VSYNC = 1, D2GFX_VIDEO_LUT = 2, D2GFX_VIDEO_ACT = 3 };
 typedef int (__stdcall *pfnVideoSettingHook)(int nSetting, int bSet, const char* szValue, int nValue);
 void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook);
 int __stdcall D2GFX_VideoSetting(int nSetting, int bSet, const char* szValue, int nValue);

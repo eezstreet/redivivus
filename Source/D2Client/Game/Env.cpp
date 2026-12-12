@@ -364,6 +364,39 @@ void __fastcall WEATHER_InitBlizzardState(int nSpellId) {
     gnBlizzardSoundPlayed = nSpellId;
 }
 
+// Redivivus: the weather lives in screen space, so it has to move with the camera. The game ticks (25 Hz) update it, but
+// the camera glides every drawn frame, so the camera's movement is applied here, once per drawn frame, not once per tick.
+static void WEATHER_ApplyCameraDelta() {
+    if (!gnCameraWorldDeltaX && !gnCameraWorldDeltaY) {
+      return;
+    }
+    // Splashes and bubbles are in world coordinates in perspective (the projection moves them); the particles are not.
+    D2DataArrayStrc* aSprites[2] = { pEnvironmentSplashes, pEnvironmentBubbles };
+    for (D2DataArrayStrc* pArray : aSprites) {
+      if (D2gfx::D2GFX::D2GFX_IsPerspectiveActive()) {
+        break;
+      }
+      short int* pData = (short int*)pArray->pData;
+      for (int i = 0; i <= pArray->nHighestUsedIndex; i++, pData += 0xc) {
+        if (*pData) {
+          *(int*)(pData + 2) -= gnCameraWorldDeltaX;
+          *(int*)(pData + 4) -= gnCameraWorldDeltaY;
+        }
+      }
+    }
+    D2WeatherParticleStrc* pParticle = (D2WeatherParticleStrc*)pEnvironmentParticles->pData;
+    for (int i = 0; i <= pEnvironmentParticles->nHighestUsedIndex; i++, pParticle++) {
+      if (!pParticle->nFlags) {
+        continue;
+      }
+      pParticle->nPosY -= gnCameraWorldDeltaY;
+      pParticle->nPosX -= gnCameraWorldDeltaX;
+      const int nW = ::D2Client::UI::Layout::WorldW();
+      if (pParticle->nPosX >= nW) pParticle->nPosX -= nW;
+      if (pParticle->nPosX < 0) pParticle->nPosX += nW;
+    }
+}
+
 // Registers: pSeed (ECX) is passed by WeatherEffects but not read.
 // 1.14d mac: 0006cdfb
 void __fastcall WEATHER_UpdateSplashes(D2SeedStrc * pSeed) {
@@ -377,11 +410,6 @@ void __fastcall WEATHER_UpdateSplashes(D2SeedStrc * pSeed) {
 
     do {
       if (*pSplashData) {
-        if (!bPerspective) {
-          *(int*)(pSplashData + 2) -= gnCameraWorldDeltaX;
-          *(int*)(pSplashData + 4) -= gnCameraWorldDeltaY;
-        }
-
         (*(int*)(pSplashData + 10))--;
         if (*(int*)(pSplashData + 10) <= 0) {
           (*(int*)(pSplashData + 8))++;
@@ -411,11 +439,6 @@ void __fastcall WEATHER_UpdateBubbles(D2SeedStrc * pSeed) {
 
     do {
       if (*pBubbleData) {
-        if (!bPerspective) {
-          *(int*)(pBubbleData + 2) -= gnCameraWorldDeltaX;
-          *(int*)(pBubbleData + 4) -= gnCameraWorldDeltaY;
-        }
-
         (*(int*)(pBubbleData + 10))--;
         if (*(int*)(pBubbleData + 10) <= 0) {
           (*(int*)(pBubbleData + 8))++;
@@ -647,7 +670,7 @@ void __stdcall WEATHER_UpdateParticles(D2SeedStrc * pSeed) {
       if (pParticleData->nFlags) {
         fScaledSpeed = (float)(int)((float)pParticleData->nSpeed * fDepthFactor);
         nXDrift = (int)(Fog::MATH_sinTable_f32_LookupOffset(gnWeatherParticleOffsetYModulo) * fScaledSpeed);
-        pParticleData->nPosY += (int)(Fog::MATH_sinTable_f32_Lookup(gnWeatherParticleOffsetYModulo) * fScaledSpeed) - gnCameraWorldDeltaY;
+        pParticleData->nPosY += (int)(Fog::MATH_sinTable_f32_Lookup(gnWeatherParticleOffsetYModulo) * fScaledSpeed);
         if (pParticleData->nPosY > pParticleData->nMaxY) {
           pParticleData->nDying = 1;
         }
@@ -668,7 +691,7 @@ void __stdcall WEATHER_UpdateParticles(D2SeedStrc * pSeed) {
             nXDrift += (int)(Fog::MATH_sinTable_f32_Lookup((uint32_t)(gnWeatherParticleSinPhase << 9) / 0x19 + pParticleData->nSinPhaseOffset & 0x1ff) * 2);
           }
 
-          pParticleData->nPosX += nXDrift - gnCameraWorldDeltaX;
+          pParticleData->nPosX += nXDrift;
           if (pParticleData->nPosX >= ::D2Client::UI::Layout::WorldW()) {
             pParticleData->nPosX -= ::D2Client::UI::Layout::WorldW();
           }
@@ -1144,6 +1167,7 @@ void __stdcall WeatherEffects() {
     }
     WEATHER_bCanRain = bCanRain;
     WEATHER_bCanMud = bCanMud;
+    WEATHER_ApplyCameraDelta();
     uint32_t nRecordingIndex = GAME::Game::gnRecordingIndex();
     D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
     if (!pPlayer) {

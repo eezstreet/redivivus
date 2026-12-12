@@ -87,16 +87,16 @@ void __fastcall DRAW_CoordIsInCoord(int32_t nWorldX, int32_t nWorldY, uint8_t * 
     int nCellY = (nWorldY >> 3) - D2Client::Draw::LightMap::gnLightmapBufferState;
     if (nCellX < 0) {
       nCellX = 0;
-    } else if (nCellX > 0x2f) {
-      nCellX = 0x2f;
+    } else if (nCellX >= D2Client::Draw::LightMap::gnLightGrid) {
+      nCellX = D2Client::Draw::LightMap::gnLightGrid - 1;
     }
     if (nCellY < 0) {
       nCellY = 0;
-    } else if (nCellY > 0x2f) {
-      nCellY = 0x2f;
+    } else if (nCellY >= D2Client::Draw::LightMap::gnLightGrid) {
+      nCellY = D2Client::Draw::LightMap::gnLightGrid - 1;
     }
 
-    nCellX = nCellY * 0x30 + nCellX;
+    nCellX = nCellY * D2Client::Draw::LightMap::gnLightGrid + nCellX;
     D2LightMapCellStrc* t2_r0 = &D2Client::Draw::LightMap::gaLightMapCells[nCellX];
     *pOutIntensity = t2_r0->nCellIntensity;
     if (!D2Client::Draw::LightMap::gbLightmapColorEnabled) {
@@ -463,48 +463,15 @@ static void DRAW_Background_Ancients(D2UnitStrc * pPlayerUnit) {
     memset(&sGfxData, 0, sizeof(sGfxData));
     if (pSummitDC6) {
       sGfxData.pDC6 = pSummitDC6;
-      sGfxData.nFrameNumber = nCloudFrame;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset, 0x100, -1, DRAW_SOLID, nullptr);
-      nTileFrameX = (int)(nCloudFrame + 1) % 4;
-      sGfxData.nFrameNumber = nTileFrameX;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x100, 0x100, -1, DRAW_SOLID, nullptr);
-      nFrameIdx = (int)(nCloudFrame + 2) % 4;
-      sGfxData.nFrameNumber = nFrameIdx;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x200, 0x100, -1, DRAW_SOLID, nullptr);
-      nTileFrame3 = (int)(nCloudFrame + 3) % 4;
-      sGfxData.nFrameNumber = nTileFrame3;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x300, 0x100, -1, DRAW_SOLID, nullptr);
-      if (nScrollOffset > 0) {
-        sGfxData.nFrameNumber = nTileFrame3;
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset - 0x100, 0x100, -1, DRAW_SOLID, nullptr);
-      }
-
-      sGfxData.nFrameNumber = nCloudFrame + 4;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset, 0x200, -1, DRAW_SOLID, nullptr);
-      sGfxData.nFrameNumber = nTileFrameX + 4;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x100, 0x200, -1, DRAW_SOLID, nullptr);
-      sGfxData.nFrameNumber = nFrameIdx + 4;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x200, 0x200, -1, DRAW_SOLID, nullptr);
-      sGfxData.nFrameNumber = nTileFrame3 + 4;
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x300, 0x200, -1, DRAW_SOLID, nullptr);
-      if (nScrollOffset > 0) {
-        sGfxData.nFrameNumber = nTileFrame3 + 4;
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset - 0x100, 0x200, -1, DRAW_SOLID, nullptr);
-      }
-
-      dwResMode = D2gfx::D2GFX::D2GFX_GetResolutionMode();
-      if (dwResMode == 2) {
-        sGfxData.nFrameNumber = nCloudFrame + 8;
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset, 0x300, -1, DRAW_SOLID, nullptr);
-        sGfxData.nFrameNumber = nTileFrameX + 8;
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x100, 0x300, -1, DRAW_SOLID, nullptr);
-        sGfxData.nFrameNumber = nFrameIdx + 8;
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x200, 0x300, -1, DRAW_SOLID, nullptr);
-        sGfxData.nFrameNumber = nTileFrame3 + 8;
-        D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + 0x300, 0x300, -1, DRAW_SOLID, nullptr);
-        if (nScrollOffset > 0) {
-          sGfxData.nFrameNumber = nTileFrame3 + 8;
-          D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset - 0x100, 0x300, -1, DRAW_SOLID, nullptr);
+      // Redivivus: the summit is 256 px pieces, four across (cycling as the player walks) and three down. Tile it over the
+      // whole view, not the stock 800x600: more columns to the right, and the bottom row repeated below.
+      const int nCols = ::D2Client::UI::Layout::WorldW() / 256 + 2;
+      const int nRows = (::D2Client::UI::Layout::WorldH() + 255) / 256;
+      for (int nRow = 0; nRow < nRows; nRow++) {
+        const int nFrameRow = (nRow < 3 ? nRow : 2) * 4;
+        for (int nCol = 0; nCol < nCols; nCol++) {
+          sGfxData.nFrameNumber = nFrameRow + (nCloudFrame + nCol) % 4;
+          D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nScrollOffset + nCol * 0x100, 0x100 * (nRow + 1), -1, DRAW_SOLID, nullptr);
         }
       }
     }

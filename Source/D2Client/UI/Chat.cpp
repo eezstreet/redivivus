@@ -1206,6 +1206,20 @@ static void __thiscall ChatCommandProcessor(uint16_t * pwInputMessage, char * ps
       ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }
+    if (!_strnicmp(pszInput, "/lut", 4) && (pszInput[4] == '\0' || pszInput[4] == ' ')) {
+      // /lut <name>: colour grading LUT from data\global\lut ("none" or no name turns it off).
+      const char* szName = pszInput + 4;
+      while (*szName == ' ') szName++;
+      if (!_stricmp(szName, "none") || !*szName) szName = "";
+      D2gfx::D2GFX::D2GFX_VideoSetting(D2gfx::D2GFX::D2GFX_VIDEO_LUT, 1, szName, *szName ? 1 : 0);
+      char szMsg[160];
+      uint16_t wszMsg[160];
+      snprintf(szMsg, sizeof(szMsg), *szName ? "LUT: %s" : "LUT: off", szName);
+      for (int i = 0; i < 160; i++) { wszMsg[i] = (uint8_t)szMsg[i]; if (!szMsg[i]) break; }
+      Text::TEXT_PrintGameString(wszMsg, 0);
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
+      return;
+    }
     if (!_stricmp(pszInput, "/framerate")) {
       GAME::Rendering::ResetStats();
       ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);

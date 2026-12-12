@@ -122,7 +122,7 @@ void __fastcall NET_D2GS_SERVER_ProcessClientMessage_GameSetup(D2GSClientMsgEnve
         break;
 
       case 'l':
-        /* D2GS_UPLOADSAVE: a total size of 0x2000 or more halts the server */ if (pMsg->sUploadSave.nTotalSize >= 0x2000) {
+        /* D2GS_UPLOADSAVE: a total size of 0x4000 or more halts the server (Redivivus: was 0x2000, the quest section needs room) */ if (pMsg->sUploadSave.nTotalSize >= 0x4000) {
           Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a8);
           exit(-1);
         }

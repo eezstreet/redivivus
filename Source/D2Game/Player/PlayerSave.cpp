@@ -711,7 +711,7 @@ static BOOL __stdcall SaveToFileBnet(::SGAMEDATA * pGame, D2UnitStrc * pUnit, ch
     static int gnBnetSaveUnchangedCount; D2_STATIC_GUARD_BSS(gnBnetSaveUnchangedCount, "D2Game::PLAYER::PlayerSave::SaveToFileBnet::gnBnetSaveUnchangedCount");
 
     // The packet: a 16-bit total size, then the save file.
-    uint8_t pPacket[0x2000];
+    uint8_t pPacket[0x4000];
     if (!gbSaveFileWritingEnabled) {
       return 0;
     }
@@ -831,7 +831,7 @@ static void __fastcall SaveToFile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int n
     uint32_t dwCookieXor;
     uint32_t nSaveFileSize;
     uint32_t nSize;
-    uint8_t saveFileBuffer[8192];
+    uint8_t saveFileBuffer[0x4000];
     char szSaveDir[1024];
     char szFilePath[500];
     uint32_t nSecurityCookie;
@@ -841,7 +841,7 @@ static void __fastcall SaveToFile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int n
       Fog::Source::SFile::GetAndCreateSavePath(szSaveDir, 0x400);
       sprintf(szFilePath, "%s%s.d2s", szSaveDir, pCharName);
       nSize = 0;
-      PlayerSave2::MakeSaveFile(pGame, pUnit, saveFileBuffer, (int*)&nSize, 0x2000, nParam, nParamExtra);
+      PlayerSave2::MakeSaveFile(pGame, pUnit, saveFileBuffer, (int*)&nSize, sizeof(saveFileBuffer), nParam, nParamExtra);
       nBytesWritten = nSize;
       if ((int)nSize > 0) {
         pFile = fopen(szFilePath, "wb");
@@ -857,7 +857,7 @@ static void __fastcall SaveToFile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int n
 }
 
 static void __stdcall SaveToBuffer(::SGAMEDATA * pGame, int32_t nSaveParam, D2UnitStrc * pUnit, D2ClientStrc * pClient) {
-    uint8_t charSaveBuffer[8192];
+    uint8_t charSaveBuffer[0x4000];
     uint32_t nSecurityCookie;
     D2SaveFileHeaderStrc* pExistingSave = GAME::Clients::GetSaveGame(pClient);
     if (pExistingSave) {
@@ -865,7 +865,7 @@ static void __stdcall SaveToBuffer(::SGAMEDATA * pGame, int32_t nSaveParam, D2Un
     }
 
     uint32_t nSaveSize = 0;
-    PlayerSave2::MakeSaveFile(pGame, pUnit, charSaveBuffer, (int*)&nSaveSize, 0x2000, nSaveParam, 0);
+    PlayerSave2::MakeSaveFile(pGame, pUnit, charSaveBuffer, (int*)&nSaveSize, sizeof(charSaveBuffer), nSaveParam, 0);
     uint32_t nSizeSave = nSaveSize;
     if ((int)nSaveSize <= 0) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0xb32);
@@ -2184,7 +2184,7 @@ int32_t __fastcall SERVER_LoadPlayerFromSaveFile(::SGAMEDATA * pGame, D2ClientSt
 static int32_t __fastcall CLIENT_ReadAndLoadSaveFile(::SGAMEDATA * pGame, D2ClientStrc * pClient, char * charName, D2UnitStrc * * ppUnit, D2RoomStrc * pRoom, uint32_t nX, uint32_t nY) {
     char saveDirectory[1024];
     char saveFile[500];
-    uint8_t saveBuffer[0x2000];
+    uint8_t saveBuffer[0x4000];
     D2UnitStrc* pLoadedUnit = nullptr;
     int32_t nLoadResult = 0;
     *ppUnit = nullptr;

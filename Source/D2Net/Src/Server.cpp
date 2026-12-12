@@ -57,7 +57,7 @@ int NET_D2GS_CLIENT_INCOMING_SIZE[181] = {
     0xf,
     0x0,
     0x8,
-    0x0,
+    -0x1,
     0x0,
     0x0,
     0x0,
@@ -549,6 +549,13 @@ size_t __fastcall NET_D2GS_CLIENT_GetIncomingPacketSizeFromTableAndVariableSize(
           *pExpectedSize = nPacketSize;
           break;
         }
+
+        case 0x2d:  // Redivivus quest sync: u16 total size at +1
+          if (pBytesSize < 3) {
+            return 0;
+          }
+          *pExpectedSize = *(uint16_t*)&pBytes[1];
+          break;
 
         case 0x5b:
           if (pBytesSize < 34) {

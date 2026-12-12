@@ -543,6 +543,7 @@ void __fastcall NET_D2GS_SERVER_Send_0x4C_UnitCastSkill_Target_0x4D_UnitCastSkil
 void __fastcall NET_D2GS_SERVER_Send_0x28_PlayerQuestInfo(struct D2ClientStrc * pClient, uint8_t nPacketId, uint8_t nUpdateType, uint32_t nUnitGUID, struct D2BitBufferStrc * pBitBuffer, uint8_t nActionType);
 void __fastcall NET_D2GS_SERVER_Send_0x62_INTERACTION_STOP(struct D2ClientStrc * pClient, uint8_t nPacketId, char eUnitType, int32_t nMonsterGUID, uint32_t dwParam5);
 void __fastcall NET_D2GS_SERVER_Send_0x29_GAMEQUESTRECORD(struct D2ClientStrc * pClient, uint8_t * pPacket);
+void __fastcall NET_D2GS_SERVER_Send_0x2D_QuestSync(struct D2ClientStrc * pClient, const uint8_t * pBytes, int32_t nSize);
 void __fastcall NET_D2GS_SERVER_Send_0x5D_QuestState(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x5D * pPacket);
 void __fastcall NET_D2GS_SERVER_Send_0x2A_NpcTransaction(struct D2ClientStrc * pClient, uint8_t nPacketid, uint8_t nResult, int32_t nGold, int32_t nUnitGUID, uint8_t nTradeType);
 void __fastcall NET_D2GS_SERVER_Send_0x2C_PlaySound(struct D2ClientStrc * pClient, struct D2GSPacketSrv0x2C * pPacket);

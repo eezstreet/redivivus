@@ -749,6 +749,7 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x58(char * pBytes);
 void __fastcall NET_D2GS_CLIENT_Incoming0x59_NEWPLAYERUNIT(char * pBytes);
 void __fastcall NET_D2GS_CLIENT_Incoming0x5B(struct D2GSPacketSrv0x5B * pBytes);
 void __fastcall NET_D2GS_CLIENT_Incoming0x5C(struct D2GSPacketSrv0x5C * pBytes);
+void __fastcall NET_D2GS_CLIENT_Incoming0x2D_QuestSync(char * pBytes);
 void __fastcall NET_D2GS_CLIENT_Incoming0x5D(struct D2GSPacketSrv0x5D * pBytes);
 void __fastcall NET_D2GS_CLIENT_Incoming0x5E(char * pBytes);
 void __fastcall NET_D2GS_CLIENT_Incoming0x91_WELCOME_BACK(struct D2GSPacketSrv0x91 * pBytes);

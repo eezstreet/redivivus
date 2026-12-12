@@ -1,4 +1,5 @@
 #include "Source/D2Game/Quests/QUESTS.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Game/Monster/Monsters.h"
 #include "Source/D2Client/D2GSPacketSrv0x27.h"
 #include "Source/D2Client/D2GSPacketSrv0x91.h"
@@ -408,6 +409,7 @@ void __fastcall QUEST_OnMonsterKilled(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D
     }
 
     QUEST_DispatchToUnit(bForce, &questArg2);
+    Host::QUESTHOST_OnMonsterKilled(pGame, questArg2.pPlayer, pUnit);
 }
 
 // 1.14d mac: 00213b01
@@ -419,6 +421,7 @@ void __fastcall QUEST_OnPlayerEnteredArea(::SGAMEDATA * pGame, int32_t ePrevious
     questArg.sQuestArgs.sLevelChange.nNewLevel = eEnteredLevelId;
     questArg.pPlayer = pUnit;
     QUEST_DispatchBroadcast(true, '\0', &questArg);
+    Host::QUESTHOST_OnEnterLevel(pGame, pUnit, ePreviousLevelId, eEnteredLevelId);
 }
 
 // Quest system hook called when a player disconnects. Iterates all items in the player's inventory looking for carried quest items (pItemTxt-&gt;bQuest != 0); for each found quest item fires fpQuestStateHandler[9] (the disconnect event handler) of the matching quest data node, validating the callback pointer with IsBadCodePtr first (halts on bad ptr). After the item loop, broadcasts quest event 10 (QUEST_EVENT_DISCONNECT_POST) to all quests via QUEST_DispatchBroadcast.
@@ -462,6 +465,7 @@ void __fastcall QUEST_OnNpcInteraction(D2ClientStrc * pClient, D2UnitStrc * pUni
     questArg.pPlayer = pUnitStrc;
     questArg.sQuestArgs.sNpcActivate.pTextControl = pGSPacketSrv0x27_Text;
     QUEST_DispatchBroadcast(true, '\x01', &questArg);
+    Host::QUESTHOST_OnNpcTalk(questArg.pGame, pUnitStrc, pUnit);
 }
 
 // Takes THREE arguments and the entire 0x1c-byte frame (SUB ESP,0x1c) is ONE D2QuestArgStrc, which is also 28 bytes. The body fills it and hands it to QUEST_DispatchBroadcast in EDI:
@@ -488,6 +492,7 @@ void __fastcall QUEST_OnItemPickedUp(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, 
     questArg.pTarget = pUnit;
     questArg.pPlayer = pPlayer;
     QUEST_DispatchToUnit(false, &questArg);
+    Host::QUESTHOST_OnItemPickup(pGame, pPlayer, pUnit);
 }
 
 // 1.14d mac: 00213d8b
@@ -498,6 +503,7 @@ void __fastcall QUEST_OnItemDropped(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D
     questArg.pTarget = pUnit;
     questArg.pPlayer = pPlayer;
     QUEST_DispatchToUnit(false, &questArg);
+    Host::QUESTHOST_OnItemDrop(pGame, pPlayer, pUnit);
 }
 
 // Advances the quest tick counter and fires/reschedules/frees expired quest timers in pQuestControl->pTimer.
@@ -758,6 +764,10 @@ void __fastcall QUEST_OnNpcGossip(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, uin
     // The message index is the second dword of the argument, which the event 0xB handlers read as
     // sNpcMessage.nMessageIndex. sNpcActivate.nIndex follows a pointer, so on x64 it is a different slot.
     questArg.sQuestArgs.sLevelChange.nNewLevel = (int)nGossipIndex;
+    if (questArg.pTarget) {
+        // The registry quests first, so the dialog the handlers send back already shows their new state.
+        Host::QUESTHOST_OnGossip(pGame, pPlayer, (int32_t)questArg.pTarget->nClassId, (int32_t)nGossipIndex);
+    }
     QUEST_DispatchBroadcast(true, '\x01', &questArg);
 }
 
@@ -2092,6 +2102,7 @@ void __fastcall RefreshQuestDataForUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit)
 // @sourcefile .\QUESTS\QUESTS.CPP
 // 1.14d mac: 00214836
 void __fastcall QUEST_OnPlayerJoinGame(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nExperienceFrame) {
+    Host::QUESTHOST_OnJoin(pGame, pUnit);
     D2QuestControlStrc* pQuestControl = pGame->pQuestControl;
     if (!pQuestControl->bPickedSet) {
       D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pUnit)->pQuestRecord[pGame->nDifficulty];

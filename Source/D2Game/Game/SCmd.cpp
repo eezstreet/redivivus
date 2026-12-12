@@ -1686,6 +1686,15 @@ void __fastcall NET_D2GS_SERVER_Send_0x5D_QuestState(D2ClientStrc * pClient, D2G
     SCMD_QueuePacketForClient(pClient, &aPacket.nPacketId, 6);
 }
 
+// Redivivus: sends one quest sync packet (opcode 0x2D, built by QuestWire) to the client.
+void __fastcall NET_D2GS_SERVER_Send_0x2D_QuestSync(D2ClientStrc * pClient, const uint8_t * pBytes, int32_t nSize) {
+    uint8_t aPacket[0x100];
+    if (nSize > 0 && nSize <= (int32_t)sizeof(aPacket)) {
+      memcpy(aPacket, pBytes, nSize);
+      SCMD_QueuePacketForClient(pClient, aPacket, nSize);
+    }
+}
+
 // 1.14d mac: 001b36a7
 void __fastcall NET_D2GS_SERVER_Send_0x2A_NpcTransaction(D2ClientStrc * pClient, uint8_t nPacketid, uint8_t nResult, int32_t nGold, int32_t nUnitGUID, uint8_t nTradeType) {
     D2GSPacketSrv0x2A sPacket;

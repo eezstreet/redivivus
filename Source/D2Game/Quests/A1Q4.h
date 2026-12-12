@@ -130,13 +130,6 @@ void __fastcall RollStonesOrder(struct D2QuestDataA1Q4Strc * pQuestSpecificData)
 // A1Q4 — Q04_SetRescueTrigger: stores the rescued-Cain trigger unit GUID into the
 // quest sub-struct (or -1 if none) and sets the rescue-armed flag (0x31). Setter only.
 void __fastcall Q04_SetRescueTrigger(::SGAMEDATA * pGame, struct D2QuestDataStrc * pQuestData, struct D2UnitStrc * pUnit);
-// A1Q4 — Q04_ActiveFilter (fpActiveFilter): decides whether an NPC shows the quest
-// as "active" (offers dialogue) for this player. Akara(0x94): active if the red
-// Tristram portal is open (step 4) and player still holds the Horadric/Inifuss scroll,
-// OR quest given (step>0) & not done, OR Cain freed (step 6 & JustCompleted), OR
-// RewardAwaits. Cain(0x109): active if player is in his participated list, or has the
-// reward pending. Pure read of quest record + step flag; returns bool, no transitions.
-bool __fastcall Q04_ActiveFilter(struct D2QuestDataStrc * pQuestData, int32_t nTargetClassId, struct D2UnitStrc * pUnit, struct D2BitBufferStrc * pBitBuffer, struct D2UnitStrc * pUnitEx);
 // A1Q4 — Q04_AutoCompleteForActIPlayer (party-member callback).
 // For each Act I party member who hasn't Completed/RewardAwaits yet: if they are
 // currently somewhere in Act I, mark their quest record JustCompleted AND RewardAwaits

@@ -1,4 +1,7 @@
 #include "Source/D2Game/Quests/A1Q4.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
+#include "Source/D2Game/Quests/Engine/QuestAdapter.h"
+#include "Source/D2Game/Quests/Defs/QuestDefs.h"
 #include "Source/D2Client/Game/SCmd.h"
 #include "Source/D2Game/Game/SCmd.h"
 #include "Source/D2Game/Items/Items/Drop.h"
@@ -164,6 +167,7 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
     if (nNpcClassId == 0x94) {
       if (nMessageIndex == 0x61) {
         pA1Q4Data->sSub.bNpcDialogState2 = 1;
+        Host::QUESTHOST_OnCustom(pGame, pQuestArgs->pPlayer, QCUSTOM_CAIN_ACCEPTED, 0);
         QUEST_SetStateFlag(pQuestData, 2, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x14d);
         QUEST_SendNpcGossipPacket(pQuestArgs->pGame, pQuestArgs->pPlayer, pQuestArgs->pTarget);
         return;
@@ -177,6 +181,7 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
             pA1Q4Data->sSub.field_0x4C = 1;
             pA1Q4Data->sSub.bScrollItemGUIDSet = 1;
             pA1Q4Data->sSub.bScrollDeciphered = 1;
+            Host::QUESTHOST_OnCustom(pGame, pQuestArgs->pPlayer, QCUSTOM_CAIN_DECIPHERED, 0);
             pA1Q4Data->sSub.nScrollItemGUID = D2Common::Units::GetGUIDInline(pScroll);
             QUEST_DebugPrint(pQuestData->pGame, "deciphered scroll", "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x15f);
             QUEST_SetStateFlag(pQuestData, 5, "d:\\diablo2\\Diablo2\\Source\\D2Game/Quests/a1q4.cpp", 0x160);
@@ -197,6 +202,7 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
       D2Common::QuestRecord::UnsetQuestState(pQuestRecord, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
       QUESTGUID_AddPlayerToList(&pQuestData->sQuestGUID, D2Common::Units::GetGUIDInline(pQuestArgs->pPlayer));
       QUEST_SendQuestInfoToUnit(pQuestData->pGame, pQuestArgs->pPlayer);
+      Host::QUESTHOST_OnCustom(pGame, pQuestArgs->pPlayer, QCUSTOM_CAIN_REPORTED, 0);
 
       int32_t nItemLevel = 7;
       eD2ItemQuality eQuality = eD2ItemQuality::QUALITY_MAGIC;
@@ -260,102 +266,18 @@ void __fastcall Q04_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
 // intro/progress lines. Pure read of quest state -> chooses a text line; no transitions.
 // 1.14d mac: 0021c241
 void __fastcall Q04_Callback00_NpcActivate(D2QuestDataStrc * pQuestData, D2QuestArgStrc * pQuestArgs) {
-    // Static local variables (originally global data)
-    static int32_t gdwQuestCallbackAddressQ40[8] = { -0x1, 0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6 }; D2_STATIC_GUARD(gdwQuestCallbackAddressQ40, "D2Game::Quests::QUESTS::A1Q4::Q04_Callback00_NpcActivate::gdwQuestCallbackAddressQ40");
-
-    int32_t nTargetClassId;
-    D2UnitStrc* pScrollItem = ITEMS::Items::Drop::HasQuestItem(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20736b62);
-    if (!pQuestArgs->pTarget) {
-      nTargetClassId = -1;
-    } else {
-      nTargetClassId = pQuestArgs->pTarget->nClassId;
-    }
-
-    D2BitBufferStrc* pBitBuffer = GetQuestBitBuffer(pQuestArgs->pGame, pQuestArgs->pPlayer);
     D2QuestDataA1Q4Strc* pA1Q4Data = pQuestData->pQuestSpecificData.pA1Q4;
+    const int32_t nTargetClassId = !pQuestArgs->pTarget ? -1 : pQuestArgs->pTarget->nClassId;
     if (nTargetClassId == 0x92) {
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x92, 9);
+      /* The Cairn Stones read their own line */ AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x92, 9);
     }
     if (pA1Q4Data->sSub.bStoneSequenceComplete == 1 && ITEMS::Items::Drop::HasQuestItem(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20646b62)) {
       QUEST_RemoveQuestItemFromPlayer(pQuestArgs->pGame, pQuestArgs->pPlayer, 0x20646b62);
       pA1Q4Data->sSub.nRewardRetryCount--;
     }
 
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
-    BOOL bJustCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
-    if (nTargetClassId == 0x109 && !QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID2, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID) && bJustCompleted) {
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x109, 5);
-      return;
-    }
-    if (bRewardAwaits) {
-      if (nTargetClassId == 0x109) {
-        if (QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID2, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID)) {
-          AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x109, 7);
-          return;
-        }
-
-        AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, 0x109, 5);
-        return;
-      }
-
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 5);
-      return;
-    }
-    if (QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID1, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID) == 1) {
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 6);
-      return;
-    }
-    if (QUEST_HasPlayerParticipated(pQuestData, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID) == 1 && nTargetClassId == 0x109 && !QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID2, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID)) {
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 5);
-      return;
-    }
-    if (QUEST_HasPlayerParticipated(pQuestData, !pQuestArgs->pPlayer ? -1 : pQuestArgs->pPlayer->nUnitGUID) == 1) {
-      if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame)) {
-        AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 8);
-        return;
-      }
-      if (!D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed)) {
-        return;
-      }
-
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 7);
-      return;
-    }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_CannotCompleteQuestInGame)) {
-      return;
-    }
-    if (!pQuestData->nStateFlag) {
-      return;
-    }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed) == 1) {
-      return;
-    }
-    if (D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_FinishedInPreviousGame)) {
-      return;
-    }
-    if (!pScrollItem && pQuestData->nStateFlag == 4) {
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 2);
-      return;
-    }
-    if (pScrollItem) {
-      AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, 3);
-      return;
-    }
-
-    uint8_t nStateFlag = pQuestData->nStateFlag;
-    if (nStateFlag >= 6) {
-      return;
-    }
-
-    uint32_t nMessageIndex = gdwQuestCallbackAddressQ40[nStateFlag];
-    if (nMessageIndex == -1) {
-      return;
-    }
-    if (nMessageIndex >= 11) {
-      return;
-    }
-
-    AddGossipMessageOnMonster(pQuestData, pQuestArgs->sQuestArgs.sNpcActivate.pTextControl, nTargetClassId, nMessageIndex);
+    // What Akara and Cain say follows from the player's place in the registry quest.
+    Adapter::QUESTADAPTER_NpcActivate(pQuestData, pQuestArgs);
 }
 
 // A1Q4 — QuestStartDebugNotify: debug-only QUEST_DebugPrint("Started quest") helper
@@ -738,75 +660,6 @@ void __fastcall Q04_SetRescueTrigger(::SGAMEDATA * pGame, D2QuestDataStrc * pQue
     pA1Q4Data->sSub.nUnitGUID = !pUnit ? -1 : pUnit->nUnitGUID;
 }
 
-// A1Q4 — Q04_ActiveFilter (fpActiveFilter): decides whether an NPC shows the quest
-// as "active" (offers dialogue) for this player. Akara(0x94): active if the red
-// Tristram portal is open (step 4) and player still holds the Horadric/Inifuss scroll,
-// OR quest given (step>0) & not done, OR Cain freed (step 6 & JustCompleted), OR
-// RewardAwaits. Cain(0x109): active if player is in his participated list, or has the
-// reward pending. Pure read of quest record + step flag; returns bool, no transitions.
-// 1.14d mac: 0021a4a3
-bool __fastcall Q04_ActiveFilter(D2QuestDataStrc * pQuestData, int32_t nTargetClassId, D2UnitStrc * pUnit, D2BitBufferStrc * pBitBuffer, D2UnitStrc * pUnitEx) {
-    bool bJustCompleted;
-    bool bFoundInList;
-    bool bInRewardList;
-    int32_t nPlayerGUID;
-    int32_t iValue;
-    D2QuestDataA1Q4Strc* pA1Q4Data;
-    BOOL BVar1 = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
-    BOOL bCompleted = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Completed);
-    BOOL bRewardAwaits = D2Common::QuestRecord::GetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
-    /* If target is Akara */ if (nTargetClassId == 0x94) {
-      D2UnitStrc* pFoundItem;
-      /* If the red portal at Cairn Stones is open (status 4), the quest is not
-                         complete and the reward not available and the hero carries the Horadric
-                         Scroll: active */ if (pQuestData->nStateFlag == 4 && !bCompleted && !bRewardAwaits) {
-        pFoundItem = ITEMS::Items::Drop::HasQuestItem(UNIT::SUnit::GetGamePointer(pUnit), pUnit, 0x20736b62);
-        if (pFoundItem) {
-          return true;
-        }
-      }
-      /* If the quest has been given (status 1) and not completed and reward is not
-                         yet available
-                         OR
-                         Cain has been freed (status 6) and quest is not completed
-                         OR
-                         Reward is available:
-                         active */ if (pQuestData->nStateFlag == 1 && !bCompleted && !bRewardAwaits || pQuestData->nStateFlag == 6 && BVar1 == 1 && !bCompleted || bRewardAwaits) {
-        return true;
-      }
-    } else {
-      /* Else if target is Cain */ if (nTargetClassId == 0x109) {
-        /* Check if the character GUID is in the specific Q data buffer with an offset
-                         of 180 (0xb4). This buffer has max length 128 
-                         If present: active */ pA1Q4Data = pQuestData->pQuestSpecificData.pA1Q4;
-        if (!pUnit) {
-          nPlayerGUID = -1;
-        } else {
-          nPlayerGUID = pUnit->nUnitGUID;
-        }
-
-        bCompleted = QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID1, nPlayerGUID);
-        if (bCompleted == 1) {
-          return true;
-        }
-        if (!pUnit) {
-          iValue = -1;
-        } else {
-          iValue = pUnit->nUnitGUID;
-        }
-
-        /* Check if the character GUID is in the specific Q data buffer with an offset
-                         of 312 (0x138). This buffer has max length 128 
-                         If not present and quest not just finished: inactive */ bCompleted = QUESTGUID_SearchForValueInIntArray32(&pA1Q4Data->sQuestGUID2, iValue);
-        if (!bCompleted && BVar1) {
-          return true;
-        }
-      }
-    }
-
-    /* Otherwise: inactive */ return false;
-}
-
 // A1Q4 — Q04_AutoCompleteForActIPlayer (party-member callback).
 // For each Act I party member who hasn't Completed/RewardAwaits yet: if they are
 // currently somewhere in Act I, mark their quest record JustCompleted AND RewardAwaits
@@ -1043,6 +896,7 @@ BOOL __fastcall OBJOP_A1Q4_OpenCainGibbet(D2ObjectOperateFnArg * pOperation) {
         D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_JustCompleted);
         D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_RewardAwaits);
         QUEST_SendQuestInfoToUnit(pOperation->sArg.pGame, pOperation->pAttacker);
+        Host::QUESTHOST_OnCustom(pOperation->sArg.pGame, pOperation->pAttacker, QCUSTOM_CAIN_RESCUED, 0);
         nPartyId = UNIT::SUnit::GetPartyId(pOperation->pAttacker);
         if (nPartyId != 0xffff) {
           UNIT::Party::ExecuteFunctionForEveryPartyMember(pOperation->sArg.pGame, nPartyId, (::fpExecuteOnUnitFunction)Q04_AutoCompleteForActIPlayer, nullptr);
@@ -1131,6 +985,7 @@ void __fastcall Q04_HandleNpcInteraction(::SGAMEDATA * pGame, D2UnitStrc * pUnit
     }
 
     D2Common::QuestRecord::SetQuestState(pBitBuffer, eD2Quests::QUEST_TheSearchForCain, eD2QuestState::QUESTSTATE_Step0x04);
+    Host::QUESTHOST_OnCustom(pGame, pUnit, QCUSTOM_CAIRN_SOLVED, 0);
 }
 
 // A1Q4 Cairn Stones operate fn (OperateFn 9): lazily rolls the stone order, requires the deciphered scroll ('bkd ') and accepts the stones only in the rolled order. When all five are touched it consumes the scroll, opens the red portal to Tristram and sets step 4.
@@ -2215,21 +2070,22 @@ void __fastcall Q04_Callback13_PlayerStartedGame(D2QuestDataStrc * pQuestData, D
 // @sourcefile d:\diablo2\Diablo2\Source\D2Game/Quests/a1q4.cpp
 // 1.14d mac: 0021ba3c
 void __fastcall Q04_InitData(D2QuestDataStrc * pQuestData) {
-    memset(&pQuestData->sStateFunctions, 0, sizeof(pQuestData->sStateFunctions));
     ::SGAMEDATA* pGame = pQuestData->pGame;
+    // Akara's and Cain's dialog and the exclamation marks come from the registry quest a1.search_for_cain.
+    static D2QuestAdapterStrc sAdapter = {
+        "a1.search_for_cain", 4 /* QUEST_TheSearchForCain */, 6, 0x94 /* Akara */, 0x109 /* Cain */, nullptr, 7,
+        { { "start", 0, 0, 1 }, { "scroll", 1 }, { "decipher", 3, 0, 1 }, { "stones", 4 }, { "rescue", 4 }, { "report", 5, 1, 1 }, { nullptr, -1 } }
+    };
+    D2QuestAdapterStrc* pCfg = (D2QuestAdapterStrc*)&sAdapter;
+    pCfg->pMessages = A1Q4::aNpcGossipData;
+    Adapter::QUESTADAPTER_Init(pQuestData, pCfg);
     pQuestData->sStateFunctions.fpQuestStateHandler[3] = Q04_Callback03_ChangedLevel;
     pQuestData->sStateFunctions.fpQuestStateHandler[4] = Q04_Callback04_ItemPickedUp;
     pQuestData->sStateFunctions.fpQuestStateHandler[6] = Q04_Callback06_Unused;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xe] = Q04_Callback14_PlayerJoinedGame;
     pQuestData->sStateFunctions.fpQuestStateHandler[9] = Q04_Callback09_PlayerDroppedWithQuestItem;
     pQuestData->sStateFunctions.fpQuestStateHandler[8] = Q04_Callback08_MonsterKilled;
-    pQuestData->pNpcMessages = A1Q4::aNpcGossipData;
-    pQuestData->nQuestIdReal = eD2Quests::QUEST_TheSearchForCain;
     pQuestData->nStateFlagPrev = 0;
-    pQuestData->bIsActive = '\x01';
-    pQuestData->fpStatusFilter = 0;
-    pQuestData->nInitNo = 6;
-    pQuestData->fpActiveFilter = Q04_ActiveFilter;
     pQuestData->sStateFunctions.fpQuestStateHandler[0] = Q04_Callback00_NpcActivate;
     pQuestData->sStateFunctions.fpQuestStateHandler[0xb] = Q04_Callback11_ScrollMessage;
     pQuestData->sStateFunctions.fpQuestStateHandler[10] = Q04_Callback10_PlayerLeavesGame;

@@ -1,4 +1,5 @@
 #include "Source/D2Common/Units/Units.h"
+#include "Source/D2Common/Quests/Core/QuestStore.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -33,7 +34,7 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataMonsterStrc) == 0x60, "D2
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2UnitStrc) == 0xf4, "D2_NEW_AT(D2UnitStrc): the 32-bit layout must be the 0xf4 bytes 1.14d allocates");
 
-static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataPlayerStrc) == 0x16c, "D2_NEW_AT(D2UnitDataPlayerStrc): the 32-bit layout must be the 0x16c bytes 1.14d allocates");
+static_assert(sizeof(void*) != 4 || sizeof(::D2UnitDataPlayerStrc) == 0x170, "D2_NEW_AT(D2UnitDataPlayerStrc): the 32-bit layout is the 0x16c bytes 1.14d allocates plus Redivivus' pQuestStore");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2StaticPathStrc) == 0x20, "D2_NEW_AT(D2StaticPathStrc): the 32-bit layout must be the 0x20 bytes 1.14d allocates");
 
@@ -1653,6 +1654,8 @@ void __stdcall AllocPlayerData(D2UnitStrc * pUnit) {
       pUnit->pUnitData.pUnitDataPlayer = pUnitDataPlayer;
       memset(pUnitDataPlayer, 0, sizeof(D2UnitDataPlayerStrc));
       pUnit->pUnitData.pUnitDataPlayer->szCharName[0] = '\0';
+      pUnitDataPlayer->pQuestStore = (D2QuestStoreStrc*)D2_ALLOC_POOL_AT(pUnit->pMemory, sizeof(D2QuestStoreStrc), ".\\UNITS\\Units.cpp", 0xf53);
+      D2Common::QuestStore::QUESTSTORE_Clear(pUnitDataPlayer->pQuestStore);
       for (iActIdx = 0; iActIdx < 3; iActIdx++) {
         pQuestBuf = (D2BitBufferStrc*)QuestRecord::CreateBitBuffer(GetMemPool(pUnit));
         pUnit->pUnitData.pUnitDataPlayer->pQuestRecord[iActIdx] = pQuestBuf;
@@ -1694,6 +1697,9 @@ void __stdcall FreePlayerData(D2PoolManagerStrc * pMemory, D2UnitStrc * pUnit) {
       } while (iActIdx < 0x28);
 
       Txt::Cube::FIELDTBLS_FreePlayerData_STUB(pUnit);
+      if (pUnit->pUnitData.pUnitDataPlayer->pQuestStore) {
+        D2_FREE_POOL_AT(pMemory, pUnit->pUnitData.pUnitDataPlayer->pQuestStore, ".\\UNITS\\Units.cpp", 0xf75);
+      }
       D2_FREE_POOL_AT(pMemory, pUnit->pUnitData.pUnitDataPlayer, ".\\UNITS\\Units.cpp", 0xf76);
       pUnit->pUnitData.pUnitDataPlayer = 0;
       return;

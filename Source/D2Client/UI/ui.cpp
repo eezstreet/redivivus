@@ -1,5 +1,6 @@
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/ui.h"
+#include "Source/D2Client/UI/QuestView.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2CMP/Pallete.h"
 #include "Source/D2CMP/Src/CelCmp.h"

@@ -12,6 +12,7 @@
 #include "Source/D2Client/D2GSPacketSrv0x48.h"
 #include "Source/D2Client/D2GSPacketSrv0x4E.h"
 #include "Source/D2Client/D2GSPacketSrv0x5B.h"
+#include "Source/D2Client/UI/QuestView.h"
 #include "Source/D2Client/D2GSPacketSrv0x73.h"
 #include "Source/D2Client/D2GSPacketSrv0x76.h"
 #include "Source/D2Client/D2GSPacketSrv0x7A.h"
@@ -473,8 +474,8 @@ static D2NET_CLIENT_D2GS_ServerToClient NET_D2GS_CLIENT_INCOMING[175] = {
         /* .fpIncomingHandlerUnit = */ nullptr
     },
     {
-        /* .fpIncomingHandler = */ &D2Client::GAME::SCmd::SCMD_Rcv_IgnoreShared,
-        /* .nExpectedSize = */ 0x0,
+        /* .fpIncomingHandler = */ (D2NET_CLIENT_D2GStoCLT)&D2Client::GAME::SCmd::NET_D2GS_CLIENT_Incoming0x2D_QuestSync,
+        /* .nExpectedSize = */ -0x1,
         /* .fpIncomingHandlerUnit = */ nullptr
     },
     {
@@ -1338,6 +1339,7 @@ void __fastcall NET_D2GS_CLIENT_PacketHandle_from0xAF(uint8_t * pBytes, uint32_t
 
 // 1.14d mac: 00077776
 void __fastcall NET_D2GS_CLIENT_Incoming0x01_NEWGAME(D2GSPacketSrv0x01 * pBytes) {
+    UI::QuestView::QUESTVIEW_Reset();  // a new game: nothing of the last one's quest log
     eD2ArenaFlags eArenaFlags = static_cast<eD2ArenaFlags>(pBytes->dwArenaFlags);
     Game::CLIENT_SetDifficulty(pBytes->nDifficulty);
     Game::CLIENT_SetExpansion(pBytes->nExpansion);
@@ -2679,6 +2681,11 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x5B(D2GSPacketSrv0x5B * pBytes) {
 // 1.14d mac: 00078bdc
 void __fastcall NET_D2GS_CLIENT_Incoming0x5C(D2GSPacketSrv0x5C * pBytes) {
     Roster::PlayerLeft(pBytes->dwPlayerGUID);
+}
+
+// Redivivus: the registry quest log (see Source/D2Common/Quests/Core/QuestWire.h).
+void __fastcall NET_D2GS_CLIENT_Incoming0x2D_QuestSync(char * pBytes) {
+    UI::QuestView::QUESTVIEW_Receive((const uint8_t*)pBytes, (int32_t)*(uint16_t*)(pBytes + 1));
 }
 
 // 1.14d mac: 00078bf5

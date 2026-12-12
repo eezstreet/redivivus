@@ -1,4 +1,6 @@
 #include "Source/D2Game/Quests/Quests/A1Q0.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
+#include "Source/D2Game/Quests/Defs/QuestDefs.h"
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
@@ -16,6 +18,7 @@ void __fastcall Q00_Callback11_ScrollMessage(D2QuestDataStrc * pQuestData, D2Que
 
     ::SGAMEDATA* pGameData = pQuestData->pGame;
     D2UnitStrc* pPlayer = pQuestArgs->pPlayer;
+    Host::QUESTHOST_OnCustom(pGameData, pPlayer, QCUSTOM_WARRIV_GREETED, 0);
     /* SetQuestState(eD2Quests::QUEST_SpokeToWarriv, eD2QuestState::QUESTSTATE_Completed): set the one-shot
                          "already greeted Warriv" bit after Warriv's intro dialog. Reused as a flag,
                          not a rewarded completion. */ D2BitBufferStrc* pQuestRecord = D2Common::Units::GetPlayerData(pPlayer)->pQuestRecord[pGameData->nDifficulty];

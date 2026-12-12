@@ -1,5 +1,6 @@
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/QuestLog.h"
+#include "Source/D2Client/UI/QuestLogList.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Client/Core/Archive.h"
 #include "Source/D2Client/Engine/Cursor.h"
@@ -2340,7 +2341,11 @@ void __stdcall DRAW_UI_Quest() {
       sGfxData.nFrameNumber = 3;
       D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0x100, Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x30, -1, DRAW_SOLID, nullptr);
     }
-    if (gQuestLog.questtabs) {
+    // The registry log replaced the act tabs and the icon grid; what draws them below is the old log, kept for the
+    // vanilla quests until they are ported.
+    const int32_t bRegistryView = 1;
+    gQuestLog.nQuestLogQuestCount = 0;
+    if (gQuestLog.questtabs && !bRegistryView) {
       sGfxData.pDC6 = gQuestLog.questtabs;
       for (; nAct < 5; nAct++) {
         int bExpansion = 0;
@@ -2405,7 +2410,7 @@ void __stdcall DRAW_UI_Quest() {
     }
 
     uint8_t bShowSocketBg = 0;
-    if (gQuestLog.nQuestLogActiveAct_b < 5) {
+    if (gQuestLog.nQuestLogActiveAct_b < 5 && !bRegistryView) {
       gQuestLog.nQuestLogQuestCount = 0;
       int nRow = 0;
       uint8_t bDone = 0;
@@ -2513,6 +2518,7 @@ void __stdcall DRAW_UI_Quest() {
       }
     }
 
+    QuestList::QUESTLIST_Draw(Inv::gnPanelOffsetX, Inv::gnPanelOffsetY);
     D2Win::Src::D2WinFont::SetAndReturnLastFont(8);
     int nSelected = gQuestLog.nQuestLogActiveAct;
     if (nSelected != -1 && nSelected < 6 && nSelected < gQuestLog.nQuestLogQuestCount) {
@@ -2562,8 +2568,10 @@ void __stdcall DRAW_UI_Quest() {
 
     sGfxData.pDC6 = gQuestLog.questlast;
     sGfxData.nFrameNumber = gQuestLog.bQuestLogCloseBtnPressed != 0;
-    D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0xe2, Inv::gnPanelOffsetY + Inv::ScreenSizeY - 0x3a, -1, DRAW_SOLID, nullptr);
-    if (nMouseX >= 0xe6 && nMouseX <= 0x103 && nMouseY >= 0x187 && nMouseY <= 0x1a7) {
+    if (!bRegistryView) {
+      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0xe2, Inv::gnPanelOffsetY + Inv::ScreenSizeY - 0x3a, -1, DRAW_SOLID, nullptr);
+    }
+    if (!bRegistryView && nMouseX >= 0xe6 && nMouseX <= 0x103 && nMouseY >= 0x187 && nMouseY <= 0x1a7) {
       uint16_t* pwszText = D2Lang::StrTable::strtable::GetLocaleString(0xe88);
       D2Win::Src::D2WinFont::SetAndReturnLastFont(9);
       D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(pwszText, Inv::gnPanelOffsetX + 0xf1, Inv::ScreenSizeY + Inv::gnPanelOffsetY - 0x5f, 0, 1);
@@ -2594,6 +2602,11 @@ void __stdcall QUESTLOG_OnMouseDown(D2UIMouseMsgStrc * pMsg) {
     nX -= Inv::gnPanelOffsetX;
     nY += Inv::gnPanelOffsetY;
     if (!gQuestLog.bQuestLogButtonDown) {
+      if (!QuestList::QUESTLIST_OnMouseDown(nX, nY) && QUESTLOG_HitTestOpenButton(nX, nY)) {
+        gQuestLog.bQuestLogOpenBtnPressed = 1;
+        Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
+      }
+    } else if (false) {
       int nActTab = QUESTLOG_HitTestActTab(nY, nX);
       if (nActTab != -1) {
         if (nActTab < 5 && nActTab != gQuestLog.nQuestLogActiveAct_b && ((Fog::D2CheckExpansionGame() && GAME::Game::CLIENT_CheckExpansion()) || nActTab != 4)) {
@@ -2632,6 +2645,33 @@ void __stdcall QUESTLOG_OnMouseDown(D2UIMouseMsgStrc * pMsg) {
     pMsg->bHandled = 1;
     pMsg->dwResult = 0;
     Storm::SMsgBreakHandlerChain(pMsg);
+}
+
+int32_t QUESTLOG_GetLegacyCount() {
+    return (int32_t)(sizeof(gaQuestInfoTable) / sizeof(gaQuestInfoTable[0]));
+}
+
+int32_t QUESTLOG_GetLegacyQuest(int32_t nRow, int32_t* pnQuestId, uint16_t* pwTitleId, uint16_t* wszText, int32_t* pnState) {
+    if (nRow < 0 || nRow >= QUESTLOG_GetLegacyCount() || !gaQuestInfoTable[nRow].bValid) {
+        return 0;
+    }
+
+    D2QuestLogEntryStrc sEntry;
+    memset(&sEntry, 0, sizeof(sEntry));
+    sEntry.eQuestId = (int32_t)gaQuestInfoTable[nRow].nQuestId;
+    QUESTLOG_PopulateQuestEntry(&sEntry);
+    *pnQuestId = sEntry.eQuestId;
+    *pwTitleId = sEntry.wTitleStringId;
+    *pnState = (int32_t)sEntry.nDisplayState;
+    memcpy(wszText, sEntry.wszDescription, sizeof(sEntry.wszDescription));
+    return 1;
+}
+
+// Redivivus: a registry quest changed (QuestView): flash the quest log button like a vanilla quest update does.
+void QUESTLOG_NotifyRegistryNews() {
+    if (!gQuestLog.bQuestLogOpen && ui::SetUIFlag(eD2UIvars::UI_QUESTLOG, eD2UIvarsSetType::UI_SET, 0) == 1) {
+      gQuestLog.bQuestLogOpen = 1;
+    }
 }
 
 void __fastcall QUESTLOG_ToggleQuestScreen(DWORD bAdjustMouse) {

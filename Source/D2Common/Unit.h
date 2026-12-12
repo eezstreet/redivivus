@@ -162,6 +162,7 @@ struct D2UnitDataPlayerStrc {
     /* 0x160 */ uint32_t dwHostileDelayTick;
     /* 0x164 */ uint32_t unk0x164;
     /* 0x168 */ uint32_t nGameFrame; // Game frame counter
+    /* 0x16C */ struct D2QuestStoreStrc * pQuestStore; // Redivivus: the registry quests' progress (Source/D2Common/Quests), saved in the "QST2" section
 };
 #pragma pack(pop)
 

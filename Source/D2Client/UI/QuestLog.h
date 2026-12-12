@@ -115,6 +115,12 @@ void __stdcall LoadQuestimages();
 void __stdcall FreeQuestImages();
 void __stdcall QUESTLOG_FreeQuestImages_Thunk();
 int __stdcall CloseQuestLogWeird(DWORD bAdjustMouse);
+void QUESTLOG_NotifyRegistryNews();
+// The vanilla quest log, for the registry log to list what is not ported yet: how many rows the vanilla quest table has,
+// and for a row what the vanilla log would show now (its quest id, the title and the current step's text, and eState:
+// 0 just completed, 1 completed, 2 not shown, 3 in progress). False for a row that is not a quest.
+int32_t QUESTLOG_GetLegacyCount();
+int32_t QUESTLOG_GetLegacyQuest(int32_t nRow, int32_t* pnQuestId, uint16_t* pwTitleId, uint16_t* wszText, int32_t* pnState);
 void __fastcall QUESTLOG_AcknowledgeNewQuests(int32_t nAct);
 int __fastcall QUESTLOG_ScrollCompleteCallback_ClearButton(void * pUserParam, uint32_t nReason, int bDismissed);
 void __stdcall QUESTLOG_OnCloseClick(struct D2UIMouseMsgStrc * pMsg);

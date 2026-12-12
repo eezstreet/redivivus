@@ -1,4 +1,5 @@
 #include "Source/D2Game/Player/PlayerSave2.h"
+#include "Source/D2Common/Quests/Core/QuestStore.h"
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Client/D2BattleNetEventCallbackTable.h"
 #include "Source/D2Client/D2ClientStrc.h"
@@ -255,6 +256,23 @@ int32_t __fastcall SaveQuests(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t *
     D2SaveFileQuestsStrc* pSrc = &pSaveQuests;
     /* Safety check */ memcpy(pDst, pSrc, 0x12a);
     *pStartAddress = pEnd;
+    return 0;
+}
+
+// Redivivus: writes the player's registry-quest progress as the tagged "QST2" section (Source/D2Common/Quests/Core/QuestStore.h),
+// straight after the "Woo!" block. Returns 0 on success, 1 if the buffer is too small, 2 if player data is missing.
+int32_t __fastcall SaveQuestStore(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * * pStartAddress, uint8_t * pEndAddress) {
+    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
+    if (!pPlayerData || !pPlayerData->pQuestStore) {
+      return 2;
+    }
+
+    const int32_t nSize = D2Common::QuestStore::QUESTSTORE_Save(pPlayerData->pQuestStore, *pStartAddress, (int32_t)(pEndAddress - *pStartAddress));
+    if (!nSize) {
+      return 1;
+    }
+
+    *pStartAddress += nSize;
     return 0;
 }
 
@@ -546,6 +564,7 @@ int __fastcall MakeSaveFile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * p
       nResult = 2;
     } else if (!(nResult = SaveHeader(pGame, pUnit, &pSection, pEnd))
         && !(nResult = SaveQuests(pGame, pUnit, &pSection, pEnd))
+        && !(nResult = SaveQuestStore(pGame, pUnit, &pSection, pEnd))
         && !(nResult = SaveWaypoints(pGame, pUnit, &pSection, (uint32_t*)pEnd))
         && !(nResult = SaveNPC(pGame, pUnit, &pSection, (uint32_t*)pEnd))
         && !(nResult = SaveStats(pGame, pUnit, &pSection, pEnd))
@@ -828,6 +847,28 @@ int __fastcall PLRSAVE_ReadQuestsFromBuffer(::SGAMEDATA * pGame, D2UnitStrc * pU
     }
 
     *ppQuestBuffer = (int*)((char*)pBufStart + 0x12aU);
+    return 0;
+}
+
+// Redivivus: reads the "QST2" section that follows the "Woo!" block. A save without one (a character from before the
+// section existed) is not an error: the quest store stays empty and the read position does not move. Returns 0 or 0xf.
+int __fastcall PLRSAVE_ReadQuestStore(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * * ppReadPos, uint8_t * pEndBuf, uint32_t dwParam) {
+    D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::GetPlayerData(pUnit);
+    if (!pPlayerData || !pPlayerData->pQuestStore) {
+      return 0xf;
+    }
+
+    D2Common::QuestStore::QUESTSTORE_Clear(pPlayerData->pQuestStore);
+    if (pEndBuf - *ppReadPos < 4 || memcmp(*ppReadPos, "QST2", 4) != 0) {
+      return 0;
+    }
+
+    const int32_t nUsed = D2Common::QuestStore::QUESTSTORE_Load(pPlayerData->pQuestStore, *ppReadPos, (int32_t)(pEndBuf - *ppReadPos));
+    if (!nUsed) {
+      return 0xf;
+    }
+
+    *ppReadPos += nUsed;
     return 0;
 }
 
@@ -1511,6 +1552,9 @@ int32_t __fastcall PLAYERSAVE_LoadModernFormat(::SGAMEDATA * pGame, D2ClientStrc
         pUnit = *ppUnit;
         const uint32_t dwFileVersion = pSaveHeader->dwFileVersion;
         nLoadError = PLRSAVE_ReadQuestsFromBuffer(pGame, pUnit, (int**)&pReadPos, (int*)pBufEnd, dwFileVersion);
+        if (!nLoadError) {
+          nLoadError = PLRSAVE_ReadQuestStore(pGame, pUnit, &pReadPos, pBufEnd, dwFileVersion);
+        }
         if (!nLoadError) {
           nLoadError = ReadWaypoints(pGame, pUnit, (short int**)&pReadPos, (short int*)pBufEnd, dwFileVersion);
           if (!nLoadError) {

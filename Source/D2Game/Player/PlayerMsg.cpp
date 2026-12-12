@@ -146,6 +146,7 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Player/PlayerMsg.data.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Game/Skills/SkillAss.h"
 #include "Source/D2Common/DataTbls/DataTbls.inline.h"
 
@@ -3756,6 +3757,7 @@ eD2ServerIncomingStatus __fastcall SCMD_0x40_RefreshQuestData(::SGAMEDATA * pGam
     }
 
     Quests::QUESTS::RefreshQuestDataForUnit(pGame, pUnit);
+    Quests::Host::QUESTHOST_SendFullSync(pGame, pUnit);
     return eD2ServerIncomingStatus::SERVERSTATUS_OK;
 }
 

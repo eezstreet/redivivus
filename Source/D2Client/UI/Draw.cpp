@@ -26,6 +26,7 @@
 #include "Source/D2Client/UI/Party.h"
 #include "Source/D2Client/UI/Path.h"
 #include "Source/D2Client/UI/QuestLog.h"
+#include "Source/D2Client/UI/QuestLogList.h"
 #include "Source/D2Client/UI/ShowItems.h"
 #include "Source/D2Client/UI/SpellSel.h"
 #include "Source/D2Client/UI/Text.h"
@@ -554,6 +555,7 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
     }
 
     { ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER); ui::DRAW_Overlay_EnteringAreaX(); }
+    QuestList::QUESTLIST_DrawTracker();
     Hireables::DRAW_Overlay_PetsAndPartyMembers();
     if (GFX_bShowUIFlag.PartyIcons) {
       Hireables::UI_DrawHireableIcons();

@@ -33,6 +33,8 @@
 // init_priority(140) orders it for GCC: the library group of _initterm runs first.
 #pragma init_seg(lib)
 #define D2CRASH_NOINLINE __declspec(noinline)
+static char g_szHaltText[300];
+
 #define D2CRASH_COMPILER "MSVC " D2CRASH_STR(_MSC_FULL_VER)
 #define D2CRASH_STR(x) D2CRASH_STR2(x)
 #define D2CRASH_STR2(x) #x
@@ -562,6 +564,7 @@ void WriteReport(EXCEPTION_POINTERS* pExc, bool bForeign, DWORD dwThreadId,
             ADDR_ARG(pHalt->dwAddr));
         Out("Note:      Fog's unrecoverable-error halt; the game exits or shows its error "
             "dialog after this.\r\n");
+        if (g_szHaltText[0]) Out("Detail:    %s\r\n", g_szHaltText);
     } else {
         Out("\r\nException: %08lX %s\r\n", (unsigned long)pRec->ExceptionCode,
             FatalName(pRec->ExceptionCode));
@@ -699,6 +702,11 @@ LONG CALLBACK CrashVectoredHandler(EXCEPTION_POINTERS* pExc) {
 // stack starts at this function, then the halt, then the code that halted.
 // Writing the report takes the "own" slot: the fall-off-the-end ud2 that follows
 // a halt in a non-void caller is the same failure, and is not reported again.
+// Optional detail for the next halt report (which file could not be loaded, and so on).
+extern "C" void D2CRASH_SetHaltText(const char* pszText) {
+    lstrcpynA(g_szHaltText, pszText ? pszText : "", sizeof(g_szHaltText));
+}
+
 extern "C" D2CRASH_NOINLINE void D2CRASH_ReportHalt(int nLine, unsigned nAddress) {
     if (InterlockedCompareExchange(&g_nBusy, 1, 0) != 0) return;
     if (InterlockedExchange(&g_nOwnReported, 1) == 0) {

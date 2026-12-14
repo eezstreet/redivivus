@@ -67,6 +67,10 @@ D2LvlWarpTxt * pTxtLvlWarp = 0; D2_GLOBAL_GUARD(pTxtLvlWarp, "D2Common::DATATBLS
 int nTxtLvlWarpSize = 0; D2_GLOBAL_GUARD(nTxtLvlWarpSize, "D2Common::DATATBLS::LvlTbls::nTxtLvlWarpSize");
 D2LvlMazeTxt * sgpTxtLvlMaze = 0; D2_GLOBAL_GUARD(sgpTxtLvlMaze, "D2Common::DATATBLS::LvlTbls::sgpTxtLvlMaze");
 int nTxtLvlMazeSize = 0; D2_GLOBAL_GUARD(nTxtLvlMazeSize, "D2Common::DATATBLS::LvlTbls::nTxtLvlMazeSize");
+static D2LvlLightTxt * sgpTxtLvlLight = 0; D2_STATIC_GUARD(sgpTxtLvlLight, "sgpTxtLvlLight");
+static int nTxtLvlLightSize = 0; D2_STATIC_GUARD(nTxtLvlLightSize, "nTxtLvlLightSize");
+static int32_t * sgpTxtLvlTown = 0; D2_STATIC_GUARD(sgpTxtLvlTown, "sgpTxtLvlTown");
+static int nTxtLvlTownSize = 0; D2_STATIC_GUARD(nTxtLvlTownSize, "nTxtLvlTownSize");
 D2LvlSubTxt * sgpTxtLvlSub = 0; D2_GLOBAL_GUARD(sgpTxtLvlSub, "D2Common::DATATBLS::LvlTbls::sgpTxtLvlSub");
 int nTxtLvlSubSize = 0; D2_GLOBAL_GUARD(nTxtLvlSubSize, "D2Common::DATATBLS::LvlTbls::nTxtLvlSubSize");
 } // namespace D2Common::DATATBLS::LvlTbls
@@ -779,6 +783,68 @@ void __fastcall TXT_AllocTxt_lvlmaze(D2PoolManagerStrc * pMemory) {
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgpTxtLvlMaze = (D2LvlMazeTxt*)DataTbls::CompileTxt(pMemory, "lvlmaze", lvlmaze, &nTxtLvlMazeSize, 0x1c);
+}
+
+// Compiles lvllight.txt, the per-DS1 light region table (redivivus addition, no original counterpart).
+void __fastcall TXT_AllocTxt_lvllight(D2PoolManagerStrc * pMemory) {
+    D2BinFieldInputStrc lvllight[12] = {
+      {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
+      {"File", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x20, 0},
+      {"X1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
+      {"Y1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0},
+      {"X2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x64, 0},
+      {"Y2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0},
+      {"Outdoor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0},
+      {"Intensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0},
+      {"Red", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0},
+      {"Green", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x78, 0},
+      {"Blue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x7c, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
+    };
+    sgpTxtLvlLight = (D2LvlLightTxt*)DataTbls::CompileTxt(pMemory, "lvllight", lvllight, &nTxtLvlLightSize, 0x80);
+}
+
+void __stdcall TXT_FreeTxt_LvlLight() {
+    DataTbls::UnloadBin(sgpTxtLvlLight);
+    sgpTxtLvlLight = 0;
+    nTxtLvlLightSize = 0;
+}
+
+// Compiles lvltown.txt, extra level ids that behave as towns (redivivus addition, no original counterpart).
+void __fastcall TXT_AllocTxt_lvltown(D2PoolManagerStrc * pMemory) {
+    D2BinFieldInputStrc lvltown[2] = {
+      {"LevelId", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
+    };
+    sgpTxtLvlTown = (int32_t*)DataTbls::CompileTxt(pMemory, "lvltown", lvltown, &nTxtLvlTownSize, sizeof(int32_t));
+}
+
+void __stdcall TXT_FreeTxt_LvlTown() {
+    DataTbls::UnloadBin(sgpTxtLvlTown);
+    sgpTxtLvlTown = 0;
+    nTxtLvlTownSize = 0;
+}
+
+BOOL __fastcall LVLTBLS_IsExtraTownLevel(int32_t nLevelId) {
+    for (int32_t i = 0; i < nTxtLvlTownSize; i++) {
+      if (sgpTxtLvlTown[i] == nLevelId) {
+        return 1;
+      }
+    }
+
+    return 0;
+}
+
+int32_t __fastcall LVLTBLS_GetLvlLightCount() {
+    return nTxtLvlLightSize;
+}
+
+D2LvlLightTxt * __fastcall LVLTBLS_GetLvlLightLine(int32_t nIndex) {
+    if (!sgpTxtLvlLight || nIndex < 0 || nIndex >= nTxtLvlLightSize) {
+      return nullptr;
+    }
+
+    return sgpTxtLvlLight + nIndex;
 }
 
 // 1.14d mac: 00145b22

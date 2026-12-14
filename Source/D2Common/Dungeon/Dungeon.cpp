@@ -351,6 +351,95 @@ void __stdcall GetRGB_IntensityFromRoom(D2RoomStrc * pRoom, char * nIntensity, c
     Drlg::DrlgRoom::GetRGB_IntensityFromRoomEx(pRoom->pRoomEx, nIntensity, nRed, nGreen, nBlue);
 }
 
+// Case-insensitive, slash-agnostic test that szPath ends with szTail on a path separator boundary.
+static BOOL __stdcall DRLGROOM_PathEndsWith(const char * szPath, const char * szTail) {
+    const int nPathLen = (int)strlen(szPath);
+    const int nTailLen = (int)strlen(szTail);
+    if (nTailLen <= 0 || nTailLen > nPathLen) {
+      return 0;
+    }
+
+    for (int i = 1; i <= nTailLen; ++i) {
+      char chPath = szPath[nPathLen - i];
+      char chTail = szTail[nTailLen - i];
+      if (chPath == '/') {
+        chPath = '\\';
+      }
+      if (chTail == '/') {
+        chTail = '\\';
+      }
+      if (chPath >= 'A' && chPath <= 'Z') {
+        chPath = (char)(chPath + ('a' - 'A'));
+      }
+      if (chTail >= 'A' && chTail <= 'Z') {
+        chTail = (char)(chTail + ('a' - 'A'));
+      }
+      if (chPath != chTail) {
+        return 0;
+      }
+    }
+
+    if (nTailLen == nPathLen) {
+      return 1;
+    }
+
+    const char chBefore = szPath[nPathLen - nTailLen - 1];
+    return chBefore == '\\' || chBefore == '/';
+}
+
+// Resolves the lvllight.txt rows that name the preset DS1 behind pRoom into absolute subtile rectangles. The DS1's tile origin is
+// pMap->nRealOffsetX/Y; the room's own tile and subtile coordinates give the tile-to-subtile scale and anchor the result.
+int32_t __stdcall DRLGROOM_GetLightRegions(D2RoomStrc * pRoom, D2LightRegionStrc * pRegions, int32_t nMaxRegions) {
+    if (!pRoom || !pRoom->pRoomEx || !pRegions || nMaxRegions <= 0) {
+      return 0;
+    }
+
+    D2RoomExStrc* pRoomEx = pRoom->pRoomEx;
+    if (pRoomEx->nPresetType != 2 || !pRoomEx->pRoomExData.pRoomExDataPreset) {
+      return 0;
+    }
+
+    D2DrlgMapStrc* pMap = pRoomEx->pRoomExData.pRoomExDataPreset->pMap;
+    if (!pMap || !pMap->pTxtLevelPrest) {
+      return 0;
+    }
+
+    const int nFile = pMap->nRandomMapFileSelector;
+    if (nFile < 0 || nFile >= 6 || pMap->pTxtLevelPrest->File[nFile][0] == '\0') {
+      return 0;
+    }
+
+    const int nTileWidth = pRoomEx->sCoords.WorldSize.x;
+    if (nTileWidth <= 0 || pRoom->sCoords.dwXSize <= 0) {
+      return 0;
+    }
+
+    const int nScale = pRoom->sCoords.dwXSize / nTileWidth;
+    const int nOriginX = pRoom->sCoords.dwXStart + (pMap->nRealOffsetX - pRoomEx->sCoords.WorldPosition.x) * nScale;
+    const int nOriginY = pRoom->sCoords.dwYStart + (pMap->nRealOffsetY - pRoomEx->sCoords.WorldPosition.y) * nScale;
+    int32_t nCount = 0;
+    const int32_t nRows = DATATBLS::LvlTbls::LVLTBLS_GetLvlLightCount();
+    for (int32_t nRow = 0; nRow < nRows && nCount < nMaxRegions; ++nRow) {
+      D2LvlLightTxt* pRow = DATATBLS::LvlTbls::LVLTBLS_GetLvlLightLine(nRow);
+      if (!pRow || pRow->File[0] == '\0' || !DRLGROOM_PathEndsWith(pMap->pTxtLevelPrest->File[nFile], pRow->File)) {
+        continue;
+      }
+
+      D2LightRegionStrc* pRegion = &pRegions[nCount++];
+      pRegion->nXStart = nOriginX + pRow->X1 * nScale;
+      pRegion->nYStart = nOriginY + pRow->Y1 * nScale;
+      pRegion->nXEnd = nOriginX + (pRow->X2 + 1) * nScale;
+      pRegion->nYEnd = nOriginY + (pRow->Y2 + 1) * nScale;
+      pRegion->bOutdoor = pRow->Outdoor;
+      pRegion->nIntensity = pRow->Intensity;
+      pRegion->nRed = pRow->Red;
+      pRegion->nGreen = pRow->Green;
+      pRegion->nBlue = pRow->Blue;
+    }
+
+    return nCount;
+}
+
 // 1.14d mac: 00165464
 D2RoomStrc * __stdcall FindRoomBySubtileCoordinates(D2DrlgActStrc * pDrlgAct, int32_t nX, int32_t nY) {
     if (!pDrlgAct) {

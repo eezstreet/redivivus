@@ -2133,6 +2133,38 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlPrestTxt {
     /* 0x1AC */ int Dt1Mask;
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2LvlPrestTxt
+#ifndef D2_DEFINED_D2LvlLightTxt
+#define D2_DEFINED_D2LvlLightTxt
+// lvllight.txt row (redivivus addition): one rectangle of a preset DS1 that gets its own ambient light.
+D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlLightTxt {
+    /* 0x00 */ char Name[32];
+    /* 0x20 */ char File[60]; // preset DS1 path as written in lvlprest.txt, e.g. Act1/Court/Court.ds1
+    /* 0x5C */ int X1; // inclusive DS1 tile rectangle, from the DS1's top-left corner
+    /* 0x60 */ int Y1;
+    /* 0x64 */ int X2;
+    /* 0x68 */ int Y2;
+    /* 0x6C */ int Outdoor; // 1 = lit by the act's day/night environment; 0 = Intensity/Red/Green/Blue below
+    /* 0x70 */ int Intensity;
+    /* 0x74 */ int Red;
+    /* 0x78 */ int Green;
+    /* 0x7C */ int Blue;
+}; D2_PACKED_END
+#endif // D2_DEFINED_D2LvlLightTxt
+#ifndef D2_DEFINED_D2LightRegionStrc
+#define D2_DEFINED_D2LightRegionStrc
+// A lvllight.txt row resolved to absolute subtile coordinates for one room's map.
+struct D2LightRegionStrc {
+    /* 0x00 */ int nXStart; // first subtile
+    /* 0x04 */ int nYStart;
+    /* 0x08 */ int nXEnd; // one past the last subtile
+    /* 0x0C */ int nYEnd;
+    /* 0x10 */ int bOutdoor;
+    /* 0x14 */ int nIntensity;
+    /* 0x18 */ int nRed;
+    /* 0x1C */ int nGreen;
+    /* 0x20 */ int nBlue;
+};
+#endif // D2_DEFINED_D2LightRegionStrc
 #ifndef D2_DEFINED_D2LvlSubTxt
 #define D2_DEFINED_D2LvlSubTxt
 D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlSubTxt {
@@ -8446,6 +8478,8 @@ void __stdcall CallRoomCallback(struct D2RoomStrc * pRoom, ROOMCALLBACKFN pfnRoo
 // NOTE: Callee-saved register params inferred (medium confidence): param_ebx (EBX): DWORD
 int32_t * __stdcall DRLGROOM_GetMinimapRect(struct D2RoomStrc * pRoom, int32_t * pRect);
 void __stdcall GetRGB_IntensityFromRoom(struct D2RoomStrc * pRoom, char * nIntensity, char * nRed, char * nGreen, char * nBlue);
+// Resolves the lvllight.txt rectangles that apply to the preset DS1 behind pRoom into absolute subtile rectangles. Returns the count written (at most nMaxRegions).
+int32_t __stdcall DRLGROOM_GetLightRegions(struct D2RoomStrc * pRoom, struct D2LightRegionStrc * pRegions, int32_t nMaxRegions);
 struct D2RoomStrc * __stdcall FindRoomBySubtileCoordinates(struct D2DrlgActStrc * pDrlgAct, int32_t nX, int32_t nY);
 struct D2RoomStrc * __stdcall FindActSpawnLocation(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int * pX, int * pY);
 struct D2UnitStrc * __stdcall DRLGROOM_GetFirstUnitInRoom(struct D2RoomStrc * pRoom);

@@ -423,6 +423,62 @@ LevelName	TileName	Style	StartSequence	EndSequence	Type1	Cel1	Type2	Cel2	Type2	C
 1 Courtyard	fl	21	1	1	FLE 1 R	42		-1		-1		-1
 1 Courtyard	fl	21	2	2	FLE 2 L	40		-1		-1		-1
 1 Courtyard	fl	21	3	3	FLE 3 B	43		-1		-1		-1
+1 Courtyard	wre	0	1	1	WRE B	31		-1		-1		-1
+1 Courtyard	wre	0	0	0	WRE A	30		-1		-1		-1
+1 Courtyard	wre	1	1	1	WRE B	31		-1		-1		-1
+1 Courtyard	wre	1	0	0	WRE A	30		-1		-1		-1
+1 Courtyard	wle	0	1	1	WLE B	33		-1		-1		-1
+1 Courtyard	wle	0	0	0	WLE A	32		-1		-1		-1
+1 Courtyard	wle	1	1	1	WLE B	33		-1		-1		-1
+1 Courtyard	wle	1	0	0	WLE A	32		-1		-1		-1
+1 Courtyard	wrd	5	0	0	WRD B	27		-1		-1		-1
+1 Courtyard	wrd	5	1	1	WRD A	26		-1		-1		-1
+1 Courtyard	wld	5	1	1	WLD B	29		-1		-1		-1
+1 Courtyard	wld	5	0	0	WLD A	28		-1		-1		-1
+1 Courtyard	wld	5	2	2	WL A	21		-1		-1		-1
+1 Courtyard	wr	5	-1	-1	WR A	20		-1		-1		-1
+1 Courtyard	wl	5	-1	-1	WL A	21		-1		-1		-1
+1 Courtyard	wtlr	5	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wtll	5	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wbr	5	-1	-1	WBR	25		-1		-1		-1
+1 Courtyard	wtr	5	-1	-1	WTR	23		-1		-1		-1
+1 Courtyard	wbl	5	-1	-1	WBL	22		-1		-1		-1
+1 Courtyard	co	5	-1	-1	WBR	25		-1		-1		-1
+1 Courtyard	wr	7	-1	-1	WR A	20		-1		-1		-1
+1 Courtyard	wl	7	-1	-1	WL A	21		-1		-1		-1
+1 Courtyard	wtlr	7	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wtll	7	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wbr	7	-1	-1	WBR	25		-1		-1		-1
+1 Courtyard	wtr	7	-1	-1	WTR	23		-1		-1		-1
+1 Courtyard	wbl	7	-1	-1	WBL	22		-1		-1		-1
+1 Courtyard	wrd	7	0	0	WRD A	26		-1		-1		-1
+1 Courtyard	wrd	7	1	1	WRD B	27		-1		-1		-1
+1 Courtyard	wld	7	1	1	WLD A	28		-1		-1		-1
+1 Courtyard	wld	7	0	0	WLD B	29		-1		-1		-1
+1 Courtyard	wr	0	-1	-1	WR A	20	WR B	38		-1		-1
+1 Courtyard	wl	0	-1	-1	WL A	21	WL B	39		-1		-1
+1 Courtyard	wtlr	0	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wtll	0	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wbr	0	-1	-1	WBR	25		-1		-1		-1
+1 Courtyard	wtr	0	-1	-1	WTR	23		-1		-1		-1
+1 Courtyard	wbl	0	-1	-1	WBL	22		-1		-1		-1
+1 Courtyard	wrd	0	0	0	WRD A	26		-1		-1		-1
+1 Courtyard	wrd	0	1	1	WRD B	27		-1		-1		-1
+1 Courtyard	wld	0	1	1	WLD A	28		-1		-1		-1
+1 Courtyard	wld	0	0	0	WLD B	29		-1		-1		-1
+1 Courtyard	wre	0	3	3	WRE B	31		-1		-1		-1
+1 Courtyard	wle	0	2	2	WLE B	33		-1		-1		-1
+1 Courtyard	co	0	0	0	WBR	25		-1		-1		-1
+1 Courtyard	wr	1	0	3	WR A	20	WR B	38		-1		-1
+1 Courtyard	wrd	1	2	2	WRD 1	34		-1		-1		-1
+1 Courtyard	wld	1	2	2	WLD 1	35		-1		-1		-1
+1 Courtyard	wr	14	-1	-1	WR A	20	WR B	38		-1		-1
+1 Courtyard	wl	14	-1	-1	WL A	21	WL B	39		-1		-1
+1 Courtyard	wtlr	14	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wtll	14	-1	-1	WTLL	24		-1		-1		-1
+1 Courtyard	wbr	14	-1	-1	WBR	25		-1		-1		-1
+1 Courtyard	wtr	14	-1	-1	WTR	23		-1		-1		-1
+1 Courtyard	wbl	14	-1	-1	WBL	22		-1		-1		-1
 1 Cave	wre	0	1	1	C_WLE 1	56		-1		-1		-1
 1 Cave	wre	0	3	3	C_WLE 2	57		-1		-1		-1
 1 Cave	wre	0	0	0	C_WLE 1	56		-1		-1		-1

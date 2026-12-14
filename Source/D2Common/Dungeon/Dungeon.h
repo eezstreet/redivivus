@@ -72,6 +72,8 @@ void __stdcall CallRoomCallback(struct D2RoomStrc * pRoom, ROOMCALLBACKFN pfnRoo
 // NOTE: Callee-saved register params inferred (medium confidence): param_ebx (EBX): DWORD
 int32_t * __stdcall DRLGROOM_GetMinimapRect(struct D2RoomStrc * pRoom, int32_t * pRect);
 void __stdcall GetRGB_IntensityFromRoom(struct D2RoomStrc * pRoom, char * nIntensity, char * nRed, char * nGreen, char * nBlue);
+// Resolves the lvllight.txt rectangles that apply to the preset DS1 behind pRoom into absolute subtile rectangles. Returns the count written (at most nMaxRegions).
+int32_t __stdcall DRLGROOM_GetLightRegions(struct D2RoomStrc * pRoom, struct D2LightRegionStrc * pRegions, int32_t nMaxRegions);
 struct D2RoomStrc * __stdcall FindRoomBySubtileCoordinates(struct D2DrlgActStrc * pDrlgAct, int32_t nX, int32_t nY);
 struct D2RoomStrc * __stdcall FindActSpawnLocation(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int * pX, int * pY);
 struct D2UnitStrc * __stdcall DRLGROOM_GetFirstUnitInRoom(struct D2RoomStrc * pRoom);

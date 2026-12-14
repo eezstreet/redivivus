@@ -686,7 +686,8 @@ BOOL __fastcall LEVEL_CheckIfLevelIsTown(eD2LevelId eLevel) {
         return 1;
     }
 
-    return 0;
+    // redivivus: extra town levels from lvltown.txt (e.g. the Outer Cloister)
+    return DATATBLS::LvlTbls::LVLTBLS_IsExtraTownLevel((int32_t)eLevel);
 }
 
 // 1.14d mac: 0014d435

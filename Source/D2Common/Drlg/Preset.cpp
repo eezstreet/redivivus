@@ -596,6 +596,8 @@ static inline BOOL DRLGPRESET_HasSubstGroups(D2DrlgFileStrc * pFile) {
     return FALSE;
 }
 
+extern "C" void D2CRASH_SetHaltText(const char * pszText);
+
 // Maps nCount pre-version-7 tile types in place through DRLGPRESET_MapTileType. Unreferenced
 // out-of-line copy at 00665900; ParsePresetsOfDrlgFile expands it.
 static D2_INLINE void DRLGPRESET_MapTileTypes(int * pTileType, int nCount) {
@@ -616,6 +618,9 @@ void __fastcall ParsePresetsOfDrlgFile(D2DrlgFileStrc * pFile, D2PoolManagerStrc
     if (!pData) {
       // A level's file list names a .ds1 that is not in the MPQs or beside the exe (with -direct).
       Fog::Src::LogManager::LOGFILE_WriteStringToFile((char*)"DRLG: cannot load the level file '%s'", pBuffer);
+      char szHaltText[300];
+      snprintf(szHaltText, sizeof(szHaltText), "DRLG: cannot load the level file '%s'", pBuffer);
+      D2CRASH_SetHaltText(szHaltText);
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x300);
       exit(-1);
     }

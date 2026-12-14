@@ -1,0 +1,5 @@
+Name	File	X1	Y1	X2	Y2	Outdoor	Intensity	Red	Green	Blue
+Court W	Act1/Court/Court.ds1	21	81	36	92	1				
+Court Mid	Act1/Court/Court.ds1	37	75	61	99	1				
+Court E	Act1/Court/Court.ds1	61	81	77	93	1				
+Court N	Act1/Court/Court.ds1	43	59	55	74	1				

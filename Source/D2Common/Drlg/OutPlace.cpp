@@ -2284,6 +2284,11 @@ static void __stdcall DRLGLEVEL_ParseLevelData(D2DrlgLevelDataList * pLevelData,
         }
 
         pDrlg->nSeed.nSeedHigh = nSeedHi;
+        // redivivus: the Outer Cloister may list fewer layouts in lvlprest.txt than the original three
+        D2LvlPrestTxt* pCloisterPrest = DATATBLS::LvlTbls::TXT_LvlPrest_FindLineByLevelId(static_cast<eD2LevelId>(0x1b));
+        if (pCloisterPrest && (int)nLayoutIdx >= pCloisterPrest->Files) {
+          nLayoutIdx = 0;
+        }
         pOuterCloisterLevelData->nPickedFile = nLayoutIdx;
       }
       link_level_warps:

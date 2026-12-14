@@ -125,6 +125,15 @@ struct D2LvlPrestTxt * __fastcall TXT_LvlPrest_FindLineByLevelId(eD2LevelId eLev
 void __fastcall TXT_AllocTxt_lvlwarp(struct D2PoolManagerStrc * pMemory);
 void __stdcall TXT_LvlWarp_Free();
 struct D2LvlWarpTxt * __fastcall TXT_LvlWarp_Setup(int32_t nWarpId, uint8_t nDirection);
+// Compiles lvllight.txt (redivivus addition): per-DS1 rectangles that override the level's ambient light.
+void __fastcall TXT_AllocTxt_lvllight(struct D2PoolManagerStrc * pMemory);
+void __stdcall TXT_FreeTxt_LvlLight();
+// Compiles lvltown.txt (redivivus addition): level ids treated as towns in addition to the five vanilla ones.
+void __fastcall TXT_AllocTxt_lvltown(struct D2PoolManagerStrc * pMemory);
+void __stdcall TXT_FreeTxt_LvlTown();
+BOOL __fastcall LVLTBLS_IsExtraTownLevel(int32_t nLevelId);
+int32_t __fastcall LVLTBLS_GetLvlLightCount();
+struct D2LvlLightTxt * __fastcall LVLTBLS_GetLvlLightLine(int32_t nIndex);
 // Compiles lvlmaze.txt into the global sgpTxtLvlMaze table. Defines 7 integer fields (Level, Rooms, Rooms(N), Rooms(H), SizeX, SizeY, Merge) plus an END sentinel, then calls CompileTxt to parse and store the maze generation parameters for each level.
 void __fastcall TXT_AllocTxt_lvlmaze(struct D2PoolManagerStrc * pMemory);
 void __stdcall TXT_FreeTxt_LvlMaze();

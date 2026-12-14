@@ -421,6 +421,67 @@ if(NOT MSVC)
     target_link_options(quest_core_test PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
 
+# Data tools (tools/d2data): read the MPQ archives, the loose data/ folder and the C++ sources and
+# report map and tile files nothing uses. Not part of the default build:
+#   cmake --build . --target d2_unused_ds1   (unused .ds1 maps)
+#   cmake --build . --target d2_unused_dt1   (unused .dt1 files, and tiles no map uses)
+#   cmake --build . --target d2_unused_automap (the automap cels nothing draws, as one PNG)
+#   cmake --build . --target d2_dt1_sheets   (pictures of those files and tiles, unused tiles boxed red)
+# then run the exe; it finds the archives next to d2.exe and the repo's data/ by default (see --help).
+add_library(d2data_tools STATIC EXCLUDE_FROM_ALL
+    "${D2_ROOT}/tools/d2data/MpqReader.cpp"
+    "${D2_ROOT}/tools/d2data/D2Tool.cpp"
+    "${D2_ROOT}/tools/d2data/Dt1Analysis.cpp"
+    "${D2_ROOT}/tools/d2data/Png.cpp"
+    "${D2_ROOT}/3rdparty/zlib/adler32.c"
+    "${D2_ROOT}/3rdparty/zlib/crc32.c"
+    "${D2_ROOT}/3rdparty/zlib/inffast.c"
+    "${D2_ROOT}/3rdparty/zlib/inflate.c"
+    "${D2_ROOT}/3rdparty/zlib/inftrees.c"
+    "${D2_ROOT}/3rdparty/zlib/uncompr.c"
+    "${D2_ROOT}/3rdparty/zlib/zutil.c"
+    "${D2_ROOT}/3rdparty/blast/blast.c")
+target_compile_features(d2data_tools PUBLIC cxx_std_17)
+target_include_directories(d2data_tools PUBLIC
+    "${D2_ROOT}/tools/d2data"
+    "${D2_ROOT}/3rdparty/zlib"
+    "${D2_ROOT}/3rdparty/blast")
+target_compile_definitions(d2data_tools PRIVATE
+    "D2TOOL_ROOT=\"${D2_ROOT}\""
+    "D2TOOL_DEFAULT_DATA_DIR=\"${D2_ROOT}/data\"")
+if(TARGET d2)
+    target_compile_definitions(d2data_tools PRIVATE "D2TOOL_DEFAULT_MPQ_DIR=\"$<TARGET_FILE_DIR:d2>\"")
+endif()
+if(MSVC)
+    target_compile_definitions(d2data_tools PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+foreach(tool Ds1 Dt1)
+    string(TOLOWER "${tool}" _tool_lower)
+    add_executable(d2_unused_${_tool_lower} EXCLUDE_FROM_ALL "${D2_ROOT}/tools/d2data/Unused${tool}.cpp")
+    target_link_libraries(d2_unused_${_tool_lower} PRIVATE d2data_tools)
+    if(MSVC)
+        target_compile_definitions(d2_unused_${_tool_lower} PRIVATE _CRT_SECURE_NO_WARNINGS)
+    else()
+        target_link_options(d2_unused_${_tool_lower} PRIVATE -static -static-libgcc -static-libstdc++)
+    endif()
+endforeach()
+# d2_unused_automap finds the automap cels nothing draws and draws them on one PNG
+add_executable(d2_unused_automap EXCLUDE_FROM_ALL "${D2_ROOT}/tools/d2data/UnusedAutomap.cpp")
+target_link_libraries(d2_unused_automap PRIVATE d2data_tools)
+if(MSVC)
+    target_compile_definitions(d2_unused_automap PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+    target_link_options(d2_unused_automap PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+# d2_dt1_sheets draws the unused DT1 files and tiles (PNG pictures)
+add_executable(d2_dt1_sheets EXCLUDE_FROM_ALL "${D2_ROOT}/tools/d2data/Dt1Sheets.cpp")
+target_link_libraries(d2_dt1_sheets PRIVATE d2data_tools)
+if(MSVC)
+    target_compile_definitions(d2_dt1_sheets PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+    target_link_options(d2_dt1_sheets PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+
 # ---------------------------------------------------------------------------
 # Crash reports (Redivivus/d2_crash.cpp) symbolise the stack from this build's own
 # DWARF with libbacktrace, vendored as C. The report names the build, so the git

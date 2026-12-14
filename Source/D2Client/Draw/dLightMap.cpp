@@ -442,6 +442,53 @@ void __fastcall ROOM_GetAmbientLightColor(D2RoomStrc * pRoom, uint32_t * pIntens
     *pBlue = nBlue;
 }
 
+// Paints the lvllight.txt rectangles of pRoom's preset DS1 over the light grid, so one DS1 can mix outdoor and indoor ambient.
+static void __stdcall LIGHTMAP_PaintLightRegions(D2RoomStrc * pRoom) {
+    D2LightRegionStrc aRegions[16];
+    const int nNumRegions = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLightRegions(pRoom, aRegions, 16);
+    for (int i = 0; i < nNumRegions; ++i) {
+      const D2LightRegionStrc* pRegion = &aRegions[i];
+      uint32_t nIntensity;
+      uint8_t nRed;
+      uint8_t nGreen;
+      uint8_t nBlue;
+      if (pRegion->bOutdoor) {
+        nRed = 0;
+        nGreen = 0;
+        nBlue = 0;
+        D2Common::Environment::DRLGENV_GetLightColorFromAct(GAME::Game::sgpDrlgAct, &nRed, &nGreen, &nBlue);
+        nIntensity = (uint8_t)D2Common::Environment::DRLGENV_GetIntensityFromAct(GAME::Game::sgpDrlgAct);
+      } else {
+        nIntensity = (uint8_t)pRegion->nIntensity;
+        nRed = (uint8_t)pRegion->nRed;
+        nGreen = (uint8_t)pRegion->nGreen;
+        nBlue = (uint8_t)pRegion->nBlue;
+      }
+
+      int nXStart = pRegion->nXStart - gnLightmapWorldRefreshFlag;
+      int nXEnd = pRegion->nXEnd - 1 - gnLightmapWorldRefreshFlag;
+      int nYStart = pRegion->nYStart - gnLightmapBufferState;
+      int nYEnd = pRegion->nYEnd - 1 - gnLightmapBufferState;
+      if (nXEnd < 0 || nYEnd < 0 || nXStart >= gnLightGrid || nYStart >= gnLightGrid) {
+        continue;
+      }
+      if (nXStart < 0) {
+        nXStart = 0;
+      }
+      if (nYStart < 0) {
+        nYStart = 0;
+      }
+      if (nXEnd >= gnLightGrid) {
+        nXEnd = gnLightGrid - 1;
+      }
+      if (nYEnd >= gnLightGrid) {
+        nYEnd = gnLightGrid - 1;
+      }
+
+      LIGHTMAP_FillGridRect(nXStart, nYStart, nXEnd, nIntensity | ((uint32_t)nRed << 8) | ((uint32_t)nGreen << 0x10) | ((uint32_t)nBlue << 0x18), nYEnd);
+    }
+}
+
 // 1.14d mac: 00060d43
 void __stdcall LIGHTMAP_InitFromPlayerAndRooms(uint32_t bForceBlack) {
     D2UnitStrc* pPlayerUnit = UNIT::Player::GetPlayerUnit_UI();
@@ -495,6 +542,14 @@ void __stdcall LIGHTMAP_InitFromPlayerAndRooms(uint32_t bForceBlack) {
       }
 
       LIGHTMAP_FillGridRect(nXStart, nYStart, nXEnd, nColorARGB, nYEnd);
+    }
+
+    // Painted last so that no room's one-cell overshoot above can cover a region.
+    LIGHTMAP_PaintLightRegions(pRoom);
+    for (int i = 0; i < nNumRooms; ++i) {
+      if (ppRoomList[i] != pRoom) {
+        LIGHTMAP_PaintLightRegions(ppRoomList[i]);
+      }
     }
 }
 

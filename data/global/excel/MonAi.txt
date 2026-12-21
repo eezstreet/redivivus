@@ -147,3 +147,4 @@ UberIzual	attack?	engage?	nova at range?	nova in melee?	post nova doldrums	num s
 UberBaal									0
 UberMephisto									0
 UberDiablo									0
+Scavenger	approach?	flee?	eat hurt%	eat range	flee dist				0

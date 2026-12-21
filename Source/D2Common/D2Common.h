@@ -2150,6 +2150,33 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlLightTxt {
     /* 0x7C */ int Blue;
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2LvlLightTxt
+#ifndef D2_DEFINED_D2LvlEnvTxt
+#define D2_DEFINED_D2LvlEnvTxt
+// lvlenv.txt row (redivivus addition): the per-level environment Levels.txt used to carry (weather, lighting, drawing flags), plus the ground fog.
+struct D2LvlEnvTxt {
+    /* 0x00 */ int nLevelId;
+    /* 0x04 */ int nRain;
+    /* 0x08 */ int nMud;
+    /* 0x0C */ int nNoPer;
+    /* 0x10 */ int nIsInside;
+    /* 0x14 */ int nDrawEdges;
+    /* 0x18 */ int nLOSDraw;
+    /* 0x1C */ int nFloorFilter;
+    /* 0x20 */ int nBlankScreen;
+    /* 0x24 */ int nIntensity;
+    /* 0x28 */ int nRed;
+    /* 0x2C */ int nGreen;
+    /* 0x30 */ int nBlue;
+    /* 0x34 */ int nFogDensity; // 0..100, 0 = no fog
+    /* 0x38 */ int nFogRed; // 0..255
+    /* 0x3C */ int nFogGreen;
+    /* 0x40 */ int nFogBlue;
+    /* 0x44 */ int nFogSpeed; // drift speed, percent of the default
+    /* 0x48 */ int nFogScale; // size of the wisps, percent of the default
+    /* 0x4C */ int nFogHeight; // 0..100: how much the fog thins toward the top (far side) of the view
+    /* 0x50 */ int nFogDayCycle; // 1 = the density follows the time of day (thickest at dawn)
+};
+#endif // D2_DEFINED_D2LvlEnvTxt
 #ifndef D2_DEFINED_D2LightRegionStrc
 #define D2_DEFINED_D2LightRegionStrc
 // A lvllight.txt row resolved to absolute subtile coordinates for one room's map.
@@ -8355,6 +8382,8 @@ void __stdcall ITEMTBLS_CopyRunewordRecord(int32_t nRunewordId, char * pSourceRe
 } // namespace D2Common::DATATBLS::ItemTbls
 namespace D2Common::DATATBLS::LvlTbls {
 struct D2LevelsTxt * __stdcall TXT_Levels_GetLine(eD2LevelId eLevel);
+// The lvlenv.txt row of a level (redivivus addition): weather, lighting and ground fog. nullptr when the level has none.
+struct D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId);
 uint8_t __stdcall LEVEL_CanHaveRain(eD2LevelId eLevel);
 uint8_t __stdcall LVLTBLS_GetNoPer(uint32_t nLevelId);
 uint8_t __stdcall LEVEL_CanHaveMud(eD2LevelId eLevel);

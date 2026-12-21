@@ -1036,6 +1036,18 @@ uint32_t __stdcall WEATHER_CanHaveRain() {
     return bCanRain;
 }
 
+// Redivivus: 0 when it is not raining, else 100. Drives the ground fog thickness.
+int32_t __stdcall WEATHER_GetRainPercent() {
+    if (nWeatherParticleCountAct5) {
+      return 0;
+    }
+
+    BOOL bCanRain;
+    BOOL bCanMud;
+    WEATHER_GetLevelWeatherFlags(&bCanRain, &bCanMud);
+    return bCanRain && pEnvironmentParticles && pEnvironmentParticles->nUsedCount ? 100 : 0;
+}
+
 // 1.14d mac: 0006e0a6
 float __stdcall WEATHER_FloatPassthrough() {
     return gnWeatherTransitionInitialized;

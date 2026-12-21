@@ -287,6 +287,21 @@ void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom) {
 }
 
 // Redivivus: see D2gfx.public.h.
+static D2GfxFogStrc gsPostFog = {};
+
+void __stdcall D2GFX_SetPostFog(const D2GfxFogStrc* pFog) {
+    if (pFog) {
+      gsPostFog = *pFog;
+    } else {
+      memset(&gsPostFog, 0, sizeof(gsPostFog));
+    }
+}
+
+const D2GfxFogStrc* __stdcall D2GFX_GetPostFog() {
+    return &gsPostFog;
+}
+
+// Redivivus: see D2gfx.public.h.
 static pfnVideoSettingHook gpfnVideoSettingHook = 0;
 
 void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook) {

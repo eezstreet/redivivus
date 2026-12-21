@@ -286,6 +286,8 @@ void __stdcall D2GFX_EnableVSync();
 void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked);
 void __stdcall D2GFX_SetPostWorldHook(pfnPostWorldHook pfnHook);
 void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom);
+void __stdcall D2GFX_SetPostFog(const D2GfxFogStrc* pFog);
+const D2GfxFogStrc* __stdcall D2GFX_GetPostFog();
 void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook);
 int __stdcall D2GFX_VideoSetting(int nSetting, int bSet, const char* szValue, int nValue);
 void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook);

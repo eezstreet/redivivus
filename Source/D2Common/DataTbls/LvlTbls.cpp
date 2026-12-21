@@ -71,6 +71,9 @@ static D2LvlLightTxt * sgpTxtLvlLight = 0; D2_STATIC_GUARD(sgpTxtLvlLight, "sgpT
 static int nTxtLvlLightSize = 0; D2_STATIC_GUARD(nTxtLvlLightSize, "nTxtLvlLightSize");
 static int32_t * sgpTxtLvlTown = 0; D2_STATIC_GUARD(sgpTxtLvlTown, "sgpTxtLvlTown");
 static int nTxtLvlTownSize = 0; D2_STATIC_GUARD(nTxtLvlTownSize, "nTxtLvlTownSize");
+static D2LvlEnvTxt * sgpTxtLvlEnv = 0; D2_STATIC_GUARD(sgpTxtLvlEnv, "sgpTxtLvlEnv");
+static int nTxtLvlEnvSize = 0; D2_STATIC_GUARD(nTxtLvlEnvSize, "nTxtLvlEnvSize");
+static D2LvlEnvTxt * gapLvlEnvByLevelId[0x400] = {}; D2_STATIC_GUARD(gapLvlEnvByLevelId, "gapLvlEnvByLevelId");
 D2LvlSubTxt * sgpTxtLvlSub = 0; D2_GLOBAL_GUARD(sgpTxtLvlSub, "D2Common::DATATBLS::LvlTbls::sgpTxtLvlSub");
 int nTxtLvlSubSize = 0; D2_GLOBAL_GUARD(nTxtLvlSubSize, "D2Common::DATATBLS::LvlTbls::nTxtLvlSubSize");
 } // namespace D2Common::DATATBLS::LvlTbls
@@ -90,16 +93,11 @@ void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
     short int* pMonEntry;
     int iLevelIdx;
     size_t nWideCharBufLen;
-    D2BinFieldInputStrc levels[142] = {
+    D2BinFieldInputStrc levels[135] = {
       {"Id", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0, 0},
       {"Pal", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 2, 0},
       {"Act", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 3, 0},
       {"Teleport", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 4, 0},
-      {"Rain", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 5, 0},
-      {"Mud", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 6, 0},
-      {"NoPer", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 7, 0},
-      {"IsInside", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 8, 0},
-      {"DrawEdges", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 9, 0},
       {"WarpDist", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
       {"MonLvl1", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x10, 0},
       {"MonLvl2", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x12, 0},
@@ -225,8 +223,6 @@ void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
       {"camt3", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xdc, 0},
       {"camt4", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xdc, 0},
       {"Themes", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x210, 0},
-      {"FloorFilter", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x214, 0},
-      {"BlankScreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x218, 0},
       {"SoundEnv", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x21c, 0},
       {"Waypoint", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xe4, 0},
       {"LevelName", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x27, 0xf5, 0},
@@ -404,7 +400,7 @@ eD2LevelId * __fastcall GetPortalLevelArrayFromPortalFlags(uint32_t * pnPortalLe
 // Loads and compiles the leveldefs.txt data table. Builds a stack array of D2BinFieldInputStrc field descriptors mapping each leveldefs column (QuestFlag, Layer, SizeX/Y per difficulty, Offset, Depend, DrlgType, LevelType, SubType/Theme/Waypoint/Shrine, Vis0-7, Warp0-7, light RGB/Intensity, Portal, Position, SaveMonsters, LOSDraw) to its struct offset and field type, then calls CompileTxt to parse the file into sgtDataTable.pTxtLevelDefs. Finally calls LVLTBLS_BuildPortalLevelArray to derive the portal-level lookup. Allocates from the supplied D2PoolManagerStrc; one-time table init at startup.
 // 1.14d mac: 001451a8
 void __fastcall TXT_AllocTxt_leveldefs(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc leveldefs[43] = {
+    D2BinFieldInputStrc leveldefs[38] = {
       {"QuestFlag", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"QuestFlagEx", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
       {"Layer", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
@@ -439,14 +435,9 @@ void __fastcall TXT_AllocTxt_leveldefs(D2PoolManagerStrc * pMemory) {
       {"Warp5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x7c, 0},
       {"Warp6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x80, 0},
       {"Warp7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x84, 0},
-      {"Intensity", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x88, 0},
-      {"Red", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x89, 0},
-      {"Green", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x8a, 0},
-      {"Blue", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x8b, 0},
       {"Portal", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x8c, 0},
       {"Position", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x90, 0},
       {"SaveMonsters", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x94, 0},
-      {"LOSDraw", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x98, 0},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     MonsterTbls::sgtDataTable.pTxtLevelDefs = (D2LevelDefsTxt*)DataTbls::CompileTxt(pMemory, "leveldefs", leveldefs, nullptr, 0x9c);
@@ -833,6 +824,77 @@ BOOL __fastcall LVLTBLS_IsExtraTownLevel(int32_t nLevelId) {
     }
 
     return 0;
+}
+
+// Compiles lvlenv.txt (redivivus addition): the per-level environment and the ground fog. Levels.txt no longer carries the weather, lighting and
+// drawing columns; this copies them into the level records the rest of the game reads (D2LevelsTxt, D2LevelDefsTxt), so those readers do not change.
+// Runs after levels and leveldefs are compiled.
+void __fastcall TXT_AllocTxt_lvlenv(D2PoolManagerStrc * pMemory) {
+    D2BinFieldInputStrc lvlenv[22] = {
+      {"Id", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x00, 0},
+      {"Rain", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x04, 0},
+      {"Mud", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x08, 0},
+      {"NoPer", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x0c, 0},
+      {"IsInside", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
+      {"DrawEdges", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14, 0},
+      {"LOSDraw", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18, 0},
+      {"FloorFilter", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
+      {"BlankScreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
+      {"Intensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
+      {"Red", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
+      {"Green", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
+      {"Blue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
+      {"FogDensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
+      {"FogRed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
+      {"FogGreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
+      {"FogBlue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
+      {"FogSpeed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
+      {"FogScale", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
+      {"FogHeight", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
+      {"FogDayCycle", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
+    };
+    sgpTxtLvlEnv = (D2LvlEnvTxt*)DataTbls::CompileTxt(pMemory, "lvlenv", lvlenv, &nTxtLvlEnvSize, sizeof(D2LvlEnvTxt));
+    memset(gapLvlEnvByLevelId, 0, sizeof(gapLvlEnvByLevelId));
+    for (int32_t i = 0; i < nTxtLvlEnvSize; i++) {
+      D2LvlEnvTxt* pRow = &sgpTxtLvlEnv[i];
+      const int32_t nLevelId = pRow->nLevelId;
+      if (nLevelId < 0 || nLevelId >= MonsterTbls::sgtDataTable.nTxtLevelsSize || nLevelId >= 0x400) {
+        continue;
+      }
+
+      gapLvlEnvByLevelId[nLevelId] = pRow;
+      D2LevelsTxt* pLevel = &MonsterTbls::sgtDataTable.pTxtLevels[nLevelId];
+      pLevel->Rain = (char)pRow->nRain;
+      pLevel->Mud = (char)pRow->nMud;
+      pLevel->NoPer = (char)pRow->nNoPer;
+      pLevel->IsInside = (char)pRow->nIsInside;
+      pLevel->DrawEdges = (char)pRow->nDrawEdges;
+      pLevel->FloorFilter = pRow->nFloorFilter;
+      pLevel->BlankScreen = pRow->nBlankScreen;
+      D2LevelDefsTxt* pDefs = &MonsterTbls::sgtDataTable.pTxtLevelDefs[nLevelId];
+      pDefs->ColorInfo.Intensity = (char)pRow->nIntensity;
+      pDefs->ColorInfo.Red = (char)pRow->nRed;
+      pDefs->ColorInfo.Green = (char)pRow->nGreen;
+      pDefs->ColorInfo.Blue = (char)pRow->nBlue;
+      pDefs->LOSDraw = pRow->nLOSDraw;
+    }
+}
+
+void __stdcall TXT_FreeTxt_LvlEnv() {
+    memset(gapLvlEnvByLevelId, 0, sizeof(gapLvlEnvByLevelId));
+    DataTbls::UnloadBin(sgpTxtLvlEnv);
+    sgpTxtLvlEnv = 0;
+    nTxtLvlEnvSize = 0;
+}
+
+// The lvlenv.txt row of a level, or nullptr when it has none.
+D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId) {
+    if (nLevelId < 0 || nLevelId >= 0x400) {
+      return nullptr;
+    }
+
+    return gapLvlEnvByLevelId[nLevelId];
 }
 
 int32_t __fastcall LVLTBLS_GetLvlLightCount() {

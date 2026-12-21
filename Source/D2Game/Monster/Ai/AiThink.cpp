@@ -1,4 +1,4 @@
-#include "Source/D2Game/Monster/Ai/AI.h"
+﻿#include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Client/D2ClientStrc.h"
 #include "Source/D2Client/D2GSPacketSrv0x27.h"
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
@@ -679,7 +679,7 @@ void __fastcall HirelingFarWander(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiP
 // 1.14d mac: 001a4538
 D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, int32_t nFunctionId) {
     // Static local variables (originally global data)
-    static D2AiListStrc arrGeneralAiList[148] = {
+    static D2AiListStrc arrGeneralAiList[149] = {
     {
         /* .eAIType = */ D2AITypes::AI_DEFAULT,
         /* .fpInit = */ nullptr,
@@ -1567,7 +1567,13 @@ D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, i
         /* .fpInit = */ nullptr,
         /* .fpMain = */ &D2Game::Monster::AI::AITHINK_Fn1_UberDiablo,
         /* .fpSecondary = */ &D2Game::Monster::AI::DiabloAi_ResetInfernoAndReattach
-    }
+    },
+	{
+		/* .eAIType = */ D2AITypes::AI_BASIC,
+		/* .fpInit = */ nullptr,
+		/* .fpMain = */ &D2Game::Monster::AI::AI_Fn1_Scavenger,
+		/* .fpSecondary = */ nullptr
+	}
 }; D2_STATIC_GUARD(arrGeneralAiList, "D2Game::Monster::AI::MONSTERAI_GetAiFunctionFromTable::arrGeneralAiList");
     static D2AiListStrc arrSpecialStateAiList[18] = {
     {
@@ -1685,7 +1691,7 @@ D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, i
     D2MonStatsTxt* pMonStatsTxt = !pUnit || pUnit->eUnitType != eD2UnitType::UNIT_MONSTER || !pUnit->pUnitData.pUnitDataMonster ? 0 : pUnit->pUnitData.pUnitDataMonster->pMonStatsTxt;
     if (!nFunctionId) {
       short int wAiIndex = pMonStatsTxt->AI;
-      if (wAiIndex >= 0 && (uint16_t)wAiIndex < 148) {
+      if (wAiIndex >= 0 && (uint16_t)wAiIndex < 149) {
         return arrGeneralAiList + wAiIndex;
       }
 
@@ -1710,7 +1716,7 @@ D2AiListStrc * __fastcall MONSTERAI_GetAiFunctionFromTable(D2UnitStrc * pUnit, i
       }
     }
     short int wAiIndex = pMonStatsTxt->AI;
-    if (wAiIndex >= 0 && (uint16_t)wAiIndex < 148) {
+    if (wAiIndex >= 0 && (uint16_t)wAiIndex < 149) {
       return arrGeneralAiList + wAiIndex;
     }
 

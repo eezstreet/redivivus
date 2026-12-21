@@ -1,4 +1,4 @@
-// World-only post-processing for the OpenGL 3.3 renderer: colour grading with a 3D LUT.
+// World-only post-processing for the OpenGL 3.3 renderer: colour grading with a 3D LUT, and the ground fog of lvlenv.txt.
 //
 // The game calls D2GFX_PostWorld between the world and the UI, with the world's rectangle. The
 // rectangle is copied out of the frame, graded, and drawn back over itself, so everything drawn
@@ -26,18 +26,66 @@ const char kPostVertex[] =
     "    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n"
     "}\n";
 
+// The LUT grade, then the ground fog. The fog is value noise (two layers at different scales and drift directions) laid on the ground
+// in world pixel coordinates, so it stays put as the camera walks and only drifts on its own. It thins toward the top of the view (the
+// far side), and takes some of the scene's own brightness, so it is dark where the scene is dark and glows near light.
 const char kPostFragment[] =
     "#version 330 core\n"
     "uniform sampler2D uScene;\n"
     "uniform sampler3D uLut;\n"
     "uniform float uLutSize;\n"
     "uniform float uStrength;\n"
+    "uniform float uFogDensity;\n"
+    "uniform vec3 uFogColor;\n"
+    "uniform vec2 uFogOrigin;\n"
+    "uniform float uFogTime;\n"
+    "uniform float uFogSpeed;\n"
+    "uniform float uFogScale;\n"
+    "uniform float uFogHeight;\n"
+    "uniform vec3 uFogRect;\n"
+    "uniform vec4 uFogHole;\n"
     "out vec4 oColor;\n"
+    "float Hash(vec2 p) {\n"
+    "    p = fract(p * vec2(123.34, 456.21));\n"
+    "    p += dot(p, p + 45.32);\n"
+    "    return fract(p.x * p.y);\n"
+    "}\n"
+    "float Noise(vec2 p) {\n"
+    "    vec2 i = floor(p);\n"
+    "    vec2 f = fract(p);\n"
+    "    f = f * f * (3.0 - 2.0 * f);\n"
+    "    return mix(mix(Hash(i), Hash(i + vec2(1.0, 0.0)), f.x), mix(Hash(i + vec2(0.0, 1.0)), Hash(i + vec2(1.0, 1.0)), f.x), f.y);\n"
+    "}\n"
+    "float Fbm(vec2 p) {\n"
+    "    float v = 0.0;\n"
+    "    float a = 0.5;\n"
+    "    for (int i = 0; i < 3; i++) {\n"
+    "        v += a * Noise(p);\n"
+    "        p = p * 2.03 + vec2(17.1, 9.2);\n"
+    "        a *= 0.5;\n"
+    "    }\n"
+    "    return v / 0.875;\n"
+    "}\n"
     "void main() {\n"
     "    vec3 c = texelFetch(uScene, ivec2(gl_FragCoord.xy), 0).rgb;\n"
     "    vec3 coord = (clamp(c, 0.0, 1.0) * (uLutSize - 1.0) + 0.5) / uLutSize;\n"
     "    vec3 graded = texture(uLut, coord).rgb;\n"
-    "    oColor = vec4(mix(c, graded, uStrength), 1.0);\n"
+    "    c = mix(c, graded, uStrength);\n"
+    "    if (uFogDensity > 0.0) {\n"
+    "        vec2 screen = vec2(gl_FragCoord.x, uFogRect.x - gl_FragCoord.y);\n"
+    "        vec2 wp = (uFogOrigin + screen) / (260.0 * uFogScale);\n"
+    "        vec2 wind = vec2(0.9, 0.35) * uFogTime * uFogSpeed * 0.12;\n"
+    "        wp += 0.12 * vec2(sin(uFogTime * 0.23 + wp.y * 2.1), cos(uFogTime * 0.19 + wp.x * 2.3));\n"
+    "        float n = Fbm(wp + wind) * 0.6 + Fbm(wp * 1.9 - wind.yx * 1.5 + 7.3) * 0.4;\n"
+    "        float fog = smoothstep(0.30, 0.80, n);\n"
+    "        float v = clamp((gl_FragCoord.y - uFogRect.y) / max(uFogRect.z - uFogRect.y, 1.0), 0.0, 1.0);\n"
+    "        fog *= 1.0 - uFogHeight * smoothstep(0.1, 0.8, v);\n"
+    "        if (uFogHole.z > 0.0) fog *= smoothstep(0.55, 1.25, length((gl_FragCoord.xy - uFogHole.xy) / uFogHole.zw));\n"
+    "        float lum = dot(c, vec3(0.299, 0.587, 0.114));\n"
+    "        vec3 fc = uFogColor * clamp(0.3 + lum * 1.6, 0.3, 1.0);\n"
+    "        c = mix(c, fc, clamp(fog * uFogDensity, 0.0, 0.9));\n"
+    "    }\n"
+    "    oColor = vec4(c, 1.0);\n"
     "}\n";
 
 const char kGammaFragment[] =
@@ -70,6 +118,7 @@ GLuint gLutTex = 0;
 float gLutSize = 0.0f;
 int gSceneW = 0, gSceneH = 0;
 GLint gULutSize = -1, gUStrength = -1;
+GLint gUFog[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };  // density, colour, origin, time, speed, scale, height, rect
 
 GLuint Compile(GLenum eType, const char* szSource) {
     GLuint n = gl::CreateShader(eType);
@@ -210,18 +259,47 @@ void __stdcall PostWorldHook(int nLeft, int nTop, int nRight, int nBottom) {
 
 }  // namespace
 
+// True when a LUT is loaded and the grade is on. The pass still runs without one, for the fog.
+static bool gbLutActive = false;
+
+// A 2x2x2 LUT that changes nothing, for the fog pass when there is no grade.
+static void CreateIdentityLut() {
+    float aData[2 * 2 * 2 * 3];
+    int nValues = 0;
+    for (int b = 0; b < 2; b++) {
+        for (int g = 0; g < 2; g++) {
+            for (int r = 0; r < 2; r++) {
+                aData[nValues++] = (float)r;
+                aData[nValues++] = (float)g;
+                aData[nValues++] = (float)b;
+            }
+        }
+    }
+    gl::GenTextures(1, &gLutTex);
+    gl::ActiveTexture(GL_TEXTURE0 + 8);
+    gl::BindTexture(GL_TEXTURE_3D, gLutTex);
+    gl::PixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    gl::TexImage3D(GL_TEXTURE_3D, 0, GL_RGB16F, 2, 2, 2, 0, GL_RGB, GL_FLOAT, aData);
+    gl::TexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl::TexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl::TexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    gl::TexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    gl::TexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    gLutSize = 2.0f;
+}
+
 bool PostInit(State* p) {
     const Settings& rSettings = GetSettings();
     LogGl("OpenGL post: LUT setting is '%s'", rSettings.szLut);
     const bool bNoAct = !_stricmp(rSettings.szLut, "act") && (rSettings.nAct < 1 || rSettings.nAct > 5);
-    if (!rSettings.szLut[0] || rSettings.nLutStrength <= 0 || bNoAct) {
-        return true;  // nothing to do; no hook, so no cost
+    char szPath[400] = "";
+    gbLutActive = false;
+    if (rSettings.szLut[0] && rSettings.nLutStrength > 0 && !bNoAct) {
+        ResolveLutPath(rSettings.szLut, szPath, sizeof(szPath));
+        gbLutActive = LoadCube(szPath);  // a LUT that will not load is logged and skipped, it does not stop the game
     }
-
-    char szPath[400];
-    ResolveLutPath(rSettings.szLut, szPath, sizeof(szPath));
-    if (!LoadCube(szPath)) {
-        return true;  // a LUT that will not load is logged and skipped, it does not stop the game
+    if (!gLutTex) {
+        CreateIdentityLut();  // the pass is still wanted for the fog
     }
 
     GLuint nVs = Compile(GL_VERTEX_SHADER, kPostVertex);
@@ -248,11 +326,20 @@ bool PostInit(State* p) {
     gl::Uniform1i(gl::GetUniformLocation(gProgram, "uLut"), 8);
     gULutSize = gl::GetUniformLocation(gProgram, "uLutSize");
     gUStrength = gl::GetUniformLocation(gProgram, "uStrength");
+    gUFog[0] = gl::GetUniformLocation(gProgram, "uFogDensity");
+    gUFog[1] = gl::GetUniformLocation(gProgram, "uFogColor");
+    gUFog[2] = gl::GetUniformLocation(gProgram, "uFogOrigin");
+    gUFog[3] = gl::GetUniformLocation(gProgram, "uFogTime");
+    gUFog[4] = gl::GetUniformLocation(gProgram, "uFogSpeed");
+    gUFog[5] = gl::GetUniformLocation(gProgram, "uFogScale");
+    gUFog[6] = gl::GetUniformLocation(gProgram, "uFogHeight");
+    gUFog[7] = gl::GetUniformLocation(gProgram, "uFogRect");
+    gUFog[8] = gl::GetUniformLocation(gProgram, "uFogHole");
     gl::GenVertexArrays(1, &gVao);
 
     SceneTargetCreate(p);
     D2gfx::D2GFX::D2GFX_SetPostWorldHook(&PostWorldHook);
-    LogGl("OpenGL post: colour grading with %s", szPath);
+    LogGl("OpenGL post: %s, ground fog on", gbLutActive ? szPath : "no colour grading");
     return true;
 }
 
@@ -287,7 +374,9 @@ void PostShutdown() {
 }
 
 void PostWorld(State* p, int nLeft, int nTop, int nRight, int nBottom) {
-    if (!p || !p->bContext || !gProgram || !gLutTex || gSceneW != p->nWidth || gSceneH != p->nHeight) {
+    const D2GfxFogStrc* pFog = D2gfx::D2GFX::D2GFX_GetPostFog();
+    const bool bFog = pFog && pFog->nDensity > 0;
+    if (!p || !p->bContext || !gProgram || !gLutTex || (!gbLutActive && !bFog) || gSceneW != p->nWidth || gSceneH != p->nHeight) {
         return;
     }
     nLeft = nLeft < 0 ? 0 : nLeft;
@@ -315,7 +404,22 @@ void PostWorld(State* p, int nLeft, int nTop, int nRight, int nBottom) {
     gl::Scissor(nLeft, nY0, nRight - nLeft, nY1 - nY0);
     gl::UseProgram(gProgram);
     gl::Uniform1f(gULutSize, gLutSize);
-    gl::Uniform1f(gUStrength, (float)(GetSettings().nLutStrength > 100 ? 100 : GetSettings().nLutStrength) / 100.0f);
+    gl::Uniform1f(gUStrength, gbLutActive ? (float)(GetSettings().nLutStrength > 100 ? 100 : GetSettings().nLutStrength) / 100.0f : 0.0f);
+    if (bFog) {
+        gl::Uniform1f(gUFog[0], (float)(pFog->nDensity > 1000 ? 1000 : pFog->nDensity) / 1000.0f);
+        gl::Uniform3f(gUFog[1], (float)pFog->nRed / 255.0f, (float)pFog->nGreen / 255.0f, (float)pFog->nBlue / 255.0f);
+        gl::Uniform2f(gUFog[2], (float)pFog->nOriginX, (float)pFog->nOriginY);
+        gl::Uniform1f(gUFog[3], (float)(pFog->nTimeMs % 3600000) / 1000.0f);
+        gl::Uniform1f(gUFog[4], (float)pFog->nSpeed / 100.0f);
+        gl::Uniform1f(gUFog[5], pFog->nScale > 10 ? (float)pFog->nScale / 100.0f : 0.1f);
+        gl::Uniform1f(gUFog[6], (float)(pFog->nHeight > 100 ? 100 : pFog->nHeight) / 100.0f);
+        gl::Uniform3f(gUFog[7], (float)p->nHeight, (float)nY0, (float)nY1);
+        // The player stands at the middle of the view: keep a soft clearing around the character so the fog creeps past the feet
+        // instead of covering them.
+        gl::Uniform4f(gUFog[8], (float)(nLeft + nRight) * 0.5f, (float)(nY0 + nY1) * 0.5f + 30.0f, 75.0f, 85.0f);
+    } else {
+        gl::Uniform1f(gUFog[0], 0.0f);
+    }
     gl::ActiveTexture(GL_TEXTURE0 + 7);
     gl::BindTexture(GL_TEXTURE_2D, gSceneTex);
     gl::ActiveTexture(GL_TEXTURE0 + 8);

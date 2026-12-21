@@ -1,4 +1,4 @@
-#include "Source/D2Common/Drlg/Maze.h"
+﻿#include "Source/D2Common/Drlg/Maze.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2Common/Drlg/DrlgRoom.h"
@@ -1019,7 +1019,7 @@ static void Caves(D2DrlgLevelStrc * pLevel) {
     } else {
       ReplaceRoom(pLevel, &gaDrlgCavesReplacements_C[nRoll], &nRoll);
     }
-    if (pLevel->eD2LevelId == 9) {
+    if (pLevel->eD2LevelId == 12) {
       ReplaceRoom(pLevel, gaDrlgCavesReplacements_D + nRoll, &nRoll);
     }
     if (pLevel->eD2LevelId != 10) {

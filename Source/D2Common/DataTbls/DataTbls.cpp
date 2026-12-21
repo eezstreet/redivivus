@@ -1885,6 +1885,7 @@ void __stdcall FreeTables() {
     LvlTbls::TXT_FreeTxt_LvlMaze();
     LvlTbls::TXT_FreeTxt_LvlLight();
     LvlTbls::TXT_FreeTxt_LvlTown();
+    LvlTbls::TXT_FreeTxt_LvlEnv();
     LvlTbls::LVLTBLS_FreeLvlTypeTileLibraries();
     LvlTbls::TXT_FreeTxt_LvlSub();
     LvlTbls::FreeAutoMapLvlTbls();
@@ -1959,6 +1960,7 @@ void __stdcall TXT_InitTxtFiles(D2PoolManagerStrc * pMemory, int32_t nZero2, int
     LvlTbls::TXT_AllocTxt_lvlmaze(pMemory);
     LvlTbls::TXT_AllocTxt_lvllight(pMemory);
     LvlTbls::TXT_AllocTxt_lvltown(pMemory);
+    LvlTbls::TXT_AllocTxt_lvlenv(pMemory);
     LvlTbls::TXT_AllocTxt_lvlsub(pMemory, nZero2, bGametypeIsOBNetHost);
     LvlTbls::TXT_AllocTxt_automap(pMemory);
     ObjectTbls::TXT_AllocTxt_objects(pMemory);

@@ -1543,6 +1543,9 @@ static void __stdcall DRLGOUTROOM_InitGridNeighborBuffer(int32_t nX, int32_t nRo
     peD2GridCellFlags[6] = nCellFlags;
 }
 
+// Whether the dirt paths between the exits of the Act 1 wilderness levels get drawn.
+static const BOOL gbDrawAct1OutdoorPaths = 0;
+
 // Iterates outdoor vertex lists, calls SetLineFlagsWithWidth for room edges.
 static void DRLGGRID_SetOutRoomEdgeFlags(D2DrlgLevelStrc * pDrlgLevelData, D2RoomExStrc * pRoomEx) {
     D2DrlgLevelDataWildernessLevel* pOutdoors = pDrlgLevelData->pDrlgLevelData.pDrlgLevelOutdoorsData;
@@ -1594,8 +1597,13 @@ void __stdcall DRLGOUTROOM_ComputeWallOrientations(D2RoomExStrc * pLevel) {
 // 1.14d mac: 00155d90
 void __fastcall DRLGOUTROOM_InitAct1RoomGridCells(D2DrlgLevelStrc * pLevel, D2RoomExStrc * pLevelRoom) {
     DrlgGrid::DRLGGRID_InitGridCells(pLevel->pDrlg->pMemoryPool, &pLevelRoom->pRoomExData.pRoomExDataOutdoorRoom->pCellGrid, pLevelRoom->sCoords.WorldSize.x + 3, pLevelRoom->sCoords.WorldSize.y + 3);
-    DRLGGRID_SetOutRoomEdgeFlags(pLevel, pLevelRoom);
-    DRLGOUTROOM_ComputeWallOrientations(pLevelRoom);
+    // redivivus: the dirt paths between the exits of the Act 1 wilderness are not drawn. The exit paths are still
+    // found and kept clear of presets (DRLGOUTROOM_LinkOutdoorRoomExits), so the levels stay walkable; only the
+    // path tiles, which these two calls stamp into the room's floor, are left out.
+    if (gbDrawAct1OutdoorPaths) {
+      DRLGGRID_SetOutRoomEdgeFlags(pLevel, pLevelRoom);
+      DRLGOUTROOM_ComputeWallOrientations(pLevelRoom);
+    }
 }
 
 // NOTE: Callee-saved register params inferred (medium confidence): pint (ESI): int*

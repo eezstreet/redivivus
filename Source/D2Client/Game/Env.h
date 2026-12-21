@@ -86,6 +86,7 @@ void __stdcall DRAW_Overlay_Weather();
 void __fastcall WEATHER_DrawBubbles(struct D2DataArrayStrc * pBubbleArray, struct DC6 * * pDC6Table);
 void __stdcall DRAW_WORLD_RainEffectOnFloor();
 uint32_t __stdcall WEATHER_CanHaveRain();
+int32_t __stdcall WEATHER_GetRainPercent();
 float __stdcall WEATHER_FloatPassthrough();
 void __fastcall WEATHER_SetGlobalFlag(int nValue);
 void __fastcall ENV_Rcv0x54_NoOp(char * pBytes);

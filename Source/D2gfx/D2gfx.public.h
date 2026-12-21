@@ -146,6 +146,21 @@ void __fastcall fpDrawRoofTile(uint8_t * pTileData, int32_t nScreenX, int32_t nS
 BOOL __fastcall fpDrawGroundTile(struct D2TileLibraryEntryStrc * nTileBlockPtr, int32_t nScreenX, int32_t nScreenY, struct D2GfxLightExStrc * nLightTablePtr);
 void __fastcall fpFillYBufferTable(void * ppvBits, int32_t nWidth, int32_t nHeight, int32_t a4);
 } // namespace D2gfx
+// Redivivus: the ground fog of the level the player is in. The game fills it every frame before D2GFX_PostWorld; a renderer with
+// post-processing draws it in its hook. nDensity is 0 (no fog) to 1000. The origin is the world position, in pixels, of the top-left of the
+// view, so the fog stays in place in the world as the camera moves. nTimeMs is a free-running millisecond clock.
+struct D2GfxFogStrc {
+    int nDensity;
+    int nRed;
+    int nGreen;
+    int nBlue;
+    int nSpeed;
+    int nScale;
+    int nHeight;
+    int nOriginX;
+    int nOriginY;
+    int nTimeMs;
+};
 namespace D2gfx::D2GFX {
 BOOL __stdcall D2GFX_Release();
 eD2RendererMode __stdcall D2GFX_GetRendererMode();
@@ -168,6 +183,8 @@ void __stdcall D2GFX_SetUnlockedFrames(BOOL bUnlocked);
 typedef void (__stdcall *pfnPostWorldHook)(int nLeft, int nTop, int nRight, int nBottom);
 void __stdcall D2GFX_SetPostWorldHook(pfnPostWorldHook pfnHook);
 void __stdcall D2GFX_PostWorld(int nLeft, int nTop, int nRight, int nBottom);
+void __stdcall D2GFX_SetPostFog(const D2GfxFogStrc* pFog);
+const D2GfxFogStrc* __stdcall D2GFX_GetPostFog();
 // Redivivus: a renderer that shows the game's frame scaled into the window (letterboxed) maps the mouse between
 // window coordinates and game coordinates. The hook maps in place; bToGame is 1 for window -> game (the game's
 // frame, clamped to it) and 0 for game -> window. No hook: coordinates are the same.

@@ -83,9 +83,9 @@ D2DrlgLevelDataList ACT1_D2DrlgLevelData1 = {
             /* .nNodeLevelEntryIdNext = */ -0x1
         },
         {
-            /* .nfpLevelDataEntry = */ &D2Common::Drlg::fpLDE2,
-            /* .neD2LevelId = */ eD2LevelId::LEVEL_BurialGrounds,
-            /* .nNodeLevelEntryIdPrev = */ 0x1,
+            /* .nfpLevelDataEntry = */ nullptr,
+            /* .neD2LevelId = */ eD2LevelId::LEVEL_None,
+            /* .nNodeLevelEntryIdPrev = */ -0x1,
             /* .nNodeLevelEntryIdNext = */ -0x1
         },
         {
@@ -183,9 +183,10 @@ D2DrlgLevelDataList ACT1_D2DrlgLevelData2 = {
             /* .nNodeLevelEntryIdNext = */ -0x1
         },
         {
-            /* .nfpLevelDataEntry = */ nullptr,
-            /* .neD2LevelId = */ eD2LevelId::LEVEL_None,
-            /* .nNodeLevelEntryIdPrev = */ -0x1,
+            // redivivus: the graveyard hangs off Tamoe Highland (it was off Cold Plains in the original)
+            /* .nfpLevelDataEntry = */ &D2Common::Drlg::fpLDE2,
+            /* .neD2LevelId = */ eD2LevelId::LEVEL_BurialGrounds,
+            /* .nNodeLevelEntryIdPrev = */ 0x2,
             /* .nNodeLevelEntryIdNext = */ -0x1
         },
         {
@@ -1894,8 +1895,6 @@ int32_t __fastcall DRLGPLACE_ACT1_ValidatePlacementList1(D2DrlgLevelPlacementStr
     0x1
 }; D2_STATIC_GUARD(RogueEncampentLayout, "D2Common::Drlg::DRLGPLACE_ACT1_ValidatePlacementList1::RogueEncampentLayout");
 
-    int* pLevelDataEntryPtr;
-    int* pCurrentDirPtr;
     int nPrevId = ACT1_D2DrlgLevelData1.aEntry[nIndexMax].nNodeLevelEntryIdPrev;
     int i = 0;
     if (nIndexMax > 0) {
@@ -1912,23 +1911,6 @@ int32_t __fastcall DRLGPLACE_ACT1_ValidatePlacementList1(D2DrlgLevelPlacementStr
       case eD2LevelId::LEVEL_RogueEncampment:
         {
           return RogueEncampentLayout[pLevelUnknown->aCurrentDir[nIndexMax] + (pLevelUnknown->aStepCounter[nIndexMax] + (pLevelUnknown->aCurrentDir[nPrevId] + pLevelUnknown->aStepCounter[nPrevId] * 4) * 2) * 4];
-        }
-      case eD2LevelId::LEVEL_BurialGrounds:
-        {
-          i = 0;
-          pLevelDataEntryPtr = &ACT1_D2DrlgLevelData1.aEntry[0].nNodeLevelEntryIdPrev;
-          pCurrentDirPtr = pLevelUnknown->aCurrentDir;
-          do {
-            if (i != nIndexMax && *pLevelDataEntryPtr == nPrevId && pLevelUnknown->aCurrentDir[nIndexMax] == *pCurrentDirPtr) {
-              return 0;
-            }
-
-            pLevelDataEntryPtr = (int*)((D2DrlgLevelDataEntry*)pLevelDataEntryPtr + 1);
-            i++;
-            pCurrentDirPtr++;
-          } while ((intptr_t)pLevelDataEntryPtr < (intptr_t)&ACT1_D2DrlgLevelData1.aEntry[15].nNodeLevelEntryIdPrev);
-
-          break;
         }
     }
 
@@ -1956,6 +1938,15 @@ int __fastcall DRLGPLACE_ACT1_ValidatePlacementList2WithGap(D2DrlgLevelPlacement
         i++;
         pCoords++;
       } while (i < nIndexMax);
+    }
+
+    // redivivus: the graveyard may not share a side of its parent with another child of that parent
+    if (ACT1_D2DrlgLevelData2.aEntry[nIndexMax].neD2LevelId == eD2LevelId::LEVEL_BurialGrounds) {
+      for (int nSibling = 0; nSibling < 15; nSibling++) {
+        if (nSibling != nIndexMax && ACT1_D2DrlgLevelData2.aEntry[nSibling].nNodeLevelEntryIdPrev == nPrevId && pLevelUnknown->aCurrentDir[nIndexMax] == pLevelUnknown->aCurrentDir[nSibling]) {
+          return 0;
+        }
+      }
     }
 
     nPrevId = 1;
@@ -2293,7 +2284,20 @@ static void __stdcall DRLGLEVEL_ParseLevelData(D2DrlgLevelDataList * pLevelData,
       }
       link_level_warps:
       if (fnLevelDataCallback) {
-        (*fnLevelDataCallback)(pDrlgLevel, nNodeIndex, pLevelUnknown.aCurrentDir);
+        // redivivus: the callback reads the direction of this node and of the entry after it; the entry
+        // after it only counts when it continues this node (or starts a new chain), as a level may now
+        // have several children and the next entry in the list is no longer always its child.
+        int aDirPair[2];
+        aDirPair[0] = pLevelUnknown.aCurrentDir[nNodeIndex];
+        aDirPair[1] = -1;
+        if (nNodeIndex + 1 < 15) {
+          aDirPair[1] = pLevelUnknown.aCurrentDir[nNodeIndex + 1];
+          const int nNextPrev = pLevelData->aEntry[nNodeIndex + 1].nNodeLevelEntryIdPrev;
+          if (nNextPrev != nNodeIndex && nNextPrev != -1) {
+            aDirPair[1] = -1;
+          }
+        }
+        (*fnLevelDataCallback)(pDrlgLevel, 0, aDirPair);
       }
       if (pDrlg->nActNo != 4) {
         if (eD2LevelIdPrev != eD2LevelId::LEVEL_None) {

@@ -89,6 +89,8 @@ enum : GLenum {
     X(GLint, GetUniformLocation, (GLuint program, const GLchar* name)) \
     X(void, Uniform1i, (GLint location, GLint v0)) \
     X(void, Uniform2f, (GLint location, GLfloat v0, GLfloat v1)) \
+    X(void, Uniform3f, (GLint location, GLfloat v0, GLfloat v1, GLfloat v2)) \
+    X(void, Uniform4f, (GLint location, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3)) \
     X(void, GenVertexArrays, (GLsizei n, GLuint* arrays)) \
     X(void, BindVertexArray, (GLuint array)) \
     X(void, DeleteVertexArrays, (GLsizei n, const GLuint* arrays)) \

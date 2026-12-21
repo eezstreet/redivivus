@@ -187,7 +187,7 @@ void __stdcall DRLGOUTDOOR_ApplySubTileToGrid(int nBaseX, int nBaseY, D2UnkOutdo
 
 // Shuffles candidate border subtile positions using current level seed, then tries each until `ValidateSubTilePlacement` approves and calls `ApplySubTileToGrid`. Defaults to random variant (pRect[5]) and returns as soon as a placement succeeds when the level flag indicates only one patch per run.
 BOOL __stdcall DRLGOUTDOOR_PlaceRandomBorderSubTiles(D2UnkOutdoorStrc * pOutdoorCtx, D2LvlSubTxt * pLevelPtr, int * pRect) {
-    D2CoordStrc aPositions[256];
+    D2CoordStrc aPositions[1024];
     int bWilderness;
     int bSkipCenter;
     D2DrlgGridStrc* pCoordsGrid = pOutdoorCtx->pCoordsGrid;
@@ -531,7 +531,7 @@ BOOL __fastcall SpawnPresetFarAway(D2DrlgLevelStrc * pLevel, D2DrlgCoordStrc * p
 // Outdoor DRLG preset placement that tries cells in a fully randomized order: builds a shuffle table of every interior grid cell, Fisher-Yates-shuffles it using pLevel->sSeed, then walks the shuffled cells calling TestOutdoorLevelPreset and, on the first cell that passes, calls SpawnOutdoorLevelPresetEx and returns TRUE. Returns FALSE if no cell is valid. Mutates pLevel->sSeed. Contrast with SpawnPresetFarAway which picks the farthest valid cell instead of the first random one.
 // 1.14d mac: 00154c58
 BOOL __fastcall SpawnOutdoorLevelPreset(D2DrlgLevelStrc * pLevel, int32_t nLevelPrestId, int32_t nRand, int32_t nOffset, int32_t nFlags) {
-    D2CoordStrc aCells[256];
+    D2CoordStrc aCells[1024];
     int nWidth = pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData->nGridCoordsWidth - 2;
     int nArea = nWidth * (pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData->nGridCoordsHeight - 2);
     if (nArea) {
@@ -576,7 +576,7 @@ BOOL __fastcall SpawnRandomOutdoorDS1(D2DrlgLevelStrc * pLevel, int32_t nLvlPres
       return FALSE;
     }
 
-    D2CoordStrc aCells[256];
+    D2CoordStrc aCells[1024];
     for (int i = 0; i < nArea; ++i) {
       aCells[i].nX = i % nWidth;
       aCells[i].nY = i / nWidth;
@@ -611,7 +611,7 @@ BOOL __fastcall SpawnRandomOutdoorDS1(D2DrlgLevelStrc * pLevel, int32_t nLvlPres
 // Places the waypoint marker tile on an outdoor DRLG level. For the Cold Plains level (id 3) it first looks for the visited-warp direction toward the level and scans the outdoor grid for a cell matching that warp-direction bit and the walkable flag (0x400), nudging the chosen cell off the edges, then stamps the waypoint via AlterGridFlag (sets 0x20000 in the layout grid and 0x800 in the collision grid). Otherwise it builds a list of interior cells, seed-shuffles them (Fisher-Yates using the level seed LCG), and picks the first cell whose collision flags clear mask 0x1b81, marking it as the waypoint (0x10000 / 0x800). Pure side effect on the level's DRLG grid data; advances the level seed.
 // 1.14d mac: 001550f8
 void __fastcall SpawnAct12Waypoint(D2DrlgLevelStrc * pLevel) {
-    D2CoordStrc aCells[256];
+    D2CoordStrc aCells[1024];
     int nLevelId = pLevel->eD2LevelId;
     D2DrlgLevelDataWildernessLevel* pOutdoors = pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData;
     if (nLevelId == eD2LevelId::LEVEL_ColdPlains) {
@@ -683,7 +683,7 @@ void __fastcall SpawnAct12Waypoint(D2DrlgLevelStrc * pLevel) {
 // DRLG outdoor decorator that scatters up to nShrines special tiles into a wilderness level grid. Builds a list of all interior (x,y) cells, Fisher-Yates shuffles it using the level seed, then walks the shuffled cells placing a shrine/decoration where the collision grid is clear (flags & 0x1b81 == 0): writes a per-style grid value (gnOutdoorsGridWidthByLevel[style]) into one grid and sets flag 0x1000 in the collision grid, cycling the 0..3 style index each placement. Stops once nShrines are placed or cells exhausted. Mutates pLevel grids and seed; no return.
 // 1.14d mac: 00155463
 void __fastcall SpawnAct12Shrines(D2DrlgLevelStrc * pLevel, int32_t nShrines) {
-    D2CoordStrc aCells[256];
+    D2CoordStrc aCells[1024];
     D2DrlgLevelDataWildernessLevel* pOutdoors = pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData;
     int nStyleIdx = D2_SeedRoll(&pLevel->sSeed) & 3;
     int nWidth = pOutdoors->nGridCoordsWidth - 2;

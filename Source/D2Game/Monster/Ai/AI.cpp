@@ -1,4 +1,4 @@
-#include "Source/D2Game/Monster/Ai/AI.h"
+﻿#include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Client/D2ClientStrc.h"
 #include "Source/D2Client/D2GSPacketSrv0x27.h"
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
@@ -5399,6 +5399,188 @@ void __fastcall AI_Fn1_Regurgitator(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2A
     }
 
     PlanNextAiMove(pGame, pUnit, 8);
+}
+
+// redivivus: states of the scavenger, kept in pAiGeneral->nArgs[0]
+// nArgs[1] is the guid of the corpse being walked to (state 2) or else the number of corpses in range last time, nArgs[2] counts the steps toward the corpse
+#define SCAVENGER_STATE_IDLE 0
+#define SCAVENGER_STATE_HUNT 1
+#define SCAVENGER_STATE_TO_CORPSE 2
+#define SCAVENGER_STATE_FLEE 3
+// extra speed (percent) while fleeing; the scavenger walks instead of running because it has no run animation
+#define SCAVENGER_FLEE_SPEED 100
+// how close it has to be to a corpse to start eating it
+#define SCAVENGER_EAT_DISTANCE 4
+// how far the scavenger notices that another monster has died
+#define SCAVENGER_NOTICE_RADIUS 12
+
+// redivivus: finds the nearest dead monster (any alignment) for the scavenger, like MONSTERAI_FindCorpseForRaising without the undead and alignment filters
+static D2UnitStrc * __fastcall AI_Scavenger_FindCorpse(int pGame, D2UnitStrc * pUnit, D2UnitStrc * pCandidate, D2MonsterAiParameterStruct * pSearchParams) {
+    if (pUnit != pCandidate && pCandidate && pCandidate->eUnitType == eD2UnitType::UNIT_MONSTER && !FlagBit_D2UnitStrc_eUnitFlags_9(pCandidate) && FlagBit_D2UnitStrc_eUnitFlags_1(pCandidate)
+        && D2Common::Monsters::MONSTERS::CheckIfMonsterIsDead(pCandidate)) {
+      const uint32_t nDistance = GetDistanceBetween(pUnit, pCandidate);
+      if ((int32_t)nDistance <= (int32_t)pSearchParams->nMaxScanRadius) {
+        ++pSearchParams->nInRangeCount;
+        if ((int32_t)nDistance <= (int32_t)pSearchParams->nBestDistance) {
+          pSearchParams->pBestUnit = pCandidate;
+          pSearchParams->nBestDistance = nDistance;
+        }
+      }
+    }
+
+    return 0;
+}
+
+// finds the nearest corpse within nRadius, and counts all the corpses within nRadius
+static D2UnitStrc * AI_Scavenger_FindNearestCorpse(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nRadius, int32_t * pnCorpseCount) {
+    D2MonsterAiParameterStruct searchParams;
+    searchParams.pBestUnit = nullptr;
+    searchParams.nMaxScanRadius = nRadius > 0 ? nRadius : 0;
+    searchParams.nBestDistance = searchParams.nMaxScanRadius;
+    searchParams.nInRangeCount = 0;
+    ForEach(pGame, pUnit, &searchParams, (fpMonsterAiForEach)AI_Scavenger_FindCorpse, 1);
+    if (pnCorpseCount) {
+      *pnCorpseCount = (int32_t)searchParams.nInRangeCount;
+    }
+    return searchParams.pBestUnit;
+}
+
+// walks away from a unit (not running, since not every monster has a run animation)
+static void AI_Scavenger_FleeFrom(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pFrom, uint8_t nDistance) {
+    int32_t nX = D2Common::Units::GetXPosFromDynamicPathUnitInline(pUnit);
+    int32_t nY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pUnit);
+    const int32_t nFromX = D2Common::Units::GetXPosFromDynamicPathUnitInline(pFrom);
+    const int32_t nFromY = D2Common::Units::GetYPosFromDynamicPathUnitInline(pFrom);
+    if (nFromX > nX) {
+      nX -= nDistance;
+    } else if (nFromX < nX) {
+      nX += nDistance;
+    }
+
+    if (nFromY > nY) {
+      nY -= nDistance;
+    } else if (nFromY < nY) {
+      nY += nDistance;
+    }
+
+    if (nDistance > 5) {
+      AITACTICS_SetPathOverrides(pUnit, 0, 0, nDistance);
+    }
+
+    D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, SCAVENGER_FLEE_SPEED, 0);
+    StartMonsterMove(pGame, pUnit, nullptr, eD2MonsterAnimMode::Walk, nX, nY, 1, 0);
+}
+
+// Server AI tick for the scavenger (Function1 slot), a monster that idles around until it decides to approach, scares off when something dies nearby and eats corpses to heal.
+// aip1 = chance to approach the target (percent, rolled each tick while idle)
+// aip2 = chance to flee when another monster dies nearby (percent, rolled once per newly noticed corpse)
+// aip3 = health percent under which the scavenger looks for a corpse to eat
+// aip4 = range in which it looks for a corpse to eat
+// aip5 = distance to flee to
+// Skill1 is cast on the corpse to eat it.
+void __fastcall AI_Fn1_Scavenger(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
+    const BOOL bInCombat = pAiParam->bEngagedInCombat;
+    D2UnitStrc* pTarget = pAiParam->pTarget;
+    D2MonStatsTxt* pMonStats = pAiParam->pMonStats;
+    D2SeedStrc* pSeed = &pUnit->sSeed;
+    D2AiGeneralStrc* pAiGeneral = pAiParam->pMonsterAiGeneral;
+    const int32_t nDifficulty = pGame->nDifficulty;
+    const int32_t nApproachChance = pMonStats->aip[0][nDifficulty];
+    const int32_t nFleeChance = pMonStats->aip[1][nDifficulty];
+    const int32_t nEatHealthPct = pMonStats->aip[2][nDifficulty];
+    const int32_t nEatRange = pMonStats->aip[3][nDifficulty];
+    const int32_t nFleeDistance = pMonStats->aip[4][nDifficulty];
+
+    // fleeing: wait for the walk to end, then take the extra speed away again
+    if (pAiGeneral->nArgs[0] == SCAVENGER_STATE_FLEE) {
+      if (pUnit->eAnimMode.eMonsterMode == eD2MonsterAnimMode::Walk) {
+        PlanNextAiMove(pGame, pUnit, 8);
+        return;
+      }
+
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, -SCAVENGER_FLEE_SPEED, 0);
+      pAiGeneral->nArgs[0] = SCAVENGER_STATE_IDLE;
+    }
+
+    // walking to a corpse in order to eat it
+    if (pAiGeneral->nArgs[0] == SCAVENGER_STATE_TO_CORPSE) {
+      D2UnitStrc* pEatCorpse = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_MONSTER, pAiGeneral->nArgs[1]);
+      if (pEatCorpse && D2Common::Monsters::MONSTERS::CheckIfMonsterIsDead(pEatCorpse)) {
+        // like the regurgitator, it eats from a few tiles away: the walk toward a corpse can stop short of it
+        if (GetDistanceBetween(pUnit, pEatCorpse) > SCAVENGER_EAT_DISTANCE && pAiGeneral->nArgs[2] < 6) {
+          MONSTERAI_CommandWalkToUnitMinStep(pGame, pUnit, pEatCorpse, 1);
+          ++pAiGeneral->nArgs[2];
+          return;
+        }
+
+        if (pMonStats->aSkill[0] >= 0) {
+          SERVER_UNIT_CastSkill(pGame, pUnit, pMonStats->aSkMode[0], static_cast<eD2Skills>(pMonStats->aSkill[0]), pEatCorpse, 0, 0);
+          pAiGeneral->nArgs[0] = SCAVENGER_STATE_IDLE;
+          pAiGeneral->nArgs[1] = -1;
+          pAiGeneral->nArgs[2] = 0;
+          // no think is planned here: the monster is busy with the eating animation, which ends in a think of its own
+          return;
+        }
+      }
+
+      // the corpse is gone, or the scavenger could not reach it
+      pAiGeneral->nArgs[0] = SCAVENGER_STATE_IDLE;
+      pAiGeneral->nArgs[1] = -1;
+      pAiGeneral->nArgs[2] = 0;
+    }
+
+    // hurt: go and eat the nearest corpse
+    if (nEatHealthPct > 0 && D2Common::Units::GetCurrentLifePercentage(pUnit) < nEatHealthPct && pMonStats->aSkill[0] >= 0) {
+      D2UnitStrc* pFood = AI_Scavenger_FindNearestCorpse(pGame, pUnit, nEatRange, nullptr);
+      if (pFood) {
+        pAiGeneral->nArgs[0] = SCAVENGER_STATE_TO_CORPSE;
+        pAiGeneral->nArgs[1] = D2Common::Units::GetGUIDInline(pFood);
+        pAiGeneral->nArgs[2] = 0;
+        if (GetDistanceBetween(pUnit, pFood) > SCAVENGER_EAT_DISTANCE) {
+          MONSTERAI_CommandWalkToUnitMinStep(pGame, pUnit, pFood, 1);
+          pAiGeneral->nArgs[2] = 1;
+        } else {
+          PlanNextAiMove(pGame, pUnit, 1);
+        }
+        return;
+      }
+    }
+
+    // something has died nearby: maybe run away from it
+    // nArgs[1] holds the number of corpses seen last time (-1: not known, just count them), so a death anywhere in range is noticed
+    int32_t nCorpseCount = 0;
+    D2UnitStrc* pDeath = AI_Scavenger_FindNearestCorpse(pGame, pUnit, SCAVENGER_NOTICE_RADIUS, &nCorpseCount);
+    const int32_t nSeenCorpses = pAiGeneral->nArgs[1];
+    pAiGeneral->nArgs[1] = nCorpseCount;
+    if (pDeath && nSeenCorpses >= 0 && nCorpseCount > nSeenCorpses && (int32_t)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < nFleeChance) {
+      pAiGeneral->nArgs[0] = SCAVENGER_STATE_FLEE;
+      AI_Scavenger_FleeFrom(pGame, pUnit, pDeath, (uint8_t)nFleeDistance);
+      return;
+    }
+
+    // once it has decided to approach, it keeps walking up to the target and then fights in melee
+    if (!pTarget) {
+      pAiGeneral->nArgs[0] = SCAVENGER_STATE_IDLE;
+    } else if (pAiGeneral->nArgs[0] != SCAVENGER_STATE_HUNT && (int32_t)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < nApproachChance) {
+      pAiGeneral->nArgs[0] = SCAVENGER_STATE_HUNT;
+    }
+
+    if (pTarget && pAiGeneral->nArgs[0] == SCAVENGER_STATE_HUNT) {
+      if (bInCombat) {
+        AI_ChangeModeAndTargetUnit(pGame, pUnit, static_cast<int32_t>(eD2MonsterAnimMode::Attack1), pTarget);
+      } else {
+        MONSTERAI_CommandWalkToUnit(pGame, pUnit, pTarget, 0);
+      }
+      return;
+    }
+
+    // idle: wander about
+    if ((int32_t)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < 50) {
+      WalkRandomOffset(pGame, pUnit, 8);
+      return;
+    }
+
+    PlanNextAiMove(pGame, pUnit, 15);
 }
 
 // 1.14d mac: 0029ad04

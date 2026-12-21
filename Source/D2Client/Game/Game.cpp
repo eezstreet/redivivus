@@ -764,6 +764,97 @@ static inline int ROOM_GetLevelBlankScreen(D2RoomStrc * pRoom) {
     return pLevelTxt->BlankScreen;
 }
 
+// Redivivus: hands the renderer the ground fog of the level the player stands in (lvlenv.txt), for D2GFX_PostWorld. The level's density is
+// multiplied by the time of day when the row asks for it (thickest at dawn), and eased in and out so that walking through a door or
+// waiting for the day to turn never pops. nCenterX and nCenterY are the world position of the top-left of the view.
+static void GAME_UpdatePostFog(int32_t nCenterX, int32_t nCenterY) {
+    // Time of day -> fog multiplier, in the order dawn, day, dusk, night.
+    static const float gafFogPeriodFactor[4] = { 1.0f, 0.25f, 0.65f, 0.8f }; D2_STATIC_GUARD(gafFogPeriodFactor, "D2Client::GAME::Game::GAME_UpdatePostFog::gafFogPeriodFactor");
+    static float gfFogLevel = 0.0f; D2_STATIC_GUARD(gfFogLevel, "D2Client::GAME::Game::GAME_UpdatePostFog::gfFogLevel");
+    static uint32_t gdwFogLastTick = 0; D2_STATIC_GUARD(gdwFogLastTick, "D2Client::GAME::Game::GAME_UpdatePostFog::gdwFogLastTick");
+    static D2GfxFogStrc gsFog = {}; D2_STATIC_GUARD(gsFog, "D2Client::GAME::Game::GAME_UpdatePostFog::gsFog");
+
+    // The look of the fog (colour, scale, height, speed) is eased as well as its density, so that crossing from one level to the next
+    // never pops. aFogLook is red, green, blue, scale, height, speed.
+    static float gafFogLook[6] = {}; D2_STATIC_GUARD(gafFogLook, "D2Client::GAME::Game::GAME_UpdatePostFog::gafFogLook");
+    static float gfFogRain = 0.0f; D2_STATIC_GUARD(gfFogRain, "D2Client::GAME::Game::GAME_UpdatePostFog::gfFogRain");
+    static float gfFogPhase = 0.0f; D2_STATIC_GUARD(gfFogPhase, "D2Client::GAME::Game::GAME_UpdatePostFog::gfFogPhase");
+
+    const uint32_t dwTick = GetTickCount();
+    float fSeconds = (float)(dwTick - gdwFogLastTick) / 1000.0f;
+    gdwFogLastTick = dwTick;
+    if (fSeconds > 0.25f) {
+      fSeconds = 0.25f;
+    }
+
+    float fTarget = 0.0f;
+    static int32_t gnFogLookLevel = -1; D2_STATIC_GUARD(gnFogLookLevel, "D2Client::GAME::Game::GAME_UpdatePostFog::gnFogLookLevel");
+    bool bFogSwap = false;
+    D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
+    D2LvlEnvTxt* pEnv = pRoom ? D2Common::DATATBLS::LvlTbls::TXT_LvlEnv_GetLine((int32_t)D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)) : nullptr;
+    if (pEnv && pEnv->nFogDensity > 0) {
+      fTarget = (float)(pEnv->nFogDensity > 100 ? 100 : pEnv->nFogDensity) * 10.0f;
+      if (pEnv->nFogDayCycle) {
+        const int32_t nPeriod = D2Common::Environment::DRLGENV_GetPeriodOfDayFromAct(sgpDrlgAct, nullptr);
+        fTarget *= gafFogPeriodFactor[nPeriod >= 0 && nPeriod <= 3 ? nPeriod : 1];
+      }
+
+      // A different level has a different look. Changing the scale slides the whole pattern across the screen, so rather than blend,
+      // the old fog thins out completely first and the new look is taken once it is gone.
+      const int32_t nLevelId = pEnv->nLevelId;
+      if (nLevelId != gnFogLookLevel) {
+        if (gfFogLevel >= 1.0f) {
+          fTarget = 0.0f;
+          bFogSwap = true;
+        } else {
+          gnFogLookLevel = nLevelId;
+          gafFogLook[0] = (float)pEnv->nFogRed;
+          gafFogLook[1] = (float)pEnv->nFogGreen;
+          gafFogLook[2] = (float)pEnv->nFogBlue;
+          gafFogLook[3] = (float)(pEnv->nFogScale ? pEnv->nFogScale : 100);
+          gafFogLook[4] = (float)pEnv->nFogHeight;
+          gafFogLook[5] = (float)(pEnv->nFogSpeed ? pEnv->nFogSpeed : 100);
+        }
+      }
+    }
+
+    // Rain thickens the fog by up to 80 percent, fading in and out slowly.
+    const float fRainTarget = (float)Draw::Weather::WEATHER_GetRainPercent() / 100.0f;
+    const float fRainStep = fSeconds * 0.2f;
+    gfFogRain = gfFogRain < fRainTarget ? (gfFogRain + fRainStep > fRainTarget ? fRainTarget : gfFogRain + fRainStep)
+                                        : (gfFogRain - fRainStep < fRainTarget ? fRainTarget : gfFogRain - fRainStep);
+    fTarget *= 1.0f + 0.8f * gfFogRain;
+    if (fTarget > 1000.0f) {
+      fTarget = 1000.0f;
+    }
+
+    // Ease the density toward the target: a full fade takes several seconds.
+    const float fStep = fSeconds * (bFogSwap ? 250.0f : 80.0f);
+    if (gfFogLevel < fTarget) {
+      gfFogLevel = gfFogLevel + fStep > fTarget ? fTarget : gfFogLevel + fStep;
+    } else if (gfFogLevel > fTarget) {
+      gfFogLevel = gfFogLevel - fStep < fTarget ? fTarget : gfFogLevel - fStep;
+    }
+
+    // The drift is integrated here, so changing the speed changes the pace and never jumps the pattern.
+    gfFogPhase += fSeconds * gafFogLook[5] / 100.0f;
+    if (gfFogPhase > 3000.0f) {
+      gfFogPhase -= 3000.0f;
+    }
+
+    gsFog.nRed = (int)gafFogLook[0];
+    gsFog.nGreen = (int)gafFogLook[1];
+    gsFog.nBlue = (int)gafFogLook[2];
+    gsFog.nScale = (int)gafFogLook[3];
+    gsFog.nHeight = (int)gafFogLook[4];
+    gsFog.nSpeed = 100;
+    gsFog.nDensity = (int)gfFogLevel;
+    gsFog.nOriginX = nCenterX;
+    gsFog.nOriginY = nCenterY;
+    gsFog.nTimeMs = (int)(gfFogPhase * 1000.0f);
+    D2gfx::D2GFX::D2GFX_SetPostFog(&gsFog);
+}
+
 // Main render entry point. Called per-frame from CLIENT_GameLoopFrame.
 // Flow: BeginScene -> Draw world (floor/units/roofs) -> Draw UI -> EndScene -> Present.
 // Viewport centered on player, supports shake, perspective, isometric transform.
@@ -812,6 +903,7 @@ void __fastcall InGameDraw(int32_t bSkipCursor) {
     gnLastCameraWorldX = myCenterX;
     gnLastCameraWorldY = myCenterY;
     View::SetCenterXY(D2GameView, myCenterX, myCenterY);
+    GAME_UpdatePostFog((int32_t)myCenterX, (int32_t)myCenterY);
     View::GAMEVIEW_PrepareScene(D2GameView, 0);
     D2Client::Draw::Weather::WeatherEffects();
     uint8_t nRed;

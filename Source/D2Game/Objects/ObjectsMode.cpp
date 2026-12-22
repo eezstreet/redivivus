@@ -2500,6 +2500,68 @@ BOOL __fastcall InteractWithObject(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint
     return 0;
 }
 
+// Redivivus: breaks one breakable object (barrel, urn, crate, basket, jar) on behalf of a player's attack, as if the player had clicked it.
+// Only objects the txt marks IsAttackable whose OperateFn is a breaking one are touched; shrines, chests, doors and the like are left alone.
+// The operate function ignores an object that is already open, so a second call on the same object is harmless. Returns 1 if it broke.
+BOOL __fastcall OBJECTS_BreakAttackable(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2UnitStrc * pObject) {
+    if (!pGame || !pObject || pObject->eUnitType != eD2UnitType::UNIT_OBJECT || !pAttacker || pAttacker->eUnitType != eD2UnitType::UNIT_PLAYER) {
+      return 0;
+    }
+
+    if (!(pObject->eUnitFlags & eD2UnitFlags::UNITFLAG_CANBEATTACKED) || pObject->eAnimMode.ePlayerMode != eD2MonsterAnimMode::Death) {
+      return 0;
+    }
+
+    D2ObjectsTxt* pObjTxt = D2Common::Units::GetObjectTxtRecordFromObject(pObject);
+    if (!pObjTxt || !pObjTxt->IsAttackable) {
+      return 0;
+    }
+
+    const uint8_t nOperateFn = (uint8_t)pObjTxt->OperateFn;
+    if (nOperateFn != 3 && nOperateFn != 5 && nOperateFn != 7 && nOperateFn != 14) {
+      return 0;
+    }
+
+    D2ObjectOperateFnArg sOperation;
+    memset(&sOperation, 0, sizeof(sOperation));
+    sOperation.sArg.pGame = pGame;
+    sOperation.sArg.pVictim = pObject;
+    sOperation.pAttacker = pAttacker;
+    sOperation.pSeed = ObjectsRgn::GetObjectControlSeed(pGame, D2Common::Units::UNITS_GetRoom(pObject));
+    sOperation.nObjectClassId = pObject->nClassId;
+    return (*OBJECTSOPERATEFN[nOperateFn])(&sOperation);
+}
+
+// Redivivus: breaks every breakable object within nRadius subtiles of (nX, nY) for a player's attack. Used by missiles that ask for it
+// (Missiles.txt BreakObjects) and by Whirlwind. Returns the number of objects it went through.
+int __fastcall OBJECTS_BreakObjectsInRadius(::SGAMEDATA * pGame, D2UnitStrc * pAttacker, D2RoomStrc * pRoom, int32_t nX, int32_t nY, int32_t nRadius) {
+    if (!pGame || !pAttacker || pAttacker->eUnitType != eD2UnitType::UNIT_PLAYER || !pRoom) {
+      return 0;
+    }
+
+    pRoom = D2Common::Collision::DRLGROOM_FindBetterNearbyRoom(pRoom, nX, nY);
+    if (!pRoom) {
+      return 0;
+    }
+
+    D2UnitFindArgStrc sUnitFindArg;
+    memset(&sUnitFindArg, 0, sizeof(sUnitFindArg));
+    sUnitFindArg.nFlags = 0x90;  // objects, that can be attacked
+    sUnitFindArg.nDistance = nRadius;
+    sUnitFindArg.nX = nX;
+    sUnitFindArg.nY = nY;
+    D2UnitFindDataStrc sUnitFindData;
+    D2Common::Units::UnitFinds::InitializeUnitFindData(pGame->pMemoryPool, &sUnitFindData, pRoom, nX, nY, nRadius, nullptr, &sUnitFindArg);
+    D2Common::Units::UnitFinds::UNITFINDS_FindCullRange(&sUnitFindData);
+    int nBroken = 0;
+    for (int i = 0; i < sUnitFindData.nCountedUnits; i++) {
+      nBroken += OBJECTS_BreakAttackable(pGame, pAttacker, sUnitFindData.pUnitsArray->aFoundUnitsList[i]) ? 1 : 0;
+    }
+
+    D2Common::Units::UnitFinds::FreeUnitFindData(&sUnitFindData);
+    return nBroken;
+}
+
 // 1.14d mac: 001efb2a
 ::SGAMEDATA * __fastcall Interact(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint32_t nObjectType, DWORD nGid) {
     BOOL bInRange;

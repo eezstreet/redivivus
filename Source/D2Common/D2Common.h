@@ -6444,7 +6444,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2MissilesTxt {
     /* 0x18C */ char AlwaysExplode;
     /* 0x18D */ char Trans;
     /* 0x18E */ char Qty;
-    /* 0x18F */ uint8_t field_0x18f;
+    /* 0x18F */ char BreakObjects; // Redivivus: missiles.txt BreakObjects, non-zero lets a player's missile break barrels, urns and the like
     /* 0x190 */ int SpecialSetup;
     /* 0x194 */ short Skill;
     /* 0x196 */ char HitShift;

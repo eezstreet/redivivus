@@ -988,6 +988,45 @@ static void MISSILES_UpdatePathToOwner(::SGAMEDATA * pGame, D2UnitStrc * pUnit) 
     D2Common::PATH::Path::PATH_GetCollisionMaskAt(pDynPath, pUnit, D2Common::Units::UNITS_GetRoom(pOwnerUnit), wOwnerPosX, wOwnerPosY);
 }
 
+// Redivivus: the player a missile's object breaking is credited to, or null when it must not break anything. A missile fired by a monster
+// breaks nothing, unless that monster is a player's pet or summon (a hydra, a mercenary), in which case the player gets the credit.
+static D2UnitStrc* MISSMODE_GetObjectBreaker(::SGAMEDATA * pGame, D2UnitStrc * pMissile) {
+    D2UnitStrc* pBreaker = UNIT::SUnit::GetOwnerUnit(pGame, pMissile);
+    if (pBreaker && pBreaker->eUnitType == eD2UnitType::UNIT_MONSTER) {
+      pBreaker = Ai::AiGeneral::GetOwnerUnit(pBreaker);
+    }
+
+    return pBreaker && pBreaker->eUnitType == eD2UnitType::UNIT_PLAYER ? pBreaker : nullptr;
+}
+
+// Redivivus: an area attack of a missile that has BreakObjects set in missiles.txt breaks the barrels and urns inside its radius. A position
+// of 0, 0 means the missile's own, the way SKILLS_ApplyAreaDamage reads it.
+static void MISSMODE_BreakObjectsInArea(::SGAMEDATA * pGame, D2UnitStrc * pMissile, int32_t nX, int32_t nY, int32_t nRadius) {
+    D2MissilesTxt* pMissilesTxt = D2Common::DATATBLS::MissileTbls::GetMissleById(pMissile->nClassId);
+    if (!pMissilesTxt || !pMissilesTxt->BreakObjects || !pMissile->pPath.pDynamicPath) {
+      return;
+    }
+
+    D2UnitStrc* pBreaker = MISSMODE_GetObjectBreaker(pGame, pMissile);
+    if (!pBreaker) {
+      return;
+    }
+
+    if (!nX && !nY) {
+      nX = D2Common::PATH::DynamicPath::GetXPos(pMissile->pPath.pDynamicPath);
+      nY = D2Common::PATH::DynamicPath::GetYPos(pMissile->pPath.pDynamicPath);
+    }
+
+    Objects::ObjectsMode::OBJECTS_BreakObjectsInRadius(pGame, pBreaker, D2Common::Units::UNITS_GetRoom(pMissile), nX, nY, nRadius < 3 ? 3 : nRadius);
+}
+
+// SKILLS_ApplyAreaDamage, then the object breaking for the missile that caused it.
+static BOOL MISSMODE_ApplyAreaDamage(::SGAMEDATA * pGame, D2UnitStrc * pMissile, D2UnitStrc * pOwner, int32_t nX, int32_t nY, int32_t nRadius, D2DamageStrc * pDamage, uint32_t nCollisionFlags) {
+    const BOOL bResult = SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pOwner, nX, nY, nRadius, pDamage, nCollisionFlags);
+    MISSMODE_BreakObjectsInArea(pGame, pMissile, nX, nY, nRadius);
+    return bResult;
+}
+
 // Server-side missile hit function for area-of-effect elemental damage explosions. Validates the missile unit and resolves its owner. Reads the explosion radius from MissileTxt.sHitPar1; if zero, falls back to computing it via the owner's Skill1 calc[0] at the missile's skill level. Gets the missile's world position (static or dynamic path), zeroes a D2DamageStrc, fills it via MISSILES_CalculateElementalDamage, ORs in the txt HitFlags/ResultFlags, then calls SKILLS_ApplyAreaDamage to deal elemental splash to all targets in radius. Always returns 1.
 // 1.14d mac: 001d0394
 BOOL __fastcall Missiles_SrvHitFunc_AreaElementalDamageExplosion(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pTarget) {
@@ -1043,7 +1082,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaElementalDamageExplosion(::SGAMEDATA * p
     MISSILES_CalculateElementalDamage(pGame, pUnit, pTarget, &sDamage);
     sDamage.dwHitFlags |= pMissileTxt->HitFlags;
     sDamage.wResultFlags |= pMissileTxt->ResultFlags;
-    SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pOwnerUnit, nPosX, nMissileClassId, nRadius, &sDamage, 0);
+    MISSMODE_ApplyAreaDamage(pGame, pUnit, pOwnerUnit, nPosX, nMissileClassId, nRadius, &sDamage, 0);
     return 1;
 }
 
@@ -1102,7 +1141,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaPhysicalDamageExplosion(::SGAMEDATA * pG
     MISSILE_SetDamage(pGame, pOwner, pUnit, pTarget, &sDamage);
     sDamage.dwHitFlags |= pMissileTxt->HitFlags;
     sDamage.wResultFlags |= pMissileTxt->ResultFlags;
-    SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pOwner, nPosX, nPosY, nRadius, &sDamage, 0);
+    MISSMODE_ApplyAreaDamage(pGame, pUnit, pOwner, nPosX, nPosY, nRadius, &sDamage, 0);
     return 1;
 }
 
@@ -1174,7 +1213,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaSplashDamage(::SGAMEDATA * pGame, D2Unit
     MISSILE_SetDamage(pGame, pOwner, pUnit, pTarget, &sDamage);
     sDamage.wResultFlags |= pMissileTxt->ResultFlags;
     sDamage.dwHitFlags |= pMissileTxt->HitFlags;
-    BVar1 = SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pOwner, nPosX, nPosY, nRadius, &sDamage, 0);
+    BVar1 = MISSMODE_ApplyAreaDamage(pGame, pUnit, pOwner, nPosX, nPosY, nRadius, &sDamage, 0);
     return 3 + (BVar1 ? -2 : 0);
 }
 
@@ -1382,7 +1421,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaDamageWithSpawnPattern(::SGAMEDATA * pGa
 
     nSubMissileParam = 0;
     pDamageArg = &sDamage;
-    SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, UNIT::SUnit::GetOwnerUnit(pGame, pUnit), nPosX, nSkillLvl, nRadius, pDamageArg, nSubMissileParam);
+    MISSMODE_ApplyAreaDamage(pGame, pUnit, UNIT::SUnit::GetOwnerUnit(pGame, pUnit), nPosX, nSkillLvl, nRadius, pDamageArg, nSubMissileParam);
     return 3;
 }
 
@@ -1638,7 +1677,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaDamageWithDurationMod(::SGAMEDATA * pGam
     sDamage.wResultFlags |= pMissileTxt->ResultFlags;
     nAreaHitResult = 0;
     pDamageArg = &sDamage;
-    nMissileClassId = SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, UNIT::SUnit::GetOwnerUnit(pGame, pUnit), nPosX, nSkillLvl, nRadius, pDamageArg, nAreaHitResult);
+    nMissileClassId = MISSMODE_ApplyAreaDamage(pGame, pUnit, UNIT::SUnit::GetOwnerUnit(pGame, pUnit), nPosX, nSkillLvl, nRadius, pDamageArg, nAreaHitResult);
     return 3 + (nMissileClassId ? -2 : 0);
 }
 
@@ -1762,7 +1801,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaDamageAndRadialBurst(::SGAMEDATA * pGame
     sDamage.dwHitFlags |= pMissileTxt->HitFlags;
     sDamage.wResultFlags |= pMissileTxt->ResultFlags;
     nTarget = 0x1;
-    BVar1 = SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pOwnerUnit, nX, nY, nMissileClassId, &sDamage, 0);
+    BVar1 = MISSMODE_ApplyAreaDamage(pGame, pUnit, pOwnerUnit, nX, nY, nMissileClassId, &sDamage, 0);
     if (!BVar1) {
       nTarget = 0x3;
     }
@@ -3025,7 +3064,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaDamageLargeMonstersAndRadialBurst(::SGAM
       sDamage.dwHitFlags |= pMissileTxt->HitFlags;
       sDamage.wResultFlags |= pMissileTxt->ResultFlags;
 
-      if (!SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pOwner, nX, nY, nAreaRadius, &sDamage, 0)) {
+      if (!MISSMODE_ApplyAreaDamage(pGame, pUnit, pOwner, nX, nY, nAreaRadius, &sDamage, 0)) {
         nResult = 3;
       }
 
@@ -3321,7 +3360,7 @@ BOOL __fastcall Missiles_SrvHitFunc_AreaDamageAndSpawnSubMissile(::SGAMEDATA * p
 
     sDamage.dwHitFlags |= pMissileTxt->HitFlags;
     sDamage.wResultFlags |= pMissileTxt->ResultFlags;
-    SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGame, pUnit_00, nPosX, nMissileY, nClassId, &sDamage, 0);
+    MISSMODE_ApplyAreaDamage(pGame, pUnit, pUnit_00, nPosX, nMissileY, nClassId, &sDamage, 0);
     if (pMissileTxt->HitSubMissile1 >= 0) {
       SKILLS::SkillsServer::SKILLS_CreateMissileAtTarget(pGame, pUnit_00, eSkill, nSkillLvl, static_cast<eMissilesId>((int)pMissileTxt->HitSubMissile1), nPosX, nMissileY);
     }
@@ -4266,6 +4305,12 @@ int __fastcall MISSMODE_SrvDoFn01_BasicMissile(::SGAMEDATA * pGame, D2UnitStrc *
     D2MissilesTxt* pMissileTxt = GetMissleByIdInline(GetClassIdInline(pUnit));
     if (!pMissileTxt) {
       return Hits(pGame, pUnit, nullptr, 1);
+    }
+
+    // Redivivus: a missile with BreakObjects set in missiles.txt breaks the barrels and urns it passes. One that stands still (a fire wall,
+    // a blizzard) looks once, on its first frame, since the objects do not move either.
+    if (pMissileTxt->BreakObjects && (D2Common::PATH::DynamicPath::GetVelocity(pUnit->pPath.pDynamicPath) || D2Common::Units::Missile::GetCurrentFrame(pUnit) >= D2Common::Units::Missile::GetTotalFrames(pUnit))) {
+      MISSMODE_BreakObjectsInArea(pGame, pUnit, 0, 0, 3);
     }
 
     if (D2Common::PATH::DynamicPath::GetVelocity(pUnit->pPath.pDynamicPath) && UNIT::SUnit::UNITS_ProcessUnitMovement(pGame, pUnit) == 2) {
@@ -5330,7 +5375,7 @@ int __fastcall MISSILESMODE_SrvDoFn27_Tornado(::SGAMEDATA * pGame, D2UnitStrc * 
 
       sDamageData.dwHitFlags |= pMissileTxt->HitFlags;
       sDamageData.wResultFlags |= pMissileTxt->ResultFlags;
-      SKILLS::SkillsServer::SKILLS_ApplyAreaDamage(pGameSaved, pUnit, 0, 0, nInterval, &sDamageData, pSkillTxt->aurafilter);
+      MISSMODE_ApplyAreaDamage(pGameSaved, pUnit, pUnit, 0, 0, nInterval, &sDamageData, pSkillTxt->aurafilter);
     }
 
     nInterval = MISSMODE_SrvDoFn01_BasicMissile(pGameSaved, pUnit);

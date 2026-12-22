@@ -184,11 +184,11 @@ static __inline int __stdcall MISSILETBLS_ValidateAndClampField(uint32_t eFieldT
     return nValue;
 }
 
-// Builds the 147-column field-descriptor table for Missiles.txt (boolean bit-flags packed at offset 4, client/server Do/Hit/Dmg function-pointer columns, param/calc columns wired through MissileCalcLinker, sub-missile and overlay name links, damage/elemental-damage-by-level rows, velocity/accel, graphics, and collision columns) and compiles it into sgtDataTable.pTxtMissiles via CompileTxt (row stride 0x1a4). Post-compile: clamps each row's CollideType into 0..8. Finally serializes the compiled missile code table to a bin file via TXT_SaveTableToBinFile ("misscode"). __fastcall, pMemory = data-table pool. Called once at data-table load.
+// Builds the 148-column field-descriptor table for Missiles.txt (boolean bit-flags packed at offset 4, client/server Do/Hit/Dmg function-pointer columns, param/calc columns wired through MissileCalcLinker, sub-missile and overlay name links, damage/elemental-damage-by-level rows, velocity/accel, graphics, and collision columns) and compiles it into sgtDataTable.pTxtMissiles via CompileTxt (row stride 0x1a4). Post-compile: clamps each row's CollideType into 0..8. Finally serializes the compiled missile code table to a bin file via TXT_SaveTableToBinFile ("misscode"). __fastcall, pMemory = data-table pool. Called once at data-table load.
 // @sourcefile .\DATATBLS\MissileTbls.cpp
 // 1.14d mac: 001469f9
 void __fastcall TXT_AllocTxt_missiles(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc missiles[147] = {
+    D2BinFieldInputStrc missiles[148] = {
       {"Missile", eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTable.pTxtMissilesLink},
       {"LastCollide", eD2BinFieldInputType::FIELDTYPE_BIT, 0, 4, 0},
       {"Explosion", eD2BinFieldInputType::FIELDTYPE_BIT, 1, 4, 0},
@@ -319,6 +319,7 @@ void __fastcall TXT_AllocTxt_missiles(D2PoolManagerStrc * pMemory) {
       {"SubStop", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x182, 0},
       {"CollideType", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x183, 0},
       {"CollideKill", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x186, 0},
+      {"BreakObjects", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18f, 0},
       {"CollideFriend", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x187, 0},
       {"Collision", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x184, 0},
       {"ClientCol", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x185, 0},

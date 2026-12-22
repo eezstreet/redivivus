@@ -1,4 +1,5 @@
 #include "Source/D2Game/Skills/SkillBar.h"
+#include "Source/D2Game/Objects/ObjectsMode.h"
 #include "Source/D2Game/Monster/Monsters.h"
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
@@ -1599,6 +1600,11 @@ static BOOL __stdcall SKILLBAR_WhirlwindHitCycle(::SGAMEDATA * pGame, eD2Skills 
     D2SkillStrc* pSkill = D2Common::Skills::SKILLS_GetSkillByEnum(pUnit, eSkill);
     if (!pSkill) {
       return 0;
+    }
+
+    // Redivivus: the spin breaks the barrels and urns around the barbarian, whether or not a monster is in reach.
+    if (pUnit->pPath.pDynamicPath) {
+      Objects::ObjectsMode::OBJECTS_BreakObjectsInRadius(pGame, pUnit, D2Common::Units::UNITS_GetRoom(pUnit), D2Common::PATH::DynamicPath::GetXPos(pUnit->pPath.pDynamicPath), D2Common::PATH::DynamicPath::GetYPos(pUnit->pPath.pDynamicPath), 5);
     }
 
     D2UnitStrc* pTarget = SKILLBAR_AcquireNextTarget(pGame, pUnit, pSkill);

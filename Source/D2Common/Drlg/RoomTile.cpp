@@ -217,7 +217,10 @@ static D2_INLINE void __stdcall DRLGROOMTILE_SetWallTileFlags(D2DrlgTileDataStrc
       pTileData->nFlags |= ((nRawTileFlags >> 0x12 & 3) << 0xe) + 0x4000;
     }
     if (nTileType == 0xe) {
-      pTileData->nFlags |= 4;
+      // Redivivus: trees never fade, unless the DT1 tile opts in with D2_TILEFLAG_FADE_WHEN_BEHIND.
+      if (!(D2CMP::DUNGEON::Dungeon::TILEPROJECT_GetTileCount(pTileData->pTileLibraryEntry) & D2_TILEFLAG_FADE_WHEN_BEHIND)) {
+        pTileData->nFlags |= 4;
+      }
     } else if (nTileType == 0xb || nTileType == 10 || nTileType == 9 || nTileType == 8) {
       pTileData->nFlags |= 2;
     }

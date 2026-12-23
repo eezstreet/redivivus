@@ -90,6 +90,7 @@ LevelName	TileName	Style	StartSequence	EndSequence	Type1	Cel1	Type2	Cel2	Type2	C
 1 Wilderness	wl	0	1	1	WLD 1	35		-1		-1		-1
 1 Wilderness	wl	0	2	-1	WL A	21		-1		-1		-1
 1 Wilderness	wtll	0	-1	-1	WTLL	24		-1		-1		-1
+1 Wilderness	tr	5	0	1	tree tr 	1414		-1		-1		-1
 1 Wilderness	fl	0	1	47	Floor Path A	0	Floor Path B	1	Floor Path C	2	Floor Path D	3
 1 Wilderness	fl	0	54	54	Waypoint	307		-1		-1		-1
 1 Wilderness	fl	0	49	49	Floor Path A	0	Floor Path B	1	Floor Path C	2	Floor Path D	3

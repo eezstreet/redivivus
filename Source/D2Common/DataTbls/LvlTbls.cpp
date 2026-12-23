@@ -16,9 +16,9 @@
 #include "Source/D2Common/Seed.inline.h"
 #include "Source/D2Headers/d2_pool.h"
 
-// lvlsub.bin records are the 32-bit 0x15c-byte layout; pDrlgFile and the grids are runtime-only.
+// lvlsub.bin records are the 32-bit 0x198-byte layout (ten sub-themes); pDrlgFile and the grids are runtime-only.
 #if D2_ARCH_X86
-static_assert(sizeof(D2LvlSubTxt) == 0x15c, "D2LvlSubTxt: lvlsub.bin is loaded in place, so the record must be the 0x15c bytes on disk");
+static_assert(sizeof(D2LvlSubTxt) == D2_LVLSUB_RECORD_SIZE, "D2LvlSubTxt: lvlsub.bin is loaded in place, so the record must be the bytes on disk");
 #elif D2_ARCH_X64 || D2_ARCH_ARM64
 static_assert(offsetof(D2LvlSubTxt, pDrlgFile) == 0x50, "D2LvlSubTxt: the data fields before pDrlgFile keep their on-disk offsets");
 #endif
@@ -930,11 +930,11 @@ D2LvlMazeTxt * __fastcall TXT_LvlMaze_FindLineByLevelId(int32_t nLevelId) {
     exit(-1);
 }
 
-// Loads and compiles the lvlsub.txt data table into sgpTxtLvlSub via CompileTxt, defining the column layout (Type, File, CheckAll, BordType, GridSize, Dt1Mask, and Prob/Trials/Max for sub-types 0-4, plus Expansion). Builds gpnLvlSubTypeToIndex, a Type->first-row-index lookup sized to the max Type id. When DRLG preset files are needed (nParam or bGametypeIsOBNetHost set), allocates gpaDrlgLvlSubPresetFiles and preloads each row's preset .ds1 file via AllocDrlgFile (fixing path slashes, skipping expansion-only rows in classic), halting on load failure. Called once during data-table init; no return value.
+// Loads and compiles the lvlsub.txt data table into sgpTxtLvlSub via CompileTxt, defining the column layout (Type, File, CheckAll, BordType, GridSize, Dt1Mask, and Prob/Trials/Max for sub-themes 0-9, plus Expansion). Builds gpnLvlSubTypeToIndex, a Type->first-row-index lookup sized to the max Type id. When DRLG preset files are needed (nParam or bGametypeIsOBNetHost set), allocates gpaDrlgLvlSubPresetFiles and preloads each row's preset .ds1 file via AllocDrlgFile (fixing path slashes, skipping expansion-only rows in classic), halting on load failure. Called once during data-table init; no return value.
 // @sourcefile .\DATATBLS\LvlTbls.cpp
 // 1.14d mac: 00145bc6
 void __fastcall TXT_AllocTxt_lvlsub(D2PoolManagerStrc * pMemory, int32_t nParam, BOOL bGametypeIsOBNetHost) {
-    D2BinFieldInputStrc lvlsub[23] = {
+    D2BinFieldInputStrc lvlsub[38] = {
       {"Type", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"File", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 4, 0},
       {"CheckAll", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
@@ -942,32 +942,47 @@ void __fastcall TXT_AllocTxt_lvlsub(D2PoolManagerStrc * pMemory, int32_t nParam,
       {"GridSize", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
       {"Dt1Mask", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
       {"Prob0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x11c, 0},
-      {"Trials0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x130, 0},
-      {"Max0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x144, 0},
+      {"Trials0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x144, 0},
+      {"Max0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x16c, 0},
       {"Prob1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x120, 0},
-      {"Trials1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x134, 0},
-      {"Max1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x148, 0},
+      {"Trials1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x148, 0},
+      {"Max1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x170, 0},
       {"Prob2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x124, 0},
-      {"Trials2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x138, 0},
-      {"Max2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14c, 0},
+      {"Trials2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14c, 0},
+      {"Max2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x174, 0},
       {"Prob3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x128, 0},
-      {"Trials3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x13c, 0},
-      {"Max3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x150, 0},
-      {"Prob4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 300, 0},
-      {"Trials4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x140, 0},
-      {"Max4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x154, 0},
-      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x158, 0},
+      {"Trials3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x150, 0},
+      {"Max3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x178, 0},
+      {"Prob4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x12c, 0},
+      {"Trials4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x154, 0},
+      {"Max4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x17c, 0},
+      {"Prob5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x130, 0},
+      {"Trials5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x158, 0},
+      {"Max5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x180, 0},
+      {"Prob6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x134, 0},
+      {"Trials6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x15c, 0},
+      {"Max6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x184, 0},
+      {"Prob7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x138, 0},
+      {"Trials7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x160, 0},
+      {"Max7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x188, 0},
+      {"Prob8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x13c, 0},
+      {"Trials8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x164, 0},
+      {"Max8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18c, 0},
+      {"Prob9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x140, 0},
+      {"Trials9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x168, 0},
+      {"Max9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x190, 0},
+      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x194, 0},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     int nMaxType = 0;
-    D2LvlSubTxt* pTxtRows = (D2LvlSubTxt*)DataTbls::CompileTxt(pMemory, "lvlsub", lvlsub, &nTxtLvlSubSize, 0x15c);
+    D2LvlSubTxt* pTxtRows = (D2LvlSubTxt*)DataTbls::CompileTxt(pMemory, "lvlsub", lvlsub, &nTxtLvlSubSize, D2_LVLSUB_RECORD_SIZE);
 #if D2_ARCH_X64 || D2_ARCH_ARM64
     {
       static const DataTbls::D2BinRecordSpanStrc aLvlSubSpans[] = {
         {0, 0, 0x50},
-        {0x11c, offsetof(D2LvlSubTxt, Prob), 0x40}
+        {0x11c, offsetof(D2LvlSubTxt, Prob), D2_LVLSUB_RECORD_SIZE - 0x11c}
       };
-      pTxtRows = (D2LvlSubTxt*)DataTbls::WidenBinTable(pTxtRows, nTxtLvlSubSize, 0x15c, sizeof(D2LvlSubTxt), aLvlSubSpans, 2);
+      pTxtRows = (D2LvlSubTxt*)DataTbls::WidenBinTable(pTxtRows, nTxtLvlSubSize, D2_LVLSUB_RECORD_SIZE, sizeof(D2LvlSubTxt), aLvlSubSpans, 2);
     }
 #endif
     sgpTxtLvlSub = pTxtRows;

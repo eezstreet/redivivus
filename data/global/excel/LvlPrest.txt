@@ -3,18 +3,18 @@ None	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Act 1 - Town 1	1	1	1	0	1	0	0	1	0	0	1	1	0	0	0	Act1/Town/TownN1.ds1	Act1/Town/TownE1.ds1	Act1/Town/TownS1.ds1	Act1/Town/TownW1.ds1	0	0	959	1	0
 Act 1 - Town 1 Transition E	2	0	1	0	1	0	1	1	8	40	0	0	0	0	0	0	Act1/Town/TownETrans.ds1	0	0	0	0	16765	1	0
 Act 1 - Town 1 Transition S	3	0	1	0	1	0	1	1	56	8	0	0	0	0	0	0	Act1/Town/TownSTrans.ds1	Act1/Town/TownSTrans2.ds1	0	0	0	8405373	1	0
-Act 1 - Wild Border 1	4	0	0	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord1.ds1	Act1/Outdoors/Bord1b.ds1	Act1/Outdoors/Bord1c.ds1	Act1/Outdoors/Bord1o.ds1	Act1/Outdoors/Bord1oe.ds1	0	16405	1	0
-Act 1 - Wild Border 2	5	0	1	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord2.ds1	Act1/Outdoors/Bord2b.ds1	Act1/Outdoors/Bord2c.ds1	Act1/Outdoors/Bord2o.ds1	Act1/Outdoors/Bord2oe.ds1	0	16405	1	0
-Act 1 - Wild Border 3	6	0	1	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord3.ds1	Act1/Outdoors/Bord3b.ds1	Act1/Outdoors/Bord3c.ds1	Act1/Outdoors/Bord3o.ds1	Act1/Outdoors/Bord3oe.ds1	0	16405	1	0
-Act 1 - Wild Border 4	7	0	0	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord4.ds1	Act1/Outdoors/Bord4b.ds1	Act1/Outdoors/Bord4c.ds1	Act1/Outdoors/Bord4o.ds1	Act1/Outdoors/Bord4oe.ds1	0	16405	1	0
-Act 1 - Wild Border 5	8	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord5.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 6	9	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord6.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 7	10	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord7.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 8	11	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord8.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 9	12	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord9.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 10	13	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord10.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 11	14	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord11.ds1	0	0	0	0	0	16405	1	0
-Act 1 - Wild Border 12	15	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord12.ds1	0	0	0	0	0	16405	1	0
+Act 1 - Wild Border 1	4	0	0	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord1.ds1	Act1/Outdoors/Bord1b.ds1	Act1/Outdoors/Bord1c.ds1	Act1/Outdoors/Bord1o.ds1	Act1/Outdoors/Bord1oe.ds1	0	67125269	1	0
+Act 1 - Wild Border 2	5	0	1	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord2.ds1	Act1/Outdoors/Bord2b.ds1	Act1/Outdoors/Bord2c.ds1	Act1/Outdoors/Bord2o.ds1	Act1/Outdoors/Bord2oe.ds1	0	67125269	1	0
+Act 1 - Wild Border 3	6	0	1	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord3.ds1	Act1/Outdoors/Bord3b.ds1	Act1/Outdoors/Bord3c.ds1	Act1/Outdoors/Bord3o.ds1	Act1/Outdoors/Bord3oe.ds1	0	67125269	1	0
+Act 1 - Wild Border 4	7	0	0	0	1	0	1	1	8	8	0	0	0	0	3	Act1/Outdoors/Bord4.ds1	Act1/Outdoors/Bord4b.ds1	Act1/Outdoors/Bord4c.ds1	Act1/Outdoors/Bord4o.ds1	Act1/Outdoors/Bord4oe.ds1	0	67125269	1	0
+Act 1 - Wild Border 5	8	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord5.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 6	9	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord6.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 7	10	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord7.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 8	11	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord8.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 9	12	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord9.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 10	13	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord10.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 11	14	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord11.ds1	0	0	0	0	0	67125269	1	0
+Act 1 - Wild Border 12	15	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Bord12.ds1	0	0	0	0	0	67125269	1	0
 Act 1 - Wild Cliff Border 2	16	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/StnClf2.ds1	0	0	0	0	0	1025	1	0
 Act 1 - Wild Cliff Border 3	17	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/StnClf3.ds1	0	0	0	0	0	513	1	0
 Act 1 - Wild Cliff Border 5	18	0	0	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/StnClf5.ds1	0	0	0	0	0	1029	1	0
@@ -39,7 +39,7 @@ Act 1 - Fence Fill 5	36	0	1	0	1	0	1	1	16	8	0	0	0	0	1	Act1/Outdoors/Wild6.ds1	0	0
 Act 1 - Fence Fill 6	37	0	1	0	1	0	1	1	8	16	0	0	0	0	1	Act1/Outdoors/Wild7.ds1	0	0	0	0	0	16409	1	0
 Act 1 - Swamp Fill 1	38	0	1	0	1	0	1	1	8	8	0	0	0	0	1	Act1/Outdoors/Swamp3.ds1	Act1/Outdoors/Swamp4.ds1	0	0	0	0	4194305	1	0
 Act 1 - Swamp Fill 2	39	0	1	0	1	0	1	1	16	16	0	0	0	0	1	Act1/Outdoors/Swamp5.ds1	0	0	0	0	0	4194305	1	0
-Act 1 - Tree Fill	40	0	1	0	1	0	1	1	16	16	0	0	0	0	1	Act1/Outdoors/Trees2.ds1	Act1/Outdoors/Trees3.ds1	0	0	0	0	3	1	0
+Act 1 - Tree Fill	40	0	1	0	1	0	1	1	16	16	0	0	0	0	1	Act1/Outdoors/Trees2.ds1	Act1/Outdoors/Trees3.ds1	0	0	0	0	67108867	1	0
 Act 1 - Ruin	41	0	1	0	1	0	1	1	16	16	0	0	0	0	1	Act1/Outdoors/Ruin2.ds1	0	0	0	0	0	286991	1	0
 Act 1 - Fallen Camp 1	42	0	1	0	1	0	1	1	8	8	0	0	0	0	4	Act1/Outdoors/FallCmp.ds1	Act1/Outdoors/FallCmp2.ds1	Act1/Outdoors/FallCmp3.ds1	Act1/Outdoors/FallCmp4.ds1	0	0	344323	1	0
 Act 1 - Fallen Camp 2	43	0	1	0	1	0	1	1	8	8	0	0	0	0	4	Act1/Outdoors/FallCmp5.ds1	Act1/Outdoors/FallCmp6.ds1	Act1/Outdoors/FallCmp7.ds1	Act1/Outdoors/FallCmp8.ds1	0	0	344323	1	0

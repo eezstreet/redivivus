@@ -189,6 +189,9 @@ static uint32_t gnSoundSequenceEndIndex = 0; D2_STATIC_GUARD(gnSoundSequenceEndI
 static uint32_t geLastAmbientMusicLevelId = 0; D2_STATIC_GUARD(geLastAmbientMusicLevelId, "geLastAmbientMusicLevelId");
 static int UNIT_CenterXCoordsDiv5 = 0; D2_STATIC_GUARD(UNIT_CenterXCoordsDiv5, "UNIT_CenterXCoordsDiv5");
 static int gnPlayerTileGridIndex = 0; D2_STATIC_GUARD(gnPlayerTileGridIndex, "gnPlayerTileGridIndex");
+// Redivivus: the local player's screen position, for the fade-when-behind test of tree tiles.
+static int gnPlayerScreenX = 0;
+static int gnPlayerScreenY = 0;
 static int UNIT_CenterYCoordsDiv5 = 0; D2_STATIC_GUARD(UNIT_CenterYCoordsDiv5, "UNIT_CenterYCoordsDiv5");
 
 namespace D2Client::GAME::Wall2 {
@@ -727,6 +730,18 @@ static void WALL2_InsertUnitDrawBelow(D2Wall2DrawListStrc * pDrawList, D2UnitStr
 static int32_t __stdcall WALL2_IsTileOccludingPlayer(D2DrlgTileDataStrc * pTileData, D2RoomStrc * pRoom) {
     // Static local variables (originally global data)
     static int gbWall2UsePrecomputedOccluder = 0x1; D2_STATIC_GUARD(gbWall2UsePrecomputedOccluder, "D2Client::GAME::Wall2::WALL2_IsTileOccludingPlayer::gbWall2UsePrecomputedOccluder");
+
+    // Redivivus: a tree tile that opts in (D2_TILEFLAG_FADE_WHEN_BEHIND) is not in a logical room of its own, so it fades by
+    // screen position: the player's feet are inside the tree's art, above the tree's base (further from the camera).
+    if (pTileData->pTileLibraryEntry && (D2CMP::DUNGEON::Dungeon::TILEPROJECT_GetTileCount(pTileData->pTileLibraryEntry) & D2_TILEFLAG_FADE_WHEN_BEHIND)) {
+      const int nBaseY = pTileData->nScreenY + 32;
+      int nArtHeight = pTileData->pTileLibraryEntry->nHeight;
+      if (nArtHeight < 0) {
+        nArtHeight = -nArtHeight;
+      }
+      const int nDeltaX = gnPlayerScreenX - (pTileData->nScreenX + 80);
+      return nDeltaX > -48 && nDeltaX < 48 && gnPlayerScreenY < nBaseY && gnPlayerScreenY > nBaseY - nArtHeight;
+    }
 
     if (gbWall2UsePrecomputedOccluder) {
       D2RoomCoordListStrc* pRoomCoordList = pTileData->pRoomCoordList;
@@ -1285,6 +1300,8 @@ void __fastcall WALL2_BuildSceneDrawList(D2GameViewStrc * pGameView, uint32_t nT
     }
 
     sContext.pRoom = UNIT::CUnit::GetCurrentRoom();
+    gnPlayerScreenX = D2Common::Units::GetScreenX(pPlayer);
+    gnPlayerScreenY = D2Common::Units::GetScreenY(pPlayer);
     UNIT_CenterXCoordsDiv5 = D2Common::Units::GetXPosFromDynamicPathUnitInline(pPlayer) / 5;
     UNIT_CenterYCoordsDiv5 = D2Common::Units::GetYPosFromDynamicPathUnitInline(pPlayer) / 5;
     gnPlayerTileGridIndex = D2Common::DUNGEON::Dungeon::GetGridIndex(D2Common::Units::UNITS_GetRoom(pPlayer), D2Common::Units::GetXPosFromDynamicPathUnitInline(pPlayer), D2Common::Units::GetYPosFromDynamicPathUnitInline(pPlayer));

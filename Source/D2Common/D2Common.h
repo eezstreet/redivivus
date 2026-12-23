@@ -2194,6 +2194,9 @@ struct D2LightRegionStrc {
 #endif // D2_DEFINED_D2LightRegionStrc
 #ifndef D2_DEFINED_D2LvlSubTxt
 #define D2_DEFINED_D2LvlSubTxt
+// Redivivus: lvlsub.txt carries Prob/Trials/Max for this many sub-themes (vanilla had 5), so the record is 0x198 bytes, not 0x15c.
+#define D2_LVLSUB_MAX_THEMES 10
+#define D2_LVLSUB_RECORD_SIZE 0x198
 D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlSubTxt {
     /* 0x000 */ int Type;
     /* 0x004 */ char File[60];
@@ -2206,10 +2209,10 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlSubTxt {
     /* 0x0A4 */ D2DrlgGridStrc pWallGrid[4];
     /* 0x0F4 */ D2DrlgGridStrc pFloorGrid;
     /* 0x108 */ D2DrlgGridStrc pShadowGrid;
-    /* 0x11C */ int Prob[5];
-    /* 0x130 */ int Trials[5];
-    /* 0x144 */ int Max[5];
-    /* 0x158 */ int Expansion;
+    /* 0x11C */ int Prob[D2_LVLSUB_MAX_THEMES];
+    /* 0x144 */ int Trials[D2_LVLSUB_MAX_THEMES];
+    /* 0x16C */ int Max[D2_LVLSUB_MAX_THEMES];
+    /* 0x194 */ int Expansion;
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2LvlSubTxt
 #ifndef D2_DEFINED_D2LvlTypesTxt
@@ -7841,6 +7844,10 @@ struct D2SuperUniquesTxt {
 #endif // D2_DEFINED_D2SuperUniquesTxt
 #ifndef D2_DEFINED_D2TileLibraryEntryStrc
 #define D2_DEFINED_D2TileLibraryEntryStrc
+// Redivivus: tile library entry nFlags bit (DT1 tile header +6) that lets an orientation-14 (tree) tile fade out when the player
+// stands behind it. Vanilla DT1s only use the values 1, 2 and 0x80 in this field.
+#define D2_TILEFLAG_FADE_WHEN_BEHIND 0x20
+
 D2_PACKED_BEGIN struct __attribute__((packed)) D2TileLibraryEntryStrc {
     /* 0x00 */ int nDirection;
     /* 0x04 */ uint16_t nRoofHeight;

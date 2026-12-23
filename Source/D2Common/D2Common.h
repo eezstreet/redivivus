@@ -2177,6 +2177,29 @@ struct D2LvlEnvTxt {
     /* 0x50 */ int nFogDayCycle; // 1 = the density follows the time of day (thickest at dawn)
 };
 #endif // D2_DEFINED_D2LvlEnvTxt
+#ifndef D2_DEFINED_D2LvlOutdoorFillTxt
+#define D2_DEFINED_D2LvlOutdoorFillTxt
+// lvloutdoorfill.txt row (redivivus addition): one fill the outdoor generator may place in a level (cottages, fallen camps, a waypoint, ...).
+// Rows run in file order, each rolled against its own Chance with the level's seed.
+#define D2_OUTDOORFILL_KIND_PRESET 0 // place the LvlPrest.txt preset
+#define D2_OUTDOORFILL_KIND_WAYPOINT 1 // mark a random free cell for the waypoint (Preset is ignored)
+#define D2_OUTDOORFILL_KIND_CAVE 2 // the level's cave entrance. Place -1: the level's own corner/edge placement, gated by Chance (Preset, if not -1, replaces its preset); any other Place: placed here like a preset
+#define D2_OUTDOORFILL_PLACE_BUILTIN -1 // cave entrances only: leave the placement to the level's own logic
+#define D2_OUTDOORFILL_PLACE_RANDOM 0 // any free spot
+#define D2_OUTDOORFILL_PLACE_ROADSIDE 1 // a free spot next to a flagged (0x80) cell if there is one, otherwise any free spot
+#define D2_OUTDOORFILL_PLACE_FIXED 2 // the grid cell GridX, GridY
+struct D2LvlOutdoorFillTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nLevelId; // Levels.txt Id
+    /* 0x24 */ int nKind;
+    /* 0x28 */ int nPreset; // LvlPrest.txt Def
+    /* 0x2C */ int nPlace;
+    /* 0x30 */ int nChance; // 0..100
+    /* 0x34 */ int nGridX;
+    /* 0x38 */ int nGridY;
+    /* 0x3C */ int nFile; // which file of the preset, -1 = any
+};
+#endif // D2_DEFINED_D2LvlOutdoorFillTxt
 #ifndef D2_DEFINED_D2LightRegionStrc
 #define D2_DEFINED_D2LightRegionStrc
 // A lvllight.txt row resolved to absolute subtile coordinates for one room's map.
@@ -8391,6 +8414,9 @@ namespace D2Common::DATATBLS::LvlTbls {
 struct D2LevelsTxt * __stdcall TXT_Levels_GetLine(eD2LevelId eLevel);
 // The lvlenv.txt row of a level (redivivus addition): weather, lighting and ground fog. nullptr when the level has none.
 struct D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId);
+// The lvloutdoorfill.txt rows (redivivus addition), in file order.
+int32_t __fastcall TXT_LvlOutdoorFill_GetCount();
+struct D2LvlOutdoorFillTxt * __fastcall TXT_LvlOutdoorFill_GetLine(int32_t nIndex);
 uint8_t __stdcall LEVEL_CanHaveRain(eD2LevelId eLevel);
 uint8_t __stdcall LVLTBLS_GetNoPer(uint32_t nLevelId);
 uint8_t __stdcall LEVEL_CanHaveMud(eD2LevelId eLevel);

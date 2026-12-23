@@ -74,6 +74,8 @@ static int nTxtLvlTownSize = 0; D2_STATIC_GUARD(nTxtLvlTownSize, "nTxtLvlTownSiz
 static D2LvlEnvTxt * sgpTxtLvlEnv = 0; D2_STATIC_GUARD(sgpTxtLvlEnv, "sgpTxtLvlEnv");
 static int nTxtLvlEnvSize = 0; D2_STATIC_GUARD(nTxtLvlEnvSize, "nTxtLvlEnvSize");
 static D2LvlEnvTxt * gapLvlEnvByLevelId[0x400] = {}; D2_STATIC_GUARD(gapLvlEnvByLevelId, "gapLvlEnvByLevelId");
+static D2LvlOutdoorFillTxt * sgpTxtLvlOutdoorFill = 0; D2_STATIC_GUARD(sgpTxtLvlOutdoorFill, "sgpTxtLvlOutdoorFill");
+static int nTxtLvlOutdoorFillSize = 0; D2_STATIC_GUARD(nTxtLvlOutdoorFillSize, "nTxtLvlOutdoorFillSize");
 D2LvlSubTxt * sgpTxtLvlSub = 0; D2_GLOBAL_GUARD(sgpTxtLvlSub, "D2Common::DATATBLS::LvlTbls::sgpTxtLvlSub");
 int nTxtLvlSubSize = 0; D2_GLOBAL_GUARD(nTxtLvlSubSize, "D2Common::DATATBLS::LvlTbls::nTxtLvlSubSize");
 } // namespace D2Common::DATATBLS::LvlTbls
@@ -895,6 +897,49 @@ D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId) {
     }
 
     return gapLvlEnvByLevelId[nLevelId];
+}
+
+// Compiles lvloutdoorfill.txt (redivivus addition): the fills the outdoor generator places in each level. Chance is clamped to 0..100.
+void __fastcall TXT_AllocTxt_lvloutdoorfill(D2PoolManagerStrc * pMemory) {
+    D2BinFieldInputStrc lvloutdoorfill[10] = {
+      {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x00, 0},
+      {"Level", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
+      {"Kind", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
+      {"Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
+      {"Place", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
+      {"Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
+      {"GridX", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
+      {"GridY", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
+      {"File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
+      {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
+    };
+    sgpTxtLvlOutdoorFill = (D2LvlOutdoorFillTxt*)DataTbls::CompileTxt(pMemory, "lvloutdoorfill", lvloutdoorfill, &nTxtLvlOutdoorFillSize, sizeof(D2LvlOutdoorFillTxt));
+    for (int32_t i = 0; i < nTxtLvlOutdoorFillSize; i++) {
+      D2LvlOutdoorFillTxt* pRow = &sgpTxtLvlOutdoorFill[i];
+      if (pRow->nChance < 0) {
+        pRow->nChance = 0;
+      } else if (pRow->nChance > 100) {
+        pRow->nChance = 100;
+      }
+    }
+}
+
+void __stdcall TXT_FreeTxt_LvlOutdoorFill() {
+    DataTbls::UnloadBin(sgpTxtLvlOutdoorFill);
+    sgpTxtLvlOutdoorFill = 0;
+    nTxtLvlOutdoorFillSize = 0;
+}
+
+int32_t __fastcall TXT_LvlOutdoorFill_GetCount() {
+    return nTxtLvlOutdoorFillSize;
+}
+
+D2LvlOutdoorFillTxt * __fastcall TXT_LvlOutdoorFill_GetLine(int32_t nIndex) {
+    if (nIndex < 0 || nIndex >= nTxtLvlOutdoorFillSize) {
+      return nullptr;
+    }
+
+    return &sgpTxtLvlOutdoorFill[nIndex];
 }
 
 int32_t __fastcall LVLTBLS_GetLvlLightCount() {

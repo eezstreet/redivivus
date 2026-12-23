@@ -608,50 +608,11 @@ BOOL __fastcall SpawnRandomOutdoorDS1(D2DrlgLevelStrc * pLevel, int32_t nLvlPres
     return SpawnOutdoorLevelPreset(pLevel, nLvlPrestId, nRand, 0, 0xf);
 }
 
-// Places the waypoint marker tile on an outdoor DRLG level. For the Cold Plains level (id 3) it first looks for the visited-warp direction toward the level and scans the outdoor grid for a cell matching that warp-direction bit and the walkable flag (0x400), nudging the chosen cell off the edges, then stamps the waypoint via AlterGridFlag (sets 0x20000 in the layout grid and 0x800 in the collision grid). Otherwise it builds a list of interior cells, seed-shuffles them (Fisher-Yates using the level seed LCG), and picks the first cell whose collision flags clear mask 0x1b81, marking it as the waypoint (0x10000 / 0x800). Pure side effect on the level's DRLG grid data; advances the level seed.
+// Places the waypoint marker tile on an outdoor DRLG level: flags a random free interior grid cell. (Redivivus: the original Cold Plains special case, which put it by the Blood Moor exit, is gone; lvloutdoorfill.txt decides which levels get one.)
 // 1.14d mac: 001550f8
 void __fastcall SpawnAct12Waypoint(D2DrlgLevelStrc * pLevel) {
     D2CoordStrc aCells[1024];
-    int nLevelId = pLevel->eD2LevelId;
     D2DrlgLevelDataWildernessLevel* pOutdoors = pLevel->pDrlgLevelData.pDrlgLevelOutdoorsData;
-    if (nLevelId == eD2LevelId::LEVEL_ColdPlains) {
-      int* pVisArray = DrlgRoom::DRLGWARP_GetVisArrayFromLevelId(pLevel->pDrlg, static_cast<eD2LevelId>(nLevelId));
-      int nVisIdx;
-      for (nVisIdx = 0; nVisIdx < 8; ++nVisIdx) {
-        if (pVisArray[nVisIdx] == eD2LevelId::LEVEL_BloodMoor) {
-          break;
-        }
-      }
-
-      int nLinkMask = 1 << (nVisIdx + 4);
-      int nGridWidth = pOutdoors->nGridCoordsWidth;
-      int nGridHeight = pOutdoors->nGridCoordsHeight;
-      for (int nY = 0; nY < nGridHeight; ++nY) {
-        for (int nX = 0; nX < nGridWidth; ++nX) {
-          int nLinkFlags = DrlgGrid::GetGridFlags(&pOutdoors->sGridLink, nX, nY);
-          int nOutdoorFlags = DrlgGrid::GetGridFlags(&pOutdoors->sGridOutdoor, nX, nY);
-          if (nLinkFlags & nLinkMask && nOutdoorFlags & 0x400) {
-            if (!nX) {
-              nX = 1;
-            }
-            if (!nY) {
-              nY = 1;
-            }
-            if (nX == nGridWidth - 1) {
-              --nX;
-            }
-            if (nY == nGridHeight - 1) {
-              --nY;
-            }
-
-            DrlgGrid::AlterGridFlag(&pOutdoors->sGridLink, nX, nY, 0x20000, 0);
-            DrlgGrid::AlterGridFlag(&pOutdoors->sGridOutdoor, nX, nY, 0x800, 0);
-            return;
-          }
-        }
-      }
-    }
-
     int nWidth = pOutdoors->nGridCoordsWidth - 2;
     int nArea = nWidth * (pOutdoors->nGridCoordsHeight - 2);
     if (nArea) {

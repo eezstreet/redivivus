@@ -137,6 +137,9 @@ struct D2LvlLightTxt * __fastcall LVLTBLS_GetLvlLightLine(int32_t nIndex);
 // Compiles lvlenv.txt (redivivus addition): per-level weather, lighting, drawing flags and ground fog. Must run after levels and leveldefs.
 void __fastcall TXT_AllocTxt_lvlenv(struct D2PoolManagerStrc * pMemory);
 void __stdcall TXT_FreeTxt_LvlEnv();
+// Compiles lvloutdoorfill.txt (redivivus addition): the fills the outdoor generator places per level. Must run after lvlprest.
+void __fastcall TXT_AllocTxt_lvloutdoorfill(struct D2PoolManagerStrc * pMemory);
+void __stdcall TXT_FreeTxt_LvlOutdoorFill();
 struct D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId);
 // Compiles lvlmaze.txt into the global sgpTxtLvlMaze table. Defines 7 integer fields (Level, Rooms, Rooms(N), Rooms(H), SizeX, SizeY, Merge) plus an END sentinel, then calls CompileTxt to parse and store the maze generation parameters for each level.
 void __fastcall TXT_AllocTxt_lvlmaze(struct D2PoolManagerStrc * pMemory);

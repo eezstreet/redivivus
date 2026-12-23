@@ -246,6 +246,63 @@ static BOOL __stdcall DRLGOUTROOM_SpawnCornerFillPreset(D2DrlgLevelStrc * pLevel
     return 1;
 }
 
+// Redivivus: rolls the Chance (0..100) of a lvloutdoorfill.txt row against the level seed.
+static BOOL DRLGOUTROOM_RollOutdoorFill(D2DrlgLevelStrc * pLevel, D2LvlOutdoorFillTxt * pFill) {
+    if (pFill->nChance <= 0) {
+      return FALSE;
+    }
+    if (pFill->nChance >= 100) {
+      return TRUE;
+    }
+
+    return (int32_t)D2_SeedRollLimited(&pLevel->sSeed, 100) < pFill->nChance;
+}
+
+// Redivivus: the first lvloutdoorfill.txt row of a level that gates its cave entrance, or nullptr when the level has none (the cave is then always placed).
+static D2LvlOutdoorFillTxt * DRLGOUTROOM_FindCaveEntranceFill(D2DrlgLevelStrc * pLevel) {
+    const int32_t nCount = D2Common::DATATBLS::LvlTbls::TXT_LvlOutdoorFill_GetCount();
+    for (int32_t i = 0; i < nCount; ++i) {
+      D2LvlOutdoorFillTxt* pFill = D2Common::DATATBLS::LvlTbls::TXT_LvlOutdoorFill_GetLine(i);
+      if (pFill->nLevelId == (int32_t)pLevel->eD2LevelId && pFill->nKind == D2_OUTDOORFILL_KIND_CAVE) {
+        return pFill;
+      }
+    }
+
+    return nullptr;
+}
+
+// Redivivus: places the lvloutdoorfill.txt rows of one kind for the level, in file order (replaces the per-level switch of the original game).
+static void DRLGOUTROOM_SpawnOutdoorFills(D2DrlgLevelStrc * pLevel, int32_t nKind) {
+    const int32_t nCount = D2Common::DATATBLS::LvlTbls::TXT_LvlOutdoorFill_GetCount();
+    for (int32_t i = 0; i < nCount; ++i) {
+      D2LvlOutdoorFillTxt* pFill = D2Common::DATATBLS::LvlTbls::TXT_LvlOutdoorFill_GetLine(i);
+      if (pFill->nLevelId != (int32_t)pLevel->eD2LevelId) {
+        continue;
+      }
+
+      // A cave entrance row that names its own placement is placed here like any other preset.
+      const BOOL bTableCave = nKind == D2_OUTDOORFILL_KIND_PRESET && pFill->nKind == D2_OUTDOORFILL_KIND_CAVE && pFill->nPlace >= 0 && pFill->nPreset >= 0;
+      if (pFill->nKind != nKind && !bTableCave) {
+        continue;
+      }
+      if (!DRLGOUTROOM_RollOutdoorFill(pLevel, pFill)) {
+        continue;
+      }
+
+      if (nKind == D2_OUTDOORFILL_KIND_WAYPOINT) {
+        Outdoors::SpawnAct12Waypoint(pLevel);
+      } else if (nKind == D2_OUTDOORFILL_KIND_PRESET) {
+        if (pFill->nPlace == D2_OUTDOORFILL_PLACE_FIXED) {
+          Outdoors::SpawnOutdoorLevelPresetEx(pLevel, pFill->nGridX, pFill->nGridY, pFill->nPreset, pFill->nFile, 0);
+        } else if (pFill->nPlace == D2_OUTDOORFILL_PLACE_ROADSIDE) {
+          Outdoors::SpawnRandomOutdoorDS1(pLevel, pFill->nPreset, pFill->nFile);
+        } else {
+          Outdoors::SpawnOutdoorLevelPreset(pLevel, pFill->nPreset, pFill->nFile, 0, 0xf);
+        }
+      }
+    }
+}
+
 // Outdoor DRLG finalization for a wilderness level (skips eD2LevelId 0x27). Driven by the level data's dwFlags: optionally spawns vertical border presets along the second-to-last grid column (if that column is empty); seed-randomly iterates the grid in row- or column-major order placing corner-fill presets (SpawnCornerFillPreset), halting via Fog ErrorManager if the grid loop completes without success; and finally (flags &0x1c, not &0x40) picks a seed-random edge position and spawns one outdoor level preset (SpawnOutdoorLevelPresetEx), then sets the 0x40 done-flag. Consumes pLevel->sSeed for randomness.
 void __stdcall DRLGOUTROOM_FillBorderCornersAndPresets(D2DrlgLevelStrc * pLevel) {
     if (pLevel->eD2LevelId == 0x27) {
@@ -306,7 +363,14 @@ void __stdcall DRLGOUTROOM_FillBorderCornersAndPresets(D2DrlgLevelStrc * pLevel)
       if (nRand / 2) {
         nCornerY = 3;
       }
-      Outdoors::SpawnOutdoorLevelPresetEx(pLevel, nCornerX, nCornerY, pLevel->eD2LevelId == 2 ? 0x34 : 0x33, -1, 0);
+      D2LvlOutdoorFillTxt* pCaveFill = DRLGOUTROOM_FindCaveEntranceFill(pLevel);
+      if (!pCaveFill || (pCaveFill->nPlace < 0 && DRLGOUTROOM_RollOutdoorFill(pLevel, pCaveFill))) {
+        int32_t nCavePreset = pLevel->eD2LevelId == 2 ? 0x34 : 0x33;
+        if (pCaveFill && pCaveFill->nPreset >= 0) {
+          nCavePreset = pCaveFill->nPreset;
+        }
+        Outdoors::SpawnOutdoorLevelPresetEx(pLevel, nCornerX, nCornerY, nCavePreset, -1, 0);
+      }
       pWildData->dwFlags |= 0x40;
     }
 }
@@ -342,11 +406,22 @@ static void SpawnTownTransitionsAndCaves(D2DrlgLevelStrc * pLevel) {
     if (pWildData2->dwFlags & 0x40) {
       return;
     }
+
+    D2LvlOutdoorFillTxt* pCaveFill = DRLGOUTROOM_FindCaveEntranceFill(pLevel);
+    if (pCaveFill && (pCaveFill->nPlace >= 0 || !DRLGOUTROOM_RollOutdoorFill(pLevel, pCaveFill))) {
+      pWildData2->dwFlags |= 0x40;
+      return;
+    }
+
+    int32_t nCavePreset = pLevel->eD2LevelId == 2 ? 0x34 : 0x33;
+    if (pCaveFill && pCaveFill->nPreset >= 0) {
+      nCavePreset = pCaveFill->nPreset;
+    }
     if (pLevel->eD2LevelId == 2) {
       D2DrlgCoordStrc* pCoords = (D2DrlgCoordStrc*)&GetLevelAndAlloc(pLevel->pDrlg, 1)->sCoordinatesAndSize;
-      nMidColumn = Outdoors::SpawnPresetFarAway(pLevel, pCoords, 0x34, -1, 1, 0xf);
+      nMidColumn = Outdoors::SpawnPresetFarAway(pLevel, pCoords, nCavePreset, -1, 1, 0xf);
     } else {
-      nMidColumn = Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x33, -1, 1, 0xf);
+      nMidColumn = Outdoors::SpawnOutdoorLevelPreset(pLevel, nCavePreset, -1, 1, 0xf);
     }
     if (!nMidColumn) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1e5);
@@ -356,80 +431,9 @@ static void SpawnTownTransitionsAndCaves(D2DrlgLevelStrc * pLevel) {
     pWildData2->dwFlags |= 0x40;
 }
 
-// NOTE: Callee-saved register params inferred (medium confidence): pDrlgLevelStrc (ESI): D2DrlgLevelStrc*
-static void __stdcall DRLGOUTROOM_SpawnRandomOutdoorDecorations(int32_t nPresetType, D2DrlgLevelStrc * pDrlgLevelStrc, int bAllowDouble) {
-    uint32_t newSeed = D2_SeedRoll(&pDrlgLevelStrc->sSeed);
-    if (newSeed & 3) {
-      Outdoors::SpawnRandomOutdoorDS1(pDrlgLevelStrc, nPresetType, -1);
-      if (bAllowDouble) {
-        newSeed = D2_SeedRoll(&pDrlgLevelStrc->sSeed);
-        if (newSeed & 1) {
-          Outdoors::SpawnRandomOutdoorDS1(pDrlgLevelStrc, 0x31, -1);
-          return;
-        }
-      }
-    } else {
-      Outdoors::SpawnRandomOutdoorDS1(pDrlgLevelStrc, nPresetType, -1);
-      Outdoors::SpawnRandomOutdoorDS1(pDrlgLevelStrc, nPresetType, -1);
-    }
-}
-
-// Switch on level ID spawning Act1 level-specific presets (BloodMoor through MooMooFarm).
+// The fills of an Act 1 outdoor level (cottages, camps, corrals, cairn, tower, ...) come from lvloutdoorfill.txt.
 static void DRLGOUTROOM_SpawnAct1LevelPresets(D2DrlgLevelStrc * pLevel) {
-    int32_t nLevelPresetId;
-    switch (pLevel->eD2LevelId) {
-      case 2:
-        Outdoors::SpawnRandomOutdoorDS1(pLevel, 0x2e, -1);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2f, pLevel, 0);
-      break;
-      case 3:
-        DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x30, pLevel, 1);
-      nLevelPresetId = 0x2c;
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, nLevelPresetId, -1, 0, 0xf);
-      break;
-      case 4:
-        Outdoors::SpawnRandomOutdoorDS1(pLevel, 0xa0, -1);
-      Outdoors::SpawnRandomOutdoorDS1(pLevel, 0x2d, -1);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0xa2, -1, 0, 0xf);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2f, pLevel, 1);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2a, pLevel, 0);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x1f, -1, 0, 0xf);
-      return;
-      case 5:
-        Outdoors::SpawnOutdoorLevelPreset(pLevel, 0xa1, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x29, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x28, -1, 0, 0xf);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x30, pLevel, 1);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2b, pLevel, 0);
-      break;
-      case 6:
-        Outdoors::SpawnOutdoorLevelPreset(pLevel, 0xa3, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x26, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x27, -1, 0, 0xf);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2f, pLevel, 1);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2a, pLevel, 0);
-      break;
-      case 7:
-        DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x30, pLevel, 1);
-      DRLGOUTROOM_SpawnRandomOutdoorDecorations(0x2b, pLevel, 0);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x1f, -1, 0, 0xf);
-      return;
-      default:
-        return;
-      case 0x11:
-        Outdoors::SpawnOutdoorLevelPresetEx(pLevel, 1, 1, 0x6c, -1, 0);
-      return;
-      case 0x27:
-        Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x32, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x2e, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x1f, -1, 0, 0xf);
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x26, -1, 0, 0xf);
-      nLevelPresetId = 0x27;
-      Outdoors::SpawnOutdoorLevelPreset(pLevel, nLevelPresetId, -1, 0, 0xf);
-    }
-
-    Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x1d, -1, 0, 0xf);
-    Outdoors::SpawnOutdoorLevelPreset(pLevel, 0x1e, -1, 0, 0xf);
+    DRLGOUTROOM_SpawnOutdoorFills(pLevel, D2_OUTDOORFILL_KIND_PRESET);
 }
 
 // 1.14d mac: 0015d2a2
@@ -456,9 +460,7 @@ void __fastcall InitAct1OutdoorLevel(D2DrlgLevelStrc * pLevel) {
       Outdoors::AddAct124SecondaryBorder(pLevel, 2, 4);
       Outdoors::AddAct124SecondaryBorder(pLevel, 3, 4);
     }
-    if (pLevel->eD2LevelId >= 3 && pLevel->eD2LevelId <= 6) {
-      Outdoors::SpawnAct12Waypoint(pLevel);
-    }
+    DRLGOUTROOM_SpawnOutdoorFills(pLevel, D2_OUTDOORFILL_KIND_WAYPOINT);
     if (pLevel->eD2LevelId >= 2 && pLevel->eD2LevelId <= 7) {
       Outdoors::SpawnAct12Shrines(pLevel, 5);
     }

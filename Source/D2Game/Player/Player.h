@@ -51,6 +51,7 @@ namespace D2Game::PLAYER::Player {
 void __fastcall COMMAND_playersX(DWORD count);
 BOOL __fastcall COMMAND_toggleUnlimitedStamina();
 void __fastcall COMMAND_setNight();
+void __fastcall COMMAND_setTimeOfDay(int32_t nPeriod);
 BOOL __fastcall PLAYER_HasUnlimitedStamina();
 int32_t __fastcall COMMAND_setRunSpeedBonus(int32_t nPercent);
 int32_t __fastcall COMMAND_getRunSpeedBonus();

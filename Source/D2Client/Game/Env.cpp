@@ -26,6 +26,8 @@ static char gWeatherPaletteRain1Colors[12] = {}; D2_STATIC_GUARD(gWeatherPalette
 static int gnWeatherRainTimingMin[4] = {}; D2_STATIC_GUARD(gnWeatherRainTimingMin, "gnWeatherRainTimingMin");
 static int gnWeatherTransitionCountdown = 0; D2_STATIC_GUARD(gnWeatherTransitionCountdown, "gnWeatherTransitionCountdown");
 static int gnWeatherTransitionState = 0; D2_STATIC_GUARD(gnWeatherTransitionState, "gnWeatherTransitionState");
+// Redivivus: the weather the cheat menu forces: 0 the level's own, 1 clear, 2 rain, 3 snow.
+static int gnWeatherCheat = 0; D2_STATIC_GUARD(gnWeatherCheat, "gnWeatherCheat");
 static int gnWeatherRainParticleTimingMs[2] = {}; D2_STATIC_GUARD(gnWeatherRainParticleTimingMs, "gnWeatherRainParticleTimingMs");
 static char gWeatherPaletteDayColors[12] = {}; D2_STATIC_GUARD(gWeatherPaletteDayColors, "gWeatherPaletteDayColors");
 static char gWeatherPaletteLightingNightColors[12] = {}; D2_STATIC_GUARD(gWeatherPaletteLightingNightColors, "gWeatherPaletteLightingNightColors");
@@ -202,6 +204,13 @@ int __stdcall WEATHER_UpdateStateAct5(int bForceDisable) {
       return 0;
     }
 
+    if (gnWeatherCheat >= 2) {
+      // Redivivus: forced rain or snow, in any level.
+      WEATHER_SetEnabledState(1, gnWeatherCheat == 3);
+      WEATHER_InitializeRngParams();
+      return 0;
+    }
+
     const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pCurrentRoom);
     if (D2Common::Drlg::GetActNoFromLevelNumber(eLevelId) != eAct::ACT_V) {
       WEATHER_SetEnabledState(0, 0);
@@ -240,6 +249,16 @@ int __stdcall WEATHER_UpdateStateAct5(int bForceDisable) {
     WEATHER_SetBlizzardState(bBlizzardWeather);
     WEATHER_SetEnabledState(bForceDisable, 1);
     return 0;
+}
+
+// Redivivus: the cheat menu's weather. nWeather: 0 the level's own, 1 clear, 2 rain, 3 snow. It takes hold at once.
+void __stdcall WEATHER_SetCheatWeather(int nWeather) {
+    gnWeatherCheat = nWeather < 0 || nWeather > 3 ? 0 : nWeather;
+    WEATHER_UpdateStateAct5(1);
+}
+
+int __stdcall WEATHER_GetCheatWeather() {
+    return gnWeatherCheat;
 }
 
 // 1.14d mac: 0006c774
@@ -849,6 +868,9 @@ static inline void WEATHER_GetLevelWeatherFlags(BOOL * pbCanRain, BOOL * pbCanMu
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     *pbCanRain = D2Common::DATATBLS::LvlTbls::LEVEL_CanHaveRain(eLevel) != 0;
     *pbCanMud = D2Common::DATATBLS::LvlTbls::LEVEL_CanHaveMud(eLevel) != 0;
+    if (gnWeatherCheat) {
+      *pbCanRain = gnWeatherCheat >= 2;  // Redivivus: the cheat menu's weather, whatever the level
+    }
 }
 
 static void Unreferenced_00473720(BOOL * pbCanRain, BOOL * pbCanMud) {
@@ -1121,6 +1143,12 @@ void __stdcall WEATHER_UpdateTransition(D2SeedStrc * pSeed) {
     static uint32_t gnWeatherTransitionTicksRemaining; D2_STATIC_GUARD_BSS(gnWeatherTransitionTicksRemaining, "D2Client::Draw::Weather::WEATHER_UpdateTransition::gnWeatherTransitionTicksRemaining");
 
     D2UnitStrc* pPlayer;
+    if (gnWeatherCheat) {
+      // Redivivus: the weather the cheat menu forces stays at its full strength (or none), the level's cycle of showers does not run.
+      gnWeatherParticleState = gnWeatherCheat == 1 ? 0 : 0xb0;
+      gnWeatherTransitionInitialized = (float)gnWeatherParticleState * 0.00390625;
+      return;
+    }
     if (!gnWeatherStateAct5 || gnWeatherCurrentTransitionState == 2) {
       uint32_t nCurrentState;
       nCurrentState = gnWeatherCurrentTransitionState;

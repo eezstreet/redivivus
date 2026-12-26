@@ -681,6 +681,10 @@ LRESULT __stdcall WndProc(HWND hWnd, uint32_t uMsg, uint32_t nWParam, LPARAM lPa
     if (!D2GFX::gbGfxWindowCreated) {
       return 0;
     }
+    // Redivivus: the cheat menu sees every message first; one it used (a click on the menu) does not reach the game.
+    if (D2gfx::D2GFX::D2GFX_OverlayMessage(hWnd, uMsg, nWParam, lParam)) {
+      return 0;
+    }
     // Redivivus: the mouse position of a message is in the window; the game wants it in its own frame, which a
     // renderer may show scaled and letterboxed (WM_MOUSEMOVE to WM_MBUTTONDBLCLK; the wheel's is a screen position).
     if (uMsg >= 0x200 && uMsg <= 0x209) {

@@ -197,6 +197,21 @@ enum { D2GFX_VIDEO_VSYNC = 1, D2GFX_VIDEO_LUT = 2, D2GFX_VIDEO_ACT = 3 };
 typedef int (__stdcall *pfnVideoSettingHook)(int nSetting, int bSet, const char* szValue, int nValue);
 void __stdcall D2GFX_SetVideoSettingHook(pfnVideoSettingHook pfnHook);
 int __stdcall D2GFX_VideoSetting(int nSetting, int bSet, const char* szValue, int nValue);
+// Redivivus: the cheat menu (Dear ImGui). The renderer that has an immediate-mode UI installs an input hook, which the
+// window procedure offers every message first (it returns nonzero for a message the UI used, which the game then
+// does not see), and draws the UI over the finished frame, calling the draw hook that the client installs between the
+// UI's frame start and its render. No renderer, no hooks: nothing is drawn and every message goes to the game.
+typedef int (__stdcall *pfnOverlayInputHook)(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+void __stdcall D2GFX_SetOverlayInputHook(pfnOverlayInputHook pfnHook);
+int __stdcall D2GFX_OverlayMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+typedef void (__stdcall *pfnOverlayDrawHook)();
+void __stdcall D2GFX_SetOverlayDrawHook(pfnOverlayDrawHook pfnHook);
+void __stdcall D2GFX_DrawOverlay();
+// The game's cursor is drawn into the frame, under the overlay. While the overlay has a cursor hook, the game leaves its own
+// cursor out of the frame (D2GFX_OverlayCursorActive) and the renderer calls the hook after the overlay, over the window.
+void __stdcall D2GFX_SetOverlayCursorHook(pfnOverlayDrawHook pfnHook);
+int __stdcall D2GFX_OverlayCursorActive();
+void __stdcall D2GFX_DrawOverlayCursor();
 // An lParam of a mouse message with its position mapped to game coordinates.
 LPARAM __stdcall D2GFX_MapMouseMessage(LPARAM lParam);
 // The lParam of a mouse message for a position given in game coordinates (the reverse of the above), for the

@@ -108,6 +108,8 @@ foreach(list D2_SOURCES D2_HEADERS)
     # Vendored C library, built as its own target below; its headers (config.h,
     # internal.h) must not land on the game's include path.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/libbacktrace/")
+    # Dear ImGui (the cheat menu), built as the static library "imgui" below; it takes no part in the game's flags.
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/imgui/")
     # Mac link dependencies (zlib, blast, the link stubs): built by the Mac and Linux builds only,
     # and the modern build's (modernstubs) by cmake/mac-modern.cmake only.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|modernstubs)/")
@@ -206,6 +208,19 @@ endif()
 # Optional renderers, each a positive flag. The server renders nothing.
 if(REDIVIVUS_GL3 AND WIN32 AND NOT REDIVIVUS_SERVER)
     target_compile_definitions(d2_flags INTERFACE D2_RENDERER_GL3=1)
+    # Dear ImGui for the cheat menu: its own library (the game's forced includes and flags do not apply), its
+    # headers on every module's include path.
+    add_library(imgui STATIC
+        "${D2_ROOT}/3rdparty/imgui/imgui.cpp"
+        "${D2_ROOT}/3rdparty/imgui/imgui_draw.cpp"
+        "${D2_ROOT}/3rdparty/imgui/imgui_tables.cpp"
+        "${D2_ROOT}/3rdparty/imgui/imgui_widgets.cpp"
+        "${D2_ROOT}/3rdparty/imgui/imgui_impl_win32.cpp"
+        "${D2_ROOT}/3rdparty/imgui/imgui_impl_opengl3.cpp")
+    target_include_directories(imgui PUBLIC "${D2_ROOT}/3rdparty/imgui")
+    target_compile_definitions(imgui PRIVATE IMGUI_IMPL_WIN32_DISABLE_GAMEPAD)
+    target_compile_features(imgui PRIVATE cxx_std_17)
+    target_include_directories(d2_flags INTERFACE "${D2_ROOT}/3rdparty/imgui")
 endif()
 # The loud build: every game TU gets the checks, the code that reports them does
 # not - a bounds check inside its own handler would recurse, and the crash report
@@ -353,6 +368,7 @@ endif()
 
 # The colour grading LUTs of the Windows OpenGL renderer: -lut <name> loads data/global/lut/<name>.cube from the game folder (-direct) or the MPQs.
 if(REDIVIVUS_GL3 AND WIN32 AND NOT REDIVIVUS_SERVER)
+    target_link_libraries(d2 PRIVATE imgui)  # the cheat menu's Dear ImGui
     add_custom_command(TARGET d2 POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory "${D2_ROOT}/Source/D2GL3/lut" "$<TARGET_FILE_DIR:d2>/data/global/lut")
     # The loose game data of this project (data/global/excel, data/local/lng/.../redivivus.tbl, ...), found beside d2.exe with -direct (for debugging).

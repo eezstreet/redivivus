@@ -45,7 +45,7 @@ static int32_t PlayerCountOverride = 0; D2_STATIC_GUARD(PlayerCountOverride, "Pl
 // Redivivus: single-player cheats driven by the /stamina and /speed chat commands.
 #define D2_CHEAT_MAX_SPEED_PLAYERS 8
 #define D2_CHEAT_MAX_SPEED_BONUS 300
-static BOOL gbCheatSetNight = FALSE; D2_STATIC_GUARD(gbCheatSetNight, "gbCheatSetNight");
+static int32_t gnCheatSetTimeOfDay = -1; D2_STATIC_GUARD(gnCheatSetTimeOfDay, "gnCheatSetTimeOfDay");
 static BOOL gbCheatUnlimitedStamina = FALSE; D2_STATIC_GUARD(gbCheatUnlimitedStamina, "gbCheatUnlimitedStamina");
 static int32_t gnCheatRunSpeedBonus = 0; D2_STATIC_GUARD(gnCheatRunSpeedBonus, "gnCheatRunSpeedBonus");
 static uint8_t gabCheatSpeedUsed[D2_CHEAT_MAX_SPEED_PLAYERS] = {}; D2_STATIC_GUARD(gabCheatSpeedUsed, "gabCheatSpeedUsed");
@@ -731,7 +731,12 @@ BOOL __fastcall COMMAND_toggleUnlimitedStamina() {
 
 // Redivivus: /night. Asks for the act the player is in to be set to night (time of day period 2) at the next game frame.
 void __fastcall COMMAND_setNight() {
-    gbCheatSetNight = TRUE;
+    gnCheatSetTimeOfDay = 2;
+}
+
+// Redivivus: the cheat menu. Asks for the act the player is in to be set to the start of a period of the day (0 day, 1 dusk, 2 night, 3 dawn) at the next game frame.
+void __fastcall COMMAND_setTimeOfDay(int32_t nPeriod) {
+    gnCheatSetTimeOfDay = nPeriod;
 }
 
 // Redivivus: whether /stamina is on.
@@ -763,12 +768,13 @@ void __fastcall PLAYER_ApplyCheats(D2UnitStrc * pUnit) {
       return;
     }
 
-    if (gbCheatSetNight) {
-      gbCheatSetNight = FALSE;
+    if (gnCheatSetTimeOfDay >= 0) {
+      const int32_t nPeriod = gnCheatSetTimeOfDay;
+      gnCheatSetTimeOfDay = -1;
       D2DrlgActStrc* pDrlgAct = pUnit->pDrlgAct;
       D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
       if (pDrlgAct && pRoom) {
-        D2Common::Environment::DRLGENV_SetNight(pDrlgAct, pRoom);
+        D2Common::Environment::DRLGENV_SetTimeOfDay(pDrlgAct, pRoom, nPeriod);
       }
     }
 

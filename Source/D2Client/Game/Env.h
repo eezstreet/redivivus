@@ -69,6 +69,8 @@ void __stdcall Free();
 void __stdcall LoadCustomSettingsPerAreaAct5();
 void __stdcall WEATHER_InitializeRngParams();
 int __stdcall WEATHER_UpdateStateAct5(int bForceDisable);
+void __stdcall WEATHER_SetCheatWeather(int nWeather);
+int __stdcall WEATHER_GetCheatWeather();
 void __fastcall MISC_PrepareWeatherOverlay(eD2LevelId eLevel);
 void __stdcall WEATHER_FreeDC6Graphics();
 void __fastcall WEATHER_ClearParticleArrays(int bUpdateAct5);

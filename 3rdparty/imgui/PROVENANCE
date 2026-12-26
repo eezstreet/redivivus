@@ -1,0 +1,5 @@
+# Dear ImGui 1.91.9 (MIT, see LICENSE.txt): immediate-mode UI, used for the developer cheat menu (/cheats).
+# Source: https://github.com/ocornut/imgui, tag v1.91.9, commit 97428e8ac99e339ce05eee531cf55b77b29ea709, unmodified.
+# The core (imgui*.cpp/.h, imstb_*.h, imconfig.h) and the Win32 and OpenGL3 backends (imgui_impl_*), no demo.
+# Built as the static library "imgui" by CMakeLists.txt (Windows OpenGL renderer builds only); the game's
+# globs exclude this directory. Driven from Source/D2GL3/Src/GlImGui.cpp.

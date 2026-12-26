@@ -319,6 +319,44 @@ void __stdcall D2GFX_SetMouseMapHook(pfnMouseMapHook pfnHook) {
     gpfnMouseMapHook = pfnHook;
 }
 
+// Redivivus: see D2gfx.public.h.
+static pfnOverlayInputHook gpfnOverlayInputHook = 0;
+static pfnOverlayDrawHook gpfnOverlayDrawHook = 0;
+
+void __stdcall D2GFX_SetOverlayInputHook(pfnOverlayInputHook pfnHook) {
+    gpfnOverlayInputHook = pfnHook;
+}
+
+int __stdcall D2GFX_OverlayMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    return gpfnOverlayInputHook ? gpfnOverlayInputHook(hWnd, uMsg, wParam, lParam) : 0;
+}
+
+void __stdcall D2GFX_SetOverlayDrawHook(pfnOverlayDrawHook pfnHook) {
+    gpfnOverlayDrawHook = pfnHook;
+}
+
+void __stdcall D2GFX_DrawOverlay() {
+    if (gpfnOverlayDrawHook) {
+      gpfnOverlayDrawHook();
+    }
+}
+
+static pfnOverlayDrawHook gpfnOverlayCursorHook = 0;
+
+void __stdcall D2GFX_SetOverlayCursorHook(pfnOverlayDrawHook pfnHook) {
+    gpfnOverlayCursorHook = pfnHook;
+}
+
+int __stdcall D2GFX_OverlayCursorActive() {
+    return gpfnOverlayCursorHook != 0;
+}
+
+void __stdcall D2GFX_DrawOverlayCursor() {
+    if (gpfnOverlayCursorHook) {
+      gpfnOverlayCursorHook();
+    }
+}
+
 LPARAM __stdcall D2GFX_MapMouseMessage(LPARAM lParam) {
     if (!gpfnMouseMapHook) {
       return lParam;

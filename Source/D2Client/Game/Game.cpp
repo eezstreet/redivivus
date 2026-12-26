@@ -948,7 +948,7 @@ void __fastcall InGameDraw(int32_t bSkipCursor) {
     UI::Draw::DRAW_UI(D2GameView);
     D2Win::Src::D2WinMain::RENDERER_DrawOutOfGameScene();
     UI::ui::nullSub_CharonGameDraw(10, 10);
-    if (!bSkipCursor) {
+    if (!bSkipCursor && !D2gfx::D2GFX::D2GFX_OverlayCursorActive()) { // Redivivus: with the cheat menu open the renderer draws the cursor over the menu
       Cursor::DrawCursor();
     }
 

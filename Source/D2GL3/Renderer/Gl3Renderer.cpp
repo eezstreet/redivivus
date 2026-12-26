@@ -291,6 +291,7 @@ BOOL __fastcall CreateRenderWindow(HWND hWnd, int nResolutionMode) {
         return 0;
     }
     SetSwapInterval(pD2GFXRenderedDataStrc && pD2GFXRenderedDataStrc->bVSync ? 1 : 0);
+    ImGuiInit(p);  // the cheat menu; without it the game runs, only the menu is missing
     D2gfx::D2GFX::D2GFX_SetMouseMapHook(&MouseMap);
     D2gfx::D2GFX::D2GFX_SetVideoSettingHook(&VideoSetting);
     return 1;
@@ -301,6 +302,7 @@ BOOL __stdcall DestroyRenderWindow() {
     D2gfx::D2GFX::D2GFX_SetMouseMapHook(nullptr);
     D2gfx::D2GFX::D2GFX_SetVideoSettingHook(nullptr);
     if (p && p->bContext) {
+        ImGuiShutdown();
         PostShutdown();
         TextShutdown();
         TilesShutdown();
@@ -394,6 +396,21 @@ void __stdcall MouseMap(int bToGame, int* pX, int* pY) {
     }
 }
 
+// The game's cursor again, over the overlay (see D2GFX_SetOverlayCursorHook): drawn into the window's default framebuffer, in
+// the rectangle the game's frame was stretched to.
+void DrawOverlayCursor(State* p, int nClientW, int nClientH) {
+    if (!D2gfx::D2GFX::D2GFX_OverlayCursorActive()) {
+        return;
+    }
+    int nRX, nRY, nRW, nRH;
+    PresentRect(p, nClientW, nClientH, &nRX, &nRY, &nRW, &nRH);
+    BeginFrameState(p, false, 0, 0, 0);
+    gl::BindFramebuffer(GL_FRAMEBUFFER, 0);
+    gl::Viewport(nRX, nRY, nRW, nRH);
+    D2gfx::D2GFX::D2GFX_DrawOverlayCursor();
+    Flush(p);
+}
+
 // Stretches the game's frame to the window's client area and swaps.
 BOOL __fastcall EndScene2() {
     State* p = gpState;
@@ -417,6 +434,8 @@ BOOL __fastcall EndScene2() {
         gl::BlitFramebuffer(0, 0, p->nWidth, p->nHeight, nRX, nRY, nRX + nRW, nRY + nRH, GL_COLOR_BUFFER_BIT,
                             nRW >= p->nWidth ? GL_NEAREST : GL_LINEAR);  // nearest when scaling up, smoothed only when shrinking
     }
+    ImGuiRender(p, nClientW, nClientH);
+    DrawOverlayCursor(p, nClientW, nClientH);
     SwapContextBuffers(p->ctx);
     // Windowed, the compositor lets the driver queue several finished frames, so what is on screen can
     // be 2-3 frames behind the game. Waiting for the swap to complete keeps the queue at one.

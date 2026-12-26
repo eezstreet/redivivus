@@ -120,6 +120,11 @@ void PresentRect(const State* p, int nClientW, int nClientH, int* pX, int* pY, i
 // ---- Cutscenes (GlCutscene.cpp) ------------------------------------------------------------
 void PlayBinkVideo(State* p, char* szVideoPath, int nAudioMode, fnBinkFrameCallback pfnFrame);
 
+// ---- The cheat menu's Dear ImGui context (GlImGui.cpp) -------------------------------------
+bool ImGuiInit(State* p);
+void ImGuiShutdown();
+void ImGuiRender(State* p, int nClientW, int nClientH);
+
 // ---- Debug text (GlText.cpp) -------------------------------------------------------------
 bool TextInit();
 void TextShutdown();

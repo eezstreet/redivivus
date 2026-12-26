@@ -9,6 +9,7 @@
 #include "Source/D2Client/Game/Roster.h"
 #include "Source/D2Client/Message.h"
 #include "Source/D2Client/Sound/Sound.h"
+#include "Source/D2Client/UI/CheatMenu.h"
 #include "Source/D2Client/UI/EscMenu.h"
 #include "Source/D2Client/UI/Text.h"
 #include "Source/D2Client/UI/ui.h"
@@ -1245,6 +1246,18 @@ static void __thiscall ChatCommandProcessor(uint16_t * pwInputMessage, char * ps
         CHAT_PrintCheatText("Unlimited stamina: on");
       } else {
         CHAT_PrintCheatText("Unlimited stamina: off");
+      }
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
+      return;
+    }
+    if (!_stricmp(pszInput, "/cheats")) {
+      // /cheats: shows or hides the cheat menu along the top of the window.
+      if (!CHAT_IsSinglePlayerGame()) {
+        CHAT_PrintCheatText("/cheats works in single player only");
+      } else if (CheatMenu::CHEATMENU_Toggle()) {
+        CHAT_PrintCheatText("Cheat menu: on");
+      } else {
+        CHAT_PrintCheatText("Cheat menu: off");
       }
       ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
       return;

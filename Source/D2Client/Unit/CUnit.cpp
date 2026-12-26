@@ -1026,7 +1026,20 @@ static D2UnitStrc * CUNIT_IterateUntilWarp(int * pUnit) {
 // 1.14d mac: 0010007e
 uint16_t * __fastcall ROOM_GetWarpDestinationName(D2RoomStrc * pRoom, D2UnitStrc * pWarpUnit) {
     eD2LevelId eDestLevel = !pWarpUnit ? static_cast<eD2LevelId>(0xFFFFFFFFu) : static_cast<eD2LevelId>(static_cast<int32_t>(pWarpUnit->nClassId.eWarpClass));
+    const int32_t nWarpClass = static_cast<int32_t>(eDestLevel);
     eDestLevel = D2Common::DUNGEON::Dungeon::GetWarpDestinationLevel(pRoom, eDestLevel);
+    if (eDestLevel == eD2LevelId::LEVEL_None && pWarpUnit) {
+      // Redivivus: no link node for this warp in the room (a DS1 without the matching Vis marker). Name the destination from the Vis and Warp columns of Levels.txt for the level the room is in.
+      D2LevelDefsTxt* pLevelDefs = D2Common::DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom));
+      if (pLevelDefs) {
+        for (int32_t nSlot = 0; nSlot < 8; nSlot++) {
+          if (pLevelDefs->Warp[nSlot] == nWarpClass && pLevelDefs->Vis[nSlot] > 0) {
+            eDestLevel = static_cast<eD2LevelId>(pLevelDefs->Vis[nSlot]);
+            break;
+          }
+        }
+      }
+    }
     if (eDestLevel != eD2LevelId::LEVEL_None) {
       D2LevelsTxt* pLevelsTxt;
       pLevelsTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eDestLevel);

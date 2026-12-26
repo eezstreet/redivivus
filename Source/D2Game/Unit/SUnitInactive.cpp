@@ -683,7 +683,20 @@ static void __stdcall SUNITINACTIVE_RoomInitMonsters(::SGAMEDATA * pGame, D2Room
       const int32_t nX = pRecord->nPosX;
       const int32_t nY = pRecord->nPosY;
       eD2MonsterAnimMode eMode = eD2MonsterAnimMode::Neutral;
-      const uint32_t nTypeFlags = pRecord->nTypeFlags;
+      uint32_t nTypeFlags = pRecord->nTypeFlags;
+      // redivivus: a monster of the pool that is asleep now is not restored, and a rolled monster that was killed at least RespawnTime seconds ago is alive again.
+      if (Monsters::Spawn::MONSTER_IsWrongPhaseMonster(pGame, pRoom, nClassId)) {
+        Ai::AiGeneral::ClearMinionList(pGame, pRecord->pMinionList);
+        goto free_record;
+      }
+      if ((nTypeFlags & 4) && (pRecord->eUnitFlagsEx & static_cast<int>(eD2UnitFlagsEx::UNITFLAGEX_ROLLEDSPAWN)) && !(nTypeFlags & 0x23)) {
+        const int32_t nRespawnFrames = Monsters::Spawn::MONSTER_GetRespawnFrames(pRoom);
+        if (nRespawnFrames > 0 && (uint32_t)(pGame->dwGameFrame - pRecord->nGameFrame) >= (uint32_t)nRespawnFrames) {
+          nTypeFlags &= ~4u;
+          pRecord->nTypeFlags = nTypeFlags;
+          pRecord->nHitpoints = pRecord->nMaxHp;
+        }
+      }
       if (nTypeFlags & 4) {
         eMode = eD2MonsterAnimMode::Dead;
       } else if (bSealsActivated && nClassId != eD2MonsterClassId::MonsterUnitDiablo) {
@@ -798,6 +811,9 @@ static void __stdcall SUNITINACTIVE_RoomInitMonsters(::SGAMEDATA * pGame, D2Room
           SUnit::SetAlignment(pMonster, (uint8_t)nAlignment, 1);
           if (pRecord->eUnitFlagsEx & 0x200) {
             pMonster->eUnitFlagsEx |= 0x200;
+          }
+          if (pRecord->eUnitFlagsEx & static_cast<int>(eD2UnitFlagsEx::UNITFLAGEX_ROLLEDSPAWN)) {
+            pMonster->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_ROLLEDSPAWN;
           }
           pMonster->eUnitFlags |= pRecord->eUnitFlags & eD2UnitFlags::UNITFLAG_NOTC | (eD2UnitFlags::UNITFLAG_ISRESURRECT | eD2UnitFlags::UNITFLAG_ISINIT);
         } else {
@@ -1259,6 +1275,10 @@ static void __stdcall UNITS_ProcessDeadOrInactiveMonster(::SGAMEDATA * pGame, D2
       bShouldSave = FALSE;
     } else if (cMonStatsExField == 2) {
       bShouldSave = TRUE;
+    }
+    // redivivus: a monster of the nocturnal pool is not kept by day and one of the diurnal pool is not kept by night.
+    if (bShouldSave && Monsters::Spawn::MONSTER_IsWrongPhaseMonster(pGame, pUnitRoom, pUnit->nClassId)) {
+      bShouldSave = FALSE;
     }
     if (pPetRecord) {
       pUnit->eUnitFlagsEx |= eD2UnitFlagsEx::UNITFLAGEX_HASBEENDELETED;

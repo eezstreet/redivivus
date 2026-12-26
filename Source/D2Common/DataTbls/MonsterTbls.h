@@ -199,6 +199,8 @@ struct D2ParsedTreasureClassStrc * __stdcall TC_GetParsedTreasureClassByLevel(ui
 struct D2ParsedTreasureClassStrc * __stdcall DATATBLS_GetChestTreasureClass(int32_t nDifficulty, int32_t nAct, int32_t nTier);
 struct D2SuperUniquesTxt * __stdcall TXT_SuperUniques_GetLine(int32_t nSuperUnique);
 int32_t __stdcall MONSTERTBLS_GetSuperUniquesTxtCount();
+// The row of superuniques.txt whose Superunique column is szName, or -1.
+int32_t __stdcall MONSTERTBLS_FindSuperUniqueByName(char * szName);
 struct D2HirelingTxt * __stdcall GetHirelingText(int32_t bIsExpansion, int32_t nHirelingId, int32_t nLevel);
 struct D2HirelingTxt * __stdcall GetHirelingEntry(int32_t bIsExpansion, int32_t nNpcClassId, int32_t nDifficulty, struct D2HirelingTxt * pPrevEntry);
 struct D2HirelingTxt * __stdcall GetHirelingDataTable(int32_t nVersion, int32_t nAct, int32_t nDifficulty, struct D2HirelingTxt * pHirelingTxt);

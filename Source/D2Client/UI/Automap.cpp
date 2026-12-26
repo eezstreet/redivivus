@@ -2137,6 +2137,23 @@ void __stdcall AUTOMAP_DrawLevelName() {
     int nY = AUTOMAP_TextHeightOffset;
     D2Win::Src::D2WinFont::DRAW_text(wMessage, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wMessage) - 0x10, nY, dwColor, bMultiLineCenter);
     AUTOMAP_TextHeightOffset += 0x10;
+
+    // Redivivus: the position of the player in the world (subtiles, then tiles), to help place levels and doors
+    D2UnitStrc* pPlayerUnit = UNIT::Player::GetPlayerUnit_UI();
+    if (pPlayerUnit) {
+      char szCoords[64];
+      uint16_t wCoords[64];
+      const int32_t nPosX = D2Common::Units::GetXPosFromDynamicPathUnit(pPlayerUnit);
+      const int32_t nPosY = D2Common::Units::GetYPosFromDynamicPathUnit(pPlayerUnit);
+      snprintf(szCoords, sizeof(szCoords), "Level %d  X %d  Y %d", (int)eLevel, nPosX, nPosY);
+      int32_t nChar = 0;
+      for (; szCoords[nChar] && nChar < 63; nChar++) {
+        wCoords[nChar] = (uint16_t)(uint8_t)szCoords[nChar];
+      }
+      wCoords[nChar] = 0;
+      D2Win::Src::D2WinFont::DRAW_text(wCoords, ::D2Client::UI::Layout::WorldW() - D2Win::Src::D2WinFont::DRAW_text0(wCoords) - 0x10, AUTOMAP_TextHeightOffset, dwColor, bMultiLineCenter);
+      AUTOMAP_TextHeightOffset += 0x10;
+    }
 }
 
 void __stdcall AUTOMAP_DrawVersion() {

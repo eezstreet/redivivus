@@ -385,6 +385,17 @@ int32_t __stdcall DRLGENV_GetPeriodOfDayFromAct(D2DrlgActStrc * pDrlgAct, int32_
     return pEnv->nEnvironmentData;
 }
 
+// redivivus: sets the act to night (time of day period 2): time index 5 of the cycle table, which starts at angle 200. The last base time is moved off, so that the next environment update sends the new time to the clients.
+void __stdcall DRLGENV_SetNight(D2DrlgActStrc * pDrlgAct, D2RoomStrc * pRoom) {
+    D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
+    if (!pEnv) {
+      return;
+    }
+
+    DRLGENV_InitializeEnvironment(pDrlgAct, pRoom, 5, 200 * pEnv->nTimeRate, 0);
+    pEnv->nLastBaseTime = -1000;
+}
+
 int32_t __stdcall DRLGENV_GetCycleIndexFromAct(D2DrlgActStrc * pDrlgAct) {
     D2DrlgEnvironmentStrc* pEnv = DUNGEON::Dungeon::DRLGENV_GetEnvironmentFromAct(pDrlgAct);
     return pEnv->nTimeIndex;

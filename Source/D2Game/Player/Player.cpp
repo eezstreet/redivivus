@@ -24,6 +24,7 @@
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/sunitproxy.h"
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/Ai/AiGeneral.h"
@@ -40,6 +41,16 @@ typedef void (__fastcall *fpSUnitIterateCallback)(::SGAMEDATA * pGame, D2UnitStr
 
 // also labelled: nCOMMAND_playersX
 static int32_t PlayerCountOverride = 0; D2_STATIC_GUARD(PlayerCountOverride, "PlayerCountOverride");
+
+// Redivivus: single-player cheats driven by the /stamina and /speed chat commands.
+#define D2_CHEAT_MAX_SPEED_PLAYERS 8
+#define D2_CHEAT_MAX_SPEED_BONUS 300
+static BOOL gbCheatSetNight = FALSE; D2_STATIC_GUARD(gbCheatSetNight, "gbCheatSetNight");
+static BOOL gbCheatUnlimitedStamina = FALSE; D2_STATIC_GUARD(gbCheatUnlimitedStamina, "gbCheatUnlimitedStamina");
+static int32_t gnCheatRunSpeedBonus = 0; D2_STATIC_GUARD(gnCheatRunSpeedBonus, "gnCheatRunSpeedBonus");
+static uint8_t gabCheatSpeedUsed[D2_CHEAT_MAX_SPEED_PLAYERS] = {}; D2_STATIC_GUARD(gabCheatSpeedUsed, "gabCheatSpeedUsed");
+static uint32_t gaCheatSpeedUnitGUID[D2_CHEAT_MAX_SPEED_PLAYERS] = {}; D2_STATIC_GUARD(gaCheatSpeedUnitGUID, "gaCheatSpeedUnitGUID");
+static int32_t gaCheatSpeedApplied[D2_CHEAT_MAX_SPEED_PLAYERS] = {}; D2_STATIC_GUARD(gaCheatSpeedApplied, "gaCheatSpeedApplied");
 
 namespace D2Game::PLAYER::Player {
 
@@ -710,6 +721,92 @@ void __fastcall COMMAND_playersX(DWORD count) {
     }
 
     PlayerCountOverride = count;
+}
+
+// Redivivus: /stamina. Flips unlimited stamina on or off and returns the new state.
+BOOL __fastcall COMMAND_toggleUnlimitedStamina() {
+    gbCheatUnlimitedStamina = !gbCheatUnlimitedStamina;
+    return gbCheatUnlimitedStamina;
+}
+
+// Redivivus: /night. Asks for the act the player is in to be set to night (time of day period 2) at the next game frame.
+void __fastcall COMMAND_setNight() {
+    gbCheatSetNight = TRUE;
+}
+
+// Redivivus: whether /stamina is on.
+BOOL __fastcall PLAYER_HasUnlimitedStamina() {
+    return gbCheatUnlimitedStamina;
+}
+
+// Redivivus: /speed. Sets the extra run speed in percent (0 = off, at most D2_CHEAT_MAX_SPEED_BONUS) and returns the value kept.
+int32_t __fastcall COMMAND_setRunSpeedBonus(int32_t nPercent) {
+    if (nPercent < 0) {
+      nPercent = 0;
+    }
+    if (nPercent > D2_CHEAT_MAX_SPEED_BONUS) {
+      nPercent = D2_CHEAT_MAX_SPEED_BONUS;
+    }
+
+    gnCheatRunSpeedBonus = nPercent;
+    return gnCheatRunSpeedBonus;
+}
+
+// Redivivus: the extra run speed in percent that /speed has set.
+int32_t __fastcall COMMAND_getRunSpeedBonus() {
+    return gnCheatRunSpeedBonus;
+}
+
+// Redivivus: applied to every player unit once per game frame. Keeps the stamina full while /stamina is on, and brings the unit's velocity percent stat in line with the /speed bonus (the change is sent to the client with the other changed stats). The bonus last applied to each unit is remembered, so turning it off takes back exactly what was added.
+void __fastcall PLAYER_ApplyCheats(D2UnitStrc * pUnit) {
+    if (!pUnit) {
+      return;
+    }
+
+    if (gbCheatSetNight) {
+      gbCheatSetNight = FALSE;
+      D2DrlgActStrc* pDrlgAct = pUnit->pDrlgAct;
+      D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
+      if (pDrlgAct && pRoom) {
+        D2Common::Environment::DRLGENV_SetNight(pDrlgAct, pRoom);
+      }
+    }
+
+    if (gbCheatUnlimitedStamina) {
+      const int32_t nMaxStamina = D2Common::Stats::StatsEx::STATLIST_GetMaxStaminaFromUnit(pUnit);
+      if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_stamina, 0) < nMaxStamina) {
+        D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_stamina, nMaxStamina, 0);
+      }
+    }
+
+    int32_t nSlot = -1;
+    int32_t nFreeSlot = -1;
+    for (int32_t i = 0; i < D2_CHEAT_MAX_SPEED_PLAYERS; ++i) {
+      if (gabCheatSpeedUsed[i]) {
+        if (gaCheatSpeedUnitGUID[i] == pUnit->nUnitGUID) {
+          nSlot = i;
+          break;
+        }
+      } else if (nFreeSlot < 0) {
+        nFreeSlot = i;
+      }
+    }
+
+    if (nSlot < 0) {
+      if (!gnCheatRunSpeedBonus || nFreeSlot < 0) {
+        return;
+      }
+
+      nSlot = nFreeSlot;
+      gabCheatSpeedUsed[nSlot] = 1;
+      gaCheatSpeedUnitGUID[nSlot] = pUnit->nUnitGUID;
+      gaCheatSpeedApplied[nSlot] = 0;
+    }
+
+    if (gaCheatSpeedApplied[nSlot] != gnCheatRunSpeedBonus) {
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_velocitypercent, gnCheatRunSpeedBonus - gaCheatSpeedApplied[nSlot], 0);
+      gaCheatSpeedApplied[nSlot] = gnCheatRunSpeedBonus;
+    }
 }
 
 // 1.14d mac: 001f82d1

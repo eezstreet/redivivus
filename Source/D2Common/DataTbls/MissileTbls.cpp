@@ -319,7 +319,7 @@ void __fastcall TXT_AllocTxt_missiles(D2PoolManagerStrc * pMemory) {
       {"SubStop", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x182, 0},
       {"CollideType", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x183, 0},
       {"CollideKill", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x186, 0},
-      {"BreakObjects", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18f, 0},
+      {"BreakObjects", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18f, 0}, //@ 1 = the missile breaks breakable objects (barrels, urns and similar) that it hits.
       {"CollideFriend", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x187, 0},
       {"Collision", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x184, 0},
       {"ClientCol", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x185, 0},
@@ -329,8 +329,8 @@ void __fastcall TXT_AllocTxt_missiles(D2PoolManagerStrc * pMemory) {
       {"ToHit", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18b, 0},
       {"AlwaysExplode", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18c, 0},
       {"Trans", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18d, 0},
-      {"Qty", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18e, 0},
-      {"SpecialSetup", eD2BinFieldInputType::FIELDTYPE_INT, 0, 400, 0},
+      {"Qty", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18e, 0}, //@ Read by the game, the original data sets it to 1 for some missiles. Its effect is not documented.
+      {"SpecialSetup", eD2BinFieldInputType::FIELDTYPE_INT, 0, 400, 0}, //@ 1 = the missile runs a special setup routine when it is created.
       {"HitShift", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x196, 0},
       {"NumDirections", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1a0, 0},
       {"AnimSpeed", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1a1, 0},

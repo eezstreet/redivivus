@@ -1,4 +1,6 @@
 #include "Source/D2Game/Quests/Engine/QuestHost.h"
+#include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Game/Quests/Defs/QuestIds.h"
 #include "Source/D2Game/Items/Items/Drop.h"
 #include "Source/D2Game/Monster/Monsters.h"
 #include "Source/D2Game/Quests/QUESTS.h"
@@ -288,10 +290,26 @@ static void Dispatch(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nType, int
     D2Common::QuestEngine::QUESTENGINE_Dispatch(QUESTHOST_Get(pGame), pPlayer->nUnitGUID, &sEvent);
 }
 
+// The super uniques the quests name, by their Superunique column of superuniques.txt.
+struct D2QuestSuperUniqueStrc {
+    const char* szName;
+    int32_t nId;
+};
+
+static const D2QuestSuperUniqueStrc gaQuestSuperUniques[] = {
+    { "The Countess", SUPERUNIQUE_COUNTESS },
+};
+
 void QUESTHOST_OnMonsterKilled(::SGAMEDATA* pGame, D2UnitStrc* pKiller, D2UnitStrc* pMonster) {
     int32_t nSuperUnique = -1;
     if (Monsters::CheckMonsterType(pMonster, 2)) {
         nSuperUnique = Monsters::GetBossNo(pMonster);
+        for (int32_t i = 0; i < (int32_t)(sizeof(gaQuestSuperUniques) / sizeof(gaQuestSuperUniques[0])); i++) {
+            if (nSuperUnique >= 0 && nSuperUnique == D2Common::DATATBLS::MonsterTbls::MONSTERTBLS_FindSuperUniqueByName((char*)gaQuestSuperUniques[i].szName)) {
+                nSuperUnique = gaQuestSuperUniques[i].nId;
+                break;
+            }
+        }
     }
     Dispatch(pGame, pKiller, QEVENT_KILL, (int32_t)pMonster->nClassId, nSuperUnique);
 }

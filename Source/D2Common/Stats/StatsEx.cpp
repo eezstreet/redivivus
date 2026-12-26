@@ -1355,7 +1355,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
 
         break;
         case 6:
-          if (pStatList->pOwner && (pDrlgAct = pStatList->pOwner->pDrlgAct , pDrlgAct != 0) && (nRelatedStatVal = STATLIST_CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) , nRelatedStatVal != 0)) {
+          if (pStatList->pOwner && pStatList->pOwner->eUnitType != eD2UnitType::UNIT_ITEM && (pDrlgAct = pStatList->pOwner->pDrlgAct , pDrlgAct != 0) && (nRelatedStatVal = STATLIST_CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) , nRelatedStatVal != 0)) {
             nPeriod = 0;
             nBaseStatLookup = Environment::DRLGENV_GetPeriodOfDayFromAct(pDrlgAct, &nPeriod);
             nApplyResult2 = ITEMS::ItemMods::ITEMMODS_GetByTimeAdjustment(nRelatedStatVal, nBaseStatLookup, nPeriod, nullptr, nullptr, nullptr);
@@ -1364,7 +1364,7 @@ int32_t __fastcall STATLIST_CalcCombinedStatValue(D2StatListExStrc * pStatList, 
           }
         break;
         case 7:
-          if (pStatList->pOwner && (pDrlgAct = pStatList->pOwner->pDrlgAct , pDrlgAct != 0) && (nRelatedStatVal = STATLIST_CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) , nRelatedStatVal != 0)) {
+          if (pStatList->pOwner && pStatList->pOwner->eUnitType != eD2UnitType::UNIT_ITEM && (pDrlgAct = pStatList->pOwner->pDrlgAct , pDrlgAct != 0) && (nRelatedStatVal = STATLIST_CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) , nRelatedStatVal != 0)) {
             nPeriod2 = 0;
             nBaseStatLookup = Environment::DRLGENV_GetPeriodOfDayFromAct(pDrlgAct, &nPeriod2);
             n100Percent = 100;
@@ -2234,6 +2234,49 @@ void __stdcall ItemUpdateStatsAfterSocketing(D2UnitStrc * pUnit, D2UnitStrc * pU
           break;
         }
       }
+    }
+}
+
+// Re-evaluates every stat that depends on the time of day (ItemStatCost op 6 and 7, the "per time" item properties) on pUnit's full stat list. The time-dependent term is only added when a stat list is touched, so without this call it stays at whatever the clock read when the item was equipped. Run on the server when the cycle moves and on the client when its own clock crosses a bucket; both sides evaluate their own copy of the stat lists, so the derived values are never sent.
+void __stdcall STATLIST_RecalcTimeStats(D2UnitStrc * pUnit) {
+    if (!pUnit || !pUnit->pDrlgAct || !pUnit->pStatsEx || !(pUnit->eUnitType == eD2UnitType::UNIT_PLAYER || pUnit->eUnitType == eD2UnitType::UNIT_MONSTER)) {
+      return;
+    }
+
+    D2StatListExStrc* pStatsEx = pUnit->pStatsEx;
+    if (!(pStatsEx->sStatList.nFlags & 0x80000000U)) {
+      return;
+    }
+
+    // Collected first: writing the derived values can insert or remove entries of the array being walked.
+    uint16_t aTimeStats[64];
+    int32_t nTimeStats = 0;
+    D2StatStrc* pStat = pStatsEx->sFullStats.pStatInfo;
+    for (int32_t nIdx = 0; nIdx < pStatsEx->sFullStats.wStatCount && nTimeStats < 64; nIdx++) {
+      const uint16_t wStatIndex = pStat[nIdx].uKey.sKey.wStatIndex;
+      D2ItemStatCostTxt* pStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(static_cast<eD2UnitStat>(wStatIndex));
+      if (pStatCostTxt && (pStatCostTxt->op == static_cast<uint8_t>(eD2ItemStatOp::STATOP_BY_TIME) || pStatCostTxt->op == static_cast<uint8_t>(eD2ItemStatOp::STATOP_BY_TIME_PERCENT))) {
+        aTimeStats[nTimeStats++] = wStatIndex;
+      }
+    }
+
+    for (int32_t nIdx = 0; nIdx < nTimeStats; nIdx++) {
+      D2ItemStatCostTxt* pStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(static_cast<eD2UnitStat>(aTimeStats[nIdx]));
+      short* pnOpStat = &pStatCostTxt->opStat1;
+      for (int32_t nOpIdx = 0; nOpIdx < 3; nOpIdx++, pnOpStat++) {
+        const uint16_t wOpStat = *pnOpStat;
+        if (wOpStat == 0xffff) {
+          break;
+        }
+
+        D2ItemStatCostTxt* pOpStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(static_cast<eD2UnitStat>(wOpStat));
+        const int32_t nOpStatKey = wOpStat << 0x10;
+        STATLIST_SetFullStatValue(nOpStatKey, STATLIST_CalcCombinedStatValue(pStatsEx, nOpStatKey), pOpStatCostTxt, pUnit, pStatsEx);
+      }
+    }
+
+    if (nTimeStats) {
+      UpdateResourceStats(pUnit);
     }
 }
 

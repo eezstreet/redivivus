@@ -114,12 +114,29 @@ static inline void DRLGROOMEX_ResetActivationCountdown(D2DrlgStrc * pDrlg) {
 // 1.14d mac: 0014bd95
 static void DRLGROOMEX_InitRoomExData(D2PoolManagerStrc * pMemory, D2RoomExStrc * pRoomEx) {
     D2DrlgStrc* pDrlg = pRoomEx->pLevel->pDrlg;
+    static int gnTempTraceCount; // TEMP TRACE (remove)
+    const BOOL bTempTrace = gnTempTraceCount < 300;
+    if (bTempTrace) {
+      FILE* pTempFile = fopen("drlg_trace.txt", "a");
+      if (pTempFile) {
+        fprintf(pTempFile, "RoomInit #%d level=%d flags=0x%x near=%d type=%d dt1mask=0x%x pos=%d,%d\n", gnTempTraceCount, (int)pRoomEx->pLevel->eD2LevelId, (unsigned)pRoomEx->eRoomExFlags, pRoomEx->nDrlgRoomsExNearCount, (int)pRoomEx->nPresetType, (unsigned)pRoomEx->nDT1Mask, (int)pRoomEx->sCoords.WorldPosition.x, (int)pRoomEx->sCoords.WorldPosition.y);
+        fclose(pTempFile);
+      }
+      gnTempTraceCount++;
+    }
     if (!pRoomEx->nDrlgRoomsExNearCount) {
       Drlg::DrlgRoom::DRLGROOMEX_InitNearRoomsAndVisTiles(pMemory, pRoomEx);
     }
 
     Drlg::RoomTile::InitGridCells(pRoomEx);
     Drlg::RoomTile::InitializorForDrlgType(pRoomEx);
+    if (bTempTrace) { // TEMP TRACE (remove)
+      FILE* pTempFile = fopen("drlg_trace.txt", "a");
+      if (pTempFile) {
+        fprintf(pTempFile, "  done: pRoomTiles=%p\n", (void*)pRoomEx->pRoomTiles);
+        fclose(pTempFile);
+      }
+    }
     Drlg::RollSeed(pDrlg, pRoomEx);
     pDrlg->nRoomInitBatchCount++;
     pDrlg->nRoomDataGeneration++;
@@ -471,6 +488,21 @@ void __stdcall DRLGROOMEX_UpdateClientRoomExActivation(D2DrlgStrc * pDrlg) {
       DRLGROOMEX_ResetActivationCountdown(pDrlg);
       if (!pDrlg->pActivationIterator || pDrlg->pActivationIterator->fRoomStatus != 2) {
         pDrlg->pActivationIterator = pDrlg->aSubA0[2].pStatusNext;
+      }
+      { // TEMP TRACE (remove)
+        static int gnTempLoop;
+        if (gnTempLoop < 60) {
+          int nList = 0;
+          for (D2RoomExStrc* pTemp = pDrlg->aSubA0[2].pStatusNext; pTemp && pTemp != &pDrlg->aSubA0[2] && nList < 100000; pTemp = pTemp->pStatusNext) {
+            nList++;
+          }
+          FILE* pTempFile = fopen("drlg_trace.txt", "a");
+          if (pTempFile) {
+            fprintf(pTempFile, "ClientActivation loop#%d status2list=%d iterator=%p\n", gnTempLoop, nList, (void*)pDrlg->pActivationIterator);
+            fclose(pTempFile);
+          }
+          gnTempLoop++;
+        }
       }
 
       D2RoomExStrc* pIteratorStart = pDrlg->pActivationIterator;

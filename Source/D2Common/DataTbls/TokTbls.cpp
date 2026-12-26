@@ -65,22 +65,22 @@ void __fastcall TXT_AllocTxt_monmode(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc monmode[19] = {
       {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
       {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
-      {"DT_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x24, 0},
-      {"NU_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x25, 0},
-      {"WL_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x26, 0},
-      {"GH_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x27, 0},
-      {"A1_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x28, 0},
-      {"A2_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x29, 0},
-      {"BL_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2a, 0},
-      {"SC_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2b, 0},
-      {"S1_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2c, 0},
-      {"S2_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2d, 0},
-      {"S3_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2e, 0},
-      {"S4_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2f, 0},
-      {"DD_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x30, 0},
-      {"KB_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x31, 0},
-      {"SQ_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x32, 0},
-      {"RN_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x33, 0},
+      {"DT_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x24, 0}, //@ | internal
+      {"NU_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x25, 0}, //@ | internal
+      {"WL_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x26, 0}, //@ | internal
+      {"GH_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x27, 0}, //@ | internal
+      {"A1_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x28, 0}, //@ | internal
+      {"A2_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x29, 0}, //@ | internal
+      {"BL_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2a, 0}, //@ | internal
+      {"SC_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2b, 0}, //@ | internal
+      {"S1_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2c, 0}, //@ | internal
+      {"S2_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2d, 0}, //@ | internal
+      {"S3_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2e, 0}, //@ | internal
+      {"S4_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x2f, 0}, //@ | internal
+      {"DD_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x30, 0}, //@ | internal
+      {"KB_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x31, 0}, //@ | internal
+      {"SQ_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x32, 0}, //@ | internal
+      {"RN_Dir", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x33, 0}, //@ | internal
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     pTxtMonMode1 = (D2MonModeTxt*)DataTbls::CompileTxt(pMemory, "monmode", monmode, (int*)&nMonModeSize, 0x34);
@@ -95,9 +95,10 @@ void __fastcall TXT_AllocTxt_monmode(D2PoolManagerStrc * pMemory) {
 void __fastcall TXT_AllocTxt_objtype_objmode(D2PoolManagerStrc * pMemory) {
     int nObjModeSize;
     int nObjTypeSize;
+    //@file objtype | ObjType.txt | This file lists the object types and the tokens that the animation files of the objects are named with.
     D2BinFieldInputStrc obj[3] = {
-      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0},
+      {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0}, //@ The name of the object type.
+      {"token", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x20, 0}, //@ The two character code that the animation files of the object type are named with (for example C5).
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     D2ObjTypeTxt* pTxtObjType_lcl = (D2ObjTypeTxt*)DataTbls::CompileTxt(pMemory, "objtype", obj, &nObjTypeSize, 0x34);

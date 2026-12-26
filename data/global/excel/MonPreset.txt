@@ -46,6 +46,7 @@ Act	Place
 1	The Smith
 1	The Cow King
 1	Corpsefire
+1	El Chupacabra
 2	warriv2
 2	atma
 2	drognan

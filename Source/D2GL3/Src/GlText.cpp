@@ -513,9 +513,11 @@ int __stdcall DrawStringHook(const uint16_t* wsz, int nX, int nY, int nWidth, in
             if (bCenter) fPenX += ((float)nWidth - lineWidth(i + 1)) * 0.5f;
             continue;
         }
-        const uint32_t dwColour = 0xff000000u | kColours[aItems[i].nColour];
+        const uint32_t nAlpha = pBox && pBox->nAlpha > 0 && pBox->nAlpha < 255 ? (uint32_t)pBox->nAlpha : 255;
+        const uint32_t dwColour = (nAlpha << 24) | kColours[aItems[i].nColour];
+        const uint32_t dwFadedShadow = ((((dwShadow >> 24) * nAlpha) / 255) << 24);
         if (aItems[i].c != ' ') {
-            EmitGlyph(p, aItems[i].c, nFont, fPenX, nBaseline0 + nLine * nLineStep, dwColour, aItems[i].nColour == 6 ? 0 : dwShadow);
+            EmitGlyph(p, aItems[i].c, nFont, fPenX, nBaseline0 + nLine * nLineStep, dwColour, aItems[i].nColour == 6 ? 0 : dwFadedShadow);
         }
         fPenX += aItems[i].fAdvance;
     }

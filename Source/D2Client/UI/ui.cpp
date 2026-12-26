@@ -5012,31 +5012,17 @@ void __stdcall DRAW_UnitUModsUnderCursor() {
 
 void __stdcall DRAW_Overlay_EnteringAreaX() {
     // Static local variables (originally global data)
-    static D2QuestAreaIntroStrc gnQuestAreaIntroLevelId_0[2] = {
-    {
-        /* .nLevelId = */ 0x8,
-        /* .nQuestId = */ 0x1,
-        /* .szDC6Name = */ { 'A', '1', 'Q', '1', '\x00' }
-    },
-    {
-        /* .nLevelId = */ 0x14,
-        /* .nQuestId = */ 0x5,
-        /* .szDC6Name = */ { 'A', '1', 'Q', '5', '\x00' }
-    }
-}; D2_STATIC_GUARD(gnQuestAreaIntroLevelId_0, "D2Client::UI::ui::DRAW_Overlay_EnteringAreaX::gnQuestAreaIntroLevelId_0");
-    static int gnQuestAreaIntroCount = 0x2; D2_STATIC_GUARD(gnQuestAreaIntroCount, "D2Client::UI::ui::DRAW_Overlay_EnteringAreaX::gnQuestAreaIntroCount");
+    // Redivivus: the area name banner (font, position and timing)
+    static const int32_t AREANAME_FONT = 2; // Font30, the Exocet font
+    static const int32_t AREANAME_Y = 84;
+    static const uint32_t AREANAME_DURATION_MS = 4500;
+    static const uint32_t AREANAME_HOLD_MS = 2700; // solid until here, then it fades out in three steps
     static uint32_t gnAreaNameCurrentLevelId; D2_STATIC_GUARD_BSS(gnAreaNameCurrentLevelId, "D2Client::UI::ui::DRAW_Overlay_EnteringAreaX::gnAreaNameCurrentLevelId");
     static D2ClientTimerStrc gnAreaNameOverlay = {}; D2_STATIC_GUARD(gnAreaNameOverlay, "D2Client::UI::ui::DRAW_Overlay_EnteringAreaX::gnAreaNameOverlay");
     static unsigned int gbAreaNameOverlayInitialized; D2_STATIC_GUARD_BSS(gbAreaNameOverlayInitialized, "D2Client::UI::ui::DRAW_Overlay_EnteringAreaX::gbAreaNameOverlayInitialized");
 
     eD2LevelId eRoomLevel;
     uint32_t uResult;
-    D2LevelsTxt* pLevelTxt;
-    int nQuestIdx;
-    int* pnQuestEntry;
-    char szDC6Path[260];
-    char szActDir[32];
-    char szLangAbbrev[4];
     D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
     if (!pRoom) {
       if (DC6_EnteredAreaName) {
@@ -5045,7 +5031,6 @@ void __stdcall DRAW_Overlay_EnteringAreaX() {
         return;
       }
     } else {
-      eAct neAct;
       if (!(gbAreaNameOverlayInitialized & 1)) {
         gbAreaNameOverlayInitialized |= 1;
         gnAreaNameOverlay.dwStartTick = 0;
@@ -5065,7 +5050,7 @@ void __stdcall DRAW_Overlay_EnteringAreaX() {
           gnAreaNameCurrentLevelId = static_cast<uint32_t>(eRoomLevel);
         } else {
           gnAreaNameOverlay.dwStartTick = GetTickCount();
-          gnAreaNameOverlay.dwDurationMs = 2000;
+          gnAreaNameOverlay.dwDurationMs = AREANAME_DURATION_MS;
           gnAreaNameCurrentLevelId = static_cast<uint32_t>(eRoomLevel);
         }
       }
@@ -5078,37 +5063,25 @@ void __stdcall DRAW_Overlay_EnteringAreaX() {
           return;
         }
       } else {
-        pLevelTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eRoomLevel);
-        if ((int)eRoomLevel >= 0x6d) {
-          memcpy(szActDir, "EXPANSION", 10);
-        } else {
-          neAct = D2Common::Drlg::GetActNoFromLevelNumber(eRoomLevel);
-          sprintf(szActDir, "ACT%d", neAct + 1);
-        }
+        // Redivivus: the name of the level (Levels.txt LevelName) in red Exocet at the top, held for a while and then faded out. Replaces the EntryFile DC6.
+        uint16_t* pwszLevelName = CLIENT_GetLevelNameByLevelId(eRoomLevel);
+        if (pwszLevelName && pwszLevelName[0]) {
+          uint16_t wszName[80];
+          D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszName, pwszLevelName);
+          wszName[79] = 0;
 
-        D2Lang::StrTable::strtable::TABLES_GetLangAbbreviation(szLangAbbrev, 0);
-        sprintf(szDC6Path, "%s\\UI\\%s\\%s\\%s", "DATA\\LOCAL", szLangAbbrev, szActDir, pLevelTxt->EntryFile);
-        nQuestIdx = 0;
-        if (gnQuestAreaIntroCount > 0) {
-          pnQuestEntry = &gnQuestAreaIntroLevelId_0[0].nQuestId;
-          do {
-            if (eRoomLevel == ((D2QuestAreaIntroStrc*)(pnQuestEntry - 1))->nLevelId) {
-              uResult = GetQuestAvailabilityByIndex(0, *pnQuestEntry);
-              if (uResult) {
-                /* Den Of Evil and Forgotten Tower */ sprintf(szDC6Path, "%s\\UI\\%s\\ACT1\\%s", "DATA\\LOCAL", szLangAbbrev, gnQuestAreaIntroLevelId_0[nQuestIdx].szDC6Name);
-                break;
-              }
-            }
+          DRAWMODE eDrawMode = DRAW_SOLID;
+          const uint32_t dwElapsed = GetTickCount() - gnAreaNameOverlay.dwStartTick;
+          if (dwElapsed >= AREANAME_HOLD_MS) {
+            const uint32_t dwStep = (dwElapsed - AREANAME_HOLD_MS) * 3 / (AREANAME_DURATION_MS - AREANAME_HOLD_MS);
+            eDrawMode = dwStep == 0 ? DRAW_LESSTRANSPARENT : (dwStep == 1 ? DRAW_TRANSPARENT : DRAW_VERYTRANSPARENT);
+          }
 
-            nQuestIdx++;
-            pnQuestEntry = (int*)((char*)pnQuestEntry + 0xd);
-          } while (nQuestIdx < gnQuestAreaIntroCount);
+          const int32_t nPrevFont = D2Win::Src::D2WinFont::SetAndReturnLastFont(AREANAME_FONT);
+          const int32_t nTextWidth = D2Win::Src::D2WinFont::DRAW_text0(wszName);
+          D2Win::Src::D2WinFont::D2WINFONT_DrawTextWithOptionalBackground(wszName, ScreenSizeX / 2 - nTextWidth / 2, AREANAME_Y, PALETTE_RED, 0, eDrawMode);
+          D2Win::Src::D2WinFont::SetAndReturnLastFont(nPrevFont);
         }
-        if (!DC6_EnteredAreaName) {
-          DC6_EnteredAreaName = Core::Archive::IMAGE_LoadDC6Ex(szDC6Path, 0);
-        }
-
-        D2Win::Src::D2WinFont::IMAGE_DrawDC6ImageOnScreen(DC6_EnteredAreaName, ScreenSizeX / 2, Inv::ScreenSizeY / 2 - 0x8c, 1, DRAW_SOLID, PALETTE_RED);
       }
     }
 }

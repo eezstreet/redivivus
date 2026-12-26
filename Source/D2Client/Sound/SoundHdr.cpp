@@ -283,9 +283,10 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
     int32_t nLine;
     int nSong;
     uint32_t* pFileSize;
+    //@binfile sounds
     D2BinFieldInputStrc sounds[24] = {
       {"Filename", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0, 0},
-      {"Volume", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3c, 0},
+      {"Volume", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3c, 0}, //@ The volume of the sound, 0 to 255.
       {"Group Size", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3d, 0},
       {"Loop", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3e, 0},
       {"Fade In", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3f, 0},
@@ -295,12 +296,12 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
       {"Duration", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x43, 0},
       {"Compound", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x45, 0},
       {"Falloff", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x47, 0},
-      {"Reverb", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4b, 0},
-      {"Cache", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4c, 0},
-      {"Async Only", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4d, 0},
+      {"Reverb", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4b, 0}, //@ 1 = the reverb of the environment is applied to the sound. (Described from the data, not verified in the game code.)
+      {"Cache", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4c, 0}, //@ 1 = the sound is kept in memory once it has been loaded.
+      {"Async Only", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4d, 0}, //@ 1 = the sound is only ever played from a file that is streamed in the background. (Described from the data, not verified in the game code.)
       {"Priority", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4e, 0},
       {"Stream", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4f, 0},
-      {"Stereo", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0},
+      {"Stereo", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0}, //@ 1 = the sound is played in stereo, not positioned in the world.
       {"Tracking", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x51, 0},
       {"Solo", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x52, 0},
       {"Music Vol", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x53, 0},
@@ -309,6 +310,7 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
       {"Block 3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
+    //@binfile soundenviron
     D2BinFieldInputStrc soundenviron[23] = {
       {"Song", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"Day Ambience", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
@@ -319,19 +321,19 @@ void __stdcall TXT_AllocTxt_sounds_soundenviron() {
       {"Indoors", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18, 0},
       {"Material 1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
       {"Material 2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
-      {"EAX Environ", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
-      {"EAX Env Size", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
-      {"EAX Env Diff", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
-      {"EAX Room Vol", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
-      {"EAX Room HF", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
-      {"EAX Decay Time", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
-      {"EAX Decay HF", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
-      {"EAX Reflect", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
-      {"EAX Reflect Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
-      {"EAX Reverb", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
-      {"EAX Rev Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
-      {"EAX Room Roll", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0},
-      {"EAX Air Absorb", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0},
+      {"EAX Environ", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0}, //@ The EAX environment preset of the sound environment.
+      {"EAX Env Size", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0}, //@ The EAX environment size.
+      {"EAX Env Diff", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0}, //@ The EAX environment diffusion.
+      {"EAX Room Vol", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0}, //@ The EAX room volume.
+      {"EAX Room HF", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0}, //@ The EAX room high frequency volume.
+      {"EAX Decay Time", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0}, //@ The EAX decay time.
+      {"EAX Decay HF", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0}, //@ The EAX decay high frequency ratio.
+      {"EAX Reflect", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0}, //@ The EAX volume of the early reflections.
+      {"EAX Reflect Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0}, //@ The EAX delay of the early reflections.
+      {"EAX Reverb", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0}, //@ The EAX volume of the late reverberation.
+      {"EAX Rev Delay", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0}, //@ The EAX delay of the late reverberation.
+      {"EAX Room Roll", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0}, //@ The EAX room rolloff factor.
+      {"EAX Air Absorb", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0}, //@ The EAX air absorption of high frequencies.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     if (pTxtSounds) {

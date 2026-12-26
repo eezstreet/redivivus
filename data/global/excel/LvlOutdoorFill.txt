@@ -59,6 +59,12 @@ Tamoe Highland Fallen Camp 2 (second)	7	0	43	1	0	0	0	-1
 Tamoe Highland Corral Fill	7	0	31	0	0	0	0	-1
 Tamoe Highland Swamp Fill	7	0	39	0	100	0	0	-1
 Tamoe Highland Small Camp	7	0	45	0	75	0	0	-1
+Tamoe Highland Boss 1	7	0	1102	1	75	0	0	-1
+Tamoe Highland Boss 2	7	0	1103	1	75	0	0	-1
+Tamoe Cottage with Cellar	7	0	1091	0	100	0	0	-1
+Tamoe Cottage Cluster	7	0	1092	0	50	0	0	-1
+Tamoe Large Camp	7	0	1093	0	100	0	0	-1
+Tamoe Mass Grave	7	0	1094	0	100	0	0	-1
 Burial Grounds Graveyard	17	0	108	2	100	1	1	-1
 Moo Moo Bivouac	39	0	50	0	100	0	0	-1
 Moo Moo Pond	39	0	46	0	100	0	0	-1

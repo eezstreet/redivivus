@@ -107,6 +107,10 @@ void __fastcall ITEMTBLS_CompileItemCodeExpression(char * szExpression, char * p
 void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
     int nTxtByteOffset;
     int i;
+    //@file weapons = shareditems, weapons, armor, misc
+    //@file armor = shareditems, armor, weapons, misc
+    //@file misc = shareditems, misc, weapons, armor
+    // (the three files are compiled with the one table below: the columns they share are in the schema of shareditems)
     D2BinFieldInputStrc items[194] = {
       {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0x80, &MonsterTbls::sgtDataTable.sTxtItemsLink},
       {"namestr", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 0xf4, (void*)DataTbls::DATATBLS_LookupStringId},
@@ -133,7 +137,7 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
       {"minac", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xcc, 0},
       {"maxac", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd0, 0},
       {"block", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x111, 0},
-      {"absorbs", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x10e, 0},
+      {"absorbs", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x10e, 0}, //@ Armor only: the damage that the item absorbs. (Described from the data, not verified in the game code.)
       {"rangeadder", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x104, 0},
       {"speed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd8, 0},
       {"strbonus", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x106, 0},
@@ -152,7 +156,7 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
       {"setinvfile", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x60, 0},
       {"durability", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x112, 0},
       {"nodurability", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x113, 0},
-      {"missile", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x114, 0},
+      {"missile", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x114, 0}, //@ Weapons only: 1 = the weapon shoots missiles.
       {"component", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x115, 0},
       {"cost", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xe0, 0},
       {"normcode", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x84, 0},
@@ -170,7 +174,7 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
       {"lspad", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x11b, 0},
       {"2handed", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x11c, 0},
       {"useable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x11d, 0},
-      {"subtype", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x122, 0},
+      {"subtype", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x122, 0}, //@ A number that groups items that are of the same kind, for example the helms that a class can wear. (Described from the data, not verified in the game code.)
       {"dropsound", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x124, &MonsterTbls::sgtDataTable.pTxtSoundsLink},
       {"dropsfxframe", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x128, 0},
       {"usesound", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x126, &MonsterTbls::sgtDataTable.pTxtSoundsLink},
@@ -235,11 +239,11 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
       {"DrognanMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16d, 0},
       {"DrognanMagicMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x17e, 0},
       {"DrognanMagicLvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 399, 0},
-      {"HraltiMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x14c, 0},
-      {"HraltiMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x15d, 0},
-      {"HraltiMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16e, 0},
-      {"HraltiMagicMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x17f, 0},
-      {"HraltiMagicLvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 400, 0},
+      {"HraltiMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x14c, 0}, //@ Not used by the game code (unknown purpose).
+      {"HraltiMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x15d, 0}, //@ Not used by the game code (unknown purpose).
+      {"HraltiMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16e, 0}, //@ Not used by the game code (unknown purpose).
+      {"HraltiMagicMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x17f, 0}, //@ Not used by the game code (unknown purpose).
+      {"HraltiMagicLvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 400, 0}, //@ Not used by the game code (unknown purpose).
       {"AlkorMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x14d, 0},
       {"AlkorMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x15e, 0},
       {"AlkorMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16f, 0},
@@ -285,11 +289,11 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
       {"LarzukMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x177, 0},
       {"LarzukMagicMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x188, 0},
       {"LarzukMagicLvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x199, 0},
-      {"DrehyaMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x156, 0},
-      {"DrehyaMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x167, 0},
-      {"DrehyaMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x178, 0},
-      {"DrehyaMagicMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x189, 0},
-      {"DrehyaMagicLvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19a, 0},
+      {"DrehyaMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x156, 0}, //@ Not used by the game code (unknown purpose).
+      {"DrehyaMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x167, 0}, //@ Not used by the game code (unknown purpose).
+      {"DrehyaMagicMin", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x178, 0}, //@ Not used by the game code (unknown purpose).
+      {"DrehyaMagicMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x189, 0}, //@ Not used by the game code (unknown purpose).
+      {"DrehyaMagicLvl", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19a, 0}, //@ Not used by the game code (unknown purpose).
       {"Transmogrify", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x139, 0},
       {"TMogType", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 200, 0},
       {"TMogMin", eD2BinFieldInputType::FIELDTYPE_BYTE, 0, 0x13a, 0},
@@ -473,13 +477,17 @@ void __fastcall TXT_AllocTxt_MagicAffixes(D2PoolManagerStrc * pMemory) {
     int nTxtMagicSuffixSize;
     int nTxtMagicPrefixSize;
     int nTxtAutoMagicSize;
+    //@file magicsuffix = magicsuffix, magicprefix, automagic
+    //@file magicprefix = magicprefix, magicsuffix, automagic
+    //@file automagic = automagic, magicprefix, magicsuffix
+    // (the three files are compiled with the one table below)
     D2BinFieldInputStrc affixes[41] = {
       {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
       {"spawnable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x54, 0},
       {"level", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x58, 0},
       {"group", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
       {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x22, 0},
-      {"divide", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x84, 0},
+      {"divide", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x84, 0}, //@ The value that the price of the item is divided by. (Described from the data, not verified in the game code.)
       {"multiply", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x88, 0},
       {"add", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x8c, 0},
       {"rare", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 100, 0},
@@ -993,7 +1001,7 @@ void __stdcall ITEMTBLS_FreeSetsAndSetItems() {
 // 1.14d mac: 001436b9
 void __fastcall TXT_AllocTxt_qualityitems(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc qualityitems[22] = {
-      {"nummods", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 10, 0},
+      {"nummods", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 10, 0}, //@ The number of modifiers of the quality: 1 or 2.
       {"mod1code", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0xc, &MonsterTbls::sgtDataTable.pTxtPropertiesLink},
       {"mod2code", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x1c, &MonsterTbls::sgtDataTable.pTxtPropertiesLink},
       {"mod1param", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
@@ -1002,8 +1010,8 @@ void __fastcall TXT_AllocTxt_qualityitems(D2PoolManagerStrc * pMemory) {
       {"mod2param", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
       {"mod2min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
       {"mod2max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
-      {"effect1", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x2c, 0},
-      {"effect2", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x4c, 0},
+      {"effect1", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x2c, 0}, //@ The text of the first modifier of the quality.
+      {"effect2", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x4c, 0}, //@ The text of the second modifier of the quality.
       {"armor", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0, 0},
       {"weapon", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 1, 0},
       {"shield", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 2, 0},
@@ -1077,7 +1085,7 @@ void __fastcall TXT_AllocTxt_gems(D2PoolManagerStrc * pMemory) {
       {"letter", eD2BinFieldInputType::FIELDTYPE_ASCII, 5, 0x20, 0},
       {"code", eD2BinFieldInputType::FIELDTYPE_CODE_INT, 0, 0x28, &MonsterTbls::sgtDataTable.sTxtItemsLink},
       {"transform", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x2f, 0},
-      {"nummods", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x2e, 0},
+      {"nummods", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x2e, 0}, //@ The number of effects the gem has: 1 or 3 (weapon, helm and armor, shield).
       {"weaponmod1code", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x30, &MonsterTbls::sgtDataTable.pTxtPropertiesLink},
       {"weaponmod1param", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 0x34, (void*)ITEMTBLS_ParseSkillMonTypeOrStateId},
       {"weaponmod1min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
@@ -1356,7 +1364,7 @@ void __fastcall TXT_AllocTxt_itemstatcost(D2PoolManagerStrc * pMemory) {
       {"stat", eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTable.pTxtItemStatCostLink},
       {"send bits", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 8, 0},
       {"send param bits", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 9, 0},
-      {"divide", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
+      {"divide", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0}, //@ The value of the stat is divided by this number when it is applied (used for stats that are stored with more precision than they are shown with). (Described from the data, not verified in the game code.)
       {"multiply", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
       {"add", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14, 0},
       {"valshift", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18, 0},
@@ -1372,7 +1380,7 @@ void __fastcall TXT_AllocTxt_itemstatcost(D2PoolManagerStrc * pMemory) {
       {"updateanimrate", eD2BinFieldInputType::FIELDTYPE_BIT, 9, 4, 0},
       {"fmin", eD2BinFieldInputType::FIELDTYPE_BIT, 10, 4, 0},
       {"damagerelated", eD2BinFieldInputType::FIELDTYPE_BIT, 2, 4, 0},
-      {"itemspecific", eD2BinFieldInputType::FIELDTYPE_BIT, 3, 4, 0},
+      {"itemspecific", eD2BinFieldInputType::FIELDTYPE_BIT, 3, 4, 0}, //@ 1 = the stat is item specific. It is read by the game, its exact effect is not documented.
       {"direct", eD2BinFieldInputType::FIELDTYPE_BIT, 4, 4, 0},
       {"fcallback", eD2BinFieldInputType::FIELDTYPE_BIT, 0xb, 4, 0},
       {"saved", eD2BinFieldInputType::FIELDTYPE_BIT, 0xc, 4, 0},
@@ -1708,16 +1716,16 @@ void __fastcall TXT_AllocTxt_itemtypes(D2PoolManagerStrc * pMemory) {
       {"magic", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x14, 0},
       {"rare", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x15, 0},
       {"normal", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16, 0},
-      {"charm", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x17, 0},
-      {"gem", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18, 0},
+      {"charm", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x17, 0}, //@ 1 = items of the type are charms.
+      {"gem", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x18, 0}, //@ 1 = items of the type are gems (they can be put in sockets).
       {"beltable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19, 0},
-      {"maxsock1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1a, 0},
-      {"maxsock25", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1b, 0},
-      {"maxsock40", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1c, 0},
+      {"maxsock1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1a, 0}, //@ The most sockets an item of the type can have if its item level is 1 to 25.
+      {"maxsock25", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1b, 0}, //@ The most sockets an item of the type can have if its item level is 26 to 40.
+      {"maxsock40", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1c, 0}, //@ The most sockets an item of the type can have if its item level is 41 or more.
       {"treasureclass", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1d, 0},
       {"rarity", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1e, 0},
       {"staffmods", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x1f, &MonsterTbls::sgtDataTable.pTxtPlayerClassLink},
-      {"costformula", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x20, 0},
+      {"costformula", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x20, 0}, //@ How the price of an item of the type is calculated. Read by the game, the values are not documented.
       {"class", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x21, &MonsterTbls::sgtDataTable.pTxtPlayerClassLink},
       {"storepage", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x22, &MonsterTbls::sgtDataTable.pTxtStorePageLink},
       {"varinvgfx", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x23, 0},
@@ -1780,7 +1788,7 @@ void __fastcall TXT_AllocTxt_runes(D2PoolManagerStrc * pMemory) {
     uint16_t* pStringOut;
     D2BinFieldInputStrc aFieldDefs[48] = {
       {"name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0, 0},
-      {"rune name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x40, 0},
+      {"rune name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x40, 0}, //@ The text key of the name of the rune (as shown in the item name of the runeword).
       {"complete", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x80, 0},
       {"server", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x81, 0},
       {"itype1", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 0x86, &MonsterTbls::sgtDataTable.pTxtItemTypesLink},

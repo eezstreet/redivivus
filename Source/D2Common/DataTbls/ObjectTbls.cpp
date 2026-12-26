@@ -22,7 +22,7 @@ void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc objects[158] = {
       {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0, 0},
       {"Token", eD2BinFieldInputType::FIELDTYPE_ASCII, 2, 0xc0, 0},
-      {"SpawnMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc3, 0},
+      {"SpawnMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc3, 0}, //@ The most of the object that can be put in a level. (Described from the data, not verified in the game code.)
       {"Selectable0", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc4, 0},
       {"Selectable1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc5, 0},
       {"Selectable2", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc6, 0},
@@ -31,7 +31,7 @@ void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
       {"Selectable5", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc9, 0},
       {"Selectable6", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xca, 0},
       {"Selectable7", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xcb, 0},
-      {"TrapProb", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xcc, 0},
+      {"TrapProb", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xcc, 0}, //@ The chance in percent that the object is trapped. (Described from the data, not verified in the game code.)
       {"SizeX", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd0, 0},
       {"SizeY", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd4, 0},
       {"FrameCnt0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd8, 0},
@@ -103,7 +103,7 @@ void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
       {"IsDoor", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13a, 0},
       {"BlocksVis", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13b, 0},
       {"Orientation", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13c, 0},
-      {"Trans", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13e, 0},
+      {"Trans", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13e, 0}, //@ How transparent the object is drawn. (Described from the data, not verified in the game code.)
       {"PreOperate", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13d, 0},
       {"Mode0", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x13f, 0},
       {"Mode1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x140, 0},
@@ -141,9 +141,9 @@ void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
       {"SubClass", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x167, 0},
       {"NameOffset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x168, 0},
       {"MonsterOK", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16d, 0},
-      {"OperateRange", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16e, 0},
+      {"OperateRange", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16e, 0}, //@ How far from the object a unit can use it, in subtiles. (Described from the data, not verified in the game code.)
       {"ShrineFunction", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x16f, 0},
-      {"Act", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x170, 0},
+      {"Act", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x170, 0}, //@ Read by the game. In the original data the values go up to 16 and its exact meaning is not documented.
       {"Restore", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x173, 0},
       {"RestoreVirgins", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x174, 0},
       {"Parm0", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x178, 0},
@@ -151,17 +151,17 @@ void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
       {"Parm2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x180, 0},
       {"Parm3", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x184, 0},
       {"Parm4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x188, 0},
-      {"Parm5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18c, 0},
-      {"Parm6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 400, 0},
-      {"Parm7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x194, 0},
+      {"Parm5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18c, 0}, //@ The fifth parameter of the object. What it does depends on the class of the object (its Operate function).
+      {"Parm6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 400, 0}, //@ The sixth parameter of the object.
+      {"Parm7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x194, 0}, //@ The seventh parameter of the object.
       {"Lockable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x171, 0},
       {"Gore", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x172, 0},
       {"Sync", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x175, 0},
-      {"Beta", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1b0, 0},
-      {"nTgtFX", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x198, 0},
-      {"nTgtFY", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x199, 0},
-      {"nTgtBX", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19a, 0},
-      {"nTgtBY", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19b, 0},
+      {"Beta", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1b0, 0}, //@ 1 = the object is only used in the beta of the game. (Described from the data, not verified in the game code.)
+      {"nTgtFX", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x198, 0}, //@ The X offset in subtiles of the spot in front of the object that a unit moves to to use it. (Described from the data, not verified in the game code.)
+      {"nTgtFY", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x199, 0}, //@ The Y offset in subtiles of the spot in front of the object that a unit moves to to use it. (Described from the data, not verified in the game code.)
+      {"nTgtBX", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19a, 0}, //@ The X offset in subtiles of the spot behind the object that a unit moves to to use it. (Described from the data, not verified in the game code.)
+      {"nTgtBY", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19b, 0}, //@ The Y offset in subtiles of the spot behind the object that a unit moves to to use it. (Described from the data, not verified in the game code.)
       {"Damage", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19c, 0},
       {"CollisionSubst", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x19d, 0},
       {"Left", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1a0, 0},
@@ -258,8 +258,8 @@ void __fastcall TXT_AllocTxt_objgroup(D2PoolManagerStrc * pMemory) {
       {"ID7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
       {"DENSITY7", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x27, 0},
       {"PROB7", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x2f, 0},
-      {"SHRINES", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x30, 0},
-      {"WELLS", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x31, 0},
+      {"SHRINES", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x30, 0}, //@ 1 = the group is made of shrines. (Described from the data, not verified in the game code.)
+      {"WELLS", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x31, 0}, //@ 1 = the group is made of wells. (Described from the data, not verified in the game code.)
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     pTxtObjGroup = (D2ObjGroupTxt*)DataTbls::CompileTxt(pMemory, "objgroup", objgroup, &nTxtObjGroupSize, 0x34);
@@ -284,9 +284,9 @@ void __fastcall TXT_AllocTxt_shrines(D2PoolManagerStrc * pMemory) {
       {"Arg1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
       {"Duration in frames", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
       {"reset time in minutes", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x10, 0},
-      {"rarity", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x11, 0},
-      {"view name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x12, 0},
-      {"niftyphrase", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x7f, 0x32, 0},
+      {"rarity", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x11, 0}, //@ How often the shrine is picked compared to the other shrines (1 to 3).
+      {"view name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x12, 0}, //@ The text key of the name that is shown for the shrine.
+      {"niftyphrase", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x7f, 0x32, 0}, //@ A phrase that the shrine shows. Not used by the game (blah in the original data).
       {"effectclass", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xb2, 0},
       {"LevelMin", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xb4, 0},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}

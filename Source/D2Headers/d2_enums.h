@@ -8650,6 +8650,7 @@ enum class eD2UnitFlagsEx : uint32_t {
     UNITFLAGEX_HASBEENDELETED = 256,
     UNITFLAGEX_STOREOWNERINFO = 1024,
     UNITFLAGEX_ISCORPSE = 4096,
+    UNITFLAGEX_ROLLEDSPAWN = 268435456, // redivivus: a monster that was rolled from the level's spawn pools (not placed by a preset), the only kind that respawns
     UNITFLAGEX_TELEPORTED = 65536,
     UNITFLAGEX_STORELASTATTACKER = 131072,
     UNITFLAGEX_NODRAW = 262144,

@@ -36,6 +36,12 @@ struct D2UnitStrc * __fastcall SpawnMonster(::SGAMEDATA * pGame, struct D2RoomSt
 BOOL __fastcall CheckIfBaseIsFallenOrScarabAndSet(int32_t nMonstatId);
 // Server-side: populates a freshly-loaded room with monsters per the level's MonsterRegion density. Clamps the region monster density to 10000, then walks the room's coord-list nodes; for each spawnable rect it computes density slots ((w/3)*(h/3)) and rolls the game seed per slot against density. On a hit it rolls a random monster type (MONREGION_RollRandomMonsterType) and spawns either a unique pack (SpawnUniquePack + boss minions), a formation (SPAWN_SpawnMonsterFormation), or a normal group with minions (SPAWN_SpawnMonsterWithMinions, group size from MonStats MinGrp/MaxGrp, gated by sparsePopulate roll). Increments the region's nRoomsWithMonsters if anything spawned. Mutates pGame->pGameSeed.
 void __fastcall MONSTER_SpawnRoomMonsters(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom);
+// redivivus: TRUE if nClassId is in the level's nocturnal pool and it is day, or in its diurnal pool and it is night. Such a monster is not kept when its room is cached.
+BOOL __fastcall MONSTER_IsWrongPhaseMonster(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nClassId);
+// redivivus: the level's RespawnTime in game frames, 0 = monsters of this room do not respawn.
+int32_t __fastcall MONSTER_GetRespawnFrames(struct D2RoomStrc * pRoom);
+// redivivus: every 100 frames, lets each loaded room that no player is near roll one group back in if it holds fewer monsters than its density asks for.
+void __fastcall MONSTER_TrickleRespawn(::SGAMEDATA * pGame);
 void __fastcall MONSTER_TrySpawnWanderingMonster(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom);
 #endif // D2_MODULE_D2Game
 // 13 internal functions (defined in .cpp)

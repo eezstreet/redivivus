@@ -3332,36 +3332,6 @@ D2UnitStrc * __fastcall SERVER_SpawnMonster(::SGAMEDATA * pGame, D2RoomStrc * pR
         if (bIsSuperUnique) {
           MONSTER_SetMonsterDataFlags(pUnit, MONTYPE_SUPERUNIQUE, 1);
           MONSTER_SetBossNoInline(pUnit, nSuperUniqueId);
-          switch (static_cast<eD2SuperUniqueId>(nSuperUniqueId)) {
-            case eD2SuperUniqueId::SUPERUNIQUE_THE_COUNTESS:
-              D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-            break;
-            case eD2SuperUniqueId::SUPERUNIQUE_NIHLATHAK_BOSS:
-            break;
-            case eD2SuperUniqueId::SUPERUNIQUE_SIEGE_BOSS:
-              D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-            break;
-            case eD2SuperUniqueId::SUPERUNIQUE_ANCIENT_BARBARIAN_1:
-
-            case eD2SuperUniqueId::SUPERUNIQUE_ANCIENT_BARBARIAN_2:
-
-            case eD2SuperUniqueId::SUPERUNIQUE_ANCIENT_BARBARIAN_3:
-            break;
-            case eD2SuperUniqueId::SUPERUNIQUE_ISMAIL_VILEHAND:
-
-            case eD2SuperUniqueId::SUPERUNIQUE_GELEB_FLAMEFINGER:
-
-            case eD2SuperUniqueId::SUPERUNIQUE_TOORC_ICEFIST:
-            break;
-            case eD2SuperUniqueId::SUPERUNIQUE_THE_COW_KING:
-            break;
-            case eD2SuperUniqueId::SUPERUNIQUE_INFECTOR_OF_SOULS:
-
-            case eD2SuperUniqueId::SUPERUNIQUE_LORD_DE_SEIS:
-
-            case eD2SuperUniqueId::SUPERUNIQUE_GRAND_VIZIER_OF_CHAOS:
-            break;
-          }
         }
       }
     }
@@ -3546,7 +3516,6 @@ void __fastcall MONSTER_PromoteToUnique(::SGAMEDATA * pGame, D2UnitStrc * pUnit)
 D2UnitStrc * __fastcall SPAWN_UniqueMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nPosX, int32_t nPosY, int nClassId) {
     int32_t nUModCount;
     int nUModIdx;
-    uint32_t nBoneCount;
     int nGroupMin;
     int nDifficulty;
     int* pModEntry;
@@ -3559,6 +3528,7 @@ D2UnitStrc * __fastcall SPAWN_UniqueMonster(::SGAMEDATA * pGame, D2RoomStrc * pR
     }
 
     D2SuperUniquesTxt* pSuperUniquesTxt = D2Common::DATATBLS::MonsterTbls::TXT_SuperUniques_GetLine(nClassId);
+    { FILE* pTempFile = fopen("drlg_trace.txt", "a"); if (pTempFile) { fprintf(pTempFile, "SPAWN_UniqueMonster superunique=%d level=%d line=%p class=%d bossflag=%d\n", nClassId, (int)D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom), (void*)pSuperUniquesTxt, pSuperUniquesTxt ? (int)pSuperUniquesTxt->Class : -9, (int)((pGame->nBossFlagList[nClassId >> 3] & Fog::BitBuffer::gadwBitMasks[nClassId & 7]) != 0)); fclose(pTempFile); } } // TEMP TRACE (remove)
     if (!pSuperUniquesTxt || pSuperUniquesTxt->Class < 0 || pSuperUniquesTxt->Stacks == '\0' && pGame->nBossFlagList[nClassId >> 3] & Fog::BitBuffer::gadwBitMasks[nClassId & 7]) {
       return nullptr;
     }
@@ -3646,50 +3616,48 @@ D2UnitStrc * __fastcall SPAWN_UniqueMonster(::SGAMEDATA * pGame, D2RoomStrc * pR
     } else {
       pMonsterAiGeneral = 0;
     }
-    switch (static_cast<eD2MonsterClassId>(Quests::QUESTS::Unreferenced_00543560(nClassId))) {
-      case eD2MonsterClassId::MonsterUnitHungryDead:
-        D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-        Monster::AI::AttachCorrectAiFunctionToMonster(pGame, pUnit, pMonsterAiGeneral, 0xd);
-        break;
-      case eD2MonsterClassId::MonsterUnitCrusher:
-      case eD2MonsterClassId::MonsterUnitWailingBeast:
-      case eD2MonsterClassId::MonsterUnitSandRaider1:
-        Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
-        break;
-      case eD2MonsterClassId::MonsterUnitGorgon3:
-      case eD2MonsterClassId::MonsterUnitGorgon4:
-      case eD2MonsterClassId::MonsterUnitGhost1:
-        break;
-      case eD2MonsterClassId::MonsterUnitWraith1:
-        break;
-      case eD2MonsterClassId::MonsterUnitAfflicted:
-        for (nBoneCount = D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, 5) + 2; nBoneCount; nBoneCount--) {
-          Monster::Create::SpawnMonsterAtUnit(pGame, pUnit, 4, eD2MonsterAnimMode::Neutral, 4, 0x40);
-        }
+    // redivivus: what a super unique does when it spawns comes from superuniques.txt (SpawnState1/2, AiFunc,
+    // Spawn1-5 groups, QuestSpawn), not from a switch on its hard-coded index
+    for (int nSpawnState = 0; nSpawnState < _countof(pSuperUniquesTxt->SpawnState); nSpawnState++) {
+      if (pSuperUniquesTxt->SpawnState[nSpawnState] > 0) {
+        D2Common::DATATBLS::ItemStats::SetState(pUnit, static_cast<eD2States>(pSuperUniquesTxt->SpawnState[nSpawnState]), 1);
+      }
+    }
 
-        Monster::Create::SpawnMonsterAtUnit(pGame, pUnit, 0x114, eD2MonsterAnimMode::Neutral, 4, 0x40);
-        Monster::Create::SpawnMonsterAtUnit(pGame, pUnit, 0x17e, eD2MonsterAnimMode::Neutral, 4, 0x40);
-        Monster::Create::SpawnMonsterAtUnit(pGame, pUnit, 0x181, eD2MonsterAnimMode::Neutral, 4, 0x40);
-        Monster::Create::SpawnMonsterAtUnit(pGame, pUnit, 0x185, eD2MonsterAnimMode::Neutral, 4, 0x40);
-        break;
-      case eD2MonsterClassId::MonsterUnitDarkShape:
-        Monster::Create::SpawnMinions_BySlot(pGame, pUnit, 0x1c5, eD2MonsterAnimMode::Neutral, 0x14, 0x14, 0);
-        Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
-        D2Common::DATATBLS::ItemStats::SetState(pUnit, eD2States::STATE_corpse_noselect, 1);
-        break;
-      case eD2MonsterClassId::MonsterUnitDarkHunter:
-      case eD2MonsterClassId::MonsterUnitVileHunter:
-      case eD2MonsterClassId::MonsterUnitDarkStalker:
-        Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
-        break;
-      case eD2MonsterClassId::MonsterUnitDevilkinShaman2:
-        Ai::AiGeneral::AssignMinionOwner(pGame, pUnit, D2Common::Units::GetGUIDInline(pUnit), eD2UnitType::UNIT_MONSTER, 1, 0);
-        nUModCount = D2Common::Monsters::MONSTERS::GetMonsterBaseId(D2Common::Units::UNITS_GetRoom(pUnit), 0x1c5);
-        Monster::Create::SpawnMinions_BySlot(pGame, pUnit, nUModCount, eD2MonsterAnimMode::Neutral, 10, 0x14, 0x40);
-        break;
-      case eD2MonsterClassId::MonsterUnitWarpedShaman:
-        Monster::Create::SpawnMinions_BySlot(pGame, pUnit, 0x17d, eD2MonsterAnimMode::Neutral, 0x14, 10, 0x40);
-        break;
+    if (pSuperUniquesTxt->AiFunc > 0) {
+      Monster::AI::AttachCorrectAiFunctionToMonster(pGame, pUnit, pMonsterAiGeneral, pSuperUniquesTxt->AiFunc);
+    }
+
+    if (pSuperUniquesTxt->SpawnOwner == D2_SUPERUNIQUE_SPAWN_MINIONS_LEADER) {
+      Ai::AiGeneral::AssignMinionOwner(pGame, pUnit, D2Common::Units::GetGUIDInline(pUnit), eD2UnitType::UNIT_MONSTER, 1, 0);
+    }
+
+    for (int nSpawnGroup = 0; nSpawnGroup < _countof(pSuperUniquesTxt->SpawnClass); nSpawnGroup++) {
+      int32_t nSpawnClass = pSuperUniquesTxt->SpawnClass[nSpawnGroup];
+      if (nSpawnClass < 0) {
+        continue;
+      }
+
+      if (pSuperUniquesTxt->SpawnResolve) {
+        nSpawnClass = D2Common::Monsters::MONSTERS::GetMonsterBaseId(D2Common::Units::UNITS_GetRoom(pUnit), nSpawnClass);
+      }
+
+      int32_t nSpawnCount = pSuperUniquesTxt->SpawnMin[nSpawnGroup];
+      if (pSuperUniquesTxt->SpawnMax[nSpawnGroup] > nSpawnCount) {
+        nSpawnCount += D2Common::Seed::UNIT_GetModuloFromSeed(&pUnit->sSeed, pSuperUniquesTxt->SpawnMax[nSpawnGroup] - nSpawnCount + 1);
+      }
+
+      if (pSuperUniquesTxt->SpawnOwner != D2_SUPERUNIQUE_SPAWN_LOOSE) {
+        Monster::Create::SpawnMinions_BySlot(pGame, pUnit, nSpawnClass, eD2MonsterAnimMode::Neutral, pSuperUniquesTxt->SpawnRadius, nSpawnCount, (int16_t)pSuperUniquesTxt->SpawnFlags);
+      } else {
+        for (; nSpawnCount > 0; nSpawnCount--) {
+          Monster::Create::SpawnMonsterAtUnit(pGame, pUnit, nSpawnClass, eD2MonsterAnimMode::Neutral, pSuperUniquesTxt->SpawnRadius, (int16_t)pSuperUniquesTxt->SpawnFlags);
+        }
+      }
+    }
+
+    if (pSuperUniquesTxt->QuestSpawn) {
+      Quests::QUESTS::QUEST_OnUniqueMonsterSpawned(pGame, pUnit);
     }
 
     InitUmods(pGame, pUnit, 0x16, 1);

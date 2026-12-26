@@ -669,6 +669,21 @@ void __stdcall ClientSideGameLoop() {
       UNIT::CUnit::UpdateObjectAutoLightOnPeriodChange();
     }
 
+    // The "per time" item stats follow this client's own clock: re-evaluate them each time it crosses a 15 degree bucket (the step ITEMMODS_GetByTimeAdjustment rounds to).
+    static int32_t gnLastTimeStatBucket = -1; D2_STATIC_GUARD(gnLastTimeStatBucket, "D2Client::GAME::Game::ClientSideGameLoop::gnLastTimeStatBucket");
+    if (sgpDrlgAct) {
+      int32_t nBaseTime = 0;
+      D2Common::Environment::DRLGENV_GetPeriodOfDayFromAct(sgpDrlgAct, &nBaseTime);
+      const int32_t nTimeStatBucket = (nBaseTime + 7) / 15;
+      if (nTimeStatBucket != gnLastTimeStatBucket) {
+        gnLastTimeStatBucket = nTimeStatBucket;
+        D2UnitStrc* pLocalPlayer = UNIT::Player::GetPlayerUnit_UI();
+        if (pLocalPlayer) {
+          D2Common::Stats::StatsEx::STATLIST_RecalcTimeStats(pLocalPlayer);
+        }
+      }
+    }
+
     D2DrlgStrc* pDrlgAct = D2Common::DUNGEON::Dungeon::GetDrlgFromAct(sgpDrlgAct);
     D2Common::DUNGEON::Dungeon::DRLGROOMEX_UpdateClientRoomExActivation(pDrlgAct);
     UI::Automap::AUTOMAP_Update();

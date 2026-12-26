@@ -2085,7 +2085,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LevelsTxt {
     /* 0x0ED */ char ObjPrb[8];
     /* 0x0F5 */ char LevelName[40];
     /* 0x11D */ char LevelWarp[40];
-    /* 0x145 */ char EntryFile[40];
+    /* 0x145 */ uint8_t padEntryFile[40]; // was EntryFile (the area name picture), removed from Levels.txt: the name is drawn as text
     /* 0x16D */ uint8_t pad0x16D; // alignment pad before wszLevelName
     /* 0x16E */ uint16_t wszLevelName[40];
     /* 0x1BE */ uint16_t wszLevelWarp[40];
@@ -2097,17 +2097,83 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LevelsTxt {
     /* 0x21D */ uint8_t field_0x21d;
     /* 0x21E */ uint8_t field_0x21e;
     /* 0x21F */ uint8_t field_0x21f;
+    // redivivus: monsters that spawn instead of another monster in this level (MonReplaceNFrom is replaced by MonReplaceNTo), -1 = unused. Matched against
+    // the BaseId of the monster that is going to be spawned.
+    /* 0x220 */ short MonReplaceFrom[4];
+    /* 0x228 */ short MonReplaceTo[4];
+    // redivivus: monsters that only spawn in this level by night (NocMon, time of day period 2) or by day (DiuMon, the other periods), on top of the
+    // always awake mon list. The lists end at the first negative id. RespawnTime is the average number of seconds before a group that is missing from
+    // a room that no player is near is rolled again, 0 = never. nValidNocMonCount and nValidDiuMonCount are counted when the table is loaded.
+    /* 0x230 */ short NocMon[8];
+    /* 0x240 */ short DiuMon[8];
+    /* 0x250 */ int RespawnTime;
+    /* 0x254 */ uint8_t nValidNocMonCount;
+    /* 0x255 */ uint8_t nValidDiuMonCount;
+    // The same two pools for Nightmare and Hell (nNocMon, nDiuMon), like nmon does for mon.
+    /* 0x256 */ short nNocMon[8];
+    /* 0x266 */ short nDiuMon[8];
+    /* 0x276 */ uint8_t nValidNNocMonCount;
+    /* 0x277 */ uint8_t nValidNDiuMonCount;
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2LevelsTxt
 #ifndef D2_DEFINED_D2LvlMazeTxt
 #define D2_DEFINED_D2LvlMazeTxt
+#define D2_MAZESEED_LEGACY 0 // the original per-LevelType routine
+#define D2_MAZESEED_PLAIN 1 // one room, rooms are attached at random until the level has Rooms of them
+#define D2_MAZESEED_GRID 2 // a GridSize x GridSize grid of rooms first, then as PLAIN
+#define D2_MAZESEED_HUB 3 // the start room gets one arm in each direction of HubArms, then as PLAIN. ArmPath is the moves of an arm relative to its
+                          // heading, separated by blanks: a digit 0 to 3 adds a room in that direction (0 = the heading) to the room last added and
+                          // continues from it; a digit in parentheses adds a side room to the room last added without moving on, e.g. "0 0 3 (0) 1 2"
+#define D2_MAZETHEME_NONE 0 // rooms pick their file like any other room
+#define D2_MAZETHEME_ARM_ROTATED 1 // every room of arm k gets the file (k + a random offset) % ThemeCount
+#define D2_MAZETHEME_ARM_FIXED 2 // every room of arm k gets the file k % ThemeCount
+#define D2_MAZETHEME_ROOM_RANDOM 3 // every room gets a random file below ThemeCount
+// lvlmaze.txt SpecialNPreset: the first of four consecutive LvlPrest Defs, one for each dead-end shape (openings 1, 2, 4, 8) of the type's room
+// block, that replace a dead-end room of that shape. SpecialNFile -1 = any of its files. SpecialNChance 0 to 100. SpecialNSide: the shape that is
+// replaced, 1, 2, 4 or 8, 0 = a random one. Preset 0 = slot unused.
+D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlMazeSpecialStrc {
+    /* 0x00 */ int Preset;
+    /* 0x04 */ int File;
+    /* 0x08 */ int Chance;
+    /* 0x0C */ int Side;
+}; D2_PACKED_END
+// lvlmaze.txt MergeNPreset: a LvlPrest Def of twice the room size that replaces a block of rooms that have their plain preset (a room with a special preset
+// is never merged). MergeNShape: 1 = 2 rooms along x, 2 = 2 rooms along y, 3 = 2 x 2 rooms. MergeNOpen: the openings of the block to rooms outside it, bit
+// 2 * d + k for the opening on side d (0 = -x, 1 = -y, 2 = +x, 3 = +y) next to the k-th cell of that side counted along y (sides 0, 2) or x (sides 1, 3); the
+// block is only merged if its connections to the outside are exactly these. MergeNFile -1 = any file. MergeNChance 0 to 100. MergeNMax: most merges, 0 = no limit.
+#define D2_MAZE_MERGE_SLOTS 4
+D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlMazeMergeStrc {
+    /* 0x00 */ int Preset;
+    /* 0x04 */ int Shape;
+    /* 0x08 */ int Open;
+    /* 0x0C */ int File;
+    /* 0x10 */ int Chance;
+    /* 0x14 */ int Max;
+}; D2_PACKED_END
 D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlMazeTxt {
     /* 0x00 */ eD2LevelId Level; // ID from D2LevelsTxt
     /* 0x04 */ int Rooms[3]; // the minimum number of .ds1 map sections that will make up the maze in Normal, Nightmare and Hell difficulties.
     /* 0x10 */ int SizeX; // The size in the X\Y direction of any component ds1 map section.
     /* 0x14 */ int SizeY; // The size in the X\Y direction of any component ds1 map section.
     /* 0x18 */ int Merge; // Possibly related to how adjacent .ds1s are connected with each other, but what the different values are for is unknown.
-}; D2_PACKED_END
+    // Redivivus: data-driven maze generation. With Seed 0 the level is built by the original per-LevelType routine, and none of the columns below is read.
+    /* 0x1C */ int Seed; // D2_MAZESEED_*
+    /* 0x20 */ int GridSize; // Seed GRID: grid dimension, 0 = 2
+    /* 0x24 */ int HubPreset; // Seed HUB: LvlPrest Def of the start room, 0 = picked from its openings like any other room
+    /* 0x28 */ int HubArms; // Seed HUB: bit mask of the directions (1, 2, 4, 8) that get an arm
+    /* 0x2C */ int HubPreset2; // Seed HUB: if not 0, the hub is HubPreset2 with HubArms2 instead of HubPreset with HubArms, one time in two
+    /* 0x30 */ int HubArms2;
+    /* 0x34 */ char ArmPath[96]; // Seed HUB: the shape of an arm, see D2_MAZESEED_HUB
+    /* 0x94 */ int ThemeCount; // number of themes (picked files) the arms are divided between
+    /* 0x98 */ int ThemeMode; // D2_MAZETHEME_*
+    /* 0x9C */ int HubFile; // 1-based file the hub is forced to, 0 = leave it
+    /* 0xA0 */ int ThemeLeaves; // 1: the side rooms of an arm get its theme too
+    /* 0xA4 */ int VariantDiv; // one room in VariantDiv has its variant preset (at least VariantMin of them), 0 = no variants
+    /* 0xA8 */ int VariantMin;
+    /* 0xAC */ D2LvlMazeSpecialStrc Special[6]; // dead-end rooms that are replaced by a special room (waypoint, boss, stairs...)
+    /* 0x10C */ D2LvlMazeMergeStrc Merged[D2_MAZE_MERGE_SLOTS]; // blocks of rooms that are merged into one bigger room
+}; // 0x10C + 4 * 0x18 = 0x16C bytes
+D2_PACKED_END
 #endif // D2_DEFINED_D2LvlMazeTxt
 #ifndef D2_DEFINED_D2LvlPrestTxt
 #define D2_DEFINED_D2LvlPrestTxt
@@ -2129,8 +2195,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlPrestTxt {
     /* 0x038 */ int Pops;
     /* 0x03C */ int PopPad;
     /* 0x040 */ int Files;
-    /* 0x044 */ char File[6][60];
-    /* 0x1AC */ int Dt1Mask;
+    /* 0x044 */ char File[8][60]; // redivivus: was 6 files
+    /* 0x224 */ int Dt1Mask;
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2LvlPrestTxt
 #ifndef D2_DEFINED_D2LvlLightTxt
@@ -2247,7 +2313,15 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LvlTypesTxt {
     /* 0x782 */ uint8_t field_0x782;
     /* 0x783 */ uint8_t field_0x783;
     /* 0x784 */ int Expansion;
+    // Redivivus: maze levels of this type (see lvlmaze.txt)
+    /* 0x788 */ int MazePresetBase; // first LvlPrest Def of the type's room block, a room's openings (1-15) are added to it. 0 = the built-in value of the type
+    /* 0x78C */ int MazeVariantOffset; // distance from a room's Def to its variant Def, 0 = the built-in 15
+    /* 0x790 */ char szMazeHook[32]; // none, barracks_gate or river_of_flame
+    /* 0x7B0 */ int nMazeHook; // D2_MAZEHOOK_*, from szMazeHook
 }; D2_PACKED_END
+#define D2_MAZEHOOK_NONE 0
+#define D2_MAZEHOOK_BARRACKS_GATE 1 // the level is aligned to the Outer Cloister gate
+#define D2_MAZEHOOK_RIVER_OF_FLAME 2 // the level is joined to the Chaos Sanctuary
 #endif // D2_DEFINED_D2LvlTypesTxt
 #ifndef D2_DEFINED_D2LvlTypeTileLibrariesStrc
 #define D2_DEFINED_D2LvlTypeTileLibrariesStrc
@@ -7863,7 +7937,22 @@ struct D2SuperUniquesTxt {
     /* 0x2C */ short TC[3];
     /* 0x32 */ uint8_t field_0x32;
     /* 0x33 */ uint8_t field_0x33;
-};
+    // Redivivus: what the super unique does when it spawns (this used to be a switch on hcIdx in SPAWN_UniqueMonster)
+    /* 0x34 */ short SpawnState[2];  // States.txt states set on the unit (0 = none)
+    /* 0x38 */ int AiFunc;           // AI function id attached on spawn (0 = none)
+    /* 0x3C */ int SpawnRadius;      // Spawn1-5: radius around the boss
+    /* 0x40 */ int SpawnFlags;       // Spawn1-5: SpawnMonsterAtUnit flags
+    /* 0x44 */ char SpawnOwner;      // D2_SUPERUNIQUE_SPAWN_*
+    /* 0x45 */ char QuestSpawn;      // fire QUEST_OnUniqueMonsterSpawned
+    /* 0x46 */ char SpawnResolve;    // Spawn1-5 classes are mapped through the room's level monsters (GetMonsterBaseId)
+    /* 0x47 */ uint8_t field_0x47;
+    /* 0x48 */ int SpawnClass[5];    // MonStats class of each spawn group (-1 = unused)
+    /* 0x5C */ int SpawnMin[5];      // group size; the roll uses the boss's seed when SpawnMax > SpawnMin
+    /* 0x70 */ int SpawnMax[5];
+}; // 0x84 bytes
+#define D2_SUPERUNIQUE_SPAWN_LOOSE 0          // each spawn is an independent monster
+#define D2_SUPERUNIQUE_SPAWN_MINIONS 1        // spawns are minions of the boss
+#define D2_SUPERUNIQUE_SPAWN_MINIONS_LEADER 2 // minions, and the boss first marks itself as a minion leader
 #endif // D2_DEFINED_D2SuperUniquesTxt
 #ifndef D2_DEFINED_D2TileLibraryEntryStrc
 #define D2_DEFINED_D2TileLibraryEntryStrc
@@ -8417,6 +8506,8 @@ struct D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId);
 // The lvloutdoorfill.txt rows (redivivus addition), in file order.
 int32_t __fastcall TXT_LvlOutdoorFill_GetCount();
 struct D2LvlOutdoorFillTxt * __fastcall TXT_LvlOutdoorFill_GetLine(int32_t nIndex);
+// The monster to spawn instead of nMonster (a BaseId) in level nLevelId, from the MonReplace columns of Levels.txt (redivivus addition); -1 when none applies.
+int32_t __fastcall TXT_LvlMonReplace_Find(int32_t nLevelId, int32_t nMonster);
 uint8_t __stdcall LEVEL_CanHaveRain(eD2LevelId eLevel);
 uint8_t __stdcall LVLTBLS_GetNoPer(uint32_t nLevelId);
 uint8_t __stdcall LEVEL_CanHaveMud(eD2LevelId eLevel);
@@ -8628,6 +8719,7 @@ int32_t __stdcall DRLGENV_GetPeriodOfDayFromAct(struct D2DrlgActStrc * pDrlgAct,
 int32_t __stdcall DRLGENV_GetCycleIndexFromAct(struct D2DrlgActStrc * pDrlgAct);
 // Sets the time-of-day state (nIndex 0–5, nAngle ticks) and eclipse flag in the act's D2DrlgEnvironmentStrc, then updates ambient light intensity and color. Selects ENVIRONMENTDATA1 or ENVIRONMENTDATA2 based on bEclipse. Applies Act 4-specific global light color override. Halts with an internal error if nIndex or nAngle are out of range.
 void __stdcall DRLGENV_InitializeEnvironment(struct D2DrlgActStrc * pDrlgAct, struct D2RoomStrc * pRoom, int32_t nIndex, int32_t nAngle, BOOL bEclipse);
+void __stdcall DRLGENV_SetNight(struct D2DrlgActStrc * pDrlgAct, struct D2RoomStrc * pRoom);
 void __stdcall DRLGENV_GetCycleIndex_Ticks_EclipseFromAct(struct D2DrlgActStrc * pDrlgAct, int * pTimeIndex, int * pTicks, BOOL * pEclipse);
 void __stdcall DRLGENV_TaintedSunBegin(struct D2DrlgActStrc * pDrlgAct);
 void __stdcall DRLGENV_TaintedSunEnd(struct D2DrlgActStrc * pDrlgAct);
@@ -9320,6 +9412,7 @@ void __stdcall STATLIST_RecalcAfterRemove(struct D2UnitStrc * pUnit);
 void __stdcall UpdateResourceStats(struct D2UnitStrc * pUnit);
 // After a gem/rune is socketed into pUnit2 (worn by pUnit), recalculates all op=6/7 dependent stats on pUnit. Iterates pUnit2's full stat list, finds stats with op-dependent cross-references (opStat1/2/3), recalculates their combined values, and writes them back via STATLIST_SetFullStatValue.
 void __stdcall ItemUpdateStatsAfterSocketing(struct D2UnitStrc * pUnit, struct D2UnitStrc * pUnit2);
+void __stdcall STATLIST_RecalcTimeStats(struct D2UnitStrc * pUnit);
 void __stdcall STATLIST_RemoveAndRecalc(struct D2UnitStrc * pUnit, struct D2StatListExStrc * pStatListEx);
 void __stdcall STATLIST_RemoveFromOwnerAndRecalc(struct D2UnitStrc * pOwner, struct D2UnitStrc * pUnit);
 void __stdcall STATLIST_SetItemStatActive(struct D2UnitStrc * pUnit, struct D2UnitStrc * pItem, int32_t bActive);

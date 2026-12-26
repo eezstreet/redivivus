@@ -1940,6 +1940,21 @@ int __fastcall DRLGPLACE_ACT1_ValidatePlacementList2WithGap(D2DrlgLevelPlacement
       } while (i < nIndexMax);
     }
 
+    // redivivus: the graveyard needs a long enough stretch of its parent's edge, or the border has no room to open an exit
+    if (ACT1_D2DrlgLevelData2.aEntry[nIndexMax].neD2LevelId == eD2LevelId::LEVEL_BurialGrounds && nPrevId >= 0) {
+      const D2DrlgCoordsStrc* pOwn = &pLevelUnknown->aCoordsAndSize[nIndexMax];
+      const D2DrlgCoordsStrc* pParent = &pLevelUnknown->aCoordsAndSize[nPrevId];
+      const int nOwnEndX = pOwn->WorldPosition.x + pOwn->WorldSize.x;
+      const int nParentEndX = pParent->WorldPosition.x + pParent->WorldSize.x;
+      const int nOwnEndY = pOwn->WorldPosition.y + pOwn->WorldSize.y;
+      const int nParentEndY = pParent->WorldPosition.y + pParent->WorldSize.y;
+      const int nOverlapX = (nOwnEndX < nParentEndX ? nOwnEndX : nParentEndX) - (pOwn->WorldPosition.x > pParent->WorldPosition.x ? pOwn->WorldPosition.x : pParent->WorldPosition.x);
+      const int nOverlapY = (nOwnEndY < nParentEndY ? nOwnEndY : nParentEndY) - (pOwn->WorldPosition.y > pParent->WorldPosition.y ? pOwn->WorldPosition.y : pParent->WorldPosition.y);
+      if ((nOverlapX > nOverlapY ? nOverlapX : nOverlapY) < 32) {
+        return 0;
+      }
+    }
+
     // redivivus: the graveyard may not share a side of its parent with another child of that parent
     if (ACT1_D2DrlgLevelData2.aEntry[nIndexMax].neD2LevelId == eD2LevelId::LEVEL_BurialGrounds) {
       for (int nSibling = 0; nSibling < 15; nSibling++) {

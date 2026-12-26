@@ -743,8 +743,8 @@ eD2LevelId __fastcall DRLGWARP_GetWarpDestinationLevel(D2RoomExStrc * pRoomEx, e
     D2LvlWarpTxt* pRoomExDest;
     D2RoomStrc* pRoom = DRLGWARP_GetWarpDestinationRoom(pRoomEx, eLevel, &pOrth, &pRoomExDest);
     if (!pRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x25c);
-      exit(-1);
+      // Redivivus: a warp whose room holds no link node for it (a warp placed across a room edge, or a level whose far side has no matching marker) has no known destination. The caller shows no name, rather than halting.
+      return eD2LevelId::LEVEL_None;
     } else {
       D2RoomExStrc* pDestRoomEx;
       pDestRoomEx = DUNGEON::Dungeon::GetRoomExFromRoom(pRoom);
@@ -1124,6 +1124,17 @@ void __stdcall DRLGROOMEX_LinkNearRoomsByVis(D2PoolManagerStrc * pMemory, D2Room
     D2DrlgLevelStrc* pDstLevel = GetLevelAndAlloc(pSrcLevel->pDrlg, static_cast<int>(dstLevelId));
     int* pDstVisArray = DRLGWARP_GetVisArrayFromLevelId(pSrcLevel->pDrlg, dstLevelId);
     int warpDestLevel = DrlgWarp::DRLGWARP_GetWarpDestinationFromArray(pSrcLevel, srcVisSlot);
+    { // TEMP TRACE (remove)
+      static int gnTempLink;
+      if (gnTempLink < 200) {
+        FILE* pTempFile = fopen("drlg_trace.txt", "a");
+        if (pTempFile) {
+          fprintf(pTempFile, "LinkByVis src=%d slot=%d dst=%d warpDest=%d dstHasRooms=%d roomPos=%d,%d\n", (int)srcLevelId, (int)srcVisSlot, (int)dstLevelId, warpDestLevel, pDstLevel->pRoomExFirst ? 1 : 0, (int)pRoomEx->sCoords.WorldPosition.x, (int)pRoomEx->sCoords.WorldPosition.y);
+          fclose(pTempFile);
+        }
+        gnTempLink++;
+      }
+    }
     if (!pDstLevel->pRoomExFirst) {
       D2Common::Drlg::InitLevel(pDstLevel);
     }

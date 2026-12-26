@@ -504,6 +504,32 @@ static void DRLG_ApplyRoomExStateFlags(D2DrlgLevelStrc * pLevel) {
     }
 }
 
+// TEMP TRACE (remove): appends one line to drlg_trace.txt in the working directory.
+static void DRLG_TempTrace(const char * szWhat, D2DrlgLevelStrc * pLevel) {
+    FILE* pFile = fopen("drlg_trace.txt", "a");
+    if (!pFile) {
+      return;
+    }
+
+    int nRooms = 0;
+    for (D2RoomExStrc* pRoomEx = pLevel->pRoomExFirst; pRoomEx; pRoomEx = pRoomEx->pRoomExNext) {
+      nRooms++;
+    }
+
+    if (pLevel->eD2LevelId == 7 && szWhat[0] == 'I' && szWhat[10] == 'b') {
+      void* apFrames[10];
+      const unsigned short nFrames = RtlCaptureStackBackTrace(1, 10, apFrames, nullptr);
+      fprintf(pFile, "  STACK base=%p:", (void*)GetModuleHandleA(nullptr));
+      for (unsigned short i = 0; i < nFrames; ++i) {
+        fprintf(pFile, " %p", apFrames[i]);
+      }
+      fprintf(pFile, "\n");
+    }
+
+    fprintf(pFile, "%s level=%d type=%d rooms=%d warpEntries=%d pos=%d,%d size=%d,%d\n", szWhat, pLevel->eD2LevelId, pLevel->eDrlgType, nRooms, pLevel->sWarpCoordinates.nEntriesCount, (int)pLevel->sCoordinatesAndSize.WorldPosition.x, (int)pLevel->sCoordinatesAndSize.WorldPosition.y, (int)pLevel->sCoordinatesAndSize.WorldSize.x, (int)pLevel->sCoordinatesAndSize.WorldSize.y);
+    fclose(pFile);
+}
+
 // Iterates all RoomEx entries in pDrlgLevelStrc to compute and store warp entry-point world coordinates. For each room bearing a warp flag, calls DRLGWARP_GetWarpDestinationFromArray to resolve destination, then records the room center (transformed to world space via CoordsRoomToWorld) into sWarpCoordinates.anX/anY. Returns the last resolved destination level ID.
 static void DRLGWARP_InitLevelWarpCoordinates(D2DrlgLevelStrc * pDrlgLevelStrc) {
     int32_t* pY;
@@ -537,6 +563,11 @@ static void DRLGWARP_InitLevelWarpCoordinates(D2DrlgLevelStrc * pDrlgLevelStrc) 
       if (foundWarpRoom) {
         record_warp_coords:
         destLevelId = pDrlgLevelStrc->sWarpCoordinates.nEntriesCount;
+        if (destLevelId >= 9) { // TEMP TRACE (remove): the arrays hold 9 entries
+          DRLG_TempTrace("WARP OVERFLOW", pDrlgLevelStrc);
+          foundWarpRoom = 0;
+          continue;
+        }
         pWarpX = pDrlgLevelStrc->sWarpCoordinates.anX + destLevelId;
         pY = pDrlgLevelStrc->sWarpCoordinates.anY + destLevelId;
         *pWarpX = pRoomEx->sCoords.WorldSize.x / 2 + pRoomEx->sCoords.WorldPosition.x;
@@ -553,6 +584,7 @@ static void DRLGWARP_InitLevelWarpCoordinates(D2DrlgLevelStrc * pDrlgLevelStrc) 
 // Initializes a level's seed and dispatches generation based on eDrlgType (maze / preset / outdoor). Always runs InitRelated and initializes warp coordinates after generation.
 // 1.14d mac: 0014c664 D2Common::Drlg::Drlg::InitLevel
 void __stdcall InitLevel(D2DrlgLevelStrc * pLevel) {
+    DRLG_TempTrace("InitLevel begin", pLevel); // TEMP TRACE (remove)
     Seed::InitSeed_Param_666(&pLevel->sSeed, pLevel->pDrlg->dwStartSeed + pLevel->eD2LevelId);
     int drlgType = pLevel->eDrlgType;
     switch (drlgType) {
@@ -566,6 +598,7 @@ void __stdcall InitLevel(D2DrlgLevelStrc * pLevel) {
           Preset::DRLGPRESET_InitializeRoomEx(pLevel);
           DRLG_ApplyRoomExStateFlags(pLevel);
           DRLGWARP_InitLevelWarpCoordinates(pLevel);
+          DRLG_TempTrace("InitLevel end", pLevel); // TEMP TRACE (remove)
           return;
         }
       case 3:
@@ -573,6 +606,7 @@ void __stdcall InitLevel(D2DrlgLevelStrc * pLevel) {
           Outdoors::DRLGOUTDOOR_GenerateLevel(pLevel);
           DRLG_ApplyRoomExStateFlags(pLevel);
           DRLGWARP_InitLevelWarpCoordinates(pLevel);
+          DRLG_TempTrace("InitLevel end", pLevel); // TEMP TRACE (remove)
           return;
         }
     }
@@ -730,6 +764,12 @@ int __fastcall GetRoomByCoordsByLevel(D2DrlgStrc * pDrlg, int32_t nX, int32_t nY
 eAct __stdcall GetActNoFromLevelNumber(eD2LevelId eLevel) {
     // Static local variables (originally global data)
     static int aActTownLevelId[6] = { 0x1, 0x28, 0x4b, 0x67, 0x6d, 0x400 }; D2_STATIC_GUARD(aActTownLevelId, "D2Common::Drlg::GetActNoFromLevelNumber::aActTownLevelId");
+
+    // Redivivus: the act of a level comes from the Act column of Levels.txt, so that levels added after the last vanilla one (the Act 1 cellars) belong to the right act. For every level of the original game the column agrees with the town thresholds below.
+    D2LevelsTxt* pLevelsTxt = DATATBLS::LvlTbls::TXT_Levels_GetLine(eLevel);
+    if (pLevelsTxt && pLevelsTxt->Act >= 0 && pLevelsTxt->Act <= 4) {
+      return (eAct)pLevelsTxt->Act;
+    }
 
     int i = 1;
     do {
@@ -922,6 +962,7 @@ D2DrlgLevelStrc * __fastcall DRLGACTMISC_AllocDrlgLevel(D2DrlgStrc * pDrlg, eD2L
 
     pLevel->pLevelNext = pDrlg->pLevel;
     pDrlg->pLevel = pLevel;
+    DRLG_TempTrace("AllocLevel", pLevel); // TEMP TRACE (remove)
     return pLevel;
 }
 

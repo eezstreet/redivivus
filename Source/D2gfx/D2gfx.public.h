@@ -215,6 +215,7 @@ struct D2HdTextBoxStrc {
     int nCapBaseOffset, nCapHeight;
     int nClipTop, nClipBottom;
     int nClipLeft, nClipRight;  // likewise for columns (the ticker text of a text box cell)
+    int nAlpha;  // 0 = opaque, otherwise 1 to 255: how opaque the text and its shadow are (faded text)
 };
 typedef int (__stdcall *pfnDrawStringHook)(const unsigned short* wsz, int nX, int nY, int nWidth, int nPalette, int bCenter, int nFont, int nLineStep, const D2HdTextBoxStrc* pBox);
 void __stdcall D2GFX_SetDrawStringHook(pfnDrawStringHook pfnHook);

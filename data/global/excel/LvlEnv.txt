@@ -5,8 +5,8 @@ Act 1 - Wilderness 1	2	1				1		1	1
 Act 1 - Wilderness 2	3	1				1		1	1												
 Act 1 - Wilderness 3	4	1				1		1	1												
 Act 1 - Wilderness 4	5	1				1		1	1												
-Act 1 - Wilderness 5	6	1				1		1	1					20	170	195	170	70	90	85	0
-Act 1 - Wilderness 6	7	1				1		1	1					35	205	215	228	90	100	85	0
+Act 1 - Wilderness 5	6	1				1		1	1					20	170	195	170	70	90	85	1
+Act 1 - Wilderness 6	7	1				1		1	1					35	205	215	228	90	100	85	1
 Act 1 - Cave 1	8				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
 Act 1 - Cave 2	9				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
 Act 1 - Cave 3	10				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
@@ -16,7 +16,7 @@ Act 1 - Cave 2 Treasure	13				1		1	1	1		255	255	255
 Act 1 - Cave 3 Treasure	14				1		1	1	1		255	255	255								
 Act 1 - Cave 4 Treasure	15				1		1	1	1		255	255	255								
 Act 1 - Cave 5 Treasure	16				1		1	1	1		255	255	255								
-Act 1 - Graveyard	17	1				1		1	1					25	170	180	175	60	100	85	0
+Act 1 - Graveyard	17	1				1		1	1					25	170	180	175	60	100	85	1
 Act 1 - Crypt 1 A	18				1		1	1	1		255	255	255	18	150	165	155	45	80	70	0
 Act 1 - Crypt 2 A	19				1		1	1	1		255	255	255	18	150	165	155	45	80	70	0
 Act 1 - Tower 2	20				1		1	1	1		255	255	255								
@@ -136,3 +136,17 @@ Act 5 - Pandemonium 1	133				1		1	1	1		255	255	255
 Act 5 - Pandemonium 2	134			1		1		1	1	40	255	255	255								
 Act 5 - Pandemonium 3	135							1	1	120	255	255	255								
 Act 5 - Pandemonium Finale	136	1				1		1	1												
+Act 1 - Blood Moor Cellar	137				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Cold Plains Cellar	138				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Stony Field Cellar	139				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Dark Wood Cellar	140				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Black Marsh Cellar	141				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Tamoe Highland Cellar	142				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Mass Grave	143				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Blood Moor Cellar Cave	144				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Cold Plains Cellar Cave	145				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Stony Field Cellar Cave	146				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Dark Wood Cellar Cave	147				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Black Marsh Cellar Cave	148				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Tamoe Highland Cellar Cave	149				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0
+Act 1 - Cold Plains Cellar Cave 2	150				1		1	1	1		255	255	255	14	150	160	150	45	80	70	0

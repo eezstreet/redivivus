@@ -35,12 +35,12 @@ void __fastcall TXT_AllocTxt_overlay(D2PoolManagerStrc * pMemory) {
       {"overlay", eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTable.pTxtOverlayLink},
       {"Filename", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x40, 2, 0},
       {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x42, 0},
-      {"Frames", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
+      {"Frames", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0}, //@ The number of frames of the overlay animation.
       {"PreDraw", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x48, 0},
       {"1ofN", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
-      {"Dir", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0},
-      {"Open", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x51, 0},
-      {"Beta", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x52, 0},
+      {"Dir", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0}, //@ The number of directions of the overlay animation.
+      {"Open", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x51, 0}, //@ 1 = the overlay is opened by the game (the first frames of it are played when the overlay starts). (Described from the data, not verified in the game code.)
+      {"Beta", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x52, 0}, //@ 1 = the overlay is only used in the beta of the game. (Described from the data, not verified in the game code.)
       {"Xoffset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0},
       {"Yoffset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x58, 0},
       {"Height1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},

@@ -2964,6 +2964,7 @@ void __fastcall D2COMP_AllocTxt_Items(D2PoolManagerStrc * pMemory) {
     static uint32_t nD2CompArmorSize; D2_STATIC_GUARD_BSS(nD2CompArmorSize, "D2Win::Src::D2Comp::D2COMP_AllocTxt_Items::nD2CompArmorSize");
     static uint32_t nD2CompMiscSize; D2_STATIC_GUARD_BSS(nD2CompMiscSize, "D2Win::Src::D2Comp::D2COMP_AllocTxt_Items::nD2CompMiscSize");
 
+    //@binfile - (the client reads a part of the columns of the item files, which the tables of D2Common describe)
     D2BinFieldInputStrc pBinItems[12] = {
       {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xf6, 0},
       {"type", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 0x11e, &gnItemTypesCacheHandle},
@@ -3942,6 +3943,7 @@ void __stdcall D2COMP_AllocTxt_EverythingItems() {
 
     gbD2CompItemsAllocated = 1;
     memset(gaCompCharacterCompositeItems, 0, sizeof(gaCompCharacterCompositeItems));
+    //@binfile - (the client reads a part of the columns of ItemTypes.txt, which the table of D2Common describes)
     D2BinFieldInputStrc aItemTypesFieldDefs[24] = {
       {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0, &gnItemTypesCacheHandle},
       {"equiv1", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 4, &gnItemTypesCacheHandle},
@@ -3971,6 +3973,7 @@ void __stdcall D2COMP_AllocTxt_EverythingItems() {
     gnItemTypesCacheHandle = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\Src\\D2Comp.cpp", 0xacb);
     gpItemTypesTxt = (D2ItemTypesTxt*)LoadTxt(D2WinArchive::ReturnZero(), "itemtypes", aItemTypesFieldDefs, &gnD2CompCompressionBufferSize, 0xe4);
 
+    //@binfile - (HitClass.txt is described by the table of D2Common)
     D2BinFieldInputStrc aHitClassFieldDefs[2] = {
       {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0, &gnHitClassTxtLinkHandle},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}

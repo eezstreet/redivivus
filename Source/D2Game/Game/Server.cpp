@@ -1063,6 +1063,9 @@ void __fastcall UpdateActEnvironments(::SGAMEDATA * pGame) {
             pPlayerUnit_lcl = Clients::CLIENTS_GetControlUnit(pClient, 0);
             if (pPlayerUnit_lcl) {
               ITEMS::ItemMode::UpdatePlayerItemState(pGame, pPlayerUnit_lcl, 1);
+              if (pClient->nAct == nActIndex) {
+                D2Common::Stats::StatsEx::STATLIST_RecalcTimeStats(pPlayerUnit_lcl);
+              }
               if (pClient->ConnectionState == 4 && pClient->nAct == nActIndex) {
                 SCmd::NET_D2GS_SERVER_Send_0x53_ACTTIMEOFDAY(pClient, &packet0x53);
               }
@@ -1106,6 +1109,9 @@ void __fastcall ServerGameLoop(::SGAMEDATA * pGame) {
     Clients::FreePendingDrlgDeletes(pGame);
     /* Every 12 frames */ if (!(pGame->dwGameFrame % 0xc)) {
       CleanupIdleRooms(pGame);
+    }
+    /* redivivus: every 100 frames */ if (!(pGame->dwGameFrame % 100)) {
+      Monsters::Spawn::MONSTER_TrickleRespawn(pGame);
     }
     /* Every 11 frames */ if (!(pGame->dwGameFrame % 0xb)) {
       GAME_FreeActDungeons(pGame);

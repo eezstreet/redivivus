@@ -87,7 +87,7 @@ static D2AutoMapLvlTbls * pAutoMapLvlTbls = 0; D2_STATIC_GUARD(pAutoMapLvlTbls, 
 
 namespace D2Common::DATATBLS::LvlTbls {
 
-// Builds the 142-column field-descriptor table for Levels.txt (palette/act/teleport flags, monster levels and densities per difficulty, object groups/probabilities, the mon/nmon/umon/cmon spawn lists and their counts, themes, sound env, waypoint, and the LevelName/LevelWarp/EntryFile strings) and compiles it into sgtDataTable.pTxtLevels via CompileTxt (row stride 0x220). Halts via Fog ErrorManager if more than 0x3ff levels. Post-compile per level row: converts LevelName/LevelWarp keys to wide strings via the string table, and counts the populated entries in the mon/nmon/umon lists (terminated by a negative id, max 0x19), storing the three counts in bytes preceding the mon array. __fastcall, pMemory = data-table pool. Called once at data-table load.
+// Builds the 141-column field-descriptor table for Levels.txt (palette/act/teleport flags, monster levels and densities per difficulty, object groups/probabilities, the mon/nmon/umon/cmon spawn lists and their counts, themes, sound env, waypoint, and the LevelName/LevelWarp/EntryFile strings) and compiles it into sgtDataTable.pTxtLevels via CompileTxt (row stride 0x220). Halts via Fog ErrorManager if more than 0x3ff levels. Post-compile per level row: converts LevelName/LevelWarp keys to wide strings via the string table, and counts the populated entries in the mon/nmon/umon lists (terminated by a negative id, max 0x19), storing the three counts in bytes preceding the mon array. __fastcall, pMemory = data-table pool. Called once at data-table load.
 // 1.14d mac: 00144de6
 void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
     uint16_t* pWVar2;
@@ -95,18 +95,18 @@ void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
     short int* pMonEntry;
     int iLevelIdx;
     size_t nWideCharBufLen;
-    D2BinFieldInputStrc levels[135] = {
+    D2BinFieldInputStrc levels[] = {
       {"Id", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0, 0},
       {"Pal", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 2, 0},
       {"Act", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 3, 0},
       {"Teleport", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 4, 0},
       {"WarpDist", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
-      {"MonLvl1", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x10, 0},
-      {"MonLvl2", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x12, 0},
-      {"MonLvl3", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x14, 0},
-      {"MonLvl1Ex", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x16, 0},
-      {"MonLvl2Ex", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x18, 0},
-      {"MonLvl3Ex", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x1a, 0},
+      {"MonLvl1", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x10, 0}, //@ The level of the monsters in Normal difficulty, in Classic mode.
+      {"MonLvl2", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x12, 0}, //@ The level of the monsters in Nightmare difficulty, in Classic mode.
+      {"MonLvl3", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x14, 0}, //@ The level of the monsters in Hell difficulty, in Classic mode.
+      {"MonLvl1Ex", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x16, 0}, //@ The level of the monsters in Normal difficulty, in Expansion mode.
+      {"MonLvl2Ex", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x18, 0}, //@ The level of the monsters in Nightmare difficulty, in Expansion mode.
+      {"MonLvl3Ex", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x1a, 0}, //@ The level of the monsters in Hell difficulty, in Expansion mode.
       {"MonDen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
       {"MonDen(N)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
       {"MonDen(H)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
@@ -229,10 +229,50 @@ void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
       {"Waypoint", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xe4, 0},
       {"LevelName", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x27, 0xf5, 0},
       {"LevelWarp", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x27, 0x11d, 0},
-      {"EntryFile", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x27, 0x145, 0},
+      {"MonReplace1From", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x220, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that is replaced in this level (matched against the BaseId of the monster that is going to spawn, so all of its variants are replaced). | ref monstats.Id
+      {"MonReplace1To", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x228, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ The monster that spawns instead of MonReplace1From. | ref monstats.Id
+      {"MonReplace2From", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x222, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"MonReplace2To", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x22a, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"MonReplace3From", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x224, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"MonReplace3To", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x22c, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"MonReplace4From", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x226, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"MonReplace4To", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x22e, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"NocMon1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x230, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x232, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x234, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x236, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon5", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x238, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon6", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x23a, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon7", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x23c, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"NocMon8", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x23e, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by night (time of day period 2). | ref monstats.Id
+      {"DiuMon1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x240, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x242, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x244, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x246, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon5", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x248, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon6", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x24a, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon7", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x24c, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"DiuMon8", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x24e, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that only spawns here by day (every period but night). | ref monstats.Id
+      {"nNocMon1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x256, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon1 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x258, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon2 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x25a, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon3 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x25c, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon4 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon5", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x25e, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon5 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon6", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x260, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon6 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon7", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x262, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon7 for Nightmare and Hell. | ref monstats.Id
+      {"nNocMon8", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x264, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ NocMon8 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x266, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon1 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x268, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon2 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x26a, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon3 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x26c, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon4 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon5", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x26e, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon5 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon6", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x270, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon6 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon7", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x272, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon7 for Nightmare and Hell. | ref monstats.Id
+      {"nDiuMon8", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x274, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ DiuMon8 for Nightmare and Hell. | ref monstats.Id
+      {"RespawnTime", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x250, 0}, //@ Average seconds before a missing group of rolled monsters reappears in a room no player is near, 0 = never.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    MonsterTbls::sgtDataTable.pTxtLevels = (D2LevelsTxt*)DataTbls::CompileTxt(pMemory, "levels", levels, &MonsterTbls::sgtDataTable.nTxtLevelsSize, 0x220);
+    MonsterTbls::sgtDataTable.pTxtLevels = (D2LevelsTxt*)DataTbls::CompileTxt(pMemory, "levels", levels, &MonsterTbls::sgtDataTable.nTxtLevelsSize, sizeof(D2LevelsTxt));
     if (MonsterTbls::sgtDataTable.nTxtLevelsSize >= 0x400) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 199);
       exit(-1);
@@ -293,6 +333,38 @@ void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
           } while (nMonCount < 0x19);
 
           pDVar1[i].nValidUMonCount = (char)nMonCount;
+          nMonCount = 0;
+          pMonEntry = pDVar1[i].NocMon;
+          while (nMonCount < 8 && *pMonEntry >= 0) {
+            nMonCount++;
+            pMonEntry++;
+          }
+
+          pDVar1[i].nValidNocMonCount = (uint8_t)nMonCount;
+          nMonCount = 0;
+          pMonEntry = pDVar1[i].DiuMon;
+          while (nMonCount < 8 && *pMonEntry >= 0) {
+            nMonCount++;
+            pMonEntry++;
+          }
+
+          pDVar1[i].nValidDiuMonCount = (uint8_t)nMonCount;
+          nMonCount = 0;
+          pMonEntry = pDVar1[i].nNocMon;
+          while (nMonCount < 8 && *pMonEntry >= 0) {
+            nMonCount++;
+            pMonEntry++;
+          }
+
+          pDVar1[i].nValidNNocMonCount = (uint8_t)nMonCount;
+          nMonCount = 0;
+          pMonEntry = pDVar1[i].nDiuMon;
+          while (nMonCount < 8 && *pMonEntry >= 0) {
+            nMonCount++;
+            pMonEntry++;
+          }
+
+          pDVar1[i].nValidNDiuMonCount = (uint8_t)nMonCount;
           iLevelIdx++;
         } while (iLevelIdx < MonsterTbls::sgtDataTable.nTxtLevelsSize);
       }
@@ -402,6 +474,7 @@ eD2LevelId * __fastcall GetPortalLevelArrayFromPortalFlags(uint32_t * pnPortalLe
 // Loads and compiles the leveldefs.txt data table. Builds a stack array of D2BinFieldInputStrc field descriptors mapping each leveldefs column (QuestFlag, Layer, SizeX/Y per difficulty, Offset, Depend, DrlgType, LevelType, SubType/Theme/Waypoint/Shrine, Vis0-7, Warp0-7, light RGB/Intensity, Portal, Position, SaveMonsters, LOSDraw) to its struct offset and field type, then calls CompileTxt to parse the file into sgtDataTable.pTxtLevelDefs. Finally calls LVLTBLS_BuildPortalLevelArray to derive the portal-level lookup. Allocates from the supplied D2PoolManagerStrc; one-time table init at startup.
 // 1.14d mac: 001451a8
 void __fastcall TXT_AllocTxt_leveldefs(D2PoolManagerStrc * pMemory) {
+    //@binfile levels
     D2BinFieldInputStrc leveldefs[38] = {
       {"QuestFlag", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"QuestFlagEx", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
@@ -500,7 +573,11 @@ static void __fastcall LVLTBLS_FixPathSlashes(char * szPathPrefix, char * szText
 void __fastcall TXT_AllocTxt_lvltypes(D2PoolManagerStrc * pMemory) {
     int nRowIdx;
     int nFileIdx;
-    D2BinFieldInputStrc lvltypes[35] = {
+    //@enum MazeHook | The special layouts of maze levels.
+    //@value barracks_gate = The level is aligned to the gate of the Outer Cloister
+    //@value river_of_flame = The level is joined to the Chaos Sanctuary
+    //@value (empty) = None
+    D2BinFieldInputStrc lvltypes[38] = {
       {"File 1", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0, 0},
       {"File 2", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x3c, 0},
       {"File 3", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x78, 0},
@@ -534,10 +611,23 @@ void __fastcall TXT_AllocTxt_lvltypes(D2PoolManagerStrc * pMemory) {
       {"File 31", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x708, 0},
       {"File 32", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x744, 0},
       {"Act", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x780, 0},
-      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x784, 0},
+      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x784, 0}, //@ 1 = the level type is only used in Expansion mode.
+      {"MazePresetBase", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x788, 0}, //@ Maze levels: the LvlPrest.txt Def of the first of the 15 rooms of this level type. The Def of a room is this value plus its openings (1 = west, 2 = east, 4 = south, 8 = north). 0 = the built-in value of the level type.
+      {"MazeVariantOffset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x78c, 0}, //@ Maze levels: how far the variant of a room is from the room in LvlPrest.txt. 0 = the built-in value, 15.
+      {"MazeHook", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x790, 0}, //@ Maze levels: a special layout routine for the level type. | enum MazeHook
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    pTxtLvlTypes = (D2LvlTypesTxt*)DataTbls::CompileTxt(pMemory, "lvltypes", lvltypes, &nTxtLvlTypesSize, 0x788);
+    pTxtLvlTypes = (D2LvlTypesTxt*)DataTbls::CompileTxt(pMemory, "lvltypes", lvltypes, &nTxtLvlTypesSize, sizeof(D2LvlTypesTxt));
+    for (nRowIdx = 0; nRowIdx < nTxtLvlTypesSize; nRowIdx++) {
+      D2LvlTypesTxt* pRow = &pTxtLvlTypes[nRowIdx];
+      pRow->nMazeHook = D2_MAZEHOOK_NONE;
+      if (!_stricmp(pRow->szMazeHook, "barracks_gate")) {
+        pRow->nMazeHook = D2_MAZEHOOK_BARRACKS_GATE;
+      } else if (!_stricmp(pRow->szMazeHook, "river_of_flame")) {
+        pRow->nMazeHook = D2_MAZEHOOK_RIVER_OF_FLAME;
+      }
+    }
+
     D2LvlTypesTxt* pCurrentRow = pTxtLvlTypes;
     for (nRowIdx = 0; nRowIdx < nTxtLvlTypesSize; nRowIdx++) {
       D2LvlTypesTxt* pFileEntry;
@@ -600,7 +690,7 @@ void __stdcall LVLTBLS_GetLvlTypeFilename(int32_t nLvlType, int32_t nFileIndex, 
 // 1.14d mac: 0014562f
 void __fastcall TXT_AllocTxt_lvlprest(D2PoolManagerStrc * pMemory, int32_t bLoadDrlgFiles) {
     uint32_t nFileIdx;
-    D2BinFieldInputStrc lvlprest[24] = {
+    D2BinFieldInputStrc lvlprest[26] = {
       {"Def", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"LevelId", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
       {"Populate", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
@@ -622,14 +712,16 @@ void __fastcall TXT_AllocTxt_lvlprest(D2PoolManagerStrc * pMemory, int32_t bLoad
       {"File4", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0xf8, 0},
       {"File5", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x134, 0},
       {"File6", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x170, 0},
-      {"Dt1Mask", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1ac, 0},
-      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
+      {"File7", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x1ac, 0}, //@ The seventh .ds1 map of the preset, if Files is 7 or more. A preset can have up to 8 files.
+      {"File8", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x1e8, 0}, //@ The eighth .ds1 map of the preset, if Files is 8.
+      {"Dt1Mask", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x224, 0},
+      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0}, //@ 1 = the preset is only used in Expansion mode.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    MonsterTbls::sgtDataTable.pTxtLvlPrest = (D2LvlPrestTxt*)DataTbls::CompileTxt(pMemory, "lvlprest", lvlprest, &MonsterTbls::sgtDataTable.nTxtLvlPrestSize, 0x1b0);
+    MonsterTbls::sgtDataTable.pTxtLvlPrest = (D2LvlPrestTxt*)DataTbls::CompileTxt(pMemory, "lvlprest", lvlprest, &MonsterTbls::sgtDataTable.nTxtLvlPrestSize, sizeof(D2LvlPrestTxt));
     if (bLoadDrlgFiles) {
       size_t nAllocSize;
-      nAllocSize = ITEMS::Items::sgptDataTable->nTxtLvlPrestSize * 0x18;
+      nAllocSize = ITEMS::Items::sgptDataTable->nTxtLvlPrestSize * sizeof(D2LvlPrestTxt::File) / sizeof(D2LvlPrestTxt::File[0]) * sizeof(D2DrlgFileStrc*);
       pTxtLvlTbls = (D2DrlgFileStrc**)D2_ALLOC_AT(nAllocSize, ".\\DATATBLS\\LvlTbls.cpp", 0x2a7);
       memset(pTxtLvlTbls, 0, nAllocSize);
     }
@@ -647,7 +739,7 @@ void __fastcall TXT_AllocTxt_lvlprest(D2PoolManagerStrc * pMemory, int32_t bLoad
         for (nFileIdx = 0; nFileIdx < (int)_countof(pRow->File); nFileIdx++) {
           LVLTBLS_FixPathSlashes("DATA\\GLOBAL\\TILES", pRow->File[nFileIdx]);
           if (bLoadDrlgFiles && strlen(pRow->File[nFileIdx]) > 1) {
-            Drlg::Preset::AllocDrlgFile(&pTxtLvlTbls[nRowCount * 6 + nFileIdx], nullptr, pRow->File[nFileIdx]);
+            Drlg::Preset::AllocDrlgFile(&pTxtLvlTbls[nRowCount * _countof(pRow->File) + nFileIdx], nullptr, pRow->File[nFileIdx]);
           }
         }
       }
@@ -663,7 +755,7 @@ void __stdcall TXT_LvlTbls_Free() {
     if (pTxtLvlTbls) {
       D2DrlgFileStrc** pMemoryToFree;
       pMemoryToFree = pTxtLvlTbls;
-      for (i = 0; i < ITEMS::Items::sgptDataTable->nTxtLvlPrestSize * 6; i++) {
+      for (i = 0; i < ITEMS::Items::sgptDataTable->nTxtLvlPrestSize * (int)_countof(D2LvlPrestTxt::File); i++) {
         if (pMemoryToFree[i]) {
           Drlg::Preset::DRLGPRESET_ReleaseDrlgFile(pMemoryToFree + i);
           pMemoryToFree = pTxtLvlTbls;
@@ -699,7 +791,7 @@ D2LvlPrestTxt * __fastcall TXT_LvlPrest_FindLineByLevelId(eD2LevelId eLevel) {
         }
 
         i++;
-        pLevelIdField += 0x6c;
+        pLevelIdField += sizeof(D2LvlPrestTxt) / sizeof(int);
       } while (i < ITEMS::Items::sgptDataTable->nTxtLvlPrestSize);
     }
 
@@ -765,7 +857,21 @@ D2LvlWarpTxt * __fastcall TXT_LvlWarp_Setup(int32_t nWarpId, uint8_t nDirection)
 // Compiles lvlmaze.txt into the global sgpTxtLvlMaze table. Defines 7 integer fields (Level, Rooms, Rooms(N), Rooms(H), SizeX, SizeY, Merge) plus an END sentinel, then calls CompileTxt to parse and store the maze generation parameters for each level.
 // 1.14d mac: 00145a9d
 void __fastcall TXT_AllocTxt_lvlmaze(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc lvlmaze[8] = {
+    //@enum MazeSeed | How a maze level is generated.
+    //@value 0 = The routine of the level type of the original game (the other columns are not read)
+    //@value 1 = One room, and rooms are attached at random until the level has Rooms of them
+    //@value 2 = A grid of GridSize x GridSize rooms first, then as 1
+    //@value 3 = The start room gets an arm in each direction of HubArms, then as 1
+    //@enum MazeThemeMode | How the rooms get a theme (the file of their preset).
+    //@value 0 = They choose like any other room
+    //@value 1 = Every room of arm k has the theme (k + a random number) % ThemeCount
+    //@value 2 = Every room of arm k has the theme k % ThemeCount
+    //@value 3 = Every room has a random theme below ThemeCount
+    //@enum MazeMergeShape | The shape of a block of rooms that is merged.
+    //@value 1 = Two rooms along x (west to east)
+    //@value 2 = Two rooms along y (north to south)
+    //@value 3 = Four rooms, 2 x 2
+    D2BinFieldInputStrc lvlmaze[70] = {
       {"Level", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"Rooms", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
       {"Rooms(N)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
@@ -773,25 +879,87 @@ void __fastcall TXT_AllocTxt_lvlmaze(D2PoolManagerStrc * pMemory) {
       {"SizeX", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
       {"SizeY", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14, 0},
       {"Merge", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18, 0},
+      {"Seed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0}, //@ How the level is generated. | enum MazeSeed
+      {"GridSize", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0}, //@ Seed 2: the size of the grid of rooms, 2 if empty.
+      {"HubPreset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0}, //@ Seed 3: the LvlPrest.txt Def of the start room. Empty = chosen from its openings like any other room. | ref lvlprest.Def
+      {"HubArms", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0}, //@ Seed 3: the arms of the start room, as a sum of the directions: 1 = west, 2 = east, 4 = south, 8 = north.
+      {"HubPreset2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0}, //@ Seed 3: if set, the start room is HubPreset2 with HubArms2 instead of HubPreset with HubArms, one time in two. | ref lvlprest.Def
+      {"HubArms2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0}, //@ Seed 3: the arms of the second start room.
+      {"ArmPath", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x5f, 0x34, 0}, //@ Seed 3: the shape of an arm, as moves separated by blanks. A digit 0 to 3 adds a room in that direction relative to the heading of the arm (0 = straight on, 1 = right, 2 = back, 3 = left) to the room that was added last and continues from it. A digit in parentheses adds a side room to the last room and does not continue from it. Example: 0 0 3 (0) 1.
+      {"ThemeCount", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x94, 0}, //@ The number of themes (files of the preset) that the arms are divided between.
+      {"ThemeMode", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x98, 0}, //@ How the rooms get their theme. | enum MazeThemeMode
+      {"HubFile", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x9c, 0}, //@ The file of the start room, counted from 1. 0 = not forced.
+      {"ThemeLeaves", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xa0, 0}, //@ 1 = the side rooms of an arm get the theme of the arm too.
+      {"VariantDiv", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xa4, 0}, //@ One room in this many has its variant preset instead (at least VariantMin of them). 0 = no variants.
+      {"VariantMin", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xa8, 0}, //@ The least number of rooms that get the variant preset.
+      {"Special1Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xac, 0}, //@ A dead-end room is replaced by a special room (a waypoint, a boss, stairs). This is the first of four LvlPrest.txt Defs, one for each side of the dead end (west, east, south, north). 0 = the slot is not used. | ref lvlprest.Def
+      {"Special1File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xb0, 0}, //@ The file of the special room, counted from 0. -1 = any.
+      {"Special1Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xb4, 0}, //@ The chance in percent, 0 to 100, that the special room is placed.
+      {"Special1Side", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xb8, 0}, //@ The side of the dead end that is replaced: 1 = west, 2 = east, 4 = south, 8 = north. 0 = a random side. -1 = chained: the side that follows the side of the previous special room with -1 (in the order north, east, south, west), the first one is on a random side. The original levels used chains.
+      {"Special2Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xbc, 0}, //@ ditto
+      {"Special2File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc0, 0}, //@ ditto
+      {"Special2Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc4, 0}, //@ ditto
+      {"Special2Side", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc8, 0}, //@ ditto
+      {"Special3Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xcc, 0}, //@ ditto
+      {"Special3File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd0, 0}, //@ ditto
+      {"Special3Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd4, 0}, //@ ditto
+      {"Special3Side", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xd8, 0}, //@ ditto
+      {"Special4Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xdc, 0}, //@ ditto
+      {"Special4File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xe0, 0}, //@ ditto
+      {"Special4Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xe4, 0}, //@ ditto
+      {"Special4Side", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xe8, 0}, //@ ditto
+      {"Special5Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xec, 0}, //@ ditto
+      {"Special5File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xf0, 0}, //@ ditto
+      {"Special5Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xf4, 0}, //@ ditto
+      {"Special5Side", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xf8, 0}, //@ ditto
+      {"Special6Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xfc, 0}, //@ ditto
+      {"Special6File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x100, 0}, //@ ditto
+      {"Special6Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x104, 0}, //@ ditto
+      {"Special6Side", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x108, 0}, //@ ditto
+      {"Merge1Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10c, 0}, //@ A block of rooms is merged into one bigger room. This is its LvlPrest.txt Def, which has to be twice the size of a room in each merged direction. Rooms that were replaced by a special room are never merged. 0 = the slot is not used. | ref lvlprest.Def
+      {"Merge1Shape", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x110, 0}, //@ The shape of the block. | enum MazeMergeShape
+      {"Merge1Open", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x114, 0}, //@ The openings of the block to rooms outside it, as bits: bit 2 * d + k is the opening on side d (0 = west, 1 = north, 2 = east, 3 = south) next to the k-th room of that side, counted from the top left. The block is only merged if its connections to the outside are exactly these.
+      {"Merge1File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x118, 0}, //@ The file of the merged room, counted from 0. -1 = any.
+      {"Merge1Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x11c, 0}, //@ The chance in percent, 0 to 100, that a block is merged.
+      {"Merge1Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x120, 0}, //@ The most blocks merged by this slot. 0 = no limit.
+      {"Merge2Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x124, 0}, //@ ditto
+      {"Merge2Shape", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x128, 0}, //@ ditto
+      {"Merge2Open", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x12c, 0}, //@ ditto
+      {"Merge2File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x130, 0}, //@ ditto
+      {"Merge2Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x134, 0}, //@ ditto
+      {"Merge2Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x138, 0}, //@ ditto
+      {"Merge3Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x13c, 0}, //@ ditto
+      {"Merge3Shape", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x140, 0}, //@ ditto
+      {"Merge3Open", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x144, 0}, //@ ditto
+      {"Merge3File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x148, 0}, //@ ditto
+      {"Merge3Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14c, 0}, //@ ditto
+      {"Merge3Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x150, 0}, //@ ditto
+      {"Merge4Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x154, 0}, //@ ditto
+      {"Merge4Shape", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x158, 0}, //@ ditto
+      {"Merge4Open", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x15c, 0}, //@ ditto
+      {"Merge4File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x160, 0}, //@ ditto
+      {"Merge4Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x164, 0}, //@ ditto
+      {"Merge4Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x168, 0}, //@ ditto
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    sgpTxtLvlMaze = (D2LvlMazeTxt*)DataTbls::CompileTxt(pMemory, "lvlmaze", lvlmaze, &nTxtLvlMazeSize, 0x1c);
+    sgpTxtLvlMaze = (D2LvlMazeTxt*)DataTbls::CompileTxt(pMemory, "lvlmaze", lvlmaze, &nTxtLvlMazeSize, sizeof(D2LvlMazeTxt));
 }
 
 // Compiles lvllight.txt, the per-DS1 light region table (redivivus addition, no original counterpart).
 void __fastcall TXT_AllocTxt_lvllight(D2PoolManagerStrc * pMemory) {
+    //@file lvllight | LvlLight.txt | This file gives rectangles of a preset .ds1 map their own ambient light, for example a room of a building inside an outdoor level that is lit by torches instead of the sun.
     D2BinFieldInputStrc lvllight[12] = {
-      {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0},
-      {"File", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x20, 0},
-      {"X1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
-      {"Y1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0},
-      {"X2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x64, 0},
-      {"Y2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0},
-      {"Outdoor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0},
-      {"Intensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0},
-      {"Red", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0},
-      {"Green", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x78, 0},
-      {"Blue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x7c, 0},
+      {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0, 0}, //@ A name for the row, only used to find it again.
+      {"File", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3b, 0x20, 0}, //@ The preset .ds1 map the rectangle is in, written as in LvlPrest.txt, for example Act1/Court/Court.ds1.
+      {"X1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0}, //@ The left edge of the rectangle, in tiles from the top left corner of the .ds1 map (inclusive).
+      {"Y1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0}, //@ The top edge of the rectangle, in tiles from the top left corner of the .ds1 map (inclusive).
+      {"X2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x64, 0}, //@ The right edge of the rectangle, in tiles (inclusive).
+      {"Y2", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0}, //@ The bottom edge of the rectangle, in tiles (inclusive).
+      {"Outdoor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0}, //@ 1 = the rectangle is lit by the day/night environment of the act. 0 = it uses the Intensity, Red, Green and Blue of this row.
+      {"Intensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0}, //@ The brightness of the rectangle if Outdoor is 0, 0 to 255.
+      {"Red", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0}, //@ The red part of the light if Outdoor is 0, 0 to 255.
+      {"Green", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x78, 0}, //@ The green part of the light if Outdoor is 0, 0 to 255.
+      {"Blue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x7c, 0}, //@ The blue part of the light if Outdoor is 0, 0 to 255.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgpTxtLvlLight = (D2LvlLightTxt*)DataTbls::CompileTxt(pMemory, "lvllight", lvllight, &nTxtLvlLightSize, 0x80);
@@ -805,8 +973,9 @@ void __stdcall TXT_FreeTxt_LvlLight() {
 
 // Compiles lvltown.txt, extra level ids that behave as towns (redivivus addition, no original counterpart).
 void __fastcall TXT_AllocTxt_lvltown(D2PoolManagerStrc * pMemory) {
+    //@file lvltown | LvlTown.txt | This file lists the levels that are towns, which replaces a hardcoded list of the town levels of the acts.
     D2BinFieldInputStrc lvltown[2] = {
-      {"LevelId", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
+      {"LevelId", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0}, //@ The level that is a town. | ref levels.Id
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgpTxtLvlTown = (int32_t*)DataTbls::CompileTxt(pMemory, "lvltown", lvltown, &nTxtLvlTownSize, sizeof(int32_t));
@@ -832,28 +1001,29 @@ BOOL __fastcall LVLTBLS_IsExtraTownLevel(int32_t nLevelId) {
 // drawing columns; this copies them into the level records the rest of the game reads (D2LevelsTxt, D2LevelDefsTxt), so those readers do not change.
 // Runs after levels and leveldefs are compiled.
 void __fastcall TXT_AllocTxt_lvlenv(D2PoolManagerStrc * pMemory) {
+    //@file lvlenv | LvlEnv.txt | This file holds the environment of every level that Levels.txt used to carry: weather, ambient light and drawing flags, and the ground fog. There is one row for each level, found by its Id.
     D2BinFieldInputStrc lvlenv[22] = {
-      {"Id", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x00, 0},
-      {"Rain", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x04, 0},
-      {"Mud", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x08, 0},
-      {"NoPer", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x0c, 0},
-      {"IsInside", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
-      {"DrawEdges", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14, 0},
-      {"LOSDraw", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18, 0},
-      {"FloorFilter", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
-      {"BlankScreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
-      {"Intensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
-      {"Red", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
-      {"Green", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
-      {"Blue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
-      {"FogDensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
-      {"FogRed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
-      {"FogGreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
-      {"FogBlue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
-      {"FogSpeed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
-      {"FogScale", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
-      {"FogHeight", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
-      {"FogDayCycle", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0},
+      {"Id", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x00, 0}, //@ The level (Levels.txt Id) this row is the environment of. | ref levels.Id
+      {"Rain", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x04, 0}, //@ | like levels.Rain
+      {"Mud", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x08, 0}, //@ | like levels.Mud
+      {"NoPer", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x0c, 0}, //@ | like levels.NoPer
+      {"IsInside", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0}, //@ 1 = the level is inside, so the weather and the day/night light of the act do not apply.
+      {"DrawEdges", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x14, 0}, //@ | like levels.DrawEdges
+      {"LOSDraw", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18, 0}, //@ | like levels.LOSDraw
+      {"FloorFilter", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0}, //@ | like levels.FloorFilter
+      {"BlankScreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0}, //@ | like levels.BlankScreen
+      {"Intensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0}, //@ The brightness of the ambient light of the level, 0 to 255.
+      {"Red", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0}, //@ The red part of the ambient light, 0 to 255.
+      {"Green", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0}, //@ The green part of the ambient light, 0 to 255.
+      {"Blue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0}, //@ The blue part of the ambient light, 0 to 255.
+      {"FogDensity", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0}, //@ How thick the ground fog is, 0 to 100. 0 = no fog.
+      {"FogRed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0}, //@ The red part of the color of the fog, 0 to 255.
+      {"FogGreen", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0}, //@ The green part of the color of the fog, 0 to 255.
+      {"FogBlue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0}, //@ The blue part of the color of the fog, 0 to 255.
+      {"FogSpeed", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0}, //@ How fast the fog drifts, in percent of the default speed.
+      {"FogScale", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0}, //@ The size of the wisps of the fog, in percent of the default size.
+      {"FogHeight", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0}, //@ 0 to 100: how much the fog thins out toward the top (the far side) of the view.
+      {"FogDayCycle", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0}, //@ 1 = the density of the fog follows the time of day (thickest at dawn). 0 = the density is constant.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgpTxtLvlEnv = (D2LvlEnvTxt*)DataTbls::CompileTxt(pMemory, "lvlenv", lvlenv, &nTxtLvlEnvSize, sizeof(D2LvlEnvTxt));
@@ -901,16 +1071,26 @@ D2LvlEnvTxt * __fastcall TXT_LvlEnv_GetLine(int32_t nLevelId) {
 
 // Compiles lvloutdoorfill.txt (redivivus addition): the fills the outdoor generator places in each level. Chance is clamped to 0..100.
 void __fastcall TXT_AllocTxt_lvloutdoorfill(D2PoolManagerStrc * pMemory) {
+    //@file lvloutdoorfill | LvlOutdoorFill.txt | This file lists the things the outdoor level generator may place in a level after the roads and borders: cottages, camps, ponds, the waypoint and the entrance of a cave. Each row is rolled against its own chance with the seed of the level, in file order.
+    //@enum OutdoorFillKind | The kinds of fill.
+    //@value 0 = A preset is placed
+    //@value 1 = The waypoint, on a random free cell (Preset is ignored)
+    //@value 2 = The cave entrance of the level
+    //@enum OutdoorFillPlace | Where a fill is placed.
+    //@value -1 = Cave entrances only: the placement of the level itself, gated by Chance
+    //@value 0 = Any free spot
+    //@value 1 = A free spot next to a road if there is one, otherwise any free spot
+    //@value 2 = The grid cell GridX, GridY
     D2BinFieldInputStrc lvloutdoorfill[10] = {
-      {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x00, 0},
-      {"Level", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
-      {"Kind", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
-      {"Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
-      {"Place", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
-      {"Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
-      {"GridX", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
-      {"GridY", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
-      {"File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
+      {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x1f, 0x00, 0}, //@ A name for the row, only used to find it again.
+      {"Level", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0}, //@ The outdoor level the fill is placed in. | ref levels.Id
+      {"Kind", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0}, //@ What is placed. | enum OutdoorFillKind
+      {"Preset", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0}, //@ The preset that is placed. -1 for a waypoint, or for a cave entrance that keeps the preset of the level. (A LvlPrest.txt Def.)
+      {"Place", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0}, //@ Where it is placed. | enum OutdoorFillPlace
+      {"Chance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0}, //@ The chance in percent, 0 to 100, that the row is used. Rows are rolled in file order with the seed of the level.
+      {"GridX", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0}, //@ The grid column of the fill if Place is 2.
+      {"GridY", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0}, //@ The grid row of the fill if Place is 2.
+      {"File", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0}, //@ Which file of the preset is used, counted from 0. -1 = any of its files.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgpTxtLvlOutdoorFill = (D2LvlOutdoorFillTxt*)DataTbls::CompileTxt(pMemory, "lvloutdoorfill", lvloutdoorfill, &nTxtLvlOutdoorFillSize, sizeof(D2LvlOutdoorFillTxt));
@@ -928,6 +1108,22 @@ void __stdcall TXT_FreeTxt_LvlOutdoorFill() {
     DataTbls::UnloadBin(sgpTxtLvlOutdoorFill);
     sgpTxtLvlOutdoorFill = 0;
     nTxtLvlOutdoorFillSize = 0;
+}
+
+// redivivus: the monster that replaces nMonster (a BaseId) in a level, from the MonReplace columns of Levels.txt, or -1.
+int32_t __fastcall TXT_LvlMonReplace_Find(int32_t nLevelId, int32_t nMonster) {
+    D2LevelsTxt* pLevelsTxt = TXT_Levels_GetLine(static_cast<eD2LevelId>(nLevelId));
+    if (!pLevelsTxt) {
+      return -1;
+    }
+
+    for (int32_t i = 0; i < (int32_t)_countof(pLevelsTxt->MonReplaceFrom); i++) {
+      if (pLevelsTxt->MonReplaceFrom[i] >= 0 && pLevelsTxt->MonReplaceFrom[i] == nMonster && pLevelsTxt->MonReplaceTo[i] >= 0) {
+        return pLevelsTxt->MonReplaceTo[i];
+      }
+    }
+
+    return -1;
 }
 
 int32_t __fastcall TXT_LvlOutdoorFill_GetCount() {
@@ -1001,22 +1197,22 @@ void __fastcall TXT_AllocTxt_lvlsub(D2PoolManagerStrc * pMemory, int32_t nParam,
       {"Prob4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x12c, 0},
       {"Trials4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x154, 0},
       {"Max4", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x17c, 0},
-      {"Prob5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x130, 0},
-      {"Trials5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x158, 0},
-      {"Max5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x180, 0},
-      {"Prob6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x134, 0},
-      {"Trials6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x15c, 0},
-      {"Max6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x184, 0},
-      {"Prob7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x138, 0},
-      {"Trials7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x160, 0},
-      {"Max7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x188, 0},
-      {"Prob8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x13c, 0},
-      {"Trials8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x164, 0},
-      {"Max8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18c, 0},
-      {"Prob9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x140, 0},
-      {"Trials9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x168, 0},
-      {"Max9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x190, 0},
-      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x194, 0},
+      {"Prob5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x130, 0}, //@ ditto
+      {"Trials5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x158, 0}, //@ ditto
+      {"Max5", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x180, 0}, //@ ditto
+      {"Prob6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x134, 0}, //@ ditto
+      {"Trials6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x15c, 0}, //@ ditto
+      {"Max6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x184, 0}, //@ ditto
+      {"Prob7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x138, 0}, //@ ditto
+      {"Trials7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x160, 0}, //@ ditto
+      {"Max7", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x188, 0}, //@ ditto
+      {"Prob8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x13c, 0}, //@ ditto
+      {"Trials8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x164, 0}, //@ ditto
+      {"Max8", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x18c, 0}, //@ ditto
+      {"Prob9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x140, 0}, //@ ditto
+      {"Trials9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x168, 0}, //@ ditto
+      {"Max9", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x190, 0}, //@ ditto
+      {"Expansion", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x194, 0}, //@ 1 = the subtype is only used in Expansion mode.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     int nMaxType = 0;

@@ -233,18 +233,18 @@ void __fastcall TXT_AllocTxt_monstats(D2PoolManagerStrc * pMemory) {
       {"MissS4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x44, &sgtDataTable.pTxtMissilesLink},
       {"MissC", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x46, &sgtDataTable.pTxtMissilesLink},
       {"MissSQ", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x48, &sgtDataTable.pTxtMissilesLink},
-      {"TreasureClass1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x86, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x88, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x8a, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x8c, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass1(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x8e, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass2(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x90, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass3(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x92, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass4(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x94, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass1(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x96, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass2(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x98, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass3(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x9a, &sgtDataTable.pTxtMonsterTblsLink},
-      {"TreasureClass4(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x9c, &sgtDataTable.pTxtMonsterTblsLink},
+      {"TreasureClass1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x86, &sgtDataTable.pTxtMonsterTblsLink}, //@ The treasure class that the monster drops from in Normal difficulty. There are four, one for each kind of monster: 1 = normal, 2 = champion, 3 = unique, 4 = quest. | ref treasureclassex.Treasure Class
+      {"TreasureClass2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x88, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x8a, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass4", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x8c, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass1(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x8e, &sgtDataTable.pTxtMonsterTblsLink}, //@ The same as TreasureClass1 in Nightmare difficulty. | ref treasureclassex.Treasure Class
+      {"TreasureClass2(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x90, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass3(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x92, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass4(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x94, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass1(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x96, &sgtDataTable.pTxtMonsterTblsLink}, //@ The same as TreasureClass1 in Hell difficulty. | ref treasureclassex.Treasure Class
+      {"TreasureClass2(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x98, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass3(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x9a, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
+      {"TreasureClass4(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x9c, &sgtDataTable.pTxtMonsterTblsLink}, //@ ditto
       {"TCQuestId", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x9e, 0},
       {"TCQuestCP", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x9f, 0},
       {"threat", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4e, 0},
@@ -282,7 +282,7 @@ void __fastcall TXT_AllocTxt_monstats(D2PoolManagerStrc * pMemory) {
       {"Level(N)", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xac, 0},
       {"Level(H)", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xae, 0},
       {"SkillDamage", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xa8, &sgtDataTable.pTxtSkillsLink},
-      {"NoShldBlock", eD2BinFieldInputType::FIELDTYPE_BIT, 0x1a, 0xc, 0},
+      {"NoShldBlock", eD2BinFieldInputType::FIELDTYPE_BIT, 0x1a, 0xc, 0}, //@ 1 = the attacks of the monster cannot be blocked with a shield.
       {"Drain", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xa0, 0},
       {"Drain(N)", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xa1, 0},
       {"Drain(H)", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xa2, 0},
@@ -1126,11 +1126,12 @@ D2ParsedTreasureClassStrc * __stdcall DATATBLS_GetChestTreasureClass(int32_t nDi
 // Compile body locations txt - monster hit location armor percentages
 // 1.14d mac: 0014915a
 void __fastcall DATATBLS_LoadMonItemPercentTxt(D2PoolManagerStrc * pMemory) {
+    //@file monitempercent | MonItemPercent.txt | This file gives the chances that a monster carries a heart, a body part, a treasure class or its component items. All the values are 0 in the original data.
     D2BinFieldInputStrc aFields[5] = {
-      {"HeartPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0, 0},
-      {"BodyPartPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 1, 0},
-      {"TreasureClassPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 2, 0},
-      {"ComponentPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 3, 0},
+      {"HeartPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0, 0}, //@ The chance in percent that the monster has a heart. 0 in the original data. (Described from the data, not verified in the game code.)
+      {"BodyPartPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 1, 0}, //@ The chance in percent that the monster has a body part. 0 in the original data. (Described from the data, not verified in the game code.)
+      {"TreasureClassPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 2, 0}, //@ The chance in percent that the monster uses its treasure class. 0 in the original data. (Described from the data, not verified in the game code.)
+      {"ComponentPercent", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 3, 0}, //@ The chance in percent that the monster has the component items. 0 in the original data. (Described from the data, not verified in the game code.)
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     pMonItemPercentTxt = (D2MonItemPercentTxt*)DataTbls::CompileTxt(pMemory, "monitempercent", aFields, (int*)&gnMonItemPercentTxtRecordCount, 4);
@@ -1174,7 +1175,11 @@ void __fastcall TXT_AllocTxt_monumod(D2PoolManagerStrc * pMemory) {
 // Loads and compiles superuniques.txt into sgtDataTable. Declares the column schema (Superunique key, Name string-id, Class->MonStats link, hcIdx, MonSound link, Mod1-3, Min/MaxGrp, AutoPos, EClass, Stacks, Replaceable, Utrans/(N)/(H), TC/(N)/(H)->MonsterTbls links) and a TxtLink, then compiles via CompileTxt into pTxtSuperUniques (cap 0x200 rows). Builds the aTxtSuperUniquesHardcoded[] reverse-lookup array (init -1) mapping each row's hcIdx (<66) to its first row index, then asserts every hardcoded slot was filled (unrecoverable-halt at line 0x782 if any is still -1). Side effect: populates global superunique data table and hardcoded index map. Server-side D2Common DataTbls (MonsterTbls).
 // 1.14d mac: 00149318
 void __fastcall TXT_AllocTxt_superuniques(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc superuniques[21] = {
+    //@enum SuperUniqueSpawnOwner | Who the spawned monsters belong to.
+    //@value 0 = Nobody: they are placed around the super unique
+    //@value 1 = They are the minions of the super unique
+    //@value 2 = The super unique is made their leader
+    D2BinFieldInputStrc superuniques[44] = {
       {"Superunique", eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD, 0, 0, &sgtDataTable.pTxtSuperUniquesLink},
       {"Name", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 2, (void*)DataTbls::DATATBLS_LookupStringId},
       {"Class", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 4, &sgtDataTable.pTxtMonStatsLink},
@@ -1186,7 +1191,7 @@ void __fastcall TXT_AllocTxt_superuniques(D2PoolManagerStrc * pMemory) {
       {"MinGrp", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
       {"MaxGrp", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
       {"AutoPos", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x24, 0},
-      {"EClass", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25, 0},
+      {"EClass", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25, 0}, //@ A flag that the game reads for the super unique (0 or 1 in the original data). Its effect is not documented.
       {"Stacks", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x26, 0},
       {"Replaceable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x27, 0},
       {"Utrans", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x28, 0},
@@ -1195,10 +1200,33 @@ void __fastcall TXT_AllocTxt_superuniques(D2PoolManagerStrc * pMemory) {
       {"TC", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x2c, &sgtDataTable.pTxtMonsterTblsLink},
       {"TC(N)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x2e, &sgtDataTable.pTxtMonsterTblsLink},
       {"TC(H)", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x30, &sgtDataTable.pTxtMonsterTblsLink},
+      {"SpawnState1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x34, &sgtDataTable.pTxtStatesLink}, //@ A state that the super unique gets when it is created. | ref states.state
+      {"SpawnState2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x36, &sgtDataTable.pTxtStatesLink}, //@ A second state that the super unique gets when it is created. | ref states.state
+      {"AiFunc", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0}, //@ The AI function that replaces the one of the monster, as in the AI column of MonStats.txt. 0 = unchanged.
+      {"SpawnRadius", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0}, //@ How far from the super unique the monsters of the Spawn columns are placed.
+      {"SpawnFlags", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0}, //@ The flags passed to the routine that creates the monsters of the Spawn columns. The original bosses use 64.
+      {"SpawnOwner", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x44, 0}, //@ Who the monsters of the Spawn columns belong to. | enum SuperUniqueSpawnOwner
+      {"QuestSpawn", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x45, 0}, //@ 1 = the quests are told that the super unique has spawned (for the quest that waits for it).
+      {"SpawnResolve", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x46, 0}, //@ 1 = the class in the Spawn columns is replaced by the base class of the monster, so the minions are of the right difficulty.
+      {"Spawn1Class", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x48, &sgtDataTable.pTxtMonStatsLink}, //@ The class of the monsters of the first group that spawn with the super unique. There are five groups. | ref monstats.Id
+      {"Spawn2Class", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x4c, &sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"Spawn3Class", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x50, &sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"Spawn4Class", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x54, &sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"Spawn5Class", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x58, &sgtDataTable.pTxtMonStatsLink}, //@ ditto
+      {"Spawn1Min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0}, //@ The least number of monsters in the first group.
+      {"Spawn2Min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0}, //@ ditto
+      {"Spawn3Min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x64, 0}, //@ ditto
+      {"Spawn4Min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0}, //@ ditto
+      {"Spawn5Min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0}, //@ ditto
+      {"Spawn1Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0}, //@ The most monsters in the first group. If it is higher than the least number, the number is picked with the seed of the game.
+      {"Spawn2Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0}, //@ ditto
+      {"Spawn3Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x78, 0}, //@ ditto
+      {"Spawn4Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x7c, 0}, //@ ditto
+      {"Spawn5Max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x80, 0}, //@ ditto
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgtDataTable.pTxtSuperUniquesLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\MonsterTbls.cpp", 0x744);
-    sgtDataTable.pTxtSuperUniques = (D2SuperUniquesTxt*)DataTbls::CompileTxt(pMemory, "superuniques", superuniques, &sgtDataTable.nTxtSuperUniquesSize, 0x34);
+    sgtDataTable.pTxtSuperUniques = (D2SuperUniquesTxt*)DataTbls::CompileTxt(pMemory, "superuniques", superuniques, &sgtDataTable.nTxtSuperUniquesSize, 0x84);
     if (sgtDataTable.nTxtSuperUniquesSize >= 0x200) {
       sgtDataTable.nTxtSuperUniquesSize = 0x200;
     }
@@ -1214,12 +1242,7 @@ void __fastcall TXT_AllocTxt_superuniques(D2PoolManagerStrc * pMemory) {
       }
     }
 
-    for (int i = 0; i < (int)(sizeof(sgtDataTable.aTxtSuperUniquesHardcoded) / sizeof(sgtDataTable.aTxtSuperUniquesHardcoded[0])); i++) {
-      if ((uint16_t)sgtDataTable.aTxtSuperUniquesHardcoded[i] == 0xffff) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x782);
-        exit(-1);
-      }
-    }
+    // redivivus: a hcIdx slot may stay empty (0xffff); its callers get no super unique
 }
 
 // 1.14d mac: 0014950e
@@ -1261,12 +1284,12 @@ void __fastcall TXT_AllocTxt_hireling(D2PoolManagerStrc * pMemory) {
       {"dex/lvl", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
       {"ar", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
       {"ar/lvl", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
-      {"share", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0},
+      {"share", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x4c, 0}, //@ Read by the game, not in the original Hireling.txt. Its effect is not documented. (Described from the data, not verified in the game code.)
       {"dmg-min", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0},
       {"dmg-max", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0},
       {"dmg/lvl", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x58, 0},
-      {"resist", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0},
-      {"resist/lvl", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0},
+      {"resist", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0}, //@ The resistance of the hireling to all elements, in percent, at its first level. (Described from the data, not verified in the game code.)
+      {"resist/lvl", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0}, //@ The resistance that the hireling gains each level. (Described from the data, not verified in the game code.)
       {"hiredesc", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0xd2, &sgtDataTable.pTxtHireDescLink},
       {"defaultchance", eD2BinFieldInputType::FIELDTYPE_INT, 0, 100, 0},
       {"skill1", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x78, &sgtDataTable.pTxtSkillsLink},
@@ -1305,10 +1328,10 @@ void __fastcall TXT_AllocTxt_hireling(D2PoolManagerStrc * pMemory) {
       {"chanceperlvl6", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xbc, 0},
       {"level6", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xcb, 0},
       {"lvlperlvl6", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xd1, 0},
-      {"head", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0},
-      {"torso", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0},
-      {"weapon", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0},
-      {"shield", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0},
+      {"head", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0}, //@ The head item that the hireling wears (a code from the item files). (Described from the data, not verified in the game code.)
+      {"torso", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0}, //@ The body armor that the hireling wears (a code from the item files). (Described from the data, not verified in the game code.)
+      {"weapon", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0}, //@ The weapon that the hireling wears (a code from the item files). (Described from the data, not verified in the game code.)
+      {"shield", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x74, 0}, //@ The shield that the hireling wears (a code from the item files). (Described from the data, not verified in the game code.)
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgtDataTable.pTxtHireling = (D2HirelingTxt*)DataTbls::CompileTxt(pMemory, "hireling", hireling, &sgtDataTable.nTxtHirelingSize, 0x118);
@@ -1764,8 +1787,8 @@ void __fastcall TXT_AllocTxt_monstats2(D2PoolManagerStrc * pMemory) {
       {"Utrans", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x122, 0},
       {"Utrans(N)", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x123, 0},
       {"Utrans(H)", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x124, 0},
-      {"Heart", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x128, 0},
-      {"BodyPart", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 300, 0},
+      {"Heart", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x128, 0}, //@ The code of the heart item of the monster. xxx = none. (Described from the data, not verified in the game code.)
+      {"BodyPart", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 300, 0}, //@ The code of the body part item of the monster. xxx = none. (Described from the data, not verified in the game code.)
       {"InfernoLen", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x108, 0},
       {"InfernoAnim", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x109, 0},
       {"InfernoRollback", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x10a, 0},
@@ -1824,7 +1847,7 @@ void __fastcall TXT_AllocTxt_montype(D2PoolManagerStrc * pMemory) {
       {"equiv1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 2, &sgtDataTable.pTxtMonTypeLink},
       {"equiv2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 4, &sgtDataTable.pTxtMonTypeLink},
       {"equiv3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 6, &sgtDataTable.pTxtMonTypeLink},
-      {"strsing", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 8, (void*)DataTbls::DATATBLS_LookupStringId},
+      {"strsing", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 8, (void*)DataTbls::DATATBLS_LookupStringId}, //@ The text key of the name of the monster type, in the singular. (Described from the data, not verified in the game code.)
       {"strplur", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 10, (void*)DataTbls::DATATBLS_LookupStringId},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
@@ -1860,7 +1883,7 @@ void __stdcall DATATBLS_UnloadMonTypeTxt() {
 // Builds the field-descriptor table for monprop.txt and compiles it into sgtDataTable.pTxtMonProp (record stride 0x138). Declares an Id link field plus 6 property groups (prop/par/chance/min/max) for each of Normal, Nightmare (N), and Hell (H) difficulties, each prop field linked via the property linker (0x96bcd8) and an Id link strc created by STRUCT_CreateTxtLinkStrc. Allocates from gTxtCompilationMemPool; sets sgtDataTable.pTxtMonPropLink and nTxtMonPropSize as side effects.
 void __fastcall TXT_AllocTxt_monprop(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc monprop[92] = {
-      {"Id", eD2BinFieldInputType::FIELDTYPE_NAME_I_INT, 0, 0, &sgtDataTable.pTxtMonPropLink},
+      {"Id", eD2BinFieldInputType::FIELDTYPE_NAME_I_INT, 0, 0, &sgtDataTable.pTxtMonPropLink}, //@ The monster that the properties are given to (the Id of MonStats.txt). | ref monstats.Id
       {"prop1", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 4, &sgtDataTable.pTxtPropertiesLink},
       {"par1", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
       {"chance1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x124, 0},
@@ -1993,6 +2016,14 @@ void __fastcall TXT_AllocTxt_monlvl(D2PoolManagerStrc * pMemory) {
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgtDataTable.pTxtMonLvl = (D2MonLvlTxt*)DataTbls::CompileTxt(pMemory, "monlvl", aMonLvlFieldTable, &sgtDataTable.nTxtMonLvlSize, 0x78);
+}
+
+int32_t __stdcall MONSTERTBLS_FindSuperUniqueByName(char * szName) {
+    if (!szName || !sgtDataTable.pTxtSuperUniquesLink) {
+      return -1;
+    }
+
+    return Fog::Src::Excel::GetLinkNodeIndex(sgtDataTable.pTxtSuperUniquesLink, szName, 0);
 }
 
 // 1.14d mac: 0014a0c7
@@ -2349,8 +2380,9 @@ void __stdcall TXT_AllocItemDropData(D2PoolManagerStrc * pMemory) {
 // Allocates and compiles all monster-related TXT data tables into the given memory pool. Loads uniquetitle/uniqueprefix/uniquesuffix/uniqueappellation (each keyed on the 'Name' column via DATATBLS_LookupStringId), then delegates to per-table alloc helpers for monlvl, monstats/monstats2, monprop, monsounds, monseq, monumod, superuniques, monpreset, hireling, npc, and MonEquip. Called once at startup during data-table initialization.
 // 1.14d mac: 0014a723
 void __fastcall TXT_AllocMonsterTables(D2PoolManagerStrc * pMemory) {
+    //@file uniquetitle | UniqueTitle.txt | This file lists the title parts of the names of unique monsters (the part of a name that comes from the title tables). The rows marked unused are empty slots.
     D2BinFieldInputStrc aFieldDefs[2] = {
-      {"Name", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 0, (void*)DataTbls::DATATBLS_LookupStringId},
+      {"Name", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 0, (void*)DataTbls::DATATBLS_LookupStringId}, //@ The text key of the title. unused marks an empty slot.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     gsTxtUniqueNameTables.apTable[0] = (uint16_t*)DataTbls::CompileTxt(pMemory, "uniquetitle", aFieldDefs, gsTxtUniqueNameTables.anSize, 2);

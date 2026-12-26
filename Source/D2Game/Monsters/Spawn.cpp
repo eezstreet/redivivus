@@ -336,30 +336,10 @@ static int32_t MONSTER_ValidateSpawnForLevel(int32_t nClassId, eD2LevelId eLevel
     if (nBaseId >= nMonStatsSize) {
       return nClassId;
     }
-    if (nBaseId != 0x13) {
-      if (nBaseId == 0x3a && true) {
-        switch (eLevelId) {
-          case eD2LevelId::LEVEL_BlackMarsh:
-
-          case eD2LevelId::LEVEL_TamoeHighland:
-            return nMonStatsSize <= 0x3b ? -1 : 0x3b;
-          case eD2LevelId::LEVEL_PitLevel1:
-
-          case eD2LevelId::LEVEL_PitLevel2:
-            return nMonStatsSize <= 0x3c ? -1 : 0x3c;
-        }
-      }
-    } else {
-      switch (eLevelId) {
-        case eD2LevelId::LEVEL_BlackMarsh:
-          return nMonStatsSize <= 0x14 ? -1 : 0x14;
-        case eD2LevelId::LEVEL_TamoeHighland:
-
-        case eD2LevelId::LEVEL_PitLevel1:
-
-        case eD2LevelId::LEVEL_PitLevel2:
-          nClassId = nMonStatsSize <= 0x15 ? -1 : 0x15;
-      }
+    // redivivus: the per-level replacements (Fallen and Fallen Shamans in the Black Marsh, Tamoe Highland and Pits) come from the MonReplace columns of Levels.txt
+    int32_t nReplaceId = D2Common::DATATBLS::LvlTbls::TXT_LvlMonReplace_Find(static_cast<int32_t>(eLevelId), nBaseId);
+    if (nReplaceId >= 0) {
+      return nReplaceId < nMonStatsSize ? nReplaceId : -1;
     }
 
     return nClassId;
@@ -498,17 +478,6 @@ D2UnitStrc * __fastcall SpawnMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, in
             nMonCode = SPAWN_SanitizeClassId(0x206);
           }
           break;
-      }
-
-      if (pGame->nDifficulty > 0) {
-        switch (static_cast<eD2MonsterClassId>(SPAWN_SanitizeClassId(nMonCode))) {
-          case eD2MonsterClassId::MonsterUnitMinionexp:
-          case eD2MonsterClassId::MonsterUnitMauler1:
-            if (eLevelId == eD2LevelId::LEVEL_BloodyFoothills) {
-              return nullptr;
-            }
-            break;
-        }
       }
 
       return SPAWN_SpawnMonsterWithCollisionObj(pGame, pRoom, nX, nY, static_cast<eD2MonsterAnimMode>(nAnimMode), nMonCode);
@@ -720,9 +689,127 @@ BOOL __fastcall CheckIfBaseIsFallenOrScarabAndSet(int32_t nMonstatId) {
     return nBaseId == eD2MonsterClassId::MonsterUnitFallen || nBaseId == eD2MonsterClassId::MonsterUnitDungSoldier;
 }
 
+// redivivus: TRUE when the time of day of the act pRoom's level is in is night (period 2).
+static BOOL MONSTER_IsNightInRoom(::SGAMEDATA * pGame, D2RoomStrc * pRoom) {
+    const eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
+    const int32_t nAct = static_cast<int32_t>(D2Common::Drlg::GetActNoFromLevelNumber(eLevel));
+    if (nAct < 0 || nAct >= 5 || !pGame->pAct[nAct]) {
+      return FALSE;
+    }
+
+    return D2Common::Environment::DRLGENV_GetPeriodOfDayFromAct(pGame->pAct[nAct], nullptr) == 2;
+}
+
+static int32_t MONSTER_GetPoolBaseId(int32_t nClassId) {
+    if (nClassId < 0 || nClassId >= D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize) {
+      return nClassId;
+    }
+
+    return D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats[nClassId].BaseId;
+}
+
+// redivivus: the NocMon (bNight) or DiuMon pool of a level for the difficulty of the game: the normal columns on Normal, nNocMon / nDiuMon on Nightmare and Hell.
+static const short * MONSTER_GetPhasePool(::SGAMEDATA * pGame, D2LevelsTxt * pLevelsTxt, BOOL bNight, int32_t * pnCount) {
+    if (pGame->nDifficulty > 0) {
+      *pnCount = bNight ? pLevelsTxt->nValidNNocMonCount : pLevelsTxt->nValidNDiuMonCount;
+      return bNight ? pLevelsTxt->nNocMon : pLevelsTxt->nDiuMon;
+    }
+
+    *pnCount = bNight ? pLevelsTxt->nValidNocMonCount : pLevelsTxt->nValidDiuMonCount;
+    return bNight ? pLevelsTxt->NocMon : pLevelsTxt->DiuMon;
+}
+
+BOOL __fastcall MONSTER_IsWrongPhaseMonster(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nClassId) {
+    if (!pRoom) {
+      return FALSE;
+    }
+
+    D2LevelsTxt* pLevelsTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom));
+    if (!pLevelsTxt) {
+      return FALSE;
+    }
+
+    // The pool that is asleep right now.
+    const BOOL bNight = MONSTER_IsNightInRoom(pGame, pRoom);
+    int32_t nCount = 0;
+    const short* pPool = MONSTER_GetPhasePool(pGame, pLevelsTxt, !bNight, &nCount);
+    const int32_t nBaseId = MONSTER_GetPoolBaseId(nClassId);
+    for (int32_t i = 0; i < nCount; i++) {
+      if (MONSTER_GetPoolBaseId(pPool[i]) == nBaseId) {
+        return TRUE;
+      }
+    }
+
+    return FALSE;
+}
+
+int32_t __fastcall MONSTER_GetRespawnFrames(D2RoomStrc * pRoom) {
+    D2LevelsTxt* pLevelsTxt = pRoom ? D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)) : nullptr;
+    if (!pLevelsTxt || pLevelsTxt->RespawnTime <= 0) {
+      return 0;
+    }
+
+    return pLevelsTxt->RespawnTime * 25;
+}
+
+// redivivus: rolls a monster from the pool of the current time of day (NocMon by night, DiuMon by day) against the always awake types of the region, weighted by Rarity. Returns the class id and its MonStats line, or -1 if the roll went to the region's own types.
+static int32_t MONSTER_RollPhaseClassId(::SGAMEDATA * pGame, D2RoomStrc * pRoom, D2MonsterRegionStrc * pMonsterRegion, D2MonStatsTxt * * ppMonStatLine) {
+    D2LevelsTxt* pLevelsTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom));
+    if (!pLevelsTxt) {
+      return -1;
+    }
+
+    const BOOL bNight = MONSTER_IsNightInRoom(pGame, pRoom);
+    int32_t nCount = 0;
+    const short* pPool = MONSTER_GetPhasePool(pGame, pLevelsTxt, bNight, &nCount);
+    const int32_t nMonStatsCount = D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize;
+    int32_t nPhaseRarity = 0;
+    for (int32_t i = 0; i < nCount; i++) {
+      const int32_t nPoolId = pPool[i];
+      if (nPoolId >= 0 && nPoolId < nMonStatsCount) {
+        const int32_t nRarity = D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats[nPoolId].Rarity;
+        nPhaseRarity += nRarity > 0 ? nRarity : 1;
+      }
+    }
+
+    if (nPhaseRarity <= 0) {
+      return -1;
+    }
+
+    const int32_t nRegionRarity = pMonsterRegion->nCounter > 0 ? pMonsterRegion->nTotalRarity : 0;
+    int32_t nRoll = (int32_t)(D2_SeedRoll(&pGame->pGameSeed) % (uint32_t)(nRegionRarity + nPhaseRarity));
+    if (nRoll < nRegionRarity) {
+      return -1;
+    }
+
+    nRoll -= nRegionRarity;
+    for (int32_t i = 0; i < nCount; i++) {
+      const int32_t nPoolId = pPool[i];
+      if (nPoolId < 0 || nPoolId >= nMonStatsCount) {
+        continue;
+      }
+
+      const int32_t nRarity = D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats[nPoolId].Rarity;
+      const int32_t nWeight = nRarity > 0 ? nRarity : 1;
+      if (nRoll < nWeight) {
+        const int32_t nClassId = D2Common::Monsters::MONSTERS::GetMonsterBaseId(pRoom, D2Common::DATATBLS::MonsterTbls::CheckMonStatId(nPoolId));
+        if (nClassId < 0 || nClassId >= nMonStatsCount) {
+          return -1;
+        }
+
+        *ppMonStatLine = D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nClassId;
+        return nClassId;
+      }
+
+      nRoll -= nWeight;
+    }
+
+    return -1;
+}
+
 // Server-side: populates a freshly-loaded room with monsters per the level's MonsterRegion density. Clamps the region monster density to 10000, then walks the room's coord-list nodes; for each spawnable rect it computes density slots ((w/3)*(h/3)) and rolls the game seed per slot against density. On a hit it rolls a random monster type (MONREGION_RollRandomMonsterType) and spawns either a unique pack (SpawnUniquePack + boss minions), a formation (SPAWN_SpawnMonsterFormation), or a normal group with minions (SPAWN_SpawnMonsterWithMinions, group size from MonStats MinGrp/MaxGrp, gated by sparsePopulate roll). Increments the region's nRoomsWithMonsters if anything spawned. Mutates pGame->pGameSeed.
 // 1.14d mac: 001df152
-void __fastcall MONSTER_SpawnRoomMonsters(::SGAMEDATA * pGame, D2RoomStrc * pRoom) {
+static void MONSTER_SpawnRoomMonstersRolled(::SGAMEDATA * pGame, D2RoomStrc * pRoom) {
     if (!MONSTER_CanSpawnInRoom(pRoom, pGame)) {
       return;
     }
@@ -745,8 +832,11 @@ void __fastcall MONSTER_SpawnRoomMonsters(::SGAMEDATA * pGame, D2RoomStrc * pRoo
           D2Common::Drlg::Transform::CoordsRoomToWorld((int32_t*)&sRoomRect.right, (int32_t*)&sRoomRect.bottom);
           for (int nSlots = (sRoomRect.right - sRoomRect.left) / 3 * ((sRoomRect.bottom - sRoomRect.top) / 3); nSlots > 0; nSlots--) {
             if ((int)(D2_SeedRoll(&pGame->pGameSeed) % 100000) <= pMonsterRegion->nMonsterDensity) {
-              D2MonStatsTxt* pMonStatLine;
-              const int nClassId = SKILLS::SkillItem::MONREGION_RollRandomMonsterType(pGame, pMonsterRegion, pRoom, &pMonStatLine, 0x14, 0);
+              D2MonStatsTxt* pMonStatLine = nullptr;
+              int nClassId = MONSTER_RollPhaseClassId(pGame, pRoom, pMonsterRegion, &pMonStatLine);
+              if (nClassId < 0) {
+                nClassId = SKILLS::SkillItem::MONREGION_RollRandomMonsterType(pGame, pMonsterRegion, pRoom, &pMonStatLine, 0x14, 0);
+              }
               if (!pMonStatLine) {
                 return;
               }
@@ -873,6 +963,144 @@ void __fastcall MONSTER_TrySpawnWanderingMonster(::SGAMEDATA * pGame, D2RoomStrc
     D2LevelsTxt* pLevelsTxt = D2Common::DATATBLS::LvlTbls::TXT_Levels_GetLine(eLevel);
     if (pLevelsTxt->MonWndr && pLevelsTxt->MonDen) {
       MONSTER_InitWanderingForLevel(pGame, eLevel, pRoom, pLevelsTxt);
+    }
+}
+
+void __fastcall MONSTER_SpawnRoomMonsters(::SGAMEDATA * pGame, D2RoomStrc * pRoom) {
+    Monster::Create::MONSTER_SetRolledSpawn(1);
+    MONSTER_SpawnRoomMonstersRolled(pGame, pRoom);
+    Monster::Create::MONSTER_SetRolledSpawn(0);
+}
+
+// redivivus: the number of monsters the density of pRoom's level asks the room to hold: the density roll per 3 x 3 slot of each spawnable rect, times the average group size of the region's types.
+static int32_t MONSTER_GetExpectedRoomMonsters(D2RoomStrc * pRoom, D2MonsterRegionStrc * pMonsterRegion) {
+    D2RoomCoordListStrc* pCoordList = D2Common::DUNGEON::Dungeon::GetCoordList(pRoom);
+    int32_t nSlots = 0;
+    for (; pCoordList; pCoordList = pCoordList->pNext) {
+      if (pCoordList->nIndex && !pCoordList->bNode) {
+        RECT sRoomRect;
+        CopyRect(&sRoomRect, &pCoordList->pRect);
+        if (sRoomRect.left || sRoomRect.right) {
+          D2Common::Drlg::Transform::CoordsRoomToWorld((int32_t*)&sRoomRect.left, (int32_t*)&sRoomRect.top);
+          D2Common::Drlg::Transform::CoordsRoomToWorld((int32_t*)&sRoomRect.right, (int32_t*)&sRoomRect.bottom);
+          nSlots += (sRoomRect.right - sRoomRect.left) / 3 * ((sRoomRect.bottom - sRoomRect.top) / 3);
+        }
+      }
+    }
+
+    int32_t nGroupSize = 0;
+    int32_t nTypes = 0;
+    for (int32_t i = 0; i < pMonsterRegion->nCounter && i < 13; i++) {
+      const int32_t nClassId = pMonsterRegion->pMonData[i].nClassId;
+      if (nClassId >= 0 && nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize) {
+        const D2MonStatsTxt* pMonStatsTxt = D2Common::ITEMS::Items::sgptDataTable->pTxtMonStats + nClassId;
+        nGroupSize += (pMonStatsTxt->MinGrp + pMonStatsTxt->MaxGrp + 1) / 2;
+        nTypes++;
+      }
+    }
+
+    nGroupSize = nTypes ? nGroupSize / nTypes : 1;
+    const int32_t nDensity = pMonsterRegion->nMonsterDensity > 10000 ? 10000 : pMonsterRegion->nMonsterDensity;
+    const int32_t nExpected = nSlots * nDensity / 100000 * (nGroupSize > 1 ? nGroupSize : 1);
+    return nExpected > 0 ? nExpected : (nSlots > 0 && nDensity > 0 ? 1 : 0);
+}
+
+static BOOL MONSTER_IsRoomWatched(D2RoomStrc * pRoom) {
+    if (pRoom->nClientsCount) {
+      return TRUE;
+    }
+
+    for (uint32_t i = 0; i < pRoom->nRoomListCount; i++) {
+      if (pRoom->ppRoomList[i]->nClientsCount) {
+        return TRUE;
+      }
+    }
+
+    return FALSE;
+}
+
+static void MONSTER_TrickleRespawnRoom(::SGAMEDATA * pGame, D2RoomStrc * pRoom) {
+    const int32_t nRespawnFrames = MONSTER_GetRespawnFrames(pRoom);
+    if (!nRespawnFrames || !(pRoom->eFlags & 1) || MONSTER_IsRoomWatched(pRoom)) {
+      return;
+    }
+
+    // One check per 100 frames: the chance that a missing group comes back in this check is 100 / RespawnTime frames.
+    if (nRespawnFrames > 100 && D2_SeedRoll(&pGame->pGameSeed) % (uint32_t)nRespawnFrames >= 100) {
+      return;
+    }
+
+    D2MonsterRegionStrc* pMonsterRegion = Monster::MonsterRegion::ReturnMonsterRegionEntryForLevel(pGame->pMonsterRegion, D2Common::DUNGEON::Dungeon::GetLevelIdFromPopulatedRoom(pRoom));
+    if (!pMonsterRegion || !pMonsterRegion->nMonsterDensity) {
+      return;
+    }
+
+    const int32_t nExpected = MONSTER_GetExpectedRoomMonsters(pRoom, pMonsterRegion);
+    int32_t nAlive = 0;
+    for (D2UnitStrc* pUnit = pRoom->pUnitList; pUnit; pUnit = pUnit->pRoomNext) {
+      if (pUnit->eUnitType == eD2UnitType::UNIT_MONSTER && (pUnit->eUnitFlagsEx & eD2UnitFlagsEx::UNITFLAGEX_ROLLEDSPAWN) && !UNIT::SUnit::CheckForModeZeroDeath(pUnit)) {
+        nAlive++;
+      }
+    }
+
+    if (nAlive >= nExpected) {
+      return;
+    }
+
+    // A random spawnable rect of the room.
+    int32_t nRects = 0;
+    D2RoomCoordListStrc* pCoordList = D2Common::DUNGEON::Dungeon::GetCoordList(pRoom);
+    for (D2RoomCoordListStrc* pIter = pCoordList; pIter; pIter = pIter->pNext) {
+      if (pIter->nIndex && !pIter->bNode && (pIter->pRect.left || pIter->pRect.right)) {
+        nRects++;
+      }
+    }
+
+    if (!nRects) {
+      return;
+    }
+
+    int32_t nPick = (int32_t)(D2_SeedRoll(&pGame->pGameSeed) % (uint32_t)nRects);
+    for (; pCoordList; pCoordList = pCoordList->pNext) {
+      if (pCoordList->nIndex && !pCoordList->bNode && (pCoordList->pRect.left || pCoordList->pRect.right) && nPick-- == 0) {
+        break;
+      }
+    }
+
+    if (!pCoordList) {
+      return;
+    }
+
+    D2MonStatsTxt* pMonStatLine = nullptr;
+    int32_t nClassId = MONSTER_RollPhaseClassId(pGame, pRoom, pMonsterRegion, &pMonStatLine);
+    if (nClassId < 0) {
+      nClassId = SKILLS::SkillItem::MONREGION_RollRandomMonsterType(pGame, pMonsterRegion, pRoom, &pMonStatLine, 0x14, 0);
+    }
+    if (!pMonStatLine) {
+      return;
+    }
+
+    uint8_t nMinGrp = 1;
+    uint8_t nMaxGrp = 1;
+    if (!CheckIfBaseIsFallenOrScarabAndSet(nClassId)) {
+      nMinGrp = pMonStatLine->MinGrp;
+      nMaxGrp = pMonStatLine->MaxGrp;
+    }
+
+    Monster::Create::MONSTER_SetRolledSpawn(1);
+    SPAWN_SpawnMonsterWithMinions(pGame, pRoom, pCoordList, nMinGrp, nMaxGrp, nClassId);
+    Monster::Create::MONSTER_SetRolledSpawn(0);
+}
+
+void __fastcall MONSTER_TrickleRespawn(::SGAMEDATA * pGame) {
+    for (int32_t nAct = 0; nAct < 5; nAct++) {
+      if (!pGame->pAct[nAct]) {
+        continue;
+      }
+
+      for (D2RoomStrc* pRoom = D2Common::DUNGEON::Dungeon::DRLGROOM_GetRoomFromAct(pGame->pAct[nAct]); pRoom; pRoom = pRoom->pDrlgRoomNext) {
+        MONSTER_TrickleRespawnRoom(pGame, pRoom);
+      }
     }
 }
 

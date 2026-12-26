@@ -446,6 +446,17 @@ static void __stdcall DRLGROOMTILE_SetupWarpTile(D2RoomExStrc * pRoomExStrc, D2D
     }
 
     if (!pWarpCacheHead) {
+      { // TEMP TRACE (remove)
+        FILE* pTempFile = fopen("drlg_trace.txt", "a");
+        if (pTempFile) {
+          fprintf(pTempFile, "WARPTILE HALT level=%d slot=%d expectedWarp=%d orient=%d roomPos=%d,%d linked warps:", (int)pRoomExStrc->pLevel->eD2LevelId, (int)((nGridInfo >> 0x14) & 0x3f), nWarpDest, (int)nOrientation, (int)pCoords->WorldPosition.x, (int)pCoords->WorldPosition.y);
+          for (D2DrlgRoomExRoomTileNodeStrc* pTempNode = pRoomExStrc->pRoomTileNodes; pTempNode; pTempNode = pTempNode->pRoomTileNext) {
+            fprintf(pTempFile, " %d", (int)pTempNode->pLvlWarpTxt->Id);
+          }
+          fprintf(pTempFile, "\n");
+          fclose(pTempFile);
+        }
+      }
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x2b1);
       exit(-1);
     }

@@ -473,6 +473,14 @@ if(MSVC)
 else()
     target_link_options(d2_unused_automap PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
+# d2_mpq_extract copies files out of the archives (used by tools/d2art/mongif.py)
+add_executable(d2_mpq_extract EXCLUDE_FROM_ALL "${D2_ROOT}/tools/d2data/MpqExtract.cpp")
+target_link_libraries(d2_mpq_extract PRIVATE d2data_tools)
+if(MSVC)
+    target_compile_definitions(d2_mpq_extract PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+    target_link_options(d2_mpq_extract PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
 # d2_dt1_sheets draws the unused DT1 files and tiles (PNG pictures)
 add_executable(d2_dt1_sheets EXCLUDE_FROM_ALL "${D2_ROOT}/tools/d2data/Dt1Sheets.cpp")
 target_link_libraries(d2_dt1_sheets PRIVATE d2data_tools)
@@ -762,3 +770,35 @@ foreach(_t IN LISTS _d2_all_targets)
         source_group(TREE "${D2_ROOT}" FILES ${_t_files})
     endif()
 endforeach()
+
+# Schema of the .txt files for d2rdoc and vector-lsp, generated from the field tables and their //@ markup (see tools/d2rdoc/gen_schema.py).
+# D2RDOC_BASE_SCHEMA: the 1.13 schema directory to start from (default: the one of a vector-lsp checkout next to this one).
+# Build the target d2_schema to write tools/d2rdoc/out/data/files/*.js; the check fails if a column that is not in the base schema has no //@ description.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+    set(D2RDOC_BASE_SCHEMA "${CMAKE_SOURCE_DIR}/../vector-lsp/contrib/d2rdoc" CACHE PATH "contrib/d2rdoc directory of vector-lsp (holds the 1.13, 2.4, 3.1 and 3.2 schemas)")
+    if(EXISTS "${D2RDOC_BASE_SCHEMA}/1.13/schema")
+        add_custom_target(d2_schema
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/d2rdoc/gen_schema.py"
+                --source "${CMAKE_SOURCE_DIR}/Source"
+                --base "${D2RDOC_BASE_SCHEMA}/1.13/schema"
+                --fallback "${D2RDOC_BASE_SCHEMA}/2.4/schema" --fallback "${D2RDOC_BASE_SCHEMA}/3.1/schema" --fallback "${D2RDOC_BASE_SCHEMA}/3.2/schema"
+                --out "${CMAKE_SOURCE_DIR}/tools/d2rdoc/out/data/files"
+                --report "${CMAKE_SOURCE_DIR}/tools/d2rdoc/out/report.txt"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            COMMENT "Generating the d2rdoc schema of the .txt files"
+            VERBATIM)
+        # HTML pages of the schema, with the style and scripts of d2rdoc. D2RDOC_REPO: a checkout of d2rdoc (skipped if it is missing).
+        # Build the target d2_schema_html and open tools/d2rdoc/out/site/index.html.
+        set(D2RDOC_REPO "${CMAKE_SOURCE_DIR}/../d2rdoc" CACHE PATH "checkout of the d2rdoc repository")
+        add_custom_target(d2_schema_html
+            COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/d2rdoc/gen_site.py"
+                --d2rdoc "${D2RDOC_REPO}"
+                --schema "${CMAKE_SOURCE_DIR}/tools/d2rdoc/out/data/files"
+                --out "${CMAKE_SOURCE_DIR}/tools/d2rdoc/out/site"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+            DEPENDS d2_schema
+            COMMENT "Generating the HTML pages of the schema"
+            VERBATIM)
+    endif()
+endif()

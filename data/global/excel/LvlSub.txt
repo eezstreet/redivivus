@@ -15,7 +15,7 @@ Puddles	6	Act1/Outdoors/Pud.ds1	0	0	-1	1	262145	90	20	8	30	5	2	20	5	2	20	5	2	50	
 Swamp Big	6	Act1/Outdoors/Swamp2.ds1	0	0	-1	1	4194305	0	0	0	0	0	0	0	0	0	0	0	0	90	5	2	0	0	0	90	5	2	90	5	2	90	5	2	90	5	2	1
 Swamp Small	6	Act1/Outdoors/Swamp.ds1	0	0	-1	1	4194305	50	5	2	0	0	0	0	0	0	20	5	2	90	10	6	0	0	0	90	10	6	90	10	6	90	10	6	90	10	6	1
 Wild Objects	6	Act1/Outdoors/Object.ds1	0	0	-1	1	257	20	5	2	20	5	2	20	5	2	20	5	2	20	5	2	20	5	2	20	5	2	20	5	2	20	5	2	20	5	2	1
-Pine Trees	6	Act1/Outdoors/Trees4.ds1	0	0	-1	1	67108867	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	100	20	8	0	0	0	0	0	0	0	0	0	0	0	0	1
+Pine Trees	6	Act1/Outdoors/Trees4.ds1	0	0	-1	1	67108867	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	100	14	6	0	0	0	0	0	0	0	0	0	0	0	0	1
 Act 2 Waypoint	7	Act2/Outdoors/Waypoint.ds1	0	0	-1	1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	0
 Healing Well	8	Act2/Outdoors/ShrineW.ds1	0	0	-1	1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	0
 Health Shrine	8	Act2/Outdoors/ShrineH.ds1	0	0	-1	1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	100	-1	1	0

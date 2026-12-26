@@ -7794,20 +7794,17 @@ void __fastcall AITHINK_Fn0_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, 
 
 }
 
-// The super unique id behind a hardcoded index of the super uniques table.
-static uint32_t AITHINK4_GetHardcodedSuperUniqueIndex(uint32_t nHardcodedIndex) {
-    if (nHardcodedIndex <= 0x41) {
-      return (uint32_t)D2Common::ITEMS::Items::sgptDataTable->aTxtSuperUniquesHardcoded[nHardcodedIndex];
-    }
+// The super unique of a wave of Baal's minions, found by its name in superuniques.txt.
+static const char * gaszBaalWaveSuperUniques[5] = { "Baal Subject 1", "Baal Subject 2", "Baal Subject 3", "Baal Subject 4", "Baal Subject 5" };
 
-    return -1;
+static int32_t AITHINK4_GetBaalWaveSuperUnique(int32_t nWave) {
+    return D2Common::DATATBLS::MonsterTbls::MONSTERTBLS_FindSuperUniqueByName((char*)gaszBaalWaveSuperUniques[nWave]);
 }
 
 // Server-side AI think for Baal's throne-room minion-wave controller (AI Function1). Gates on a per-monster next-wave frame counter (dwArg2) stored in the AiGeneral params; before that frame it just reschedules. Scans for nearby living monsters via ForEach(radius 0x40); while minions remain alive it idles. When the area is clear it advances the wave (dwArg0): for waves 0-4 it looks up the hardcoded SuperUnique for that wave (BAALWAVES_UniqueHardcodedIndex -> superuniques.txt), spawns/announces it (SERVER_UnitQueuePacket0xA4 sound), casts BaalCorpseExplode, sets the wave-in-progress bit (dwArg1|1) and arms the next-wave timer (+0xfa frames). On the final wave (>4, with the bit set) it transforms Baal into his real fight class 0x22f, re-attaches the correct AI, applies STATE_changeclass and a fresh statlist carrying shortparam1=0x22f. Otherwise (waves done) it does normal skill-1 casting against the current target subject to aurastate/auratargetstate checks and a difficulty-scaled seed-RNG roll. Pure server-side AI; no return value.
 // 1.14d mac: 002aff55
 void __fastcall AI_Fn1_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiParamStrc * pAiParam) {
     // Static local variables (originally global data)
-    static uint32_t BAALWAVES_UniqueHardcodedIndex[5] = { 0x3d, 0x3e, 0x3f, 0x40, 0x41 }; D2_STATIC_GUARD(BAALWAVES_UniqueHardcodedIndex, "D2Game::Monster::AI::AI_Fn1_BaalThrone::BAALWAVES_UniqueHardcodedIndex");
 
     D2MonStatsTxt* pMonStats = pAiParam->pMonStats;
     D2AiGeneralStrc* pAiGeneral = pAiParam->pMonsterAiGeneral;
@@ -7831,7 +7828,7 @@ void __fastcall AI_Fn1_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiP
     if (!sScan.pLOSFlagOrSecondary) {
       if (!(pAiParam->pMonsterAiGeneral->nArgs[1] & 1)) {
         if ((uint32_t)nWave <= 4) {
-          D2SuperUniquesTxt* pSuperUniqTxt = D2Common::DATATBLS::MonsterTbls::TXT_SuperUniques_GetLine(AITHINK4_GetHardcodedSuperUniqueIndex(BAALWAVES_UniqueHardcodedIndex[nWave]));
+          D2SuperUniquesTxt* pSuperUniqTxt = D2Common::DATATBLS::MonsterTbls::TXT_SuperUniques_GetLine(AITHINK4_GetBaalWaveSuperUnique(nWave));
           if (!pSuperUniqTxt) {
             return;
           }
@@ -7874,7 +7871,7 @@ void __fastcall AI_Fn1_BaalThrone(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2AiP
         return;
       }
 
-      const int32_t nMonsterPresetId = D2Common::DATATBLS::MonsterTbls::MONSTERTBLS_MapSuperUniqueId(2, AITHINK4_GetHardcodedSuperUniqueIndex(BAALWAVES_UniqueHardcodedIndex[nWave]));
+      const int32_t nMonsterPresetId = D2Common::DATATBLS::MonsterTbls::MONSTERTBLS_MapSuperUniqueId(2, AITHINK4_GetBaalWaveSuperUnique(nWave));
       BaalThroneClearFunc(pUnit, nMonsterPresetId, pAiParam);
       return;
     }

@@ -32,6 +32,7 @@ int32_t __stdcall DRLGENV_GetPeriodOfDayFromAct(struct D2DrlgActStrc * pDrlgAct,
 int32_t __stdcall DRLGENV_GetCycleIndexFromAct(struct D2DrlgActStrc * pDrlgAct);
 // Sets the time-of-day state (nIndex 0–5, nAngle ticks) and eclipse flag in the act's D2DrlgEnvironmentStrc, then updates ambient light intensity and color. Selects ENVIRONMENTDATA1 or ENVIRONMENTDATA2 based on bEclipse. Applies Act 4-specific global light color override. Halts with an internal error if nIndex or nAngle are out of range.
 void __stdcall DRLGENV_InitializeEnvironment(struct D2DrlgActStrc * pDrlgAct, struct D2RoomStrc * pRoom, int32_t nIndex, int32_t nAngle, BOOL bEclipse);
+void __stdcall DRLGENV_SetNight(struct D2DrlgActStrc * pDrlgAct, struct D2RoomStrc * pRoom);
 void __stdcall DRLGENV_GetCycleIndex_Ticks_EclipseFromAct(struct D2DrlgActStrc * pDrlgAct, int * pTimeIndex, int * pTicks, BOOL * pEclipse);
 void __stdcall DRLGENV_TaintedSunBegin(struct D2DrlgActStrc * pDrlgAct);
 void __stdcall DRLGENV_TaintedSunEnd(struct D2DrlgActStrc * pDrlgAct);

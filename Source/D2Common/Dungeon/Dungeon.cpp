@@ -142,8 +142,9 @@ D2UnitStrc * __stdcall TakeStairsInternal(D2RoomStrc * pRoom, eD2LevelId eLevelI
     D2LvlWarpTxt* pWarpTxt;
     D2RoomStrc* pDestRoom = Drlg::DrlgRoom::DRLGWARP_GetWarpDestinationRoom(pRoom->pRoomEx, eLevelId, &nOrth, &pWarpTxt);
     if (!pDestRoom) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x71);
-      exit(-1);
+      // Redivivus: the far side has no Vis marker linking back (a DS1 without it), so there is nowhere to arrive. The caller treats no staircase as a stairs that do nothing.
+      *ppRoomEx = nullptr;
+      return nullptr;
     }
 
     D2UnitStrc* pWarp;
@@ -405,7 +406,7 @@ int32_t __stdcall DRLGROOM_GetLightRegions(D2RoomStrc * pRoom, D2LightRegionStrc
     }
 
     const int nFile = pMap->nRandomMapFileSelector;
-    if (nFile < 0 || nFile >= 6 || pMap->pTxtLevelPrest->File[nFile][0] == '\0') {
+    if (nFile < 0 || nFile >= (int)_countof(pMap->pTxtLevelPrest->File) || pMap->pTxtLevelPrest->File[nFile][0] == '\0') {
       return 0;
     }
 

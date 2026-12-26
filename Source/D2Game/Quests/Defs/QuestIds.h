@@ -49,8 +49,9 @@
 #define MON_IZUAL 256
 #define MON_BLOODRAVEN 267
 
-// Super uniques (the nB of a kill)
-#define SUPERUNIQUE_COUNTESS 6
+// Super uniques (the nB of a kill). A name stands for the row of superuniques.txt whose Superunique column it is: see gaQuestSuperUniques in QuestHost.cpp.
+#define SUPERUNIQUE_BASE 0x10000
+#define SUPERUNIQUE_COUNTESS (SUPERUNIQUE_BASE + 0) // "The Countess"
 
 // Levels
 #define LVL_DEN_OF_EVIL 8

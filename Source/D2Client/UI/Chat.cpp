@@ -1195,6 +1195,23 @@ static void __stdcall CHAT_ExtractCommandParameter(int32_t nMaxLength, char * sz
 
 // Process chat commands (/fps, /framerate, /players, /nopickup, /ignore, /unignore, /filtermsg, /msg, /help, etc.). Parses command, checks game state, executes handler or sends message via NET_D2GS_CLIENT_Send_Chat.
 // Stack[0x8] nInputOffset is reused as the parse cursor: it is overwritten with pszInputBase + nInputOffset (asm 0047c44c..45b); the caller passes the count of leading spaces it skipped.
+// Redivivus: prints a line of plain text to the game chat area (the single-player cheat commands answer with it).
+static void CHAT_PrintCheatText(const char * szText) {
+    uint16_t wszMsg[160];
+    int i;
+    for (i = 0; i < 159 && szText[i]; i++) {
+      wszMsg[i] = (uint8_t)szText[i];
+    }
+
+    wszMsg[i] = 0;
+    Text::TEXT_PrintGameString(wszMsg, 0);
+}
+
+// Redivivus: the cheat commands are for single player only, because they change the whole game.
+static BOOL CHAT_IsSinglePlayerGame() {
+    return GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER || GAME::Game::CLIENT_GetD2GSGameType() == eD2GSGameType::GAMETYPE_SINGLEPLAYER_UNCAPPED;
+}
+
 static void __thiscall ChatCommandProcessor(uint16_t * pwInputMessage, char * pszInputBase, int32_t nInputOffset) {
     D2ChatPacketBuildStrc sChatPacket;
     memset(sChatPacket.szMsg, 0, sizeof(sChatPacket.szMsg));
@@ -1217,6 +1234,45 @@ static void __thiscall ChatCommandProcessor(uint16_t * pwInputMessage, char * ps
       snprintf(szMsg, sizeof(szMsg), *szName ? "LUT: %s" : "LUT: off", szName);
       for (int i = 0; i < 160; i++) { wszMsg[i] = (uint8_t)szMsg[i]; if (!szMsg[i]) break; }
       Text::TEXT_PrintGameString(wszMsg, 0);
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
+      return;
+    }
+    if (!_stricmp(pszInput, "/stamina")) {
+      // /stamina: unlimited stamina on or off.
+      if (!CHAT_IsSinglePlayerGame()) {
+        CHAT_PrintCheatText("/stamina works in single player only");
+      } else if (D2Game::PLAYER::Player::COMMAND_toggleUnlimitedStamina()) {
+        CHAT_PrintCheatText("Unlimited stamina: on");
+      } else {
+        CHAT_PrintCheatText("Unlimited stamina: off");
+      }
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
+      return;
+    }
+    if (!_stricmp(pszInput, "/night")) {
+      // /night: sets the act you are in to night-time.
+      if (!CHAT_IsSinglePlayerGame()) {
+        CHAT_PrintCheatText("/night works in single player only");
+      } else {
+        D2Game::PLAYER::Player::COMMAND_setNight();
+        CHAT_PrintCheatText("Night falls");
+      }
+      ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
+      return;
+    }
+    if (!_strnicmp(pszInput, "/speed", 6) && (pszInput[6] == '\0' || pszInput[6] == ' ')) {
+      // /speed <percent>: extra run speed in percent (0 = off). /speed alone flips between 0 and 50.
+      if (!CHAT_IsSinglePlayerGame()) {
+        CHAT_PrintCheatText("/speed works in single player only");
+      } else {
+        const char* szValue = pszInput + 6;
+        while (*szValue == ' ') szValue++;
+        int32_t nPercent = *szValue ? atoi(szValue) : (D2Game::PLAYER::Player::COMMAND_getRunSpeedBonus() ? 0 : 50);
+        nPercent = D2Game::PLAYER::Player::COMMAND_setRunSpeedBonus(nPercent);
+        char szMsg[64];
+        snprintf(szMsg, sizeof(szMsg), nPercent ? "Run speed: +%d%%" : "Run speed: normal", nPercent);
+        CHAT_PrintCheatText(szMsg);
+      }
       ui::SetUIFlag(eD2UIvars::UI_CHATBOX, eD2UIvarsSetType::UI_RESET, 0);
       return;
     }

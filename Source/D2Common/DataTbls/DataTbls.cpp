@@ -642,8 +642,9 @@ static void TXT_AllocTxt_VariousSmallTables(D2PoolManagerStrc * pMemory) {
     };
     MonsterTbls::sgtDataTable.pTxtColorsLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\DataTbls.cpp", 0xc4);
     MonsterTbls::sgtDataTable.pTxtColors = (D2ColorsTxt*)CompileTxt(pMemory, "colors", colors, &nLinesCount, 4);
+    //@file hiredesc | HireDesc.txt | This file lists the descriptions of the hirelings, which Hireling.txt refers to.
     D2BinFieldInputStrc hiredesc[2] = {
-      {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0, &MonsterTbls::sgtDataTable.pTxtHireDescLink},
+      {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0, &MonsterTbls::sgtDataTable.pTxtHireDescLink}, //@ The code of the hireling description, which Hireling.txt refers to.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     MonsterTbls::sgtDataTable.pTxtHireDescLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\DataTbls.cpp", 0xd0);
@@ -941,10 +942,10 @@ void __stdcall TXT_AllocTxt_charstats(D2PoolManagerStrc * pMemory) {
       {"int", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x32, 0},
       {"stamina", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x34, 0},
       {"hpadd", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x35, 0},
-      {"PercentStr", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x36, 0},
-      {"PercentDex", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x38, 0},
-      {"PercentVit", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x39, 0},
-      {"PercentInt", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x37, 0},
+      {"PercentStr", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x36, 0}, //@ The percentage of the skill points that go to strength when the class gets its attributes at random (used for the template characters). (Described from the data, not verified in the game code.)
+      {"PercentDex", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x38, 0}, //@ The same for dexterity. (Described from the data, not verified in the game code.)
+      {"PercentVit", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x39, 0}, //@ The same for vitality. (Described from the data, not verified in the game code.)
+      {"PercentInt", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x37, 0}, //@ The same for energy. (Described from the data, not verified in the game code.)
       {"ManaRegen", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x3a, 0},
       {"ToHitFactor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
       {"WalkVelocity", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x40, 0},
@@ -1078,7 +1079,7 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"skillrow", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 3, 0},
       {"skillcolumn", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 4, 0},
       {"ListRow", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 5, 0},
-      {"ListPool", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 6, 0},
+      {"ListPool", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 6, 0}, //@ Which list of the skill tree the skill is shown in (the list pool the skill belongs to). (Described from the data, not verified in the game code.)
       {"iconcel", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 7, 0},
       {"str name", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 8, (void*)DATATBLS_LookupStringId},
       {"str short", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 10, (void*)DATATBLS_LookupStringId},
@@ -1232,8 +1233,8 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"auraeventfunc2", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x8c, 0},
       {"auraevent3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x88, &MonsterTbls::sgtDataTable.pTxtEventsLink},
       {"auraeventfunc3", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x8e, 0},
-      {"auratgtevent", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x90, &MonsterTbls::sgtDataTable.pTxtEventsLink},
-      {"auratgteventfunc", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x92, 0},
+      {"auratgtevent", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x90, &MonsterTbls::sgtDataTable.pTxtEventsLink}, //@ An event that triggers the function of auratgteventfunc on the targets of the aura. | ref events.event
+      {"auratgteventfunc", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x92, 0}, //@ The function that is called on a target of the aura when its event happens. Not used by the original data. (Described from the data, not verified in the game code.)
       {"passivestate", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x94, &MonsterTbls::sgtDataTable.pTxtStatesLink},
       {"passiveitype", eD2BinFieldInputType::FIELDTYPE_CODE_SHORT, 0, 0x96, &MonsterTbls::sgtDataTable.pTxtItemTypesLink},
       {"passivestat1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x98, &MonsterTbls::sgtDataTable.pTxtItemStatCostLink},
@@ -1246,8 +1247,8 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"passivecalc4", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 0xb0, (void*)DATATBLS_CompileSkillCode},
       {"passivestat5", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xa0, &MonsterTbls::sgtDataTable.pTxtItemStatCostLink},
       {"passivecalc5", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 0xb4, (void*)DATATBLS_CompileSkillCode},
-      {"passiveevent", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xb8, &MonsterTbls::sgtDataTable.pTxtEventsLink},
-      {"passiveeventfunc", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xba, 0},
+      {"passiveevent", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xb8, &MonsterTbls::sgtDataTable.pTxtEventsLink}, //@ An event that triggers the function of passiveeventfunc for the player who has the passive skill. | ref events.event
+      {"passiveeventfunc", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xba, 0}, //@ The function that is called when the event of a passive skill happens. Not used by the original data. (Described from the data, not verified in the game code.)
       {"summon", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xbc, &pMonStatsLink},
       {"pettype", eD2BinFieldInputType::FIELDTYPE_NAME_CHAR, 0, 0xbe, &MonsterTbls::sgtDataTable.pTxtPetTypeLink},
       {"summode", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0xbf, &MonsterTbls::sgtDataTable.pTxtMonModeLink},
@@ -1323,7 +1324,7 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"aura", eD2BinFieldInputType::FIELDTYPE_BIT, 5, 4, 0},
       {"periodic", eD2BinFieldInputType::FIELDTYPE_BIT, 6, 4, 0},
       {"perdelay", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 0x128, (void*)DATATBLS_CompileSkillCode},
-      {"general", eD2BinFieldInputType::FIELDTYPE_BIT, 0x23, 4, 0},
+      {"general", eD2BinFieldInputType::FIELDTYPE_BIT, 0x23, 4, 0}, //@ 1 = the skill is one of the basic skills that every character has, like Attack, Kick and Throw. (Described from the data, not verified in the game code.)
       {"scroll", eD2BinFieldInputType::FIELDTYPE_BIT, 0x24, 4, 0},
       {"ItemEffect", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x16a, 0},
       {"ItemCltEffect", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x16c, 0},
@@ -1363,7 +1364,7 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"reqskill1", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x17e, &MonsterTbls::sgtDataTable.pTxtSkillsLink},
       {"reqskill2", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x180, &MonsterTbls::sgtDataTable.pTxtSkillsLink},
       {"reqskill3", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x182, &MonsterTbls::sgtDataTable.pTxtSkillsLink},
-      {"delay", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 400, (void*)DATATBLS_CompileSkillCode},
+      {"delay", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 400, (void*)DATATBLS_CompileSkillCode}, //@ The time in frames that the skill cannot be used again after it was cast (its cooldown). A calculation, see SkillCalc.txt. (Described from the data, not verified in the game code.)
       {"usemanaondo", eD2BinFieldInputType::FIELDTYPE_BIT, 0x25, 4, 0},
       {"startmana", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x184, 0},
       {"minmana", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x186, 0},
@@ -1600,10 +1601,10 @@ void __stdcall TXT_AllocTxt_difficultylevels(D2PoolManagerStrc * pMemory) {
     D2BinFieldInputStrc difficultylevels[23] = {
       {"ResistPenalty", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0, 0},
       {"DeathExpPenalty", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
-      {"UberCodeOddsNormal", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
-      {"UberCodeOddsGood", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0},
-      {"UltraCodeOddsNormal", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0},
-      {"UltraCodeOddsGood", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0},
+      {"UberCodeOddsNormal", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0}, //@ The chance in percent, 0 to 100, that a base item that drops is upgraded to its exceptional version (its uber code). Used for normal drops. (Described from the data, not verified in the game code.)
+      {"UberCodeOddsGood", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0xc, 0}, //@ The same as UberCodeOddsNormal, for good drops (the higher quality drops). (Described from the data, not verified in the game code.)
+      {"UltraCodeOddsNormal", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x20, 0}, //@ The chance in percent, 0 to 100, that a base item that drops is upgraded to its elite version (its ultra code). Used for normal drops. (Described from the data, not verified in the game code.)
+      {"UltraCodeOddsGood", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24, 0}, //@ The same as UltraCodeOddsNormal, for good drops. (Described from the data, not verified in the game code.)
       {"LifeStealDivisor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x28, 0},
       {"ManaStealDivisor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x2c, 0},
       {"MonsterSkillBonus", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x10, 0},
@@ -1612,7 +1613,7 @@ void __stdcall TXT_AllocTxt_difficultylevels(D2PoolManagerStrc * pMemory) {
       {"AiCurseDivisor", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x1c, 0},
       {"UniqueDamageBonus", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x30, 0},
       {"ChampionDamageBonus", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x34, 0},
-      {"HireableBossDamagePercent", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0},
+      {"HireableBossDamagePercent", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x38, 0}, //@ The percentage of its normal damage that a boss deals to a hireling.
       {"MonsterCEDamagePercent", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x3c, 0},
       {"StaticFieldMin", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
       {"GambleRare", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
@@ -1657,7 +1658,7 @@ void __fastcall TXT_AllocTxt_states(D2PoolManagerStrc * pMemory) {
       {"bossinv", eD2BinFieldInputType::FIELDTYPE_BIT, 0x25, 0x10, 0},
       {"meleeonly", eD2BinFieldInputType::FIELDTYPE_BIT, 0x26, 0x10, 0},
       {"restrict", eD2BinFieldInputType::FIELDTYPE_BIT, 0x11, 0x10, 0},
-      {"blue", eD2BinFieldInputType::FIELDTYPE_BIT, 0x12, 0x10, 0},
+      {"blue", eD2BinFieldInputType::FIELDTYPE_BIT, 0x12, 0x10, 0}, //@ 1 = the state is shown in blue on the unit. (Described from the data, not verified in the game code.)
       {"armblue", eD2BinFieldInputType::FIELDTYPE_BIT, 0x13, 0x10, 0},
       {"rfblue", eD2BinFieldInputType::FIELDTYPE_BIT, 0x14, 0x10, 0},
       {"rcblue", eD2BinFieldInputType::FIELDTYPE_BIT, 0x15, 0x10, 0},

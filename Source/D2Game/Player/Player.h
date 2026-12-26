@@ -49,6 +49,12 @@ namespace D2Game::PLAYER::Player {
 
 // Function declarations
 void __fastcall COMMAND_playersX(DWORD count);
+BOOL __fastcall COMMAND_toggleUnlimitedStamina();
+void __fastcall COMMAND_setNight();
+BOOL __fastcall PLAYER_HasUnlimitedStamina();
+int32_t __fastcall COMMAND_setRunSpeedBonus(int32_t nPercent);
+int32_t __fastcall COMMAND_getRunSpeedBonus();
+void __fastcall PLAYER_ApplyCheats(struct D2UnitStrc * pUnit);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
 void __fastcall PLAYER_AllocPlayerInteractedArray(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);

@@ -481,7 +481,12 @@ static void __stdcall D2WINFONT_DrawWideStringWithDrawMode(uint16_t * wszText, i
     int nCharIndex = 0;
     int32_t nStartX = nX;
     D2gfx::D2GFX::D2HdTextBoxStrc sCaps = CurrentFontCaps();
-    if (eDrawMode == DRAW_SOLID && D2gfx::D2GFX::D2GFX_DrawHdString(wszText, nX, nY, nWidth, (int)eGlobalPalette, bCenterHorizontally, (int)gnLastUsedFontId,
+    // Redivivus: the HD text fades with its own alpha, the sprite font would show its black outline when blended
+    const bool bFadeMode = eDrawMode == DRAW_LESSTRANSPARENT || eDrawMode == DRAW_TRANSPARENT || eDrawMode == DRAW_VERYTRANSPARENT;
+    if (bFadeMode) {
+      sCaps.nAlpha = eDrawMode == DRAW_LESSTRANSPARENT ? 191 : (eDrawMode == DRAW_TRANSPARENT ? 128 : 64);
+    }
+    if ((eDrawMode == DRAW_SOLID || bFadeMode) && D2gfx::D2GFX::D2GFX_DrawHdString(wszText, nX, nY, nWidth, (int)eGlobalPalette, bCenterHorizontally, (int)gnLastUsedFontId,
             -0x10 * gaFontCache[gnLastUsedFontId].pFontTableHeader->nLineHeight / 10, &sCaps)) {
       return;
     }

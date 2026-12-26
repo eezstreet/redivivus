@@ -393,6 +393,10 @@ static BOOL PLRMODES_DrainStamina(D2UnitStrc * pUnit) {
       return 0;
     }
 
+    if (D2Game::PLAYER::Player::PLAYER_HasUnlimitedStamina()) { // Redivivus: /stamina
+      return 1;
+    }
+
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
     BOOL bIsInTown = D2Common::DUNGEON::Dungeon::DRLGROOM_IsRoomInTown(pRoom);
     if (bIsInTown) {
@@ -1384,6 +1388,7 @@ void __fastcall PLRMODES_PeriodicStatRegen(::SGAMEDATA * pGame, D2UnitStrc * pUn
       return;
     }
 
+    D2Game::PLAYER::Player::PLAYER_ApplyCheats(pUnit); // Redivivus: /stamina and /speed
     bIsDead = PLRMODES_RegenHp(pUnit);
     if (!bIsDead) {
       return;

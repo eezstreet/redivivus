@@ -1,0 +1,6 @@
+# Outdoor links that the Levels.txt Vis columns do not carry, added to the Level flow and the Pacing route order.
+#
+# Outdoor areas are not linked through Vis. The engine places them from the chains in Source/D2Common/Drlg/OutPlace.cpp
+# (read by build_dashboard.py, nothing to enter here), and any two outdoor areas that end up touching are joined at run time.
+# Act 1's two outdoor chains meet through the Underground Passage (Cave 3 lists both Stony Field and Dark Wood in Vis), so
+# nothing is needed for them. Add extra pairs below, one pair of level ids per line. Text after # is ignored.

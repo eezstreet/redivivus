@@ -1,0 +1,6 @@
+{
+  "io_type": { "type": "stdio" },
+  "schema_path": "C:/projects/redivivus/tools/d2rdoc/out/data/files",
+  "plugin_path": "C:/projects/vector-lsp/contrib/d2rdoc/plugins",
+  "workspace_path": "C:/projects/redivivus/data/global/excel"
+}

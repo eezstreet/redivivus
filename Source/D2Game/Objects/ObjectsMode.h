@@ -158,6 +158,7 @@ BOOL __fastcall OBJOP_ActivatePortalObject(struct D2ObjectOperateFnArg * pOperat
 BOOL __fastcall OBJOP_ActivateWaypoint(struct D2ObjectOperateFnArg * pOperation);
 // @sourcefile .\OBJECTS\ObjMode.cpp
 void __fastcall TakeWaypoint(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, DWORD nwpId, uint16_t nWaypointMasks);
+void __fastcall OBJMODE_CheatTeleportToLevel(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nLevel);
 uint32_t __fastcall OBJMODE_ShrineManaRefill(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nBoostAmount);
 uint32_t __fastcall OBJMODE_ShrineEnergyBoost(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nBoostAmount);
 uint32_t __fastcall OBJMODE_ShrineDexterityBoost(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nBoostAmount);

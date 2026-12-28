@@ -16,6 +16,7 @@
 #include "Source/D2Game/Items/Items/Drop.h"
 #include "Source/D2Game/Monster/MonsterRegion.h"
 #include "Source/D2Game/Monsters/Spawn.h"
+#include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Objects/Objects.h"
 #include "Source/D2Game/Objects/ObjectsRgn.h"
 #include "Source/D2Game/Player/PlayerMsg.h"
@@ -1107,6 +1108,7 @@ void __fastcall ServerGameLoop(::SGAMEDATA * pGame) {
     UpdateClients(pGame);
     Level::ProcessUnitUpdateFlags(pGame);
     Clients::FreePendingDrlgDeletes(pGame);
+    PLAYER::Player::PLAYER_ProcessCheatRequests(pGame); // redivivus: the cheat menu's respec, set level, teleport and drop item
     /* Every 12 frames */ if (!(pGame->dwGameFrame % 0xc)) {
       CleanupIdleRooms(pGame);
     }

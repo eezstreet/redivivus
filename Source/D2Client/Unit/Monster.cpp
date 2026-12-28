@@ -760,7 +760,7 @@ void __fastcall MONSTER_TransformToClassId(D2UnitStrc * pUnit, int32_t nClassId)
 
     GAME::Wall2::WALL2_InitUnitGfx(pUnit);
     int nPalShiftIdx = 2;
-    if (pMonStatsTxt->TransLvl < 8) {
+    if (pMonStatsTxt->TransLvl < 36) {
       nPalShiftIdx = pMonStatsTxt->TransLvl + 2;
     }
 
@@ -790,7 +790,7 @@ void __fastcall MONSTER_TransformToClassId(D2UnitStrc * pUnit, int32_t nClassId)
         break;
     }
 
-    if (nPalShiftIdx >= 8) {
+    if (nPalShiftIdx >= 0x26) {
       nPalShiftIdx = 2;
     }
 

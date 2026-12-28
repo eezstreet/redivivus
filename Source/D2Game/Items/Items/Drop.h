@@ -157,6 +157,7 @@ void __fastcall SERVER_ITEM_RollItemToDrop(::SGAMEDATA * pGame, struct D2UnitStr
 void __fastcall SERVER_ITEM_RollItemAndGetTreasureClass(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, struct D2UnitStrc * pAttacker, uint16_t nSelectedTC, eD2ItemQuality eQuality, int32_t nVictimLevel, BOOL bIsItemFindDrop, struct D2UnitStrc * * pUnitTable, int * pUnitIndex, int32_t nItemsCountToGenerate);
 void __fastcall DROP_SpawnGoldOnGround(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nGoldAmount);
 void __fastcall ITEM_GiveGoldOrDrop(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nGoldAmount);
+void __fastcall ITEM_CheatDropItem(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, int32_t nClassId, eD2ItemQuality eQuality, int32_t nFileIndex, int32_t nItemLevel);
 #endif // D2_MODULE_D2Game
 // 26 internal functions (defined in .cpp)
 

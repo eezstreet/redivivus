@@ -2966,6 +2966,42 @@ void __fastcall TakeWaypoint(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWORD nwpI
     ObjectsRgn::AllocObjectControlSub0x1110(pGame, pUnit, pRoomOther);
 }
 
+// Redivivus: the cheat menu's Teleport to Level. Takes the player to a level the way a waypoint does (the same level load and the same arrival), with no waypoint object and without the waypoint having been found.
+void __fastcall OBJMODE_CheatTeleportToLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nLevel) {
+    if (!pUnit || nLevel <= 0 || nLevel >= D2Common::ITEMS::Items::sgptDataTable->nTxtLevelsSize) {
+      return;
+    }
+
+    const eD2LevelId eLevel = (eD2LevelId)nLevel;
+    D2RoomStrc* pRoomCurrent = D2Common::Units::UNITS_GetRoom(pUnit);
+    if (!pRoomCurrent || D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoomCurrent) == eLevel) {
+      return;
+    }
+
+    UNIT::SUnit::ClearInteractInfo(pUnit);
+    int nArrivalFlags = 0;
+    if (D2Common::DUNGEON::Dungeon::IsTownLevelId(eLevel) || eLevel == eD2LevelId::LEVEL_CanyonOfTheMagi || eLevel == eD2LevelId::LEVEL_ArcaneSanctuary || eLevel == eD2LevelId::LEVEL_MatronsDen || eLevel == eD2LevelId::LEVEL_FogottenSands || eLevel == eD2LevelId::LEVEL_FurnaceofPain || eLevel == eD2LevelId::LEVEL_UberTristram) {
+      nArrivalFlags = 0xd;
+    }
+
+    GAME::Level::InitLevel(pGame, pUnit, eLevel, nArrivalFlags);
+    D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
+    if (pRoom) {
+      int nSpawnX;
+      int nSpawnY;
+      POINT ptPos;
+      D2RoomStrc* pRoomSpawn = D2Common::DUNGEON::Dungeon::FindActSpawnLocation(pGame->pAct[static_cast<uint32_t>(D2Common::Drlg::GetActNoFromLevelNumber(eLevel))], eLevel, nArrivalFlags, &nSpawnX, &nSpawnY);
+      if (pRoom == pRoomSpawn) {
+        D2ClientStrc* pClient = UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\OBJECTS\\ObjMode.cpp", 0x1072);
+        D2Common::Units::GetCoords(pUnit, &ptPos);
+        PLAYER::PlayerModes::PLRMODES_MoveToLocation(pGame, pUnit, nullptr, 2, ptPos.x, ptPos.y, 0);
+        GAME::SCmd::NET_D2GS_SERVER_Send_0x0D_UNITCHANGE_XY(pClient, '\r', '\0', pUnit->nUnitGUID, '\x01', (short int)ptPos.x + 3, (short int)ptPos.y + 3, '\0', '\0');
+      }
+    }
+
+    ObjectsRgn::AllocObjectControlSub0x1110(pGame, pUnit, pRoom);
+}
+
 // 1.14d mac: 001f063e
 uint32_t __fastcall OBJMODE_ShrineManaRefill(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nBoostAmount) {
     int32_t nMaxMana = D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pUnit);

@@ -93,6 +93,9 @@ static uint32_t __stdcall DAMAGE_RollElementalDamageWithBonus(eD2UnitStat eUnitS
 
 // Takes nDamage off pUnit's hitpoints; anything below one point (256) leaves it at zero.
 static D2_FORCEINLINE void DAMAGE_ApplyLifeDamage(D2UnitStrc * pUnit, int32_t nDamage) {
+    if (pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && PLAYER::Player::PLAYER_HasUnlimitedLife()) { // Redivivus: the cheat menu's Unlimited Life
+      return;
+    }
     if (nDamage > 0) {
       int32_t nHitpoints = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0) - nDamage;
       if (nHitpoints < 0x100) {

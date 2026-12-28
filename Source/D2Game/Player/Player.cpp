@@ -1,4 +1,5 @@
 #include "Source/D2Game/Player/Player.h"
+#include "Source/D2Client/D2ClientStrc.h"
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
@@ -22,6 +23,7 @@
 #include "Source/D2Game/Unit/SUNITNPC.h"
 #include "Source/D2Game/Unit/SUnit.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
+#include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Game/Unit/sunitproxy.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
@@ -47,6 +49,16 @@ static int32_t PlayerCountOverride = 0; D2_STATIC_GUARD(PlayerCountOverride, "Pl
 #define D2_CHEAT_MAX_SPEED_BONUS 300
 static int32_t gnCheatSetTimeOfDay = -1; D2_STATIC_GUARD(gnCheatSetTimeOfDay, "gnCheatSetTimeOfDay");
 static BOOL gbCheatUnlimitedStamina = FALSE; D2_STATIC_GUARD(gbCheatUnlimitedStamina, "gbCheatUnlimitedStamina");
+static BOOL gbCheatUnlimitedLife = FALSE; D2_STATIC_GUARD(gbCheatUnlimitedLife, "gbCheatUnlimitedLife");
+static BOOL gbCheatUnlimitedMana = FALSE; D2_STATIC_GUARD(gbCheatUnlimitedMana, "gbCheatUnlimitedMana");
+// The one-shot cheats the menu asks for, done at the end of the next server frame (PLAYER_ProcessCheatRequests): none is 0, or -1 for the item.
+static BOOL gbCheatRespec = FALSE; D2_STATIC_GUARD(gbCheatRespec, "gbCheatRespec");
+static int32_t gnCheatSetLevel = 0; D2_STATIC_GUARD(gnCheatSetLevel, "gnCheatSetLevel");
+static int32_t gnCheatTeleportLevel = 0; D2_STATIC_GUARD(gnCheatTeleportLevel, "gnCheatTeleportLevel");
+static int32_t gnCheatDropClassId = -1; D2_STATIC_GUARD(gnCheatDropClassId, "gnCheatDropClassId");
+static int32_t gnCheatDropQuality = 0; D2_STATIC_GUARD(gnCheatDropQuality, "gnCheatDropQuality");
+static int32_t gnCheatDropFileIndex = -1; D2_STATIC_GUARD(gnCheatDropFileIndex, "gnCheatDropFileIndex");
+static int32_t gnCheatDropItemLevel = 1; D2_STATIC_GUARD(gnCheatDropItemLevel, "gnCheatDropItemLevel");
 static int32_t gnCheatRunSpeedBonus = 0; D2_STATIC_GUARD(gnCheatRunSpeedBonus, "gnCheatRunSpeedBonus");
 static uint8_t gabCheatSpeedUsed[D2_CHEAT_MAX_SPEED_PLAYERS] = {}; D2_STATIC_GUARD(gabCheatSpeedUsed, "gabCheatSpeedUsed");
 static uint32_t gaCheatSpeedUnitGUID[D2_CHEAT_MAX_SPEED_PLAYERS] = {}; D2_STATIC_GUARD(gaCheatSpeedUnitGUID, "gaCheatSpeedUnitGUID");
@@ -744,6 +756,81 @@ BOOL __fastcall PLAYER_HasUnlimitedStamina() {
     return gbCheatUnlimitedStamina;
 }
 
+// Redivivus: the cheat menu's Unlimited: Life (nothing hurts the player). Flips it and returns the new state.
+BOOL __fastcall COMMAND_toggleUnlimitedLife() {
+    gbCheatUnlimitedLife = !gbCheatUnlimitedLife;
+    return gbCheatUnlimitedLife;
+}
+
+BOOL __fastcall PLAYER_HasUnlimitedLife() {
+    return gbCheatUnlimitedLife;
+}
+
+// Redivivus: the cheat menu's Unlimited: Mana. Flips it and returns the new state.
+BOOL __fastcall COMMAND_toggleUnlimitedMana() {
+    gbCheatUnlimitedMana = !gbCheatUnlimitedMana;
+    return gbCheatUnlimitedMana;
+}
+
+BOOL __fastcall PLAYER_HasUnlimitedMana() {
+    return gbCheatUnlimitedMana;
+}
+
+// Redivivus: the cheat menu's Respec Character, Set Level, Teleport to Level and Drop Item. Each asks for the thing to be done once, at the end of the next server frame.
+void __fastcall COMMAND_respec() {
+    gbCheatRespec = TRUE;
+}
+
+void __fastcall COMMAND_setLevel(int32_t nLevel) {
+    gnCheatSetLevel = nLevel > 0 ? nLevel : 1;
+}
+
+void __fastcall COMMAND_teleportToLevel(int32_t nLevel) {
+    gnCheatTeleportLevel = nLevel;
+}
+
+// nQuality is an eD2ItemQuality; nFileIndex the row of uniqueitems.txt or setitems.txt for those two qualities, else -1.
+void __fastcall COMMAND_dropItem(int32_t nClassId, int32_t nQuality, int32_t nFileIndex, int32_t nItemLevel) {
+    gnCheatDropQuality = nQuality;
+    gnCheatDropFileIndex = nFileIndex;
+    gnCheatDropItemLevel = nItemLevel;
+    gnCheatDropClassId = nClassId;
+}
+
+// Redivivus: does the one-shot cheats of the menu for the player of each client. Called once per server frame, outside any unit's update, because they change the level and the unit lists.
+void __fastcall PLAYER_ProcessCheatRequests(::SGAMEDATA * pGame) {
+    if (!gbCheatRespec && !gnCheatSetLevel && !gnCheatTeleportLevel && gnCheatDropClassId < 0) {
+      return;
+    }
+
+    const BOOL bRespec = gbCheatRespec;
+    const int32_t nSetLevel = gnCheatSetLevel;
+    const int32_t nTeleportLevel = gnCheatTeleportLevel;
+    const int32_t nDropClassId = gnCheatDropClassId;
+    gbCheatRespec = FALSE;
+    gnCheatSetLevel = 0;
+    gnCheatTeleportLevel = 0;
+    gnCheatDropClassId = -1;
+    for (D2ClientStrc* pClient = pGame->pClient; pClient; pClient = pClient->pNext) {
+      D2UnitStrc* pUnit = GAME::Clients::CLIENTS_GetControlUnit(pClient, 0);
+      if (!pUnit) {
+        continue;
+      }
+
+      if (nSetLevel) {
+        UNIT::SUnitMsg::PLAYER_CheatSetLevel(pGame, pUnit, nSetLevel);
+      } else if (bRespec) {
+        UNIT::SUnitMsg::PLAYER_CheatRespec(pGame, pUnit);
+      }
+      if (nTeleportLevel) {
+        Objects::ObjectsMode::OBJMODE_CheatTeleportToLevel(pGame, pUnit, nTeleportLevel);
+      }
+      if (nDropClassId >= 0) {
+        ITEMS::Items::Drop::ITEM_CheatDropItem(pGame, pUnit, nDropClassId, static_cast<eD2ItemQuality>(gnCheatDropQuality), gnCheatDropFileIndex, gnCheatDropItemLevel);
+      }
+    }
+}
+
 // Redivivus: /speed. Sets the extra run speed in percent (0 = off, at most D2_CHEAT_MAX_SPEED_BONUS) and returns the value kept.
 int32_t __fastcall COMMAND_setRunSpeedBonus(int32_t nPercent) {
     if (nPercent < 0) {
@@ -775,6 +862,20 @@ void __fastcall PLAYER_ApplyCheats(D2UnitStrc * pUnit) {
       D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
       if (pDrlgAct && pRoom) {
         D2Common::Environment::DRLGENV_SetTimeOfDay(pDrlgAct, pRoom, nPeriod);
+      }
+    }
+
+    if (gbCheatUnlimitedLife && D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0) > 0) {
+      const int32_t nMaxLife = D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit);
+      if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0) < nMaxLife) {
+        D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, nMaxLife, 0);
+      }
+    }
+
+    if (gbCheatUnlimitedMana) {
+      const int32_t nMaxMana = D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pUnit);
+      if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_mana, 0) < nMaxMana) {
+        D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_mana, nMaxMana, 0);
       }
     }
 

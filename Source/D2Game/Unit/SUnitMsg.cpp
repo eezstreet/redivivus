@@ -32,6 +32,7 @@
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/SCmd.h"
 #include "Source/D2Game/Game/Targets.h"
+#include "Source/D2Game/Skills/SkillsServer.h"
 #include "Source/D2Game/Items/ItemMode.h"
 #include "Source/D2Game/Missiles/Missiles.h"
 #include "Source/D2Game/Monster/MonsterMsg.h"
@@ -346,6 +347,63 @@ void __fastcall ClearStats(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     PLAYER_SpendStatPointsOnDexterity(pUnit, (uint32_t)pCharStats->dex - D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_dexterity, 0));
 
     PLAYER_AddVitalityStatPoints((uint32_t)pCharStats->vit - D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_vitality, 0), pUnit);
+}
+
+// Redivivus: the cheat menu's Respec Character. Gives back every skill point and every stat point, as Akara's respec does.
+void __fastcall PLAYER_CheatRespec(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER)) {
+      return;
+    }
+
+    SKILLS::SkillsServer::ClearSkills(pGame, pUnit);
+    ClearStats(pGame, pUnit);
+    SUnit::SetupUpdateEvent_AttachEventSound(pUnit, UNITEVENTCALLBACK_AITHINK, pUnit);
+}
+
+// Redivivus: the cheat menu's Set Level. Respecs the player, then sets the level (up or down): the experience, the level and the next level's experience, and the life, mana and stamina and the points to spend of a character of that level who has spent nothing. Life, mana and stamina are filled.
+void __fastcall PLAYER_CheatSetLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nLevel) {
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER)) {
+      return;
+    }
+
+    const int nClassId = D2Common::Units::GetClassIdInline(pUnit);
+    D2CharStatsTxt* pCharStats = D2Common::DATATBLS::DataTbls::INV_GetCharStatsTxtLineInline(nClassId);
+    if (!pCharStats) {
+      return;
+    }
+
+    const int32_t nMaxLevel = D2Common::DATATBLS::DataTbls::TXT_Experience_GetMaxLevel(nClassId);
+    if (nLevel > nMaxLevel) {
+      nLevel = nMaxLevel;
+    }
+    if (nLevel < 1) {
+      nLevel = 1;
+    }
+
+    PLAYER_CheatRespec(pGame, pUnit);
+    const int32_t nDelta = nLevel - (int32_t)D2Common::Stats::StatsEx::SERVER_GetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, 0);
+    const uint32_t nExperience = nLevel > 1 ? D2Common::DATATBLS::DataTbls::TXT_Experience_GetLineLevel(nClassId, nLevel - 1) : 0;
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_experience, (int32_t)nExperience, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_level, nLevel, 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_nextexp, (int32_t)D2Common::DATATBLS::DataTbls::TXT_Experience_GetLineLevel(nClassId, nLevel), 0);
+    if (nDelta) {
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxhp, pCharStats->LifePerLevel * nDelta * 0x40, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxmana, pCharStats->ManaPerLevel * nDelta * 0x40, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxstamina, pCharStats->StaminaPerLevel * nDelta * 0x40, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_statpts, pCharStats->StatPerLevel * nDelta, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, nDelta, 0);
+    }
+
+    if ((int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0) > 0) {
+      D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, D2Common::Stats::StatsEx::STATLIST_GetMaxLifeFromUnit(pUnit), 0);
+    }
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_mana, D2Common::Stats::StatsEx::STATLIST_GetMaxManaFromUnit(pUnit), 0);
+    D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_stamina, D2Common::Stats::StatsEx::STATLIST_GetMaxStaminaFromUnit(pUnit), 0);
+    sunitproxy::SUNITPROXY_RefreshGambleForAllNpcs(pGame, pUnit, nLevel);
+    PLAYER_BroadcastPartyInfo(pGame, pUnit);
+    ITEMS::ItemMode::ITEMMODE_RecalcAllEquippedStats(pGame, pUnit);
+    ITEMS::ItemMode::UpdatePlayerItemState(pGame, pUnit, 1);
+    D2Common::Unit::ROOM_LinkUnitToUpdateList(pUnit);
 }
 
 // 1.14d mac: 001fb585

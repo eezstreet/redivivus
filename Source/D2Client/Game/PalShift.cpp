@@ -285,7 +285,7 @@ int32_t __fastcall PALSHIFT_GenerateShiftDuration(D2UnitStrc * pUnitSeedBase, ui
     D2SeedStrc* pSeed = &pUnitSeedBase->sSeed;
     D2Common::Seed::InitSeed_Param_666(pSeed, (uint32_t)nSeedInput + GetClassIdInline(pUnitSeedBase));
     uint32_t qwRandState = D2_SeedRoll(pSeed);
-    return qwRandState % 0x1e + 9;
+    return qwRandState % 0x1e + 8;
 }
 
 // 1.14d mac: 00074425

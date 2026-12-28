@@ -2729,6 +2729,40 @@ void __fastcall ITEM_DropEarOnPvpDeath(::SGAMEDATA * pGame, D2UnitStrc * pUnit) 
     DropItem(pGame, nullptr, pUnit_00, pSpawnRoom, ptSpawnPos.x, ptSpawnPos.y);
 }
 
+// Redivivus: the cheat menu's Drop Item. Creates an item of the class and quality at the player's feet, identified. nFileIndex picks the unique or set item (its row in uniqueitems.txt or setitems.txt) and is -1 for any other quality; nItemLevel is the item level the quality's properties are rolled for.
+void __fastcall ITEM_CheatDropItem(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t nClassId, eD2ItemQuality eQuality, int32_t nFileIndex, int32_t nItemLevel) {
+    POINT ptUnitPos;
+    POINT ptSpawnPos;
+    if (!(pUnit && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER)) {
+      return;
+    }
+
+    D2Common::Units::GetCoords(pUnit, &ptUnitPos);
+    D2RoomStrc* pSpawnRoom = FindBestSpotToSpawnItem(D2Common::Units::UNITS_GetRoom(pUnit), &ptUnitPos, &ptSpawnPos, 1, 1);
+    if (!pSpawnRoom) {
+      return;
+    }
+
+    D2ItemGenContextStrc sItemGenCtx;
+    memset(&sItemGenCtx, 0, sizeof(sItemGenCtx));
+    sItemGenCtx.wItemFormat = pGame->wItemFormat;
+    sItemGenCtx.dwMode = 4;
+    sItemGenCtx.eQuality = eQuality;
+    sItemGenCtx.nItemClassid = nClassId;
+    sItemGenCtx.pUnit = pUnit;
+    sItemGenCtx.pGame = pGame;
+    sItemGenCtx.usually_one = 1;
+    sItemGenCtx.nItemLevel = nItemLevel < 1 ? 1 : nItemLevel;
+    sItemGenCtx.dwFileIndex = nFileIndex >= 0 ? nFileIndex + 1 : 0;
+    D2UnitStrc* pItem = ITEM_CreateItemInstance(pGame, &sItemGenCtx, 0);
+    if (!pItem) {
+      return;
+    }
+
+    D2Common::ITEMS::Items::ITEM_EditItemData_eItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 1);
+    DropItem(pGame, nullptr, pItem, pSpawnRoom, ptSpawnPos.x, ptSpawnPos.y);
+}
+
 using ::D2Common::Units::GetGUIDInline;
 
 // Two explicit GuardStack tails: GuardStack((int)pClonedItem) on success, GuardStack(0) on failure. Returns the cloned item unit or NULL.

@@ -41,6 +41,7 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/D2ClientRoot.h"
 #include "Source/D2Client/UI/npcmenu.data.h"
+#include "Source/D2Common/Vendor/Vendors.h"
 #include "Source/D2Client/UI/UIWidgetClasses.h"
 
 #ifndef RECON_FPTD_D2NpcMenuOptionFunc
@@ -781,7 +782,7 @@ D2SpeechBankStrc gaNpcDialogOptionData_7259c0[12] = {
     }
 }; D2_GLOBAL_GUARD(gaNpcDialogOptionData_7259c0, "gaNpcDialogOptionData_7259c0");
 namespace D2Client::NPC {
-int D2NpcMenuOptionsCount = 0x30; D2_GLOBAL_GUARD(D2NpcMenuOptionsCount, "D2Client::NPC::D2NpcMenuOptionsCount");
+int D2NpcMenuOptionsCount = 0x34; D2_GLOBAL_GUARD(D2NpcMenuOptionsCount, "D2Client::NPC::D2NpcMenuOptionsCount");
 } // namespace D2Client::NPC
 D2SpeechBankStrc gaNpcDialogOptionData_725a78[14] = {
     {
@@ -3002,7 +3003,7 @@ D2NPCSpeechStrc D2NPCSpeech[46] = {
     }
 }; D2_GLOBAL_GUARD(D2NPCSpeech, "D2NPCSpeech");
 namespace D2Client::NPC {
-struct D2NpcMenuOptions D2NpcMenuOptions[48] = {
+struct D2NpcMenuOptions D2NpcMenuOptions[52] = {
     {
         /* .nNpcId = */ 0x94,
         /* .nOptionsCount = */ 0x3,
@@ -3338,6 +3339,34 @@ struct D2NpcMenuOptions D2NpcMenuOptions[48] = {
         /* .nOptionStringId = */ { 0xd35, 0x0, 0x0, 0x0, 0x0 },
         /* .nOptionCallback = */ { &D2Client::UI::npcmenu::NPCMENU_TalkOptionCallback, nullptr, nullptr, nullptr, nullptr },
         /* .bEnabled = */ 0x0
+    },
+    {
+        /* .nNpcId = */ -1,
+        /* .nOptionsCount = */ 0x2,
+        /* .nOptionStringId = */ { 0xd44, 0x0, 0x0, 0x0, 0x0 },
+        /* .nOptionCallback = */ { &D2Client::UI::npcmenu::NPCMENU_TradeOptionCallback, nullptr, nullptr, nullptr, nullptr },
+        /* .bEnabled = */ 0x1
+    },
+    {
+        /* .nNpcId = */ -1,
+        /* .nOptionsCount = */ 0x2,
+        /* .nOptionStringId = */ { 0xd06, 0x0, 0x0, 0x0, 0x0 },
+        /* .nOptionCallback = */ { &D2Client::UI::npcmenu::NPCMENU_TradeOptionCallback, nullptr, nullptr, nullptr, nullptr },
+        /* .bEnabled = */ 0x1
+    },
+    {
+        /* .nNpcId = */ -1,
+        /* .nOptionsCount = */ 0x3,
+        /* .nOptionStringId = */ { 0xd44, 0xd46, 0x0, 0x0, 0x0 },
+        /* .nOptionCallback = */ { &D2Client::UI::npcmenu::NPCMENU_TradeOptionCallback, &D2Client::UI::npcmenu::NPCMENU_OpenNpcShop, nullptr, nullptr, nullptr },
+        /* .bEnabled = */ 0x1
+    },
+    {
+        /* .nNpcId = */ -1,
+        /* .nOptionsCount = */ 0x3,
+        /* .nOptionStringId = */ { 0xd06, 0xd46, 0x0, 0x0, 0x0 },
+        /* .nOptionCallback = */ { &D2Client::UI::npcmenu::NPCMENU_TradeOptionCallback, &D2Client::UI::npcmenu::NPCMENU_OpenNpcShop, nullptr, nullptr, nullptr },
+        /* .bEnabled = */ 0x1
     }
 }; D2_GLOBAL_GUARD(D2NpcMenuOptions, "D2Client::NPC::D2NpcMenuOptions");
 } // namespace D2Client::NPC
@@ -4594,12 +4623,11 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
           nStrTableId = 0xd04;
           break;
 
-        case eD2MonsterClassId::MonsterUnitCharsi:
-        case eD2MonsterClassId::MonsterUnitFara:
-        case eD2MonsterClassId::MonsterUnitHratli:
-        case eD2MonsterClassId::MonsterUnitHalbu:
-        case eD2MonsterClassId::MonsterUnitLarzuk:
-          if (Inv::INV_IsRepairMode()) {
+        default:
+          if (D2Common::Vendors::GetVendorOfNpc(nNpcClassId) < 0) {
+            break;
+          }
+          if (Inv::INV_IsRepairMode() && D2Common::Vendors::GetVendorLine(D2Common::Vendors::GetVendorOfNpc(nNpcClassId))->bRepair) {
             if (!D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x147b, ".\\UI\\npcmenu.cpp")) {
               D2Lang::Unicode::UNISYS::AppendToBuffer(pszBuffer, D2Lang::StrTable::strtable::GetLocaleString(0xfb6));
               ui::AppendAsWideChar(pszBuffer, 1);
@@ -4614,19 +4642,7 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
             break;
           }
 
-        case eD2MonsterClassId::MonsterUnitGheed:
-        case eD2MonsterClassId::MonsterUnitAkara:
-        case eD2MonsterClassId::MonsterUnitDrognan:
-        case eD2MonsterClassId::MonsterUnitElzix:
-        case eD2MonsterClassId::MonsterUnitLysander:
-        case eD2MonsterClassId::MonsterUnitDeckardCain4:
-        case eD2MonsterClassId::MonsterUnitAsheara:
-        case eD2MonsterClassId::MonsterUnitAlkor:
-        case eD2MonsterClassId::MonsterUnitOrmus:
-        case eD2MonsterClassId::MonsterUnitJamella:
-        case eD2MonsterClassId::MonsterUnitDrehya1:
-        case eD2MonsterClassId::MonsterUnitMalah:
-        case eD2MonsterClassId::MonsterUnitTown: {
+        {
           if (!D2Common::ITEMS::Items::ITEM_CheckItemData_eD2ItemFlag_Monster(pUnit)) {
             return 0;
           }
@@ -4670,6 +4686,17 @@ uint32_t __stdcall NPCMENU_IsShopActive() {
     return (uint32_t)(gNpcMenuState.eNpcUiState != eD2NpcUiState::NPCUI_NONE);
 }
 
+// The generic menu row (appended after the 48 original rows) of an NPC without a row of its own that has a vendor in Npc.txt:
+// 48 trade, 49 trade and repair, 50 trade and gamble, 51 trade/repair and gamble. Returns -1 when the NPC sells nothing.
+static int32_t NPCMENU_FindVendorMenuRow(int32_t nClassId) {
+    const D2VendorsTxt* pVendor = D2Common::Vendors::GetVendorLine(D2Common::Vendors::GetVendorOfNpc(nClassId));
+    if (!pVendor) {
+      return -1;
+    }
+
+    return 48 + (pVendor->bRepair ? 1 : 0) + (pVendor->bGamble ? 2 : 0);
+}
+
 static int32_t NPCMENU_FindMenuIndexByNpcId(D2UnitStrc * pNpcUnit) {
     if (!pNpcUnit) {
       return -1;
@@ -4689,7 +4716,8 @@ static int32_t NPCMENU_FindMenuIndexByNpcId(D2UnitStrc * pNpcUnit) {
       nMenuIndex++;
     } while (nMenuIndex < NPC::D2NpcMenuOptionsCount);
 
-    return 0;
+    const int32_t nVendorRow = NPCMENU_FindVendorMenuRow(t2_c0);
+    return nVendorRow >= 0 ? nVendorRow : 0;
 }
 
 // 1.14d mac: 000cb7c6
@@ -5183,7 +5211,8 @@ static inline int NPCMENU_FindMenuIndexInline(D2UnitStrc * pNpcUnit) {
       }
     }
 
-    return 0;
+    const int32_t nVendorRow = NPCMENU_FindVendorMenuRow(nClassId);
+    return nVendorRow >= 0 ? nVendorRow : 0;
 }
 
 // 1.14d mac: 000c52ad

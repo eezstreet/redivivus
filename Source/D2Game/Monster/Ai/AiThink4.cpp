@@ -4023,7 +4023,7 @@ void __fastcall AITHINK_Fn1_GoodNpcRanged(::SGAMEDATA * pGame, D2UnitStrc * pUni
         D2UnitStrc* pAttacker = FindTargetAndDistance(pGame, pUnit, &nDistToAttacker, &bTargetInCombat);
         if (pAttacker && (int)nDistToAttacker < 0x14) {
           if ((int)D2Common::Seed::UNIT_GetModuloFromSeed(pSeed, 100) < 0x1e) {
-            if (pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitRogueScout) {
+            if (pUnit->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitRogueScout || pMonStats->aSkill[0] > 0) {
               SERVER_UNIT_CastSkill(pGame, pUnit, pMonStats->aSkMode[0], static_cast<eD2Skills>((int)pMonStats->aSkill[0]), pAttacker, 0, 0);
               return;
             }
@@ -4041,7 +4041,8 @@ void __fastcall AITHINK_Fn1_GoodNpcRanged(::SGAMEDATA * pGame, D2UnitStrc * pUni
         }
       }
 
-      if ((int)(D2_SeedRoll(pSeed) % 100) < 0x14) {
+      // aip1 is the chance in percent that the idle unit wanders a short way; 0 holds its post
+      if ((int)(D2_SeedRoll(pSeed) % 100) < (int)pMonStats->aip[0][pGame->nDifficulty]) {
         WalkRandomOffset(pGame, pUnit, 5);
       } else {
         PlanNextAiMove(pGame, pUnit, 10);

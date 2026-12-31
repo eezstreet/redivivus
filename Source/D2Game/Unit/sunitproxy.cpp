@@ -10,6 +10,9 @@
 #include "Source/D2Game/Unit/Item.h"
 #include "Source/D2Game/Unit/SUNITNPC.h"
 #include "Source/D2Game/Unit/SUnit.h"
+#include "Source/D2Common/Vendor/Vendors.h"
+#include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Common/Txt/Cube.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
 #include "Source/D2Game/D2Game.globals.h"
@@ -28,7 +31,7 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcControlStrc) == 0x14, "D2_
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2NpcPlayerInteractionStrc) == 0xc, "D2_NEW_AT(D2NpcPlayerInteractionStrc): the 32-bit layout must be the 0xc bytes 1.14d allocates");
 static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcStrc) == 0x44, "SUNITPROXY_AllocNpcControl steps the NPC array 0x44 bytes per entry");
-static_assert(sizeof(void*) != 4 || sizeof(::D2NpcTradeItemStrc) == 0xc, "the NPC trade tables hold 0xc-byte rows");
+static_assert(sizeof(void*) != 4 || sizeof(::D2NpcTradeItemStrc) == 0x10, "the NPC trade tables hold 0x10-byte rows");
 static_assert(sizeof(void*) != 4 || sizeof(::D2ItemsTxt) == 0x1a8, "SUNITPROXY_BuildNpcItemTables steps items.txt 0x1a8 bytes per row");
 
 #ifndef RECON_FPTD_fpSUnitIterateCallback
@@ -37,8 +40,8 @@ typedef void (__fastcall *fpSUnitIterateCallback)(::SGAMEDATA * pGame, D2UnitStr
 #endif
 
 int gnNpcControlInitCount = 0x2b; D2_GLOBAL_GUARD(gnNpcControlInitCount, "gnNpcControlInitCount");
-static D2NpcItemTablesStrc gaNpcItemTables[17] = {}; D2_STATIC_GUARD(gaNpcItemTables, "gaNpcItemTables");
-static uint8_t gbaNpcItemTableBuilt[17] = {}; D2_STATIC_GUARD(gbaNpcItemTableBuilt, "gbaNpcItemTableBuilt");
+static D2NpcItemTablesStrc gaNpcItemTables[D2_MAX_VENDORS] = {}; D2_STATIC_GUARD(gaNpcItemTables, "gaNpcItemTables");
+static uint8_t gbaNpcItemTableBuilt[D2_MAX_VENDORS] = {}; D2_STATIC_GUARD(gbaNpcItemTableBuilt, "gbaNpcItemTableBuilt");
 
 // The NPC init walks a pointer to each D2GameNpcStrc's pProxyQueue slot and reaches the record
 // 0x14 bytes back, stepping 0x11 slots (0x44 bytes) per NPC; on x64 the offsets are the native ones.
@@ -116,7 +119,7 @@ void __fastcall SUNITPROXY_AddItemToNpcProxy(D2UnitStrc * pNpcUnit, ::SGAMEDATA 
 // 1.14d mac: 0028bf48
 static void SUNITPROXY_InitNpcTradeItems(int32_t nNpcTableIdx, ::SGAMEDATA * pGame, D2NpcItemTablesStrc * pTradeList) {
     void* nNpcTradeIdx;
-    if (nNpcTableIdx >= 0x11) {
+    if (nNpcTableIdx < 0 || nNpcTableIdx >= D2_MAX_VENDORS) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa4);
       exit(-1);
     }
@@ -135,319 +138,9 @@ static void SUNITPROXY_InitNpcTradeItems(int32_t nNpcTableIdx, ::SGAMEDATA * pGa
 // @sourcefile .\UNIT\sunitproxy.cpp
 // 1.14d mac: 0028ba6f
 void __fastcall SUNITPROXY_AllocNpcControl(::SGAMEDATA * pGame) {
-    // Static local variables (originally global data)
-    static D2NpcControlInitStrc gaNpcControlInitTable[43] = {
-    {
-        /* .nMonStatsId = */ 0x94,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x1,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x92,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x9a,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x96,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x93,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x9b,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x10a,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xaf,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xb0,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xb1,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x1,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xb2,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xca,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xc8,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xd2,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xc9,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xc6,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xc7,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x179,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x17a,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x109,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x0,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xf4,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xf5,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xfb,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xfc,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xfd,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xfe,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xff,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x1,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x108,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0xf6,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x3,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x196,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x3,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x16f,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x3,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x198,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x3,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x101,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x3,
-        /* .nName = */ 0x1,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x195,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x3,
-        /* .nName = */ 0x1,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x129,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x2,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x14b,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x1,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x201,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x1,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x200,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x1ff,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x202,
-        /* .nFlags = */ 0x1,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x203,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x209,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    },
-    {
-        /* .nMonStatsId = */ 0x208,
-        /* .nFlags = */ 0x0,
-        /* .nData = */ 0x4,
-        /* .nName = */ 0x0,
-        /* .nPad = */ 0x0
-    }
-}; D2_STATIC_GUARD(gaNpcControlInitTable, "D2Game::UNIT::sunitproxy::SUNITPROXY_AllocNpcControl::gaNpcControlInitTable");
 
     D2InventoryStrc* pNpcInventory;
-    int nControlTableIdx;
-    int32_t nTradeItemIdx;
     D2GameNpcStrc* pNpc;
-    int iVar1;
-    int nNpcControlTableSize;
-    bool bFoundInControlTable;
-    uint8_t byNpcControlFlags;
     D2GameNpcArrayStrc* pNpcArray;
     pNpcArray = D2_NEW_POOL_AT(pGame->pMemoryPool, D2GameNpcArrayStrc, ".\\UNIT\\sunitproxy.cpp", 0xb7);
     memset(pNpcArray, 0, sizeof(*pNpcArray));
@@ -491,123 +184,33 @@ void __fastcall SUNITPROXY_AllocNpcControl(::SGAMEDATA * pGame) {
             pNpc->sTrade.bHasStore = 0;
             pNpcInventory = D2Common::INVENTORY::Inventory::STRUCT_CreatePlayerInventory(pGame->pMemoryPool, nullptr);
             pNpc->pInventory = pNpcInventory;
-            nControlTableIdx = 0;
             pNpc->pPlayerInteractions = 0;
             pNpc->pProxyInventories = 0;
             pNpc->flags0x0C = 0;
-            nNpcControlTableSize = gnNpcControlInitCount;
             if (nNpcCount >= 0x40) {
               Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe6);
               exit(-1);
             }
 
             pNpcControl->nNpcCount++;
-            bFoundInControlTable = false;
-            if (nNpcControlTableSize > 0) {
-              do {
-                if (bFoundInControlTable) {
-                  break;
-                }
-                if (gaNpcControlInitTable[nControlTableIdx].nMonStatsId == nMonStatsIdx) {
-                  bFoundInControlTable = true;
-                } else {
-                  nControlTableIdx++;
-                }
-              } while (nControlTableIdx < nNpcControlTableSize);
+            // A vendor is an NPC whose row of Npc.txt names a row of Vendors.txt.
+            const int32_t nVendorRow = D2Common::Vendors::GetVendorOfNpc(nMonStatsIdx);
+            const D2VendorsTxt* pVendor = D2Common::Vendors::GetVendorLine(nVendorRow);
+            if (pVendor) {
+              pNpc->sTrade.nAct = (uint8_t)pVendor->nAct;
+              pNpc->sTrade.bHasStore = 1;
+              pNpc->sTrade.unk0x04 = 0;
+              pNpc->sTrade.unk0x05 = 0;
+              pNpc->sTrade.unk0x06 = 0;
+              pNpc->sTrade.bRefillStorePending = 0;
+              SUNITPROXY_InitNpcTradeItems(nVendorRow, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
+              if (pVendor->bRepair) {
+                pNpc->sTrade.unk0x04 = 1;
+                pNpc->sTrade.unk0x05 = 1;
+              }
 
-              if (bFoundInControlTable) {
-                pNpc->sTrade.nAct = gaNpcControlInitTable[nControlTableIdx].nData;
-                byNpcControlFlags = gaNpcControlInitTable[nControlTableIdx].nFlags;
-                pNpc->sTrade.bHasStore = byNpcControlFlags;
-                pNpc->sTrade.unk0x04 = 0;
-                pNpc->sTrade.unk0x05 = 0;
-                pNpc->sTrade.unk0x06 = gaNpcControlInitTable[nControlTableIdx].nName;
-                pNpc->sTrade.bRefillStorePending = 0;
-                if (byNpcControlFlags == 1) {
-                  iVar1 = pNpc->nMonStatsId;
-                  if (iVar1 <= 0x195) {
-                    if (iVar1 != 0x195) {
-                      switch (iVar1) {
-                        case 0x101:
-                          SUNITPROXY_InitNpcTradeItems(0xc, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->sTrade.unk0x04 = 1;
-                        pNpc->sTrade.unk0x05 = 1;
-                        break;
-                        case 0xfe:
-                          SUNITPROXY_InitNpcTradeItems(7, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->flags0x0C = 1;
-                        break;
-                        case 0x9a:
-                          SUNITPROXY_InitNpcTradeItems(2, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->sTrade.unk0x04 = 1;
-                        pNpc->sTrade.unk0x05 = 1;
-                        break;
-                        case 0xb2:
-                          SUNITPROXY_InitNpcTradeItems(3, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->sTrade.unk0x04 = 1;
-                        pNpc->sTrade.unk0x05 = 1;
-                        break;
-                        case 0xfc:
-                          SUNITPROXY_InitNpcTradeItems(10, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->sTrade.unk0x04 = 1;
-                        pNpc->sTrade.unk0x05 = 1;
-                        break;
-                        case 0xfd:
-                          SUNITPROXY_InitNpcTradeItems(6, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->sTrade.unk0x04 = 1;
-                        pNpc->sTrade.unk0x05 = 1;
-                        break;
-                        case 0x94:
-                          SUNITPROXY_InitNpcTradeItems(0, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        break;
-                        case 0xb1:
-                          SUNITPROXY_InitNpcTradeItems(5, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        break;
-                        case 0xca:
-                          SUNITPROXY_InitNpcTradeItems(4, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        break;
-                        case 0xff:
-                          SUNITPROXY_InitNpcTradeItems(8, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        break;
-                        case 0x93:
-                          nTradeItemIdx = 1;
-                        goto init_trade_with_all_flags;
-                        case 199:
-                          SUNITPROXY_InitNpcTradeItems(9, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                        pNpc->flags0x0C = 1;
-                        break;
-                      }
-                    } else {
-                      nTradeItemIdx = 0xd;
-                      init_trade_with_all_flags:
-                      SUNITPROXY_InitNpcTradeItems(nTradeItemIdx, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                      pNpc->sTrade.unk0x04 = 1;
-                      pNpc->sTrade.unk0x05 = 1;
-                      pNpc->flags0x0C = 1;
-                    }
-                  } else {
-                    switch (iVar1) {
-                      case 0x1ff:
-                        SUNITPROXY_InitNpcTradeItems(0xf, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                      pNpc->sTrade.unk0x04 = 1;
-                      pNpc->sTrade.unk0x05 = 1;
-                      break;
-                      case 0x202:
-                        SUNITPROXY_InitNpcTradeItems(0xf, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                      pNpc->flags0x0C = 1;
-                      break;
-                      case 0x200:
-                        nTradeItemIdx = 0x10;
-                      goto init_trade_with_all_flags;
-                      case 0x201:
-                        SUNITPROXY_InitNpcTradeItems(0xe, pGame, (D2NpcItemTablesStrc*)&pNpc->sTrade.pTradeList1);
-                      break;
-                    }
-                  }
-                } else {
-                  pNpc->sTrade.pTradeList1 = 0;
-                  pNpc->sTrade.pTradeList2 = 0;
-                }
+              if (pVendor->bGamble) {
+                pNpc->flags0x0C = 1;
               }
             }
 
@@ -1067,117 +670,118 @@ void __fastcall SUNITPROXY_ResetNpcProxy(::SGAMEDATA * pGame, D2GameNpcStrc * pN
     pUnit->pInventory = pNewInventory;
 }
 
-// One-time initialisation of the trade and quest item tables for a specific NPC vendor (by nNpcIndex). Guards against re-entry via gbaNpcItemTableBuilt. Scans the Items.txt table twice: first pass counts trade vs quest items for the NPC; allocates gpaNpcTradeItemTable (12 bytes/entry) and gpaNpcQuestItemTable (4 bytes/entry); second pass fills both tables with item class IDs, flags, and level data from the txt rows. Quest items (non-zero npcquest column) go to the quest table; all others to the trade table.
-// @sourcefile .\UNIT\sunitproxy.cpp
-// 1.14d mac: 0028cd04
-void __stdcall SUNITPROXY_BuildNpcItemTables(int32_t nNpcIndex) {
-    D2ItemsTableStrc* pItemTblSize = D2Common::DATATBLS::ItemTbls::TXT_Items_GetSize();
-    if (gbaNpcItemTableBuilt[nNpcIndex]) {
+// Whether an item class is of an item type, or has it as its second type.
+static BOOL SUNITPROXY_ItemClassIsOfType(int32_t nClassId, int32_t nType) {
+    const D2ItemsTxt* pItemsTxt = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(nClassId);
+    if (!pItemsTxt) {
+      return FALSE;
+    }
+
+    if (D2Common::ITEMS::Items::ITEMS_CheckItemTypeEquivalence(D2Common::ITEMS::Items::TXT_Items_GetType(nClassId), static_cast<eD2ItemTypes>(nType))) {
+      return TRUE;
+    }
+
+    return pItemsTxt->wType2 > 0 && D2Common::ITEMS::Items::ITEMS_CheckItemTypeEquivalence(static_cast<eD2ItemTypes>(pItemsTxt->wType2), static_cast<eD2ItemTypes>(nType));
+}
+
+// Adds the stock a slot of Vendors.txt stands for. aTrade and aPerm may be null to only count: *pnTrade and *pnPerm advance either way.
+// A slot is an item code, an item type (every item of the type that can spawn), a unique or set item, with a quality token ("mag", "rar", ...).
+static void SUNITPROXY_ExpandVendorSlot(const D2VendorSlotTxt * pSlot, D2NpcTradeItemStrc * aTrade, int32_t * pnTrade, uint32_t * aPerm, int32_t * pnPerm) {
+    if (!pSlot->szItem[0]) {
       return;
     }
 
-    gbaNpcItemTableBuilt[nNpcIndex] = 1;
-    int nTradeCount = 0;
-    int nQuestCount = 0;
-    for (int i = 0; i < pItemTblSize->nSize; i++) {
-      if (pItemTblSize->pItems[i].bSpawnable &&
-          ((&pItemTblSize->pItems[i].bAkaraMax)[nNpcIndex] || (&pItemTblSize->pItems[i].bAkaraMagicMax)[nNpcIndex])) {
-        if (!pItemTblSize->pItems[i].bPermStoreItem) {
-          nTradeCount++;
-        } else {
-          nQuestCount++;
-        }
-      }
+    char szSpec[0x40];
+    strncpy(szSpec, pSlot->szItem, sizeof(szSpec) - 1);
+    szSpec[sizeof(szSpec) - 1] = '\0';
+    D2CubeInputStrc sInput;
+    if (!D2Common::Vendors::ParseItemSpec(szSpec, &sInput) || !sInput.wFlagsAndUpgrade || sInput.nItemClassId == 0xffff) {
+      return;
     }
 
-    uint8_t* pAllocBuf = (uint8_t*)D2_ALLOC_POOL_AT(nullptr, nTradeCount * sizeof(D2NpcTradeItemStrc), ".\\UNIT\\sunitproxy.cpp", 0x523);
-    gaNpcItemTables[nNpcIndex].pTradeItems = pAllocBuf;
-    memset(pAllocBuf, 0, nTradeCount * sizeof(D2NpcTradeItemStrc));
-    gaNpcItemTables[nNpcIndex].nTradeCount = nTradeCount;
+    const D2ItemsTableStrc* pItemTbl = D2Common::DATATBLS::ItemTbls::TXT_Items_GetSize();
+    const BOOL bFixedItem = (sInput.wFlagsAndUpgrade & 0x40) != 0;
+    const BOOL bType = !bFixedItem && (sInput.wFlagsAndUpgrade & 2) != 0;
+    const int32_t nFirst = bType ? 0 : sInput.nItemClassId;
+    const int32_t nLast = bType ? pItemTbl->nSize : sInput.nItemClassId + 1;
+    for (int32_t nClass = nFirst; nClass < nLast && nClass < pItemTbl->nSize; nClass++) {
+      const D2ItemsTxt* pItem = &pItemTbl->pItems[nClass];
+      if (bType && !SUNITPROXY_ItemClassIsOfType(nClass, sInput.nItemClassId)) {
+        continue;
+      }
 
-    void* pQuestBuf = D2_ALLOC_POOL_AT(nullptr, nQuestCount * sizeof(uint32_t), ".\\UNIT\\sunitproxy.cpp", 0x528);
-    gaNpcItemTables[nNpcIndex].pQuestItems = pQuestBuf;
-    memset(pQuestBuf, 0, nQuestCount * sizeof(uint32_t));
-    gaNpcItemTables[nNpcIndex].nQuestCount = nQuestCount;
+      if (!bFixedItem && (!pItem->bSpawnable || (!pSlot->nMax && !pSlot->nMagicMax))) {
+        continue;
+      }
 
-    int nTradeIdx = 0;
-    int nQuestIdx = 0;
-    for (int i = 0; i < pItemTblSize->nSize; i++) {
-      if (pItemTblSize->pItems[i].bSpawnable &&
-          ((&pItemTblSize->pItems[i].bAkaraMax)[nNpcIndex] || (&pItemTblSize->pItems[i].bAkaraMagicMax)[nNpcIndex])) {
-        if (!pItemTblSize->pItems[i].bPermStoreItem) {
-          ((D2NpcTradeItemStrc*)gaNpcItemTables[nNpcIndex].pTradeItems)[nTradeIdx].nMin = (&pItemTblSize->pItems[i].bAkaraMin)[nNpcIndex];
-          ((D2NpcTradeItemStrc*)gaNpcItemTables[nNpcIndex].pTradeItems)[nTradeIdx].nMax = (&pItemTblSize->pItems[i].bAkaraMax)[nNpcIndex];
-          ((D2NpcTradeItemStrc*)gaNpcItemTables[nNpcIndex].pTradeItems)[nTradeIdx].nMagicMin = (&pItemTblSize->pItems[i].bAkaraMagicMin)[nNpcIndex];
-          ((D2NpcTradeItemStrc*)gaNpcItemTables[nNpcIndex].pTradeItems)[nTradeIdx].nMagicMax = (&pItemTblSize->pItems[i].bAkaraMagicMax)[nNpcIndex];
-          ((D2NpcTradeItemStrc*)gaNpcItemTables[nNpcIndex].pTradeItems)[nTradeIdx].nMagicLvl = (&pItemTblSize->pItems[i].bAkaraMagicLvl)[nNpcIndex];
-          ((D2NpcTradeItemStrc*)gaNpcItemTables[nNpcIndex].pTradeItems)[nTradeIdx].dwItemCode = pItemTblSize->pItems[i].dwCode;
-          nTradeIdx++;
-        } else {
-          ((uint32_t*)gaNpcItemTables[nNpcIndex].pQuestItems)[nQuestIdx] = pItemTblSize->pItems[i].dwCode;
-          nQuestIdx++;
+      if (!bFixedItem && pItem->bPermStoreItem) {
+        if (aPerm) {
+          aPerm[*pnPerm] = pItem->dwCode;
+        }
+
+        ++*pnPerm;
+        continue;
+      }
+
+      if (aTrade) {
+        D2NpcTradeItemStrc* pRow = &aTrade[*pnTrade];
+        memset(pRow, 0, sizeof(*pRow));
+        pRow->nMin = static_cast<uint8_t>(pSlot->nMin);
+        pRow->nMax = static_cast<uint8_t>(pSlot->nMax);
+        pRow->nMagicMin = static_cast<uint8_t>(pSlot->nMagicMin);
+        pRow->nMagicMax = static_cast<uint8_t>(pSlot->nMagicMax);
+        pRow->nMagicLvl = static_cast<uint8_t>(pSlot->nMagicLvl);
+        pRow->dwItemCode = pItem->dwCode;
+        pRow->nQuality = sInput.nQuality;
+        pRow->nUniqueId = bFixedItem ? sInput.nUniqueItemId : 0;
+        pRow->szQuest = pSlot->szQuest[0] ? pSlot->szQuest : nullptr;
+        if (bFixedItem) {
+          pRow->nMin = pSlot->nMin ? pRow->nMin : 1;
+          pRow->nMax = pSlot->nMax ? pRow->nMax : 1;
         }
       }
+
+      ++*pnTrade;
     }
 }
 
-// One-time startup initializer that walks the full monster stats table and calls SUNITPROXY_BuildNpcItemTables for every monster flagged as interactive (interact != 0). Maps well-known NPC monster IDs (Akara, Charsi, Gheed, Drognan, etc. through Act 5 vendors) to their fixed NPC item table indices (0..0x10). NPCs without a recognised ID are silently skipped.
+// One-time initialisation of the trade and quest item tables of a vendor (a row of Vendors.txt). Guards against re-entry via gbaNpcItemTableBuilt.
+// The stock of the slots goes to the trade table, the items that are always in stock (PermStoreItem) to the quest table.
+// @sourcefile .\UNIT\sunitproxy.cpp
+// 1.14d mac: 0028cd04
+void __stdcall SUNITPROXY_BuildNpcItemTables(int32_t nVendor) {
+    const D2VendorsTxt* pVendor = D2Common::Vendors::GetVendorLine(nVendor);
+    if (!pVendor || gbaNpcItemTableBuilt[nVendor]) {
+      return;
+    }
+
+    gbaNpcItemTableBuilt[nVendor] = 1;
+    int32_t nTradeCount = 0;
+    int32_t nQuestCount = 0;
+    for (int32_t i = 0; i < D2_MAX_VENDOR_SLOTS; i++) {
+      SUNITPROXY_ExpandVendorSlot(&pVendor->aSlots[i], nullptr, &nTradeCount, nullptr, &nQuestCount);
+    }
+
+    uint8_t* pAllocBuf = (uint8_t*)D2_ALLOC_POOL_AT(nullptr, (nTradeCount + 1) * sizeof(D2NpcTradeItemStrc), ".\\UNIT\\sunitproxy.cpp", 0x523);
+    memset(pAllocBuf, 0, (nTradeCount + 1) * sizeof(D2NpcTradeItemStrc));
+    gaNpcItemTables[nVendor].pTradeItems = pAllocBuf;
+    gaNpcItemTables[nVendor].nTradeCount = nTradeCount;
+    uint32_t* pQuestBuf = (uint32_t*)D2_ALLOC_POOL_AT(nullptr, (nQuestCount + 1) * sizeof(uint32_t), ".\\UNIT\\sunitproxy.cpp", 0x528);
+    memset(pQuestBuf, 0, (nQuestCount + 1) * sizeof(uint32_t));
+    gaNpcItemTables[nVendor].pQuestItems = pQuestBuf;
+    gaNpcItemTables[nVendor].nQuestCount = nQuestCount;
+    int32_t nTradeIdx = 0;
+    int32_t nQuestIdx = 0;
+    for (int32_t i = 0; i < D2_MAX_VENDOR_SLOTS; i++) {
+      SUNITPROXY_ExpandVendorSlot(&pVendor->aSlots[i], (D2NpcTradeItemStrc*)pAllocBuf, &nTradeIdx, pQuestBuf, &nQuestIdx);
+    }
+}
+
+// One-time startup initializer that builds the stock tables of every vendor of Vendors.txt.
 void __stdcall SUNITPROXY_InitAllNpcItemTables() {
-    const int32_t nMonStatsCount = D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize;
-    for (int32_t nMonIdx = 0; nMonIdx < nMonStatsCount; ++nMonIdx) {
-      if (D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(nMonIdx), interact)) {
-        switch (static_cast<eD2MonsterClassId>(nMonIdx)) {
-          case eD2MonsterClassId::MonsterUnitHalbu:
-            SUNITPROXY_BuildNpcItemTables(12);
-            break;
-          case eD2MonsterClassId::MonsterUnitAlkor:
-            SUNITPROXY_BuildNpcItemTables(7);
-            break;
-          case eD2MonsterClassId::MonsterUnitCharsi:
-            SUNITPROXY_BuildNpcItemTables(2);
-            break;
-          case eD2MonsterClassId::MonsterUnitFara:
-            SUNITPROXY_BuildNpcItemTables(3);
-            break;
-          case eD2MonsterClassId::MonsterUnitAsheara:
-            SUNITPROXY_BuildNpcItemTables(10);
-            break;
-          case eD2MonsterClassId::MonsterUnitHratli:
-            SUNITPROXY_BuildNpcItemTables(6);
-            break;
-          case eD2MonsterClassId::MonsterUnitAkara:
-            SUNITPROXY_BuildNpcItemTables(0);
-            break;
-          case eD2MonsterClassId::MonsterUnitDrognan:
-            SUNITPROXY_BuildNpcItemTables(5);
-            break;
-          case eD2MonsterClassId::MonsterUnitLysander:
-            SUNITPROXY_BuildNpcItemTables(4);
-            break;
-          case eD2MonsterClassId::MonsterUnitOrmus:
-            SUNITPROXY_BuildNpcItemTables(8);
-            break;
-          case eD2MonsterClassId::MonsterUnitGheed:
-            SUNITPROXY_BuildNpcItemTables(1);
-            break;
-          case eD2MonsterClassId::MonsterUnitElzix:
-            SUNITPROXY_BuildNpcItemTables(9);
-            break;
-          case eD2MonsterClassId::MonsterUnitJamella:
-            SUNITPROXY_BuildNpcItemTables(13);
-            break;
-          case eD2MonsterClassId::MonsterUnitDrehya1:
-          case eD2MonsterClassId::MonsterUnitTown:
-            SUNITPROXY_BuildNpcItemTables(16);
-            break;
-          case eD2MonsterClassId::MonsterUnitMalah:
-            SUNITPROXY_BuildNpcItemTables(14);
-            break;
-          case eD2MonsterClassId::MonsterUnitLarzuk:
-            SUNITPROXY_BuildNpcItemTables(15);
-            break;
-        }
-      }
+    const int32_t nVendorCount = D2Common::Vendors::GetVendorCount();
+    for (int32_t nVendor = 0; nVendor < nVendorCount; ++nVendor) {
+      SUNITPROXY_BuildNpcItemTables(nVendor);
     }
 }
 

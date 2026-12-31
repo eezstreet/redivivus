@@ -29,7 +29,6 @@ struct D2WaypointRowLayoutStrc {
 };
 static_assert(sizeof(D2WaypointRowLayoutStrc) == 0x18, "D2WaypointRowLayoutStrc is 24 bytes");
 
-static int gnWaypointActCount = 5; D2_STATIC_GUARD(gnWaypointActCount, "gnWaypointActCount");
 static D2WaypointRowLayoutStrc gaWaypointRowLayout[9] = {
     {0x11, 0x59, 0x50, 0x54, 0x11, 0x3c},
     {0x11, 0x7d, 0x50, 0x77, 0x11, 0x60},
@@ -54,7 +53,10 @@ int32_t nWaypointSignature = 0; D2_GLOBAL_GUARD(nWaypointSignature, "D2Client::W
 D2WaypointStrc * pWaypoint = 0; D2_GLOBAL_GUARD(pWaypoint, "D2Client::Waypoint::pWaypoint");
 bool bNeedAllocation = 0; D2_GLOBAL_GUARD(bNeedAllocation, "D2Client::Waypoint::bNeedAllocation");
 } // namespace D2Client::Waypoint
-static uint32_t WaypointCurrentSelectedAct = 0; D2_STATIC_GUARD(WaypointCurrentSelectedAct, "WaypointCurrentSelectedAct");
+// Redivivus: the menu shows the waypoints of the act the player is in, one of its five tabs at a time.
+static uint32_t WaypointCurrentSelectedAct = 0; D2_STATIC_GUARD(WaypointCurrentSelectedAct, "WaypointCurrentSelectedAct"); // the selected tab
+static int32_t gnWaypointMenuAct = 0; // the act of the menu
+static int32_t gnWaypointMenuCurrent = -1; // the waypoint that was opened, a row of Waypoints.txt
 static int MaximumAmountOfWaypointInSelectedAct = 0; D2_STATIC_GUARD(MaximumAmountOfWaypointInSelectedAct, "MaximumAmountOfWaypointInSelectedAct");
 static uint32_t NoOtherWaypointAvailableBool = 0; D2_STATIC_GUARD(NoOtherWaypointAvailableBool, "NoOtherWaypointAvailableBool");
 
@@ -70,38 +72,21 @@ static inline bool WAYPOINT_IsOnCloseButton(int nX, int nY) {
 }
 
 static int32_t WAYPOINT_GetActIndexFromMouse(int32_t nMouseX, int32_t nMouseY) {
-    BOOL bIsExpansion = Fog::D2CheckExpansionGame();
-    if (!(!bIsExpansion || (bIsExpansion = GAME::Game::CLIENT_CheckExpansion() , !bIsExpansion))) {
-      if (nMouseY > 0x1e) {
-        return -1;
-      }
-      if (nMouseX > 0x140) {
-        return -1;
-      }
-      if (nMouseX < 0x40) {
-        return 0;
-      }
-      if (nMouseX < 0x80) {
-        return 1;
-      }
-      if (nMouseX < 0xc0) {
-        return 2;
-      }
-
-      return nMouseX >= 0x100 ? 4 : 3;
-    } else {
-      if (nMouseY > 0x1e || nMouseX > 0x140) {
-        return -1;
-      }
-      if (nMouseX < 0x50) {
-        return 0;
-      }
-      if (nMouseX < 0xa0) {
-        return 1;
-      }
-
-      return nMouseX >= 0xf0 ? 3 : 2;
+    // Redivivus: the tab under the mouse, 0 to 4, or -1.
+    if (nMouseY > 0x1e || nMouseX > 0x140) {
+      return -1;
     }
+    if (nMouseX < 0x40) {
+      return 0;
+    }
+    if (nMouseX < 0x80) {
+      return 1;
+    }
+    if (nMouseX < 0xc0) {
+      return 2;
+    }
+
+    return nMouseX >= 0x100 ? 4 : 3;
 }
 
 static int32_t WAYPOINT_GetWaypointIndexFromMouse(int32_t nMouseX, int32_t nMouseY) {
@@ -194,131 +179,48 @@ void __stdcall WAYPOINT_Shutdown() {
     FreeUiImages();
 }
 
-// 1.14d mac: 000fc417
-static void Waypoint_SetWaypointArea(int32_t nAct) {
-    BOOL bQuestComplete;
-    eD2Quests eQuestId;
-    eD2QuestState eQuestState;
-    if (nAct >= gnWaypointActCount) {
-      nAct = 0;
+// The name of a waypoint in the menu: its Name column, a string table key, or the name of its level.
+static uint16_t * WAYPOINT_GetDisplayName(int32_t nWaypointId) {
+    D2WaypointsTxt* pWaypointTxt = D2Common::Waypoints::GetWaypointLine(nWaypointId);
+    if (!pWaypointTxt) {
+      return nullptr;
     }
 
-    switch (nAct) {
-      case 1:
-        goto check_act2_access;
-      case 2:
-        break;
-      case 4:
-        eQuestState = eD2QuestState::QUESTSTATE_Completed;
-      eQuestId = eD2Quests::QUEST_AbleGoToAct5;
-      bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
-      if (!bQuestComplete) {
-        nAct = 3;
-      }
-
-      case 3:
-        eQuestState = eD2QuestState::QUESTSTATE_Completed;
-      eQuestId = eD2Quests::QUEST_AbleGoToAct4;
-      bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
-      if (!bQuestComplete) {
-        nAct = 2;
-      }
-
-      break;
-      default:
-        WaypointCurrentSelectedAct = nAct;
-      return;
+    if (pWaypointTxt->szName[0]) {
+      return (uint16_t*)D2Lang::StrTable::strtable::STRTABLE_GetStringByKey((uint8_t*)pWaypointTxt->szName);
     }
 
-    eQuestState = eD2QuestState::QUESTSTATE_Completed;
-    eQuestId = eD2Quests::QUEST_AbleGoToAct3;
-    bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
-    if (!bQuestComplete) {
-      nAct = 1;
-    }
-
-    check_act2_access:
-    eQuestState = eD2QuestState::QUESTSTATE_Completed;
-    eQuestId = eD2Quests::QUEST_AbleGoToAct2;
-    bQuestComplete = ::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eQuestId, eQuestState);
-    if (!bQuestComplete) {
-      nAct = 0;
-    }
-
-    WaypointCurrentSelectedAct = nAct;
+    return (uint16_t*)ui::CLIENT_GetLevelNameByLevelId(static_cast<eD2LevelId>(pWaypointTxt->nLevel));
 }
 
-// One act's waypoint range: its level span, filled lazily with the lowest and highest waypoint numbers in it.
-D2_PACKED_BEGIN struct __attribute__((packed)) D2WaypointActRangeStrc {
-    /* 0x00 */ uint8_t bInitialized;
-    /* 0x01 */ eD2LevelId eFirstLevel;
-    /* 0x05 */ eD2LevelId eLastLevel;
-    /* 0x09 */ uint8_t nMinWaypoint;
-    /* 0x0A */ uint8_t nMaxWaypoint;
-}; D2_PACKED_END
-static_assert(sizeof(D2WaypointActRangeStrc) == 0xb, "D2WaypointActRangeStrc is 11 bytes");
-
-// 1.14d mac: 000fbe19
+// Redivivus: lists the waypoints of the act of the menu that are on the selected tab, in the order of Waypoints.txt, up to nine.
 void __stdcall WAYPOINT_PopulateList() {
-    static D2WaypointActRangeStrc gaWaypointVisited[5] = {
-      {0, eD2LevelId::LEVEL_RogueEncampment, eD2LevelId::LEVEL_Tristram, 0xff, 0},
-      {0, eD2LevelId::LEVEL_LutGholein, eD2LevelId::LEVEL_ArcaneSanctuary, 0xff, 0},
-      {0, eD2LevelId::LEVEL_KurastDocktown, eD2LevelId::LEVEL_DuranceOfHateLevel3, 0xff, 0},
-      {0, eD2LevelId::LEVEL_ThePandemoniumFortress, eD2LevelId::LEVEL_RiverOfFlame, 0xff, 0},
-      {0, eD2LevelId::LEVEL_Harrogath, eD2LevelId::LEVEL_UberTristram, 0xff, 0},
-    }; D2_STATIC_GUARD(gaWaypointVisited, "D2Client::UI::Waypoint::WAYPOINT_PopulateList::gaWaypointVisited");
-
     MaximumAmountOfWaypointInSelectedAct = 0;
     NoOtherWaypointAvailableBool = 0;
-    eD2LevelId eCurrentLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(UNIT::Player::GetPlayerUnit_UI()));
     for (int i = 0; i < 9; ++i) {
-      gaWaypointListEntries[i].eLevelId = eD2LevelId::LEVEL_None;
+      gaWaypointListEntries[i].nWaypointId = -1;
       gaWaypointListEntries[i].bActivated = 0;
     }
 
-    if (WaypointCurrentSelectedAct > 5) {
+    if (WaypointCurrentSelectedAct >= D2_WAYPOINT_TABS) {
       D2Client::Waypoint::bNeedAllocation = false;
       return;
     }
 
-    if (!gaWaypointVisited[WaypointCurrentSelectedAct].bInitialized) {
-      gaWaypointVisited[WaypointCurrentSelectedAct].bInitialized = 1;
-      for (int eLevel = static_cast<int>(gaWaypointVisited[WaypointCurrentSelectedAct].eFirstLevel); eLevel <= (int)gaWaypointVisited[WaypointCurrentSelectedAct].eLastLevel; ++eLevel) {
-        int16_t nWaypointId;
-        if (D2Common::Waypoints::FindWaypointIdByLevelId(static_cast<eD2LevelId>(eLevel), &nWaypointId)) {
-          uint8_t nWaypoint = (uint8_t)nWaypointId;
-          if (gaWaypointVisited[WaypointCurrentSelectedAct].nMinWaypoint == 0xff) {
-            gaWaypointVisited[WaypointCurrentSelectedAct].nMinWaypoint = nWaypoint;
-          }
-
-          gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint = nWaypoint > gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint ? nWaypoint : gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint;
-        }
+    const int32_t nCount = D2Common::Waypoints::GetWaypointCount();
+    for (int32_t nWaypointId = 0; nWaypointId < nCount && MaximumAmountOfWaypointInSelectedAct < 9; ++nWaypointId) {
+      D2WaypointsTxt* pWaypointTxt = D2Common::Waypoints::GetWaypointLine(nWaypointId);
+      if (static_cast<int32_t>(D2Common::Waypoints::GetWaypointAct(nWaypointId)) != gnWaypointMenuAct || pWaypointTxt->nTab != static_cast<int32_t>(WaypointCurrentSelectedAct)) {
+        continue;
       }
-    }
 
-    for (int i = gaWaypointVisited[WaypointCurrentSelectedAct].nMinWaypoint; i <= gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint; ++i) {
-      uint16_t nWaypointId = (uint16_t)i;
-      if (D2Common::Waypoints::CheckWaypoint(D2Client::Waypoint::pWaypoint, nWaypointId)) {
-        eD2LevelId eLevel;
-        if (D2Common::Waypoints::FindLevelIdByWaypointId(nWaypointId, &eLevel)) {
-          gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].eLevelId = eLevel;
-          if (eCurrentLevel == eLevel) {
-            gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 0;
-          } else {
-            ++NoOtherWaypointAvailableBool;
-            gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 1;
-          }
-
-          ++MaximumAmountOfWaypointInSelectedAct;
-        }
-      } else {
-        eD2LevelId eLevel;
-        if (D2Common::Waypoints::FindLevelIdByWaypointId(nWaypointId, &eLevel)) {
-          gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].eLevelId = eLevel;
-          gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 0;
-          ++MaximumAmountOfWaypointInSelectedAct;
-        }
+      gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].nWaypointId = nWaypointId;
+      if (D2Common::Waypoints::CheckWaypoint(D2Client::Waypoint::pWaypoint, static_cast<uint16_t>(nWaypointId)) && nWaypointId != gnWaypointMenuCurrent) {
+        ++NoOtherWaypointAvailableBool;
+        gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 1;
       }
+
+      ++MaximumAmountOfWaypointInSelectedAct;
     }
 }
 
@@ -348,74 +250,22 @@ void __stdcall DRAW_UI_Waypoint() {
     nMouseX -= Inv::gnPanelOffsetX;
     nMouseY += Inv::gnPanelOffsetY;
     sGfxData.pDC6 = WaypointWayGateTabs;
-    int nActCount = 5;
-    int nTabYOffset = 0;
-    int anTabX[5];
-    if (Fog::D2CheckExpansionGame() && GAME::Game::CLIENT_CheckExpansion()) {
-      nTabYOffset = 1;
-      anTabX[0] = 5;
-      anTabX[1] = 0x43;
-      anTabX[2] = 0x81;
-      anTabX[3] = 0xbf;
-      anTabX[4] = 0xfd;
-    } else {
-      nActCount = 4;
-      anTabX[0] = 3;
-      anTabX[1] = 0x51;
-      anTabX[2] = 0x9f;
-      anTabX[3] = 0xed;
-    }
-
-    for (int nAct = 0; nAct < nActCount; ++nAct) {
-      if (nAct == WaypointCurrentSelectedAct) {
-        sGfxData.nFrameNumber = nAct * 2;
-      } else {
-        uint8_t bUnlocked = 1;
-        switch (nAct) {
-          case 1:
-            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_AbleGoToAct2, eD2QuestState::QUESTSTATE_Completed)) {
-              bUnlocked = 0;
-            }
-            break;
-          case 2:
-            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_AbleGoToAct3, eD2QuestState::QUESTSTATE_Completed)) {
-              bUnlocked = 0;
-            }
-            break;
-          case 3:
-            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_AbleGoToAct4, eD2QuestState::QUESTSTATE_Completed)) {
-              bUnlocked = 0;
-            }
-            break;
-          case 4:
-            if (!::D2Client::UI::npcmenu::NPCMENU_HasQuestState(eD2Quests::QUEST_TerrorsEnd, eD2QuestState::QUESTSTATE_Completed)) {
-              bUnlocked = 0;
-            }
-            if (!Fog::D2CheckExpansionGame() || !GAME::Game::CLIENT_CheckExpansion()) {
-              bUnlocked = 0;
-            }
-            break;
-        }
-
-        if (!bUnlocked) {
-          continue;
-        }
-
-        sGfxData.nFrameNumber = nAct * 2 + 1;
-      }
-
-      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, anTabX[nAct] + Inv::gnPanelOffsetX, nTabYOffset - Inv::gnPanelOffsetY + 0x21, -1, DRAW_SOLID, nullptr);
+    // Redivivus: the five tabs of the act, the same layout the expansion has.
+    const int nTabYOffset = 1;
+    const int anTabX[D2_WAYPOINT_TABS] = { 5, 0x43, 0x81, 0xbf, 0xfd };
+    for (int nTab = 0; nTab < D2_WAYPOINT_TABS; ++nTab) {
+      sGfxData.nFrameNumber = nTab == static_cast<int>(WaypointCurrentSelectedAct) ? nTab * 2 : nTab * 2 + 1;
+      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, anTabX[nTab] + Inv::gnPanelOffsetX, nTabYOffset - Inv::gnPanelOffsetY + 0x21, -1, DRAW_SOLID, nullptr);
     }
 
     sGfxData.pDC6 = ui::GetBuySellBtnDC6();
     sGfxData.nFrameNumber = 10 + (gbWaypointButtonPressed != 0);
     D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0x111, 0x1a1 - Inv::gnPanelOffsetY, -1, DRAW_SOLID, nullptr);
-    eD2LevelId eCurrentLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(D2Common::Units::UNITS_GetRoom(UNIT::Player::GetPlayerUnit_UI()));
     sGfxData.pDC6 = WaypointWaygateIcons;
     for (int nRow = 0; nRow < MaximumAmountOfWaypointInSelectedAct; ++nRow) {
       int nColor;
       if (gaWaypointListEntries[nRow].bActivated) {
-        if (gaWaypointListEntries[nRow].eLevelId == eCurrentLevel) {
+        if (gaWaypointListEntries[nRow].nWaypointId == gnWaypointMenuCurrent) {
           sGfxData.nFrameNumber = ClickingDownOnWaypointEntry == nRow;
         } else {
           sGfxData.nFrameNumber = 3 + (ClickingDownOnWaypointEntry == nRow);
@@ -431,13 +281,13 @@ void __stdcall DRAW_UI_Waypoint() {
         nColor = 3;
       }
 
-      if (gaWaypointListEntries[nRow].eLevelId == eCurrentLevel) {
+      if (gaWaypointListEntries[nRow].nWaypointId == gnWaypointMenuCurrent) {
         nColor = 3;
         sGfxData.nFrameNumber = 0;
         D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, gaWaypointRowLayout[nRow].nIconX + Inv::gnPanelOffsetX, gaWaypointRowLayout[nRow].nIconY - Inv::gnPanelOffsetY, -1, DRAW_SOLID, nullptr);
       }
 
-      D2Win::Src::D2WinFont::DRAW_text(ui::CLIENT_GetLevelNameByLevelId(gaWaypointListEntries[nRow].eLevelId), gaWaypointRowLayout[nRow].nTextX + Inv::gnPanelOffsetX, gaWaypointRowLayout[nRow].nTextY - Inv::gnPanelOffsetY, nColor, 0);
+      D2Win::Src::D2WinFont::DRAW_text(WAYPOINT_GetDisplayName(gaWaypointListEntries[nRow].nWaypointId), gaWaypointRowLayout[nRow].nTextX + Inv::gnPanelOffsetX, gaWaypointRowLayout[nRow].nTextY - Inv::gnPanelOffsetY, nColor, 0);
     }
 
     if (WAYPOINT_IsOnCloseButton(nMouseX, nMouseY)) {
@@ -492,9 +342,8 @@ void __stdcall WAYPOINT_SendOpenPacket() {
 }
 
 // 1.14d mac: 000fbd71
+// Redivivus: the packet is [0x63][unit GUID:4][current waypoint + 1:2][signature:2][waypoint bits:32].
 void __fastcall WAYPOINT_Init(uint8_t * pPacket) {
-    D2RoomStrc* pRoom;
-    eD2LevelId eLevel;
     DWORD dwUiResult;
     dwUiResult = ui::SetUIFlag(eD2UIvars::UI_WAYPOINT, eD2UIvarsSetType::UI_SET, 1);
     if (dwUiResult != 1) {
@@ -502,27 +351,18 @@ void __fastcall WAYPOINT_Init(uint8_t * pPacket) {
     }
 
     GAME::Game::UI_ResetInputState();
-    D2UnitStrc* pUnit;
-    pUnit = UNIT::Player::GetPlayerUnit_UI();
-    if (pUnit) {
-      eAct neAct;
-      pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-      if (pRoom) {
-        eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-        if (eLevel != eD2LevelId::LEVEL_None) {
-          neAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
-          Waypoint_SetWaypointArea((uint32_t)neAct);
-          goto apply_waypoint_packet;
-        }
-      }
+    D2Client::Waypoint::nWaypointSignature = *(int32_t*)(pPacket + 1);
+    D2Common::Waypoints::CopyWaypointBits(D2Client::Waypoint::pWaypoint, pPacket + 7);
+    D2Client::Waypoint::bNeedAllocation = false;
+    gnWaypointMenuCurrent = static_cast<int32_t>(*(uint16_t*)(pPacket + 5)) - 1;
+    gnWaypointMenuAct = 0;
+    WaypointCurrentSelectedAct = 0;
+    D2WaypointsTxt* pCurrentTxt = D2Common::Waypoints::GetWaypointLine(gnWaypointMenuCurrent);
+    if (pCurrentTxt) {
+      gnWaypointMenuAct = static_cast<int32_t>(D2Common::Waypoints::GetWaypointAct(gnWaypointMenuCurrent));
+      WaypointCurrentSelectedAct = pCurrentTxt->nTab;
     }
 
-    WaypointCurrentSelectedAct = 0;
-    apply_waypoint_packet:
-    WAYPOINT_PopulateList();
-    D2Client::Waypoint::nWaypointSignature = *(int32_t*)(pPacket + 1);
-    D2Common::Waypoints::CopyWaypointBits(D2Client::Waypoint::pWaypoint, pPacket + 5);
-    D2Client::Waypoint::bNeedAllocation = false;
     WAYPOINT_PopulateList();
 }
 
@@ -545,7 +385,7 @@ void __stdcall INPUT_WaypointMouseUp(D2UIMouseMsgStrc * pMsg) {
         pMsg->bHandled = 1;
         pMsg->dwResult = 0;
         Storm::SMsgBreakHandlerChain(pMsg);
-        GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x49, D2Client::Waypoint::nWaypointSignature, static_cast<int32_t>(gaWaypointListEntries[ClickingDownOnWaypointEntry].eLevelId));
+        GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x49, D2Client::Waypoint::nWaypointSignature, gaWaypointListEntries[ClickingDownOnWaypointEntry].nWaypointId + 1); // redivivus: the destination is the row of Waypoints.txt plus one
         D2Client::Waypoint::bNeedAllocation = true;
         WAYPOINT_SendClosePacket();
         gbWaypointButtonPressed = 0;
@@ -592,7 +432,7 @@ void __stdcall INPUT_WaypointMouseDown(D2UIMouseMsgStrc * pMsg) {
         Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_SWITCH, nullptr, 0, 0, 0);
       }
 
-      Waypoint_SetWaypointArea(nAct);
+      WaypointCurrentSelectedAct = nAct;
       WAYPOINT_PopulateList();
       pMsg->bHandled = 1;
       pMsg->dwResult = 0;

@@ -87,15 +87,10 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveFileQuestsStrc {
 
 #endif // D2_MODULE_D2Game
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
-// One difficulty's D2WaypointStrc image in the save record, held without a byte or word array: the
-// original frames of SaveWaypoints (005693e0) and _oldSaveGameLoadingPart3 (00532c70) have no /GS
-// cookie, which an embedded D2WaypointStrc (uint16_t aWaypointBits[7]) would add.
+// One difficulty's D2WaypointStrc image in the save record. Redivivus: 256 waypoint bits (the rows of Waypoints.txt), 0x22 bytes.
 D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveWaypointListEntryStrc {
     /* 0x00 */ uint16_t nSignature;
-    /* 0x02 */ uint32_t dwWaypointBits[3];
-    /* 0x0E */ uint16_t wWaypointBitsTail;
-    /* 0x10 */ uint32_t field1_0x10;
-    /* 0x14 */ uint32_t field2_0x14;
+    /* 0x02 */ uint8_t aWaypointBits[32];
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Game
@@ -112,6 +107,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveFileWaypointsStrc {
     /* 0x06 */ short nSize;
     /* 0x08 */ D2SaveWaypointListStrc pActWaypoints;
 }; D2_PACKED_END
+#define D2_SAVE_WAYPOINTS_SIZE 0x6E // the whole block: 8 byte header and three 0x22 byte difficulties
 
 #endif // D2_MODULE_D2Game
 namespace D2Game::PLAYER::PlayerSave {

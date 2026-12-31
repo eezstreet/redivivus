@@ -11,6 +11,7 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/DataTbls.inline.h"
 #include "Source/D2Headers/d2_pool.h"
+#include "Source/D2Common/Vendor/Vendors.h"
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
@@ -1508,7 +1509,7 @@ D2HirelingTxt * __stdcall GetHirelingDataTable(int32_t nVersion, int32_t nAct, i
 
 // Loads and compiles the npc.txt data table (vendor pricing). Builds a D2BinFieldInputStrc field-definition array (npc name linked to MonStats, sell/buy/rep mult, questflag A/B/C, per-quest sell/buy/rep multipliers, and max buy gold per difficulty) and passes it to DataTbls::CompileTxt with row size 0x4C, storing the result into sgtDataTable.pTxtNpc and the row count into sgtDataTable.nTxtNpcSize. Allocates from the supplied D2PoolManagerStrc. Called once during data-table init.
 void __fastcall TXT_AllocTxt_npc(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc aNpcFieldDefs[20] = {
+    D2BinFieldInputStrc aNpcFieldDefs[21] = {
       {"npc", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0, &sgtDataTable.pTxtMonStatsLink},
       {"sell mult", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
       {"buy mult", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
@@ -1528,9 +1529,10 @@ void __fastcall TXT_AllocTxt_npc(D2PoolManagerStrc * pMemory) {
       {"max buy", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x40, 0},
       {"max buy (N)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
       {"max buy (H)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
+      {"Vendor", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x4c, D2Common::Vendors::GetVendorsLink()}, //@ The row of Vendors.txt that says what the NPC sells and whether it repairs or gambles. Empty = the NPC is not a vendor. | ref vendors.Vendor
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    sgtDataTable.pTxtNpc = (D2NpcTxt*)DataTbls::CompileTxt(pMemory, "npc", aNpcFieldDefs, &sgtDataTable.nTxtNpcSize, 0x4c);
+    sgtDataTable.pTxtNpc = (D2NpcTxt*)DataTbls::CompileTxt(pMemory, "npc", aNpcFieldDefs, &sgtDataTable.nTxtNpcSize, 0x50);
 }
 
 // 1.14d mac: 00149afd
@@ -2303,6 +2305,7 @@ void __stdcall MONSTERTBLS_UnloadMonsterTxts() {
     }
 
     DataTbls::UnloadBin(sgtDataTable.pTxtNpc);
+    D2Common::Vendors::TXT_FreeTxt_Vendors();
     MONSTERTBLS_FreeHirelingTxt();
     MONSTERTBLS_FreeMonPresetTxt();
     if (sgtDataTable.pTxtSuperUniquesLink) {
@@ -2441,6 +2444,7 @@ void __fastcall TXT_AllocMonsterTables(D2PoolManagerStrc * pMemory) {
     TXT_AllocTxt_superuniques(pMemory);
     TXT_AllocTxt_monpreset(pMemory);
     TXT_AllocTxt_hireling(pMemory);
+    D2Common::Vendors::TXT_AllocTxt_vendors(pMemory);
     TXT_AllocTxt_npc(pMemory);
     TXT_AllocTxt_MonEquip(pMemory);
 }

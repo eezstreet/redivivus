@@ -1882,91 +1882,7 @@ struct D2ItemsTxt {
     /* 0x143 */ uint8_t bCompactSave;
     /* 0x144 */ char bSkipName;
     /* 0x145 */ bool bNameable;
-    /* 0x146 */ char bAkaraMin;
-    /* 0x147 */ char bGheedMin;
-    /* 0x148 */ char bCharsiMin;
-    /* 0x149 */ char bFaraMin;
-    /* 0x14A */ char bLysanderMin;
-    /* 0x14B */ char bDrognanMin;
-    /* 0x14C */ char bHraltiMin;
-    /* 0x14D */ char bAlkorMin;
-    /* 0x14E */ char bOrmusMin;
-    /* 0x14F */ char bElzixMin;
-    /* 0x150 */ char bAshearaMin;
-    /* 0x151 */ char bCainMin;
-    /* 0x152 */ char bHalbuMin;
-    /* 0x153 */ char bJamellaMin;
-    /* 0x154 */ char bMalahMin;
-    /* 0x155 */ char bLarzukMin;
-    /* 0x156 */ char bDrehyaMin;
-    /* 0x157 */ char bAkaraMax;
-    /* 0x158 */ char bGheedMax;
-    /* 0x159 */ char bCharsiMax;
-    /* 0x15A */ char bFaraMax;
-    /* 0x15B */ char bLysanderMax;
-    /* 0x15C */ char bDrognanMax;
-    /* 0x15D */ char bHraltiMax;
-    /* 0x15E */ char bAlkorMax;
-    /* 0x15F */ char bOrmusMax;
-    /* 0x160 */ char bElzixMax;
-    /* 0x161 */ char bAshearaMax;
-    /* 0x162 */ char bCainMax;
-    /* 0x163 */ char bHalbuMax;
-    /* 0x164 */ char bJamellaMax;
-    /* 0x165 */ char bMalahMax;
-    /* 0x166 */ char bLarzukMax;
-    /* 0x167 */ char bDrehyaMax;
-    /* 0x168 */ char bAkaraMagicMin;
-    /* 0x169 */ char bGheedMagicMin;
-    /* 0x16A */ char bCharsiMagicMin;
-    /* 0x16B */ char bFaraMagicMin;
-    /* 0x16C */ char bLysanderMagicMin;
-    /* 0x16D */ char bDrognanMagicMin;
-    /* 0x16E */ char bHraltiMagicMin;
-    /* 0x16F */ char bAlkorMagicMin;
-    /* 0x170 */ char bOrmusMagicMin;
-    /* 0x171 */ char bElzixMagicMin;
-    /* 0x172 */ char bAshearaMagicMin;
-    /* 0x173 */ char bCainMagicMin;
-    /* 0x174 */ char bHalbuMagicMin;
-    /* 0x175 */ char bJamellaMagicMin;
-    /* 0x176 */ char bMalahMagicMin;
-    /* 0x177 */ char bLarzukMagicMin;
-    /* 0x178 */ char bDrehyaMagicMin;
-    /* 0x179 */ char bAkaraMagicMax;
-    /* 0x17A */ char bGheedMagicMax;
-    /* 0x17B */ char bCharsiMagicMax;
-    /* 0x17C */ char bFaraMagicMax;
-    /* 0x17D */ char bLysanderMagicMax;
-    /* 0x17E */ char bDrognanMagicMax;
-    /* 0x17F */ char bHraltiMagicMax;
-    /* 0x180 */ char bAlkorMagicMax;
-    /* 0x181 */ char bOrmusMagicMax;
-    /* 0x182 */ char bElzixMagicMax;
-    /* 0x183 */ char bAshearaMagicMax;
-    /* 0x184 */ char bCainMagicMax;
-    /* 0x185 */ char bHalbuMagicMax;
-    /* 0x186 */ char bJamellaMagicMax;
-    /* 0x187 */ char bMalahMagicMax;
-    /* 0x188 */ char bLarzukMagicMax;
-    /* 0x189 */ char bDrehyaMagicMax;
-    /* 0x18A */ char bAkaraMagicLvl;
-    /* 0x18B */ char bGheedMagicLvl;
-    /* 0x18C */ char bCharsiMagicLvl;
-    /* 0x18D */ char bFaraMagicLvl;
-    /* 0x18E */ char bLysanderMagicLvl;
-    /* 0x18F */ char bDrognanMagicLvl;
-    /* 0x190 */ char bHraltiMagicLvl;
-    /* 0x191 */ char bAlkorMagicLvl;
-    /* 0x192 */ char bOrmusMagicLvl;
-    /* 0x193 */ char bElzixMagicLvl;
-    /* 0x194 */ char bAshearaMagicLvl;
-    /* 0x195 */ char bCainMagicLvl;
-    /* 0x196 */ char bHalbuMagicLvl;
-    /* 0x197 */ char bJamellaMagicLvl;
-    /* 0x198 */ char bMalahMagicLvl;
-    /* 0x199 */ char bLarzukMagicLvl;
-    /* 0x19A */ char bDrehyaMagicLvl;
+    /* 0x146 */ uint8_t pad0x146[0x55]; // the old vendor columns of items.txt (Min, Max, MagicMin, MagicMax, MagicLvl for each of 17 vendors) lived here; the stock of a vendor is in Vendors.txt now
     /* 0x19B */ char pad0x19B;
     /* 0x19C */ int dwNightmareUpgrade;
     /* 0x1A0 */ int dwHellUpgrade;
@@ -2080,7 +1996,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2LevelsTxt {
     /* 0x0CC */ short cmon[4];
     /* 0x0D4 */ short cpct[4];
     /* 0x0DC */ short camt[4];
-    /* 0x0E4 */ uint8_t Waypoint;
+    /* 0x0E4 */ uint8_t pad0x0E4; // was Waypoint, removed from Levels.txt: the waypoints are the rows of Waypoints.txt
     /* 0x0E5 */ char ObjGrp[8];
     /* 0x0ED */ char ObjPrb[8];
     /* 0x0F5 */ char LevelName[40];
@@ -6997,6 +6913,7 @@ struct D2NpcTxt {
     /* 0x28 */ int questbuymult[3]; // columns questbuymult A/B/C
     /* 0x34 */ int questrepmult[3]; // columns questrepmult A/B/C
     /* 0x40 */ int maxBuy[3];
+    /* 0x4C */ int nVendor; // row of Vendors.txt, -1 for none
 };
 #endif // D2_DEFINED_D2NpcTxt
 #ifndef D2_DEFINED_D2ObjModeTxt
@@ -8332,11 +8249,46 @@ struct D2UnkOutdoorStrc {
 #endif // D2_DEFINED_D2UnkOutdoorStrc
 #ifndef D2_DEFINED_D2WaypointStrc
 #define D2_DEFINED_D2WaypointStrc
+// Redivivus: the waypoints are the rows of Waypoints.txt, at most D2_MAX_WAYPOINTS of them, one bit each.
+#define D2_MAX_WAYPOINTS 256
+#define D2_WAYPOINT_TABS 5
 struct D2WaypointStrc {
     /* 0x00 */ uint16_t nSignature; // valid signatures are 0x102(default), 0 and 0x101
-    /* 0x02 */ uint16_t aWaypointBits[7];
+    /* 0x02 */ uint8_t aWaypointBits[D2_MAX_WAYPOINTS / 8];
+};
+// One row of Waypoints.txt.
+struct D2WaypointsTxt {
+    /* 0x00 */ uint16_t nId; // the row number
+    /* 0x02 */ uint16_t pad_0x02;
+    /* 0x04 */ int32_t nLevel; // the level the waypoint is in
+    /* 0x08 */ int32_t nTab; // the tab of the waypoint menu, 0 to 4
+    /* 0x0C */ char szName[0x40]; // the string table key of the name shown in the menu, empty for the name of the level
 };
 #endif // D2_DEFINED_D2WaypointStrc
+#ifndef D2_DEFINED_D2VendorsTxt
+#define D2_DEFINED_D2VendorsTxt
+#define D2_MAX_VENDORS 32
+#define D2_MAX_VENDOR_SLOTS 64
+// One stock slot of a vendor in Vendors.txt.
+struct D2VendorSlotTxt {
+    /* 0x00 */ char szItem[0x40]; // what is sold, written like an input of CubeMain.txt: an item code, an item type, a unique or set item name, then quality and flag tokens
+    /* 0x40 */ int32_t nMin; // normal items rolled between nMin and nMax
+    /* 0x44 */ int32_t nMax;
+    /* 0x48 */ int32_t nMagicMin; // magic items rolled between nMagicMin and nMagicMax
+    /* 0x4C */ int32_t nMagicMax;
+    /* 0x50 */ int32_t nMagicLvl; // the magic items appear from this store level on
+    /* 0x54 */ char szQuest[0x40]; // quest key (QuestDefs); the slot is sold only after the player finished it. Empty = always
+};
+// One row of Vendors.txt.
+struct D2VendorsTxt {
+    /* 0x00 */ uint16_t nId; // the row number
+    /* 0x02 */ uint16_t pad_0x02;
+    /* 0x04 */ int32_t nAct; // act of the vendor, 0 to 4
+    /* 0x08 */ int32_t bRepair; // the vendor repairs items
+    /* 0x0C */ int32_t bGamble; // the vendor lets the player gamble
+    /* 0x10 */ struct D2VendorSlotTxt aSlots[D2_MAX_VENDOR_SLOTS];
+};
+#endif // D2_DEFINED_D2VendorsTxt
 #ifndef D2_DEFINED_IgnoreListVtable
 #define D2_DEFINED_IgnoreListVtable
 struct IgnoreListVtable {
@@ -8726,6 +8678,8 @@ void __stdcall GetRGB_IntensityFromRoom(struct D2RoomStrc * pRoom, char * nInten
 int32_t __stdcall DRLGROOM_GetLightRegions(struct D2RoomStrc * pRoom, struct D2LightRegionStrc * pRegions, int32_t nMaxRegions);
 struct D2RoomStrc * __stdcall FindRoomBySubtileCoordinates(struct D2DrlgActStrc * pDrlgAct, int32_t nX, int32_t nY);
 struct D2RoomStrc * __stdcall FindActSpawnLocation(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int * pX, int * pY);
+// Redivivus: the same, with the spawn at the waypoint of the Waypoints.txt row nWaypointId if the level has it.
+struct D2RoomStrc * __stdcall FindActSpawnLocationForWaypoint(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int32_t nWaypointId, int * pX, int * pY);
 struct D2UnitStrc * __stdcall DRLGROOM_GetFirstUnitInRoom(struct D2RoomStrc * pRoom);
 void __stdcall DRLGROOM_IncreaseAlliedCount(struct D2RoomStrc * pRoom);
 void __stdcall DRLGROOM_DecreaseAlliedCount(struct D2RoomStrc * pRoom);
@@ -8795,6 +8749,8 @@ void __stdcall SaveKilledUnitGUID(struct D2RoomStrc * pRoom, int32_t nUnitGUID);
 // @sourcefile .\DUNGEON\Dungeon.cpp
 void __stdcall FreeAct(struct D2DrlgActStrc * pDrlgAct);
 struct D2RoomStrc * __stdcall SpawnUnit(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int * pnSpawnX, int * pnSpawnY, uint32_t nUnitSize);
+// Redivivus: SpawnUnit that spawns at the waypoint of the Waypoints.txt row nWaypointId if the level has it.
+struct D2RoomStrc * __stdcall SpawnUnitForWaypoint(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int32_t nWaypointId, int * pnSpawnX, int * pnSpawnY, uint32_t nUnitSize);
 int32_t __stdcall GetGridIndex(struct D2RoomStrc * pRoom, int32_t nX, int32_t nY);
 // Client-side RoomEx activation loop. Called each frame from ClientSideGameLoop. Caches actmisc state, then iterates RoomEx linked list activating rooms that need initialization (no pRoom, not flagged 0x100000). Throttled by a countdown timer and activation counter field_0x98.
 void __stdcall DRLGROOMEX_UpdateClientRoomExActivation(struct D2DrlgStrc * pDrlg);
@@ -9766,6 +9722,14 @@ int32_t __stdcall TestUnit(struct D2UnitStrc * pUnit, struct D2UnitFindArgStrc *
 int32_t __stdcall UNITFINDS_FindCullRange(struct D2UnitFindDataStrc * pUnitFindData);
 } // namespace D2Common::Units::UnitFinds
 namespace D2Common::Waypoints {
+struct D2TxtLinkStrc * * __stdcall GetWaypointsLink();
+void __fastcall TXT_AllocTxt_waypoints(struct D2PoolManagerStrc * pMemory);
+void __stdcall TXT_FreeTxt_Waypoints();
+int32_t __stdcall GetWaypointCount();
+struct D2WaypointsTxt * __stdcall GetWaypointLine(int32_t nWaypointId);
+int32_t __stdcall FindFirstWaypointOfLevel(eD2LevelId eLevel);
+int32_t __stdcall FindWaypointIdByObject(int32_t nObjectClass, eD2LevelId eLevel);
+eAct __stdcall GetWaypointAct(int32_t nWaypointId);
 BOOL __stdcall FindLevelIdByWaypointId(uint16_t nWaypointId, eD2LevelId * pLevelId);
 BOOL __stdcall FindWaypointIdByLevelId(eD2LevelId eLevel, int16_t * pWaypointId);
 uint32_t __stdcall CheckWaypoint(struct D2WaypointStrc * pWaypoint, uint16_t nWaypointId);

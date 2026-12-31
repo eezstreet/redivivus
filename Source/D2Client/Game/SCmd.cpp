@@ -743,7 +743,7 @@ static D2NET_CLIENT_D2GS_ServerToClient NET_D2GS_CLIENT_INCOMING[175] = {
     },
     {
         /* .fpIncomingHandler = */ &D2Client::GAME::SCmd::NET_D2GS_CLIENT_Incoming0x63,
-        /* .nExpectedSize = */ 0x15,
+        /* .nExpectedSize = */ 0x29,
         /* .fpIncomingHandlerUnit = */ nullptr
     },
     {
@@ -2753,14 +2753,8 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x61(char * pBytes) {
 
 // 1.14d mac: 00078d22
 void __fastcall NET_D2GS_CLIENT_Incoming0x63(char * pBytes) {
-    D2SCmdPayload_5u32_u8 sPayload;
-    sPayload.aData[0] = *(uint32_t*)pBytes;
-    sPayload.aData[1] = *(uint32_t*)(pBytes + 4);
-    sPayload.aData[2] = *(uint32_t*)(pBytes + 8);
-    sPayload.aData[3] = *(uint32_t*)(pBytes + 0xc);
-    sPayload.aData[4] = *(uint32_t*)(pBytes + 0x10);
-    sPayload.nData14 = pBytes[0x14];
-    UI::Waypoint::WAYPOINT_Init((uint8_t*)&sPayload);
+    // Redivivus: [0x63][unit GUID:4][current waypoint + 1:2][signature:2][waypoint bits:32], 41 bytes.
+    UI::Waypoint::WAYPOINT_Init((uint8_t*)pBytes);
 }
 
 // 1.14d mac: 00078d51

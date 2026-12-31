@@ -79,9 +79,9 @@ struct D2NpcTradeItemStrc {
     /* 0x03 */ uint8_t nMagicMax;
     /* 0x04 */ uint32_t dwItemCode;
     /* 0x08 */ uint8_t nMagicLvl;
-    /* 0x09 */ uint8_t field_0x9;
-    /* 0x0A */ uint8_t field_0xa;
-    /* 0x0B */ uint8_t field_0xb;
+    /* 0x09 */ uint8_t nQuality; // 0 = rolled by the store, else the quality every item of the row has (Vendors.txt: a quality token, a unique or a set item)
+    /* 0x0A */ uint16_t nUniqueId; // one-based row of UniqueItems.txt or SetItems.txt of a fixed item, else 0
+    /* 0x0C */ const char * szQuest; // key of the quest the player has to have finished (points into Vendors.txt), or null
 };
 
 #endif // D2_DEFINED_D2NpcTradeItemStrc

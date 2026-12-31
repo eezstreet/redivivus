@@ -13,6 +13,7 @@
 #include "Source/D2Common/DataTbls/OverlayTbls.h"
 #include "Source/D2Common/DataTbls/TokTbls.h"
 #include "Source/D2Common/Txt/Cube.h"
+#include "Source/D2Common/Waypoints.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Lang/D2Lang.h"
@@ -1892,6 +1893,7 @@ void __stdcall FreeTables() {
     LvlTbls::TXT_FreeTxt_LvlSub();
     LvlTbls::FreeAutoMapLvlTbls();
     ObjectTbls::TXT_FreeTxt_Objects();
+    D2Common::Waypoints::TXT_FreeTxt_Waypoints();
     ObjectTbls::OBJECTTBLS_FreeObjGroupTxt();
     ObjectTbls::TXT_FreeTxt_ObjPreset();
     ObjectTbls::TXT_Shrines_Free();
@@ -1967,6 +1969,7 @@ void __stdcall TXT_InitTxtFiles(D2PoolManagerStrc * pMemory, int32_t nZero2, int
     LvlTbls::TXT_AllocTxt_lvloutdoorfill(pMemory);
     LvlTbls::TXT_AllocTxt_lvlsub(pMemory, nZero2, bGametypeIsOBNetHost);
     LvlTbls::TXT_AllocTxt_automap(pMemory);
+    D2Common::Waypoints::TXT_AllocTxt_waypoints(pMemory);
     ObjectTbls::TXT_AllocTxt_objects(pMemory);
     ObjectTbls::TXT_AllocTxt_objgroup(pMemory);
     ObjectTbls::TXT_AllocTxt_objspawn(pMemory);

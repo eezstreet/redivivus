@@ -53,6 +53,8 @@ void __stdcall nullsub(struct D2UnitStrc * pUnit, uint32_t dwParam2);
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 // Wrapper for parsing a single input item field from CubMain.txt. Calls CUBE_ParseInputItem to populate a D2CubeInputStrc at the specified index in the recipe's pInputItem array. Used during CubMain.txt loading.
 void __fastcall CUBE_ParseInputItemField(char * pszField, struct D2CubeMainTxt * pLine, int32_t index, uint32_t dwUnused1, uint32_t dwUnused2, uint32_t dwUnused3);
+// Parses a cubemain-style item description (see Vendors.txt). Returns 0 when the text names no item.
+BOOL __stdcall ParseItemSpec(char * pszField, struct D2CubeInputStrc * pInput);
 // Wrapper for parsing a single output item field from CubMain.txt. Calls CUBE_ParseOutputItem to populate a D2CubeOutputStrc at the specified index in the recipe's pOutputItem array. Used during CubMain.txt loading.
 void __fastcall CUBE_ParseOutputItemField(char * pszField, struct D2CubeMainTxt * pLine, int32_t index, uint32_t dwUnused1, uint32_t dwUnused2, uint32_t dwUnused3);
 void __fastcall DATATBLS_LinkerItemStatCost(char * pszStatName, int32_t * pnStatId, int32_t nParam3, int32_t nParam4, int32_t nParam5, int32_t nParam6);

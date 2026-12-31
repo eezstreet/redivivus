@@ -173,7 +173,8 @@ struct D2GSPacketSrv0x61 {
 D2_PACKED_BEGIN struct __attribute__((packed)) D2GSPacketSrv0x63 {
     /* 0x00 */ uint8_t nPacketId; // 0x63
     /* 0x01 */ int32_t nUnitGUID;
-    /* 0x05 */ D2WaypointStrc sWaypoints;
+    /* 0x05 */ uint16_t nCurrentWaypoint; // redivivus: the waypoint row of the object plus one, 0 = none
+    /* 0x07 */ D2WaypointStrc sWaypoints;
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Game

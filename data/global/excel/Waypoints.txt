@@ -1,0 +1,37 @@
+Id	Level	Tab	Name
+Act 1 - Rogue Monastery	27	0	
+Act 1 - Wilderness 5	6	0	
+Act 1 - Watchtower	6	0	WaypointWatchtower
+Act 1 - Wilderness 4	5	0	
+Act 1 - Wilderness 3	4	0	
+Act 1 - Wilderness 2	3	0	
+Act 2 - Town	40	0	
+Act 2 - Sewer 1 B	48	0	
+Act 2 - Desert 2	42	0	
+Act 2 - Tomb 2 B	57	0	
+Act 2 - Desert 3	43	0	
+Act 2 - Desert 4	44	0	
+Act 2 - Basement 1	52	0	
+Act 2 - Arcane	74	0	
+Act 2 - Valley of the Kings	46	0	
+Act 3 - Town	75	0	
+Act 3 - Jungle 1	76	0	
+Act 3 - Jungle 2	77	0	
+Act 3 - Jungle 3	78	0	
+Act 3 - Kurast 1	79	0	
+Act 3 - Kurast 2	80	0	
+Act 3 - Kurast 3	81	0	
+Act 3 - Travincal	83	0	
+Act 3 - Mephisto 2	101	0	
+Act 4 - Town	103	0	
+Act 4 - Mesa 3	106	0	
+Act 4 - Lava 1	107	0	
+Act 5 - Town	109	0	
+Act 5 - Barricade 1	111	0	
+Act 5 - Barricade 2	112	0	
+Act 5 - Ice Cave 1	113	0	
+Act 5 - Ice Cave 2	115	0	
+Act 5 - Temple 2	123	0	
+Act 5 - Barricade Snow	117	0	
+Act 5 - Ice Cave 3	118	0	
+Act 5 - Baal Temple 2	129	0	

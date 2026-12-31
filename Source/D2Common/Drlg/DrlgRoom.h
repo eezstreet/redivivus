@@ -63,6 +63,8 @@ struct D2LvlWarpTxt * __fastcall DRLGROOM_GetLvlWarpTxtForWarpUnit(struct D2Room
 // Outputs world X/Y and returns the D2RoomStrc.
 // Callers: FindActSpawnLocation, SpawnUnit
 struct D2RoomStrc * __fastcall DRLGSPAWN_FindSpawnLocationInLevel(struct D2DrlgStrc * pDrlg, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int * pX, int * pY);
+// Redivivus: the same, with the spawn at the waypoint of the Waypoints.txt row nWaypointId if the level has it (-1 = as above).
+struct D2RoomStrc * __fastcall DRLGSPAWN_FindSpawnLocationForWaypoint(struct D2DrlgStrc * pDrlg, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int32_t nWaypointId, int * pX, int * pY);
 // Allocates and initializes a new D2RoomExStrc for the given level with the specified preset type.
 // @sourcefile .\DRLG\DrlgRoom.cpp
 struct D2RoomExStrc * __fastcall DRLGROOMEX_AllocRoomEx(struct D2DrlgLevelStrc * pLevel, int nPresetType);

@@ -64,7 +64,7 @@ static inline uint32_t EXCEL_HashBucket(uint32_t nHashKey) {
 // has that name), then appends the fields no column named. Returns the number of entries written.
 int __stdcall FOG_ParseBinField(short * pOutMapping, D2BinFieldExcelStrc * pBinFieldExcel, D2BinFieldInputStrc * pBinFieldInput) {
     D2BinFieldHashNodeStrc* aHashBuckets[256];
-    D2BinFieldHashNodeStrc aFieldHashNodes[280];
+    D2BinFieldHashNodeStrc aFieldHashNodes[512];
     uint32_t nFieldCount = 0;
     int nOutputIndex = 0;
 
@@ -432,7 +432,7 @@ D2BinFieldExcelStrc * __stdcall STRUCT_CreateBinFieldExcelAndFillData(char * pD2
       D2_FREE_POOL_AT(nullptr, pBinFieldExcel, ".\\Src\\Excel\\Excel.cpp", 0x9b);
       return nullptr;
     }
-    if ((uint32_t)pBinFieldExcel->nColumnCount > 0x118) {
+    if ((uint32_t)pBinFieldExcel->nColumnCount > 0x200) {
       ErrorManager::ERROR_UnrecoverableInternalError_Halt("", ErrorManager::GetInstructionPointer(), 0x67);
       exit(-1);
     }
@@ -507,7 +507,7 @@ D2BinFieldExcelStrc * __stdcall STRUCT_CreateBinFieldExcelAndFillData(char * pD2
 // Two passes over the txt rows: pass 1 resolves link-type columns (CODE*/NAME_I*), pass 2 parses every
 // mapped column into the record and pass 2b default-fills the mapped fields that had no column.
 void __stdcall TXT_ParseDataAndPutIntoStructure(D2BinFieldExcelStrc * pBinFieldExcel, D2BinFieldInputStrc * pBinFieldInput, char * pRecord, uint32_t nLinesCount, int nEndOffset) {
-    uint16_t aColumnFieldMap[280];
+    uint16_t aColumnFieldMap[512];
     char szCell[32];
     char szCode[4];
 

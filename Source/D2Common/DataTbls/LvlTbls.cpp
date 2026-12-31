@@ -226,7 +226,6 @@ void __fastcall TXT_AllocTxt_levels(D2PoolManagerStrc * pMemory) {
       {"camt4", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xdc, 0},
       {"Themes", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x210, 0},
       {"SoundEnv", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x21c, 0},
-      {"Waypoint", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xe4, 0},
       {"LevelName", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x27, 0xf5, 0},
       {"LevelWarp", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x27, 0x11d, 0},
       {"MonReplace1From", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x220, &MonsterTbls::sgtDataTable.pTxtMonStatsLink}, //@ A monster that is replaced in this level (matched against the BaseId of the monster that is going to spawn, so all of its variants are replaced). | ref monstats.Id

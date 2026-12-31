@@ -20,7 +20,7 @@ enum class eD2LevelId : uint32_t;
 #ifndef D2_DEFINED_D2WaypointListEntryStrc
 #define D2_DEFINED_D2WaypointListEntryStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2WaypointListEntryStrc {
-    /* 0x00 */ eD2LevelId eLevelId;
+    /* 0x00 */ int32_t nWaypointId; // the row of Waypoints.txt
     /* 0x04 */ uint8_t bActivated;
 }; D2_PACKED_END
 

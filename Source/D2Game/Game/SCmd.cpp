@@ -1786,14 +1786,9 @@ void __fastcall NET_D2GS_SERVER_Send_0x61_CanGoToAct(D2ClientStrc * pClient, uin
 
 // 1.14d mac: 001b392c
 void __fastcall NET_D2GS_SERVER_Send_0x63_WAYPOINTLIST(D2ClientStrc * pClient, D2GSPacketSrv0x63 * pWaypointData) {
-    uint8_t aPacket[21];
-    *(uint32_t*)(char*)&aPacket = *(uint32_t*)pWaypointData;
-    *(uint32_t*)((char*)&aPacket + 4) = *(uint32_t*)((intptr_t)&pWaypointData->nUnitGUID + 3);
-    *(uint32_t*)((char*)&aPacket + 8) = *(uint32_t*)((char*)pWaypointData->sWaypoints.aWaypointBits + 1);
-    *(uint32_t*)((char*)&aPacket + 12) = *(uint32_t*)((char*)pWaypointData->sWaypoints.aWaypointBits + 5);
-    *(uint32_t*)((char*)&aPacket + 16) = *(uint32_t*)((char*)pWaypointData->sWaypoints.aWaypointBits + 9);
-    aPacket[0x14] = *(uint8_t*)((char*)pWaypointData->sWaypoints.aWaypointBits + 0xd);
-    SCMD_QueuePacketForClient(pClient, aPacket, 0x15);
+    // Redivivus: [0x63][unit GUID:4][current waypoint + 1:2][signature:2][waypoint bits:32], 41 bytes.
+    static_assert(sizeof(D2GSPacketSrv0x63) == 0x29, "D2GSPacketSrv0x63 is the 41 byte packet");
+    SCMD_QueuePacketForClient(pClient, (uint8_t*)pWaypointData, sizeof(D2GSPacketSrv0x63));
 }
 
 void __fastcall NET_D2GS_SERVER_Send_0x65_SCORE_UPDATE(D2ClientStrc * pClient, uint32_t nUnitGUID, uint16_t wKillCountArg) {

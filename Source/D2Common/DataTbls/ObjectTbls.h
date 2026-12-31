@@ -151,6 +151,8 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ObjectsTxt {
     /* 0x1D6 */ uint16_t SoundSpecial[8]; // redivivus: Sounds.txt row of the special sound of each mode (0 or 0xFFFF = none)
     /* 0x1E6 */ char SoundUpOnly; // redivivus: the mode sound only plays when the mode goes up (the previous mode is not above the new one)
     /* 0x1E7 */ uint8_t field_0x1e7;
+    /* 0x1E8 */ uint16_t Waypoint; // redivivus: the Waypoints.txt row this object is (0xFFFF = none: it is the first waypoint of the level it stands in)
+    /* 0x1EA */ uint16_t field_0x1ea;
 }; D2_PACKED_END
 
 #endif // D2_DEFINED_D2ObjectsTxt

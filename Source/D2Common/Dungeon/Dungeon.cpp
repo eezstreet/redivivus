@@ -496,6 +496,16 @@ D2RoomStrc * __stdcall FindActSpawnLocation(D2DrlgActStrc * pDrlgAct, eD2LevelId
     return pRoom;
 }
 
+// Redivivus: FindActSpawnLocation that puts the spawn at the waypoint with the Waypoints.txt row nWaypointId, if the level has it.
+D2RoomStrc * __stdcall FindActSpawnLocationForWaypoint(D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int32_t nWaypointId, int * pX, int * pY) {
+    if (!pDrlgAct) {
+      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x221);
+      exit(-1);
+    }
+
+    return Drlg::DrlgRoom::DRLGSPAWN_FindSpawnLocationForWaypoint(pDrlgAct->pDrlg, eLevel, a3, nWaypointId, pX, pY);
+}
+
 // 1.14d mac: 001656ef
 D2UnitStrc * __stdcall DRLGROOM_GetFirstUnitInRoom(D2RoomStrc * pRoom) {
     if (!pRoom) {
@@ -1365,6 +1375,11 @@ void __stdcall FreeAct(D2DrlgActStrc * pDrlgAct) {
 
 // 1.14d mac: 0016556c
 D2RoomStrc * __stdcall SpawnUnit(D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int * pnSpawnX, int * pnSpawnY, uint32_t nUnitSize) {
+    return SpawnUnitForWaypoint(pDrlgAct, eLevel, nSpawnTypeOrMode, -1, pnSpawnX, pnSpawnY, nUnitSize);
+}
+
+// Redivivus: SpawnUnit that spawns at the waypoint of the Waypoints.txt row nWaypointId if the level has it (-1 = as SpawnUnit).
+D2RoomStrc * __stdcall SpawnUnitForWaypoint(D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int32_t nWaypointId, int * pnSpawnX, int * pnSpawnY, uint32_t nUnitSize) {
     D2RoomStrc* pSpawnRoom;
     D2RoomStrc* pFreeCoordRoom;
     POINT ptSpawnCoord;
@@ -1379,7 +1394,7 @@ D2RoomStrc * __stdcall SpawnUnit(D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, in
         ppDVar1 = &pDrlgAct->pDrlg;
         nDrlgAct = 0x0;
         nLocalY = 0;
-        pSpawnRoom = Drlg::DrlgRoom::DRLGSPAWN_FindSpawnLocationInLevel(*ppDVar1, eLevel, nSpawnTypeOrMode, &nDrlgAct, &nLocalY);
+        pSpawnRoom = Drlg::DrlgRoom::DRLGSPAWN_FindSpawnLocationForWaypoint(*ppDVar1, eLevel, nSpawnTypeOrMode, nWaypointId, &nDrlgAct, &nLocalY);
         if (pSpawnRoom) {
           Drlg::Transform::CoordsRoomToWorld(&nDrlgAct, &nLocalY);
           ptSpawnCoord.x = nDrlgAct + 3;

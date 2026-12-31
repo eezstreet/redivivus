@@ -37,6 +37,8 @@ void __fastcall TellClientToLoadAct(::SGAMEDATA * pGame, struct D2ClientStrc * p
 void __fastcall CLIENT_WarpToAct(::SGAMEDATA * pGame, struct D2ClientStrc * pClient, eD2LevelId eLevel, int32_t nSpawnTypeOrMode);
 // @sourcefile .\GAME\Level.cpp
 void __fastcall InitLevel(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2LevelId eLevel, int32_t nMasks);
+// Redivivus: InitLevel that puts the unit at the waypoint of the Waypoints.txt row nWaypointId if the level has it (-1 = as InitLevel).
+void __fastcall InitLevelAtWaypoint(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit, eD2LevelId eLevel, int32_t nMasks, int32_t nWaypointId);
 void __fastcall EnsureDrlgActLoaded(::SGAMEDATA * pGame, char nActNo);
 void __fastcall FreeAllUnits(::SGAMEDATA * pGame);
 void __fastcall ProcessUnitUpdateFlags(::SGAMEDATA * pGame);

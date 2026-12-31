@@ -76,6 +76,8 @@ void __stdcall GetRGB_IntensityFromRoom(struct D2RoomStrc * pRoom, char * nInten
 int32_t __stdcall DRLGROOM_GetLightRegions(struct D2RoomStrc * pRoom, struct D2LightRegionStrc * pRegions, int32_t nMaxRegions);
 struct D2RoomStrc * __stdcall FindRoomBySubtileCoordinates(struct D2DrlgActStrc * pDrlgAct, int32_t nX, int32_t nY);
 struct D2RoomStrc * __stdcall FindActSpawnLocation(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int * pX, int * pY);
+// Redivivus: the same, with the spawn at the waypoint of the Waypoints.txt row nWaypointId if the level has it.
+struct D2RoomStrc * __stdcall FindActSpawnLocationForWaypoint(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t a3, int32_t nWaypointId, int * pX, int * pY);
 struct D2UnitStrc * __stdcall DRLGROOM_GetFirstUnitInRoom(struct D2RoomStrc * pRoom);
 void __stdcall DRLGROOM_IncreaseAlliedCount(struct D2RoomStrc * pRoom);
 void __stdcall DRLGROOM_DecreaseAlliedCount(struct D2RoomStrc * pRoom);
@@ -145,6 +147,8 @@ void __stdcall SaveKilledUnitGUID(struct D2RoomStrc * pRoom, int32_t nUnitGUID);
 // @sourcefile .\DUNGEON\Dungeon.cpp
 void __stdcall FreeAct(struct D2DrlgActStrc * pDrlgAct);
 struct D2RoomStrc * __stdcall SpawnUnit(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int * pnSpawnX, int * pnSpawnY, uint32_t nUnitSize);
+// Redivivus: SpawnUnit that spawns at the waypoint of the Waypoints.txt row nWaypointId if the level has it.
+struct D2RoomStrc * __stdcall SpawnUnitForWaypoint(struct D2DrlgActStrc * pDrlgAct, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int32_t nWaypointId, int * pnSpawnX, int * pnSpawnY, uint32_t nUnitSize);
 int32_t __stdcall GetGridIndex(struct D2RoomStrc * pRoom, int32_t nX, int32_t nY);
 // Client-side RoomEx activation loop. Called each frame from ClientSideGameLoop. Caches actmisc state, then iterates RoomEx linked list activating rooms that need initialization (no pRoom, not flagged 0x100000). Throttled by a countdown timer and activation counter field_0x98.
 void __stdcall DRLGROOMEX_UpdateClientRoomExActivation(struct D2DrlgStrc * pDrlg);

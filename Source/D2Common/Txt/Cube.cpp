@@ -230,6 +230,12 @@ static BOOL __stdcall CUBE_ParseInputItem(char * pszField, D2CubeInputStrc * pIn
     return TRUE;
 }
 
+// Parses one cubemain-style input item description (a code, an item type, a unique or set item name, then the quality and flag tokens) into pInput. Used by Vendors.txt, whose items are written the same way.
+BOOL __stdcall ParseItemSpec(char * pszField, D2CubeInputStrc * pInput) {
+    memset(pInput, 0, sizeof(*pInput));
+    return CUBE_ParseInputItem(pszField, pInput);
+}
+
 static inline char * CUBE_NextToken(char * * ppszText, const char * szSet) {
     char* szToken = *ppszText;
     *ppszText += strcspn(szToken, szSet);

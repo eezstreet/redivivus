@@ -1590,8 +1590,6 @@ static eD2ServerIncomingStatus __stdcall OrficeStaffCheck(uint32_t pUid, uint16_
 static int32_t __stdcall PlayerCanInteractWithWaypoint(::SGAMEDATA * pGame, uint16_t nAreaId, DWORD nGid, D2UnitStrc * pUnit) {
     bool bHasWaypoint;
     int32_t nWpY;
-    BOOL bFound;
-    int16_t eWaypointId;
     int nWpX;
     uint32_t nWaypointCheck;
     int32_t nRangeOrStatus;
@@ -1641,7 +1639,8 @@ static int32_t __stdcall PlayerCanInteractWithWaypoint(::SGAMEDATA * pGame, uint
     if (!nAreaId) {
       return 0;
     }
-    if ((int)(uint32_t)nAreaId < D2Common::ITEMS::Items::sgptDataTable->nTxtLevelsSize) {
+    // Redivivus: nAreaId is the destination waypoint, the row of Waypoints.txt plus one. It must be in the act of the waypoint object.
+    if ((int)(uint32_t)nAreaId <= D2Common::Waypoints::GetWaypointCount()) {
       D2UnitDataPlayerStrc* pPlayerData;
       pPlayerData = D2Common::Units::GetPlayerData(pUnit);
       if (!pPlayerData) {
@@ -1649,11 +1648,12 @@ static int32_t __stdcall PlayerCanInteractWithWaypoint(::SGAMEDATA * pGame, uint
         exit(-1);
       }
 
-      bFound = D2Common::Waypoints::FindWaypointIdByLevelId((eD2LevelId)nAreaId, &eWaypointId);
-      if (bFound) {
-        nWaypointCheck = D2Common::Waypoints::CheckWaypoint(GetWaypointsForCurrentDifficulty(pGame, pUnit), eWaypointId);
-        return nWaypointCheck ? 0 : 2;
+      if (D2Common::Waypoints::GetWaypointAct((int32_t)nAreaId - 1) != eActUnit2) {
+        return 3;
       }
+
+      nWaypointCheck = D2Common::Waypoints::CheckWaypoint(GetWaypointsForCurrentDifficulty(pGame, pUnit), (uint16_t)(nAreaId - 1));
+      return nWaypointCheck ? 0 : 2;
     }
 
     eVar1 = eD2ServerIncomingStatus::SERVERSTATUS_BAD_PARAMS;

@@ -2871,12 +2871,13 @@ BOOL __fastcall OBJOP_ActivatePortalObject(D2ObjectOperateFnArg * pOperation) {
 // @sourcefile .\OBJECTS\ObjMode.cpp
 // 1.14d mac: 001eff9a
 BOOL __fastcall OBJOP_ActivateWaypoint(D2ObjectOperateFnArg * pOperation) {
-    int16_t nWaypointId[2];
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pOperation->sArg.pVictim);
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
     D2WaypointStrc* pWaypoint = PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pOperation->sArg.pGame, pOperation->pAttacker);
-    if (D2Common::Waypoints::FindWaypointIdByLevelId(eLevel, nWaypointId)) {
-      D2Common::Waypoints::EnableWaypoint(pWaypoint, nWaypointId[0]);
+    // Redivivus: the waypoint is the one the object is (Objects.txt Waypoint), or the first of its level.
+    const int32_t nThisWaypoint = D2Common::Waypoints::FindWaypointIdByObject(pOperation->nObjectClassId, eLevel);
+    if (nThisWaypoint >= 0) {
+      D2Common::Waypoints::EnableWaypoint(pWaypoint, static_cast<uint16_t>(nThisWaypoint));
     }
 
     if (GetAnimModeInline(pOperation->sArg.pVictim) == eD2ObjectAnimMode::Neutral) {
@@ -2888,6 +2889,7 @@ BOOL __fastcall OBJOP_ActivateWaypoint(D2ObjectOperateFnArg * pOperation) {
         D2GSPacketSrv0x63 sPacket;
         sPacket.nPacketId = 0x63;
         sPacket.nUnitGUID = GetGUIDInline(pOperation->sArg.pVictim);
+        sPacket.nCurrentWaypoint = static_cast<uint16_t>(nThisWaypoint + 1);
         D2Common::Waypoints::CopyWaypoint(pWaypoint, &sPacket.sWaypoints);
         D2ClientStrc* pClient = UNIT::SUnit::SUNIT_GetClient(pOperation->pAttacker, ".\\OBJECTS\\ObjMode.cpp", 0x101e);
         GAME::SCmd::NET_D2GS_SERVER_Send_0x63_WAYPOINTLIST(pClient, &sPacket);
@@ -2903,7 +2905,6 @@ BOOL __fastcall OBJOP_ActivateWaypoint(D2ObjectOperateFnArg * pOperation) {
 void __fastcall TakeWaypoint(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWORD nwpId, uint16_t nWaypointMasks) {
     int nSpawnX;
     int nSpawnY;
-    int16_t eWaypointLevelId;
     int _nWaypointMasks;
     D2ClientStrc* pClient;
     POINT ptPos;
@@ -2919,37 +2920,44 @@ void __fastcall TakeWaypoint(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWORD nwpI
       return;
     }
 
-    eD2LevelId eLevel = (eD2LevelId)nWaypointMasks;
+    // Redivivus: nWaypointMasks is the destination waypoint, the row of Waypoints.txt plus one (0 = the menu was closed).
     D2RoomStrc* pRoomOther = D2Common::Units::UNITS_GetRoom(pWaypoint);
     eD2LevelId eCurLevel = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoomOther);
     UNIT::SUnit::ClearInteractInfo(pUnit);
-    if (!(eCurLevel != eLevel && nWaypointMasks)) {
+    if (!nWaypointMasks) {
       return;
     }
 
+    const int32_t nDestWaypoint = static_cast<int32_t>(nWaypointMasks) - 1;
+    D2WaypointsTxt* pDestWaypointTxt = D2Common::Waypoints::GetWaypointLine(nDestWaypoint);
+    if (!pDestWaypointTxt || nDestWaypoint == D2Common::Waypoints::FindWaypointIdByObject(pWaypoint->nClassId, eCurLevel)) {
+      return;
+    }
+
+    // Waypoints take a player around the act only. An act is left through its own triggers.
+    if (D2Common::Waypoints::GetWaypointAct(nDestWaypoint) != D2Common::Drlg::GetActNoFromLevelNumber(eCurLevel)) {
+      return;
+    }
+
+    eD2LevelId eLevel = static_cast<eD2LevelId>(pDestWaypointTxt->nLevel);
     D2WaypointStrc* pWaypointData = PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pGame, pUnit);
-    BOOL bFound = D2Common::Waypoints::FindWaypointIdByLevelId(eLevel, &eWaypointLevelId);
-    if (!bFound) {
-      return;
-    }
-
-    uint32_t bWaypointEnabled = D2Common::Waypoints::CheckWaypoint(pWaypointData, eWaypointLevelId);
+    uint32_t bWaypointEnabled = D2Common::Waypoints::CheckWaypoint(pWaypointData, static_cast<uint16_t>(nDestWaypoint));
     if (!bWaypointEnabled) {
       return;
     }
 
-    bFound = D2Common::DUNGEON::Dungeon::IsTownLevelId(eLevel);
+    BOOL bFound = D2Common::DUNGEON::Dungeon::IsTownLevelId(eLevel);
     if (bFound || eLevel == eD2LevelId::LEVEL_CanyonOfTheMagi || eLevel == eD2LevelId::LEVEL_ArcaneSanctuary || eLevel == eD2LevelId::LEVEL_MatronsDen || eLevel == eD2LevelId::LEVEL_FogottenSands || eLevel == eD2LevelId::LEVEL_FurnaceofPain || (_nWaypointMasks = 0 , eLevel == eD2LevelId::LEVEL_UberTristram)) {
       _nWaypointMasks = 0xd;
     }
 
-    GAME::Level::InitLevel(pGame, pUnit, eLevel, _nWaypointMasks);
+    GAME::Level::InitLevelAtWaypoint(pGame, pUnit, eLevel, _nWaypointMasks, nDestWaypoint);
     pRoomOther = D2Common::Units::UNITS_GetRoom(pUnit);
     if (pRoomOther) {
       D2RoomStrc* pRoomSpawn;
       pY = &nSpawnY;
       pX = &nSpawnX;
-      pRoomSpawn = D2Common::DUNGEON::Dungeon::FindActSpawnLocation(pGame->pAct[static_cast<uint32_t>(D2Common::Drlg::GetActNoFromLevelNumber(eLevel))], eLevel, _nWaypointMasks, pX, pY);
+      pRoomSpawn = D2Common::DUNGEON::Dungeon::FindActSpawnLocationForWaypoint(pGame->pAct[static_cast<uint32_t>(D2Common::Drlg::GetActNoFromLevelNumber(eLevel))], eLevel, _nWaypointMasks, nDestWaypoint, pX, pY);
       if (pRoomOther == pRoomSpawn) {
         pClient = UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\OBJECTS\\ObjMode.cpp", 0x1072);
         if (!pUnit) {

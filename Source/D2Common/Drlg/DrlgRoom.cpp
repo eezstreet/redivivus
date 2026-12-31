@@ -17,6 +17,7 @@
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Drlg/RoomTile.h"
 #include "Source/D2Common/Skills/Skills.h"
+#include "Source/D2Common/Waypoints.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Headers/d2_pool.h"
@@ -212,9 +213,35 @@ D2RoomExStrc * __thiscall DRLGSPAWN_GetRandomPresetSpawnPoint(D2DrlgLevelStrc * 
 // then scans preset units for UNIT_OBJECT with SubClass waypoint bit (0x40).
 // Outputs waypoint world coordinates into pX/pY.
 // Called by DRLGSPAWN_FindSpawnLocationInLevel.
-static D2RoomExStrc * __stdcall DRLGSPAWN_FindWaypointRoomAndCoords(int * pX, int * pY, D2DrlgLevelStrc * pLevel) {
+// Redivivus: with nWaypointId >= 0 only the waypoint with that Waypoints.txt row is looked for (a level can hold several): the room and
+// the coordinates of its object, or nullptr if the level has none. -1 = the first waypoint room, as the original does.
+static D2RoomExStrc * __stdcall DRLGSPAWN_FindWaypointRoomAndCoords(int * pX, int * pY, D2DrlgLevelStrc * pLevel, int32_t nWaypointId) {
     D2ObjectsTxt* pObjectTxt;
     D2RoomExStrc* pRoomEx = pLevel->pRoomExFirst;
+    if (nWaypointId >= 0) {
+      for (; pRoomEx; pRoomEx = pRoomEx->pRoomExNext) {
+        if (!GetWaypointFlags(pRoomEx)) {
+          continue;
+        }
+
+        DUNGEON::Dungeon::InitRoomEx(pRoomEx);
+        for (D2PresetUnitStrc* pUnit = pRoomEx->pPresetUnit; pUnit; pUnit = pUnit->pPresetUnitNext) {
+          if (pUnit->eType != eD2UnitType::UNIT_OBJECT || pUnit->nClassId < 0 || pUnit->nClassId >= DATATBLS::ObjectTbls::OBJECTTBLS_GetObjectCount()) {
+            continue;
+          }
+
+          pObjectTxt = DATATBLS::ObjectTbls::TXT_Objects_GetLine(pUnit->nClassId);
+          if ((pObjectTxt->SubClass & 0x40U) && D2Common::Waypoints::FindWaypointIdByObject(pUnit->nClassId, static_cast<eD2LevelId>(pLevel->eD2LevelId)) == nWaypointId) {
+            *pX = pUnit->nPosX / 5 + pRoomEx->sCoords.WorldPosition.x;
+            *pY = pUnit->nPosY / 5 + pRoomEx->sCoords.WorldPosition.y;
+            return pRoomEx;
+          }
+        }
+      }
+
+      return nullptr;
+    }
+
     while (true) {
       uint32_t nWaypointFlags;
       if (!pRoomEx) {
@@ -317,6 +344,11 @@ static D2RoomExStrc * DRLGWARP_ValidateWarpFlagsAgainstVis(D2DrlgLevelStrc * pLe
 // Callers: FindActSpawnLocation, SpawnUnit
 // 1.14d mac: 00150f4c
 D2RoomStrc * __fastcall DRLGSPAWN_FindSpawnLocationInLevel(D2DrlgStrc * pDrlg, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int * pX, int * pY) {
+    return DRLGSPAWN_FindSpawnLocationForWaypoint(pDrlg, eLevel, nSpawnTypeOrMode, -1, pX, pY);
+}
+
+// Redivivus: DRLGSPAWN_FindSpawnLocationInLevel that puts the spawn at the waypoint with the Waypoints.txt row nWaypointId, if the level has it (-1 = as the original does).
+D2RoomStrc * __fastcall DRLGSPAWN_FindSpawnLocationForWaypoint(D2DrlgStrc * pDrlg, eD2LevelId eLevel, int32_t nSpawnTypeOrMode, int32_t nWaypointId, int * pX, int * pY) {
     D2RoomExStrc* pFoundRoomEx;
     D2LevelDefsTxt* pLevelDefs = DATATBLS::LvlTbls::TXT_LevelDefs_GetLine(eLevel);
     *pX = -1;
@@ -325,9 +357,15 @@ D2RoomStrc * __fastcall DRLGSPAWN_FindSpawnLocationInLevel(D2DrlgStrc * pDrlg, e
     if (!pLevel->pRoomExFirst) {
       D2Common::Drlg::InitLevel(pLevel);
     }
+    if (nWaypointId >= 0) {
+      pFoundRoomEx = DRLGSPAWN_FindWaypointRoomAndCoords(pX, pY, pLevel, nWaypointId);
+      if (pFoundRoomEx) {
+        return DRLGROOMEX_InitAndGetRoomInline(pFoundRoomEx);
+      }
+    }
     if (pLevelDefs->Position) {
       if (nSpawnTypeOrMode == 0xd) {
-        pFoundRoomEx = DRLGSPAWN_FindWaypointRoomAndCoords(pX, pY, pLevel);
+        pFoundRoomEx = DRLGSPAWN_FindWaypointRoomAndCoords(pX, pY, pLevel, -1);
         return DRLGROOMEX_InitAndGetRoomInline(pFoundRoomEx);
       }
 
@@ -335,7 +373,7 @@ D2RoomStrc * __fastcall DRLGSPAWN_FindSpawnLocationInLevel(D2DrlgStrc * pDrlg, e
       return DRLGROOMEX_InitAndGetRoomInline(pFoundRoomEx);
     }
 
-    pFoundRoomEx = DRLGSPAWN_FindWaypointRoomAndCoords(pX, pY, pLevel);
+    pFoundRoomEx = DRLGSPAWN_FindWaypointRoomAndCoords(pX, pY, pLevel, -1);
     if (!pFoundRoomEx) {
       pFoundRoomEx = DRLGWARP_ValidateWarpFlagsAgainstVis(pLevel);
     }

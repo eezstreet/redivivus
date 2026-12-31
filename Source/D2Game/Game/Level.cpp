@@ -468,6 +468,11 @@ void __fastcall CLIENT_WarpToAct(::SGAMEDATA * pGame, D2ClientStrc * pClient, eD
 // @sourcefile .\GAME\Level.cpp
 // 1.14d mac: 001b012f D2Game::GAME::Level::InitLevel
 void __fastcall InitLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2LevelId eLevel, int32_t nMasks) {
+    InitLevelAtWaypoint(pGame, pUnit, eLevel, nMasks, -1);
+}
+
+// Redivivus: InitLevel that puts the unit at the waypoint of the Waypoints.txt row nWaypointId if the level has it (-1 = as InitLevel).
+void __fastcall InitLevelAtWaypoint(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2LevelId eLevel, int32_t nMasks, int32_t nWaypointId) {
     uint32_t nSpawnX;
     uint32_t nSpawnY;
     eAct eDestAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevel);
@@ -491,7 +496,7 @@ void __fastcall InitLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2LevelId eL
     }
 
     uint32_t uUnitSizeX = D2Common::Units::GetUnitSizeX(pUnit);
-    D2RoomStrc* pSpawnRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[static_cast<uint32_t>(eDestAct)], eLevel, nMasks, (int*)&nSpawnX, (int*)&nSpawnY, uUnitSizeX);
+    D2RoomStrc* pSpawnRoom = D2Common::DUNGEON::Dungeon::SpawnUnitForWaypoint(pGame->pAct[static_cast<uint32_t>(eDestAct)], eLevel, nMasks, nWaypointId, (int*)&nSpawnX, (int*)&nSpawnY, uUnitSizeX);
     if (!pSpawnRoom) {
       return;
     }

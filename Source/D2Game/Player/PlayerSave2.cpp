@@ -273,7 +273,8 @@ int32_t __fastcall SaveWaypoints(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_
     int j;
     D2SaveFileWaypointsStrc pSaveWaypoints;
     uint8_t* pDst = *pStartAddress;
-    uint32_t* pEnd = (uint32_t*)(pDst + 0x50);
+    static_assert(sizeof(D2SaveFileWaypointsStrc) == D2_SAVE_WAYPOINTS_SIZE, "the saved waypoint block is 0x6E bytes");
+    uint32_t* pEnd = (uint32_t*)(pDst + D2_SAVE_WAYPOINTS_SIZE);
     if (pEnd > pEndAddress) {
       return 1;
     }
@@ -285,8 +286,8 @@ int32_t __fastcall SaveWaypoints(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_
 
     memset(&pSaveWaypoints, 0, sizeof(pSaveWaypoints));
     pSaveWaypoints.szMagic = 0x5357;
-    pSaveWaypoints.nVersion = 1;
-    pSaveWaypoints.nSize = 0x50;
+    pSaveWaypoints.nVersion = 2;
+    pSaveWaypoints.nSize = D2_SAVE_WAYPOINTS_SIZE;
     D2SaveWaypointListEntryStrc* pEntry = pSaveWaypoints.pActWaypoints.pWaypoints;
     D2WaypointStrc** ppWaypoint = pPlayerData->pWaypoint;
     for (int i = 0; i < 3; i++) {
@@ -296,7 +297,7 @@ int32_t __fastcall SaveWaypoints(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_
     }
 
     D2SaveFileWaypointsStrc* pSrc = &pSaveWaypoints;
-    /* Safety checks */ memcpy(pDst, pSrc, 0x50);
+    /* Safety checks */ memcpy(pDst, pSrc, D2_SAVE_WAYPOINTS_SIZE);
     *pStartAddress = (uint8_t*)pEnd;
     return 0;
 }
@@ -863,7 +864,7 @@ int __fastcall PLRSAVE_ReadQuestStore(::SGAMEDATA * pGame, D2UnitStrc * pUnit, u
 int __fastcall ReadWaypoints(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, short * * ppReadPos, short * pEndBuf, uint32_t dwParam) {
     short int sWpMagic;
     short int* pBufStart = *ppReadPos;
-    if (pBufStart + 0x28 > pEndBuf) {
+    if (pBufStart + D2_SAVE_WAYPOINTS_SIZE / 2 > pEndBuf) {
       return 0x10;
     }
 
@@ -879,9 +880,9 @@ int __fastcall ReadWaypoints(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, short 
       D2Common::Waypoints::CopyWaypointBits(*ppWaypoint, pWpData);
       nActIdx++;
       ppWaypoint++;
-      pWpData += 0x18;
+      pWpData += sizeof(D2SaveWaypointListEntryStrc);
       if (nActIdx >= 3) {
-        *ppReadPos = pBufStart + 0x28;
+        *ppReadPos = pBufStart + D2_SAVE_WAYPOINTS_SIZE / 2;
         return 0;
       }
     }

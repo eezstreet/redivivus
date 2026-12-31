@@ -15,11 +15,22 @@
 // Forward declarations
 struct D2PoolManagerStrc;
 struct D2WaypointStrc;
+struct D2WaypointsTxt;
+struct D2TxtLinkStrc;
+enum class eAct : uint8_t;
 enum class eD2LevelId : uint32_t;
 
 namespace D2Common::Waypoints {
 
 // Function declarations
+struct D2TxtLinkStrc * * __stdcall GetWaypointsLink();
+void __fastcall TXT_AllocTxt_waypoints(struct D2PoolManagerStrc * pMemory);
+void __stdcall TXT_FreeTxt_Waypoints();
+int32_t __stdcall GetWaypointCount();
+struct D2WaypointsTxt * __stdcall GetWaypointLine(int32_t nWaypointId);
+int32_t __stdcall FindFirstWaypointOfLevel(eD2LevelId eLevel);
+int32_t __stdcall FindWaypointIdByObject(int32_t nObjectClass, eD2LevelId eLevel);
+eAct __stdcall GetWaypointAct(int32_t nWaypointId);
 BOOL __stdcall FindLevelIdByWaypointId(uint16_t nWaypointId, eD2LevelId * pLevelId);
 BOOL __stdcall FindWaypointIdByLevelId(eD2LevelId eLevel, int16_t * pWaypointId);
 uint32_t __stdcall CheckWaypoint(struct D2WaypointStrc * pWaypoint, uint16_t nWaypointId);

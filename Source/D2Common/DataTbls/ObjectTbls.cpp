@@ -1,6 +1,7 @@
 #include "Source/D2Common/DataTbls/ObjectTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Common/Waypoints.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
@@ -38,7 +39,7 @@ namespace D2Common::DATATBLS::ObjectTbls {
 // Builds the field-descriptor table for Objects.txt (158 columns: name, animation frame counts/deltas, per-mode flags, components, parms, draw/AI function indices, etc.) and compiles it into the global sgpTxtObjects bin table via CompileTxt (row stride 0x1c0). Post-compile per row: zeroes the wide-name buffer, resolves the localized display name from the string table into it, and left-shifts the eight FrameCnt fields by 8 (fixed-point scale). Side-effects: writes sgpTxtObjects / nTxtObjectsSize. __fastcall, pMemory = the data-table memory pool. Called once at data-table load.
 // 1.14d mac: 0014ab5d
 void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc objects[178] = {
+    D2BinFieldInputStrc objects[179] = {
       {"Name", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0, 0},
       {"Token", eD2BinFieldInputType::FIELDTYPE_ASCII, 2, 0xc0, 0},
       {"SpawnMax", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0xc3, 0}, //@ The most of the object that can be put in a level. (Described from the data, not verified in the game code.)
@@ -215,10 +216,11 @@ void __fastcall TXT_AllocTxt_objects(D2PoolManagerStrc * pMemory) {
       {"SoundSpecial5", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x1e0, &MonsterTbls::sgtDataTable.pTxtSoundsLink}, //@ ditto, mode 5
       {"SoundSpecial6", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x1e2, &MonsterTbls::sgtDataTable.pTxtSoundsLink}, //@ ditto, mode 6
       {"SoundSpecial7", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x1e4, &MonsterTbls::sgtDataTable.pTxtSoundsLink}, //@ ditto, mode 7
+      {"Waypoint", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x1e8, D2Common::Waypoints::GetWaypointsLink()}, //@ The row of Waypoints.txt that the object is, for an object with the waypoint operate function. Empty = the object is the first waypoint of the level it stands in. | ref waypoints.Id
       {"SoundUpOnly", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x1e6, 0}, //@ 1 if the SoundMode sound is only played when the mode goes up (from a lower mode number to the same or a higher one), so the object does not play it going back.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    sgpTxtObjects = (D2ObjectsTxt*)DataTbls::CompileTxt(pMemory, "objects", objects, &nTxtObjectsSize, 0x1e8);
+    sgpTxtObjects = (D2ObjectsTxt*)DataTbls::CompileTxt(pMemory, "objects", objects, &nTxtObjectsSize, 0x1ec);
     int nObjIdx = 0;
     if (nTxtObjectsSize <= 0) {
       return;

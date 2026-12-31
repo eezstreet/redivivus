@@ -76,7 +76,7 @@ namespace D2Client::GAME::Game {
 extern char s___AUSGAMEDATA___0070f56c[16];
 } // namespace D2Client::GAME::Game
 namespace D2Client::NPC {
-extern struct D2NpcMenuOptions D2NpcMenuOptions[48];
+extern struct D2NpcMenuOptions D2NpcMenuOptions[52];
 } // namespace D2Client::NPC
 namespace D2Client::UI::Chat {
 extern int gnLanguageCode;

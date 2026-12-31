@@ -1,4 +1,5 @@
 #include "Source/D2Game/Unit/SUNITNPC.h"
+#include "Source/D2Common/Vendor/Vendors.h"
 #include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Client/D2ClientStrc.h"
 #include "Source/D2Client/D2GSPacketSrv0x4E.h"
@@ -28,6 +29,8 @@
 #include "Source/D2Common/Merc.h"
 #include "Source/D2Common/Path/DynamicPath.h"
 #include "Source/D2Common/QuestRecord/QuestRecord.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
+#include "Source/D2Common/Quests/Core/QuestTypes.h"
 #include "Source/D2Common/Seed.h"
 #include "Source/D2Common/Stats/StatsEx.h"
 #include "Source/D2Common/Skills/Skills.h"
@@ -301,7 +304,7 @@ static inline uint8_t SUNITNPC_GetItemStorePage(D2UnitStrc * pItem) {
 // @sourcefile .\UNIT\SUNITNPC.CPP
 // Stack-slot reuse: the low byte of the nParam2 slot holds eStorePage (ItemTypes storepage of the created item, 00576571); then the whole slot holds pCreatedItem->nUnitGUID (005765ea), passed as the item GUID to SERVER_ItemToInventory.
 // 1.14d mac: 00285707
-D2UnitStrc * __fastcall SUNITNPC_GenerateNpcItems(D2UnitStrc * pUnit, uint32_t dwItemCode, ::SGAMEDATA * pGame, int32_t bIsVendorItem, eD2ItemQuality eQuality, uint32_t nItemLevel, int32_t nPlayerLevel) {
+D2UnitStrc * __fastcall SUNITNPC_GenerateNpcItemsEx(D2UnitStrc * pUnit, uint32_t dwItemCode, ::SGAMEDATA * pGame, int32_t bIsVendorItem, eD2ItemQuality eQuality, uint32_t nItemLevel, int32_t nPlayerLevel, uint32_t dwFileIndex) {
     if (!pGame) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x102);
       exit(-1);
@@ -315,7 +318,7 @@ D2UnitStrc * __fastcall SUNITNPC_GenerateNpcItems(D2UnitStrc * pUnit, uint32_t d
     int nItemId;
     D2ItemsTxt* pItemsTxt = D2Common::DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(dwItemCode, &nItemId);
     uint32_t dwTargetItemCode = dwItemCode;
-    if (pGame->nDifficulty > 0 && nPlayerLevel > 25) {
+    if (!dwFileIndex && pGame->nDifficulty > 0 && nPlayerLevel > 25) {
       if (pGame->nDifficulty == 1) {
         const uint32_t nChance = D2Common::Seed::RANDOM_RandomNumberSelector(sunitproxy::SUNITPROXY_GetNpcControl(pGame), 100000);
         if (nChance < 64 * nItemLevel + 4000 && pItemsTxt->dwUberCode && pItemsTxt->dwUberCode != 0x20202020) {
@@ -348,7 +351,7 @@ D2UnitStrc * __fastcall SUNITNPC_GenerateNpcItems(D2UnitStrc * pUnit, uint32_t d
       int nTry = 0;
       do {
         bAccepted = TRUE;
-        pItem = ITEMS::Items::Drop::ITEM_CreateFromTemplate(pUnit, nItemId, pGame, 4, eQuality, 0, 1, nItemLevel, 0, 0, 0);
+        pItem = dwFileIndex ? ITEMS::Items::Drop::ITEM_CreateFromTemplateIndexed(pUnit, nItemId, pGame, 4, eQuality, 0, 1, nItemLevel, dwFileIndex) : ITEMS::Items::Drop::ITEM_CreateFromTemplate(pUnit, nItemId, pGame, 4, eQuality, 0, 1, nItemLevel, 0, 0, 0);
         if (D2Common::ITEMS::Items::GetItemQuality(pItem) == eD2ItemQuality::QUALITY_LOW) {
           D2LowQualityItemsTxt* pLowQualityTxt = D2Common::DATATBLS::ItemTbls::TXT_LowQualityItems_GetLine(D2Common::ITEMS::Items::ITEM_GetItemData_nFileIndex(pItem));
           if (!_stricmp(pLowQualityTxt->Name, "Cracked")) {
@@ -552,6 +555,10 @@ eD2ItemQuality __fastcall SUNITNPC_RollStoreItemQuality(D2SeedStrc * pSeed, uint
     return eQuality;
 }
 
+D2UnitStrc * __fastcall SUNITNPC_GenerateNpcItems(D2UnitStrc * pUnit, uint32_t dwItemCode, ::SGAMEDATA * pGame, int32_t bIsVendorItem, eD2ItemQuality eQuality, uint32_t nItemLevel, int32_t nPlayerLevel) {
+    return SUNITNPC_GenerateNpcItemsEx(pUnit, dwItemCode, pGame, bIsVendorItem, eQuality, nItemLevel, nPlayerLevel, 0);
+}
+
 // Server-side NPC trade-item restock/generation. Given a vendor NPC unit and its trade state (pTradeState, D2NpcTradeStateStrc), rolls and generates the NPC's purchasable inventory: walks tradeList1 entries, for each in-range item rolls a count via the NPC's seeded RNG (SUNITNPC_GetActCappedLevel caps player level+5 by act in Normal) and spawns items through SUNITNPC_GenerateNpcItems; also restocks stackable ammo/scrolls and tradeList2 entries, setting quantity on gold-priced ('qcv'/'acv') items. Aborts a batch after 0x20 consecutive spawn failures. Side effect: stamps the refresh tick (dwLastTradeTick). Halts on missing GameNpc.
 void __fastcall SUNITNPC_FillNpcStore(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, D2UnitStrc * pNpcUnit, D2NpcTradeStateStrc * pTradeState) {
     D2SeedStrc* pNpcControl = sunitproxy::SUNITPROXY_GetNpcControl(pGame);
@@ -565,10 +572,19 @@ void __fastcall SUNITNPC_FillNpcStore(::SGAMEDATA * pGame, D2UnitStrc * pPlayer,
     int32_t nTradeIdx;
     for (nTradeIdx = 0; nTradeIdx < pGameNpc->sTrade.nTradeList1; ++nTradeIdx) {
       int nItemClassId;
+      const D2NpcTradeItemStrc* pTradeRow = &pGameNpc->sTrade.pTradeList1[nTradeIdx];
+      if (pTradeRow->szQuest && *pTradeRow->szQuest) {
+        // A slot of Vendors.txt with a quest is sold only to a player who finished it.
+        uint32_t dwQuestState = 0;
+        if (D2Game::Quests::Host::QUESTHOST_GetState(pGame, pPlayer, pTradeRow->szQuest, &dwQuestState) != QSTATUS_FINISHED) {
+          continue;
+        }
+      }
+
       D2ItemsTxt* pItemsTxt = D2Common::DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(pTradeState->pTradeList1[nTradeIdx].dwItemCode, &nItemClassId);
       if (pItemsTxt->nLevel <= nStoreItemLevel) {
         uint32_t nItemsToGen;
-        if (nStoreItemLevel >= 25) {
+        if (nStoreItemLevel >= 25 && !pTradeRow->nQuality) {
           nItemsToGen = 0;
         } else {
           nItemsToGen = Seed::SEED_RollRange(pNpcControl, pGameNpc->sTrade.pTradeList1[nTradeIdx].nMin, pGameNpc->sTrade.pTradeList1[nTradeIdx].nMax + 1);
@@ -576,8 +592,8 @@ void __fastcall SUNITNPC_FillNpcStore(::SGAMEDATA * pGame, D2UnitStrc * pPlayer,
 
         if ((uint16_t)pItemsTxt->wVersion < 100 || pGame->wItemFormat >= 100) {
           for (uint32_t nItem = 0; nItem < nItemsToGen; ++nItem) {
-            const eD2ItemQuality eQuality = SUNITNPC_RollStoreItemQuality(pNpcControl, pGameNpc->sTrade.pTradeList1[nTradeIdx].dwItemCode, nStoreItemLevel);
-            if (!SUNITNPC_GenerateNpcItems(pNpcUnit, pGameNpc->sTrade.pTradeList1[nTradeIdx].dwItemCode, pGame, 1, eQuality, nStoreItemLevel, nPlayerLevel)) {
+            const eD2ItemQuality eQuality = pTradeRow->nQuality ? static_cast<eD2ItemQuality>(pTradeRow->nQuality) : SUNITNPC_RollStoreItemQuality(pNpcControl, pGameNpc->sTrade.pTradeList1[nTradeIdx].dwItemCode, nStoreItemLevel);
+            if (!SUNITNPC_GenerateNpcItemsEx(pNpcUnit, pGameNpc->sTrade.pTradeList1[nTradeIdx].dwItemCode, pGame, 1, eQuality, nStoreItemLevel, nPlayerLevel, pTradeRow->nUniqueId)) {
               ++nFailCount;
             }
 
@@ -588,7 +604,7 @@ void __fastcall SUNITNPC_FillNpcStore(::SGAMEDATA * pGame, D2UnitStrc * pPlayer,
 
           int nClassId;
           D2Common::DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(pTradeState->pTradeList1[nTradeIdx].dwItemCode, &nClassId);
-          if (D2Common::ITEMS::Items::TXT_Items_GetBitFieldAnd0x01(nClassId) == 1 && pTradeState->pTradeList1[nTradeIdx].nMagicLvl <= nStoreItemLevel) {
+          if (!pTradeRow->nQuality && D2Common::ITEMS::Items::TXT_Items_GetBitFieldAnd0x01(nClassId) == 1 && pTradeState->pTradeList1[nTradeIdx].nMagicLvl <= nStoreItemLevel) {
             int32_t nMagicBonus = 1;
             if (nStoreItemLevel >= 25) {
               nMagicBonus = Seed::SEED_RollRange(pNpcControl, 1, 3) + 1;
@@ -1367,7 +1383,8 @@ int32_t __fastcall SUNITNPC_ProcessRepair(::SGAMEDATA * pGame, D2UnitStrc * pUni
       return 1;
     }
 
-    if (pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitHalbu && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitCharsi && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitFara && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitLarzuk && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitHratli) {
+    const D2VendorsTxt* pRepairVendor = D2Common::Vendors::GetVendorLine(D2Common::Vendors::GetVendorOfNpc(pNpcUnit->nClassId));
+    if (!pRepairVendor || !pRepairVendor->bRepair) {
       GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x9d2), 0x2a, 9, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 0);
       return 1;
     }

@@ -47,6 +47,8 @@ Act	Place
 1	The Cow King
 1	Corpsefire
 1	El Chupacabra
+1	roguesentry
+1	watchnpc
 2	warriv2
 2	atma
 2	drognan

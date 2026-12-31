@@ -1172,7 +1172,7 @@ int __fastcall _oldSaveGameLoadingPart3(D2UnitStrc * pUnit, uint32_t * pdwSaveDa
       ppWaypoint++;
       pWaypointBits = (D2SaveWaypointListStrc*)(pWaypointBits->pWaypoints + 1);
       if (nDiffIndex >= 3) {
-        *pnBytesConsumed = 0x50;
+        *pnBytesConsumed = D2_SAVE_WAYPOINTS_SIZE;
         return 0;
       }
     }

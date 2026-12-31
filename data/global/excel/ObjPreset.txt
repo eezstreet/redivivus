@@ -157,6 +157,7 @@ What Remains corpse (Paladin)	0	576	-1	154
 What Remains corpse (Barbarian)	0	577	-1	155
 What Remains corpse (Druid)	0	578	-1	156
 What Remains corpse (Assassin)	0	579	-1	157
+Waypoint (Watchtower)	0	580	-1	158
 TrappDoor	1	74	-1	0
 Dummy	1	37	-1	1
 teleport pad	1	192	-1	2

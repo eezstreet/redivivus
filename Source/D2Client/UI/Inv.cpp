@@ -42,6 +42,7 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Help.data.h"
 #include "Source/D2Client/UI/Inv.data.h"
+#include "Source/D2Common/Vendor/Vendors.h"
 #include "Source/D2Client/UI/Panel.data.h"
 #include "Source/D2Client/UI/npcmenu.data.h"
 #include "Source/D2Common/Units/Units.inline.h"
@@ -3524,46 +3525,29 @@ void __stdcall INV_InitNpcButtonsByClass() {
       gaNpcShopButtons[2].wCurrentSelection = 0;
       gaNpcShopButtons[2].nSelectedState = 0;
     } else {
-      switch (pNpcUnit->nClassId.eMonsterClass) {
-        case eD2MonsterClassId::MonsterUnitGheed:
-        case eD2MonsterClassId::MonsterUnitAkara:
-        case eD2MonsterClassId::MonsterUnitDrognan:
-        case eD2MonsterClassId::MonsterUnitElzix:
-        case eD2MonsterClassId::MonsterUnitLysander:
-        case eD2MonsterClassId::MonsterUnitAsheara:
-        case eD2MonsterClassId::MonsterUnitAlkor:
-        case eD2MonsterClassId::MonsterUnitOrmus:
-        case eD2MonsterClassId::MonsterUnitJamella:
-        case eD2MonsterClassId::MonsterUnitDrehya1:
-        case eD2MonsterClassId::MonsterUnitMalah:
-          TypeOfShopMaybe = 3;
-          INV_SetNpcButtonBuy(0);
-          INV_SetNpcButtonSell(1);
-          INV_ClearNpcButton(2);
-          break;
-
-        case eD2MonsterClassId::MonsterUnitCharsi:
-        case eD2MonsterClassId::MonsterUnitFara:
-        case eD2MonsterClassId::MonsterUnitHratli:
-        case eD2MonsterClassId::MonsterUnitHalbu:
-        case eD2MonsterClassId::MonsterUnitLarzuk:
-          TypeOfShopMaybe = 3;
-          INV_SetNpcButtonBuy(0);
-          INV_SetNpcButtonSell(1);
-          INV_SetNpcButtonRepair(2);
-          INV_SetNpcButtonRepairAll(3);
-          gaNpcShopButtonTable[0] = 4;
-          gaNpcShopButtons[3].nSelectedState = 1;
-          CurrentNpcButtonSelection = 3;
-          gaNpcShopButtons[0].nDrawCallback = 0;
-          gaNpcShopButtons[1].nDrawCallback = 0;
-          gaNpcShopButtons[2].nDrawCallback = 0;
-          gaNpcShopButtons[3].nDrawCallback = 0;
-          return;
-
-        default:
-          gaNpcShopButtonTable[0] = 0;
-          return;
+      const D2VendorsTxt* pVendorTxt = D2Common::Vendors::GetVendorLine(D2Common::Vendors::GetVendorOfNpc(pNpcUnit->nClassId));
+      if (pVendorTxt && !pVendorTxt->bRepair) {
+        TypeOfShopMaybe = 3;
+        INV_SetNpcButtonBuy(0);
+        INV_SetNpcButtonSell(1);
+        INV_ClearNpcButton(2);
+      } else if (pVendorTxt) {
+        TypeOfShopMaybe = 3;
+        INV_SetNpcButtonBuy(0);
+        INV_SetNpcButtonSell(1);
+        INV_SetNpcButtonRepair(2);
+        INV_SetNpcButtonRepairAll(3);
+        gaNpcShopButtonTable[0] = 4;
+        gaNpcShopButtons[3].nSelectedState = 1;
+        CurrentNpcButtonSelection = 3;
+        gaNpcShopButtons[0].nDrawCallback = 0;
+        gaNpcShopButtons[1].nDrawCallback = 0;
+        gaNpcShopButtons[2].nDrawCallback = 0;
+        gaNpcShopButtons[3].nDrawCallback = 0;
+        return;
+      } else {
+        gaNpcShopButtonTable[0] = 0;
+        return;
       }
     }
 
@@ -8719,6 +8703,12 @@ void __stdcall SelectDefaultTabForNPC() {
         case eD2MonsterClassId::MonsterUnitDrehya1:
           CurrentInventoryPage = 0;
           bPageSelected = TRUE;
+          break;
+        default:
+          if (D2Common::Vendors::GetVendorOfNpc(pNpcUnit->nClassId) >= 0) {
+            CurrentInventoryPage = 3;
+            bPageSelected = TRUE;
+          }
           break;
       }
     }

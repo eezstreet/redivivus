@@ -1833,6 +1833,16 @@ static BOOL __stdcall OBJECT_PopulateRoomSpecialObjects(::SGAMEDATA * pGame, D2L
       return 0;
     }
 
+    // No random objects (corpses, rogues on sticks...) in the rooms around a waypoint, such as the watchtower.
+    if (pRoom->pRoomEx) {
+      for (int32_t nNear = 0; nNear < pRoom->pRoomEx->nDrlgRoomsExNearCount; nNear++) {
+        D2RoomExStrc* pNearRoomEx = pRoom->pRoomEx->ppDrlgRoomsExNear[nNear];
+        if (pNearRoomEx && (pNearRoomEx->eRoomExFlags & 0x30000U)) {
+          return 0;
+        }
+      }
+    }
+
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::GetLevelIdFromPopulatedRoom(pRoom);
     D2ObjectRngStrc* pObjRng = ObjectsRgn::GetObjectLevelRng(pGame, eLevelId);
     if (eLevelId == eD2LevelId::LEVEL_None) {

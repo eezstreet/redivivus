@@ -485,14 +485,14 @@ int main() {
             Send(0, QEVENT_NPC_TALK, NPC_KASHYA, 0);
             CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_ACTIVE);
             {
-                // Gheed and Warriv have a line in this state: the dialog state is the one the NPC menu reads.
+                // Gheed has a line in this state (Warriv has none once he has greeted the player): the dialog state is the one the NPC menu reads.
                 const D2QuestStateStrc* pDialog = QUESTENGINE_DialogState(&gHost, 0, pSordid);
                 int32_t nGheed = 0, nWarriv = 0;
                 for (int32_t i = 0; pDialog && i < pDialog->nNumDialog; i++) {
                     nGheed += pDialog->aDialog[i].nNpc == NPC_GHEED && pDialog->aDialog[i].nString == 30106;
                     nWarriv += pDialog->aDialog[i].nNpc == NPC_WARRIV1 && pDialog->aDialog[i].nString == 30105;
                 }
-                CHECK(nGheed == 1 && nWarriv == 1);
+                CHECK(nGheed == 1 && nWarriv == 0);
             }
             Send(0, QEVENT_NPC_TALK, NPC_GHEED, 0);
             Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);

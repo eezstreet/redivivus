@@ -49,6 +49,39 @@ int32_t QUESTBITS_Get(const D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, i
     return ((dwMask | dwOwn) >> nBit) & 1;
 }
 
+int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const char* szGate) {
+    if (!szGate || !*szGate) {
+        return 1;
+    }
+    char szKey[64];
+    int32_t nLen = 0;
+    while (szGate[nLen] && szGate[nLen] != ':' && nLen < 63) {
+        szKey[nLen] = szGate[nLen];
+        nLen++;
+    }
+    szKey[nLen] = '\0';
+    const char* szMode = szGate[nLen] == ':' ? szGate + nLen + 1 : "";
+    const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindByKey(szKey);
+    if (!pDef) {
+        return 0;
+    }
+    const D2QuestRecordStrc* pRec = D2Common::QuestStore::QUESTSTORE_Find((D2QuestRecordLogStrc*)pLog, pDef->dwId);
+    if (!pRec || pDef->nNumStates < 1 || pRec->dwState == pDef->aStates[0].dwId) {
+        return 0;
+    }
+    const D2QuestStateStrc* pState = D2Common::QuestDef::QUESTDEF_FindState(pDef, pRec->dwState);
+    if (!pState) {
+        return 0;
+    }
+    if (szMode[0] == 's') {
+        return 1;
+    }
+    if (szMode[0] == 'a') {
+        return pState->bFinished ? 0 : 1;
+    }
+    return pState->bFinished ? 1 : 0;
+}
+
 void QUESTBITS_OnLoad(D2QuestRecordLogStrc* pLog) {
     for (int32_t i = 0; i < pLog->nNumRecords; i++) {
         D2QuestRecordStrc* pRec = &pLog->aRecords[i];

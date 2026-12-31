@@ -3812,28 +3812,6 @@ void __fastcall NPCMENU_AddHandledMessageId(short wMsgId) {
     gNpcMenuState.nScrollMessageHead++;
 }
 
-// Runs the NPC quest-dependent menu-option enablers. For each of nEntryCount entries of pCallbackTable whose nNpcClassId matches: reads GetQuestState(pBitBuffer, nQuestId, nQuestFlag); with bCheckState != 0 calls pfnCallback when the state is set, with bCheckState == 0 when it is clear.
-// Returns the last called callback's result, or 1 when none ran (EDI starts at 1). Custom storage: table in ECX, count in EAX, RET 8.
-static int32_t __stdcall NPCMENU_CheckQuestDependentCallbacks(D2NpcQuestCallbackEntry * pCallbackTable, int32_t nNpcClassId, D2BitBufferStrc * pBitBuffer, int32_t nEntryCount) {
-    int nResult = 1;
-    for (int i = 0; i < nEntryCount; i++) {
-      D2NpcQuestCallbackEntry* pEntry = &pCallbackTable[i];
-      if (pEntry->nNpcClassId == nNpcClassId) {
-        if (pEntry->bCheckState) {
-          if (NPCMENU_HasQuestState(static_cast<eD2Quests>(pEntry->nQuestId), static_cast<eD2QuestState>(pEntry->nQuestFlag))) {
-            nResult = pEntry->pfnCallback();
-          }
-        } else {
-          if (!NPCMENU_HasQuestState(static_cast<eD2Quests>(pEntry->nQuestId), static_cast<eD2QuestState>(pEntry->nQuestFlag))) {
-            nResult = pEntry->pfnCallback();
-          }
-        }
-      }
-    }
-
-    return nResult;
-}
-
 static bool inline_NPC_IsInteractableSideNpc(int32_t nNpcClassId) {
     /* DeckardCain */ /* Drehya */ /* Ancient Statue 1 */ /* Ancient Statue 2 
                           */ /* Ancient Statue 3 */ /* tyrael */ /* navi */ /* act2guard5 */ /* tyrael1 */ /* act2guard4 */ /* act2guard2 */ /* izualghost */ /* malachai */ if (nNpcClassId != 146 && nNpcClassId != 527 && nNpcClassId != 537 && nNpcClassId != 538 && nNpcClassId != 539 && nNpcClassId != 521 && nNpcClassId != 266 && nNpcClassId != 378 && nNpcClassId != 251 && nNpcClassId != 377 && nNpcClassId != 331 && nNpcClassId != 406 && nNpcClassId != 408) {
@@ -4089,7 +4067,7 @@ static int NPCMENU_CanItemBeRepaired(D2UnitStrc * pUnit) {
     return 1;
 }
 
-// Cain's "Identify Items" (4020 NPCIdentify1) option callback: slot 1 of the Cain rows 16, 17, 18, 19 and 38 (cain2, cain5, cain3, cain4, cain6); installed by NPCMENU_InitializeMenuOptions and NPCMENU_EnableCainIdentifyOption.
+// Cain's "Identify Items" (4020 NPCIdentify1) option callback: slot 1 of the Cain rows 16, 17, 18, 19 and 38 (cain2, cain5, cain3, cain4, cain6); added by NPCMENU_ApplyNpcServices.
 // Halts if the transaction-wait dialog (gpNpcHireMercDialog) is already open. Otherwise opens it with 3353 "Waiting for confirmation of transaction...", sets a 60 s deadline, NPC UI state 10, gnNpcMenuTransactionType = 4, and sends C->S 0x34 (NPC GUID) = identify all items. Returns 1.
 int __stdcall NPCMENU_CainIdentifyOptionCallback() {
     POINT sDialogPos;
@@ -4154,90 +4132,6 @@ void __stdcall NPCMENU_CloseAllDialogs() {
 
     Dialog::FreeDialogStrc(gNpcMenuState.pMercListDialog);
     gNpcMenuState.pMercListDialog = 0;
-}
-
-// Shrinks NPC menu row nRowIndex (EAX) to 2 options: nOptionsCount = 2 and option slot 2 cleared (string id 0, callback NULL).
-// No code or data refers to it; NPCMENU_InitializeMenuOptions has the same stores inlined (rows 11, 13, 15, 21, 43). One of a run of three such helpers (004b21c0 count 2, 004b21e0 count 3, 004b2200 count 4).
-// Register argument in EAX, returns nothing.
-static void __stdcall NPCMENU_RemoveRowOptionSlot2(int nRowIndex) {
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionsCount = 2;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionStringId[2] = 0;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionCallback[2] = 0;
-}
-
-// Shrinks NPC menu row nRowIndex (EAX) to 3 options: nOptionsCount = 3 and option slot 3 cleared (string id 0, callback NULL).
-// No code or data refers to it; NPCMENU_InitializeMenuOptions has the same stores inlined (rows 3 and 39). One of a run of three such helpers (004b21c0 count 2, 004b21e0 count 3, 004b2200 count 4).
-// Register argument in EAX, returns nothing.
-static void __stdcall NPCMENU_RemoveRowOptionSlot3(int nRowIndex) {
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionStringId[3] = 0;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionCallback[3] = 0;
-}
-
-// Shrinks NPC menu row nRowIndex (EAX) to 4 options: nOptionsCount = 4 and option slot 4 cleared (string id 0, callback NULL).
-// No code or data refers to it; NPCMENU_InitializeMenuOptions has the same stores inlined (row 41). One of a run of three such helpers (004b21c0 count 2, 004b21e0 count 3, 004b2200 count 4).
-// Register argument in EAX, returns nothing.
-static void __stdcall NPCMENU_RemoveRowOptionSlot4(int nRowIndex) {
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionsCount = 4;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionStringId[4] = 0;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionCallback[4] = 0;
-}
-
-// Adds Cain's "Identify Items" (4020 NPCIdentify1) option to NPC menu row nRowIndex (EAX): slot 1 = NPCMENU_CainIdentifyOptionCallback, nOptionsCount = 3.
-// No code or data refers to it; NPCMENU_InitializeMenuOptions has the same stores inlined for the Cain rows 16, 17, 18, 19 and 38.
-// Register argument in EAX, returns nothing.
-static void __stdcall NPCMENU_EnableCainIdentifyOption(int nRowIndex) {
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionStringId[1] = 0xfb4;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionCallback[1] = NPCMENU_CainIdentifyOptionCallback;
-    NPC::D2NpcMenuOptions[nRowIndex].nOptionsCount = 3;
-}
-
-void __stdcall NPCMENU_InitializeMenuOptions() {
-    NPC::D2NpcMenuOptions[0xb].nOptionsCount = 2;
-    NPC::D2NpcMenuOptions[0xb].nOptionStringId[2] = 0;
-    NPC::D2NpcMenuOptions[0xb].nOptionCallback[2] = 0;
-    NPC::D2NpcMenuOptions[0xd].nOptionsCount = 2;
-    NPC::D2NpcMenuOptions[0xd].nOptionStringId[2] = 0;
-    NPC::D2NpcMenuOptions[0xd].nOptionCallback[2] = 0;
-    NPC::D2NpcMenuOptions[0xf].nOptionsCount = 2;
-    NPC::D2NpcMenuOptions[0xf].nOptionStringId[2] = 0;
-    NPC::D2NpcMenuOptions[0xf].nOptionCallback[2] = 0;
-    NPC::D2NpcMenuOptions[3].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[3].nOptionStringId[3] = 0;
-    NPC::D2NpcMenuOptions[3].nOptionCallback[3] = 0;
-    NPC::D2NpcMenuOptions[0x2b].nOptionsCount = 2;
-    NPC::D2NpcMenuOptions[0x2b].nOptionStringId[2] = 0;
-    NPC::D2NpcMenuOptions[0x2b].nOptionCallback[2] = 0;
-    if (NPC::D2NpcMenuOptions[0x2b].nOptionCallback[1] == NPCMENU_RequestMercResurrect) {
-      NPC::D2NpcMenuOptions[0x2b].nOptionsCount = 3;
-    }
-
-    NPC::D2NpcMenuOptions[0x27].nOptionStringId[3] = 0;
-    NPC::D2NpcMenuOptions[0x27].nOptionCallback[3] = 0;
-    NPC::D2NpcMenuOptions[0x29].nOptionStringId[4] = 0;
-    NPC::D2NpcMenuOptions[0x29].nOptionCallback[4] = 0;
-    NPC::D2NpcMenuOptions[0x15].nOptionsCount = 2;
-    NPC::D2NpcMenuOptions[0x15].nOptionStringId[2] = 0;
-    NPC::D2NpcMenuOptions[0x15].nOptionCallback[2] = 0;
-    NPC::D2NpcMenuOptions[0x15].nOptionStringId[1] = 0;
-    NPC::D2NpcMenuOptions[0x15].nOptionCallback[1] = 0;
-    NPC::D2NpcMenuOptions[0x27].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0x29].nOptionsCount = 4;
-    NPC::D2NpcMenuOptions[0x10].nOptionStringId[1] = 0xfb4;
-    NPC::D2NpcMenuOptions[0x10].nOptionCallback[1] = NPCMENU_CainIdentifyOptionCallback;
-    NPC::D2NpcMenuOptions[0x10].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0x11].nOptionStringId[1] = 0xfb4;
-    NPC::D2NpcMenuOptions[0x11].nOptionCallback[1] = NPCMENU_CainIdentifyOptionCallback;
-    NPC::D2NpcMenuOptions[0x11].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0x12].nOptionStringId[1] = 0xfb4;
-    NPC::D2NpcMenuOptions[0x12].nOptionCallback[1] = NPCMENU_CainIdentifyOptionCallback;
-    NPC::D2NpcMenuOptions[0x12].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0x13].nOptionStringId[1] = 0xfb4;
-    NPC::D2NpcMenuOptions[0x13].nOptionCallback[1] = NPCMENU_CainIdentifyOptionCallback;
-    NPC::D2NpcMenuOptions[0x13].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0x26].nOptionStringId[1] = 0xfb4;
-    NPC::D2NpcMenuOptions[0x26].nOptionCallback[1] = NPCMENU_CainIdentifyOptionCallback;
-    NPC::D2NpcMenuOptions[0x26].nOptionsCount = 3;
 }
 
 // 1.14d mac: 000c5ddc
@@ -4588,6 +4482,10 @@ void __fastcall NPCMENU_OnItemInShop(int32_t nUnitGUID) {
     Inv::INV_ResetHoverAndContextState();
 }
 
+static BOOL NPCMENU_NpcIdentifies(int32_t nClassId);
+static BOOL NPCMENU_NpcRepairs(int32_t nClassId);
+static int32_t NPCMENU_FindMenuIndexByNpcId(D2UnitStrc * pNpcUnit);
+
 // 1.14d mac: 000c8797
 BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t nTransactionMode, int * pTransactionCost, uint16_t * pszBuffer, int32_t nBufferMaxLen) {
     *pTransactionCost = 0;
@@ -4611,10 +4509,8 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
       D2UnitStrc* pNpc = GetInteractedUnit();
       const uint32_t nNpcClassId = !pNpc ? -1 : pNpc->nClassId;
       D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(nItemClassId);
-      switch (static_cast<eD2MonsterClassId>(nNpcClassId)) {
-        case eD2MonsterClassId::MonsterUnitDeckardCain2:
-        case eD2MonsterClassId::MonsterUnitDeckardCain3:
-        case eD2MonsterClassId::MonsterUnitDeckardCain5:
+      switch (NPCMENU_NpcIdentifies(nNpcClassId) ? 1 : 0) {
+        case 1:
           if (D2Common::ITEMS::Items::CheckItemFlag(pUnit, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
             memset(pszBuffer, 0, 2 * sizeof(*pszBuffer));
             return 1;
@@ -4684,6 +4580,137 @@ BOOL __fastcall NPCMENU_CalculateItemTransactionCost(D2UnitStrc * pUnit, int32_t
 
 uint32_t __stdcall NPCMENU_IsShopActive() {
     return (uint32_t)(gNpcMenuState.eNpcUiState != eD2NpcUiState::NPCUI_NONE);
+}
+
+// The rows of Npc.txt and Vendors.txt an NPC is described by (null when it has none).
+static const D2NpcTxt* NPCMENU_GetNpcTxt(int32_t nClassId) {
+    return D2Common::Vendors::GetNpcLine(nClassId);
+}
+
+static BOOL NPCMENU_NpcRepairs(int32_t nClassId) {
+    const D2VendorsTxt* pVendor = D2Common::Vendors::GetVendorLine(D2Common::Vendors::GetVendorOfNpc(nClassId));
+    return pVendor && pVendor->bRepair;
+}
+
+static BOOL NPCMENU_NpcIdentifies(int32_t nClassId) {
+    const D2NpcTxt* pNpcTxt = NPCMENU_GetNpcTxt(nClassId);
+    return pNpcTxt && pNpcTxt->bIdentify;
+}
+
+// The travel option of an NPC: asks the server to take the player to the level of the Travel columns of Npc.txt.
+static int __stdcall NPCMENU_TravelOptionCallback() {
+    const D2NpcTxt* pNpcTxt = NPCMENU_GetNpcTxt(gNpcMenuState.nCurrentInteractedNpcClassId);
+    if (gNpcMenuState.pInteractionDialog) {
+      Dialog::FreeDialogStrc(gNpcMenuState.pInteractionDialog);
+      gNpcMenuState.pInteractionDialog = 0;
+    }
+
+    gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
+    Inv::INV_ResetHoverAndContextState();
+    NPCMENU_CloseNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
+    ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_RESET, 0);
+    if (pNpcTxt && pNpcTxt->nTravelLevel > 0) {
+      GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT_INT(0x38, 0, gNpcMenuState.nCurrentInteractedNpcGUID, pNpcTxt->nTravelLevel);
+    }
+    return 1;
+}
+
+// Every callback a menu option of Npc.txt can have. NPCMENU_ApplyNpcServices takes them out of a row and puts back the ones its NPC has.
+static BOOL NPCMENU_IsServiceCallback(D2NpcMenuOptionFunc fpCallback) {
+    return fpCallback && (fpCallback == NPCMENU_BuildMercHireMenu || fpCallback == NPCMENU_RequestMercResurrect
+        || fpCallback == NPCMENU_CainIdentifyOptionCallback || fpCallback == NPCMENU_ItemServiceOptionCallback
+        || fpCallback == NPCMENU_AkaraRespecOptionCallback || fpCallback == NPCMENU_TravelOptionCallback
+        || fpCallback == NPCMENU_WarrivGoEastOptionCallback || fpCallback == NPCMENU_WarrivGoWestOptionCallback
+        || fpCallback == NPCMENU_MeshifSailEastOptionCallback || fpCallback == NPCMENU_MeshifSailWestOptionCallback
+        || fpCallback == NPCMENU_TyraelTravelToHarrogathOptionCallback);
+}
+
+static void NPCMENU_AddServiceOption(struct D2NpcMenuOptions * pRow, uint16_t nStringId, D2NpcMenuOptionFunc fpCallback) {
+    const int nSlot = pRow->nOptionsCount - 1;
+    if (nSlot < 0 || nSlot >= 7) {
+      return;
+    }
+
+    pRow->nOptionStringId[nSlot] = nStringId;
+    pRow->nOptionCallback[nSlot] = fpCallback;
+    pRow->nOptionStringId[nSlot + 1] = 0;
+    pRow->nOptionCallback[nSlot + 1] = nullptr;
+    pRow->nOptionsCount++;
+}
+
+// The id of redivivus.tbl or string.tbl a key names, or nDefault when the key is empty or unknown.
+static uint16_t NPCMENU_StringIdFromKey(const char* szKey, uint16_t nDefault) {
+    if (!szKey || !*szKey) {
+      return nDefault;
+    }
+
+    char szCopy[0x40];
+    strncpy(szCopy, szKey, sizeof(szCopy) - 1);
+    szCopy[sizeof(szCopy) - 1] = '\0';
+    uint16_t* pwszText = nullptr;
+    const uint16_t nId = D2Lang::StrTable::strtable::STRTABLE_LookupString((uint8_t*)szCopy, &pwszText);
+    return nId ? nId : nDefault;
+}
+
+// Rebuilds the service options of the menu row of pUnit from its row of Npc.txt: hire, resurrect, identify, imbue, socket, personalize,
+// respec and travel, each behind its quest gate (QUESTBITS_GateOpen). Options a row has from the original table stay (talk, trade, shop),
+// the services it had are first taken out so a row shared by several NPCs does not keep another one's.
+static void NPCMENU_ApplyNpcServices(D2UnitStrc * pUnit) {
+    const int32_t nMenuIndex = NPCMENU_FindMenuIndexByNpcId(pUnit);
+    if (nMenuIndex < 0 || nMenuIndex >= NPC::D2NpcMenuOptionsCount) {
+      return;
+    }
+
+    struct D2NpcMenuOptions* pRow = &NPC::D2NpcMenuOptions[nMenuIndex];
+    int nKeep = 0;
+    const int nOptions = pRow->nOptionsCount - 1;
+    for (int i = 0; i < nOptions && i < 7; i++) {
+      if (!NPCMENU_IsServiceCallback(pRow->nOptionCallback[i])) {
+        pRow->nOptionStringId[nKeep] = pRow->nOptionStringId[i];
+        pRow->nOptionCallback[nKeep] = pRow->nOptionCallback[i];
+        nKeep++;
+      }
+    }
+    for (int i = nKeep; i < 8; i++) {
+      pRow->nOptionStringId[i] = 0;
+      pRow->nOptionCallback[i] = nullptr;
+    }
+    pRow->nOptionsCount = nKeep + 1;
+
+    const D2NpcTxt* pNpcTxt = NPCMENU_GetNpcTxt(pUnit->nClassId);
+    if (!pNpcTxt) {
+      return;
+    }
+
+    const D2QuestRecordLogStrc* pLog = UI::QuestView::QUESTVIEW_GetLog();
+    const BOOL bExpansion = GAME::Game::CLIENT_CheckExpansion();
+    if (pNpcTxt->bResurrect && bExpansion && nMercNameId != 0xffff) {
+      NPCMENU_AddServiceOption(pRow, 0x1507, NPCMENU_RequestMercResurrect);
+    }
+    if (pNpcTxt->bHire) {
+      const int nPlayerLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_level, 0);
+      if (D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szHireQuest) || (pNpcTxt->nHireMinLevel > 0 && nPlayerLevel >= pNpcTxt->nHireMinLevel)) {
+        NPCMENU_AddServiceOption(pRow, 0xd45, NPCMENU_BuildMercHireMenu);
+      }
+    }
+    if (pNpcTxt->bIdentify && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szIdentifyQuest)) {
+      NPCMENU_AddServiceOption(pRow, 0xfb4, NPCMENU_CainIdentifyOptionCallback);
+    }
+    if (pNpcTxt->bImbue && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szImbueQuest)) {
+      NPCMENU_AddServiceOption(pRow, 0xfb1, NPCMENU_ItemServiceOptionCallback);
+    }
+    if (pNpcTxt->bSocket && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szSocketQuest)) {
+      NPCMENU_AddServiceOption(pRow, 0x58dc, NPCMENU_ItemServiceOptionCallback);
+    }
+    if (pNpcTxt->bPersonalize && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szPersonalizeQuest)) {
+      NPCMENU_AddServiceOption(pRow, 0x58dd, NPCMENU_ItemServiceOptionCallback);
+    }
+    if (pNpcTxt->bRespec && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szRespecQuest)) {
+      NPCMENU_AddServiceOption(pRow, 0x2ba0, NPCMENU_AkaraRespecOptionCallback);
+    }
+    if (pNpcTxt->nTravelLevel > 0 && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szTravelQuest)) {
+      NPCMENU_AddServiceOption(pRow, NPCMENU_StringIdFromKey(pNpcTxt->szTravelText, 0xd36), NPCMENU_TravelOptionCallback);
+    }
 }
 
 // The generic menu row (appended after the 48 original rows) of an NPC without a row of its own that has a vendor in Npc.txt:
@@ -4924,7 +4951,7 @@ void __fastcall NPCMENU_MarkNpcSpeechesUpdated(D2GSPacketSrv0x91 * pBytes) {
 }
 
 // Shared callback of the Imbue (Charsi, string 4017), Add Sockets (Larzuk, 22748) and Personalize (Anya, 22749) menu options: frees the NPC dialog, closes UI_NPCMENU, resets the cursor and hover state, sets the NPC UI state to 7 and gnNpcMenuTransactionType to 0, then opens the cube-style item panel for the current NPC (UI_OpenHoradricCubeWithNpcInteraction(nCurrentInteractedNpcGUID)). Returns 1.
-// Evidence: the only 3 references are the NPCMENU_Enable{CharsiImbue,LarzukSocket,AnyaPersonalize}Option stores; which service runs is chosen by the NPC, not here.
+// Evidence: the options are added by NPCMENU_ApplyNpcServices from the Imbue, Socket and Personalize columns of Npc.txt; which service runs is chosen by the NPC, not here.
 int __stdcall NPCMENU_ItemServiceOptionCallback() {
     if (gNpcMenuState.pInteractionDialog) {
       Dialog::FreeDialogStrc(gNpcMenuState.pInteractionDialog);
@@ -4937,36 +4964,6 @@ int __stdcall NPCMENU_ItemServiceOptionCallback() {
     gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_ITEM_SERVICE;
     gNpcMenuState.nTransactionType = 0;
     ui::UI_OpenHoradricCubeWithNpcInteraction(gNpcMenuState.nCurrentInteractedNpcGUID);
-    return 1;
-}
-
-// Charsi (monstats 154) menu row 3: adds option string 4017 (Upgrade, "Imbue") with the item-service callback 004b35b0.
-// NPC quest table entry 3: quest 3, state flag 1 (Tools of the Trade).
-// 1.14d mac: 000cba08
-int __stdcall NPCMENU_EnableCharsiImbueOption() {
-    NPC::D2NpcMenuOptions[3].nOptionsCount = 4;
-    NPC::D2NpcMenuOptions[3].nOptionCallback[2] = NPCMENU_ItemServiceOptionCallback;
-    NPC::D2NpcMenuOptions[3].nOptionStringId[2] = 0xfb1;
-    return 1;
-}
-
-// Larzuk (monstats 511) menu row 39: adds option string 22748 (Addsocketsui) with the item-service callback 004b35b0.
-// NPC quest table entry 5: quest 35, state flag 1 (Siege on Harrogath).
-// 1.14d mac: 000cba66
-int __stdcall NPCMENU_EnableLarzukSocketOption() {
-    NPC::D2NpcMenuOptions[0x27].nOptionsCount = 4;
-    NPC::D2NpcMenuOptions[0x27].nOptionCallback[2] = NPCMENU_ItemServiceOptionCallback;
-    NPC::D2NpcMenuOptions[0x27].nOptionStringId[2] = 0x58dc;
-    return 1;
-}
-
-// Anya (monstats 512) menu row 41: adds option string 22749 (Personalizeui) with the item-service callback 004b35b0.
-// NPC quest table entry 6: quest 38, state flag 1 (Betrayal of Harrogath).
-// 1.14d mac: 000cba95
-int __stdcall NPCMENU_EnableAnyaPersonalizeOption() {
-    NPC::D2NpcMenuOptions[0x29].nOptionsCount = 5;
-    NPC::D2NpcMenuOptions[0x29].nOptionCallback[3] = NPCMENU_ItemServiceOptionCallback;
-    NPC::D2NpcMenuOptions[0x29].nOptionStringId[3] = 0x58dd;
     return 1;
 }
 
@@ -4994,15 +4991,8 @@ int __fastcall ShopAction(D2UnitStrc * pUnit, D2UnitStrc * pItem, DWORD dwSell, 
 
     const int nNpcId = pNpc->nClassId;
     if (_3) {
-      switch (nNpcId) {
-        case 0x9a:
-        case 0xb2:
-        case 0xfd:
-        case 0x101:
-        case 0x1ff:
-          break;
-        default:
-          return 0;
+      if (!NPCMENU_NpcRepairs(nNpcId)) {
+        return 0;
       }
 
       if (!Inv::INV_GetGambleFlag()) {
@@ -5027,59 +5017,33 @@ int __fastcall ShopAction(D2UnitStrc * pUnit, D2UnitStrc * pItem, DWORD dwSell, 
       gNpcMenuState.nPendingUnk = unk;
       gNpcMenuState.nPendingItemCost = dwItemCost;
       if (dwSell == 1) {
-        switch (nNpcId) {
-          case 0x9a:
-          case 0xb2:
-          case 0xfd:
-          case 0x101:
-          case 0x1ff:
-            if (Inv::INV_IsRepairMode()) {
-              if (!NPCMENU_CanItemBeRepaired(pItem)) {
-                return 0;
-              }
-              gNpcMenuState.nTransactionType = 3;
-              gNpcMenuState.nTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pItem, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nNpcId, 3);
-              break;
-            }
-            gNpcMenuState.nTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pItem, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nNpcId, 1);
-            if (!D2Common::ITEMS::Items::ITEM_CheckItemData_eD2ItemFlag_Monster(pItem)) {
-              return 0;
-            }
-            gNpcMenuState.nTransactionType = 2;
-            break;
-
-          case 0x93:
-          case 0x94:
-          case 0xb1:
-          case 0xc7:
-          case 0xca:
-          case 0xfc:
-          case 0xfe:
-          case 0xff:
-          case 0x195:
-          case 0x200:
-          case 0x201:
-          case 0x202:
-            gNpcMenuState.nTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pItem, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nNpcId, 1);
-            if (!D2Common::ITEMS::Items::ITEM_CheckItemData_eD2ItemFlag_Monster(pItem)) {
-              return 0;
-            }
-            gNpcMenuState.nTransactionType = 2;
-            break;
-
-          case 0xf4:
-          case 0xf5:
-          case 0xf6:
-          case 0x109:
-          case 0x208:
-            if (D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
-              return 0;
-            }
-            gNpcMenuState.nTransactionType = 4;
-            break;
-
-          default:
+        if (NPCMENU_NpcIdentifies(nNpcId)) {
+          if (D2Common::ITEMS::Items::CheckItemFlag(pItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x999, ".\\UI\\npcmenu.cpp") == 1) {
             return 0;
+          }
+          gNpcMenuState.nTransactionType = 4;
+        } else if (NPCMENU_NpcRepairs(nNpcId)) {
+          if (Inv::INV_IsRepairMode()) {
+            if (!NPCMENU_CanItemBeRepaired(pItem)) {
+              return 0;
+            }
+            gNpcMenuState.nTransactionType = 3;
+            gNpcMenuState.nTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pItem, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nNpcId, 3);
+          } else {
+            gNpcMenuState.nTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pItem, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nNpcId, 1);
+            if (!D2Common::ITEMS::Items::ITEM_CheckItemData_eD2ItemFlag_Monster(pItem)) {
+              return 0;
+            }
+            gNpcMenuState.nTransactionType = 2;
+          }
+        } else if (D2Common::Vendors::GetVendorOfNpc(nNpcId) >= 0) {
+          gNpcMenuState.nTransactionCost = D2Common::ITEMS::Items::CalculateTransactionCost_Thunk(UNIT::Player::GetPlayerUnit_Net(), pItem, GAME::Game::GetDificulity(), gNpcMenuState.pBitBuffer, nNpcId, 1);
+          if (!D2Common::ITEMS::Items::ITEM_CheckItemData_eD2ItemFlag_Monster(pItem)) {
+            return 0;
+          }
+          gNpcMenuState.nTransactionType = 2;
+        } else {
+          return 0;
         }
       } else {
         D2InventoryStrc* pInventory = UNIT::Player::GetPlayerUnit_UI()->pInventory;
@@ -5911,7 +5875,7 @@ void __stdcall NPCMENU_OpenInteraction(D2UnitStrc * pUnit) {
 }
 
 // Warriv's "Go East" menu option (string 3382 WarrivMenu1b): frees the NPC dialog, resets hover state, closes the NPC interaction, closes UI_NPCMENU, and sends C->S 0x38 (action 0, npc GUID, level 40 Lut Gholein). Returns 1.
-// Evidence: stored into D2NpcMenuOptions row 13 (npc 155 Warriv) slot 1 by NPCMENU_EnableWarrivGoEastOption; PUSH 0x28 = level 40; same shape as 004b52c0 (Warriv act 2, string 3383 WarrivMenu1c, level 1).
+// Evidence: stored into D2NpcMenuOptions row 13 (npc 155 Warriv) slot 1 by the old quest table; PUSH 0x28 = level 40; same shape as 004b52c0 (Warriv act 2, string 3383 WarrivMenu1c, level 1).
 // 1.14d mac: 000cbf48
 int __stdcall NPCMENU_WarrivGoEastOptionCallback() {
     if (gNpcMenuState.pInteractionDialog) {
@@ -5928,7 +5892,7 @@ int __stdcall NPCMENU_WarrivGoEastOptionCallback() {
 }
 
 // Meshif's "Sail East" menu option (string 3384 MeshifMenuEast): frees the NPC dialog, resets hover state, closes the NPC interaction, closes UI_NPCMENU, and sends C->S 0x38 (action 0, npc GUID, level 75 Kurast Docks). Returns 1.
-// Evidence: stored into D2NpcMenuOptions row 15 (npc 210 Meshif) slot 1 by NPCMENU_EnableMeshifSailEastOption; PUSH 0x4b = level 75; same shape as 004b5260 (Meshif act 3, string 3385 MeshifMenuWest, level 40).
+// Evidence: stored into D2NpcMenuOptions row 15 (npc 210 Meshif) slot 1 by the old quest table; PUSH 0x4b = level 75; same shape as 004b5260 (Meshif act 3, string 3385 MeshifMenuWest, level 40).
 // 1.14d mac: 000cbf05
 int __stdcall NPCMENU_MeshifSailEastOptionCallback() {
     if (gNpcMenuState.pInteractionDialog) {
@@ -5945,7 +5909,7 @@ int __stdcall NPCMENU_MeshifSailEastOptionCallback() {
 }
 
 // Tyrael's "Travel to Harrogath" menu option (string 22738 Travel_To_Harrogath): frees the NPC dialog, resets hover state, closes the NPC interaction, closes UI_NPCMENU, and sends C->S 0x38 (action 0, npc GUID, level 109 Harrogath). Returns 1.
-// Evidence: stored into D2NpcMenuOptions row 21 (npc 367 Tyrael) slot 1 by NPCMENU_EnableTyraelTravelToHarrogathOption; PUSH 0x6d = level 109.
+// Evidence: stored into D2NpcMenuOptions row 21 (npc 367 Tyrael) slot 1 by the old quest table; PUSH 0x6d = level 109.
 // 1.14d mac: 000cbb31
 int __stdcall NPCMENU_TyraelTravelToHarrogathOptionCallback() {
     if (gNpcMenuState.pInteractionDialog) {
@@ -6206,24 +6170,23 @@ void __stdcall NPCMENU_HandleTradeRejected() {
     if (gNpcMenuState.bInteractingWithNpc) {
       D2UnitStrc* pNpcUnit;
       pNpcUnit = UNIT::CUnit::UNITS_FindClientSideUnit(gNpcMenuState.nCurrentInteractedNpcGUID, eD2UnitType::UNIT_MONSTER);
-      if (pNpcUnit) {
-        nNpcClass = pNpcUnit->nClassId;
-        switch (nNpcClass) {
-          case 0xf4:
-
-          case 0xf5:
-
-          case 0xf6:
-
-          case 0x109:
-
-          case 0x208:
-            NPC::D2NpcMenuOptions[0x10].nOptionsCount = 2;
-          NPC::D2NpcMenuOptions[0x11].nOptionsCount = 2;
-          NPC::D2NpcMenuOptions[0x12].nOptionsCount = 2;
-          NPC::D2NpcMenuOptions[0x13].nOptionsCount = 2;
-          NPC::D2NpcMenuOptions[0x26].nOptionsCount = 2;
+      if (pNpcUnit && NPCMENU_NpcIdentifies(pNpcUnit->nClassId)) {
+        // The identify option is done: the menu opens again without it
+        struct D2NpcMenuOptions* pRow = &NPC::D2NpcMenuOptions[NPCMENU_FindMenuIndexByNpcId(pNpcUnit)];
+        int nKeep = 0;
+        const int nOptions = pRow->nOptionsCount - 1;
+        for (int i = 0; i < nOptions && i < 7; i++) {
+          if (pRow->nOptionCallback[i] != NPCMENU_CainIdentifyOptionCallback) {
+            pRow->nOptionStringId[nKeep] = pRow->nOptionStringId[i];
+            pRow->nOptionCallback[nKeep] = pRow->nOptionCallback[i];
+            nKeep++;
+          }
         }
+        for (int i = nKeep; i < 8; i++) {
+          pRow->nOptionStringId[i] = 0;
+          pRow->nOptionCallback[i] = nullptr;
+        }
+        pRow->nOptionsCount = nKeep + 1;
       }
     }
 
@@ -6573,16 +6536,6 @@ void __fastcall NPCMENU_HandleTradePacket(D2GSPacketSrv0x2A * pPacket) {
     Sound::SOUND_PlaySound(eD2Sounds::SOUND_ITEM_METALSHIELD, nullptr, 0, 0, 0);
 }
 
-// Kashya (monstats 150) menu row 11: adds option string 3397 (NPCMenuHire, "Hire") with callback NPCMENU_BuildMercHireMenu (count 2->3). Returns 1.
-// Called from the NPC quest table (entry 2: quest 2, state flag 0, Sisters' Burial Grounds) and from NPCMENU_HandleMenuSelection when the player level is 8 or more.
-// 1.14d mac: 000cb97b
-int __stdcall NPCMENU_EnableKashyaHireOption() {
-    NPC::D2NpcMenuOptions[0xb].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0xb].nOptionCallback[1] = NPCMENU_BuildMercHireMenu;
-    NPC::D2NpcMenuOptions[0xb].nOptionStringId[1] = 0xd45;
-    return 1;
-}
-
 // bAddTradeOption: 0 removes the trade option from the NPC's menu, nonzero inserts it (before the hire option).
 // 1.14d mac: 000c90fb
 static BOOL __stdcall NPCMENU_ConfigureMenuOption(BOOL bAddTradeOption, int32_t nNpcMenuOptionId) {
@@ -6635,119 +6588,8 @@ static BOOL __stdcall NPCMENU_ConfigureMenuOption(BOOL bAddTradeOption, int32_t 
     return 1;
 }
 
-// Warriv (monstats 155) menu row 13: adds option string 3382 (WarrivMenu1b, "Go East") with callback 004b5140.
-// NPC quest table entry 0: quest 6, state flag 0 (Sisters to the Slaughter).
-// 1.14d mac: 000cb9aa
-int __stdcall NPCMENU_EnableWarrivGoEastOption() {
-    NPC::D2NpcMenuOptions[0xd].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0xd].nOptionCallback[1] = NPCMENU_WarrivGoEastOptionCallback;
-    NPC::D2NpcMenuOptions[0xd].nOptionStringId[1] = 0xd36;
-    return 1;
-}
-
-// Meshif (monstats 210) menu row 15: adds option string 3384 (MeshifMenuEast) with callback 004b51a0.
-// NPC quest table entry 1: quest 14, state flag 0 (The Seven Tombs).
-// 1.14d mac: 000cb9d9
-int __stdcall NPCMENU_EnableMeshifSailEastOption() {
-    NPC::D2NpcMenuOptions[0xf].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0xf].nOptionCallback[1] = NPCMENU_MeshifSailEastOptionCallback;
-    NPC::D2NpcMenuOptions[0xf].nOptionStringId[1] = 0xd38;
-    return 1;
-}
-
-// Qual-Kehk (monstats 515) menu row 43: adds option string 3397 (NPCMenuHire) with callback NPCMENU_BuildMercHireMenu.
-// NPC quest table entry 7: quest 36, state flag 0 (Rescue on Mount Arreat).
-// 1.14d mac: 000cbac4
-int __stdcall NPCMENU_EnableQualKehkHireOption() {
-    NPC::D2NpcMenuOptions[0x2b].nOptionsCount = 3;
-    NPC::D2NpcMenuOptions[0x2b].nOptionCallback[1] = NPCMENU_BuildMercHireMenu;
-    NPC::D2NpcMenuOptions[0x2b].nOptionStringId[1] = 0xd45;
-    return 1;
-}
-
-// Tyrael (monstats 367) menu row 21: if CLIENT_CheckExpansion, adds option string 22738 (Travel_To_Harrogath) with callback 004b5200. Always returns 1.
-// NPC quest table entry 8: quest 28, state flag 0.
-// 1.14d mac: 000cbaf3
-int __stdcall NPCMENU_EnableTyraelTravelToHarrogathOption() {
-    BOOL BVar1 = GAME::Game::CLIENT_CheckExpansion();
-    if (BVar1) {
-      NPC::D2NpcMenuOptions[0x15].nOptionsCount = 3;
-      NPC::D2NpcMenuOptions[0x15].nOptionCallback[1] = NPCMENU_TyraelTravelToHarrogathOptionCallback;
-      NPC::D2NpcMenuOptions[0x15].nOptionStringId[1] = 0x58d2;
-    }
-
-    return 1;
-}
-
 // 1.14d mac: 000c7347
 static void __stdcall NPCMENU_HandleMenuSelection(D2UnitStrc * pUnit, int32_t bReopenMenu) {
-    // Static local variables (originally global data)
-    static D2NpcQuestCallbackEntry gaNpcMenuQuestCallbackTable[9] = {
-    {
-        /* .nNpcClassId = */ 0x9b,
-        /* .nQuestId = */ 0x6,
-        /* .nQuestFlag = */ 0x0,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableWarrivGoEastOption
-    },
-    {
-        /* .nNpcClassId = */ 0xd2,
-        /* .nQuestId = */ 0xe,
-        /* .nQuestFlag = */ 0x0,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableMeshifSailEastOption
-    },
-    {
-        /* .nNpcClassId = */ 0x96,
-        /* .nQuestId = */ 0x2,
-        /* .nQuestFlag = */ 0x0,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableKashyaHireOption
-    },
-    {
-        /* .nNpcClassId = */ 0x9a,
-        /* .nQuestId = */ 0x3,
-        /* .nQuestFlag = */ 0x1,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableCharsiImbueOption
-    },
-    {
-        /* .nNpcClassId = */ 0x94,
-        /* .nQuestId = */ 0x1,
-        /* .nQuestFlag = */ 0x0,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableAkaraRespecOption
-    },
-    {
-        /* .nNpcClassId = */ 0x1ff,
-        /* .nQuestId = */ 0x23,
-        /* .nQuestFlag = */ 0x1,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableLarzukSocketOption
-    },
-    {
-        /* .nNpcClassId = */ 0x200,
-        /* .nQuestId = */ 0x26,
-        /* .nQuestFlag = */ 0x1,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableAnyaPersonalizeOption
-    },
-    {
-        /* .nNpcClassId = */ 0x203,
-        /* .nQuestId = */ 0x24,
-        /* .nQuestFlag = */ 0x0,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableQualKehkHireOption
-    },
-    {
-        /* .nNpcClassId = */ 0x16f,
-        /* .nQuestId = */ 0x1c,
-        /* .nQuestFlag = */ 0x0,
-        /* .bCheckState = */ 0x1,
-        /* .pfnCallback = */ &D2Client::UI::npcmenu::NPCMENU_EnableTyraelTravelToHarrogathOption
-    }
-}; D2_STATIC_GUARD(gaNpcMenuQuestCallbackTable, "D2Client::UI::npcmenu::NPCMENU_HandleMenuSelection::gaNpcMenuQuestCallbackTable");
-
     GAME::Game::UI_ResetInputState();
     if (!pUnit) {
       gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_NONE;
@@ -6778,34 +6620,13 @@ static void __stdcall NPCMENU_HandleMenuSelection(D2UnitStrc * pUnit, int32_t bR
     gNpcMenuState.nCurrentInteractedNpcClassId = pUnit->nClassId;
     pUnit->eUnitFlags &= ~eD2UnitFlags::UNITFLAG_TARGETABLE;
     int nNpcClassId = pUnit->nClassId;
-    NPCMENU_CheckQuestDependentCallbacks(gaNpcMenuQuestCallbackTable, nNpcClassId, gNpcMenuState.pBitBuffer, gNPCMenuSelectionPtrTable);
+    NPCMENU_ApplyNpcServices(pUnit);
     if (gNpcMenuState.nNpcSoundIndex) {
       if (gNpcMenuState.nNpcClassId) {
         Sound::SOUND_StopById(gNpcMenuState.nNpcClassId);
         gNpcMenuState.nNpcClassId = 0;
       }
       gNpcMenuState.nNpcSoundIndex = 0;
-    }
-
-    switch (static_cast<eD2MonsterClassId>((uint32_t)pUnit->nClassId)) {
-      case eD2MonsterClassId::MonsterUnitKashya:
-        if (D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_level, 0) >= 8) {
-          NPCMENU_EnableKashyaHireOption();
-        }
-        NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0xb);
-        break;
-      case eD2MonsterClassId::MonsterUnitGreiz:
-        NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 8);
-        break;
-      case eD2MonsterClassId::MonsterUnitAsheara:
-        NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0x18);
-        break;
-      case eD2MonsterClassId::MonsterUnitTyrael:
-        NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0x15);
-        break;
-      case eD2MonsterClassId::MonsterUnitQualkehk:
-        NPCMENU_ConfigureMenuOption(nMercNameId != 0xffff, 0x2b);
-        break;
     }
 
     if (!ui::SetUIFlag(eD2UIvars::UI_NPCMENU, eD2UIvarsSetType::UI_SET, 0)) {
@@ -6932,7 +6753,8 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
       }
 
       nMenuIndex = NPCMENU_FindMenuIndexByNpcId(pNpcUnit);
-      if (!nReason || !nScrollState) {
+      // Dismissing the quest dialogue, by a click or a key as well as by letting it finish, leads on to the NPC's menu.
+      {
         bIsSideNpc = inline_NPC_IsInteractableSideNpc(gNpcMenuState.nCurrentInteractedNpcClassId);
         if (!bIsSideNpc && nMenuIndex >= 0) {
           pNpcUnit = GetInteractedUnit();
@@ -6988,7 +6810,7 @@ int __stdcall NPCMENU_TalkOptionCallback() {
     return 1;
 }
 
-// Akara's "Reset Stat/Skill Points" option callback (stored by NPCMENU_EnableAkaraRespecOption, row 0 slot 2). If the interacted NPC still exists: frees the NPC dialog, CheckSpeachVersusInteractedUnit, then opens the respec confirmation dialog (NPCMENU_ShowNpcActionConfirmDialog(11168), an OK/Cancel dialog builder) and returns 1.
+// Akara's "Reset Stat/Skill Points" option callback (added to Akara's menu by NPCMENU_ApplyNpcServices when Npc.txt asks for Respec). If the interacted NPC still exists: frees the NPC dialog, CheckSpeachVersusInteractedUnit, then opens the respec confirmation dialog (NPCMENU_ShowNpcActionConfirmDialog(11168), an OK/Cancel dialog builder) and returns 1.
 // Otherwise closes the NPC interaction, clears UI_NPCMENU and returns 0.
 // 1.14d mac: 000cbbf0
 int __stdcall NPCMENU_AkaraRespecOptionCallback() {
@@ -7006,16 +6828,6 @@ int __stdcall NPCMENU_AkaraRespecOptionCallback() {
     gNpcMenuState.eNpcUiState = eD2NpcUiState::NPCUI_MENU;
     CheckSpeachVersusInteractedUnit();
     NPCMENU_ShowNpcActionConfirmDialog(0x2ba0);
-    return 1;
-}
-
-// Akara (monstats 148) menu row 0: adds option string 11168 (respec) with callback NPCMENU_AkaraRespecOptionCallback.
-// NPC quest table entry 4: quest 1, state flag 0 (Den of Evil).
-// 1.14d mac: 000cba37
-int __stdcall NPCMENU_EnableAkaraRespecOption() {
-    NPC::D2NpcMenuOptions[0].nOptionsCount = 4;
-    NPC::D2NpcMenuOptions[0].nOptionCallback[2] = NPCMENU_AkaraRespecOptionCallback;
-    NPC::D2NpcMenuOptions[0].nOptionStringId[2] = 0x2ba0;
     return 1;
 }
 
@@ -7051,7 +6863,6 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     UNIT::CUnit::CUNIT_IterateMissilesWithCallback((fnUnitIterCallback)NPCMENU_ValidateNpcForShop);
     pNpcUnit->eUnitFlags |= eD2UnitFlags::UNITFLAG_TARGETABLE;
     D2Common::QuestRecord::ReadQuestRecordFromBuffer(gNpcMenuState.pBitBuffer, pQuestBuffer, 0x60, 0);
-    NPCMENU_InitializeMenuOptions();
     GAME::Msg::NET_D2GS_CLIENT_Send_INT_INT(0x2f, (uint32_t)nUpdateType, nUnitGUID);
     GAME::Game::UI_ResetInputState();
     if (gNpcMenuState.bInitialized != '\0') {
@@ -7068,14 +6879,6 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     }
 
     nMessage = D2Common::Text::OVERHEAD_GetMessageType0(pOverheadTextPtr, 0);
-    {
-      // TEMP TRACE (remove): the first spoken line the client got for the NPC it opened.
-      FILE* pTrace = fopen("quest_trace.txt", "a");
-      if (pTrace) {
-        fprintf(pTrace, "client: npc %d first line %d (0xffff for none)\n", (int)pNpcUnit->nClassId, (int)nMessage);
-        fclose(pTrace);
-      }
-    }
     nLine = pNpcUnit->nClassId;
     bMonInteractFlag = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetFlagsByBitOffset(nLine, interact);
     if (bMonInteractFlag && nLine != 0x219 && nLine != 0x21a && nLine != 0x21b && nLine != 0x20f) {
@@ -7163,10 +6966,6 @@ static void * keep_004b17e0 = (0 ? (NPCMENU_SetShopOwnerUnit(*(D2UnitStrc * *)0)
 static void * keep_004b17f0 = (0 ? (NPCMENU_SetShopOpened(*(short *)0), (void *)0) : (void *)0);
 static void * keep_004b1800 = (0 ? (NPCMENU_IsMessageUnhandled(*(uint16_t *)0), (void *)0) : (void *)0);
 static void * keep_004b1f60 = (0 ? (NPCMENU_IsItemIdentified(*(D2UnitStrc * *)0), (void *)0) : (void *)0);
-static void * keep_004b21c0 = (0 ? (NPCMENU_RemoveRowOptionSlot2(*(int *)0), (void *)0) : (void *)0);
-static void * keep_004b21e0 = (0 ? (NPCMENU_RemoveRowOptionSlot3(*(int *)0), (void *)0) : (void *)0);
-static void * keep_004b2200 = (0 ? (NPCMENU_RemoveRowOptionSlot4(*(int *)0), (void *)0) : (void *)0);
-static void * keep_004b2220 = (0 ? (NPCMENU_EnableCainIdentifyOption(*(int *)0), (void *)0) : (void *)0);
 static void * keep_004b15f0 = (0 ? (((UnicodeChar *)0)->toLower(), (void *)0) : (void *)0);
 
 } // namespace D2Client::UI::npcmenu

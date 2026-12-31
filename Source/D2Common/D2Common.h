@@ -6914,6 +6914,23 @@ struct D2NpcTxt {
     /* 0x34 */ int questrepmult[3]; // columns questrepmult A/B/C
     /* 0x40 */ int maxBuy[3];
     /* 0x4C */ int nVendor; // row of Vendors.txt, -1 for none
+    /* 0x50 */ int bHire; // the menu offers hiring a mercenary
+    /* 0x54 */ int nHireMinLevel; // the hire option also opens at this player level, whatever the quest gate says (0 = no such rule)
+    /* 0x58 */ int bResurrect; // the menu offers resurrecting a dead mercenary
+    /* 0x5C */ int bIdentify;
+    /* 0x60 */ int bImbue;
+    /* 0x64 */ int bSocket;
+    /* 0x68 */ int bPersonalize;
+    /* 0x6C */ int bRespec;
+    /* 0x70 */ int nTravelLevel; // eD2LevelId the travel option takes the player to, 0 = no travel option
+    /* 0x74 */ char szHireQuest[0x40]; // quest gates: see QUESTBITS_GateOpen
+    /* 0xB4 */ char szIdentifyQuest[0x40];
+    /* 0xF4 */ char szImbueQuest[0x40];
+    /* 0x134 */ char szSocketQuest[0x40];
+    /* 0x174 */ char szPersonalizeQuest[0x40];
+    /* 0x1B4 */ char szRespecQuest[0x40];
+    /* 0x1F4 */ char szTravelQuest[0x40];
+    /* 0x234 */ char szTravelText[0x40]; // key of redivivus.tbl
 };
 #endif // D2_DEFINED_D2NpcTxt
 #ifndef D2_DEFINED_D2ObjModeTxt

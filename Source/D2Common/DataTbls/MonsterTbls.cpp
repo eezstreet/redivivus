@@ -1509,7 +1509,7 @@ D2HirelingTxt * __stdcall GetHirelingDataTable(int32_t nVersion, int32_t nAct, i
 
 // Loads and compiles the npc.txt data table (vendor pricing). Builds a D2BinFieldInputStrc field-definition array (npc name linked to MonStats, sell/buy/rep mult, questflag A/B/C, per-quest sell/buy/rep multipliers, and max buy gold per difficulty) and passes it to DataTbls::CompileTxt with row size 0x4C, storing the result into sgtDataTable.pTxtNpc and the row count into sgtDataTable.nTxtNpcSize. Allocates from the supplied D2PoolManagerStrc. Called once during data-table init.
 void __fastcall TXT_AllocTxt_npc(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc aNpcFieldDefs[21] = {
+    D2BinFieldInputStrc aNpcFieldDefs[38] = {
       {"npc", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0, &sgtDataTable.pTxtMonStatsLink},
       {"sell mult", eD2BinFieldInputType::FIELDTYPE_INT, 0, 4, 0},
       {"buy mult", eD2BinFieldInputType::FIELDTYPE_INT, 0, 8, 0},
@@ -1530,9 +1530,26 @@ void __fastcall TXT_AllocTxt_npc(D2PoolManagerStrc * pMemory) {
       {"max buy (N)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x44, 0},
       {"max buy (H)", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x48, 0},
       {"Vendor", eD2BinFieldInputType::FIELDTYPE_NAME_INT, 0, 0x4c, D2Common::Vendors::GetVendorsLink()}, //@ The row of Vendors.txt that says what the NPC sells and whether it repairs or gambles. Empty = the NPC is not a vendor. | ref vendors.Vendor
+      {"Hire", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x50, 0}, //@ 1 = the menu offers hiring a mercenary.
+      {"HireMinLevel", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x54, 0}, //@ The hire option also opens once the player reaches this level, whatever HireQuest says. 0 = no such rule.
+      {"Resurrect", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x58, 0}, //@ 1 = the menu offers resurrecting a dead mercenary of the player.
+      {"Identify", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x5c, 0}, //@ 1 = the menu offers identifying items.
+      {"Imbue", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x60, 0}, //@ 1 = the menu offers imbuing an item.
+      {"Socket", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x64, 0}, //@ 1 = the menu offers adding sockets to an item.
+      {"Personalize", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x68, 0}, //@ 1 = the menu offers personalizing an item.
+      {"Respec", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x6c, 0}, //@ 1 = the menu offers the free respec of the player.
+      {"TravelLevel", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x70, 0}, //@ The row of Levels.txt (the level index) the travel option takes the player to. 0 = the NPC has no travel option.
+      {"HireQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x74, 0}, //@ The gate of the hire option: the key of a quest that must be finished. Add ":started" to open it once the quest started, or ":active" while it goes on. Empty = always open.
+      {"IdentifyQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0xb4, 0}, //@ The gate of the identify option (see HireQuest).
+      {"ImbueQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0xf4, 0}, //@ The gate of the imbue option (see HireQuest).
+      {"SocketQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x134, 0}, //@ The gate of the socket option (see HireQuest).
+      {"PersonalizeQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x174, 0}, //@ The gate of the personalize option (see HireQuest).
+      {"RespecQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x1b4, 0}, //@ The gate of the respec option (see HireQuest).
+      {"TravelQuest", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x1f4, 0}, //@ The gate of the travel option (see HireQuest).
+      {"TravelText", eD2BinFieldInputType::FIELDTYPE_ASCII, 0x3f, 0x234, 0}, //@ The key of redivivus.tbl (or string.tbl) with the text of the travel option.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    sgtDataTable.pTxtNpc = (D2NpcTxt*)DataTbls::CompileTxt(pMemory, "npc", aNpcFieldDefs, &sgtDataTable.nTxtNpcSize, 0x50);
+    sgtDataTable.pTxtNpc = (D2NpcTxt*)DataTbls::CompileTxt(pMemory, "npc", aNpcFieldDefs, &sgtDataTable.nTxtNpcSize, sizeof(D2NpcTxt));
 }
 
 // 1.14d mac: 00149afd

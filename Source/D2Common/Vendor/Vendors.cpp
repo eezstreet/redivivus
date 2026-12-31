@@ -87,6 +87,10 @@ D2VendorsTxt * __stdcall GetVendorLine(int32_t nVendor) {
     return &sgpTxtVendors[nVendor];
 }
 
+D2NpcTxt * __stdcall GetNpcLine(int32_t nMonsterClass) {
+    return D2Common::DATATBLS::MonsterTbls::TXT_npc_GetLine(nMonsterClass);
+}
+
 int32_t __stdcall GetVendorOfNpc(int32_t nMonsterClass) {
     const D2NpcTxt* pNpcTxt = D2Common::DATATBLS::MonsterTbls::TXT_npc_GetLine(nMonsterClass);
     if (!pNpcTxt || pNpcTxt->nVendor < 0 || pNpcTxt->nVendor >= nTxtVendorsSize) {

@@ -1,19 +1,32 @@
-npc	buy mult	sell mult	rep mult	questflag A	questbuymult A	questsellmult A	questrepmult A	questflag B	questbuymult B	questsellmult B	questrepmult B	questflag C	questbuymult C	questsellmult C	questrepmult C	max buy	max buy (N)	max buy (H)	Vendor
-gheed	512	1088	128	4	1024	922	1024									5000	30000	35000	Gheed
-charsi	512	960	128	4	1024	922	1024									5000	30000	35000	Charsi
-akara	512	1024	128	4	1024	922	1024									5000	30000	35000	Akara
-lysander	512	1024	128	9	1024	922	1024									10000	30000	35000	Lysander
-drognan	512	1024	128	9	1024	922	1024									10000	30000	35000	Drognan
-elzix	512	1024	128	9	1024	922	1024									10000	30000	35000	Elzix
-fara	512	1024	128	9	1024	922	1024									10000	30000	35000	Fara
-hratli	512	1024	128	17	1024	922	1024									15000	30000	35000	Hralti
-alkor	512	1024	128	17	1024	922	1024									15000	30000	35000	Alkor
-ormus	512	1024	128	17	1024	922	1024									15000	30000	35000	Ormus
-asheara	512	1024	128	17	1024	922	1024									15000	30000	35000	Asheara
-jamella	512	1024	128	41	1024	922	1024									20000	30000	35000	Jamella
-halbu	512	1024	128	41	1024	922	1024									20000	30000	35000	Halbu
-malah	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Malah
-drehya	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Drehya
-larzuk	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Larzuk
-nihlathak	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Nihlathak
-watchnpc	512	1088	128	4	1024	922	1024									5000	30000	35000	Lookout
+npc	buy mult	sell mult	rep mult	questflag A	questbuymult A	questsellmult A	questrepmult A	questflag B	questbuymult B	questsellmult B	questrepmult B	questflag C	questbuymult C	questsellmult C	questrepmult C	max buy	max buy (N)	max buy (H)	Vendor	Hire	HireMinLevel	Resurrect	Identify	Imbue	Socket	Personalize	Respec	TravelLevel	HireQuest	IdentifyQuest	ImbueQuest	SocketQuest	PersonalizeQuest	RespecQuest	TravelQuest	TravelText
+gheed	512	1088	128	4	1024	922	1024									5000	30000	35000	Gheed																	
+charsi	512	960	128	4	1024	922	1024									5000	30000	35000	Charsi					1							a1.tools_of_the_trade					
+akara	512	1024	128	4	1024	922	1024									5000	30000	35000	Akara								1							a1.free_respec:active		
+lysander	512	1024	128	9	1024	922	1024									10000	30000	35000	Lysander																	
+drognan	512	1024	128	9	1024	922	1024									10000	30000	35000	Drognan																	
+elzix	512	1024	128	9	1024	922	1024									10000	30000	35000	Elzix																	
+fara	512	1024	128	9	1024	922	1024									10000	30000	35000	Fara																	
+hratli	512	1024	128	17	1024	922	1024									15000	30000	35000	Hralti																	
+alkor	512	1024	128	17	1024	922	1024									15000	30000	35000	Alkor																	
+ormus	512	1024	128	17	1024	922	1024									15000	30000	35000	Ormus																	
+asheara	512	1024	128	17	1024	922	1024									15000	30000	35000	Asheara	1		1														
+jamella	512	1024	128	41	1024	922	1024									20000	30000	35000	Jamella																	
+halbu	512	1024	128	41	1024	922	1024									20000	30000	35000	Halbu																	
+malah	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Malah																	
+drehya	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Drehya							1							a5.betrayal_of_harrogath			
+larzuk	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Larzuk						1							a5.siege_on_harrogath				
+nihlathak	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Nihlathak																	
+watchnpc	512	1088	128	4	1024	922	1024									5000	30000	35000	Lookout																	
+kashya																				1	8	1							a1.sisters_burial_grounds							
+greiz																				1		1														
+qual-kehk																				1		1							a5.rescue_on_mount_arreat							
+tyrael2																						1						109							a4.terrors_end	Travel_To_Harrogath
+cain2																							1													
+cain3																							1													
+cain4																							1													
+cain5																							1													
+cain6																							1													
+warriv1																												40							a1.sisters_to_the_slaughter	WarrivMenu1b
+warriv2																												1								WarrivMenu1c
+meshif1																												75							a2.the_seven_tombs	MeshifMenuEast
+meshif2																												40								MeshifMenuWest

@@ -39,9 +39,9 @@ struct D2SpeechBankStrc;
 D2_PACKED_BEGIN struct __attribute__((packed)) D2NpcMenuOptions {
     /* 0x00 */ int nNpcId;
     /* 0x04 */ int nOptionsCount;
-    /* 0x08 */ short nOptionStringId[5];
-    /* 0x12 */ D2NpcMenuOptionFunc nOptionCallback[5];
-    /* 0x26 */ uint8_t bEnabled;
+    /* 0x08 */ short nOptionStringId[8];
+    /* 0x18 */ D2NpcMenuOptionFunc nOptionCallback[8];
+    /* 0x38 */ uint8_t bEnabled;
 }; D2_PACKED_END
 
 #endif // D2_DEFINED_D2NpcMenuOptions
@@ -102,11 +102,10 @@ BOOL __stdcall CheckSpeachVersusInteractedUnit();
 int __stdcall NPCMENU_EmptyDialogDrawHandler();
 int __stdcall NPCMENU_RequestMercResurrect();
 void __stdcall NPCMENU_HireMerc();
-// Cain's "Identify Items" (4020 NPCIdentify1) option callback: slot 1 of the Cain rows 16, 17, 18, 19 and 38 (cain2, cain5, cain3, cain4, cain6); installed by NPCMENU_InitializeMenuOptions and NPCMENU_EnableCainIdentifyOption.
+// Cain's "Identify Items" (4020 NPCIdentify1) option callback: slot 1 of the Cain rows 16, 17, 18, 19 and 38 (cain2, cain5, cain3, cain4, cain6); added by NPCMENU_ApplyNpcServices.
 // Halts if the transaction-wait dialog (gpNpcHireMercDialog) is already open. Otherwise opens it with 3353 "Waiting for confirmation of transaction...", sets a 60 s deadline, NPC UI state 10, gnNpcMenuTransactionType = 4, and sends C->S 0x34 (NPC GUID) = identify all items. Returns 1.
 int __stdcall NPCMENU_CainIdentifyOptionCallback();
 void __stdcall NPCMENU_CloseAllDialogs();
-void __stdcall NPCMENU_InitializeMenuOptions();
 void __fastcall SubmitItem(DWORD dwItemId);
 void __fastcall NPCMENU_ValidateNpcForShop(struct D2UnitStrc * pUnit);
 void __stdcall NPCMENU_Initialize();
@@ -147,17 +146,8 @@ int __stdcall NPCMENU_GetCurrentShopMode();
 // Reads 12 word NPC class ids from the packet at +2. For each id below the MonStats count, sets bUpdated = 1 on every D2NPCSpeech entry with that nNpcID. Nothing in it is about trade or money.
 void __fastcall NPCMENU_MarkNpcSpeechesUpdated(struct D2GSPacketSrv0x91 * pBytes);
 // Shared callback of the Imbue (Charsi, string 4017), Add Sockets (Larzuk, 22748) and Personalize (Anya, 22749) menu options: frees the NPC dialog, closes UI_NPCMENU, resets the cursor and hover state, sets the NPC UI state to 7 and gnNpcMenuTransactionType to 0, then opens the cube-style item panel for the current NPC (UI_OpenHoradricCubeWithNpcInteraction(nCurrentInteractedNpcGUID)). Returns 1.
-// Evidence: the only 3 references are the NPCMENU_Enable{CharsiImbue,LarzukSocket,AnyaPersonalize}Option stores; which service runs is chosen by the NPC, not here.
+// Evidence: the options are added by NPCMENU_ApplyNpcServices from the Imbue, Socket and Personalize columns of Npc.txt; which service runs is chosen by the NPC, not here.
 int __stdcall NPCMENU_ItemServiceOptionCallback();
-// Charsi (monstats 154) menu row 3: adds option string 4017 (Upgrade, "Imbue") with the item-service callback 004b35b0.
-// NPC quest table entry 3: quest 3, state flag 1 (Tools of the Trade).
-int __stdcall NPCMENU_EnableCharsiImbueOption();
-// Larzuk (monstats 511) menu row 39: adds option string 22748 (Addsocketsui) with the item-service callback 004b35b0.
-// NPC quest table entry 5: quest 35, state flag 1 (Siege on Harrogath).
-int __stdcall NPCMENU_EnableLarzukSocketOption();
-// Anya (monstats 512) menu row 41: adds option string 22749 (Personalizeui) with the item-service callback 004b35b0.
-// NPC quest table entry 6: quest 38, state flag 1 (Betrayal of Harrogath).
-int __stdcall NPCMENU_EnableAnyaPersonalizeOption();
 // Resets the NPC interaction state for the NPC with GUID nNpcGuid: finds the client-side monster unit, clears the mercenary hire list and the NPC's hire inventory (MERC_ClearHireInventory), and stops the NPC sound if one is playing (SOUND_StopById), clearing gnNpcMenuNpcClassId and gnNpcMenuNpcSoundIndex.
 // Called when an NPC dialog or interaction ends (TEXT_ShowNpcDialog, TEXT_DrawMessageLogAndOverhead, NPCMENU_HandleMenuSelection, UI_HandleNpcInteractionPacket).
 void __fastcall NPCMENU_ClearHireListAndStopNpcSound(int32_t nNpcGuid);
@@ -202,13 +192,13 @@ void __stdcall NPCMENU_OpenInteractionDialog();
 void __stdcall NPCMENU_ShowMainMenuDialog();
 void __stdcall NPCMENU_OpenInteraction(struct D2UnitStrc * pUnit);
 // Warriv's "Go East" menu option (string 3382 WarrivMenu1b): frees the NPC dialog, resets hover state, closes the NPC interaction, closes UI_NPCMENU, and sends C->S 0x38 (action 0, npc GUID, level 40 Lut Gholein). Returns 1.
-// Evidence: stored into D2NpcMenuOptions row 13 (npc 155 Warriv) slot 1 by NPCMENU_EnableWarrivGoEastOption; PUSH 0x28 = level 40; same shape as 004b52c0 (Warriv act 2, string 3383 WarrivMenu1c, level 1).
+// Evidence: stored into D2NpcMenuOptions row 13 (npc 155 Warriv) slot 1 by the old quest table; PUSH 0x28 = level 40; same shape as 004b52c0 (Warriv act 2, string 3383 WarrivMenu1c, level 1).
 int __stdcall NPCMENU_WarrivGoEastOptionCallback();
 // Meshif's "Sail East" menu option (string 3384 MeshifMenuEast): frees the NPC dialog, resets hover state, closes the NPC interaction, closes UI_NPCMENU, and sends C->S 0x38 (action 0, npc GUID, level 75 Kurast Docks). Returns 1.
-// Evidence: stored into D2NpcMenuOptions row 15 (npc 210 Meshif) slot 1 by NPCMENU_EnableMeshifSailEastOption; PUSH 0x4b = level 75; same shape as 004b5260 (Meshif act 3, string 3385 MeshifMenuWest, level 40).
+// Evidence: stored into D2NpcMenuOptions row 15 (npc 210 Meshif) slot 1 by the old quest table; PUSH 0x4b = level 75; same shape as 004b5260 (Meshif act 3, string 3385 MeshifMenuWest, level 40).
 int __stdcall NPCMENU_MeshifSailEastOptionCallback();
 // Tyrael's "Travel to Harrogath" menu option (string 22738 Travel_To_Harrogath): frees the NPC dialog, resets hover state, closes the NPC interaction, closes UI_NPCMENU, and sends C->S 0x38 (action 0, npc GUID, level 109 Harrogath). Returns 1.
-// Evidence: stored into D2NpcMenuOptions row 21 (npc 367 Tyrael) slot 1 by NPCMENU_EnableTyraelTravelToHarrogathOption; PUSH 0x6d = level 109.
+// Evidence: stored into D2NpcMenuOptions row 21 (npc 367 Tyrael) slot 1 by the old quest table; PUSH 0x6d = level 109.
 int __stdcall NPCMENU_TyraelTravelToHarrogathOptionCallback();
 // Meshif's (Act 3, monstats 264 meshif2) "sail west" (3385 MeshifMenuWest) option callback: D2NpcMenuOptions row 30, slot 1.
 // Frees the NPC interaction dialog, resets the NPC UI state, closes the NPC interaction and the NPC menu UI flag, then sends C->S 0x38 (action 0, NPC GUID, level 40 = Lut Gholein) to travel. Returns 1.
@@ -237,21 +227,6 @@ int __stdcall NPCMENU_ReopenTalkDialog();
 int __stdcall NPCMENU_MercListDrawCallback();
 int __stdcall NPCMENU_BuildMercHireMenu();
 void __fastcall NPCMENU_HandleTradePacket(struct D2GSPacketSrv0x2A * pPacket);
-// Kashya (monstats 150) menu row 11: adds option string 3397 (NPCMenuHire, "Hire") with callback NPCMENU_BuildMercHireMenu (count 2->3). Returns 1.
-// Called from the NPC quest table (entry 2: quest 2, state flag 0, Sisters' Burial Grounds) and from NPCMENU_HandleMenuSelection when the player level is 8 or more.
-int __stdcall NPCMENU_EnableKashyaHireOption();
-// Warriv (monstats 155) menu row 13: adds option string 3382 (WarrivMenu1b, "Go East") with callback 004b5140.
-// NPC quest table entry 0: quest 6, state flag 0 (Sisters to the Slaughter).
-int __stdcall NPCMENU_EnableWarrivGoEastOption();
-// Meshif (monstats 210) menu row 15: adds option string 3384 (MeshifMenuEast) with callback 004b51a0.
-// NPC quest table entry 1: quest 14, state flag 0 (The Seven Tombs).
-int __stdcall NPCMENU_EnableMeshifSailEastOption();
-// Qual-Kehk (monstats 515) menu row 43: adds option string 3397 (NPCMenuHire) with callback NPCMENU_BuildMercHireMenu.
-// NPC quest table entry 7: quest 36, state flag 0 (Rescue on Mount Arreat).
-int __stdcall NPCMENU_EnableQualKehkHireOption();
-// Tyrael (monstats 367) menu row 21: if CLIENT_CheckExpansion, adds option string 22738 (Travel_To_Harrogath) with callback 004b5200. Always returns 1.
-// NPC quest table entry 8: quest 28, state flag 0.
-int __stdcall NPCMENU_EnableTyraelTravelToHarrogathOption();
 void __fastcall SetPlayersMercInfo(uint16_t wMercNameId, int32_t nReviveCost);
 void __stdcall NPCMENU_RefreshMenuDialog();
 int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int32_t nScrollState);
@@ -259,12 +234,9 @@ int __fastcall NPCMENU_OnScrollComplete(void * pUserParam, int32_t nReason, int3
 // If the player is interacting with an NPC that still exists: frees the interaction dialog, sets the NPC UI state to 1, picks the NPC's D2NPCSpeech entry (CheckSpeachVersusInteractedUnit), stores it in g_nNpcTradeMenuState and opens the talk dialog (NPCMENU_ShowTalkDialog(3381, speech index)). Returns 1.
 // Otherwise closes the interaction and returns 0. Sends no packet.
 int __stdcall NPCMENU_TalkOptionCallback();
-// Akara's "Reset Stat/Skill Points" option callback (stored by NPCMENU_EnableAkaraRespecOption, row 0 slot 2). If the interacted NPC still exists: frees the NPC dialog, CheckSpeachVersusInteractedUnit, then opens the respec confirmation dialog (NPCMENU_ShowNpcActionConfirmDialog(11168), an OK/Cancel dialog builder) and returns 1.
+// Akara's "Reset Stat/Skill Points" option callback (added to Akara's menu by NPCMENU_ApplyNpcServices when Npc.txt asks for Respec). If the interacted NPC still exists: frees the NPC dialog, CheckSpeachVersusInteractedUnit, then opens the respec confirmation dialog (NPCMENU_ShowNpcActionConfirmDialog(11168), an OK/Cancel dialog builder) and returns 1.
 // Otherwise closes the NPC interaction, clears UI_NPCMENU and returns 0.
 int __stdcall NPCMENU_AkaraRespecOptionCallback();
-// Akara (monstats 148) menu row 0: adds option string 11168 (respec) with callback NPCMENU_AkaraRespecOptionCallback.
-// NPC quest table entry 4: quest 1, state flag 0 (Den of Evil).
-int __stdcall NPCMENU_EnableAkaraRespecOption();
 void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnitGUID, char * pQuestBuffer, uint8_t nActionType);
 void StaticInit_gNpcMenuConfirmDialogStrings();
 #endif // D2_MODULE_D2Client

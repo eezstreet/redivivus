@@ -52,12 +52,6 @@ void QUESTNPC_AddDialog(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pNp
         for (int32_t i = 0; pState && i < pState->nNumDialog; i++) {
             if (pState->aDialog[i].nNpc == nClass) {
                 D2Common::Text::AddNewGossipText(pText, pState->aDialog[i].nString, pState->aDialog[i].nKind);
-                // TEMP TRACE (remove): which quest lines the server hands the NPC menu.
-                FILE* pTrace = fopen("quest_trace.txt", "a");
-                if (pTrace) {
-                    fprintf(pTrace, "server: npc %d quest %s line %d string %d kind %d\n", nClass, pDef->szKey, i, pState->aDialog[i].nString, pState->aDialog[i].nKind);
-                    fclose(pTrace);
-                }
             }
         }
     }

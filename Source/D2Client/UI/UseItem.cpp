@@ -1,3 +1,4 @@
+#include "Source/D2Common/Vendor/Vendors.h"
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/UseItem.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
@@ -67,6 +68,12 @@ D2NpcCashTabStrc gaNpcCashTabs[2] = {
         /* .bVisible = */ 0x0
     }
 }; D2_GLOBAL_GUARD(gaNpcCashTabs, "gaNpcCashTabs");
+
+// Whether the NPC offers socketing (1) or personalizing (2), by its row of Npc.txt.
+static int UseItem_NpcHas(int32_t nClassId, int32_t nService) {
+    const D2NpcTxt* pNpcTxt = D2Common::Vendors::GetNpcLine(nClassId);
+    return pNpcTxt && (nService == 1 ? pNpcTxt->bSocket : pNpcTxt->bPersonalize);
+}
 
 namespace D2Client::UI::UseItem {
 
@@ -234,9 +241,9 @@ void __stdcall TEXT_DrawCashDisplay() {
                 nStringId = 0xd49;
               }
 
-              if (npcmenu::GetInteractedUnitClassId() == eD2MonsterClassId::MonsterUnitLarzuk) {
+              if (UseItem_NpcHas(npcmenu::GetInteractedUnitClassId(), 1)) {
                 nStringId = 0x58dc;
-              } else if (npcmenu::GetInteractedUnitClassId() == eD2MonsterClassId::MonsterUnitDrehya1) {
+              } else if (UseItem_NpcHas(npcmenu::GetInteractedUnitClassId(), 2)) {
                 nStringId = 0x58dd;
               }
             }
@@ -251,9 +258,9 @@ void __stdcall TEXT_DrawCashDisplay() {
 
       if (nHoradricCubeUIState == 1) {
         uint16_t nStringId = 0x275c;
-        if (npcmenu::GetInteractedUnitClassId() == eD2MonsterClassId::MonsterUnitLarzuk) {
+        if (UseItem_NpcHas(npcmenu::GetInteractedUnitClassId(), 1)) {
           nStringId = 0x58de;
-        } else if (npcmenu::GetInteractedUnitClassId() == eD2MonsterClassId::MonsterUnitDrehya1) {
+        } else if (UseItem_NpcHas(npcmenu::GetInteractedUnitClassId(), 2)) {
           nStringId = 0x58db;
         }
 

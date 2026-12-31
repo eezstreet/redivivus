@@ -2392,7 +2392,14 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       bSingleInteract = TRUE;
     }
 
+    const D2VendorsTxt* pNpcVendor = D2Common::Vendors::GetVendorLine(D2Common::Vendors::GetVendorOfNpc(nNpcClassId));
     if (pQState == eD2QuestState::QUESTSTATE_RewardAwaits) {
+      if (pNpcVendor) {
+        D2Game::Monster::MonsterAI::NpcState_MoveState1To2(pNpc, pUnit);
+        SUNITNPC_HandleTradeAction(pGame, pUnit, pNpc, (D2ClientStrc*)(intptr_t)bSingleInteract, 0);
+        return 0;
+      }
+
       switch ((uint32_t)pNpc->nClassId) {
         case 0x93:
         case 0x94:
@@ -2418,6 +2425,12 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
     }
 
     if (pQState == eD2QuestState::QUESTSTATE_Step0x02) {
+      if (pNpcVendor && pNpcVendor->bGamble) {
+        D2Game::Monster::MonsterAI::NpcState_MoveState1To2(pNpc, pUnit);
+        SUNITNPC_HandleTradeAction(pGame, pUnit, pNpc, (D2ClientStrc*)(intptr_t)bSingleInteract, 1);
+        return 0;
+      }
+
       switch ((uint32_t)pNpc->nClassId) {
         case 0x93:
         case 0xc7:

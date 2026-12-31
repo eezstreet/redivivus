@@ -82,6 +82,31 @@ LevelName	TileName	Style	StartSequence	EndSequence	Type1	Cel1	Type2	Cel2	Type2	C
 1 Town	wr	0	21	21	wgn3_wl020	424		-1		-1		-1
 1 Town	co	6	7	7	Stash_Box	319		-1		-1		-1
 1 Town	wr	0	24	24	cart_wr024	425		-1		-1		-1
+1 Wilderness	co	7	10	10	akara_c10	400		-1		-1		-1
+1 Wilderness	co	7	11	11	akara_c11	401		-1		-1		-1
+1 Wilderness	co	7	12	12	akara_c12	402		-1		-1		-1
+1 Wilderness	co	7	13	13	cmlwgn_c13	403		-1		-1		-1
+1 Wilderness	co	7	14	14	cmlwgn_c14	404		-1		-1		-1
+1 Wilderness	co	6	5	5	wgnw_c65	406		-1		-1		-1
+1 Wilderness	wtll	0	3	3	XXwgnt_wl040	407		-1		-1		-1
+1 Wilderness	wl	0	38	38	wgnt_wl038	408		-1		-1		-1
+1 Wilderness	wr	0	42	42	wgnt_wr031	409		-1		-1		-1
+1 Wilderness	wl	0	30	30	wgn1_wl030	410		-1		-1		-1
+1 Wilderness	wl	0	28	28	wgn1_wl028	411		-1		-1		-1
+1 Wilderness	wl	0	26	26	wgn1_wl026	412		-1		-1		-1
+1 Wilderness	wr	0	27	27	wgn2_wr027	415		-1		-1		-1
+1 Wilderness	wr	0	29	29	wgn2_wr029	416		-1		-1		-1
+1 Wilderness	wr	0	40	40	tntsm_wr040	413		-1		-1		-1
+1 Wilderness	wl	0	43	43	tntsm_wl043	414		-1		-1		-1
+1 Wilderness	wr	0	33	33	tntlrg_wr033	417		-1		-1		-1
+1 Wilderness	wl	0	36	36	tntlrg_wl036	418		-1		-1		-1
+1 Wilderness	wl	0	34	34	tntlrg_wl034	419		-1		-1		-1
+1 Wilderness	wr	0	36	36	smthy_wr036	420		-1		-1		-1
+1 Wilderness	wr	0	38	38	smthy_wr038	421		-1		-1		-1
+1 Wilderness	wr	0	19	19	wgn3_wr021	423		-1		-1		-1
+1 Wilderness	wr	0	21	21	wgn3_wl020	424		-1		-1		-1
+1 Wilderness	co	6	7	7	Stash_Box	319		-1		-1		-1
+1 Wilderness	wr	0	24	24	cart_wr024	425		-1		-1		-1
 1 Wilderness	wr	0	4	4	Stn_WR a	11		-1		-1		-1
 1 Wilderness	wr	0	5	5	Stn_L R E	18		-1		-1		-1
 1 Wilderness	wr	0	6	6	Stn_U R E	10		-1		-1		-1

@@ -1,4 +1,5 @@
 #include "Source/D2Client/UI/UiLayout.h"
+#include "Source/D2Common/Waypoints.h"
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2Client/UI/QuestView.h"
 #include "Source/D2CMP/D2CMP.h"
@@ -4939,7 +4940,13 @@ void __fastcall DRAW_UnitUnderMouse(D2UnitStrc * pUnit) {
           D2Lang::Unicode::UNISYS::STRING_CopyWideString(wszLine, pwszObjectName);
           D2Lang::Unicode::UNISYS::AppendToBuffer(wszLine, D2Lang::StrTable::strtable::GetLocaleString(0xf9b));
           D2Lang::Unicode::UNISYS::AppendToBuffer(wszLine, D2Lang::StrTable::strtable::GetLocaleString(0xf9e));
-          D2Lang::Unicode::UNISYS::AppendToBuffer(wszLine, D2Lang::StrTable::strtable::STRTABLE_GetStringByKey((uint8_t*)pLevelsTxt->LevelName));
+          // The name Waypoints.txt gives the waypoint, otherwise the name of its level
+          const char* szWaypointName = pLevelsTxt->LevelName;
+          const D2WaypointsTxt* pWaypointTxt = D2Common::Waypoints::GetWaypointLine(D2Common::Waypoints::FindWaypointIdByObject(nObjectClassId, D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom)));
+          if (pWaypointTxt && pWaypointTxt->szName[0]) {
+            szWaypointName = pWaypointTxt->szName;
+          }
+          D2Lang::Unicode::UNISYS::AppendToBuffer(wszLine, D2Lang::StrTable::strtable::STRTABLE_GetStringByKey((uint8_t*)szWaypointName));
           D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes(wszLine, nHealthBarScreenX, gnMercenaryHealthBarScreenY + nNameOffset, 0, 1);
           return;
         }

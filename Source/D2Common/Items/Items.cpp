@@ -2689,6 +2689,7 @@ uint32_t __fastcall ITEM_CalcRequiredLevel(D2UnitStrc * pUnit, D2UnitStrc * pUni
     }
 
     int nMaxLvlReq;
+    bool bQuestReward = false;
     nMaxLvlReq = 0;
     switch (uAffix) {
       case eD2ItemQuality::QUALITY_MAGIC:
@@ -2767,6 +2768,7 @@ uint32_t __fastcall ITEM_CalcRequiredLevel(D2UnitStrc * pUnit, D2UnitStrc * pUni
       break;
       case eD2ItemQuality::QUALITY_CRAFTED:
         nAffixByteOffset = 10;
+        bQuestReward = false;
       nIdx = 0x3e;
       do {
         if (!pUnit || pUnit->eUnitType != eD2UnitType::UNIT_ITEM || !pUnit->pUnitData.pUnitDataItem) {
@@ -2792,6 +2794,7 @@ uint32_t __fastcall ITEM_CalcRequiredLevel(D2UnitStrc * pUnit, D2UnitStrc * pUni
           if ((uint32_t)nMaxLvlReq <= (uint32_t)bLvlReq) {
             nMaxLvlReq = (uint32_t)bLvlReq;
           }
+          bQuestReward |= !pPrefixTxt->spawnable;
         }
         if (pSuffixTxt) {
           if (pSuffixTxt->class_ == 0xff || !pUnit2 || (uint32_t)pSuffixTxt->class_ != pUnit2->nClassId) {
@@ -2802,6 +2805,7 @@ uint32_t __fastcall ITEM_CalcRequiredLevel(D2UnitStrc * pUnit, D2UnitStrc * pUni
           if ((uint32_t)nMaxLvlReq <= (uint32_t)bLvlReq) {
             nMaxLvlReq = (uint32_t)bLvlReq;
           }
+          bQuestReward |= !pSuffixTxt->spawnable;
         }
         if (pPrefixTxt) {
           nAffixByteOffset += 3;
@@ -2813,7 +2817,11 @@ uint32_t __fastcall ITEM_CalcRequiredLevel(D2UnitStrc * pUnit, D2UnitStrc * pUni
         nIdx += 2;
       } while (nIdx < 0x44);
 
-      nMaxLvlReq += nAffixByteOffset;
+      // The crafting premium (10, and 3 for each affix) does not apply to a quest reward: a crafted item that carries an affix
+      // that never spawns (spawnable 0 in MagicPrefix.txt / MagicSuffix.txt), which only a forced affix can give.
+      if (!bQuestReward) {
+        nMaxLvlReq += nAffixByteOffset;
+      }
       nSkillOnItemCount = DATATBLS::DataTbls::TXT_Experience_GetMaxLevel(0);
       nMaxLvlReqTmp = nSkillOnItemCount - 1;
       if (nMaxLvlReq <= (int)nMaxLvlReqTmp) {

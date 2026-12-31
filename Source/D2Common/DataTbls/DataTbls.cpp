@@ -1893,6 +1893,7 @@ void __stdcall FreeTables() {
     LvlTbls::FreeAutoMapLvlTbls();
     ObjectTbls::TXT_FreeTxt_Objects();
     ObjectTbls::OBJECTTBLS_FreeObjGroupTxt();
+    ObjectTbls::TXT_FreeTxt_ObjPreset();
     ObjectTbls::TXT_Shrines_Free();
     TokTbls::FreeInventoryTable();
     ItemTbls::ITEMTBLS_FreeRunes();
@@ -1968,6 +1969,11 @@ void __stdcall TXT_InitTxtFiles(D2PoolManagerStrc * pMemory, int32_t nZero2, int
     LvlTbls::TXT_AllocTxt_automap(pMemory);
     ObjectTbls::TXT_AllocTxt_objects(pMemory);
     ObjectTbls::TXT_AllocTxt_objgroup(pMemory);
+    ObjectTbls::TXT_AllocTxt_objspawn(pMemory);
+    ObjectTbls::TXT_AllocTxt_objspawnpool(pMemory);
+    ObjectTbls::TXT_AllocTxt_objkey(pMemory);
+    ObjectTbls::TXT_AllocTxt_objcluster(pMemory);
+    ObjectTbls::TXT_AllocTxt_objpreset(pMemory);
     ObjectTbls::TXT_AllocTxt_shrines(pMemory);
     TokTbls::TXT_AllocTxt_inventory(pMemory);
     FieldTbls::FIELDTBLS_LoadExpFieldFile(pMemory);

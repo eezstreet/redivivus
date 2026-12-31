@@ -238,6 +238,9 @@ struct D2QuestHostStrc {
 #define QREWARD_HIRE_MERC 1   // nArg = the npc class that offers the mercenary
 #define QREWARD_ACT_CLEARED 3 // the client may go on to the next act (the vanilla "client status")
 #define QREWARD_RESPEC 2      // Akara's free respec
+#define QREWARD_CLASS_TC 4    // drops a treasure class picked by the player's class; nArg = which set of classes (QuestHost.cpp)
+#define QREWARD_CLASS_CRAFTED 5  // gives a crafted item of fixed prefix and base by the player's class (QuestHost.cpp)
+#define QREWARD_DROP_GOLD 6      // drops nArg gold on the ground by the player, in piles
 
 // Everything a predicate or an action may look at.
 struct D2QuestCtxStrc {

@@ -573,3 +573,10 @@ baalsportal2	4x	0
 fireplaceguy	7y	0
 dummy	ss 	0
 dummy	ss 	0
+Fallen Amazon	am	1
+Fallen Sorceress	so	1
+Fallen Necromancer	ne	1
+Fallen Paladin	pa	1
+Fallen Barbarian	ba	1
+Fallen Druid	dz	1
+Fallen Assassin	ai	1

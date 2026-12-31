@@ -10407,3 +10407,67 @@ struct eD2AnyAnimMode {
     constexpr eD2AnyAnimMode(eD2ObjectAnimMode e) : nValue(static_cast<uint32_t>(e)) {}
     constexpr operator uint32_t() const { return nValue; }
 };
+
+// Object classes are rows of Objects.txt. A preset unit (a DS1 object) that is not a real object but a random spawn (a shrine, a chest, the
+// tomb portal: rows of ObjSpawn.txt) carries a negative class instead, so the two never share a number. -2 - row; ObjSpawn row 0 is "nothing".
+#define D2_OBJECT_SPAWNER_CLASS(n) (-2 - (n))
+#define D2_OBJECT_CLASS_IS_SPAWNER(c) ((c) <= -2)
+#define D2_OBJECT_SPAWNER_INDEX(c) (-2 - (c))
+
+// Object classes the game code needs to name (a town portal, the bank, the Horadric staff orifice, ...). The code asks for the key,
+// ObjKey.txt says which Objects.txt row it is today, so the rows can be moved or added without touching the code. Every key must be in
+// ObjKey.txt. Use OBJKEY(TOWN_PORTAL) where a class id is wanted.
+#define D2_OBJKEY_LIST(X) \
+    X(TOWN_PORTAL) \
+    X(PERMANENT_TOWN_PORTAL) \
+    X(DURIEL_LAIR_PORTAL) \
+    X(BANK) \
+    X(HORADRIC_STAFF_ORIFICE) \
+    X(STEEG_STONE) \
+    X(OBELISK) \
+    X(DESERT_OBELISK) \
+    X(WIRTS_BODY) \
+    X(CAINS_GIBBET) \
+    X(UBER_TRISTRAM_PLACEHOLDER) \
+    X(SPARKLY_CHEST) \
+    X(INNER_HELL_FISSURE) \
+    X(FIRE_SMALL) \
+    X(FIRE_LARGE) \
+    X(ARCANE_TOMB_PORTAL) \
+    X(INVISIBLE_ANCIENT) \
+    X(FIREPLACE_GUY) \
+    X(DOOR_BLOCKER) \
+    X(FLIES) \
+    X(INVISIBLE_RIVER_SOUND) \
+    X(HEALING_WELL) \
+    X(CAIN_PORTAL) \
+    X(ROGUE_FOUNTAIN) \
+    X(STONE_ALPHA) \
+    X(STONE_THETA) \
+    X(TAINTED_SUN_ALTAR) \
+    X(HELL_FORGE) \
+    X(DREHYA_START_IN_TOWN) \
+    X(LARGE_CHEST_R) \
+    X(STAIRS_R) \
+    X(JERHYN_PLACEHOLDER_1) \
+    X(JERHYN_PLACEHOLDER_2) \
+    X(HORADRIC_CUBE_CHEST) \
+    X(HORADRIC_SCROLL_CHEST) \
+    X(STAFF_OF_KINGS_CHEST) \
+    X(KHALIM_CHEST_1) \
+    X(KHALIM_CHEST_2) \
+    X(KHALIM_CHEST_3) \
+    X(FLOOR_TRAP_TEST) \
+    X(TOMB_SPIKES) \
+    X(BARREL) \
+    X(ARMOR_STAND_1) \
+    X(ARMOR_STAND_2) \
+    X(WEAPON_RACK_1) \
+    X(WEAPON_RACK_2)
+
+#define D2_OBJKEY_ENUM(k) OBJKEY_##k,
+enum eD2ObjectKey {
+    D2_OBJKEY_LIST(D2_OBJKEY_ENUM)
+    OBJKEY_COUNT
+};
+#define OBJKEY(k) D2Common::DATATBLS::ObjectTbls::OBJKEY_Class(OBJKEY_##k)

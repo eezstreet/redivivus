@@ -297,6 +297,7 @@ void QUESTENGINE_Finish(const D2QuestHostStrc* pHost, uint32_t dwPlayer, const D
 int32_t QUESTREQ_MinLevel(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { return pCtx->sInfo.nLevel >= nArg; }
 int32_t QUESTREQ_MaxLevel(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { return pCtx->sInfo.nLevel <= nArg; }
 int32_t QUESTREQ_Class(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { return pCtx->sInfo.nClass == nArg; }
+int32_t QUESTREQ_EventClass(const D2QuestCtxStrc* pCtx, int32_t, const char*) { return pCtx->pEvent && pCtx->pEvent->nB == pCtx->sInfo.nClass; }
 int32_t QUESTREQ_Difficulty(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) { return pCtx->sInfo.nDifficulty == nArg; }
 int32_t QUESTREQ_KnowsSkill(const D2QuestCtxStrc* pCtx, int32_t nArg, const char*) {
     return pCtx->pHost->fpKnowsSkill(pCtx->pHost->pUser, pCtx->dwPlayer, nArg);

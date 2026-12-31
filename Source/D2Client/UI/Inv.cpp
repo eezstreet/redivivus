@@ -4631,7 +4631,7 @@ void __stdcall INV_HandleStashRightClick(D2UIMouseMsgStrc * pMsg) {
 
 // 1.14d mac: 000b90fa
 void __fastcall INV_SetStashNpcGuid(D2UnitStrc * pUnit) {
-    if ((!pUnit ? -1 : pUnit->nClassId) != 0x10b) {
+    if ((!pUnit ? -1 : pUnit->nClassId) != OBJKEY(BANK)) {
       return;
     }
 

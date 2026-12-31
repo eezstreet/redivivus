@@ -221,7 +221,7 @@ static D2UnitStrc * __stdcall SPAWN_SpawnMonsterWithMinions(::SGAMEDATA * pGame,
           nMinionCount = 0;
           nObjClassId = 0;
           bActive = true;
-          UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0x232, D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), D2Common::Units::GetYPosFromDynamicPathUnit(pUnit), pGame, pRoom, bActive, nObjClassId, nMinionCount);
+          UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, OBJKEY(INVISIBLE_ANCIENT), D2Common::Units::GetXPosFromDynamicPathUnit(pUnit), D2Common::Units::GetYPosFromDynamicPathUnit(pUnit), pGame, pRoom, bActive, nObjClassId, nMinionCount);
         }
       }
 
@@ -423,14 +423,14 @@ static D2UnitStrc * __stdcall SPAWN_SpawnMonsterWithCollisionObj(::SGAMEDATA * p
     }
     if (nClassId < D2Common::ITEMS::Items::sgptDataTable->nTxtMonStatsSize && nClassId == eD2MonsterClassId::MonsterUnitBarricadedoor1) {
       _bRescueQuestDone = 0;
-      UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0x23b, D2Common::Units::GetXPosFromDynamicPathUnit(pMonster), D2Common::Units::GetYPosFromDynamicPathUnit(pMonster), pGame, pRoom, true, 0, _bRescueQuestDone);
+      UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, OBJKEY(FIREPLACE_GUY), D2Common::Units::GetXPosFromDynamicPathUnit(pMonster), D2Common::Units::GetYPosFromDynamicPathUnit(pMonster), pGame, pRoom, true, 0, _bRescueQuestDone);
       return pMonster;
     }
 
     int32_t nValidatedClassId = D2Common::DATATBLS::MonsterTbls::ValidateClassId(nClassId);
     if (nValidatedClassId == eD2MonsterClassId::MonsterUnitBarricadedoor2) {
       _bRescueQuestDone = 0;
-      UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0x23c, D2Common::Units::GetXPosFromDynamicPathUnit(pMonster), D2Common::Units::GetYPosFromDynamicPathUnit(pMonster), pGame, pRoom, true, 0, _bRescueQuestDone);
+      UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, OBJKEY(DOOR_BLOCKER), D2Common::Units::GetXPosFromDynamicPathUnit(pMonster), D2Common::Units::GetYPosFromDynamicPathUnit(pMonster), pGame, pRoom, true, 0, _bRescueQuestDone);
     }
 
     return pMonster;

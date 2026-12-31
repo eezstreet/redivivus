@@ -40,11 +40,29 @@ uint16_t * __fastcall STRTABLE_GetStringByIndex(D2StringTableTblFileStrc * pStrT
 D2_INLINE uint16_t * __fastcall GetLocaleString(uint16_t nStringIndex) {
     uint16_t* pResult;
     // redivivus.tbl: ids 30000 and up
-    if (nStringIndex >= 30000 && gpStringTableRedivivus) {
-      pResult = STRTABLE_GetStringByIndex(gpStringTableRedivivus, gpStringIndexRedivivus, nStringIndex - 30000);
-      if (pResult) {
-        return pResult;
+    if (nStringIndex >= 30000) {
+      if (gpStringTableRedivivus && (uint16_t)(nStringIndex - 30000) < gpStringTableRedivivus->wIndexCount) {
+        pResult = STRTABLE_GetStringByIndex(gpStringTableRedivivus, gpStringIndexRedivivus, nStringIndex - 30000);
+        if (pResult) {
+          return pResult;
+        }
       }
+      // An id the table does not hold yet (quest text written ahead of the table): show "[id]" instead of halting in
+      // the lookup, which is what an id past the index array would do.
+      static uint16_t wszMissing[8];
+      uint16_t wDigits[6];
+      int nDigits = 0;
+      for (uint16_t wRest = nStringIndex; wRest; wRest /= 10) {
+        wDigits[nDigits++] = (uint16_t)(L'0' + wRest % 10);
+      }
+      int nOut = 0;
+      wszMissing[nOut++] = L'[';
+      while (nDigits) {
+        wszMissing[nOut++] = wDigits[--nDigits];
+      }
+      wszMissing[nOut++] = L']';
+      wszMissing[nOut] = 0;
+      return wszMissing;
     }
     if (nStringIndex >= 20000 && nStringIndex < 30000) {
       if (!gpStringTableExpansion) {

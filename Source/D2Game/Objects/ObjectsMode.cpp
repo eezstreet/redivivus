@@ -146,6 +146,7 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/Fog/Src/Safesock.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Game/Player/PlayerMsg.inline.h"
 #include "Source/D2Game/Objects/ObjectsMode.inline.h"
 
@@ -262,7 +263,7 @@ static D2ObjectOperateFnFunc OBJECTSOPERATEFN[101] = {
     nullptr,
     &D2Game::Objects::ObjectsMode::OBJOP_OpenBossChestSpawnUniques,
     nullptr,
-    nullptr,
+    &D2Game::Objects::ObjectsMode::OBJOP_QuestCorpse,
     nullptr,
     nullptr,
     nullptr,
@@ -302,7 +303,7 @@ namespace D2Game::Objects::ObjectsMode {
 // 1.14d mac: 001eedfd
 void __fastcall OBJMODE_UpdateDayNightState(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     const uint16_t nAnimMode = (uint16_t)GetAnimModeInline(pUnit);
-    if (pUnit && pUnit->nClassId == 399) {
+    if (pUnit && pUnit->nClassId == OBJKEY(INNER_HELL_FISSURE)) {
       switch (static_cast<eD2ObjectAnimMode>(nAnimMode)) {
         case eD2ObjectAnimMode::Neutral:
         case eD2ObjectAnimMode::Opened:
@@ -1120,7 +1121,7 @@ void __fastcall OBJMODE_SpawnCompanionChests(::SGAMEDATA * pGame, D2UnitStrc * p
     POINT ptCoords;
     D2Common::Units::GetCoords(pUnit, &ptCoords);
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pUnit);
-    D2UnitStrc* pNewChest = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0xa2, ptCoords.x, ptCoords.y, pGame, pRoom, 1, 1, 0);
+    D2UnitStrc* pNewChest = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, OBJKEY(FIRE_LARGE), ptCoords.x, ptCoords.y, pGame, pRoom, 1, 1, 0);
     if (pNewChest) {
       UNIT::SUnit::SetSparklyChestFlag(pNewChest, '\x02');
     }
@@ -1131,7 +1132,7 @@ void __fastcall OBJMODE_SpawnCompanionChests(::SGAMEDATA * pGame, D2UnitStrc * p
       return;
     }
 
-    UNIT::SUnit::SetSparklyChestFlag(UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0xa0, nChestPosX, ptCoords.y, pGame, D2Common::Units::UNITS_GetRoom(pUnit), 1, 1, 0), '\x02');
+    UNIT::SUnit::SetSparklyChestFlag(UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, OBJKEY(FIRE_SMALL), nChestPosX, ptCoords.y, pGame, D2Common::Units::UNITS_GetRoom(pUnit), 1, 1, 0), '\x02');
 }
 
 // 1.14d mac: 001f388b
@@ -2478,12 +2479,12 @@ BOOL __fastcall InteractWithObject(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint
       }
 
       D2InventoryStrc* pInventory = pUnit->pInventory;
-      if (D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pInventory) && nClassId != 0x10b) {
+      if (D2Common::INVENTORY::Inventory::INVENTORY_GetHandItem(pInventory) && nClassId != OBJKEY(BANK)) {
         return 0;
       }
     }
 
-    if ((uint8_t)pObjTxt->OperateFn < 0x65 && nClassId != 0x79 && nClassId != 0x7a && nClassId != 0x16 && OBJECTSOPERATEFN[(uint8_t)pObjTxt->OperateFn]) {
+    if ((uint8_t)pObjTxt->OperateFn < 0x65 && nClassId != OBJKEY(JERHYN_PLACEHOLDER_1) && nClassId != OBJKEY(JERHYN_PLACEHOLDER_2) && nClassId != OBJKEY(STONE_THETA) && OBJECTSOPERATEFN[(uint8_t)pObjTxt->OperateFn]) {
       D2ObjectOperateFnArg sOperation;
       sOperation.sArg.pGame = pGame;
       sOperation.sArg.pVictim = pUnit_00;
@@ -2665,7 +2666,7 @@ BOOL __fastcall Objects_OperateFn46_PortalToAct4(D2ObjectOperateFnArg * pOperati
 
 // 1.14d mac: 001efce0
 D2_INLINE void __fastcall OBJMODE_ClearObjectUnitLink(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pObject) {
-    if (!pObject || pObject->nClassId != 0x151) {
+    if (!pObject || pObject->nClassId != OBJKEY(STEEG_STONE)) {
       return;
     }
 
@@ -2729,7 +2730,7 @@ BOOL __fastcall Objects_OperateFn15_Portal(D2ObjectOperateFnArg * pOperation) {
         return 0;
       }
 
-      if (pOperation->nObjectClassId == 0x3b) {
+      if (pOperation->nObjectClassId == OBJKEY(TOWN_PORTAL)) {
         int32_t nPlayerPortalGUID = PLAYER::Player::GetPlayerUniqueId(pOperation->pAttacker);
         if (nPlayerPortalGUID != GetGUIDInline(pOperation->sArg.pVictim) && pPairedPortal && nPlayerPortalGUID != D2Common::Units::GetGUID(pPairedPortal)) {
           if (pOperation->sArg.pGame->bExpansion) {
@@ -3223,7 +3224,7 @@ int __fastcall _x44PacketHandler(::SGAMEDATA * pGame, DWORD dwPlayerGUID, DWORD 
 
           sPacket.nUIType = 5;
           UNIT::SUnit::ClearInteractInfo(pPlayer);
-          if (pObject->nClassId == 0x98) {
+          if (pObject->nClassId == OBJKEY(HORADRIC_STAFF_ORIFICE)) {
             sPacket.nUIState = 1;
           } else {
             sPacket.nUIState = (uint8_t)OBJMODE_DispatchOperateFunction(pGame, (uint8_t)pTxtItem->bSubType, pPlayer);
@@ -3233,7 +3234,7 @@ int __fastcall _x44PacketHandler(::SGAMEDATA * pGame, DWORD dwPlayerGUID, DWORD 
           if (sPacket.nUIState == 1) {
             D2Common::Units::ChangeAnimMode(pObject, 1);
             D2ObjectsTxt* pTxtObjects = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(pObject->nClassId);
-            if (pObject->nClassId == 0x98) {
+            if (pObject->nClassId == OBJKEY(HORADRIC_STAFF_ORIFICE)) {
               D2Common::Units::ChangeAnimMode(pObject, 2);
               return 1;
             }
@@ -3261,12 +3262,12 @@ int __fastcall _x44PacketHandler(::SGAMEDATA * pGame, DWORD dwPlayerGUID, DWORD 
 void __fastcall OBJMODE_HandleObjectDeactivation(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pObject) {
     if (pObject) {
       int nClassId = pObject->nClassId;
-      if ((short)nClassId == 0x50 || (short)nClassId == 0x5a) {
+      if ((short)nClassId == OBJKEY(OBELISK) || (short)nClassId == OBJKEY(DESERT_OBELISK)) {
         DWORD dwObjectGUID = pObject->nUnitGUID; // steer-ok: the original reads the object GUID before testing pUnit
         _x44PacketHandler(pGame, !pUnit ? -1 : pUnit->nUnitGUID, dwObjectGUID, 0, 2);
-      } else if ((short)nClassId == 0x151) {
+      } else if ((short)nClassId == OBJKEY(STEEG_STONE)) {
         OBJMODE_ClearObjectUnitLink(pGame, pUnit, pObject);
-      } else if ((short)nClassId == 0x98) {
+      } else if ((short)nClassId == OBJKEY(HORADRIC_STAFF_ORIFICE)) {
         D2Common::Units::ChangeAnimMode(pObject, 0);
       }
     }
@@ -3501,6 +3502,19 @@ D2UnitStrc * * __fastcall RollChestDrops(D2ObjectOperateFnArg * pUnitKill, eD2It
         }
 
         pTreasure = D2Common::DATATBLS::MonsterTbls::DATATBLS_GetChestTreasureClass((uint32_t)pGame->nDifficulty, nAct, nVictimLevel);
+
+        // Objects.txt TreasureClass columns: a container with its own treasure class drops from it instead of the chest treasure class of the act
+        // (the column of the difficulty, else the one of Normal, as MonStats.txt does)
+        const int32_t nTcDifficulty = pGame->nDifficulty <= 0 ? 0 : (pGame->nDifficulty > 2 ? 2 : pGame->nDifficulty);
+        D2ParsedTreasureClassStrc* pObjTreasure = D2Common::DATATBLS::MonsterTbls::TC_GetParsedTreasureClassByIndex(pTxtObjects->TreasureClass[nTcDifficulty]);
+        if (!pObjTreasure) {
+          pObjTreasure = D2Common::DATATBLS::MonsterTbls::TC_GetParsedTreasureClassByIndex(pTxtObjects->TreasureClass[0]);
+        }
+
+        if (pObjTreasure) {
+          pTreasure = pObjTreasure;
+        }
+
         if (!pTreasure) {
           return nullptr;
         }
@@ -3956,6 +3970,18 @@ BOOL __fastcall OBJOP_OpenContainer(D2ObjectOperateFnArg * pOperation) {
       }
 
       OBJMODE_DispatchOperateCallback(pOperation, pOperation->sArg.pVictim->pUnitData.pUnitDataObject->nShrineId & 0x7f);
+    }
+
+    return 1;
+}
+
+// Redivivus: a corpse of the quest What Remains (OperateFn 70). It only tells the quests that the player used it.
+// Whether anything comes of it (the corpse is the player's own class, the quest is active) is the quest's decision, so
+// the corpse itself never changes: it stays as it is for the next player who uses it.
+BOOL __fastcall OBJOP_QuestCorpse(D2ObjectOperateFnArg * pOperation) {
+    D2UnitStrc* pPlayer = pOperation->pAttacker;
+    if (pPlayer && pPlayer->eUnitType == eD2UnitType::UNIT_PLAYER) {
+      Quests::Host::QUESTHOST_OnObjectUse(pOperation->sArg.pGame, pPlayer, pOperation->nObjectClassId);
     }
 
     return 1;

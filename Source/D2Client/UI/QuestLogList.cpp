@@ -42,6 +42,8 @@ namespace D2Client::UI::QuestList {
 #define TRACKER_LINE_H 0x10
 #define TRACKER_LINES 6
 #define TRACKER_Y 0x50
+#define TRACKER_GAP 6          // between two tracked quests
+#define MAX_TRACKED 4          // the quests pinned at once
 #define TRACKER_TITLE_FONT 1   // Exocet 8, the Exocet face nearest the body text's size
 
 enum {
@@ -52,7 +54,7 @@ enum {
 };
 
 static uint32_t gdwSelected;          // quest id, 0 for none
-static uint32_t gdwTracked;           // the pinned quest, 0 for none
+static uint32_t gdwTracked[MAX_TRACKED];  // the pinned quests, 0 for an empty slot; filled from the first, in the order pinned
 static int32_t gnScroll[2];           // first row shown in the Active and Finished lists
 
 // The wide text of a string.tbl id kept as decimal text in a quest definition; blank if it has none.
@@ -142,9 +144,49 @@ static const uint16_t* TitleOf(const D2ListEntryStrc* pEntry) {
     return D2Lang::StrTable::strtable::GetLocaleString(pEntry->wTitleId);
 }
 
+static int32_t IsTracked(uint32_t dwQuest) {
+    for (int32_t i = 0; dwQuest && i < MAX_TRACKED; i++) {
+        if (gdwTracked[i] == dwQuest) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int32_t CountTracked() {
+    int32_t nCount = 0;
+    while (nCount < MAX_TRACKED && gdwTracked[nCount]) {
+        nCount++;
+    }
+    return nCount;
+}
+
+static void Untrack(uint32_t dwQuest) {
+    int32_t nTo = 0;
+    for (int32_t i = 0; i < MAX_TRACKED; i++) {
+        if (gdwTracked[i] && gdwTracked[i] != dwQuest) {
+            gdwTracked[nTo++] = gdwTracked[i];
+        }
+    }
+    while (nTo < MAX_TRACKED) {
+        gdwTracked[nTo++] = 0;
+    }
+}
+
+// Pins a quest; when all the places are taken the one pinned longest ago makes room.
+static void Track(uint32_t dwQuest) {
+    if (!dwQuest || IsTracked(dwQuest)) {
+        return;
+    }
+    if (CountTracked() == MAX_TRACKED) {
+        Untrack(gdwTracked[0]);
+    }
+    gdwTracked[CountTracked()] = dwQuest;
+}
+
 void QUESTLIST_Reset() {
     gdwSelected = 0;
-    gdwTracked = 0;
+    memset(gdwTracked, 0, sizeof(gdwTracked));
     gnScroll[0] = 0;
     gnScroll[1] = 0;
     gnEntries = 0;
@@ -152,17 +194,20 @@ void QUESTLIST_Reset() {
 
 void QUESTLIST_OnChanged(int32_t nKind, uint32_t dwQuest) {
     Rebuild();
-    // A quest that has just started is pinned if nothing is.
-    if (nKind == QCHANGE_STARTED && !FindEntry(gdwTracked) && FindEntry(dwQuest) && !FindEntry(dwQuest)->bFinished) {
-        gdwTracked = dwQuest;
+    // A quest that has just started is pinned.
+    if (nKind == QCHANGE_STARTED && FindEntry(dwQuest) && !FindEntry(dwQuest)->bFinished) {
+        Track(dwQuest);
     }
-    // The tracked quest stays put, even while a resync has emptied the list for a moment; it is dropped once it is finished.
-    const D2ListEntryStrc* pTracked = FindEntry(gdwTracked);
-    if (pTracked && pTracked->bFinished) {
-        gdwTracked = 0;
+    // The tracked quests stay put, even while a resync has emptied the list for a moment; one is dropped once it is finished.
+    for (int32_t i = 0; i < MAX_TRACKED; i++) {
+        const D2ListEntryStrc* pTracked = FindEntry(gdwTracked[i]);
+        if (pTracked && pTracked->bFinished) {
+            Untrack(gdwTracked[i]);
+            i--;
+        }
     }
-    if (!gdwTracked && GetEntry(0, 0)) {  // after a join: pin the first quest in progress
-        gdwTracked = GetEntry(0, 0)->dwKey;
+    if (!CountTracked() && GetEntry(0, 0)) {  // after a join: pin the first quest in progress
+        Track(GetEntry(0, 0)->dwKey);
     }
     if (!FindEntry(gdwSelected)) {
         gdwSelected = 0;
@@ -288,16 +333,14 @@ static void DrawList(int32_t nPanelX, int32_t nPanelY, int32_t bFinished, int32_
 // the vanilla log shows. False if there is nothing to show.
 static int32_t DrawEntryBody(const D2ListEntryStrc* pEntry, int32_t nX, int32_t nY, int32_t nLineH, int32_t nWidth, int32_t nMaxLines, int32_t nRightX) {
     if (!pEntry->pRec) {
-        DrawWrapped(pEntry->wszText, nX, nY, nLineH, nWidth, 0, nMaxLines, COLOR_WHITE, nRightX);
-        return 1;
+        return DrawWrapped(pEntry->wszText, nX, nY, nLineH, nWidth, 0, nMaxLines, COLOR_WHITE, nRightX);
     }
     const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindById(pEntry->dwKey);
     const D2QuestStateStrc* pState = pDef ? D2Common::QuestDef::QUESTDEF_FindState(pDef, pEntry->pRec->dwState) : nullptr;
     if (!pState) {
         return 0;
     }
-    DrawQuestBody(pEntry->pRec, pState, nX, nY, nLineH, nWidth, nMaxLines, nRightX);
-    return 1;
+    return DrawQuestBody(pEntry->pRec, pState, nX, nY, nLineH, nWidth, nMaxLines, nRightX);
 }
 
 static void DrawStatus(int32_t nPanelX, int32_t nPanelY) {
@@ -310,7 +353,7 @@ static void DrawStatus(int32_t nPanelX, int32_t nPanelY) {
     DrawAt(wszTitle, nPanelX + 0xa0 - D2Win::Src::D2WinFont::DRAW_text0((uint16_t*)wszTitle) / 2, STATUS_TITLE_Y - nPanelY, COLOR_GOLD);
     if (!pEntry->bFinished) {
         uint16_t wszTrack[16];
-        WideFromAscii(wszTrack, gdwTracked == gdwSelected ? "Untrack" : "Track", 16);
+        WideFromAscii(wszTrack, IsTracked(gdwSelected) ? "Untrack" : "Track", 16);
         DrawAt(wszTrack, nPanelX + TRACK_X, STATUS_TITLE_Y - nPanelY, COLOR_GRAY);
     }
     DrawEntryBody(pEntry, nPanelX + STATUS_TEXT_X, STATUS_TEXT_Y - nPanelY, STATUS_LINE_H, 0x10e, STATUS_LINES, 0);
@@ -326,22 +369,26 @@ void QUESTLIST_Draw(int32_t nPanelX, int32_t nPanelY) {
 
 void QUESTLIST_DrawTracker() {
     // The right-hand panels cover the corner the note sits in.
-    if (!gdwTracked || ui::GetUIFlag(eD2UIvars::UI_INVENTORY) || ui::GetUIFlag(eD2UIvars::UI_SKILLTREE) || ui::GetUIFlag(eD2UIvars::UI_NPCSHOP) || ui::GetUIFlag(eD2UIvars::UI_ESCMENU)) {
+    if (!gdwTracked[0] || ui::GetUIFlag(eD2UIvars::UI_INVENTORY) || ui::GetUIFlag(eD2UIvars::UI_SKILLTREE) || ui::GetUIFlag(eD2UIvars::UI_NPCSHOP) || ui::GetUIFlag(eD2UIvars::UI_ESCMENU)) {
         return;
     }
     Rebuild();
-    const D2ListEntryStrc* pEntry = FindEntry(gdwTracked);
-    if (!pEntry || pEntry->bFinished) {
-        return;
-    }
 
-    // Right aligned, pinned to the right edge of the screen. The quest's name is in Exocet, the rest in the body font.
+    // Right aligned, pinned to the right edge of the screen, one quest under the other. A quest's name is in Exocet, the rest in the body font.
     const int32_t nRight = ::D2Client::UI::Layout::WorldW() - 0x10;  // the screen's edge, whatever the resolution
-    const uint16_t* wszTitle = TitleOf(pEntry);
-    D2Win::Src::D2WinFont::SetAndReturnLastFont(TRACKER_TITLE_FONT);
-    DrawAt(wszTitle, nRight - D2Win::Src::D2WinFont::DRAW_text0((uint16_t*)wszTitle), TRACKER_Y, COLOR_GOLD);
-    D2Win::Src::D2WinFont::SetAndReturnLastFont(8);
-    DrawEntryBody(pEntry, 0, TRACKER_Y + TRACKER_LINE_H, TRACKER_LINE_H, TRACKER_W, TRACKER_LINES, nRight);
+    int32_t nY = TRACKER_Y;
+    for (int32_t i = 0; i < MAX_TRACKED && gdwTracked[i]; i++) {
+        const D2ListEntryStrc* pEntry = FindEntry(gdwTracked[i]);
+        if (!pEntry || pEntry->bFinished) {
+            continue;
+        }
+        const uint16_t* wszTitle = TitleOf(pEntry);
+        D2Win::Src::D2WinFont::SetAndReturnLastFont(TRACKER_TITLE_FONT);
+        DrawAt(wszTitle, nRight - D2Win::Src::D2WinFont::DRAW_text0((uint16_t*)wszTitle), nY, COLOR_GOLD);
+        D2Win::Src::D2WinFont::SetAndReturnLastFont(8);
+        const int32_t nLines = DrawEntryBody(pEntry, 0, nY + TRACKER_LINE_H, TRACKER_LINE_H, TRACKER_W, TRACKER_LINES, nRight);
+        nY += TRACKER_LINE_H * (1 + (nLines > 0 ? nLines : 1)) + TRACKER_GAP;
+    }
 }
 
 int32_t QUESTLIST_OnMouseDown(int32_t nX, int32_t nY) {
@@ -350,7 +397,11 @@ int32_t QUESTLIST_OnMouseDown(int32_t nX, int32_t nY) {
     if (gdwSelected && nX >= TRACK_X && nX <= TRACK_X + TRACK_W && nY >= STATUS_TITLE_Y - 12 && nY <= STATUS_TITLE_Y + 4) {
         const D2ListEntryStrc* pEntry = FindEntry(gdwSelected);
         if (pEntry && !pEntry->bFinished) {
-            gdwTracked = gdwTracked == gdwSelected ? 0 : gdwSelected;
+            if (IsTracked(gdwSelected)) {
+                Untrack(gdwSelected);
+            } else {
+                Track(gdwSelected);
+            }
             Sound::SOUND_PlaySound(eD2Sounds::SOUND_CURSOR_BUTTON_CLICK, nullptr, 0, 0, 0);
             return 1;
         }

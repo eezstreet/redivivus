@@ -54,14 +54,14 @@ namespace D2Game::Objects {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
-// Creates a shrine object of a randomly selected sub-type within a shrine-class band. nMonStatsId encodes which shrine band (0x23e–0x243); the band selects an object class ID range from aOBJECTCLASSID. A random type is rolled from the unit's seed, fire/poison shrine IDs 4–5 are clamped to 2, the shrine type is stored in the object's data, and the matching TXT_Shrines record is bound via SetShrineTxtRecordInObjectData. Returns the created D2UnitStrc, or NULL if nMonStatsId is out of range.
-struct D2UnitStrc * __fastcall MakeRandomShrine(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
+// Creates a random shrine: nSpawner is a row of ObjSpawn.txt of the shrine kind (its Class is the object, its ShrineMin..ShrineMax the Shrines.txt rows rolled). Returns NULL if the row is not a shrine.
+struct D2UnitStrc * __fastcall MakeRandomShrine(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
 // Server-side object factory: spawns a random chest object unit in pRoom at (nPosX,nPosY), picking the chest class id from an act/level-specific table using the game's object-control seed (LCG-advanced via *0x6AC690C5). Act II Arcane Sanctuary, Act III Travincal, and generic act II/III have dedicated id sets; all other acts roll over a 13-entry default chest list. nMonStatsId==0x173 forces that specific chest id. Halts (unrecoverable) if pRoom is null. Returns the created UNIT_OBJECT chest (CreateUnit). Advances and writes back the object-control seed as a side effect.
-struct D2UnitStrc * __fastcall MakeRandomChest(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
-struct D2UnitStrc * __fastcall MakeRandomSparklyChest(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
+struct D2UnitStrc * __fastcall MakeRandomChest(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
+struct D2UnitStrc * __fastcall MakeRandomSparklyChest(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
 struct D2UnitStrc * __fastcall OBJECT_CreateTombPortal(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
-// Dispatch shim for server-side random object initialization. Validates nMonStatsId is in the RandomObjectsInit table range (>= 0x23e and within gnObjectSpawnChanceInitVal entries), verifies the function pointer is valid via IsBadCodePtr, then tail-calls the appropriate init function from the RandomObjectsInit vtable. Returns NULL for out-of-range IDs.
-struct D2UnitStrc * __fastcall SERVER_InitUnitObject(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
+// Server-side random object spawn: nSpawner is a row of ObjSpawn.txt. Turns it into the unit it stands for (a random shrine of the row's band, a chest, a sparkly chest, the tomb portal). Returns NULL for the none row and for rows out of range.
+struct D2UnitStrc * __fastcall SERVER_InitUnitObject(::SGAMEDATA * pGame, struct D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats);
 // @sourcefile .\OBJECTS\Objects.cpp
 struct D2TimerArgStrc * __fastcall AllocTimer(::SGAMEDATA * pGame);
 // @sourcefile .\OBJECTS\Objects.cpp

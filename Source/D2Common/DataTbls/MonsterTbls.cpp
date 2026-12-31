@@ -1112,6 +1112,17 @@ D2ParsedTreasureClassStrc * __stdcall TC_GetParsedTreasureClassByLevel(uint16_t 
     return nullptr;
 }
 
+// Redivivus: a treasure class by the name it has in TreasureClassEx.txt, or null if there is none.
+D2ParsedTreasureClassStrc * __stdcall TC_FindParsedTreasureClassByName(const char * szName) {
+    const int32_t nIdx = Fog::Src::Excel::GetLinkNodeIndex(sgtDataTable.pTxtMonsterTblsLink, (char*)szName, 0);
+    return nIdx > 0 && nIdx < sgtDataTable.nParsedTreasureClassSize ? &sgtDataTable.pParsedTreasureClass[nIdx] : nullptr;
+}
+
+// Redivivus: a treasure class by its row in TreasureClassEx.txt (the value of a treasure class column, as MonStats.txt has them), or null for none (0xFFFF) or out of range.
+D2ParsedTreasureClassStrc * __stdcall TC_GetParsedTreasureClassByIndex(uint32_t nIdx) {
+    return nIdx > 0 && nIdx < (uint32_t)sgtDataTable.nParsedTreasureClassSize ? &sgtDataTable.pParsedTreasureClass[nIdx] : nullptr;
+}
+
 // 1.14d mac: 0014843a
 D2ParsedTreasureClassStrc * __stdcall DATATBLS_GetChestTreasureClass(int32_t nDifficulty, int32_t nAct, int32_t nTier) {
     const int32_t nDiff = nDifficulty <= 0 ? 0 : nDifficulty;

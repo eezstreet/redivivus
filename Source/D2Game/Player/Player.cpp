@@ -602,7 +602,7 @@ void __fastcall PLAYER_DestroyPortalPair(::SGAMEDATA * pGame, D2UnitStrc * pUnit
       }
 
       pPortal = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, pPlayerData->dwUniqueId);
-      if (!(pPortal && pPortal->nClassId == 0x3b)) {
+      if (!(pPortal && pPortal->nClassId == OBJKEY(TOWN_PORTAL))) {
         return;
       }
 

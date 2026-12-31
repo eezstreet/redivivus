@@ -49,7 +49,7 @@ BOOL __fastcall Objects_OperateFn32_OpenStash(D2ObjectOperateFnArg * pOperation)
     uint32_t nStashGUID;
     D2ClientStrc* pClient;
     D2UnitStrc* pStashUnit;
-    if (pOperation->nObjectClassId == 0x10b) {
+    if (pOperation->nObjectClassId == OBJKEY(BANK)) {
       D2RoomStrc* pRoom;
       pRoom = D2Common::Units::UNITS_GetRoom(pOperation->pAttacker);
       if (pRoom) {
@@ -87,7 +87,7 @@ static void __stdcall GOLD_HandleStashGoldTransaction(int32_t nGoldAmount, ::SGA
     eD2UnitType eInteractUnitType;
     uint32_t nInteractGUID;
     D2UnitStrc* pStashUnit = UNIT::SUnit::FindUnitFromTable(pGame, eD2UnitType::UNIT_OBJECT, nUnitGUID);
-    if (!(pStashUnit && pStashUnit->nClassId == 0x10b)) {
+    if (!(pStashUnit && pStashUnit->nClassId == OBJKEY(BANK))) {
       return;
     }
 

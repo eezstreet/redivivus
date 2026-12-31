@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/npcmenu.h"
 #include "Source/D2Common/Quests/Core/QuestBits.h"
@@ -7038,6 +7039,14 @@ void __fastcall UI_HandleNpcInteractionPacket(uint8_t nUpdateType, int32_t nUnit
     }
 
     nMessage = D2Common::Text::OVERHEAD_GetMessageType0(pOverheadTextPtr, 0);
+    {
+      // TEMP TRACE (remove): the first spoken line the client got for the NPC it opened.
+      FILE* pTrace = fopen("quest_trace.txt", "a");
+      if (pTrace) {
+        fprintf(pTrace, "client: npc %d first line %d (0xffff for none)\n", (int)pNpcUnit->nClassId, (int)nMessage);
+        fclose(pTrace);
+      }
+    }
     nLine = pNpcUnit->nClassId;
     bMonInteractFlag = D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetFlagsByBitOffset(nLine, interact);
     if (bMonInteractFlag && nLine != 0x219 && nLine != 0x21a && nLine != 0x21b && nLine != 0x20f) {

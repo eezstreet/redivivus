@@ -762,13 +762,9 @@ void __fastcall ParsePresetsOfDrlgFile(D2DrlgFileStrc * pFile, D2PoolManagerStrc
             break;
           case 2:
             if (nVersion > 5) {
-              if (nIndex < 0x96) {
-                nIndex = gpsPresetObjectTable[nIndex + nAct * 0x96];
-              } else {
-                nIndex -= 0x96;
-              }
+              nIndex = DATATBLS::ObjectTbls::OBJPRESET_Resolve(nAct, nIndex);
             } else if (nIndex == 0x23d) {
-              nIndex = -1;
+              nIndex = D2_OBJECT_SPAWNER_CLASS(0);
             }
             break;
           case 4:
@@ -964,7 +960,7 @@ static void CreateObjectPresets(int nWorldX, int nWorldY, D2DrlgMapStrc * pMap, 
     Transform::CoordsRoomToWorld(&worldYStart, &worldYEnd);
     while (worldY < worldYEnd) {
       D2PresetUnitStrc* pPreset;
-      pPreset = DrlgRoom::AllocPresetUnit(nullptr, pMemory, eD2UnitType::UNIT_OBJECT, 0x41, 0, worldX, worldY);
+      pPreset = DrlgRoom::AllocPresetUnit(nullptr, pMemory, eD2UnitType::UNIT_OBJECT, OBJKEY(INVISIBLE_RIVER_SOUND), 0, worldX, worldY);
       pPreset->nFlags |= 1;
       pPreset->pPresetUnitNext = pMap->pPresetUnit;
       pMap->pPresetUnit = pPreset;
@@ -1700,18 +1696,18 @@ void __fastcall DRLGPRESET_AddPresetUnitToDrlgMap(D2PoolManagerStrc * pMemory, D
           break;
         }
         case eD2UnitType::UNIT_OBJECT:
-          switch (pPresetUnit->nClassId) {
-            case 0xc4:
-            case 0x105:
-              if (D2_SeedRoll(pSeed) & 1) {
-                continue;
-              }
-              break;
-            case 0x245:
-              if (!(D2_SeedRoll(pSeed) & 3)) {
-                continue;
-              }
-              break;
+          if (D2_OBJECT_CLASS_IS_SPAWNER(pPresetUnit->nClassId)) {
+            D2ObjSpawnTxt* pObjSpawnTxt = DATATBLS::ObjectTbls::TXT_ObjSpawn_GetLine(D2_OBJECT_SPAWNER_INDEX(pPresetUnit->nClassId));
+            if (pObjSpawnTxt && pObjSpawnTxt->nSkipOneIn > 0 && !(D2_SeedRoll(pSeed) & (pObjSpawnTxt->nSkipOneIn - 1))) {
+              continue;
+            }
+            break;
+          }
+
+          if (pPresetUnit->nClassId == OBJKEY(FLOOR_TRAP_TEST) || pPresetUnit->nClassId == OBJKEY(TOMB_SPIKES)) {
+            if (D2_SeedRoll(pSeed) & 1) {
+              continue;
+            }
           }
           break;
       }
@@ -1896,7 +1892,7 @@ static void __stdcall DRLGPRESET_BuildPresetArea(D2DrlgMapStrc * pDrlgMap, D2Drl
 
     if (bScan) {
       for (D2PresetUnitStrc* pPresetUnit = pFile->pPresetUnit; pPresetUnit; pPresetUnit = pPresetUnit->pPresetUnitNext) {
-        if (pPresetUnit->eType == eD2UnitType::UNIT_OBJECT && pPresetUnit->nClassId < 0x23d && DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId)->SubClass & 0x40) {
+        if (pPresetUnit->eType == eD2UnitType::UNIT_OBJECT && pPresetUnit->nClassId >= 0 && pPresetUnit->nClassId < DATATBLS::ObjectTbls::OBJECTTBLS_GetObjectCount() && DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId)->SubClass & 0x40) {
           int nGridX;
           int nGridY;
           if (bSingleRoom) {

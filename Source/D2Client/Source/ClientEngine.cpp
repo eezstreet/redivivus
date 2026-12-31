@@ -196,7 +196,7 @@ void __stdcall CLIENT_QuestEvent_CairnStonesPortal() {
       return;
     }
 
-    D2UnitStrc* pUnit_00 = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, 0x11);
+    D2UnitStrc* pUnit_00 = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, OBJKEY(STONE_ALPHA));
     if (!pUnit_00) {
       return;
     }
@@ -285,7 +285,7 @@ void __stdcall CLIENT_QuestEvent_PlaceHoradricStaff() {
       return;
     }
 
-    D2UnitStrc* pUnit = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, 0x98);
+    D2UnitStrc* pUnit = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, OBJKEY(HORADRIC_STAFF_ORIFICE));
     if (!pUnit) {
       return;
     }
@@ -317,7 +317,7 @@ void __stdcall CLIENT_QuestEvent_RestoreTaintedSun() {
     }
 
     D2RoomStrc* pRoom = D2Common::Units::UNITS_GetRoom(pPlayer);
-    D2UnitStrc* pObject = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, 0x95);
+    D2UnitStrc* pObject = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, OBJKEY(TAINTED_SUN_ALTAR));
     if (!pObject) {
       return;
     }
@@ -384,7 +384,7 @@ void __stdcall CLIENT_QuestEvent_HoradricForge() {
       return;
     }
 
-    D2UnitStrc* pUnit = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, 0x178);
+    D2UnitStrc* pUnit = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, OBJKEY(HELL_FORGE));
     if (!pUnit) {
       return;
     }
@@ -455,7 +455,7 @@ void __stdcall CLIENT_QuestEvent_FreeAnyaFromIce() {
       return;
     }
 
-    D2UnitStrc* pUnit = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, 0x1cc);
+    D2UnitStrc* pUnit = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(pRoom, eD2UnitType::UNIT_OBJECT, OBJKEY(DREHYA_START_IN_TOWN));
     if (!pUnit) {
       return;
     }
@@ -641,7 +641,7 @@ void __fastcall CLIENT_BossDeath_BloodRaven(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 0007f2c6
 void __fastcall CLIENT_SpawnTowerMistEffect(D2UnitStrc * pUnit) {
-    D2UnitStrc* pTarget = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(D2Common::Units::UNITS_GetRoom(pUnit), eD2UnitType::UNIT_OBJECT, 0x173);
+    D2UnitStrc* pTarget = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(D2Common::Units::UNITS_GetRoom(pUnit), eD2UnitType::UNIT_OBJECT, OBJKEY(LARGE_CHEST_R));
     uint32_t nX;
     uint32_t nY;
     if (pTarget) {
@@ -670,7 +670,7 @@ void __fastcall CLIENT_SpawnTowerMistEffect(D2UnitStrc * pUnit) {
 
 // 1.14d mac: 0007f433
 void __fastcall CLIENT_SpawnOrbMistEffect(D2UnitStrc * pUnit) {
-    D2UnitStrc* pTarget = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(D2Common::Units::UNITS_GetRoom(pUnit), eD2UnitType::UNIT_OBJECT, 0x182);
+    D2UnitStrc* pTarget = D2Common::Units::UnitFinds::FindUnitInNeighboredRooms(D2Common::Units::UNITS_GetRoom(pUnit), eD2UnitType::UNIT_OBJECT, OBJKEY(STAIRS_R));
     uint32_t nX;
     uint32_t nY;
     if (pTarget) {

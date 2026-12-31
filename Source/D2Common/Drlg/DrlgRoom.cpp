@@ -235,7 +235,7 @@ static D2RoomExStrc * __stdcall DRLGSPAWN_FindWaypointRoomAndCoords(int * pX, in
       return pRoomEx;
     }
 
-    while (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId >= 0x23d || (pObjectTxt = DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId) , !(pObjectTxt->SubClass & 0x40U))) {
+    while (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId < 0 || pPresetUnit->nClassId >= DATATBLS::ObjectTbls::OBJECTTBLS_GetObjectCount() || (pObjectTxt = DATATBLS::ObjectTbls::TXT_Objects_GetLine(pPresetUnit->nClassId) , !(pObjectTxt->SubClass & 0x40U))) {
       pPresetUnit = pPresetUnit->pPresetUnitNext;
       if (!pPresetUnit) {
         return pRoomEx;

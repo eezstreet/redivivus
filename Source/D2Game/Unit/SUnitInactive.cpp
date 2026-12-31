@@ -1084,7 +1084,7 @@ static void __stdcall SUNITINACTIVE_SaveInactiveUnit(::SGAMEDATA * pGame, D2Unit
           pRecord->nDropItemCode = (uint16_t)GAME::Event::EVENT_GetTimerFrame(pGame, pUnit, UNITEVENTCALLBACK_ACTIVESTATE);
         } else {
           const int nClassId = pUnit->nClassId;
-          if (nClassId == 0x3b || nClassId == 0x3c || nClassId == 100) {
+          if (nClassId == OBJKEY(TOWN_PORTAL) || nClassId == OBJKEY(PERMANENT_TOWN_PORTAL) || nClassId == OBJKEY(DURIEL_LAIR_PORTAL)) {
             pRecord->nUnitGUID = pUnit->nUnitGUID;
           } else {
             pRecord->nDropItemCode = pUnit->uSideData.pServerSide.bSparkChest;
@@ -1326,7 +1326,7 @@ void __fastcall SUNITINACTIVE_SaveOrFreeUnit(::SGAMEDATA * pGame, D2UnitStrc * p
       uint8_t bVar1;
       switch (eUnitType) {
         case eD2UnitType::UNIT_OBJECT:
-          if (nClassId == 0x3b || nClassId == 0x3c) {
+          if (nClassId == OBJKEY(TOWN_PORTAL) || nClassId == OBJKEY(PERMANENT_TOWN_PORTAL)) {
             goto save_and_unlink;
           }
         pObjectTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nClassId);

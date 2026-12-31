@@ -1,0 +1,27 @@
+Name	Spawner	Act	Level	Class
+Chest, any act	8	-1	-1	5
+Chest, any act	8	-1	-1	6
+Chest, any act	8	-1	-1	139
+Chest, any act	8	-1	-1	140
+Chest, any act	8	-1	-1	141
+Chest, any act	8	-1	-1	144
+Chest, any act	8	-1	-1	176
+Chest, any act	8	-1	-1	177
+Chest, any act	8	-1	-1	198
+Chest, any act	8	-1	-1	240
+Chest, any act	8	-1	-1	241
+Chest, any act	8	-1	-1	242
+Chest, any act	8	-1	-1	243
+Chest, act 2	8	1	-1	87
+Chest, act 2	8	1	-1	88
+Chest, Arcane Sanctuary	8	-1	74	387
+Chest, Arcane Sanctuary	8	-1	74	389
+Chest, Arcane Sanctuary	8	-1	74	390
+Chest, Arcane Sanctuary	8	-1	74	391
+Chest, act 3	8	2	-1	181
+Chest, act 3	8	2	-1	183
+Chest, Travincal	8	-1	83	329
+Chest, Travincal	8	-1	83	330
+Chest, Travincal	8	-1	83	331
+Chest, Travincal	8	-1	83	332
+Sparkly chest, Tower Cellar 5	7	-1	25	371

@@ -1,0 +1,21 @@
+Name	Pool	Class	Weight
+Holes and caskets	1	3	1
+Holes and caskets	1	28	1
+Caskets	2	79	1
+Caskets	2	53	1
+Caskets	2	1	1
+Urns	3	4	1
+Urns	3	9	1
+Urns	3	52	1
+Urns	3	94	1
+Urns	3	95	1
+Mummy coffins	4	89	1
+Mummy coffins	4	284	1
+Baskets	5	208	1
+Baskets	5	209	1
+Barrels, first of a cluster	6	11	1
+Barrels, first of a cluster	6	7	2
+Barrels, the rest and the grid	7	11	1
+Barrels, the rest and the grid	7	7	3
+Rogues on sticks	8	57	1
+Rogues on sticks	8	58	1

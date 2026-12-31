@@ -196,6 +196,8 @@ uint16_t * __fastcall MONSTER_GetRandomUniqueSuffix(struct D2UnitStrc * pUnit);
 uint16_t * __fastcall MONSTER_GetRandomUniqueAppelation(struct D2UnitStrc * pUnit);
 // TC level-variant selector. TCs with same nGroup form a chain, select best match where TC.nLevel <= nLevel. Linear scan through variants, returns highest applicable TC or base TC if no variants.
 struct D2ParsedTreasureClassStrc * __stdcall TC_GetParsedTreasureClassByLevel(uint16_t nTreasureClassId, int32_t nLevel);
+struct D2ParsedTreasureClassStrc * __stdcall TC_FindParsedTreasureClassByName(const char * szName);
+struct D2ParsedTreasureClassStrc * __stdcall TC_GetParsedTreasureClassByIndex(uint32_t nIdx);
 struct D2ParsedTreasureClassStrc * __stdcall DATATBLS_GetChestTreasureClass(int32_t nDifficulty, int32_t nAct, int32_t nTier);
 struct D2SuperUniquesTxt * __stdcall TXT_SuperUniques_GetLine(int32_t nSuperUnique);
 int32_t __stdcall MONSTERTBLS_GetSuperUniquesTxtCount();

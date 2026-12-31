@@ -2637,7 +2637,7 @@ static void AUTOMAP_DrawUnitMarker(D2UnitStrc * pUnit) {
         }
       case static_cast<eD2UnitType>(0x2):
         {
-          if (AutoMapPartyNames && pUnit && pUnit->nClassId == 0x10b) {
+          if (AutoMapPartyNames && pUnit && pUnit->nClassId == OBJKEY(BANK)) {
             nUnitTypeOrName2 = D2Win::Src::D2WinFont::SetAndReturnLastFont(6);
             wPortalLabel = D2Lang::StrTable::strtable::GetLocaleString(0xcf3);
             dwTextColor = static_cast<uint32_t>(uUnitColor.ePlayerMode) & 0xff;

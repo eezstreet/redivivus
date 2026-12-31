@@ -1,0 +1,11 @@
+Name	Kind	Class	ShrineMin	ShrineMax	Pool	SkipOneIn
+None	0	-1	0	0	-1	0
+Random Shrine Band 0	1	136	2	6	-1	0
+Random Shrine Band 1	1	136	7	7	-1	0
+Random Shrine Band 2	1	136	8	11	-1	0
+Random Shrine Band 3	1	136	12	12	-1	0
+Random Shrine Band 4	1	136	1	5	-1	0
+Random Shrine Band 5	1	136	14	14	-1	0
+Random Sparkly Chest	2	-1	0	0	8	0
+Random Chest	3	-1	0	0	-1	4
+Arcane Tomb Portal	4	-1	0	0	-1	0

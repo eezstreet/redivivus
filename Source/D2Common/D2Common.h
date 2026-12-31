@@ -2266,6 +2266,81 @@ struct D2LvlOutdoorFillTxt {
     /* 0x3C */ int nFile; // which file of the preset, -1 = any
 };
 #endif // D2_DEFINED_D2LvlOutdoorFillTxt
+#ifndef D2_DEFINED_D2ObjSpawnTxt
+#define D2_DEFINED_D2ObjSpawnTxt
+// objspawn.txt row (redivivus addition): a random object spawn. A DS1 object that maps to one (through objpreset.txt) is turned into a real
+// object when the room is populated.
+#define D2_OBJSPAWN_KIND_NONE 0 // nothing is spawned
+#define D2_OBJSPAWN_KIND_SHRINE 1 // a random shrine of the class and Shrines.txt range in the row
+#define D2_OBJSPAWN_KIND_SPARKLY_CHEST 2 // a random sparkly chest
+#define D2_OBJSPAWN_KIND_CHEST 3 // a random chest
+#define D2_OBJSPAWN_KIND_TOMB_PORTAL 4 // the Arcane Sanctuary tomb portal
+struct D2ObjSpawnTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nKind;
+    /* 0x24 */ int nClass; // shrines: the Objects.txt class of the shrine object
+    /* 0x28 */ int nShrineMin; // shrines: the Shrines.txt rows ShrineMin..ShrineMax are rolled
+    /* 0x2C */ int nShrineMax;
+    /* 0x30 */ int nPool; // chests: the spawn whose ObjSpawnPool.txt rows are used when this one has none that fit, or -1
+    /* 0x34 */ int nSkipOneIn; // 0 = always spawned; a power of two N = skipped when the level seed rolls 0 in N
+};
+#endif // D2_DEFINED_D2ObjSpawnTxt
+#ifndef D2_DEFINED_D2ObjSpawnPoolTxt
+#define D2_DEFINED_D2ObjSpawnPoolTxt
+// objspawnpool.txt row (redivivus addition): one class a chest spawn may pick, for an act or a level.
+struct D2ObjSpawnPoolTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nSpawner; // the ObjSpawn.txt row
+    /* 0x24 */ int nAct; // 0..4, or -1 for every act
+    /* 0x28 */ int nLevel; // Levels.txt Id, or -1 for every level
+    /* 0x2C */ int nClass; // Objects.txt Id
+};
+#endif // D2_DEFINED_D2ObjSpawnPoolTxt
+#ifndef D2_DEFINED_D2ObjKeyTxt
+#define D2_DEFINED_D2ObjKeyTxt
+// objkey.txt row (redivivus addition): which Objects.txt row a key of the game code (eD2ObjectKey) stands for.
+struct D2ObjKeyTxt {
+    /* 0x00 */ char szKey[32];
+    /* 0x20 */ int nClass; // Objects.txt Id
+    /* 0x24 */ char szDescription[64];
+};
+#endif // D2_DEFINED_D2ObjKeyTxt
+#ifndef D2_DEFINED_D2ObjClusterTxt
+#define D2_DEFINED_D2ObjClusterTxt
+// objcluster.txt row (redivivus addition): how the room populate functions scatter a class of objects (barrels, caskets, urns, crates, ...).
+struct D2ObjClusterTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nClass; // Objects.txt Id of the object the populate function is run for
+    /* 0x24 */ int nPool; // ObjClusterPool.txt pool the objects come from; -1 = the object itself
+    /* 0x28 */ int nFollowPool; // the pool for the objects that follow the first of a cluster; -1 = nPool
+    /* 0x2C */ int nGridPool; // the pool of the grid populate function; -1 = none
+    /* 0x30 */ int nMaxRetries;
+    /* 0x34 */ int nSpreadBase;
+    /* 0x38 */ int nSpreadRange;
+    /* 0x3C */ int nSimpleCollision;
+};
+#endif // D2_DEFINED_D2ObjClusterTxt
+#ifndef D2_DEFINED_D2ObjClusterPoolTxt
+#define D2_DEFINED_D2ObjClusterPoolTxt
+// objclusterpool.txt row (redivivus addition): one class of a pool, with its weight.
+struct D2ObjClusterPoolTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nPool;
+    /* 0x24 */ int nClass; // Objects.txt Id
+    /* 0x28 */ int nWeight;
+};
+#endif // D2_DEFINED_D2ObjClusterPoolTxt
+#ifndef D2_DEFINED_D2ObjPresetTxt
+#define D2_DEFINED_D2ObjPresetTxt
+// objpreset.txt row (redivivus addition): what a DS1 object stands for in an act: a row of Objects.txt or a row of ObjSpawn.txt. A DS1 refers to the
+// Nth row of its act (rows counted in file order, from 0).
+struct D2ObjPresetTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nAct; // 0..4
+    /* 0x24 */ int nClass; // Objects.txt Id, or -1
+    /* 0x28 */ int nSpawner; // ObjSpawn.txt row, or -1
+};
+#endif // D2_DEFINED_D2ObjPresetTxt
 #ifndef D2_DEFINED_D2LightRegionStrc
 #define D2_DEFINED_D2LightRegionStrc
 // A lvllight.txt row resolved to absolute subtile coordinates for one room's map.
@@ -8551,6 +8626,22 @@ int32_t __stdcall MONSTERTBLS_MapSuperUniqueId(int32_t nType, int32_t nSuperUniq
 } // namespace D2Common::DATATBLS::MonsterTbls
 namespace D2Common::DATATBLS::ObjectTbls {
 struct D2ObjectsTxt * __stdcall TXT_Objects_GetLine(int32_t nClassId);
+// The number of rows of Objects.txt: every class below it is a real object.
+int32_t __fastcall OBJECTTBLS_GetObjectCount();
+// What the DS1 object id nIndex stands for in act nAct (the nIndex-th row of that act in objpreset.txt, redivivus addition): the class, or D2_OBJECT_SPAWNER_CLASS(row) for a random spawn.
+int32_t __fastcall OBJPRESET_Resolve(int32_t nAct, int32_t nIndex);
+// The objspawn.txt rows (redivivus addition). nullptr when out of range.
+struct D2ObjSpawnTxt * __fastcall TXT_ObjSpawn_GetLine(int32_t nIndex);
+// The class a chest spawn picks (objspawnpool.txt, redivivus addition). The rows that fit best win: a row for the level, else for the act, else for every act; the roll picks one of them
+// (dwRoll modulo how many there are). A spawn with no row that fits uses the rows of its Pool spawn. -1 when there is none.
+int32_t __fastcall OBJSPAWN_PickClass(int32_t nSpawner, int32_t nAct, int32_t nLevel, uint32_t dwRoll);
+// The Objects.txt row of an object key (objkey.txt, redivivus addition); see OBJKEY() in d2_enums.h.
+int32_t __fastcall OBJKEY_Class(int32_t nKey);
+// The objcluster.txt row of an object class (redivivus addition), or nullptr.
+struct D2ObjClusterTxt * __fastcall OBJCLUSTER_FindByClass(int32_t nClass);
+// The ObjClusterPool.txt pool: the sum of its weights, and the class at the given place (0 .. total - 1) in file order. -1 if there is none.
+int32_t __fastcall OBJPOOL_Total(int32_t nPool);
+int32_t __fastcall OBJPOOL_Pick(int32_t nPool, int32_t nPlace);
 // Returns the D2ObjGroupTxt record at the given index, or NULL if the index is out of range (>= nTxtObjGroupSize).
 struct D2ObjGroupTxt * __stdcall DATATBLS_GetObjGroupTxtRecord(int32_t nIndex);
 struct D2ShrinesTxt * __stdcall TXT_Shrines_GetLine(int32_t nShrineId);

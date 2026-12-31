@@ -27,6 +27,7 @@ int32_t QUESTENGINE_RequirementsMet(const D2QuestHostStrc* pHost, uint32_t dwPla
 int32_t QUESTREQ_MinLevel(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);
 int32_t QUESTREQ_MaxLevel(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);
 int32_t QUESTREQ_Class(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);
+int32_t QUESTREQ_EventClass(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);   // the event's nB is the player's class
 int32_t QUESTREQ_Difficulty(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);
 int32_t QUESTREQ_KnowsSkill(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);
 int32_t QUESTREQ_QuestFinished(const D2QuestCtxStrc* pCtx, int32_t nArg, const char* szArg);   // szArg = quest key

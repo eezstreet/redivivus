@@ -2492,6 +2492,11 @@ D2UnitStrc * __fastcall ITEM_RewardItemToDrop(::SGAMEDATA * pGame, D2UnitStrc * 
 // Explicit GuardStack((int)pCreatedItem) tail: return value is the newly-created item unit, or NULL on failure.
 // 1.14d mac: 001c5348
 D2UnitStrc * __fastcall ITEM_CreateFromTemplate(D2UnitStrc * pUnit, int32_t nItemClassId, ::SGAMEDATA * pGame, int32_t dwMode, eD2ItemQuality eQuality, BOOL bIgnoreFlag, BOOL bBoughtFlag, int32_t nItemLevel, int32_t nCreateParam, int32_t nInitSeed, int32_t nModSeed) {
+    return ITEM_CreateFromTemplateEx(pUnit, nItemClassId, pGame, dwMode, eQuality, bIgnoreFlag, bBoughtFlag, nItemLevel, nCreateParam, nInitSeed, nModSeed, 0);
+}
+
+// ITEM_CreateFromTemplate with a forced magic prefix (a one-based MagicPrefix.txt row, 0 for none): the quest rewards of fixed affix.
+D2UnitStrc * __fastcall ITEM_CreateFromTemplateEx(D2UnitStrc * pUnit, int32_t nItemClassId, ::SGAMEDATA * pGame, int32_t dwMode, eD2ItemQuality eQuality, BOOL bIgnoreFlag, BOOL bBoughtFlag, int32_t nItemLevel, int32_t nCreateParam, int32_t nInitSeed, int32_t nModSeed, int32_t nForcePrefix) {
     if (nItemLevel <= 0) {
       nItemLevel = 1;
     }
@@ -2512,6 +2517,7 @@ D2UnitStrc * __fastcall ITEM_CreateFromTemplate(D2UnitStrc * pUnit, int32_t nIte
     sItemGenCtx.usually_one = 1;
     sItemGenCtx.nInitSeed = nInitSeed;
     sItemGenCtx.nModSeed = nModSeed;
+    sItemGenCtx.nForcePrefix[0] = nForcePrefix;
     if (nItemLevel == -1) {
       sItemGenCtx.nItemLevel = GetLevelInline(pUnit, eD2LevelId::LEVEL_None);
     } else {

@@ -7,8 +7,6 @@ using namespace D2Common::QuestEngine;
 
 #include "Source/D2Game/Quests/Defs/QuestIds.h"
 
-#define GOSSIP_ACCEPT_DEN 0x40
-#define GOSSIP_CLAIM_DEN 0x4c
 #define GOSSIP_ACCEPT_BLOOD_RAVEN 0x51   // the dialog lines of the vanilla quest
 #define GOSSIP_CLAIM_BLOOD_RAVEN 0x5c
 #define GOSSIP_ACCEPT_ANDARIEL 0xa6
@@ -17,54 +15,10 @@ using namespace D2Common::QuestEngine;
 #define GOSSIP_GIVE_MALUS 0xa3
 #define ITEM_CODE_HDM 0x206d6468   // "hdm "
 #define NPC_WARRIV NPC_WARRIV1
-#define LEVEL_DEN_OF_EVIL LVL_DEN_OF_EVIL
 
 namespace D2Game::Quests::Defs {
 
 // Text keys are the decimal ids of the vanilla string.tbl entries the old quest log used for this quest.
-// Den of Evil: talk to Akara, enter the Den, clear it, report back. The Den clearing itself is still judged by the
-// vanilla code in A1Q1.cpp, which raises QCUSTOM_DEN_CLEARED. The skill point reward is not ported yet.
-static void QUESTS_DenOfEvil() {
-    D2QuestBuilderStrc q;
-    QUESTDEF_Begin(&q, "a1.den_of_evil", 0, "3714");
-    QUESTDEF_Credit(&q, QCREDIT_PARTY);
-    QUESTDEF_Legacy(&q, 1);  // QUEST_DenOfEvil
-    QUESTDEF_State(&q, "start");
-    QUESTDEF_Say(&q, NPC_AKARA, 0x40, QDLG_SAY);
-    QUESTDEF_Icon(&q, NPC_AKARA);
-    QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_AKARA, GOSSIP_ACCEPT_DEN);
-    QUESTDEF_To(&q, "hunting");
-    // Doing the deed before taking the quest counts: the player can still claim the reward.
-    QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LEVEL_DEN_OF_EVIL, D2QUEST_ANY);
-    QUESTDEF_To(&q, "clearing");
-    QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_DEN_CLEARED, D2QUEST_ANY);
-    QUESTDEF_To(&q, "report");
-    QUESTDEF_State(&q, "hunting");
-    QUESTDEF_Say(&q, NPC_AKARA, 0x41, QDLG_OPTION);
-    QUESTDEF_Objective(&q, "enter", "3735", QEVENT_ENTER_LEVEL, LEVEL_DEN_OF_EVIL, 1);
-    QUESTDEF_OnObjectivesDone(&q, "clearing");
-    QUESTDEF_State(&q, "clearing");
-    QUESTDEF_Say(&q, NPC_AKARA, 0x47, QDLG_OPTION);
-    QUESTDEF_Objective(&q, "clear", "3736", QEVENT_CUSTOM, QCUSTOM_DEN_CLEARED, 1);
-    // "Monsters remaining:" with the number (3739 "One monster left." for the last one), shown once 5 or fewer are left like the original.
-    QUESTDEF_ObjectiveValue(&q, "left", "3738", QEVENT_CUSTOM, QCUSTOM_DEN_REMAINING, 5);
-    QUESTDEF_Side(&q);
-    QUESTDEF_OnObjectivesDone(&q, "report");
-    QUESTDEF_State(&q, "report");
-    QUESTDEF_Say(&q, NPC_AKARA, 0x4c, QDLG_SAY);
-    QUESTDEF_Icon(&q, NPC_AKARA);
-    QUESTDEF_LegacyBits(&q, 1 << 1);  // reward awaits
-    QUESTDEF_Status(&q, "3740", "3740");
-    QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_AKARA, GOSSIP_CLAIM_DEN);
-    QUESTDEF_Do(&q, QUESTACT_GiveSkillPoints, 1, "");
-    QUESTDEF_Do(&q, QUESTACT_Reward, 0, "2");  // QREWARD_RESPEC
-    QUESTDEF_To(&q, "done");
-    QUESTDEF_State(&q, "done");
-    QUESTDEF_LegacyBits(&q, 1 << 0);  // completed
-    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
-    QUESTDEF_Register(&q);
-}
-
 // Warriv's act introduction: a quest the player never sees, kept so other quests can ask whether the player has been
 // welcomed to the act.
 static void QUESTS_WarrivIntro() {
@@ -104,7 +58,7 @@ static void QUESTS_SistersBurialGrounds() {
     QUESTDEF_Begin(&q, "a1.sisters_burial_grounds", 0, "3715");
     QUESTDEF_Credit(&q, QCREDIT_PARTY);
     QUESTDEF_Legacy(&q, 2);  // QUEST_SistersBurialGrounds
-    QUESTDEF_Require(&q, QUESTREQ_QuestFinished, 0, "a1.den_of_evil");
+    QUESTDEF_Require(&q, QUESTREQ_QuestFinished, 0, "a1.sordid_introduction");
     QUESTDEF_State(&q, "start");
     QUESTDEF_Say(&q, NPC_KASHYA, 0x51, QDLG_SAY);
     QUESTDEF_Icon(&q, NPC_KASHYA);
@@ -321,6 +275,90 @@ static void QUESTS_SistersToTheSlaughter() {
     QUESTDEF_Register(&q);
 }
 
+// What Remains: Warriv says the player's gear is still in the Yeti cave. In the second level of the cave there is a corpse for
+// each class (Objects.txt, OBJ_CORPSE_FIRST on); only the one of the player's own class counts, and only while this quest is
+// active. Using it drops the treasure class for the class and finishes the quest.
+#define STR_WHAT_REMAINS_TITLE "30109"
+#define STR_WHAT_REMAINS_CAVE "30110"
+#define STR_WHAT_REMAINS_SEARCH "30111"
+#define LVL_YETI_DEN 12
+#define LVL_YETI_FEEDING_GROUNDS 16
+static void QUESTS_WhatRemains() {
+    D2QuestBuilderStrc q;
+    QUESTDEF_Begin(&q, "a1.what_remains", 0, STR_WHAT_REMAINS_TITLE);
+    QUESTDEF_Credit(&q, QCREDIT_PERSONAL);
+    QUESTDEF_State(&q, "start");
+    QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_WARRIV_GREETED, D2QUEST_ANY);
+    QUESTDEF_To(&q, "cave");
+    QUESTDEF_State(&q, "cave");
+    QUESTDEF_Status(&q, STR_WHAT_REMAINS_CAVE, STR_WHAT_REMAINS_CAVE);
+    QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LVL_YETI_DEN, D2QUEST_ANY);
+    QUESTDEF_To(&q, "search");
+    QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LVL_YETI_FEEDING_GROUNDS, D2QUEST_ANY);
+    QUESTDEF_To(&q, "search");
+    QUESTDEF_State(&q, "search");
+    QUESTDEF_Status(&q, STR_WHAT_REMAINS_SEARCH, STR_WHAT_REMAINS_SEARCH);
+    QUESTDEF_On(&q, QEVENT_OBJECT_USE, D2QUEST_ANY, D2QUEST_ANY);
+    QUESTDEF_If(&q, QUESTREQ_EventClass, 0, "");  // the event says which class the corpse belongs to
+    QUESTDEF_Do(&q, QUESTACT_Reward, 0, "4");      // QREWARD_CLASS_TC
+    QUESTDEF_To(&q, "done");
+    QUESTDEF_State(&q, "done");
+    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
+    QUESTDEF_Register(&q);
+}
+
+// A Sordid Introduction: the first conversations of the game. Warriv sends the player to Gheed (500 gold), Gheed to Akara,
+// Akara to Kashya, Kashya to Charsi, and Charsi hands over a crafted item of the player's class (item level 2, the fixed
+// prefix of MagicPrefix.txt "<Class> Beginner's"). Talking to the NPC at its turn is the whole of each step.
+#define STR_SORDID_TITLE "30100"
+#define STR_SORDID_GHEED "30101"
+#define STR_SORDID_AKARA "30102"
+#define STR_SORDID_KASHYA "30103"
+#define STR_SORDID_CHARSI "30104"
+#define STR_SORDID_SAY_WARRIV 30105
+#define STR_SORDID_SAY_GHEED 30106
+#define STR_SORDID_SAY_AKARA 30107
+#define STR_SORDID_SAY_KASHYA 30112
+#define STR_SORDID_SAY_CHARSI 30108
+static void QUESTS_SordidIntroduction() {
+    D2QuestBuilderStrc q;
+    QUESTDEF_Begin(&q, "a1.sordid_introduction", 0, STR_SORDID_TITLE);
+    QUESTDEF_Credit(&q, QCREDIT_PERSONAL);
+    QUESTDEF_State(&q, "start");
+    QUESTDEF_On(&q, QEVENT_CUSTOM, QCUSTOM_WARRIV_GREETED, D2QUEST_ANY);
+    QUESTDEF_To(&q, "gheed");
+    QUESTDEF_State(&q, "gheed");
+    QUESTDEF_Status(&q, STR_SORDID_GHEED, STR_SORDID_GHEED);
+    QUESTDEF_Say(&q, NPC_WARRIV, STR_SORDID_SAY_WARRIV, QDLG_SAY);
+    QUESTDEF_Say(&q, NPC_GHEED, STR_SORDID_SAY_GHEED, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_GHEED);
+    QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_GHEED, D2QUEST_ANY);
+    QUESTDEF_Do(&q, QUESTACT_Reward, 500, "6");  // QREWARD_DROP_GOLD: Gheed drops it, where the player sees it
+    QUESTDEF_To(&q, "akara");
+    QUESTDEF_State(&q, "akara");
+    QUESTDEF_Status(&q, STR_SORDID_AKARA, STR_SORDID_AKARA);
+    QUESTDEF_Say(&q, NPC_AKARA, STR_SORDID_SAY_AKARA, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_AKARA);
+    QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_AKARA, D2QUEST_ANY);
+    QUESTDEF_To(&q, "kashya");
+    QUESTDEF_State(&q, "kashya");
+    QUESTDEF_Status(&q, STR_SORDID_KASHYA, STR_SORDID_KASHYA);
+    QUESTDEF_Say(&q, NPC_KASHYA, STR_SORDID_SAY_KASHYA, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_KASHYA);
+    QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_KASHYA, D2QUEST_ANY);
+    QUESTDEF_To(&q, "charsi");
+    QUESTDEF_State(&q, "charsi");
+    QUESTDEF_Status(&q, STR_SORDID_CHARSI, STR_SORDID_CHARSI);
+    QUESTDEF_Say(&q, NPC_CHARSI, STR_SORDID_SAY_CHARSI, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_CHARSI);
+    QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_CHARSI, D2QUEST_ANY);
+    QUESTDEF_Do(&q, QUESTACT_Reward, 0, "5");  // QREWARD_CLASS_CRAFTED
+    QUESTDEF_To(&q, "done");
+    QUESTDEF_State(&q, "done");
+    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
+    QUESTDEF_Register(&q);
+}
+
 void QUESTDEFS_RegisterAct1() {
     QUESTS_SistersBurialGrounds();
     QUESTS_SearchForCain();
@@ -329,7 +367,8 @@ void QUESTDEFS_RegisterAct1() {
     QUESTS_SistersToTheSlaughter();
     QUESTS_WarrivIntro();
     QUESTS_FreeRespec();
-    QUESTS_DenOfEvil();
+    QUESTS_WhatRemains();
+    QUESTS_SordidIntroduction();
 }
 
 void QUESTDEFS_RegisterAll() {

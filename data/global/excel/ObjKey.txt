@@ -1,0 +1,47 @@
+Key	Class	Description
+TOWN_PORTAL	59	Town portal
+PERMANENT_TOWN_PORTAL	60	Permanent town portal
+DURIEL_LAIR_PORTAL	100	Portal to Duriel's Lair
+BANK	267	bank
+HORADRIC_STAFF_ORIFICE	152	Where you place the Horadric staff
+STEEG_STONE	337	steeg stone
+OBELISK	80	obelisk
+DESERT_OBELISK	90	desert obelisk
+WIRTS_BODY	268	wirt's body
+CAINS_GIBBET	26	Cain's Been Captured
+UBER_TRISTRAM_PLACEHOLDER	269	gold placeholder
+SPARKLY_CHEST	397	sparklychest
+INNER_HELL_FISSURE	399	fissure for act 4 inner hell
+FIRE_SMALL	160	fire small
+FIRE_LARGE	162	fire large
+ARCANE_TOMB_PORTAL	307	arcane thing
+INVISIBLE_ANCIENT	562	invisible ancient
+FIREPLACE_GUY	571	fire place guy
+DOOR_BLOCKER	572	door blocker
+FLIES	103	flies
+INVISIBLE_RIVER_SOUND	65	invisible river sound1
+HEALING_WELL	84	healing well
+CAIN_PORTAL	189	cain portal
+ROGUE_FOUNTAIN	12	RogueFountain
+STONE_ALPHA	17	StoneAlpha
+STONE_THETA	22	StoneTheta
+TAINTED_SUN_ALTAR	149	tainted sun altar quest
+HELL_FORGE	376	Forge  hell
+DREHYA_START_IN_TOWN	460	Drehya Start In Town
+LARGE_CHEST_R	371	LargeChestR
+STAIRS_R	386	stairsr
+JERHYN_PLACEHOLDER_1	121	placeholder #1
+JERHYN_PLACEHOLDER_2	122	placeholder #2
+HORADRIC_CUBE_CHEST	354	horadric cube chest
+HORADRIC_SCROLL_CHEST	355	horadric scroll chest
+STAFF_OF_KINGS_CHEST	356	staff of kings chest
+KHALIM_CHEST_1	405	khalim chest
+KHALIM_CHEST_2	406	khalim chest
+KHALIM_CHEST_3	407	khalim chest
+FLOOR_TRAP_TEST	196	test data floortrap
+TOMB_SPIKES	261	spikes for tombs floortrap
+BARREL	7	Barrel
+ARMOR_STAND_1	104	Armor Stand 1R
+ARMOR_STAND_2	105	Armor Stand 2L
+WEAPON_RACK_1	106	Weapon Rack 1R
+WEAPON_RACK_2	107	Weapon Rack 2L

@@ -517,7 +517,7 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
       }
 
       if (pUnit->nGfxCurrentFrame >= nFrameCnt - 0x100) {
-        if (pUnit->nClassId == 0xbd && (eAnimMode == eD2ObjectAnimMode::Opened || eAnimMode == eD2ObjectAnimMode::Special1)) {
+        if (pUnit->nClassId == OBJKEY(CAIN_PORTAL) && (eAnimMode == eD2ObjectAnimMode::Opened || eAnimMode == eD2ObjectAnimMode::Special1)) {
           eAnimMode = static_cast<eD2ObjectAnimMode>(static_cast<uint32_t>(eAnimMode) + 1);
           pUnit->eAnimMode.eObjectMode = eAnimMode;
           pUnit->nGfxCurrentFrame = pTxtLine->Start[static_cast<uint32_t>(eAnimMode)] << 8;
@@ -548,7 +548,7 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
         D2Common::Units::InitAnimMode(pUnit);
         if (pTxtLine->Overlay) {
           const int nClassId = pUnit->nClassId;
-          if (nClassId == 0x162 || nClassId == 0x163 || nClassId == 0x18d || nClassId == 0x195 || nClassId == 0x197 || nClassId == 0x196 || nClassId == 0x164) {
+          if (nClassId == OBJKEY(HORADRIC_CUBE_CHEST) || nClassId == OBJKEY(HORADRIC_SCROLL_CHEST) || nClassId == OBJKEY(SPARKLY_CHEST) || nClassId == OBJKEY(KHALIM_CHEST_1) || nClassId == OBJKEY(KHALIM_CHEST_3) || nClassId == OBJKEY(KHALIM_CHEST_2) || nClassId == OBJKEY(STAFF_OF_KINGS_CHEST)) {
             Engine::Gfx::GFX_RemoveOverlayById(pUnit, 0, 0x47);
           }
         }
@@ -562,7 +562,7 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
       }
     }
 
-    if (pUnit->nClassId == 0xc) {
+    if (pUnit->nClassId == OBJKEY(ROGUE_FOUNTAIN)) {
       pUnit->nGfxCurrentFrame -= pUnit->nAnimSpeed;
       if (pUnit->nGfxCurrentFrame < 0) {
         pUnit->nGfxCurrentFrame += nFrameCnt;
@@ -570,7 +570,7 @@ static void OBJECT_UpdateAnimation(D2UnitStrc * pUnit) {
       return;
     }
 
-    if (pUnit->nClassId == 0xbd && eAnimMode == eD2ObjectAnimMode::Special1) {
+    if (pUnit->nClassId == OBJKEY(CAIN_PORTAL) && eAnimMode == eD2ObjectAnimMode::Special1) {
       pUnit->nGfxCurrentFrame -= pUnit->nAnimSpeed;
       if (pUnit->nGfxCurrentFrame >= 0) {
         return;
@@ -654,7 +654,7 @@ static void OBJECT_UpdateModeAndProperties(D2UnitStrc * pUnit, D2ServerMessageHa
       int nObjClassId;
       D2Common::Units::ChangeAnimMode(pUnit, pMessage->nItemId);
       Engine::Gfx::GFX_LoadUnitModeCof(pUnit, 0);
-      if (pDVar1->Overlay && ((nObjClassId = pUnit->nClassId , nObjClassId == 0x162 || nObjClassId == 0x163) || nObjClassId == 0x18d || nObjClassId == 0x195 || nObjClassId == 0x197 || nObjClassId == 0x196 || nObjClassId == 0x164) && pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
+      if (pDVar1->Overlay && ((nObjClassId = pUnit->nClassId , nObjClassId == OBJKEY(HORADRIC_CUBE_CHEST) || nObjClassId == OBJKEY(HORADRIC_SCROLL_CHEST)) || nObjClassId == OBJKEY(SPARKLY_CHEST) || nObjClassId == OBJKEY(KHALIM_CHEST_1) || nObjClassId == OBJKEY(KHALIM_CHEST_3) || nObjClassId == OBJKEY(KHALIM_CHEST_2) || nObjClassId == OBJKEY(STAFF_OF_KINGS_CHEST)) && pUnit->eAnimMode.ePlayerMode == eD2MonsterAnimMode::Death) {
         Engine::Gfx::GFX_AddOverlayToUnit(pUnit, eOverlayId::OVERLAY_multigleam, 3, 0, 0, 0, 0, 0);
       }
       if (pDVar1->Selectable[static_cast<uint32_t>(pUnit->eAnimMode.ePlayerMode)]) {
@@ -1316,7 +1316,7 @@ void __fastcall WAYPOINT_HandleActivation(uint8_t * pMessage) {
     if (!pUnit) {
       return;
     }
-    if (pUnit->nClassId != 0x3b && pUnit->nClassId != 0x3c) {
+    if (pUnit->nClassId != OBJKEY(TOWN_PORTAL) && pUnit->nClassId != OBJKEY(PERMANENT_TOWN_PORTAL)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x560);
       exit(-1);
     }

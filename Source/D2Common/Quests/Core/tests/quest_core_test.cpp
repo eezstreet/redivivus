@@ -10,6 +10,7 @@
 #include "Source/D2Common/Quests/Core/QuestStore.h"
 #include "Source/D2Common/Quests/Core/QuestWire.h"
 #include "Source/D2Game/Quests/Defs/QuestDefs.h"
+#include "Source/D2Game/Quests/Defs/QuestIds.h"
 
 using namespace D2Common::QuestDef;
 using namespace D2Common::QuestEngine;
@@ -441,10 +442,66 @@ int main() {
             printf("%s\n", szProblems);
         }
         // Every quest the definitions file declares must have made it into the registry.
-        CHECK(QUESTDEF_FindByKey("a1.warriv_intro") && QUESTDEF_FindByKey("a1.den_of_evil") && QUESTDEF_FindByKey("a1.sisters_burial_grounds"));
+        CHECK(QUESTDEF_FindByKey("a1.warriv_intro") && QUESTDEF_FindByKey("a1.sisters_burial_grounds"));
         CHECK(QUESTDEF_FindByKey("a1.search_for_cain") && QUESTDEF_FindByKey("a1.tools_of_the_trade") && QUESTDEF_FindByKey("a1.forgotten_tower"));
         CHECK(QUESTDEF_FindByKey("a1.sisters_to_the_slaughter"));
-        CHECK(QUESTDEF_GetCount() == 8);
+        CHECK(QUESTDEF_GetCount() == 9);
+        CHECK(QUESTDEF_FindByKey("a1.what_remains"));
+
+        // What Remains: Warriv's greeting starts it; a corpse only counts for the player of the class it belongs to.
+        {
+            ResetWorld();
+            gaInfo[0].nClass = 3;
+            const D2QuestDefStrc* pWhat = QUESTDEF_FindByKey("a1.what_remains");
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_NOT_STARTED);
+            Send(0, QEVENT_OBJECT_USE, 577, 3);  // not started: nothing happens
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_NOT_STARTED);
+            Send(0, QEVENT_CUSTOM, QCUSTOM_WARRIV_GREETED, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_ACTIVE);
+            Send(0, QEVENT_OBJECT_USE, 577, 3);  // the cave is not reached yet: the corpse does nothing
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_ACTIVE);
+            Send(0, QEVENT_ENTER_LEVEL, 12, 3);  // the Yeti Den
+            Send(0, QEVENT_OBJECT_USE, 574, 0);  // the Amazon's corpse
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_ACTIVE);
+            Send(0, QEVENT_OBJECT_USE, 100, -1);  // some other object
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_ACTIVE);
+            Send(0, QEVENT_OBJECT_USE, 577, 3);  // the Paladin's corpse
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pWhat) == QSTATUS_FINISHED);
+            ResetWorld();
+        }
+
+        // A Sordid Introduction: the five conversations in order; a conversation out of turn does nothing.
+        {
+            ResetWorld();
+            gaInfo[0].nClass = 6;
+            const D2QuestDefStrc* pSordid = QUESTDEF_FindByKey("a1.sordid_introduction");
+            CHECK(pSordid);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_NOT_STARTED);
+            Send(0, QEVENT_NPC_TALK, NPC_GHEED, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_NOT_STARTED);
+            Send(0, QEVENT_CUSTOM, QCUSTOM_WARRIV_GREETED, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_ACTIVE);
+            Send(0, QEVENT_NPC_TALK, NPC_CHARSI, 0);  // out of turn
+            Send(0, QEVENT_NPC_TALK, NPC_KASHYA, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_ACTIVE);
+            {
+                // Gheed and Warriv have a line in this state: the dialog state is the one the NPC menu reads.
+                const D2QuestStateStrc* pDialog = QUESTENGINE_DialogState(&gHost, 0, pSordid);
+                int32_t nGheed = 0, nWarriv = 0;
+                for (int32_t i = 0; pDialog && i < pDialog->nNumDialog; i++) {
+                    nGheed += pDialog->aDialog[i].nNpc == NPC_GHEED && pDialog->aDialog[i].nString == 30106;
+                    nWarriv += pDialog->aDialog[i].nNpc == NPC_WARRIV1 && pDialog->aDialog[i].nString == 30105;
+                }
+                CHECK(nGheed == 1 && nWarriv == 1);
+            }
+            Send(0, QEVENT_NPC_TALK, NPC_GHEED, 0);
+            Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);
+            Send(0, QEVENT_NPC_TALK, NPC_KASHYA, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_ACTIVE);
+            Send(0, QEVENT_NPC_TALK, NPC_CHARSI, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pSordid) == QSTATUS_FINISHED);
+            ResetWorld();
+        }
 
         // The vanilla quest bits are a view of the registry: a state answers for the bits it declares, the code adds its own.
         {

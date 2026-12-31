@@ -1,5 +1,6 @@
 #include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Common/DataTbls/ObjectTbls.h"
 #include "Source/D2Game/Quests/Defs/QuestIds.h"
 #include "Source/D2Game/Items/Items/Drop.h"
 #include "Source/D2Game/Monster/Monsters.h"
@@ -182,6 +183,68 @@ void QUESTHOST_FinishRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit) {
     QUESTHOST_UnsetBit(pGame, pUnit, eD2Quests::QUEST_Respec, eD2QuestState::QUESTSTATE_RewardAwaits);
 }
 
+// The object whose use the quest engine is handling (-1 outside of one). A QREWARD_CLASS_TC reward drops the treasure class of that object's
+// Objects.txt row (the TreasureClass columns: the difficulty, else Normal), so every corpse of What Remains carries its own.
+static int32_t gnEventObjectClass = -1;
+
+// Drops the treasure class of the used object where the player stands.
+static void RollClassTreasure(::SGAMEDATA* pGame, D2UnitStrc* pUnit) {
+    const int32_t nObjectClass = gnEventObjectClass;
+    if (nObjectClass < 0 || nObjectClass >= D2Common::DATATBLS::ObjectTbls::OBJECTTBLS_GetObjectCount()) {
+        return;
+    }
+
+    D2ObjectsTxt* pTxtObjects = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nObjectClass);
+    const int32_t nTcDifficulty = pGame->nDifficulty <= 0 ? 0 : (pGame->nDifficulty > 2 ? 2 : pGame->nDifficulty);
+    D2ParsedTreasureClassStrc* pTreasure = D2Common::DATATBLS::MonsterTbls::TC_GetParsedTreasureClassByIndex(pTxtObjects->TreasureClass[nTcDifficulty]);
+    if (!pTreasure) {
+        pTreasure = D2Common::DATATBLS::MonsterTbls::TC_GetParsedTreasureClassByIndex(pTxtObjects->TreasureClass[0]);
+    }
+    if (!pTreasure) {
+        return;
+    }
+
+    D2UnitStrc* aResults[6];
+    int32_t nResults = 0;
+    memset(aResults, 0, sizeof(aResults));
+    ITEMS::Items::Drop::SERVER_ITEM_RollItemToDrop(pGame, pUnit, pUnit, pTreasure, eD2ItemQuality::QUALITY_INVALID, ITEMS::Items::Drop::GetLevel(pUnit, eD2LevelId::LEVEL_None), 0, aResults, &nResults, 6);
+}
+
+// The crafted reward of A Sordid Introduction, by player class: the base item and the fixed prefix (MagicPrefix.txt, by name).
+// The items are packed four character codes, as the game packs them: vbl, lgl, ne1, pa1, ba1, dr1, ktr.
+#define QUESTHOST_CRAFTED_ITEM_LEVEL 2
+#define QUESTHOST_ITEM_CODE(a, b, c) ((int32_t)((a) | ((b) << 8) | ((c) << 16) | (' ' << 24)))
+static const int32_t gaCraftedItemCodes[OBJ_CORPSE_COUNT] = {
+    QUESTHOST_ITEM_CODE('v', 'b', 'l'), QUESTHOST_ITEM_CODE('l', 'g', 'l'), QUESTHOST_ITEM_CODE('n', 'e', '1'), QUESTHOST_ITEM_CODE('p', 'a', '1'),
+    QUESTHOST_ITEM_CODE('b', 'a', '1'), QUESTHOST_ITEM_CODE('d', 'r', '1'), QUESTHOST_ITEM_CODE('k', 't', 'r'),
+};
+static const char* const gaCraftedPrefixNames[OBJ_CORPSE_COUNT] = {
+    "Amazon Beginner's", "Sorceress Beginner's", "Necromancer Beginner's", "Paladin Beginner's", "Barbarian Beginner's", "Druid Beginner's", "Assassin Beginner's",
+};
+
+// The one-based row of a MagicPrefix.txt prefix, or 0 when there is none of that name.
+static int32_t FindPrefixByName(const char* szName) {
+    D2MagicAffixTableStrc* pTable = D2Common::DATATBLS::ItemTbls::TXT_MagicAffixes_GetTableInfo();
+    if (!pTable || !pTable->pPrefixStart || !pTable->pAutoMagicStart) {
+        return 0;
+    }
+    for (D2MagicAffixTxt* pRow = pTable->pPrefixStart; pRow < pTable->pAutoMagicStart; ++pRow) {
+        if (!_stricmp(pRow->name, szName)) {
+            return (int32_t)(pRow - pTable->pPrefixStart) + 1;
+        }
+    }
+    return 0;
+}
+
+static void RollClassCrafted(::SGAMEDATA* pGame, D2UnitStrc* pUnit) {
+    const int32_t nClass = (int32_t)pUnit->nClassId;
+    if (nClass < 0 || nClass >= OBJ_CORPSE_COUNT) {
+        return;
+    }
+    const int32_t nPrefix = FindPrefixByName(gaCraftedPrefixNames[nClass]);
+    QUESTS::ITEM_RewardItemInInventoryEx(pGame, pUnit, gaCraftedItemCodes[nClass], QUESTHOST_CRAFTED_ITEM_LEVEL, eD2ItemQuality::QUALITY_CRAFTED, 1, nPrefix, 1);
+}
+
 static void HostReward(void* pUser, uint32_t dwPlayer, int32_t nKind, int32_t nArg) {
     ::SGAMEDATA* pGame = (::SGAMEDATA*)pUser;
     D2UnitStrc* pUnit = GetPlayer(pGame, dwPlayer);
@@ -191,6 +254,15 @@ static void HostReward(void* pUser, uint32_t dwPlayer, int32_t nKind, int32_t nA
         GAME::Clients::SetClientStatus(UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\QUESTS\\QUESTS.CPP", 0x1c3), 1, (uint32_t)pGame->nDifficulty);
     } else if (pUnit && nKind == QREWARD_RESPEC) {
         QUESTHOST_GrantRespec(pGame, pUnit);
+    } else if (pUnit && nKind == QREWARD_CLASS_TC) {
+        RollClassTreasure(pGame, pUnit);
+    } else if (pUnit && nKind == QREWARD_CLASS_CRAFTED) {
+        RollClassCrafted(pGame, pUnit);
+    } else if (pUnit && nKind == QREWARD_DROP_GOLD && nArg > 0) {
+        D2UnitStrc* aPiles[6];
+        int32_t nPiles = 0;
+        memset(aPiles, 0, sizeof(aPiles));
+        ITEMS::Items::Drop::DROP_SpawnGoldPiles(pGame, pUnit, (uint32_t)nArg, aPiles, &nPiles, 6);
     }
 }
 
@@ -341,6 +413,20 @@ void QUESTHOST_OnNpcTalk(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pN
 
 void QUESTHOST_OnGossip(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nNpcClass, int32_t nGossip) {
     Dispatch(pGame, pPlayer, QEVENT_GOSSIP, nNpcClass, nGossip);
+}
+
+void QUESTHOST_OnObjectUse(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nObjectClass) {
+    // One corpse row per player class, in class order: the owner is the class whose row it is.
+    static const int32_t aCorpseClasses[OBJ_CORPSE_COUNT] = OBJ_CORPSE_CLASSES;
+    int32_t nOwner = -1;
+    for (int32_t i = 0; i < OBJ_CORPSE_COUNT; i++) {
+        if (aCorpseClasses[i] == nObjectClass) {
+            nOwner = i;
+        }
+    }
+    gnEventObjectClass = nObjectClass;
+    Dispatch(pGame, pPlayer, QEVENT_OBJECT_USE, nObjectClass, nOwner);
+    gnEventObjectClass = -1;
 }
 
 int32_t QUESTHOST_GetState(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szQuestKey, uint32_t* pdwState) {

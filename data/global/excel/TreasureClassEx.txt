@@ -647,21 +647,21 @@ Act 4 (H) Unique B	15	80	-3					0	Act 4 (H) Uitem B	1	Act 4 (H) Cpot B	2								
 Act 5 (H) Unique A	15	81	-3					0	Act 5 (H) Uitem A	1	Act 5 (H) Cpot A	2																				0
 Act 5 (H) Unique B	15	83	-3					0	Act 5 (H) Uitem B	1	Act 5 (H) Cpot B	2																				0
 Act 5 (H) Unique C	15	85	-3					0	Act 5 (H) Uitem C	1	Act 5 (H) Cpot C	2																				0
-Quill 1	16	0	1					125	gld	19	Act 1 Junk	19																				0
-Quill 2	16	4	1					125	gld	19	Act 1 Junk	19																				0
-Quill 3	16	8	1					125	gld	19	Act 1 Junk	19	Act 1 Good	1																		0
-Quill 4	16	12	1					125	gld	19	Act 1 Junk	19	Act 1 Good	1																		0
-Quill 5	16	20	1					125	gld	19	Act 3 Junk	19	Act 3 Good	1																		0
-Quill 1 (N)	16	32	1					125	gld	19	Act 1 (N) Junk	19																				0
-Quill 2 (N)	16	35	1					125	gld	19	Act 1 (N) Junk	19	Act 1 (N) Good	1																		0
-Quill 3 (N)	16	38	1					125	gld	19	Act 1 (N) Junk	19	Act 1 (N) Good	1																		0
-Quill 4 (N)	16	40	1					125	gld	19	Act 1 (N) Junk	19	Act 1 (N) Good	1																		0
-Quill 5 (N)	16	46	1					125	gld	19	Act 3 (N) Junk	19	Act 3 (N) Good	1																		0
-Quill 1 (H)	16	60	1					125	gld	19	Act 1 (H) Junk	19																				0
-Quill 2 (H)	16	62	1					125	gld	19	Act 1 (H) Junk	19	Act 1 (H) Good	3																		0
-Quill 3 (H)	16	65	1					125	gld	19	Act 1 (H) Junk	19	Act 1 (H) Good	3																		0
-Quill 4 (H)	16	68	1					125	gld	19	Act 1 (H) Junk	19	Act 1 (H) Good	3																		0
-Quill 5 (H)	16	85	1					125	gld	19	Act 3 (H) Junk	19	Act 3 (H) Good	3																		0
+Quill 1	16	0	1					125	gld	19	Act 1 Junk	19	qll	88																		0
+Quill 2	16	4	1					125	gld	19	Act 1 Junk	19	qll	88																		0
+Quill 3	16	8	1					125	gld	19	Act 1 Junk	19	Act 1 Good	1	qll	88																0
+Quill 4	16	12	1					125	gld	19	Act 1 Junk	19	Act 1 Good	1	qll	88																0
+Quill 5	16	20	1					125	gld	19	Act 3 Junk	19	Act 3 Good	1	qll	88																0
+Quill 1 (N)	16	32	1					125	gld	19	Act 1 (N) Junk	19	qll	88																		0
+Quill 2 (N)	16	35	1					125	gld	19	Act 1 (N) Junk	19	Act 1 (N) Good	1	qll	88																0
+Quill 3 (N)	16	38	1					125	gld	19	Act 1 (N) Junk	19	Act 1 (N) Good	1	qll	88																0
+Quill 4 (N)	16	40	1					125	gld	19	Act 1 (N) Junk	19	Act 1 (N) Good	1	qll	88																0
+Quill 5 (N)	16	46	1					125	gld	19	Act 3 (N) Junk	19	Act 3 (N) Good	1	qll	88																0
+Quill 1 (H)	16	60	1					125	gld	19	Act 1 (H) Junk	19	qll	88																		0
+Quill 2 (H)	16	62	1					125	gld	19	Act 1 (H) Junk	19	Act 1 (H) Good	3	qll	89																0
+Quill 3 (H)	16	65	1					125	gld	19	Act 1 (H) Junk	19	Act 1 (H) Good	3	qll	89																0
+Quill 4 (H)	16	68	1					125	gld	19	Act 1 (H) Junk	19	Act 1 (H) Good	3	qll	89																0
+Quill 5 (H)	16	85	1					125	gld	19	Act 3 (H) Junk	19	Act 3 (H) Good	3	qll	89																0
 Swarm 1	17	0	1					125	Potion 2	12	Misc 1	6	Act 2 Good	1	Act 2 Magic A	6																0
 Swarm 2	17	20	1					125	Potion 3	12	Misc 2	6	Act 3 Good	1	Act 3 Magic A	6																0
 Swarm 1 (N)	17	40	1					125	Potion 6	12	Misc 2	6	Act 2 (N) Good	1	Act 2 (N) Magic A	6																0
@@ -860,3 +860,10 @@ Act 2 Big Enemy C			2	50	50	50	120	5	"gld,mul=1280"	10	weap12	7	armo12	7	Act 2 G
 Act 3 Big Enemy A			2	50	50	50	120	5	"gld,mul=1280"	10	weap15	7	armo15	7	Act 3 Good	2																0
 Act 3 Big Enemy B			2	50	50	50	120	5	"gld,mul=1280"	10	weap18	7	armo18	7	Act 3 Good	2																0
 Act 3 Big Enemy C			2	50	50	50	120	5	"gld,mul=1280"	10	weap21	7	armo21	7	Act 3 Good	2																0
+What Remains Amazon			1					0	gld	1																						0
+What Remains Sorceress			1					0	gld	1																						0
+What Remains Necromancer			1					0	gld	1																						0
+What Remains Paladin			1					0	gld	1																						0
+What Remains Barbarian			1					0	gld	1																						0
+What Remains Druid			1					0	gld	1																						0
+What Remains Assassin			1					0	gld	1																						0

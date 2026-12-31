@@ -6224,8 +6224,13 @@ D2TextLineStrc * __stdcall TEXT_ParseMultilineString(uint16_t * pwszInput, int *
         nLineWStrLen = D2Lang::Unicode::UNISYS::STRING_GetWideStringLength(wszLineBuf);
         nLine2Len = 0;
         BOOL bIsScrollRate = TRUE;
+        // The first line of a dialog string is its scroll rate, a number. A string that starts with text instead (the quest
+        // strings of redivivus.tbl) has no rate line: it scrolls at the default rate and the first line is a line of the text.
+        if (nLineWStrLen == 0) {
+          bIsScrollRate = FALSE;
+        }
         for (iLineLen = 0; iLineLen < nLineWStrLen; iLineLen++) {
-          if ((uint16_t)wszLineBuf[iLineLen] >= 0x80) {
+          if ((uint16_t)wszLineBuf[iLineLen] < L'0' || (uint16_t)wszLineBuf[iLineLen] > L'9') {
             bIsScrollRate = FALSE;
           }
         }
@@ -6239,6 +6244,7 @@ D2TextLineStrc * __stdcall TEXT_ParseMultilineString(uint16_t * pwszInput, int *
           *pnScrollRate = 8;
         }
 
+        if (bIsScrollRate) {
         memset(wszLineBuf, 0, 200);
         do {
           if (*pwszInput == L'\n') {
@@ -6285,6 +6291,7 @@ D2TextLineStrc * __stdcall TEXT_ParseMultilineString(uint16_t * pwszInput, int *
           nLine2Len += 5;
           pwszInput += 5;
         } while (nLine2Len < 100);
+        }
       }
 
       bIsFirstLine = FALSE;

@@ -146,14 +146,104 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ObjectsTxt {
     /* 0x1BA */ uint8_t field_0x1ba;
     /* 0x1BB */ uint8_t field_0x1bb;
     /* 0x1BC */ int AutoMap;
+    /* 0x1C0 */ uint16_t TreasureClass[3]; // TreasureClassEx.txt row for normal, nightmare, hell; 0xFFFF = none (redivivus: the container drops from it instead of the chest treasure class of the act)
+    /* 0x1C6 */ uint16_t SoundMode[8]; // redivivus: Sounds.txt row played when the object enters each mode (0 or 0xFFFF = none)
+    /* 0x1D6 */ uint16_t SoundSpecial[8]; // redivivus: Sounds.txt row of the special sound of each mode (0 or 0xFFFF = none)
+    /* 0x1E6 */ char SoundUpOnly; // redivivus: the mode sound only plays when the mode goes up (the previous mode is not above the new one)
+    /* 0x1E7 */ uint8_t field_0x1e7;
 }; D2_PACKED_END
 
 #endif // D2_DEFINED_D2ObjectsTxt
+#ifndef D2_DEFINED_D2ObjSpawnTxt
+#define D2_DEFINED_D2ObjSpawnTxt
+// objspawn.txt row (redivivus addition): a random object spawn. A DS1 object that maps to one (through objpreset.txt) is turned into a real
+// object when the room is populated.
+#define D2_OBJSPAWN_KIND_NONE 0 // nothing is spawned
+#define D2_OBJSPAWN_KIND_SHRINE 1 // a random shrine of the class and Shrines.txt range in the row
+#define D2_OBJSPAWN_KIND_SPARKLY_CHEST 2 // a random sparkly chest
+#define D2_OBJSPAWN_KIND_CHEST 3 // a random chest
+#define D2_OBJSPAWN_KIND_TOMB_PORTAL 4 // the Arcane Sanctuary tomb portal
+struct D2ObjSpawnTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nKind;
+    /* 0x24 */ int nClass; // shrines: the Objects.txt class of the shrine object
+    /* 0x28 */ int nShrineMin; // shrines: the Shrines.txt rows ShrineMin..ShrineMax are rolled
+    /* 0x2C */ int nShrineMax;
+    /* 0x30 */ int nPool; // chests: the spawn whose ObjSpawnPool.txt rows are used when this one has none that fit, or -1
+    /* 0x34 */ int nSkipOneIn; // 0 = always spawned; a power of two N = skipped when the level seed rolls 0 in N
+};
+#endif // D2_DEFINED_D2ObjSpawnTxt
+#ifndef D2_DEFINED_D2ObjSpawnPoolTxt
+#define D2_DEFINED_D2ObjSpawnPoolTxt
+// objspawnpool.txt row (redivivus addition): one class a chest spawn may pick, for an act or a level.
+struct D2ObjSpawnPoolTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nSpawner; // the ObjSpawn.txt row
+    /* 0x24 */ int nAct; // 0..4, or -1 for every act
+    /* 0x28 */ int nLevel; // Levels.txt Id, or -1 for every level
+    /* 0x2C */ int nClass; // Objects.txt Id
+};
+#endif // D2_DEFINED_D2ObjSpawnPoolTxt
+#ifndef D2_DEFINED_D2ObjKeyTxt
+#define D2_DEFINED_D2ObjKeyTxt
+// objkey.txt row (redivivus addition): which Objects.txt row a key of the game code (eD2ObjectKey) stands for.
+struct D2ObjKeyTxt {
+    /* 0x00 */ char szKey[32];
+    /* 0x20 */ int nClass; // Objects.txt Id
+    /* 0x24 */ char szDescription[64];
+};
+#endif // D2_DEFINED_D2ObjKeyTxt
+#ifndef D2_DEFINED_D2ObjClusterTxt
+#define D2_DEFINED_D2ObjClusterTxt
+// objcluster.txt row (redivivus addition): how the room populate functions scatter a class of objects (barrels, caskets, urns, crates, ...).
+struct D2ObjClusterTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nClass; // Objects.txt Id of the object the populate function is run for
+    /* 0x24 */ int nPool; // ObjClusterPool.txt pool the objects come from; -1 = the object itself
+    /* 0x28 */ int nFollowPool; // the pool for the objects that follow the first of a cluster; -1 = nPool
+    /* 0x2C */ int nGridPool; // the pool of the grid populate function; -1 = none
+    /* 0x30 */ int nMaxRetries;
+    /* 0x34 */ int nSpreadBase;
+    /* 0x38 */ int nSpreadRange;
+    /* 0x3C */ int nSimpleCollision;
+};
+#endif // D2_DEFINED_D2ObjClusterTxt
+#ifndef D2_DEFINED_D2ObjClusterPoolTxt
+#define D2_DEFINED_D2ObjClusterPoolTxt
+// objclusterpool.txt row (redivivus addition): one class of a pool, with its weight.
+struct D2ObjClusterPoolTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nPool;
+    /* 0x24 */ int nClass; // Objects.txt Id
+    /* 0x28 */ int nWeight;
+};
+#endif // D2_DEFINED_D2ObjClusterPoolTxt
+#ifndef D2_DEFINED_D2ObjPresetTxt
+#define D2_DEFINED_D2ObjPresetTxt
+// objpreset.txt row (redivivus addition): what a DS1 object stands for in an act: a row of Objects.txt or a row of ObjSpawn.txt. A DS1 refers to the
+// Nth row of its act (rows counted in file order, from 0).
+struct D2ObjPresetTxt {
+    /* 0x00 */ char szName[32];
+    /* 0x20 */ int nAct; // 0..4
+    /* 0x24 */ int nClass; // Objects.txt Id, or -1
+    /* 0x28 */ int nSpawner; // ObjSpawn.txt row, or -1
+};
+#endif // D2_DEFINED_D2ObjPresetTxt
 
 namespace D2Common::DATATBLS::ObjectTbls {
 
 // Function declarations
 struct D2ObjectsTxt * __stdcall TXT_Objects_GetLine(int32_t nClassId);
+int32_t __fastcall OBJECTTBLS_GetObjectCount();
+int32_t __fastcall OBJPRESET_Resolve(int32_t nAct, int32_t nIndex);
+struct D2ObjSpawnTxt * __fastcall TXT_ObjSpawn_GetLine(int32_t nIndex);
+int32_t __fastcall OBJSPAWN_PickClass(int32_t nSpawner, int32_t nAct, int32_t nLevel, uint32_t dwRoll);
+int32_t __fastcall OBJKEY_Class(int32_t nKey);
+// The objcluster.txt row of an object class (redivivus addition), or nullptr.
+struct D2ObjClusterTxt * __fastcall OBJCLUSTER_FindByClass(int32_t nClass);
+// The ObjClusterPool.txt pool: the sum of its weights, and the class at the given place (0 .. total - 1) in file order. -1 if there is none.
+int32_t __fastcall OBJPOOL_Total(int32_t nPool);
+int32_t __fastcall OBJPOOL_Pick(int32_t nPool, int32_t nPlace);
 // Returns the D2ObjGroupTxt record at the given index, or NULL if the index is out of range (>= nTxtObjGroupSize).
 struct D2ObjGroupTxt * __stdcall DATATBLS_GetObjGroupTxtRecord(int32_t nIndex);
 struct D2ShrinesTxt * __stdcall TXT_Shrines_GetLine(int32_t nShrineId);
@@ -164,6 +254,13 @@ int32_t __stdcall GetShrinesSize();
 void __fastcall TXT_AllocTxt_objects(struct D2PoolManagerStrc * pMemory);
 void __stdcall TXT_FreeTxt_Objects();
 void __stdcall OBJECTTBLS_FreeObjGroupTxt();
+// Compiles objspawn.txt and objpreset.txt (redivivus additions) and builds the (act, DS1 id) -> class table.
+void __fastcall TXT_AllocTxt_objspawn(struct D2PoolManagerStrc * pMemory);
+void __fastcall TXT_AllocTxt_objpreset(struct D2PoolManagerStrc * pMemory);
+void __fastcall TXT_AllocTxt_objspawnpool(struct D2PoolManagerStrc * pMemory);
+void __fastcall TXT_AllocTxt_objkey(struct D2PoolManagerStrc * pMemory);
+void __fastcall TXT_AllocTxt_objcluster(struct D2PoolManagerStrc * pMemory);
+void __stdcall TXT_FreeTxt_ObjPreset();
 // Builds the static D2BinFieldInputStrc field-descriptor table for objgroup.txt (8 object slots: ID0-7 INT, DENSITY0-7 CHAR, PROB0-7 CHAR, plus SHRINES and WELLS CHAR), each entry naming the column, its field type and byte offset within the record. Passes the table to DataTbls::CompileTxt(pMemory, "objgroup", ..., recordSize=0x34) to parse/compile objgroup.txt into the global pTxtObjGroup array (count in nTxtObjGroupSize). Called once during data-table load; pMemory is the pool allocator.
 void __fastcall TXT_AllocTxt_objgroup(struct D2PoolManagerStrc * pMemory);
 // Initialises and compiles the shrines.txt binary table into sgtDataTable. Declares an 11-entry D2BinFieldInputStrc descriptor array mapping shrines columns (Code, Arg0, Arg1, Duration in frames, reset time in minutes, rarity, view name, niftyphrase, effectclass, LevelMin) to their offsets within D2ShrinesTxt (row size 0xB8), then calls CompileTxt to parse and store the result in pTxtShrines/nTxtShrinesSize.

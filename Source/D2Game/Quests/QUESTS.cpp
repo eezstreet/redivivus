@@ -541,6 +541,12 @@ void __fastcall FindSpawnableLocation(D2RoomStrc * pRoom, POINT * pPoint, uint32
 // @sourcefile .\QUESTS\QUESTS.CPP
 // 1.14d mac: 0021593f
 D2UnitStrc * __fastcall ITEM_RewardItemInInventory(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t szRewardCode, int32_t nRewardLevel, eD2ItemQuality eQuality, BOOL bMustDrop) {
+    return ITEM_RewardItemInInventoryEx(pGame, pUnit, szRewardCode, nRewardLevel, eQuality, bMustDrop, 0, 0);
+}
+
+// ITEM_RewardItemInInventory with a forced magic prefix (a one-based MagicPrefix.txt row, 0 for none), and with bOnGround the
+// item is dropped near the player where it can be seen instead of going into the inventory.
+D2UnitStrc * __fastcall ITEM_RewardItemInInventoryEx(::SGAMEDATA * pGame, D2UnitStrc * pUnit, int32_t szRewardCode, int32_t nRewardLevel, eD2ItemQuality eQuality, BOOL bMustDrop, int32_t nForcePrefix, BOOL bOnGround) {
     int _bInventoryPlaced;
     bool bInventoryPlaced;
     int32_t nSearchIterations;
@@ -555,7 +561,7 @@ D2UnitStrc * __fastcall ITEM_RewardItemInInventory(::SGAMEDATA * pGame, D2UnitSt
         nItemLvl = nRewardLevel;
       }
 
-      D2UnitStrc* pRewardItem = ITEMS::Items::Drop::ITEM_CreateFromTemplate(pUnit, szRewardCode, pGame, 4, eQuality, 0, 1, nItemLvl, 0, 0, 0);
+      D2UnitStrc* pRewardItem = ITEMS::Items::Drop::ITEM_CreateFromTemplateEx(pUnit, szRewardCode, pGame, 4, eQuality, 0, 1, nItemLvl, 0, 0, 0, nForcePrefix);
       if (!pRewardItem) {
         return nullptr;
       }
@@ -566,7 +572,7 @@ D2UnitStrc * __fastcall ITEM_RewardItemInInventory(::SGAMEDATA * pGame, D2UnitSt
       }
 
       D2Common::ITEMS::Items::ITEM_SetItemData_ePage(pRewardItem, eInventoryPage::INVPAGE_INVENTORY);
-      _bInventoryPlaced = ITEMS::ItemMode::SERVER_ItemToInventory(".\\QUESTS\\QUESTS.CPP", 0x9cf, pGame, pUnit, GetGUIDInline(pRewardItem), 0, 0, 1, 1, nullptr);
+      _bInventoryPlaced = bOnGround ? 0 : ITEMS::ItemMode::SERVER_ItemToInventory(".\\QUESTS\\QUESTS.CPP", 0x9cf, pGame, pUnit, GetGUIDInline(pRewardItem), 0, 0, 1, 1, nullptr);
       if (_bInventoryPlaced) {
         BOOL bIsIdentified;
         bIsIdentified = D2Common::ITEMS::Items::CheckItemFlag(pRewardItem, eD2ItemFlag::ITEMFLAG_IDENTIFIED, 0x9d2, ".\\QUESTS\\QUESTS.CPP");

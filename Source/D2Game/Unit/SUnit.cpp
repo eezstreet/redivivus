@@ -2244,12 +2244,12 @@ D2UnitStrc * __fastcall SpawnUnitByType(::SGAMEDATA * pGame, D2RoomStrc * pRoom,
     D2UnitStrc* pUnit = nullptr;
     switch (eUnitType) {
       case eD2UnitType::UNIT_OBJECT:
-        if (nClassId > 0x23d) {
-          pUnit = Objects::SERVER_InitUnitObject(pGame, pRoom, nClassId, nX, nY, bInitItem);
+        if (D2_OBJECT_CLASS_IS_SPAWNER(nClassId)) {
+          if (D2_OBJECT_SPAWNER_INDEX(nClassId) == 0) {
+            return nullptr;
+          }
+          pUnit = Objects::SERVER_InitUnitObject(pGame, pRoom, D2_OBJECT_SPAWNER_INDEX(nClassId), nX, nY, bInitItem);
           break;
-        }
-        if (nClassId == 0x23d) {
-          return nullptr;
         }
       default:
         pUnit = CreateUnit(eUnitType, nClassId, nX, nY, pGame, pRoom, 1, bInitItem, 0);
@@ -2312,14 +2312,14 @@ void __fastcall SUNIT_SpawnPresetUnitsForRoom(::SGAMEDATA * pGame, D2RoomStrc * 
     for (D2PresetUnitStrc* pPresetUnit = pPresetUnitHead; pPresetUnit; pPresetUnit = pPresetUnit->pPresetUnitNext) {
       if (pPresetUnit->eType != eD2UnitType::UNIT_MONSTER && !(pPresetUnit->nFlags & 1)) {
         if (eRoomLevelId == eD2LevelId::LEVEL_UberTristram) {
-          if (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId != 0x10c && pPresetUnit->nClassId != 0x1a && pPresetUnit->nClassId != 0x10d) {
+          if (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId != OBJKEY(WIRTS_BODY) && pPresetUnit->nClassId != OBJKEY(CAINS_GIBBET) && pPresetUnit->nClassId != OBJKEY(UBER_TRISTRAM_PLACEHOLDER)) {
             SUNIT_SpawnPresetUnit(pGame, pRoom, pPresetUnit);
           }
           if (static_cast<eD2MonsterClassId>(pPresetUnit->nClassId) == eD2MonsterClassId::MonsterUnitCrusher) {
             D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
           }
         } else if (eRoomLevelId == eD2LevelId::LEVEL_MatronsDen) {
-          if (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId != 0x18d) {
+          if (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId != OBJKEY(SPARKLY_CHEST)) {
             SUNIT_SpawnPresetUnit(pGame, pRoom, pPresetUnit);
           }
         } else if (eRoomLevelId == eD2LevelId::LEVEL_FogottenSands) {
@@ -2332,7 +2332,7 @@ void __fastcall SUNIT_SpawnPresetUnitsForRoom(::SGAMEDATA * pGame, D2RoomStrc * 
             }
           }
         } else if (eRoomLevelId == eD2LevelId::LEVEL_FurnaceofPain) {
-          if (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId != 0x18d) {
+          if (pPresetUnit->eType != eD2UnitType::UNIT_OBJECT || pPresetUnit->nClassId != OBJKEY(SPARKLY_CHEST)) {
             SUNIT_SpawnPresetUnit(pGame, pRoom, pPresetUnit);
           }
         } else {

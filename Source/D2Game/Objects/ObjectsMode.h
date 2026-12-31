@@ -191,6 +191,7 @@ BOOL __fastcall OBJOP_OpenChestSpawnMonster(struct D2ObjectOperateFnArg * pOpera
 BOOL __fastcall OBJOP_OpenBossChestSpawnUniques(struct D2ObjectOperateFnArg * pOperation);
 BOOL __fastcall OBJOP_OpenChestNoMonster(struct D2ObjectOperateFnArg * pOperation);
 BOOL __fastcall OBJOP_OpenContainer(struct D2ObjectOperateFnArg * pOperation);
+BOOL __fastcall OBJOP_QuestCorpse(struct D2ObjectOperateFnArg * pOperation);
 void __fastcall OBJMODE_RollChestLoot(::SGAMEDATA * pGame, struct D2UnitStrc * pUnit);
 // OperateFn for trap-chest objects. When the chest object is in Death mode (closed/triggered): if the operating player has the Kick skill, sets the chest as skill target and starts the Kick mode via PLRMODES_StartModeID. Clears UNITFLAG_TARGETABLE and removes collision on the chest. Rolls two seeds: one to conditionally spawn a monster (OBJMODE_SpawnMonsterFromObject, p < 1/10000), one to drop items (RollChestDrops, p < 21%). Schedules an object-mode event after FrameCnt[1] frames. When chest returns to Neutral, clears player interact info.
 BOOL __fastcall OBJOP_OpenTrapChestSkillTrigger(struct D2ObjectOperateFnArg * pOperation);

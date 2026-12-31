@@ -10,14 +10,11 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 
+#include <stdio.h>
+
 namespace D2Game::Quests::Npc {
 
 #define QUESTNPC_WARRIV 0x9b
-#define QUESTNPC_AKARA 0x10a
-
-// Akara's chatter while the Den of Evil is open (two lines, one picked at random) and after it (three).
-static const int32_t gaAkaraBusy[2] = { 0x3b, 0x3c };
-static const int32_t gaAkaraDone[3] = { 0x3d, 0x3e, 0x3f };
 
 // Whether the player has not finished the quest yet.
 static bool IsOpen(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szKey) {
@@ -49,20 +46,18 @@ void QUESTNPC_AddDialog(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pNp
         D2Common::Text::AddNewGossipText(pText, nLine, 0);
     }
 
-    if (nClass == QUESTNPC_AKARA) {
-        if (IsOpen(pGame, pPlayer, "a1.den_of_evil")) {
-            D2Common::Text::AddNewGossipText(pText, gaAkaraBusy[D2_SeedRollLimited(&pPlayer->sSeed, 2)], 0);
-        } else {
-            D2Common::Text::AddNewGossipText(pText, gaAkaraDone[D2_SeedRollLimited(&pPlayer->sSeed, 3)], 0);
-        }
-    }
-
     for (int32_t q = 0; q < D2Common::QuestDef::QUESTDEF_GetCount(); q++) {
         const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_GetByIndex(q);
         const D2QuestStateStrc* pState = Host::QUESTHOST_DialogState(pGame, pPlayer, pDef->szKey);
         for (int32_t i = 0; pState && i < pState->nNumDialog; i++) {
             if (pState->aDialog[i].nNpc == nClass) {
                 D2Common::Text::AddNewGossipText(pText, pState->aDialog[i].nString, pState->aDialog[i].nKind);
+                // TEMP TRACE (remove): which quest lines the server hands the NPC menu.
+                FILE* pTrace = fopen("quest_trace.txt", "a");
+                if (pTrace) {
+                    fprintf(pTrace, "server: npc %d quest %s line %d string %d kind %d\n", nClass, pDef->szKey, i, pState->aDialog[i].nString, pState->aDialog[i].nKind);
+                    fclose(pTrace);
+                }
             }
         }
     }
@@ -70,10 +65,6 @@ void QUESTNPC_AddDialog(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pNp
 
 bool QUESTNPC_WantsInteract(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nNpcClass) {
     if (nNpcClass == QUESTNPC_WARRIV && IsOpen(pGame, pPlayer, "a1.warriv_intro")) {
-        return true;
-    }
-
-    if (nNpcClass == QUESTNPC_AKARA && IsOpen(pGame, pPlayer, "a1.den_of_evil")) {
         return true;
     }
 

@@ -25,6 +25,8 @@ void QUESTHOST_OnItemPickup(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc*
 void QUESTHOST_OnItemDrop(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pItem);
 void QUESTHOST_OnNpcTalk(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pNpc);
 void QUESTHOST_OnGossip(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nNpcClass, int32_t nGossip);
+// The player used an object. nB of the event is the player class the object belongs to (the corpses of What Remains), else -1.
+void QUESTHOST_OnObjectUse(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nObjectClass);
 // Where a player is in a registry quest. Returns the eD2QuestStatus; *pdwState is the current state id (0 if none).
 int32_t QUESTHOST_GetState(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* szQuestKey, uint32_t* pdwState);
 void QUESTHOST_OnJoin(::SGAMEDATA* pGame, D2UnitStrc* pPlayer);

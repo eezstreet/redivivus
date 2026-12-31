@@ -1,0 +1,12 @@
+Name	Class	Pool	FollowPool	GridPool	MaxRetries	SpreadBase	SpreadRange	SimpleCollision
+Casket #6 clusters	3	1	-1	-1	18	5	5	0
+Casket #3 clusters	79	2	-1	-1	12	5	5	0
+Casket #5 clusters	1	2	-1	-1	12	5	5	0
+Urn #1 clusters	4	3	-1	-1	12	1	0	1
+Mummy coffin clusters	89	4	-1	-1	12	5	5	0
+Basket 1 clusters	208	5	-1	-1	12	1	0	1
+Basket 2 clusters	209	5	-1	-1	12	1	0	1
+Barrel clusters	7	6	7	7	12	5	5	0
+Crate	46	-1	-1	-1	12	5	5	0
+Rogue on a stick 1	57	8	-1	-1	12	5	5	0
+Rogue on a stick 2	58	8	-1	-1	12	5	5	0

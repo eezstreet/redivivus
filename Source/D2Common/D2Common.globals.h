@@ -105,7 +105,6 @@ extern D2DataTableTxtStrc * sgptDataTable;
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 namespace D2Common {
 extern char s___AV__TSExplicitList_UStringEntr_0074366c[56];
-extern int gpsPresetObjectTable[750];
 } // namespace D2Common
 namespace D2Common::Chat::Ignorelist {
 extern char s___AV__TSExplicitList_UMappingEnt_007436ac[56];

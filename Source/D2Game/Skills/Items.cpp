@@ -386,7 +386,7 @@ uint16_t __stdcall ITEMMOD_RollMagicAffix(D2UnitStrc * pItem, int32_t bSpawnable
       D2MagicAffixCandidateStrc aCandidates[512];
       for (int i = 0; i < nAffixCount; i++) {
         D2MagicAffixTxt* pAffix = &pAffixes[i];
-        if (bSpawnableOnly && !pAffix->spawnable) {
+        if (bSpawnableOnly && !pAffix->spawnable && !(nForcedAffix > 0 && nForcedAffix - 1 == i)) {  // a forced affix need not be spawnable
           continue;
         }
         if ((uint16_t)pAffix->version >= 100 && wItemVersion < 100) {
@@ -404,7 +404,7 @@ uint16_t __stdcall ITEMMOD_RollMagicAffix(D2UnitStrc * pItem, int32_t bSpawnable
             continue;
           }
         }
-        if (!pAffix->rare) {
+        if (!bForced && !pAffix->rare) {
           switch (static_cast<eD2ItemQuality>(D2Common::ITEMS::Items::GetItemQuality(pItem))) {
             case eD2ItemQuality::QUALITY_RARE:
             case eD2ItemQuality::QUALITY_CRAFTED:
@@ -412,16 +412,16 @@ uint16_t __stdcall ITEMMOD_RollMagicAffix(D2UnitStrc * pItem, int32_t bSpawnable
               continue;
           }
         }
-        if (!D2Common::ITEMS::ItemMods::ITEMMOD_CanApplyAutomod(pItem, pAffix)) {
+        if (!bForced && !D2Common::ITEMS::ItemMods::ITEMMOD_CanApplyAutomod(pItem, pAffix)) {  // a forced affix needs no item type
           continue;
         }
         if (nAutoMagicGroup && nAutoMagicGroup != pAffix->group) {
           continue;
         }
-        if (!pAffix->frequency) {
+        if (!bForced && !pAffix->frequency) {
           continue;
         }
-        if (pAffix->classspecific != -1 && D2Common::ITEMS::Items::TXT_ItemTypes_GetClass(pItem) != eD2PlayerClassID::CLASS_COUNT && (uint8_t)pAffix->classspecific != D2Common::ITEMS::Items::TXT_ItemTypes_GetClass(pItem)) {
+        if (!bForced && pAffix->classspecific != -1 && D2Common::ITEMS::Items::TXT_ItemTypes_GetClass(pItem) != eD2PlayerClassID::CLASS_COUNT && (uint8_t)pAffix->classspecific != D2Common::ITEMS::Items::TXT_ItemTypes_GetClass(pItem)) {
           continue;
         }
         if (HasSufixOrPrefix(pAffix->group, pItem)) {
@@ -814,8 +814,12 @@ BOOL __fastcall ITEMMOD_RollRareAffixes(D2UnitStrc * pUnit, D2ItemGenContextStrc
       nAffixCount = nMinAffixes;
     }
 
+    // An item with a forced prefix (a quest reward) takes no random affix that asks for more than the item's own level.
     for (uint32_t nRoll = 0; nRoll < nAffixCount; ++nRoll) {
       BOOL bSuffix = D2_SeedRoll(pSeed) & 1;
+      if (nRoll == 0 && pItemGenContext->nForcePrefix[0] > 0) {
+        bSuffix = FALSE;  // the forced prefix is always rolled, whatever the seed says
+      }
       if (nPrefixes == 3) {
         bSuffix = TRUE;
       } else if (nSuffixes == 3) {
@@ -827,7 +831,7 @@ BOOL __fastcall ITEMMOD_RollRareAffixes(D2UnitStrc * pUnit, D2ItemGenContextStrc
         while (true) {
           const uint16_t nPrefix = ITEMMOD_RollMagicAffixVersioned(pUnit, 1, 1, 0, 1, pItemGenContext->nForcePrefix[nPrefixes]);
 
-          if (ITEMMOD_HasAffixOrAffixGroupInline(pUnit, nPrefix, 1)) {
+          if (ITEMMOD_HasAffixOrAffixGroupInline(pUnit, nPrefix, 1) || (pItemGenContext->nForcePrefix[0] > 0 && pItemGenContext->nForcePrefix[nPrefixes] <= 0 && nPrefix && D2Common::DATATBLS::ItemTbls::TXT_magicaffixes_GetLine(nPrefix)->levelreq > nItemLevel)) {
             if (nAttempts++ > 250) {
               D2Common::ITEMS::Items::SetMagixPrefix(pUnit, 0, nPrefixes);
               break;
@@ -843,7 +847,7 @@ BOOL __fastcall ITEMMOD_RollRareAffixes(D2UnitStrc * pUnit, D2ItemGenContextStrc
         while (true) {
           const uint16_t nSuffix = ITEMMOD_RollMagicAffixVersioned(pUnit, 1, 1, 0, 0, pItemGenContext->nForceSuffix[nSuffixes]);
 
-          if (ITEMMOD_HasAffixOrAffixGroupInline(pUnit, nSuffix, 0)) {
+          if (ITEMMOD_HasAffixOrAffixGroupInline(pUnit, nSuffix, 0) || (pItemGenContext->nForcePrefix[0] > 0 && pItemGenContext->nForceSuffix[nSuffixes] <= 0 && nSuffix && D2Common::DATATBLS::ItemTbls::TXT_magicaffixes_GetLine(nSuffix)->levelreq > nItemLevel)) {
             if (nAttempts++ > 250) {
               D2Common::ITEMS::Items::SetMagicSuffix(pUnit, 0, nSuffixes);
               break;

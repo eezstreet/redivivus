@@ -1,0 +1,759 @@
+Name	Act	Class	Spawner	Id (not loaded)
+Dummy	0	12	-1	0
+Dummy	0	37	-1	1
+fire	0	39	-1	2
+Dummy	0	35	-1	3
+Dummy	0	36	-1	4
+chest	0	5	-1	5
+StoneAlpha	0	17	-1	6
+StoneBeta	0	18	-1	7
+StoneGamma	0	19	-1	8
+StoneDelta	0	20	-1	9
+StoneLambda	0	21	-1	10
+StoneTheta	0	22	-1	11
+Inifuss	0	30	-1	12
+Dummy	0	70	-1	13
+Dummy	0	70	-1	14
+Dummy	0	69	-1	15
+Dummy	0	69	-1	16
+Dummy	0	29	-1	17
+Dummy	0	31	-1	18
+Dummy	0	33	-1	19
+Dummy	0	34	-1	20
+Dummy	0	37	-1	21
+Dummy	0	61	-1	22
+Dummy	0	65	-1	23
+Dummy	0	66	-1	24
+TowerTome	0	8	-1	25
+Gibbet	0	26	-1	26
+HoleAnim	0	28	-1	27
+Dummy	0	82	-1	28
+Shrine	0	2	-1	29
+Shrine	0	81	-1	30
+Shrine	0	84	-1	31
+Shrine	0	83	-1	32
+Dummy	0	78	-1	33
+Dummy	0	61	-1	34
+Dummy	0	103	-1	35
+Malus	0	108	-1	36
+Waypoint	0	119	-1	37
+Spawner 7	0	-1	7	38
+Well	0	130	-1	39
+hidden stash	0	159	-1	40
+hiding spot	0	163	-1	41
+hollow log	0	169	-1	42
+fire	0	160	-1	43
+fire	0	161	-1	44
+fire	0	162	-1	45
+ArmorStand	0	104	-1	46
+ArmorStand	0	105	-1	47
+WeaponRack	0	106	-1	48
+WeaponRack	0	107	-1	49
+bookshelf	0	179	-1	50
+bookshelf	0	180	-1	51
+Waypoint	0	119	-1	52
+Waypoint	0	157	-1	53
+bed	0	247	-1	54
+bed	0	248	-1	55
+hidden stash	0	155	-1	56
+loose rock	0	174	-1	57
+loose boulder	0	175	-1	58
+chest	0	139	-1	59
+chest	0	140	-1	60
+chest	0	141	-1	61
+chest	0	144	-1	62
+chest	0	6	-1	63
+chest	0	240	-1	64
+chest	0	241	-1	65
+chest	0	242	-1	66
+RogueCorpse	0	54	-1	67
+RogueCorpse	0	55	-1	68
+RogueCorpse	0	56	-1	69
+CorpseOnStick	0	57	-1	70
+CorpseOnStick	0	58	-1	71
+skeleton	0	171	-1	72
+GuardCorpse	0	178	-1	73
+body	0	239	-1	74
+body	0	245	-1	75
+a trap	0	250	-1	76
+well	0	111	-1	77
+Well	0	138	-1	78
+Well	0	132	-1	79
+Shrine	0	164	-1	80
+Shrine	0	165	-1	81
+Shrine	0	77	-1	82
+Shrine	0	85	-1	83
+Dummy	0	86	-1	84
+Shrine	0	262	-1	85
+Shrine	0	263	-1	86
+Shrine	0	264	-1	87
+Shrine	0	265	-1	88
+Casket	0	50	-1	89
+Casket	0	51	-1	90
+Casket	0	79	-1	91
+Casket	0	53	-1	92
+Casket	0	1	-1	93
+Casket	0	3	-1	94
+Barrel	0	7	-1	95
+Crate	0	46	-1	96
+Dummy	0	38	-1	97
+Dummy	0	256	-1	98
+Dummy	0	257	-1	99
+Dummy	0	258	-1	100
+Door	0	129	-1	101
+bank	0	267	-1	102
+wirt's body	0	268	-1	103
+dummy	0	269	-1	104
+Spawner 8	0	-1	8	105
+Dummy	0	351	-1	106
+Dummy	0	352	-1	107
+Dummy	0	353	-1	108
+Dummy	0	374	-1	109
+Dummy	0	385	-1	110
+chest	0	397	-1	111
+Dummy	0	321	-1	112
+Dummy	0	0	-1	113
+Dummy	0	0	-1	114
+Dummy	0	0	-1	115
+Dummy	0	0	-1	116
+Dummy	0	0	-1	117
+Dummy	0	0	-1	118
+Dummy	0	0	-1	119
+Dummy	0	0	-1	120
+Dummy	0	0	-1	121
+Dummy	0	0	-1	122
+Dummy	0	0	-1	123
+Dummy	0	0	-1	124
+Dummy	0	0	-1	125
+Dummy	0	0	-1	126
+Dummy	0	0	-1	127
+Dummy	0	0	-1	128
+Dummy	0	0	-1	129
+Dummy	0	0	-1	130
+Dummy	0	0	-1	131
+Dummy	0	0	-1	132
+Dummy	0	0	-1	133
+Dummy	0	0	-1	134
+Dummy	0	0	-1	135
+Dummy	0	0	-1	136
+Dummy	0	0	-1	137
+Dummy	0	0	-1	138
+Dummy	0	0	-1	139
+Dummy	0	0	-1	140
+Dummy	0	0	-1	141
+Dummy	0	0	-1	142
+Dummy	0	0	-1	143
+Dummy	0	0	-1	144
+Dummy	0	0	-1	145
+Dummy	0	0	-1	146
+Dummy	0	0	-1	147
+Dummy	0	0	-1	148
+Dummy	0	0	-1	149
+Trap Door	0	74	-1	150
+What Remains corpse (Amazon)	0	573	-1	151
+What Remains corpse (Sorceress)	0	574	-1	152
+What Remains corpse (Necromancer)	0	575	-1	153
+What Remains corpse (Paladin)	0	576	-1	154
+What Remains corpse (Barbarian)	0	577	-1	155
+What Remains corpse (Druid)	0	578	-1	156
+What Remains corpse (Assassin)	0	579	-1	157
+TrappDoor	1	74	-1	0
+Dummy	1	37	-1	1
+teleport pad	1	192	-1	2
+teleportation pad	1	304	-1	3
+teleportation pad	1	305	-1	4
+teleportation pad	1	306	-1	5
+Dummy	1	101	-1	6
+Dummy	1	102	-1	7
+Dummy	1	78	-1	8
+Dummy	1	103	-1	9
+Waypoint	1	156	-1	10
+Spawner 7	1	-1	7	11
+Well	1	132	-1	12
+Door	1	129	-1	13
+Tome	1	357	-1	14
+Door	1	153	-1	15
+jerhyn	1	121	-1	16
+jerhyn	1	122	-1	17
+door	1	229	-1	18
+door	1	230	-1	19
+a trap	1	196	-1	20
+bank	1	267	-1	21
+a trap	1	261	-1	22
+taintedsunaltar	1	149	-1	23
+dummy	1	269	-1	24
+LargeUrn	1	4	-1	25
+Urn	1	9	-1	26
+Urn	1	52	-1	27
+LargeUrn	1	94	-1	28
+LargeUrn	1	95	-1	29
+jug	1	142	-1	30
+jug	1	143	-1	31
+chest	1	5	-1	32
+chest	1	6	-1	33
+Chest3	1	87	-1	34
+Chest3	1	88	-1	35
+chest	1	146	-1	36
+chest	1	146	-1	37
+chest	1	147	-1	38
+chest	1	148	-1	39
+chest	1	240	-1	40
+chest	1	241	-1	41
+chest	1	242	-1	42
+chest	1	243	-1	43
+chest	1	176	-1	44
+chest	1	177	-1	45
+chest	1	198	-1	46
+ratnest	1	246	-1	47
+Dummy	1	29	-1	48
+fire	1	160	-1	49
+fire	1	161	-1	50
+fire	1	162	-1	51
+Dummy	1	273	-1	52
+dummy	1	283	-1	53
+Shrine	1	85	-1	54
+Dummy	1	86	-1	55
+Shrine	1	109	-1	56
+Shrine	1	116	-1	57
+shrine	1	134	-1	58
+shrine	1	135	-1	59
+shrine	1	136	-1	60
+shrine	1	150	-1	61
+shrine	1	151	-1	62
+Shrine	1	172	-1	63
+Shrine	1	173	-1	64
+Shrine	1	279	-1	65
+Shrine	1	280	-1	66
+Shrine	1	281	-1	67
+Shrine	1	282	-1	68
+Shrine	1	166	-1	69
+Shrine	1	167	-1	70
+well	1	113	-1	71
+Well	1	137	-1	72
+Sarcophagus	1	89	-1	73
+ArmorStand	1	104	-1	74
+ArmorStand	1	105	-1	75
+WeaponRack	1	106	-1	76
+WeaponRack	1	107	-1	77
+corpse	1	154	-1	78
+skeleton	1	171	-1	79
+GuardCorpse	1	178	-1	80
+corpse	1	270	-1	81
+corpse	1	271	-1	82
+corpse	1	272	-1	83
+goo pile	1	266	-1	84
+hidden stash	1	274	-1	85
+ratnest	1	244	-1	86
+sarcophagus	1	284	-1	87
+Waypoint	1	288	-1	88
+portal	1	298	-1	89
+bed	1	289	-1	90
+Dummy	1	296	-1	91
+Dummy	1	297	-1	92
+Dummy	1	287	-1	93
+Dummy	1	286	-1	94
+dummy	1	285	-1	95
+door	1	290	-1	96
+door	1	291	-1	97
+door	1	292	-1	98
+door	1	293	-1	99
+door	1	294	-1	100
+door	1	295	-1	101
+shrine	1	133	-1	102
+magic shrine	1	303	-1	103
+magic shrine	1	299	-1	104
+magic shrine	1	300	-1	105
+Dummy	1	301	-1	106
+manashrine	1	302	-1	107
+Spawner 8	1	-1	8	108
+chest	1	354	-1	109
+Spawner 9	1	-1	9	110
+dead guard	1	314	-1	111
+dead guard	1	315	-1	112
+dead guard	1	316	-1	113
+dead guard	1	317	-1	114
+Waypoint	1	323	-1	115
+Well	1	322	-1	116
+not used	1	110	-1	117
+not used	1	112	-1	118
+not used	1	114	-1	119
+chest	1	355	-1	120
+chest	1	356	-1	121
+Tome	1	357	-1	122
+Dummy	1	351	-1	123
+Dummy	1	352	-1	124
+Dummy	1	353	-1	125
+orifice	1	152	-1	126
+Dummy	1	374	-1	127
+chest	1	387	-1	128
+chest	1	389	-1	129
+chest	1	390	-1	130
+chest	1	391	-1	131
+casket	1	388	-1	132
+chest	1	397	-1	133
+Waypoint	1	402	-1	134
+Dummy	1	0	-1	135
+Dummy	1	0	-1	136
+Dummy	1	0	-1	137
+Dummy	1	0	-1	138
+Dummy	1	0	-1	139
+Dummy	1	0	-1	140
+Dummy	1	0	-1	141
+Dummy	1	0	-1	142
+Dummy	1	0	-1	143
+Dummy	1	0	-1	144
+Dummy	1	0	-1	145
+Dummy	1	0	-1	146
+Dummy	1	0	-1	147
+Dummy	1	0	-1	148
+Dummy	1	0	-1	149
+Dummy	2	117	-1	0
+Waypoint	2	237	-1	1
+Spawner 7	2	-1	7	2
+Well	2	130	-1	3
+Dummy	2	102	-1	4
+Dummy	2	37	-1	5
+fire	2	160	-1	6
+fire	2	161	-1	7
+fire	2	162	-1	8
+ArmorStand	2	104	-1	9
+ArmorStand	2	105	-1	10
+WeaponRack	2	106	-1	11
+WeaponRack	2	107	-1	12
+stair	2	194	-1	13
+stair	2	195	-1	14
+LamTome	2	193	-1	15
+dummy	2	207	-1	16
+Dummy	2	211	-1	17
+Dummy	2	210	-1	18
+dummy	2	234	-1	19
+Dummy	2	214	-1	20
+Dummy	2	215	-1	21
+Dummy	2	213	-1	22
+dummy	2	228	-1	23
+Dummy	2	216	-1	24
+dummy	2	227	-1	25
+Dummy	2	217	-1	26
+dummy	2	235	-1	27
+Dummy	2	218	-1	28
+Dummy	2	219	-1	29
+Dummy	2	220	-1	30
+Dummy	2	221	-1	31
+cocoon	2	223	-1	32
+cocoon	2	224	-1	33
+bank	2	267	-1	34
+dummy	2	269	-1	35
+Spawner 8	2	-1	8	36
+Shrine	2	170	-1	37
+magic shrine	2	325	-1	38
+Shrine	2	184	-1	39
+Shrine	2	190	-1	40
+Shrine	2	191	-1	41
+Shrine	2	197	-1	42
+Shrine	2	199	-1	43
+Shrine	2	200	-1	44
+Shrine	2	201	-1	45
+Shrine	2	202	-1	46
+Shrine	2	206	-1	47
+Shrine	2	278	-1	48
+Dummy	2	120	-1	49
+Well	2	130	-1	50
+dead body	2	326	-1	51
+skeleton	2	158	-1	52
+corpse	2	271	-1	53
+corpse	2	272	-1	54
+dummy	2	327	-1	55
+dummy	2	328	-1	56
+chest	2	329	-1	57
+chest	2	330	-1	58
+chest	2	331	-1	59
+chest	2	332	-1	60
+chest	2	333	-1	61
+chest	2	334	-1	62
+chest	2	335	-1	63
+chest	2	336	-1	64
+chest	2	5	-1	65
+chest	2	6	-1	66
+chest	2	176	-1	67
+chest	2	240	-1	68
+chest	2	241	-1	69
+chest	2	181	-1	70
+chest	2	183	-1	71
+ratnest	2	246	-1	72
+stash	2	185	-1	73
+stash	2	186	-1	74
+stash	2	187	-1	75
+stash	2	188	-1	76
+stash	2	203	-1	77
+stash	2	204	-1	78
+stash	2	205	-1	79
+Basket	2	208	-1	80
+Basket	2	209	-1	81
+hollow log	2	169	-1	82
+Waypoint	2	323	-1	83
+Waypoint	2	324	-1	84
+a trap	2	196	-1	85
+Dummy	2	212	-1	86
+skullpile	2	225	-1	87
+ratnest	2	244	-1	88
+Dummy	2	351	-1	89
+Dummy	2	352	-1	90
+Dummy	2	353	-1	91
+RockPIle	2	360	-1	92
+magic shrine	2	361	-1	93
+basket	2	362	-1	94
+casket	2	365	-1	95
+gidbinn altar	2	251	-1	96
+gidbinn	2	252	-1	97
+Basket	2	208	-1	98
+dummy	2	283	-1	99
+sewer lever	2	367	-1	100
+sewer stairs	2	366	-1	101
+darkwanderer	2	368	-1	102
+Dummy	2	341	-1	103
+portal	2	342	-1	104
+Shrine	2	343	-1	105
+Shrine	2	344	-1	106
+Dummy	2	374	-1	107
+Dummy	2	370	-1	108
+Dummy	2	378	-1	109
+Dummy	2	379	-1	110
+Dummy	2	386	-1	111
+chest	2	397	-1	112
+chest	2	405	-1	113
+chest	2	407	-1	114
+chest	2	406	-1	115
+Dummy	2	0	-1	116
+Dummy	2	0	-1	117
+Dummy	2	0	-1	118
+Dummy	2	0	-1	119
+Dummy	2	0	-1	120
+Dummy	2	0	-1	121
+Dummy	2	0	-1	122
+Dummy	2	0	-1	123
+Dummy	2	0	-1	124
+Dummy	2	0	-1	125
+Dummy	2	0	-1	126
+Dummy	2	0	-1	127
+Dummy	2	0	-1	128
+Dummy	2	0	-1	129
+Dummy	2	0	-1	130
+Dummy	2	0	-1	131
+Dummy	2	0	-1	132
+Dummy	2	0	-1	133
+Dummy	2	0	-1	134
+Dummy	2	0	-1	135
+Dummy	2	0	-1	136
+Dummy	2	0	-1	137
+Dummy	2	0	-1	138
+Dummy	2	0	-1	139
+Dummy	2	0	-1	140
+Dummy	2	0	-1	141
+Dummy	2	0	-1	142
+Dummy	2	0	-1	143
+Dummy	2	0	-1	144
+Dummy	2	0	-1	145
+Dummy	2	0	-1	146
+Dummy	2	0	-1	147
+Dummy	2	0	-1	148
+Dummy	2	0	-1	149
+Waypoint	3	238	-1	0
+Spawner 7	3	-1	7	1
+bank	3	267	-1	2
+dummy	3	269	-1	3
+Spawner 8	3	-1	8	4
+Spawner 0	3	-1	0	5
+Spawner 0	3	-1	0	6
+Spawner 0	3	-1	0	7
+Dummy	3	345	-1	8
+Dummy	3	346	-1	9
+Dummy	3	347	-1	10
+Dummy	3	348	-1	11
+Dummy	3	349	-1	12
+Dummy	3	350	-1	13
+Dummy	3	351	-1	14
+Dummy	3	352	-1	15
+Dummy	3	353	-1	16
+fire	3	358	-1	17
+fire	3	359	-1	18
+HungSkeleton	3	363	-1	19
+Dummy	3	259	-1	20
+Dummy	3	373	-1	21
+BoneChest	3	372	-1	22
+Dummy	3	374	-1	23
+Shrine	3	236	-1	24
+manashrine	3	249	-1	25
+Shrine	3	226	-1	26
+Shrine	3	231	-1	27
+Shrine	3	232	-1	28
+Shrine	3	93	-1	29
+Shrine	3	97	-1	30
+Shrine	3	123	-1	31
+Shrine	3	124	-1	32
+Shrine	3	96	-1	33
+skullpile	3	225	-1	34
+pillar	3	233	-1	35
+pillar	3	222	-1	36
+hidden stash	3	125	-1	37
+skull pile	3	126	-1	38
+hidden stash	3	127	-1	39
+hidden stash	3	128	-1	40
+Dummy	3	375	-1	41
+Hellforge	3	376	-1	42
+Dummy	3	254	-1	43
+Dummy	3	253	-1	44
+portal	3	342	-1	45
+Dummy	3	255	-1	46
+Seal	3	392	-1	47
+Seal	3	393	-1	48
+Seal	3	394	-1	49
+Seal	3	395	-1	50
+Seal	3	396	-1	51
+Waypoint	3	398	-1	52
+chest	3	397	-1	53
+fissure	3	399	-1	54
+Dummy	3	401	-1	55
+Dummy	3	400	-1	56
+TrappedSoul	3	380	-1	57
+TrappedSoul	3	383	-1	58
+TrappedSoul	3	384	-1	59
+Dummy	3	296	-1	60
+Dummy	3	297	-1	61
+fire	3	403	-1	62
+Dummy	3	102	-1	63
+Dummy	3	408	-1	64
+Dummy	3	409	-1	65
+Dummy	3	0	-1	66
+Dummy	3	0	-1	67
+Dummy	3	0	-1	68
+Dummy	3	0	-1	69
+Dummy	3	0	-1	70
+Dummy	3	0	-1	71
+Dummy	3	0	-1	72
+Dummy	3	0	-1	73
+Dummy	3	0	-1	74
+Dummy	3	0	-1	75
+Dummy	3	0	-1	76
+Dummy	3	0	-1	77
+Dummy	3	0	-1	78
+Dummy	3	0	-1	79
+Dummy	3	0	-1	80
+Dummy	3	0	-1	81
+Dummy	3	0	-1	82
+Dummy	3	0	-1	83
+Dummy	3	0	-1	84
+Dummy	3	0	-1	85
+Dummy	3	0	-1	86
+Dummy	3	0	-1	87
+Dummy	3	0	-1	88
+Dummy	3	0	-1	89
+Dummy	3	0	-1	90
+Dummy	3	0	-1	91
+Dummy	3	0	-1	92
+Dummy	3	0	-1	93
+Dummy	3	0	-1	94
+Dummy	3	0	-1	95
+Dummy	3	0	-1	96
+Dummy	3	0	-1	97
+Dummy	3	0	-1	98
+Dummy	3	0	-1	99
+Dummy	3	0	-1	100
+Dummy	3	0	-1	101
+Dummy	3	0	-1	102
+Dummy	3	0	-1	103
+Dummy	3	0	-1	104
+Dummy	3	0	-1	105
+Dummy	3	0	-1	106
+Dummy	3	0	-1	107
+Dummy	3	0	-1	108
+Dummy	3	0	-1	109
+Dummy	3	0	-1	110
+Dummy	3	0	-1	111
+Dummy	3	0	-1	112
+Dummy	3	0	-1	113
+Dummy	3	0	-1	114
+Dummy	3	0	-1	115
+Dummy	3	0	-1	116
+Dummy	3	0	-1	117
+Dummy	3	0	-1	118
+Dummy	3	0	-1	119
+Dummy	3	0	-1	120
+Dummy	3	0	-1	121
+Dummy	3	0	-1	122
+Dummy	3	0	-1	123
+Dummy	3	0	-1	124
+Dummy	3	0	-1	125
+Dummy	3	0	-1	126
+Dummy	3	0	-1	127
+Dummy	3	0	-1	128
+Dummy	3	0	-1	129
+Dummy	3	0	-1	130
+Dummy	3	0	-1	131
+Dummy	3	0	-1	132
+Dummy	3	0	-1	133
+Dummy	3	0	-1	134
+Dummy	3	0	-1	135
+Dummy	3	0	-1	136
+Dummy	3	0	-1	137
+Dummy	3	0	-1	138
+Dummy	3	0	-1	139
+Dummy	3	0	-1	140
+Dummy	3	0	-1	141
+Dummy	3	0	-1	142
+Dummy	3	0	-1	143
+Dummy	3	0	-1	144
+Dummy	3	0	-1	145
+Dummy	3	0	-1	146
+Dummy	3	0	-1	147
+Dummy	3	0	-1	148
+Dummy	3	0	-1	149
+hellgate	4	452	-1	0
+banner 1	4	453	-1	1
+Guild Vault	4	338	-1	2
+Steeg Stone	4	337	-1	3
+bank	4	267	-1	4
+Dummy	4	374	-1	5
+icecave_torch2	4	482	-1	6
+fire	4	39	-1	7
+Dummy	4	35	-1	8
+Dummy	4	36	-1	9
+Dummy	4	33	-1	10
+Dummy	4	34	-1	11
+Dummy	4	38	-1	12
+Dummy	4	102	-1	13
+Siege Control	4	411	-1	14
+etorch2	4	438	-1	15
+ptox	4	412	-1	16
+etorch1	4	435	-1	17
+ecfra	4	436	-1	18
+burningpit	4	440	-1	19
+tribal flag	4	441	-1	20
+tribal flag	4	441	-1	21
+eflg	4	442	-1	22
+Shrine2wilderness	4	429	-1	23
+barrel wilderness	4	420	-1	24
+ChestL	4	431	-1	25
+Waypoint	4	430	-1	26
+pyox	4	413	-1	27
+woodchestR	4	432	-1	28
+ChestSL	4	433	-1	29
+flag wilderness	4	418	-1	30
+barrel wilderness	4	419	-1	31
+healthshrine	4	424	-1	32
+burialchestL	4	425	-1	33
+Shrine2wilderness	4	416	-1	34
+chestR	4	414	-1	35
+Shrine3wilderness	4	415	-1	36
+well	4	427	-1	37
+Shrine2wilderness	4	428	-1	38
+woodchestL	4	421	-1	39
+Shrine3wilderness	4	422	-1	40
+manashrine	4	423	-1	41
+burialchestR	4	426	-1	42
+pileofskullsandrocks	4	451	-1	43
+bank	4	267	-1	44
+chan	4	443	-1	45
+jar1	4	444	-1	46
+jar2	4	445	-1	47
+jar3	4	446	-1	48
+swingingheads	4	447	-1	49
+pole	4	448	-1	50
+gate	4	450	-1	51
+pileofskullsandrocks	4	451	-1	52
+Altar	4	459	-1	53
+dummy	4	460	-1	54
+dummy	4	461	-1	55
+dummy	4	462	-1	56
+icecave_torch2	4	482	-1	57
+icecaveshrine2	4	473	-1	58
+explodingchest	4	455	-1	59
+chest	4	456	-1	60
+deathpole	4	457	-1	61
+Ldeathpole	4	458	-1	62
+dummy	4	463	-1	63
+hidden stash	4	464	-1	64
+healthshrine	4	465	-1	65
+manashrine	4	466	-1	66
+evilurn	4	467	-1	67
+icecavejar1	4	468	-1	68
+icecavejar2	4	469	-1	69
+icecavejar3	4	470	-1	70
+icecavejar4	4	471	-1	71
+icecavejar4	4	472	-1	72
+Ancient Statue 2	4	477	-1	73
+clientsmoke	4	479	-1	74
+icecaveshrine2	4	480	-1	75
+icecave_torch1	4	481	-1	76
+ttor	4	483	-1	77
+manashrine	4	484	-1	78
+healthshrine	4	485	-1	79
+tomb1	4	486	-1	80
+tomb2	4	487	-1	81
+banner 2	4	454	-1	82
+ettr	4	437	-1	83
+debris	4	508	-1	84
+tomb3	4	488	-1	85
+healthshrine	4	493	-1	86
+healthshrine	4	493	-1	87
+Waypoint	4	495	-1	88
+Waypoint	4	497	-1	89
+well	4	499	-1	90
+woodchestR	4	503	-1	91
+pene	4	509	-1	92
+Waypoint	4	512	-1	93
+magic shrine	4	489	-1	94
+torch1	4	490	-1	95
+well	4	514	-1	96
+torch1	4	515	-1	97
+healthshrine	4	493	-1	98
+magic shrine	4	498	-1	99
+magic shrine	4	513	-1	100
+well	4	494	-1	101
+magic shrine	4	496	-1	102
+mrpole	4	511	-1	103
+magic shrine2	4	500	-1	104
+object1	4	501	-1	105
+woodchestL	4	502	-1	106
+magic shrine	4	504	-1	107
+woodchest2L	4	505	-1	108
+woodchest2R	4	506	-1	109
+swingingheads	4	507	-1	110
+magic shrine	4	510	-1	111
+fire	4	160	-1	112
+fire	4	161	-1	113
+fire	4	162	-1	114
+dummy	4	269	-1	115
+manashrine	4	523	-1	116
+ChestSR	4	434	-1	117
+magic shrine	4	496	-1	118
+magic shrine	4	496	-1	119
+magic shrine	4	496	-1	120
+tomb3L	4	527	-1	121
+ubub	4	528	-1	122
+torch2	4	538	-1	123
+candles	4	539	-1	124
+groundtomb	4	542	-1	125
+Dummy	4	543	-1	126
+deadperson2	4	546	-1	127
+ancientsaltar	4	547	-1	128
+To The Worldstone Keep Level 1	4	548	-1	129
+eweaponrackR	4	549	-1	130
+eweaponrackL	4	550	-1	131
+earmorstandR	4	551	-1	132
+earmorstandL	4	552	-1	133
+burninglogs	4	555	-1	134
+torch2	4	553	-1	135
+funeralpire	4	554	-1	136
+deadperson2	4	557	-1	137
+deadperson	4	541	-1	138
+Dummy	4	544	-1	139
+fana	4	559	-1	140
+BBQB	4	560	-1	141
+The Worldstone Chamber	4	564	-1	142
+Harrogath	4	567	-1	143
+Zoo	4	568	-1	144
+mrbox	4	536	-1	145
+torch1	4	537	-1	146
+Dummy	4	563	-1	147
+Throne of Destruction	4	570	-1	148
+chest	4	397	-1	149

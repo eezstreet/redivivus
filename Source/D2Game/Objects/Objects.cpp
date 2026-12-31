@@ -131,8 +131,6 @@ static D2ObjectPopulateFnFunc OBJECTSPOPULATEFN[10] = {
     (D2ObjectPopulateFnFunc)&D2Game::Objects::Objects_PopulateFn8,
     (D2ObjectPopulateFnFunc)&D2Game::Objects::Objects_PopulateFn9_TrappedSoul
 }; D2_STATIC_GUARD(OBJECTSPOPULATEFN, "OBJECTSPOPULATEFN");
-static int gaObjectSpawnChanceTbl[5] = { 0x4, 0x9, 0x34, 0x5e, 0x5f }; D2_STATIC_GUARD(gaObjectSpawnChanceTbl, "gaObjectSpawnChanceTbl");
-static int32_t gnObjectClassIdLight = 0x5; D2_STATIC_GUARD(gnObjectClassIdLight, "gnObjectClassIdLight");
 int gaObjectSpawnOffsetGroup0[50] = {
     -0x4,
     0x0,
@@ -236,112 +234,55 @@ static D2ObjectSpawnOffsetGroupStrc gaObjectSpawnOffsetTables[4] = {
 
 namespace D2Game::Objects {
 
-// Creates a shrine object of a randomly selected sub-type within a shrine-class band. nMonStatsId encodes which shrine band (0x23e–0x243); the band selects an object class ID range from aOBJECTCLASSID. A random type is rolled from the unit's seed, fire/poison shrine IDs 4–5 are clamped to 2, the shrine type is stored in the object's data, and the matching TXT_Shrines record is bound via SetShrineTxtRecordInObjectData. Returns the created D2UnitStrc, or NULL if nMonStatsId is out of range.
+// Creates a random shrine: nSpawner is a row of ObjSpawn.txt of the shrine kind. The shrine object is the row's Class, and the shrine type is rolled from the unit's seed between ShrineMin and ShrineMax of Shrines.txt (fire and poison, 4 and 5, are clamped to 2). The type is stored in the object's data and the matching TXT_Shrines record is bound via SetShrineTxtRecordInObjectData. Returns the created D2UnitStrc, or NULL if the row is not a shrine.
 // 1.14d mac: 001e97ac
-D2UnitStrc * __fastcall MakeRandomShrine(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
-    // Static local variables (originally global data)
-    static int aOBJECTCLASSID[18] = {
-    0x88,
-    0x2,
-    0x6,
-    0x88,
-    0x7,
-    0x7,
-    0x88,
-    0x8,
-    0xb,
-    0x88,
-    0xc,
-    0xc,
-    0x88,
-    0x1,
-    0x5,
-    0x88,
-    0xe,
-    0xe
-}; D2_STATIC_GUARD(aOBJECTCLASSID, "D2Game::Objects::MakeRandomShrine::aOBJECTCLASSID");
-
-    void* nShrineId;
-    int32_t nLine;
-    if (nMonStatsId >= 0x23e && nMonStatsId <= 0x243) {
-      int* pShrineEntry = &aOBJECTCLASSID[(nMonStatsId - 0x23e) * 3];
-      if (!pRoom) {
-        Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xde);
-        exit(-1);
-      }
-
-      D2UnitStrc* pUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, pShrineEntry[0], nPosX, nPosY, pGame, pRoom, 1, bUseMonStats, 0);
-      nLine = D2Common::Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, pShrineEntry[2] - pShrineEntry[1]) + pShrineEntry[1];
-      if (nLine == 5 || nLine == 4) {
-        nLine = 2;
-      }
-
-      pUnit->pUnitData.pUnitDataObject->nShrineId = (uint8_t)nLine;
-      D2ShrinesTxt* pShrinesTxt = D2Common::DATATBLS::ObjectTbls::TXT_Shrines_GetLine(nLine);
-      D2Common::Units::SetShrineTxtRecordInObjectData(pUnit, pShrinesTxt);
-      return pUnit;
-    }
-
-    return nullptr;
-}
-
-// Server-side object factory: spawns a random chest object unit in pRoom at (nPosX,nPosY), picking the chest class id from an act/level-specific table using the game's object-control seed (LCG-advanced via *0x6AC690C5). Act II Arcane Sanctuary, Act III Travincal, and generic act II/III have dedicated id sets; all other acts roll over a 13-entry default chest list. nMonStatsId==0x173 forces that specific chest id. Halts (unrecoverable) if pRoom is null. Returns the created UNIT_OBJECT chest (CreateUnit). Advances and writes back the object-control seed as a side effect.
-// 1.14d mac: 001ee205
-D2UnitStrc * __fastcall MakeRandomChest(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
-    eAct nAct = D2Common::Drlg::GetActNoFromLevelNumber(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom));
-    D2SeedStrc* pCtrlSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
-    eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    int32_t nChestId;
-    switch (nAct) {
-      case eAct::ACT_II:
-        if (eLevelId == eD2LevelId::LEVEL_ArcaneSanctuary) {
-          uint32_t nIndex = (uint32_t)D2_SeedRoll(pCtrlSeed) & 3;
-          int32_t aChestIds[] = { 0x183, 0x185, 0x186, 0x187 };
-          nChestId = aChestIds[nIndex];
-        } else {
-          uint32_t nIndex = (uint32_t)D2_SeedRoll(pCtrlSeed) & 1;
-          int32_t aChestIds[] = { 0x57, 0x58 };
-          nChestId = aChestIds[nIndex];
-        }
-        break;
-
-      case eAct::ACT_III:
-        if (eLevelId == eD2LevelId::LEVEL_Travincal) {
-          uint32_t nIndex = (uint32_t)D2_SeedRoll(pCtrlSeed) & 3;
-          int32_t aChestIds[] = { 0x149, 0x14a, 0x14b, 0x14c };
-          nChestId = aChestIds[nIndex];
-        } else {
-          uint32_t nIndex = (uint32_t)D2_SeedRoll(pCtrlSeed) & 1;
-          int32_t aChestIds[] = { 0xb5, 0xb7 };
-          nChestId = aChestIds[nIndex];
-        }
-        break;
-
-      default:
-        {
-          uint32_t nIndex = (uint32_t)D2_SeedRoll(pCtrlSeed) % 13;
-          int32_t aChestIds[] = { 5, 6, 0x8b, 0x8c, 0x8d, 0x90, 0xb0, 0xb1, 0xc6, 0xf0, 0xf1, 0xf2, 0xf3 };
-          nChestId = aChestIds[nIndex];
-        }
-        break;
-    }
-
-    if (nMonStatsId == 0x173) {
-      nChestId = 0x173;
+D2UnitStrc * __fastcall MakeRandomShrine(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
+    D2ObjSpawnTxt* pObjSpawnTxt = D2Common::DATATBLS::ObjectTbls::TXT_ObjSpawn_GetLine(nSpawner);
+    if (!pObjSpawnTxt || pObjSpawnTxt->nKind != D2_OBJSPAWN_KIND_SHRINE) {
+      return nullptr;
     }
 
     if (!pRoom) {
+      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xde);
+      exit(-1);
+    }
+
+    D2UnitStrc* pUnit = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, pObjSpawnTxt->nClass, nPosX, nPosY, pGame, pRoom, 1, bUseMonStats, 0);
+    int32_t nLine = D2Common::Seed::RANDOM_RandomNumberSelector(&pUnit->sSeed, pObjSpawnTxt->nShrineMax - pObjSpawnTxt->nShrineMin) + pObjSpawnTxt->nShrineMin;
+    if (nLine == 5 || nLine == 4) {
+      nLine = 2;
+    }
+
+    pUnit->pUnitData.pUnitDataObject->nShrineId = (uint8_t)nLine;
+    D2ShrinesTxt* pShrinesTxt = D2Common::DATATBLS::ObjectTbls::TXT_Shrines_GetLine(nLine);
+    D2Common::Units::SetShrineTxtRecordInObjectData(pUnit, pShrinesTxt);
+    return pUnit;
+}
+
+// Server-side object factory: spawns a random chest at (nPosX,nPosY) in pRoom. nSpawner is a row of ObjSpawn.txt; the class comes from its ObjSpawnPool.txt rows for the level (one roll of the object control seed, taken modulo the number of rows). Returns NULL if there is no row that fits.
+// 1.14d mac: 001ee205
+D2UnitStrc * __fastcall MakeRandomChest(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
+    if (!pRoom) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x157);
       exit(-1);
+    }
+
+    // one roll of the object control seed, as ever; ObjSpawnPool.txt says which classes it picks from
+    const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
+    const eAct nAct = D2Common::Drlg::GetActNoFromLevelNumber(eLevelId);
+    D2SeedStrc* pCtrlSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
+    const int32_t nChestId = D2Common::DATATBLS::ObjectTbls::OBJSPAWN_PickClass(nSpawner, static_cast<int32_t>(nAct), static_cast<int32_t>(eLevelId), (uint32_t)D2_SeedRoll(pCtrlSeed));
+    if (nChestId < 0) {
+      return nullptr;
     }
 
     return UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, nChestId, nPosX, nPosY, pGame, pRoom, 1, 0, 0);
 }
 
 // 1.14d mac: 001ee131
-D2UnitStrc * __fastcall MakeRandomSparklyChest(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
+D2UnitStrc * __fastcall MakeRandomSparklyChest(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
     const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pRoom);
-    D2UnitStrc* pUnit = MakeRandomChest(pGame, pRoom, eLevelId == eD2LevelId::LEVEL_TowerCellarLevel5 ? 0x173 : nMonStatsId, nPosX, nPosY, bUseMonStats);
+    D2UnitStrc* pUnit = MakeRandomChest(pGame, pRoom, nSpawner, nPosX, nPosY, bUseMonStats);
     if (pUnit) {
       if (eLevelId >= eD2LevelId::LEVEL_MaggotLairLevel1 && eLevelId <= eD2LevelId::LEVEL_MaggotLairLevel3
           && (int)((uint32_t)D2_SeedRoll(ObjectsRgn::GetObjectControlSeed(pGame, pRoom)) % 100) > 50) {
@@ -364,7 +305,7 @@ D2UnitStrc * __fastcall MakeRandomSparklyChest(::SGAMEDATA * pGame, D2RoomStrc *
 
 // 1.14d mac: 001ee367
 D2UnitStrc * __fastcall OBJECT_CreateTombPortal(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
-    uint32_t nArkaneTombId = 0x133;
+    uint32_t nArkaneTombId = OBJKEY(ARCANE_TOMB_PORTAL);
     if (!pRoom) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x187);
       exit(-1);
@@ -374,39 +315,25 @@ D2UnitStrc * __fastcall OBJECT_CreateTombPortal(::SGAMEDATA * pGame, D2RoomStrc 
     return pPortalUnit;
 }
 
-// Dispatch shim for server-side random object initialization. Validates nMonStatsId is in the RandomObjectsInit table range (>= 0x23e and within gnObjectSpawnChanceInitVal entries), verifies the function pointer is valid via IsBadCodePtr, then tail-calls the appropriate init function from the RandomObjectsInit vtable. Returns NULL for out-of-range IDs.
-D2UnitStrc * __fastcall SERVER_InitUnitObject(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
-    // Static local variables (originally global data)
-    static D2InitUnitObject RandomObjectsInit[9] = {
-    &D2Game::Objects::MakeRandomShrine,
-    &D2Game::Objects::MakeRandomShrine,
-    &D2Game::Objects::MakeRandomShrine,
-    &D2Game::Objects::MakeRandomShrine,
-    &D2Game::Objects::MakeRandomShrine,
-    &D2Game::Objects::MakeRandomShrine,
-    &D2Game::Objects::MakeRandomSparklyChest,
-    &D2Game::Objects::MakeRandomChest,
-    &D2Game::Objects::OBJECT_CreateTombPortal
-}; D2_STATIC_GUARD(RandomObjectsInit, "D2Game::Objects::SERVER_InitUnitObject::RandomObjectsInit");
-    static int gnObjectSpawnChanceInitVal = 0x9; D2_STATIC_GUARD(gnObjectSpawnChanceInitVal, "D2Game::Objects::SERVER_InitUnitObject::gnObjectSpawnChanceInitVal");
-
-    if (nMonStatsId <= 0x23d) {
+// Server-side random object spawn: nSpawner is a row of ObjSpawn.txt. Turns it into the unit it stands for (a random shrine of the row's band, a chest, a sparkly chest, the tomb portal). Returns NULL for the none row and for rows out of range.
+D2UnitStrc * __fastcall SERVER_InitUnitObject(::SGAMEDATA * pGame, D2RoomStrc * pRoom, int32_t nSpawner, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
+    D2ObjSpawnTxt* pObjSpawnTxt = D2Common::DATATBLS::ObjectTbls::TXT_ObjSpawn_GetLine(nSpawner);
+    if (!pObjSpawnTxt) {
       return nullptr;
     }
 
-    int nObjSpawnIdx = nMonStatsId - 0x23e;
-    if (nObjSpawnIdx >= gnObjectSpawnChanceInitVal) {
-      return nullptr;
+    switch (pObjSpawnTxt->nKind) {
+      case D2_OBJSPAWN_KIND_SHRINE:
+        return MakeRandomShrine(pGame, pRoom, nSpawner, nPosX, nPosY, bUseMonStats);
+      case D2_OBJSPAWN_KIND_SPARKLY_CHEST:
+        return MakeRandomSparklyChest(pGame, pRoom, nSpawner, nPosX, nPosY, bUseMonStats);
+      case D2_OBJSPAWN_KIND_CHEST:
+        return MakeRandomChest(pGame, pRoom, nSpawner, nPosX, nPosY, bUseMonStats);
+      case D2_OBJSPAWN_KIND_TOMB_PORTAL:
+        return OBJECT_CreateTombPortal(pGame, pRoom, 0, nPosX, nPosY, bUseMonStats);
     }
 
-    BOOL bBadCode = IsBadCodePtr((FARPROC)RandomObjectsInit[nObjSpawnIdx]);
-    if (bBadCode) {
-      Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1ad);
-      exit(-1);
-    }
-
-    D2UnitStrc* pDVar1 = (*RandomObjectsInit[nObjSpawnIdx])(pGame, pRoom, nMonStatsId, nPosX, nPosY, bUseMonStats);
-    return pDVar1;
+    return nullptr;
 }
 
 // The node behind D2TimerArgStrc::pTimerList: AllocTimer seeds one with nId -1, FrreeTimer walks pNext.
@@ -561,7 +488,7 @@ void __fastcall OBJECT_InitializeObject(::SGAMEDATA * pGame, D2UnitStrc * pUnit,
     pUnit->pUnitData.pUnitDataObject->nShrineId = 0;
     const int32_t nClassId = pUnit->nClassId;
     GAME::Event::EVENT_ClearTimerList(pGame, pUnit);
-    if ((uint16_t)nClassId >= 0x23d) {
+    if ((uint32_t)nClassId >= (uint32_t)D2Common::DATATBLS::ObjectTbls::OBJECTTBLS_GetObjectCount()) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x260);
       exit(-1);
     }
@@ -1219,19 +1146,20 @@ D2UnitStrc * __stdcall OBJECT_PlaceAtBiasedPosition(::SGAMEDATA * pGame, int32_t
     return UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, nClassId, nX, nY, pGame, pRoom, 1, 0, 0);
 }
 
+// Picks a class of an ObjClusterPool.txt pool: one roll of pSeed taken modulo the sum of the weights of the pool, then the rows of the pool in file order. -1 if the pool is empty (no roll is taken).
+static int32_t OBJECTS_PickFromPool(D2SeedStrc * pSeed, int32_t nPool) {
+    const int32_t nTotal = D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(nPool);
+    if (nTotal <= 0) {
+      return -1;
+    }
+
+    return D2Common::DATATBLS::ObjectTbls::OBJPOOL_Pick(nPool, static_cast<int32_t>(D2_SeedRollLimited(pSeed, nTotal)));
+}
+
 // Level-generation object populator: randomly scatters a class of decorative/destructible objects (barrels id3, racks id0x59, light id4, urns id0xd0/0xd1, etc.) across a DRLG room. Rolls the per-room spawn chance (nChancePercent) off the object control seed; if it passes, computes a target count from room area * nDensity, then repeatedly picks random in-room tiles, checks ROOM_CheckSpawnCollision, and CreateUnit(UNIT_OBJECT) the chosen class id from the per-type id table. Supports chaining/clustering extra objects around the first via direction-offset spread. Server-side, called during room realization. No return.
 // 1.14d mac: 001ea223
 D2UnitStrc * __fastcall Objects_PopulateFn1(::SGAMEDATA * pGame, D2RoomStrc * pRoom, uint8_t nDensity, int32_t nObjectClassId, uint16_t nChancePercent) {
     // Static local variables (originally global data)
-    static int gdwObjectSpawnChance1[3] = { 0x4f, 0x35, 0x1 }; D2_STATIC_GUARD(gdwObjectSpawnChance1, "D2Game::Objects::Objects_PopulateFn1::gdwObjectSpawnChance1");
-    static int gnObjectSpawnChanceCount[2] = { 0x3, 0x1c }; D2_STATIC_GUARD(gnObjectSpawnChanceCount, "D2Game::Objects::Objects_PopulateFn1::gnObjectSpawnChanceCount");
-    static int gdwObjectSpawnChance2[2] = { 0x59, 0x11c }; D2_STATIC_GUARD(gdwObjectSpawnChance2, "D2Game::Objects::Objects_PopulateFn1::gdwObjectSpawnChance2");
-    static int gdwObjectSpawnChance3[2] = { 0xd0, 0xd1 }; D2_STATIC_GUARD(gdwObjectSpawnChance3, "D2Game::Objects::Objects_PopulateFn1::gdwObjectSpawnChance3");
-    static uint32_t gaObjectBarrelClassIds = 0x3; D2_STATIC_GUARD(gaObjectBarrelClassIds, "D2Game::Objects::Objects_PopulateFn1::gaObjectBarrelClassIds");
-    static uint32_t gnObjectClassIdBarrel = 0x2; D2_STATIC_GUARD(gnObjectClassIdBarrel, "D2Game::Objects::Objects_PopulateFn1::gnObjectClassIdBarrel");
-    static uint32_t gaObjectSpawnRackIds = 0x2; D2_STATIC_GUARD(gaObjectSpawnRackIds, "D2Game::Objects::Objects_PopulateFn1::gaObjectSpawnRackIds");
-    static uint32_t gnObjectSpawnRackCount = 0x2; D2_STATIC_GUARD(gnObjectSpawnRackCount, "D2Game::Objects::Objects_PopulateFn1::gnObjectSpawnRackCount");
-
     D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nObjectClassId);
     int nTxtSizeX = pObjectsTxt->SizeX;
     int nTxtSizeY = pObjectsTxt->SizeY;
@@ -1242,43 +1170,16 @@ D2UnitStrc * __fastcall Objects_PopulateFn1(::SGAMEDATA * pGame, D2RoomStrc * pR
       return nullptr;
     }
 
-    int nMaxRetries = 12;
-    bool bSimpleCollisionMode = false;
-    int* pClassIds;
-    int nClassIdCount;
-    int nSpreadRange;
-    int nSpreadBase;
-    if (nObjectClassId == 3) {
-      pClassIds = gnObjectSpawnChanceCount;
-      nClassIdCount = gnObjectClassIdBarrel;
-      nMaxRetries = 18;
-      nSpreadRange = 5;
-      nSpreadBase = 5;
-    } else if (nObjectClassId == 0x4f || nObjectClassId == 1) {
-      pClassIds = gdwObjectSpawnChance1;
-      nClassIdCount = gaObjectBarrelClassIds;
-      nSpreadRange = 5;
-      nSpreadBase = 5;
-    } else if (nObjectClassId == 4) {
-      pClassIds = gaObjectSpawnChanceTbl;
-      nClassIdCount = gnObjectClassIdLight;
-      nSpreadRange = 0;
-      nSpreadBase = 1;
-      bSimpleCollisionMode = true;
-    } else if (nObjectClassId == 0x59) {
-      pClassIds = gdwObjectSpawnChance2;
-      nClassIdCount = gaObjectSpawnRackIds;
-      nSpreadRange = 5;
-      nSpreadBase = 5;
-    } else if (nObjectClassId == 0xd0 || nObjectClassId == 0xd1) {
-      pClassIds = gdwObjectSpawnChance3;
-      nClassIdCount = gnObjectSpawnRackCount;
-      nSpreadRange = 0;
-      nSpreadBase = 1;
-      bSimpleCollisionMode = true;
-    } else {
+    // ObjCluster.txt says which pool the objects come from and how they are spread; an object without a row is not scattered
+    D2ObjClusterTxt* pClusterTxt = D2Common::DATATBLS::ObjectTbls::OBJCLUSTER_FindByClass(nObjectClassId);
+    if (!pClusterTxt || pClusterTxt->nPool < 0 || D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(pClusterTxt->nPool) <= 0) {
       return nullptr;
     }
+
+    int nMaxRetries = pClusterTxt->nMaxRetries;
+    bool bSimpleCollisionMode = pClusterTxt->nSimpleCollision != 0;
+    int nSpreadRange = pClusterTxt->nSpreadRange;
+    int nSpreadBase = pClusterTxt->nSpreadBase;
 
     int nClusters = (int)((sRoomCoords.dwXSize * sRoomCoords.dwYSize >> 7) * nDensity) >> 8;
     D2UnitStrc* pLastSpawned = nullptr;
@@ -1287,7 +1188,7 @@ D2UnitStrc * __fastcall Objects_PopulateFn1(::SGAMEDATA * pGame, D2RoomStrc * pR
         break;
       }
 
-      int nClassId = pClassIds[D2_SeedRollLimited(pSeed, nClassIdCount)];
+      int nClassId = OBJECTS_PickFromPool(pSeed, pClusterTxt->nPool);
       D2CoordStrc sBase;
       sBase.nX = sRoomCoords.dwXStart + D2_SeedRollLimited(pSeed, sRoomCoords.dwXSize - nTxtSizeX - 1);
       sBase.nY = sRoomCoords.dwYStart + D2_SeedRollLimited(pSeed, sRoomCoords.dwYSize - nTxtSizeY - 1);
@@ -1326,7 +1227,7 @@ D2UnitStrc * __fastcall Objects_PopulateFn1(::SGAMEDATA * pGame, D2RoomStrc * pR
             ++nTries;
           }
           if (bCanPlace) {
-            nClassId = pClassIds[D2_SeedRollLimited(pSeed, nClassIdCount)];
+            nClassId = OBJECTS_PickFromPool(pSeed, pClusterTxt->nPool);
             pLastSpawned = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, nClassId, sBase.nX, sBase.nY, pGame, pRoom, 1, 0, 0);
             ++nClusterSize;
           }
@@ -1355,7 +1256,7 @@ void __stdcall OBJECTS_SpawnFliesOnCorpse(::SGAMEDATA * pGame, D2UnitStrc * pUni
       exit(-1);
     }
 
-    UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, 0x67, ptUnitPos.x, ptUnitPos.y, pGame, pRoom, 1, 0, 0);
+    UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, OBJKEY(FLIES), ptUnitPos.x, ptUnitPos.y, pGame, pRoom, 1, 0, 0);
 }
 
 // DRLG room object-population spawner (object placement function variant 7). Uses the per-game object-control seed (GetObjectControlSeed) so spawns are deterministic. Rolls nChancePercent to decide whether to spawn at all; if so, picks a random spawn-offset group, reads the target object's SizeX/SizeY from ObjectsTxt, and tries up to 8 random positions within the room rectangle (DRLGROOM_GetRoomCoordinates) checking ROOM_CheckSpawnCollision. On a clear position it iterates the chosen offset table and, per slot, creates a UNIT_OBJECT (random class 0x39/0x3a) via CreateUnit and seeds a bonus chest (OBJECT_SpawnBonusChest). Halts (ERROR) on null room. Side-effecting; no return.
@@ -1367,6 +1268,11 @@ D2UnitStrc * __fastcall Objects_PopulateFn7_CorpseOnStick(::SGAMEDATA * pGame, D
     D2DrlgRoomCoordsStrc sRoomCoords;
     int anSpawnCoord[2];
     int anOffsetCoord[2];
+    D2ObjClusterTxt* pClusterTxt = D2Common::DATATBLS::ObjectTbls::OBJCLUSTER_FindByClass(nObjectClassId);
+    if (!pClusterTxt || pClusterTxt->nPool < 0 || D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(pClusterTxt->nPool) <= 0) {
+      return nullptr;
+    }
+
     D2SeedStrc* pSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
     if (D2_SeedRoll(pSeed) % 100 > (uint32_t)nChancePercent) {
       return nullptr;
@@ -1388,10 +1294,9 @@ D2UnitStrc * __fastcall Objects_PopulateFn7_CorpseOnStick(::SGAMEDATA * pGame, D
           anOffsetCoord[0] = pOffset[0] + anSpawnCoord[0];
           anOffsetCoord[1] = pOffset[1] + anSpawnCoord[1];
           if (ROOM_CheckSpawnCollision(pRoom, nObjSizeY, &sRoomCoords.dwXStart, anOffsetCoord, nObjSizeX) == 1) {
-            uint32_t nClassId = (D2_SeedRoll(pSeed) & 1) + 0x39;
-            if (nClassId > 0x3a) {
-              Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7dd);
-              exit(-1);
+            const int32_t nClassId = OBJECTS_PickFromPool(pSeed, pClusterTxt->nPool);
+            if (nClassId < 0) {
+              continue;
             }
             if (!pRoom) {
               Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7de);
@@ -1560,7 +1465,17 @@ D2UnitStrc * __fastcall Objects_PopulateFn8(::SGAMEDATA * pGame, D2RoomStrc * pR
 // Level-generation object populator (density-driven scatter spawner). For a given room, rolls nChancePercent against the object control seed to decide whether to populate at all, then derives a target spawn count from room area * nDensity. Repeatedly picks random tiles inside the room's DRLG coordinate bounds, checks placement via ROOM_CheckSpawnCollisionSimple using ObjectsTxt line 7's footprint, and CreateUnits UNIT_OBJECT clusters (base class ~0xb with a small random variant). Around each valid seed it grows a cluster (up to 8 objects) by stepping in 8 directions scaled by the object's XSpace/YSpace. Deterministic via GetObjectControlSeed so all clients generate identical object layout. Side effect: spawns objects into pRoom. (Cryptic — exact object set inferred from txt line 7.)
 // 1.14d mac: 001eb124
 D2UnitStrc * __fastcall Objects_PopulateFn4(::SGAMEDATA * pGame, D2RoomStrc * pRoom, uint8_t nDensity, int32_t nObjectClassId, uint16_t nChancePercent) {
-    D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(7);
+    D2ObjClusterTxt* pClusterTxt = D2Common::DATATBLS::ObjectTbls::OBJCLUSTER_FindByClass(nObjectClassId);
+    if (!pClusterTxt || pClusterTxt->nPool < 0 || D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(pClusterTxt->nPool) <= 0) {
+      return nullptr;
+    }
+
+    const int32_t nFollowPool = pClusterTxt->nFollowPool >= 0 ? pClusterTxt->nFollowPool : pClusterTxt->nPool;
+    if (D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(nFollowPool) <= 0) {
+      return nullptr;
+    }
+
+    D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nObjectClassId);
     int nTotalSpawned = 0;
     D2SeedStrc* pSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
     if (D2_SeedRoll(pSeed) % 100 > nChancePercent) {
@@ -1573,12 +1488,7 @@ D2UnitStrc * __fastcall Objects_PopulateFn4(::SGAMEDATA * pGame, D2RoomStrc * pR
     int nAttemptsLeft = 2 * nClusters;
     D2UnitStrc* pLastSpawned = nullptr;
     while (nClusters > 0 && nAttemptsLeft > 0) {
-      int nClassId;
-      if (D2_SeedRollLimited(pSeed, 3)) {
-        nClassId = 7;
-      } else {
-        nClassId = 11;
-      }
+      int nClassId = OBJECTS_PickFromPool(pSeed, pClusterTxt->nPool);
       D2CoordStrc sBase;
       sBase.nX = sRoomCoords.dwXStart + D2_SeedRollLimited(pSeed, sRoomCoords.dwXSize);
       sBase.nY = sRoomCoords.dwYStart + D2_SeedRollLimited(pSeed, sRoomCoords.dwYSize);
@@ -1620,12 +1530,7 @@ D2UnitStrc * __fastcall Objects_PopulateFn4(::SGAMEDATA * pGame, D2RoomStrc * pR
             continue;
           }
 
-          int nNextClassId;
-          if (D2_SeedRoll(pSeed) & 3) {
-            nNextClassId = 7;
-          } else {
-            nNextClassId = 11;
-          }
+          int nNextClassId = OBJECTS_PickFromPool(pSeed, nFollowPool);
           pLastSpawned = UNIT::SUnit::CreateUnit(eD2UnitType::UNIT_OBJECT, nNextClassId, sBase.nX, sBase.nY, pGame, pRoom, 1, 0, 0);
           ++nClusterSize;
           ++nTotalSpawned;
@@ -1644,6 +1549,13 @@ D2UnitStrc * __fastcall Objects_PopulateFn4(::SGAMEDATA * pGame, D2RoomStrc * pR
 // DRLG room object-population routine (server-side, seeded). Rolls nChancePercent against the object-control RNG to decide whether to populate pRoom at all, then computes a target spawn count from room area * nDensity. Repeatedly picks random in-room cells, validates placement via ROOM_CheckSpawnCollisionSimple, and creates UNIT_OBJECT units (nObjectClassId, or a random pick from gaObjectSpawnChanceTbl when class==0x2e) with CreateUnit. Supports growing chains of adjacent objects (offset by Objects.txt XSpace/YSpace via direction tables) up to 8 spawned per cycle. Uses the deterministic LCG seed (0x6ac690c5) so all clients agree. No return.
 // 1.14d mac: 001eb645
 D2UnitStrc * __fastcall Objects_PopulateFn5_Crate(::SGAMEDATA * pGame, D2RoomStrc * pRoom, uint8_t nDensity, int32_t nObjectClassId, uint16_t nChancePercent) {
+    // ObjCluster.txt: a pool means the class is rolled from it; no pool (or no row) means the object itself, with no roll
+    D2ObjClusterTxt* pClusterTxt = D2Common::DATATBLS::ObjectTbls::OBJCLUSTER_FindByClass(nObjectClassId);
+    const int32_t nClusterPool = pClusterTxt ? pClusterTxt->nPool : -1;
+    if (nClusterPool >= 0 && D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(nClusterPool) <= 0) {
+      return nullptr;
+    }
+
     D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nObjectClassId);
     D2SeedStrc* pSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
     if (D2_SeedRoll(pSeed) % 100 > nChancePercent) {
@@ -1660,8 +1572,8 @@ D2UnitStrc * __fastcall Objects_PopulateFn5_Crate(::SGAMEDATA * pGame, D2RoomStr
       int nWalkLimit = 4 * nClusters;
       while (nClusters > 0 && nAttemptsLeft > 0) {
         int nClassId = nObjectClassId;
-        if (nObjectClassId != 0x2e) {
-          nClassId = gaObjectSpawnChanceTbl[D2_SeedRollLimited(pSeed, gnObjectClassIdLight)];
+        if (nClusterPool >= 0) {
+          nClassId = OBJECTS_PickFromPool(pSeed, nClusterPool);
         }
         D2CoordStrc sBase;
         sBase.nX = sRoomCoords.dwXStart + D2_SeedRollLimited(pSeed, sRoomCoords.dwXSize);
@@ -1670,8 +1582,8 @@ D2UnitStrc * __fastcall Objects_PopulateFn5_Crate(::SGAMEDATA * pGame, D2RoomStr
         sSpawnCoord.nX = sBase.nX;
         sSpawnCoord.nY = sBase.nY;
         if (ROOM_CheckSpawnCollisionSimple(pRoom, pObjectsTxt->SizeX, pObjectsTxt->SizeY, &sRoomCoords.dwXStart, &sSpawnCoord.nX) == 1) {
-          if (nClassId != 0x2e) {
-            nClassId = gaObjectSpawnChanceTbl[D2Common::Seed::RANDOM_RandomNumberSelector(pSeed, gnObjectClassIdLight)];
+          if (nClusterPool >= 0) {
+            nClassId = OBJECTS_PickFromPool(pSeed, nClusterPool);
           }
           if (!pRoom) {
             Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xa06);
@@ -1736,7 +1648,12 @@ int32_t __fastcall OBJECT_PopulateGridObjects(::SGAMEDATA * pGame, D2RoomStrc * 
     const uint32_t nXEnd = pGridBounds->dwXSize + pGridBounds->dwXStart + 1;
     const uint32_t nYEnd = pGridBounds->dwYSize + pGridBounds->dwYStart + 1;
     int nSpawnedCount = 0;
-    D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(7);
+    D2ObjClusterTxt* pClusterTxt = D2Common::DATATBLS::ObjectTbls::OBJCLUSTER_FindByClass(OBJKEY(BARREL));
+    if (!pClusterTxt || pClusterTxt->nGridPool < 0 || D2Common::DATATBLS::ObjectTbls::OBJPOOL_Total(pClusterTxt->nGridPool) <= 0) {
+      return 1;
+    }
+
+    D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(OBJKEY(BARREL));
     D2SeedStrc* pCtrlSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
     D2CoordStrc sGridPos;
     int nObjClassId;
@@ -1746,11 +1663,7 @@ int32_t __fastcall OBJECT_PopulateGridObjects(::SGAMEDATA * pGame, D2RoomStrc * 
       if (nPosY < nYEnd) {
         sGridPos.nX = nPosX;
         do {
-          if (D2_SeedRoll(pCtrlSeed) & 3) {
-            nObjClassId = 7;
-          } else {
-            nObjClassId = 0xb;
-          }
+          nObjClassId = OBJECTS_PickFromPool(pCtrlSeed, pClusterTxt->nGridPool);
 
           sGridPos.nY = nPosY;
           if (ROOM_CheckSpawnCollisionSimple(pRoom, pObjectsTxt->SizeX, pObjectsTxt->SizeY, &pGridBounds->dwXStart, &sGridPos.nX) == 1) {
@@ -1804,7 +1717,7 @@ int32_t __fastcall OBJECT_PopulateGridItems(::SGAMEDATA * pGame, D2RoomStrc * pR
 // 1.14d mac: 001ecc6f
 static void __stdcall OBJECTS_SpawnArmorStandOrWeaponRack(::SGAMEDATA * pGame, D2RoomStrc * pRoom, D2DrlgRoomCoordsStrc * pDrlgCoords, int32_t nRackType) {
     // Static local variables (originally global data)
-    static int RackType[4] = { 0x68, 0x69, 0x6a, 0x6b }; D2_STATIC_GUARD(RackType, "D2Game::Objects::OBJECTS_SpawnArmorStandOrWeaponRack::RackType");
+    const int RackType[4] = { OBJKEY(ARMOR_STAND_1), OBJKEY(ARMOR_STAND_2), OBJKEY(WEAPON_RACK_1), OBJKEY(WEAPON_RACK_2) };
     static int RackTypeCount = 0x2; D2_STATIC_GUARD(RackTypeCount, "D2Game::Objects::OBJECTS_SpawnArmorStandOrWeaponRack::RackTypeCount");
 
     D2CoordStrc sSpawnCoord;
@@ -2056,8 +1969,8 @@ static void OBJECT_RemapClassIdFromParm(D2UnitStrc * pUnit) {
     int32_t nClassId = !pUnit ? -1 : pUnit->nClassId;
     D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::TXT_Objects_GetLine(nClassId);
     int nParmClassId = pObjectsTxt->Parm[1];
-    int nNewClassId = 0x54;
-    if (nParmClassId && nParmClassId < 0x23d) {
+    int nNewClassId = OBJKEY(HEALING_WELL);
+    if (nParmClassId > 0 && nParmClassId < D2Common::DATATBLS::ObjectTbls::OBJECTTBLS_GetObjectCount()) {
       nNewClassId = nParmClassId;
     }
 

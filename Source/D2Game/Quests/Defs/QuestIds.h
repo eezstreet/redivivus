@@ -63,6 +63,12 @@
 #define LVL_CATACOMBS4 37
 #define LVL_TRISTRAM 38
 
+// Corpses of What Remains: rows of Objects.txt (the row is the class), one per player class in the game's class order
+// (Amazon, Sorceress, Necromancer, Paladin, Barbarian, Druid, Assassin). A DS1 places one as type 2, id = row + 150.
+#define OBJ_CORPSE_FIRST 573
+#define OBJ_CORPSE_COUNT 7
+#define OBJ_CORPSE_CLASSES { 573, 574, 575, 576, 577, 578, 579 }
+
 // Items (index in weapons.txt + armor.txt + misc.txt)
 #define ITEM_HORADRIC_MALUS 89
 #define ITEM_SCROLL_OF_INIFUSS 524

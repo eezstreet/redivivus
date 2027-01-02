@@ -1,3 +1,4 @@
+#include "Source/D2Common/Skills/Core/SkillXpCore.h"
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Composit/Composit.h"
 #include "Source/D2Common/Collision.h"
@@ -1050,7 +1051,8 @@ int32_t __stdcall SKILL_GetRequiredLevel(D2UnitStrc * pUnit, eD2Skills eSkill) {
     int32_t nReqLevel = (int32_t)pSkillsTxt->reqlevel;
     D2SkillStrc* pSkill = GetSkillByIdAndOwner(pUnit, eSkill, -1);
     if (pSkill) {
-      nReqLevel += pSkill->nLevel;
+      // Redivivus: reqlevelstep character levels per skill level; 0 keeps the vanilla 1
+      nReqLevel += pSkill->nLevel * (pSkillsTxt->nReqLevelStep > 0 ? (int32_t)pSkillsTxt->nReqLevelStep : 1);
     }
 
     return nReqLevel;
@@ -1069,6 +1071,36 @@ int32_t __fastcall GetSkillLevelById(D2UnitStrc * pUnit, eD2Skills eSkill) {
     return pSkill->nLevel;
 }
 
+// Redivivus: 1 if pUnit owns every skill reqskill1-3 of eSkill at the level reqskilllvl1-3 (0 = 1). A requirement with a reqskillclass only
+// counts for that class. The skill tree and reading a skill book both ask this.
+BOOL __stdcall SKILLS_MeetsSkillPrereqs(D2UnitStrc * pUnit, eD2Skills eSkill) {
+    D2SkillsTxt* pSkillTxt = TXT_Skills_GetLineInline(eSkill);
+    if (!pSkillTxt || !pUnit) {
+      return 0;
+    }
+
+    for (int32_t i = 0; i < 3; i++) {
+      if (pSkillTxt->reqskill[i] < 0) {
+        continue;
+      }
+
+      if (pUnit->eUnitType == eD2UnitType::UNIT_PLAYER && !SkillXp_PrereqApplies(pSkillTxt->nReqSkillClass[i], (int32_t)pUnit->nClassId)) {
+        continue;
+      }
+
+      if (!TXT_Skills_GetLineInline((eD2Skills)pSkillTxt->reqskill[i])) {
+        return 0;
+      }
+
+      D2SkillStrc* pReqSkill = GetSkillByIdAndOwner(pUnit, (eD2Skills)pSkillTxt->reqskill[i], -1);
+      if (!SkillXp_PrereqMet(pReqSkill ? pReqSkill->nLevel : 0, pSkillTxt->nReqSkillLevel[i])) {
+        return 0;
+      }
+    }
+
+    return 1;
+}
+
 // Returns 1 if pUnit meets all prerequisites to skill-point-invest in eSkill, 0 otherwise. Checks: skill index in range and txt entry valid; unit level >= required level; up to three prerequisite skills (reqskill[0..2]) each owned and at level >= 1. Used by the skill tree UI/server to gate skill point allocation.
 // 1.14d mac: 00188124
 BOOL __stdcall SkillCalculateIfWeCanSkillThisSkill(D2UnitStrc * pUnit, eD2Skills eSkill) {
@@ -1082,55 +1114,7 @@ BOOL __stdcall SkillCalculateIfWeCanSkillThisSkill(D2UnitStrc * pUnit, eD2Skills
       return 0;
     }
 
-    if (pSkillTxt->reqskill[0] < 0) {
-      if (SKILL_GetRequiredLevel(pUnit, eSkill) > nUnitLevel) {
-        return 0;
-      }
-    } else {
-      D2SkillsTxt* pReqSkillTxt = TXT_Skills_GetLineInline((eD2Skills)pSkillTxt->reqskill[0]);
-      if (!pReqSkillTxt) {
-        return 0;
-      }
-      if (!UNIT_GetSkillBySkillId(pUnit, pReqSkillTxt)) {
-        return 0;
-      }
-      if (!pUnit) {
-        return 0;
-      }
-
-      D2SkillStrc* pReqSkill = GetSkillByIdAndOwner(pUnit, (eD2Skills)pSkillTxt->reqskill[0], -1);
-      if (!pReqSkill || pReqSkill->nLevel <= 0) {
-        return 0;
-      }
-    }
-
-    if (pSkillTxt->reqskill[1] >= 0) {
-      D2SkillsTxt* pReqSkillTxt = TXT_Skills_GetLine((eD2Skills)pSkillTxt->reqskill[1]);
-      if (!pReqSkillTxt) {
-        return 0;
-      }
-      if (!UNIT_GetSkillBySkillId(pUnit, pReqSkillTxt)) {
-        return 0;
-      }
-      if (GetSkillLevelById(pUnit, (eD2Skills)pSkillTxt->reqskill[1]) <= 0) {
-        return 0;
-      }
-    }
-
-    if (pSkillTxt->reqskill[2] >= 0) {
-      D2SkillsTxt* pReqSkillTxt = TXT_Skills_GetLine((eD2Skills)pSkillTxt->reqskill[2]);
-      if (!pReqSkillTxt) {
-        return 0;
-      }
-      if (!UNIT_GetSkillBySkillId(pUnit, pReqSkillTxt)) {
-        return 0;
-      }
-      if (GetSkillLevelById(pUnit, (eD2Skills)pSkillTxt->reqskill[2]) <= 0) {
-        return 0;
-      }
-    }
-
-    return 1;
+    return SKILLS_MeetsSkillPrereqs(pUnit, eSkill);
 }
 
 // 1.14d mac: 00188363

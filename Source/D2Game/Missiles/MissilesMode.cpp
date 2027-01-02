@@ -141,6 +141,7 @@
 #include "Source/Fog/Src/Safesock.h"
 #include "Source/D2Headers/D2Arch.h"
 #include "Source/D2Common/DataTbls/MissileTbls.inline.h"
+#include "Source/D2Game/Skills/SkillBook.h"
 
 using ::D2Common::Units::GetGUIDInline;
 
@@ -3867,7 +3868,10 @@ void __fastcall MISSMODE_ApplyMissileHitDamage(::SGAMEDATA * pGame, D2UnitStrc *
     }
     pEvent->dwPiercePct = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_damage_framerate, 0);
     if (pEvent->wResultFlags & 1) {
+      // Redivivus: the skill of the missile (or of the missile that spawned it) earns its xp once per use, not the player's current skill
+      SKILLS::SkillBook::BeginMissileHit(pGame, pOwner, D2Common::Units::Missile::GetSkillId(pUnit), pTarget);
       UNIT::SUnitDmg::DAMAGE_ApplyDamageToUnit(pGame, pOwner, pTarget, 1, pEvent);
+      SKILLS::SkillBook::EndMissileHit();
     }
 
     UNIT::SUnitDmg::SERVER_GetHitCalculation(pGame, pOwner, pTarget, pEvent);

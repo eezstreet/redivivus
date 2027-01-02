@@ -52,10 +52,11 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2CharStatsTxt {
     /* 0x47 */ uint8_t StaminaPerVitality;
     /* 0x48 */ uint8_t ManaPerMagic;
     /* 0x49 */ uint8_t BlockFactor;
-    /* 0x4A */ uint16_t pad0x4A; // alignment padding before dwBaseWClass (no column binds); merges 0x4A-0x4B
+    /* 0x4A */ char SkillPointsPerLevel; // SkillPointsPerLevel column: perk points a level gives (the alignment padding before dwBaseWClass was here)
+    /* 0x4B */ char LevelsPerSkillPoint; // LevelsPerSkillPoint column: above 0, one perk point for each multiple of it (3 = at levels 3, 6, 9), instead of SkillPointsPerLevel
     /* 0x4C */ char basewclass[4];
     /* 0x50 */ char StatPerLevel;
-    /* 0x51 */ uint8_t pad0x51; // alignment padding before wStrAllSkills (no column binds)
+    /* 0x51 */ char SkillPointsOffset; // SkillPointsOffset column: moves the levels LevelsPerSkillPoint gives its points at (the alignment padding before wStrAllSkills was here)
     /* 0x52 */ uint16_t StrAllSkills;
     /* 0x54 */ uint16_t StrSkillTab1;
     /* 0x56 */ uint16_t StrSkillTab2;

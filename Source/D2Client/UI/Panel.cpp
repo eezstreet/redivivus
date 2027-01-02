@@ -312,6 +312,7 @@ void __fastcall SPELLSEL_DrawSkillIcon(D2UnitStrc * pUnit, D2SkillStrc * pSkill,
     }
 
     SpellSel::SPELLSEL_DrawSkillIconWithQuantity(pSkillIconDC6, &pSkillTxt->skill, nIconCell, nReqLevel, ePalette, nScreenX, nScreenY, bIsLeftHand);
+    SpellSel::SPELLSEL_DrawSkillXpBarFor(pUnit, pSkill, nScreenX, nScreenY);
     if (nQuantity) {
       SpellSel::SPELLSEL_DrawSkillRequirementTooltip(&pSkillTxt->skill, ePalette, nQuantity, nScreenX, nScreenY);
       return;

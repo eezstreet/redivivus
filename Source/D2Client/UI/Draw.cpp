@@ -44,6 +44,7 @@
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
 #include "Source/D2Client/UI/ui.data.h"
+#include "Source/D2Client/UI/SkillBookUi.h"
 
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
@@ -593,6 +594,10 @@ void __fastcall DRAW_UI(D2GameViewStrc * pGameView) {
     if (GFX_bShowUIFlag.PartyMenu) {
       ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
       Party::DRAW_UI_PartyWindow();
+    }
+    if (SkillBookUi::IsOpen()) {
+      ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_LEFT);
+      SkillBookUi::Draw();
     }
     if (Dialog::gpDialog) {
       ::D2Client::UI::Layout::RegionScope sRegion(::D2Client::UI::Layout::REGION_CENTER);

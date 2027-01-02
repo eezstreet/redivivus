@@ -381,6 +381,45 @@ BOOL __fastcall SaveStats(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * * p
     return 0;
 }
 
+// Redivivus: writes the player's learned book skills (Skills.txt kind 1) as the optional "SKX2" section after the skill levels: the
+// magic, a u16 count, then per skill a u16 id, a u8 level, a u8 0 and the i32 experience. The levels of the vanilla section cannot hold
+// them, as a book skill is not one of the 30 skills of a class.
+int __fastcall SaveSkillXp(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * * pStartAddress, uint8_t * pEndAddress) {
+    uint8_t* pCursor = *pStartAddress;
+    int32_t nCount = 0;
+    if (!pUnit->pSkillsList) {
+      return 0;
+    }
+
+    D2SkillStrc* pSkill;
+    for (pSkill = D2Common::Skills::GetFirstSkill(pUnit->pSkillsList); pSkill; pSkill = D2Common::Skills::GetNext(pSkill)) {
+      if (pSkill->pRecord && pSkill->pRecord->nKind == 1 && !pSkill->bItemSkill && pSkill->nOwnerGUID == -1 && pSkill->nLevel > 0) {
+        nCount++;
+      }
+    }
+
+    if (pCursor + 6 + nCount * 8 > pEndAddress) {
+      return 1;
+    }
+
+    memcpy(pCursor, "SKX2", 4);
+    *(uint16_t*)(pCursor + 4) = (uint16_t)nCount;
+    pCursor += 6;
+    for (pSkill = D2Common::Skills::GetFirstSkill(pUnit->pSkillsList); pSkill && nCount > 0; pSkill = D2Common::Skills::GetNext(pSkill)) {
+      if (pSkill->pRecord && pSkill->pRecord->nKind == 1 && !pSkill->bItemSkill && pSkill->nOwnerGUID == -1 && pSkill->nLevel > 0) {
+        *(uint16_t*)pCursor = (uint16_t)pSkill->pRecord->skill;
+        pCursor[2] = (uint8_t)(pSkill->nLevel > 255 ? 255 : pSkill->nLevel);
+        pCursor[3] = 0;
+        *(int32_t*)(pCursor + 4) = pSkill->nExperience;
+        pCursor += 8;
+        nCount--;
+      }
+    }
+
+    *pStartAddress = pCursor;
+    return 0;
+}
+
 // Serialises hard skill point allocations for the player's class to the save buffer (magic header 0x6669, then one byte per class skill). Iterates all class skills via SKILLS_GetClassSkillByIndex and writes the base (hard) level only. Returns 0 on success, 1 if buffer too small, 2 if class ID invalid.
 // @sourcefile .\PLAYER\PlrSave2.cpp
 // 1.14d mac: 0020b748
@@ -560,7 +599,8 @@ int __fastcall MakeSaveFile(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * p
         && !(nResult = SaveWaypoints(pGame, pUnit, &pSection, (uint32_t*)pEnd))
         && !(nResult = SaveNPC(pGame, pUnit, &pSection, (uint32_t*)pEnd))
         && !(nResult = SaveStats(pGame, pUnit, &pSection, pEnd))
-        && !(nResult = SaveSkills(pGame, pUnit, &pSection, pEnd))) {
+        && !(nResult = SaveSkills(pGame, pUnit, &pSection, pEnd))
+        && !(nResult = SaveSkillXp(pGame, pUnit, &pSection, pEnd))) {
       int nRemaining = pEnd - pSection;
       if (!(nResult = SaveItems(pGame, pUnit, &pBuffer, &aBuffer[sizeof(aBuffer)], bUnk1, bUnk2, 1))) {
         int nItemsSize = pBuffer - aBuffer;
@@ -1025,6 +1065,50 @@ int __fastcall LoadHardSkills(::SGAMEDATA * pGameStrc, D2UnitStrc * pUnit, short
     GAME::SCmd::NET_D2GS_SERVER_Send_0x94_SETALLSKILLS(pClient, pUnit);
     SKILLS::SkillsServer::SKILLS_UpdatePassivesAndPets(pUnit);
     *ppReadPos = (short*)(pData + nSkillCount);
+    return 0;
+}
+
+// Redivivus: reads the optional "SKX2" section that follows the skill levels (see SaveSkillXp). A save without one is not an error.
+int __fastcall LoadSkillXp(::SGAMEDATA * pGame, D2UnitStrc * pUnit, uint8_t * * ppReadPos, uint8_t * pEndBuf, uint32_t dwParam) {
+    uint8_t* pData = *ppReadPos;
+    if (pEndBuf - pData < 6 || memcmp(pData, "SKX2", 4) != 0) {
+      return 0;
+    }
+
+    uint8_t* pStart = pData;
+    const int32_t nCount = *(uint16_t*)(pData + 4);
+    if (pEndBuf - pData < 6 + nCount * 8) {
+      return 0x13;
+    }
+
+    pData += 6;
+    for (int32_t i = 0; i < nCount; i++, pData += 8) {
+      const eD2Skills eSkill = static_cast<eD2Skills>(*(uint16_t*)pData);
+      D2SkillsTxt* pSkillsTxt = D2Common::Skills::TXT_Skills_GetLine(eSkill);
+      if (!pSkillsTxt || pSkillsTxt->nKind != 1 || !pData[2]) {
+        continue;
+      }
+
+      SKILLS::SkillsServer::SetSkill(pUnit, eSkill, pData[2], 1);
+      D2SkillStrc* pSkill = D2Common::Skills::GetSkillByIdAndOwner(pUnit, eSkill, -1);
+      if (pSkill) {
+        pSkill->nExperience = *(int32_t*)(pData + 4);
+      }
+    }
+
+    D2ClientStrc* pClient = UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\PLAYER\\PlrSave2.cpp", __LINE__);
+    if (pClient) {
+      GAME::SCmd::NET_D2GS_SERVER_Send_0x94_SETALLSKILLS(pClient, pUnit);
+      for (int32_t i = 0; i < nCount; i++) {
+        D2SkillStrc* pSent = D2Common::Skills::GetSkillByIdAndOwner(pUnit, static_cast<eD2Skills>(*(uint16_t*)(pStart + 6 + i * 8)), -1);
+        if (pSent) {
+          GAME::SCmd::NET_D2GS_SERVER_Send_0x2E_SkillXp(pClient, *(uint16_t*)(pStart + 6 + i * 8), pSent->nExperience);
+        }
+      }
+    }
+
+    SKILLS::SkillsServer::SKILLS_UpdatePassivesAndPets(pUnit);
+    *ppReadPos = pData;
     return 0;
 }
 
@@ -1552,6 +1636,9 @@ int32_t __fastcall PLAYERSAVE_LoadModernFormat(::SGAMEDATA * pGame, D2ClientStrc
                 nSavedHitpoints = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0);
                 nSavedMana = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_mana, 0);
                 nLoadError = LoadHardSkills(pGame, pUnit, (short int**)&pReadPos, (short int*)pBufEnd, dwFileVersion, pSaveHeader->nMaxSkillsCount);
+                if (!nLoadError) {
+                  nLoadError = LoadSkillXp(pGame, pUnit, &pReadPos, pBufEnd, dwFileVersion);
+                }
                 if (!nLoadError) {
                   int nItemSize;
                   nLoadError = PLRSAVE_LoadItemsFromBuffer(pGame, pUnit, &pReadPos, pBufEnd, dwFileVersion, 0, &nItemSize);

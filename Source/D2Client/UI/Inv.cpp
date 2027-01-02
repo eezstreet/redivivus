@@ -2360,6 +2360,115 @@ static void __stdcall INV_FormatAttackSpeedText(uint16_t * wszText, D2UnitStrc *
     D2Lang::Unicode::UNISYS::AppendToBuffer(wszText, pwszNewline);
 }
 
+// Redivivus: the lines a skill book's tooltip adds: what the skill is, what a read gives, who can learn it at which level, and what it
+// takes to read it. A requirement the player does not meet is drawn red.
+static void INV_AppendBookLine(uint16_t * wszOut, const char * szLine, int32_t nColor) {
+    uint16_t wszLine[160];
+    int32_t n = 0;
+    wszLine[n++] = 0xff;
+    wszLine[n++] = 'c';
+    wszLine[n++] = (uint16_t)('0' + nColor);
+    for (int32_t i = 0; szLine[i] && n < 158; i++) {
+      wszLine[n++] = (uint8_t)szLine[i];
+    }
+
+    wszLine[n++] = '\n';
+    wszLine[n] = 0;
+    D2Lang::Unicode::UNISYS::AppendToBuffer(wszOut, wszLine);
+}
+
+static int32_t GetHardLevel(D2UnitStrc * pPlayer, int32_t nSkill) {
+    D2SkillStrc* pSkill = D2Common::Skills::GetSkillByIdAndOwner(pPlayer, (eD2Skills)nSkill, -1);
+    return pSkill ? pSkill->nLevel : 0;
+}
+
+static void INV_FormatSkillBookDesc(D2UnitStrc * pItem, uint16_t * wszText) {
+    static const char* aszClass[7] = { "Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin" };
+    if (!pItem) {
+      return;
+    }
+
+    D2ItemsTxt* pTeachTxt = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(pItem->nClassId);
+    D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
+    D2DataTableTxtStrc* pTbl = D2Common::ITEMS::Items::sgptDataTable;
+    if (!pTeachTxt || pTeachTxt->dwPSpell != D2_ITEMSPELL_LEARNSKILL || pTeachTxt->nSpellSkill < 0 || pTeachTxt->nSpellSkill >= pTbl->nTxtSkillsCount || !pPlayer) {
+      return;
+    }
+
+    D2SkillsTxt* pSkillTxt = &pTbl->pTxtSkills[pTeachTxt->nSpellSkill];
+    if (pSkillTxt->nKind != 1) {
+      return;
+    }
+
+    D2SkillDescTxt* pDesc = pSkillTxt->skilldesc >= 0 && pSkillTxt->skilldesc < pTbl->nTxtSkillDescSize ? &pTbl->pTxtSkillDesc[pSkillTxt->skilldesc] : nullptr;
+    if (pDesc) {
+      D2Lang::Unicode::UNISYS::AppendToBuffer(wszText, D2Lang::StrTable::strtable::GetLocaleString(pDesc->strLong));
+      D2Lang::Unicode::UNISYS::AppendToBuffer(wszText, D2Lang::StrTable::strtable::GetLocaleString(0xf9e));
+    }
+
+    const int32_t nClass = (int32_t)pPlayer->nClassId;
+    char szLine[160];
+    const int32_t nKnown = D2Common::Skills::GetSkillByIdAndOwner(pPlayer, (eD2Skills)pSkillTxt->skill, -1) != nullptr;
+    if (pSkillTxt->nXpPerBook > 0) {
+      snprintf(szLine, sizeof(szLine), "Experience per read: %d%s", (int)pSkillTxt->nXpPerBook, nKnown ? "" : " (once learned)");
+      INV_AppendBookLine(wszText, szLine, 0);
+    }
+
+    // the classes, with the level each starts the skill at
+    for (int32_t i = 0; i < 7; i++) {
+      if (pSkillTxt->nLearnLevel[i] <= 0) {
+        continue;
+      }
+
+      snprintf(szLine, sizeof(szLine), "%s: starts at level %d", aszClass[i], (int)pSkillTxt->nLearnLevel[i]);
+      INV_AppendBookLine(wszText, szLine, i == nClass ? 0 : 1);
+    }
+
+    const int32_t nMyLevel = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0);
+    if (pSkillTxt->reqlevel > 1) {
+      snprintf(szLine, sizeof(szLine), "Required Level: %d", (int)pSkillTxt->reqlevel);
+      INV_AppendBookLine(wszText, szLine, nMyLevel >= pSkillTxt->reqlevel ? 0 : 1);
+    }
+
+    for (int32_t i = 0; i < 3; i++) {
+      const int32_t nReq = pSkillTxt->reqskill[i];
+      if (nReq < 0 || nReq >= pTbl->nTxtSkillsCount || (pSkillTxt->nReqSkillClass[i] >= 0 && pSkillTxt->nReqSkillClass[i] != nClass)) {
+        continue;
+      }
+
+      D2SkillsTxt* pReqTxt = &pTbl->pTxtSkills[nReq];
+      D2SkillDescTxt* pReqDesc = pReqTxt->skilldesc >= 0 && pReqTxt->skilldesc < pTbl->nTxtSkillDescSize ? &pTbl->pTxtSkillDesc[pReqTxt->skilldesc] : nullptr;
+      char szName[64];
+      szName[0] = 0;
+      if (pReqDesc) {
+        uint16_t* wszName = D2Lang::StrTable::strtable::GetLocaleString(pReqDesc->strName);
+        for (int32_t k = 0; wszName && wszName[k] && k < 63; k++) {
+          szName[k] = wszName[k] < 0x80 ? (char)wszName[k] : '?';
+          szName[k + 1] = 0;
+        }
+      }
+
+      const int32_t nNeed = pSkillTxt->nReqSkillLevel[i] > 0 ? pSkillTxt->nReqSkillLevel[i] : 1;
+      snprintf(szLine, sizeof(szLine), "Requires %s level %d", szName, nNeed);
+      INV_AppendBookLine(wszText, szLine, GetHardLevel(pPlayer, nReq) >= nNeed ? 0 : 1);
+    }
+
+    struct { const char* szName; int32_t nNeed; eD2UnitStat eStat; } aStats[4] = {
+      { "Strength", pSkillTxt->reqstr, eD2UnitStat::UNITSTAT_strength },
+      { "Dexterity", pSkillTxt->reqdex, eD2UnitStat::UNITSTAT_dexterity },
+      { "Vitality", pSkillTxt->reqvit, eD2UnitStat::UNITSTAT_vitality },
+      { "Energy", pSkillTxt->reqint, eD2UnitStat::UNITSTAT_energy }
+    };
+    for (int32_t i = 0; i < 4; i++) {
+      if (aStats[i].nNeed <= 0) {
+        continue;
+      }
+
+      snprintf(szLine, sizeof(szLine), "Required %s: %d", aStats[i].szName, aStats[i].nNeed);
+      INV_AppendBookLine(wszText, szLine, D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, aStats[i].eStat, 0) >= aStats[i].nNeed ? 0 : 1);
+    }
+}
+
 static void __stdcall INV_FormatItemSpellDescText(D2UnitStrc * pItem, D2ItemsTxt * pItemsTxt, uint16_t * wszText) {
     uint16_t wszLongBuf[512];
     uint16_t wszValueBuf[10];
@@ -7321,6 +7430,12 @@ void __stdcall LoadItemDesc(D2UnitStrc * pUnit, int32_t bUsePlayer) {
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszSocketFiller, 0));
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszCharmDesc, 0));
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszStatCost, 0));
+        {
+          uint16_t wszBookDesc[1024];
+          wszBookDesc[0] = 0;
+          INV_FormatSkillBookDesc(pItemToDescribe, wszBookDesc);
+          D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszBookDesc, 0));
+        }
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszWeaponDamage, 0));
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszDefenseRange, 0));
         D2Lang::Unicode::UNISYS::AppendToBuffer(wszWorkBuf, ui::AppendAsWideChar(wszBlockChance, 0));

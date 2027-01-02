@@ -1,3 +1,4 @@
+#include "Source/D2Client/UI/SkillBookUi.h"
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/SpellSel.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -494,6 +495,75 @@ void __fastcall SPELLSEL_DrawSkillIconWithQuantity(DC6 * pDC6, short * pSkillId,
     SPELLSEL_DrawSkillLevel(nQuantity, nSkillIdSlot, nIconX);
 }
 
+// Redivivus: draws the icon of a skill and nothing else (no key binding, no level), its bottom left corner at nIconX, nIconY.
+void __fastcall SPELLSEL_DrawSkillIconPlain(int32_t nSkillId, int32_t nIconX, int32_t nIconY) {
+    D2SkillsTxt* pSkillsTxt = nSkillId >= 0 && nSkillId < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? &D2Common::ITEMS::Items::sgptDataTable->pTxtSkills[nSkillId] : nullptr;
+    if (!pSkillsTxt) {
+      return;
+    }
+
+    const int32_t nSkillDesc = pSkillsTxt->skilldesc;
+    D2SkillDescTxt* pSkillDescTxt = nSkillDesc >= 0 && nSkillDesc < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillDescSize ? &D2Common::ITEMS::Items::sgptDataTable->pTxtSkillDesc[nSkillDesc] : nullptr;
+    if (!pSkillDescTxt) {
+      return;
+    }
+
+    DC6* pSkillArchive;
+    const uint32_t nSkillCharClass = D2Common::Skills::SKILLS_GetCharClassFromSkillId(static_cast<eD2Skills>(nSkillId));
+    if (nSkillCharClass <= 6) {
+      if (!pSpellsClassSkillicon[nSkillCharClass].pD2Archive) {
+        pSpellsClassSkillicon[nSkillCharClass].pD2Archive = ui::ARCHIVE_LoadOverlayImageUsedInGame(pSpellsClassSkillicon[nSkillCharClass].szSpelliconPath);
+      }
+
+      pSkillArchive = pSpellsClassSkillicon[nSkillCharClass].pD2Archive;
+    } else {
+      pSkillArchive = gpSpellSelSkillIconDC6;
+    }
+
+    D2GfxDataStrc sGfxData;
+    memset(&sGfxData, 0, sizeof(sGfxData));
+    sGfxData.pDC6 = pSkillArchive;
+    sGfxData.nDirection = 0;
+    sGfxData.nFrameNumber = pSkillDescTxt->iconcel;
+    D2gfx::D2GFX::D2GFX_DrawShiftedImage(&sGfxData, nIconX, nIconY, -1, DRAW_SOLID, 0);
+}
+
+// Redivivus: the skill tree is the perks page, so the skills learned from books are not in it.
+static D2SkillsTxt* SPELLSEL_PerkTxt(eD2Skills eSkill) {
+    D2SkillsTxt* pTxt = D2Common::Skills::TXT_Skills_GetLine(eSkill);
+    return pTxt && pTxt->nKind == 1 ? nullptr : pTxt;
+}
+
+// Redivivus: the experience bar along the bottom of a book skill's icon, for the skill bar and the pull-out menu.
+void __fastcall SPELLSEL_DrawSkillXpBarFor(D2UnitStrc * pPlayer, D2SkillStrc * pSkill, int32_t nIconX, int32_t nIconY) {
+    const int32_t nPercent = ::D2Client::UI::SkillBookUi::GetExperiencePercent(pPlayer, pSkill);
+    if (nPercent < 0) {
+      return;
+    }
+
+    static uint8_t nEmpty = 0;
+    static uint8_t nFull = 0;
+    static int32_t bColors = 0;
+    if (!bColors) {
+      bColors = 1;
+      nEmpty = D2Win::Src::D2WinPalette::D2GFX_GetColorFromCurrentPallete(0x20, 0x20, 0x20);
+      nFull = D2Win::Src::D2WinPalette::D2GFX_GetColorFromCurrentPallete(0xc0, 0xa0, 0x30);
+    }
+
+    const int32_t nTop = nIconY - 5;
+    D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nIconX + 2, nTop, nIconX + 0x2e, nTop + 3, nEmpty, DRAW_SOLID);
+    if (nPercent > 0) {
+      D2gfx::D2GFX::D2GFX_DrawSolidRectEx(nIconX + 2, nTop, nIconX + 2 + nPercent * 0x2c / 100, nTop + 3, nFull, DRAW_SOLID);
+    }
+}
+
+static void SPELLSEL_DrawSkillXpBar(int32_t nSkillId, int32_t nIconX, int32_t nIconY) {
+    D2UnitStrc* pPlayer = UNIT::Player::GetPlayerUnit_UI();
+    if (pPlayer && pPlayer->pSkillsList) {
+      SPELLSEL_DrawSkillXpBarFor(pPlayer, D2Common::Skills::GetSkillByIdAndOwner(pPlayer, static_cast<eD2Skills>(nSkillId), -1), nIconX, nIconY);
+    }
+}
+
 // 1.14d mac: 000ed4e7
 void __fastcall SPELLSEL_DrawSkillIcon(short * pSkillId, int32_t nSlotIndex, int32_t nSkillId, GLOBALPALLETE nGlobalPaletteShift, int32_t nIconX, int32_t nIconY, int32_t bIsLeftHand) {
     DC6* pSkillArchive;
@@ -539,6 +609,7 @@ void __fastcall SPELLSEL_DrawSkillIcon(short * pSkillId, int32_t nSlotIndex, int
     sGfxData.nDirection = 0;
     sGfxData.nFrameNumber = nFrame;
     D2gfx::D2GFX::D2GFX_DrawShiftedImage(&sGfxData, nIconX, nIconY, -1, DRAW_SOLID, nGlobalPaletteShift);
+    SPELLSEL_DrawSkillXpBar(*pSkillId, nIconX, nIconY);
     if (bIsLeftHand) {
       SPELLSEL_DrawKeyBindingsForLeftHand(nSlotIndex, pSkillId, nIconX, nIconY);
       SPELLSEL_DrawSkillLevel(nSkillId, nIconX, nIconY);
@@ -1510,7 +1581,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
         if (nTmpResult > 0) {
           do {
             eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(nClassId, nPrevActiveTab);
-            pSkillTxt = D2Common::Skills::TXT_Skills_GetLine(eSkill);
+            pSkillTxt = SPELLSEL_PerkTxt(eSkill);
             if (pSkillTxt) {
               pSkillDesc = D2Common::Skills::GetSkillDescription(eSkill);
               if (pSkillDesc) {
@@ -1590,7 +1661,7 @@ void __stdcall INPUT_SkillTreeLeftClick(D2UIMouseMsgStrc * pMsg) {
       if (nTmpResult > 0) {
         do {
           eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(nClassId, nPrevActiveTab);
-          pSkillTxt = D2Common::Skills::TXT_Skills_GetLine(eSkill);
+          pSkillTxt = SPELLSEL_PerkTxt(eSkill);
           if (pSkillTxt) {
             pSkillDesc = D2Common::Skills::GetSkillDescription(eSkill);
             if (pSkillDesc && nSkillTreeActiveTab == pSkillDesc->skillpage) {
@@ -1682,7 +1753,7 @@ void __stdcall ClickOnScreenSkillWindow(D2UIMouseMsgStrc * pMsg) {
         if (nSkillCount > 0) {
           do {
             /* Most likely where skills get assigned when clicked on */ eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(classId, skillIdOfClass);
-            pSkillTxt = D2Common::Skills::TXT_Skills_GetLine(eSkill);
+            pSkillTxt = SPELLSEL_PerkTxt(eSkill);
             if (pSkillTxt) {
               pSkillDesc = D2Common::Skills::GetSkillDescription(eSkill);
               if (pSkillDesc) {
@@ -1933,7 +2004,7 @@ void __stdcall DRAW_UI_SkillSkillsWithAvailableSkills() {
     int32_t nNewSkillPoints = D2Common::Stats::StatsEx::SERVER_GetUnitStat(pPlayer, eD2UnitStat::UNITSTAT_newskills, 0);
     for (int i = 0; i < D2Common::Skills::AmountOfSkillsByClassId(nClassId); i++) {
       eD2Skills eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(nClassId, i);
-      D2SkillsTxt* pSkillTxt = D2Common::Skills::TXT_Skills_GetLineInline(eSkill);
+      D2SkillsTxt* pSkillTxt = SPELLSEL_PerkTxt(eSkill);
       if (!pSkillTxt) {
         continue;
       }
@@ -2022,7 +2093,7 @@ void __stdcall SKILLTREE_DrawAllSkillNodes() {
 
     for (int nSkillIdx = 0; nSkillIdx < D2Common::Skills::AmountOfSkillsByClassId(D2Common::Units::GetClassId(pUnit)); ++nSkillIdx) {
       eD2Skills eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(D2Common::Units::GetClassId(pUnit), nSkillIdx);
-      D2SkillsTxt* pSkillTxt = D2Common::Skills::TXT_Skills_GetLineInline(eSkill);
+      D2SkillsTxt* pSkillTxt = SPELLSEL_PerkTxt(eSkill);
       if (!pSkillTxt) {
         continue;
       }

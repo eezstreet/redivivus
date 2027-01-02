@@ -935,7 +935,7 @@ void __stdcall DATATBLS_FreeMiscTxtTables() {
 
 // Builds the D2BinFieldInputStrc schema for charstats.txt (per-class base stats and starting gear) and compiles it via DataTbls::CompileTxt into sgtDataTable.pTxtCharStats. Schema covers base str/dex/vit/int/stamina/hpadd, per-level and per-attribute growth (Life/Mana/StaminaPerLevel, LifePerVitality, ManaPerMagic, etc.), block/to-hit/walk-run velocity, StrAllSkills/SkillTab/ClassOnly string keys (FIELDTYPE_KEY_WORD via DATATBLS_LookupStringId), 10 class skills (linked to pTxtSkillsLink), 10 starting item body-loc slots (linked to pTxtBodyLocsLink) plus item/count columns. Record stride 0xc4. Then calls TXT_CharStats_DefineWideStringClass to register the class-name wide strings.
 void __stdcall TXT_AllocTxt_charstats(D2PoolManagerStrc * pMemory) {
-    D2BinFieldInputStrc charstats[72] = {
+    D2BinFieldInputStrc charstats[75] = {
       {"class", eD2BinFieldInputType::FIELDTYPE_ASCII, 0xf, 0x20, 0},
       {"str", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x30, 0},
       {"dex", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x31, 0},
@@ -977,6 +977,9 @@ void __stdcall TXT_AllocTxt_charstats(D2PoolManagerStrc * pMemory) {
       {"Skill 9", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xbe, &MonsterTbls::sgtDataTable.pTxtSkillsLink},
       {"Skill 10", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0xc0, &MonsterTbls::sgtDataTable.pTxtSkillsLink},
       {"StatPerLevel", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x50, 0},
+      {"SkillPointsPerLevel", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4a, 0}, //@ The perk points (skill points) that the class gets for each level it gains. 1 is the original game. Not used when LevelsPerSkillPoint is above 0.
+      {"LevelsPerSkillPoint", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x4b, 0}, //@ Gives a perk point only every this many levels, instead of SkillPointsPerLevel: 3 = a point at levels 3, 6, 9 and so on, counted from level 1 so the points do not depend on how the levels are reached. 0 = not used.
+      {"SkillPointsOffset", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x51, 0}, //@ Moves the levels that LevelsPerSkillPoint gives a perk point at, and can be negative: the points are at the levels that are a multiple of LevelsPerSkillPoint above this number. With LevelsPerSkillPoint 2 and 1 here the points are at levels 3, 5, 7 and so on; with LevelsPerSkillPoint 3 and -1 here they are at levels 2, 5, 8, 11, 14. 0 = the multiples themselves (3, 6, 9). Not used when LevelsPerSkillPoint is 0.
       {"item1loc", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x60, &MonsterTbls::sgtDataTable.pTxtBodyLocsLink},
       {"item2loc", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x68, &MonsterTbls::sgtDataTable.pTxtBodyLocsLink},
       {"item3loc", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x70, &MonsterTbls::sgtDataTable.pTxtBodyLocsLink},
@@ -1190,7 +1193,26 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"dsc3calcb7", eD2BinFieldInputType::FIELDTYPE_LINKER_INT, 0, 0x11c, (void*)DATATBLS_CompileSkillDescCode},
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
-    D2BinFieldInputStrc skills[239] = {
+    //@enum SkillKind | Where a skill is learned.
+    //@value 0 = A perk: shown in the perk tree (the skill tree window) and ranked up with perk points, as skills are in the original game
+    //@value 1 = A book skill: learned from a book (an item with a pSpell of 31 and the skill in pSpellSkill), shown in the Skill Book, levelled by using it
+    //@enum SkillXpCurve | The experience needed for each level of a book skill.
+    //@value 0 = The Fast column of SkillExperience.txt
+    //@value 1 = The Normal column
+    //@value 2 = The Slow column
+    //@value 3 = The Epic column
+    //@enum SkillPointFunc | What happens when a point is placed in a perk, or taken back.
+    //@value 0 = Nothing
+    //@value 1 = Sets a base stat from aurastat and aurastatcalc of the same number (for example the points of a stat)
+    //@value 2 = Sets the level of a skill from sumskill and sumskNcalc of the same number
+    //@enum SkillXpMode | What gives a book skill experience.
+    //@value 0 = Nothing: the skill only gains experience from its books
+    //@value 1 = Each use of the skill (xppercast)
+    //@value 2 = Each use of the skill that affects an enemy, once, even if the missile has sub missiles (xppercast)
+    //@value 3 = Each second the aura or buff is active, not in town (xppersecond)
+    //@value 4 = Each hit the player makes while the aura or buff is active (xppercast)
+    //@value 5 = Each hit of the monsters that the skill summoned (xppercast)
+    D2BinFieldInputStrc skills[267] = {
       {"skill", eD2BinFieldInputType::FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTable.pTxtSkillsLink},
       {"charclass", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0xc, &MonsterTbls::sgtDataTable.pTxtPlayerClassLink},
       {"skilldesc", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x194, &pSkillDescLink},
@@ -1429,6 +1451,34 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
       {"aibonus", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0x232, 0},
       {"cost mult", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x234, 0},
       {"cost add", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x238, 0},
+      {"kind", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x23c, 0}, //@ What kind of skill this is. Only the skills of kind 1 are learned from books. | enum SkillKind
+      {"learnlvl ama", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x23d, 0}, //@ Book skills: the level the first book gives a Amazon that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"learnlvl sor", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x23e, 0}, //@ Book skills: the level the first book gives a Sorceress that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"learnlvl nec", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x23f, 0}, //@ Book skills: the level the first book gives a Necromancer that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"learnlvl pal", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x240, 0}, //@ Book skills: the level the first book gives a Paladin that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"learnlvl bar", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x241, 0}, //@ Book skills: the level the first book gives a Barbarian that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"learnlvl dru", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x242, 0}, //@ Book skills: the level the first book gives a Druid that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"learnlvl ass", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x243, 0}, //@ Book skills: the level the first book gives a Assassin that reads it. 0 = the class cannot learn the skill from a book. Later books of the skill only add experience (xpbook).
+      {"xppercast", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x244, 0}, //@ Book skills: the experience gained for each use of the skill (xpmode 1), or for each use that affects an enemy (xpmode 2).
+      {"xppersecond", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x248, 0}, //@ Book skills: the experience gained for each second that the aura or buff of the skill is active (xpmode 3). Not gained in town.
+      {"xpbook", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x24c, 0}, //@ Book skills: the experience that each book of the skill read after the first one gives. The first book sets the level from the learnlvl column of the class instead. Reading a book does not drain the other skills.
+      {"xpcurve", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x250, 0}, //@ Book skills: which column of SkillExperience.txt gives the experience needed for each level of the skill. | enum SkillXpCurve
+      {"xpdrain", eD2BinFieldInputType::FIELDTYPE_INT, 0, 0x254, 0}, //@ Book skills: the percent of the experience that the skill gains that is also taken from the other book skills of the player, multiplied by the number of book skills the player has learned. The 5 skills that gained experience most recently are never drained; of the others the one with the lowest level loses experience first, and none falls below the experience of its current level. 0 = no drain.
+      {"reqlevelstep", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x258, 0}, //@ The number of character levels that each level (rank) of the skill adds to reqlevel: a skill of level L needs reqlevel + L x reqlevelstep. 0 = 1, as in the original game.
+      {"reqskilllvl1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x259, 0}, //@ The level (rank) that the player needs in the skill of reqskill1, to place a point in this skill or to read its book. 0 = 1.
+      {"reqskilllvl2", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25a, 0}, //@ The level (rank) that the player needs in the skill of reqskill2, to place a point in this skill or to read its book. 0 = 1.
+      {"reqskilllvl3", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25b, 0}, //@ The level (rank) that the player needs in the skill of reqskill3, to place a point in this skill or to read its book. 0 = 1.
+      {"hardptfunc1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25c, 0}, //@ A function that is run when a point is placed in the skill (a perk). It works on the parameters of number 1 of the skill (aurastat1, sumskill1 and so on). | enum SkillPointFunc
+      {"hardptfunc2", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25d, 0}, //@ A function that is run when a point is placed in the skill (a perk). It works on the parameters of number 2 of the skill (aurastat2, sumskill2 and so on). | enum SkillPointFunc
+      {"hardptfunc3", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25e, 0}, //@ A function that is run when a point is placed in the skill (a perk). It works on the parameters of number 3 of the skill (aurastat3, sumskill3 and so on). | enum SkillPointFunc
+      {"respecfunc1", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x25f, 0}, //@ A function that is run when the points of the skill are taken back (a respec), the reverse of hardptfunc1. | enum SkillPointFunc
+      {"respecfunc2", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x260, 0}, //@ A function that is run when the points of the skill are taken back (a respec), the reverse of hardptfunc2. | enum SkillPointFunc
+      {"respecfunc3", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x261, 0}, //@ A function that is run when the points of the skill are taken back (a respec), the reverse of hardptfunc3. | enum SkillPointFunc
+      {"xprange", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x262, 0}, //@ Book skills: only the enemies that are at most this many levels above or below the level of the player make a use count for experience (it is not based on damage). 0 = enemies of any level.
+      {"xpmode", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x263, 0}, //@ Book skills: what gives the skill experience. | enum SkillXpMode
+      {"reqskillclass1", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x268, &MonsterTbls::sgtDataTable.pTxtPlayerClassLink}, //@ The class that the requirement of reqskill1 is for (a class code of PlrClass.txt, for example ama). Blank = every class. A player of another class does not need reqskill1.
+      {"reqskillclass2", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x269, &MonsterTbls::sgtDataTable.pTxtPlayerClassLink}, //@ The class that the requirement of reqskill2 is for (a class code of PlrClass.txt, for example ama). Blank = every class. A player of another class does not need reqskill2.
+      {"reqskillclass3", eD2BinFieldInputType::FIELDTYPE_CODE_CHAR, 0, 0x26a, &MonsterTbls::sgtDataTable.pTxtPlayerClassLink}, //@ The class that the requirement of reqskill3 is for (a class code of PlrClass.txt, for example ama). Blank = every class. A player of another class does not need reqskill3.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     if (MonsterTbls::sgtDataTable.bUseTxt) {
@@ -1453,7 +1503,7 @@ void __stdcall TXT_AllocTxt_skill_skilldesc(D2PoolManagerStrc * pMemory) {
     }
 
     MonsterTbls::sgtDataTable.pTxtSkillsLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\DataTbls.cpp", 0x53c);
-    MonsterTbls::sgtDataTable.pTxtSkills = (D2SkillsTxt*)CompileTxt(pMemory, "skills", skills, &MonsterTbls::sgtDataTable.nTxtSkillsCount, 0x23c);
+    MonsterTbls::sgtDataTable.pTxtSkills = (D2SkillsTxt*)CompileTxt(pMemory, "skills", skills, &MonsterTbls::sgtDataTable.nTxtSkillsCount, 0x26c);
     if (!(MonsterTbls::sgtDataTable.nTxtSkillsCount < 0x7fff)) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x53e);
       exit(-1);
@@ -1570,7 +1620,7 @@ void __stdcall DATATBLS_FreeSkillsTxtTables() {
       D2SkillsTxt* pMemoryToFree;
       if (gbTxtAllocCountHeader) {
         nTmp = 0x924;
-        pMemoryToFree = (D2SkillsTxt*)&MonsterTbls::sgtDataTable.pTxtSkills[-1].costadd;
+        pMemoryToFree = (D2SkillsTxt*)((char*)MonsterTbls::sgtDataTable.pTxtSkills - 4); // the count header; this was [-1].costadd when a record was 0x23c long
         D2_FREE_POOL_AT(nullptr, pMemoryToFree, ".\\DATATBLS\\DataTbls.cpp", 0x924);
       } else {
         nTmp = 0x926;

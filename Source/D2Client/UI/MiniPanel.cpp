@@ -10,6 +10,7 @@
 #include "Source/D2Client/UI/EscMenu.h"
 #include "Source/D2Client/UI/Panel.h"
 #include "Source/D2Client/UI/QuestLog.h"
+#include "Source/D2Client/UI/SkillBookUi.h"
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2Client/Unit/Player.h"
 #include "Source/D2Common/D2Common.h"
@@ -24,11 +25,12 @@
 #include "Source/D2Client/UI/MiniPanel.data.h"
 #include "Source/D2Common/Units/Units.inline.h"
 
-static int gnMiniPanelButtonX[8] = {}; D2_STATIC_GUARD(gnMiniPanelButtonX, "gnMiniPanelButtonX");
-static uint32_t gnMiniPanelButtonY[8] = {}; D2_STATIC_GUARD(gnMiniPanelButtonY, "gnMiniPanelButtonY");
-static uint32_t gnMiniPanelButtonFrame[8] = {}; D2_STATIC_GUARD(gnMiniPanelButtonFrame, "gnMiniPanelButtonFrame");
-static uint32_t gnMiniPanelButtonState[8] = {}; D2_STATIC_GUARD(gnMiniPanelButtonState, "gnMiniPanelButtonState");
-static uint32_t gnMiniPanelButtonState6[8] = {}; D2_STATIC_GUARD(gnMiniPanelButtonState6, "gnMiniPanelButtonState6");
+#define MINIPANEL_SKILLBOOK_BUTTON 100 // the button's id, after the vanilla ones (0 to 7)
+static int gnMiniPanelButtonX[10] = {}; D2_STATIC_GUARD(gnMiniPanelButtonX, "gnMiniPanelButtonX");
+static uint32_t gnMiniPanelButtonY[10] = {}; D2_STATIC_GUARD(gnMiniPanelButtonY, "gnMiniPanelButtonY");
+static uint32_t gnMiniPanelButtonFrame[10] = {}; D2_STATIC_GUARD(gnMiniPanelButtonFrame, "gnMiniPanelButtonFrame");
+static uint32_t gnMiniPanelButtonState[10] = {}; D2_STATIC_GUARD(gnMiniPanelButtonState, "gnMiniPanelButtonState");
+static uint32_t gnMiniPanelButtonState6[10] = {}; D2_STATIC_GUARD(gnMiniPanelButtonState6, "gnMiniPanelButtonState6");
 static DC6 * gpMiniPanelBackgroundDC6 = 0; D2_STATIC_GUARD(gpMiniPanelBackgroundDC6, "gpMiniPanelBackgroundDC6");
 static DC6 * gpMiniPanelButtonsDC6 = 0; D2_STATIC_GUARD(gpMiniPanelButtonsDC6, "gpMiniPanelButtonsDC6");
 static uint32_t gnMiniPanelRightScreen = 0; D2_STATIC_GUARD(gnMiniPanelRightScreen, "gnMiniPanelRightScreen");
@@ -96,9 +98,9 @@ static void MINIPANEL_DrawBackground(int32_t nPanelSection) {
 // 1.14d mac: 000daf53
 static void MINIPANEL_CalculateButtonPositions(int32_t bIsExpansion) {
     int bSinglePlayer = gbMiniPanelSinglePlayer;
-    int nButtonCount = 8;
+    int nButtonCount = 9;
     if (bSinglePlayer) {
-      nButtonCount = 7;
+      nButtonCount = 8;
     }
 
     int nFrameAdjust = 0;
@@ -128,7 +130,7 @@ static void MINIPANEL_CalculateButtonPositions(int32_t bIsExpansion) {
     gnMiniPanelButtonX[0] = nButtonX;
     gnMiniPanelButtonY[0] = nButtonY;
     nButtonX += 0x15;
-    for (int nButton = 1; nButton < nButtonCount; nButton++) {
+    for (int nButton = 1; nButton < nButtonCount - 1; nButton++) {
       gnMiniPanelButtonX[nButton] = nButtonX;
       gnMiniPanelButtonY[nButton] = nButtonY;
       if (bSinglePlayer) {
@@ -146,16 +148,31 @@ static void MINIPANEL_CalculateButtonPositions(int32_t bIsExpansion) {
 
       nButtonX += 0x15;
     }
+
+    // Redivivus: the Skill Book button goes right after the skill tree's (slot 2). Every button after it moves one place on. It is drawn with
+    // the skill tree's art.
+    {
+      const int nLastSlot = nButtonCount - 1;
+      gnMiniPanelButtonX[nLastSlot] = gnMiniPanelButtonX[nLastSlot - 1] + 0x15;
+      gnMiniPanelButtonY[nLastSlot] = gnMiniPanelButtonY[nLastSlot - 1];
+      for (int nSlot = nLastSlot; nSlot > 3; nSlot--) {
+        gnMiniPanelButtonFrame[nSlot] = gnMiniPanelButtonFrame[nSlot - 1];
+        gnMiniPanelButtonState6[nSlot] = gnMiniPanelButtonState6[nSlot - 1];
+      }
+
+      gnMiniPanelButtonFrame[3] = MINIPANEL_SKILLBOOK_BUTTON;
+      gnMiniPanelButtonState6[3] = gnMiniPanelButtonState6[2];
+    }
 }
 
 // 1.14d mac: 000db05c
 void __stdcall MINIPANEL_DrawAllButtons(int32_t bVisible) {
-    int nButtonCount = 8;
+    int nButtonCount = 9;
     if (!bVisible) {
       return;
     }
     if (gbMiniPanelSinglePlayer) {
-      nButtonCount = 7;
+      nButtonCount = 8;
     }
 
     for (int nButtonIndex = 0; nButtonIndex < nButtonCount; nButtonIndex++) {
@@ -229,6 +246,10 @@ BOOL __stdcall IsLeftScreenOpen() {
 
     _bIsOpen = 1;
     store_and_check_merc:
+    if (SkillBookUi::IsOpen()) {
+      _bIsOpen = 1;
+    }
+
     gnMiniPanelLeftScreen = _bIsOpen;
     bFlagSet = ui::GetUIFlag(eD2UIvars::UI_MERCINV);
     if (bFlagSet) {
@@ -386,6 +407,9 @@ static void MINIPANEL_HandleButtonClick(int32_t nButtonId) {
         /* LPCSTR lpOutputString for OutputDebugStringA */ OutputDebugStringA("Panel quest log toggle\n");
       QuestLog::QUESTLOG_ToggleQuestScreen(0);
       return;
+      case MINIPANEL_SKILLBOOK_BUTTON:
+        SkillBookUi::Toggle();
+      return;
       case 7:
         ui::UI_CloseActivePanels(0, 0);
       ui::UI_ClearCursorAnimationState();
@@ -421,9 +445,9 @@ void __stdcall INPUT_MiniPanelMouseUp(D2UIMouseMsgStrc * pMsg) {
       Cursor::ITEM_SetItemOnHand(nullptr);
     }
 
-    int nButtonCount = 8;
+    int nButtonCount = 9;
     if (gbMiniPanelSinglePlayer) {
-      nButtonCount = 7;
+      nButtonCount = 8;
     }
     if (!gnMiniPanelMouseOverButton) {
       uint32_t nButtonId;
@@ -449,7 +473,7 @@ void __stdcall INPUT_MiniPanelMouseUp(D2UIMouseMsgStrc * pMsg) {
         nCenterX += 0x77;
       }
 
-      if (nMouseX > ui::ScreenSizeX / 2 + nCenterX - 0x54 && nMouseX < ui::ScreenSizeX / 2 + nCenterX + 0x59 && nMouseY > Inv::ScreenSizeY - 0x45 && nMouseY < Inv::ScreenSizeY - 0x2f) {
+      if (nMouseX > ui::ScreenSizeX / 2 + nCenterX - 0x54 && nMouseX < ui::ScreenSizeX / 2 + nCenterX + 0x6e && nMouseY > Inv::ScreenSizeY - 0x45 && nMouseY < Inv::ScreenSizeY - 0x2f) {
         for (nCenterX = 0; nCenterX < nButtonCount; nCenterX++) {
           if (nMouseX > gnMiniPanelButtonX[nCenterX] && nMouseX < gnMiniPanelButtonX[nCenterX] + 0x14) {
             nButtonId = gnMiniPanelButtonFrame[nCenterX];
@@ -480,9 +504,9 @@ void __stdcall INPUT_MiniPanelMouseDown(D2UIMouseMsgStrc * pMsg) {
     BOOL bEscMenuOpen;
     eD2GSGameType eGameType;
     int nButtonCount;
-    nButtonCount = 8;
+    nButtonCount = 9;
     if (gbMiniPanelSinglePlayer) {
-      nButtonCount = 7;
+      nButtonCount = 8;
     }
 
     D2UnitStrc* pPlayer;
@@ -533,7 +557,7 @@ void __stdcall INPUT_MiniPanelMouseDown(D2UIMouseMsgStrc * pMsg) {
     if (nMouseX <= nCenterX - 0x54) {
       return;
     }
-    if (nMouseX >= nCenterX + 0x59) {
+    if (nMouseX >= nCenterX + 0x6e) {
       return;
     }
     if (nMouseY <= Inv::ScreenSizeY - 0x45) {
@@ -594,9 +618,9 @@ void __stdcall MINIPANEL_Init() {
     }
 
     gpMiniPanelButtonsDC6 = ui::ARCHIVE_LoadOverlayImageUsedInGame("Panel\\minipanelbtn");
-    nButtonCount = 8;
+    nButtonCount = 9;
     if (gbMiniPanelSinglePlayer) {
-      nButtonCount = 7;
+      nButtonCount = 8;
     }
 
     for (int i = 0; i < nButtonCount; i++) {
@@ -626,7 +650,7 @@ void __stdcall MINIPANEL_Shutdown() {
 
 // 1.14d mac: 000dbb8a
 BOOL __fastcall MINIPANEL_IsMouseInArea(int32_t nMouseX, int32_t nMouseY) {
-    if (nMouseX > ui::ScreenSizeX / 2 - 0x4a && nMouseX < ui::ScreenSizeX / 2 + 0x47 && nMouseY < Inv::ScreenSizeY - 0x32 && nMouseY > Inv::ScreenSizeY - 0x45) {
+    if (nMouseX > ui::ScreenSizeX / 2 - 0x4a && nMouseX < ui::ScreenSizeX / 2 + 0x5c && nMouseY < Inv::ScreenSizeY - 0x32 && nMouseY > Inv::ScreenSizeY - 0x45) {
       return 1;
     }
 
@@ -665,9 +689,9 @@ BOOL __stdcall WAYPOINT_IsMouseInMiniPanel() {
         }
 
         int nPanelY = Inv::ScreenSizeY - 0x32;
-        nButtonCount = 8;
+        nButtonCount = 9;
         if (gbMiniPanelSinglePlayer) {
-          nButtonCount = 7;
+          nButtonCount = 8;
         }
         if (nMouseX > nPanelX && nMouseX < nPanelX + nButtonCount * 0x14 && nMouseY > nPanelY - 0x1a && nMouseY < nPanelY) {
           return 1;
@@ -723,6 +747,12 @@ static void __stdcall MINIPANEL_ShowTooltip(int32_t nX, int32_t nY, int32_t nBut
       case 7:
         nStringIndex = 0x1050;
       break;
+      case MINIPANEL_SKILLBOOK_BUTTON:
+        {
+          static const uint16_t wszSkillBook[] = { 'S', 'k', 'i', 'l', 'l', ' ', 'B', 'o', 'o', 'k', 0 };
+          D2Win::Src::D2WinFont::TEXT_TooltipSetAttributes((uint16_t*)wszSkillBook, nX - 3, nY - 0x1a, 0, 1);
+          return;
+        }
       default:
         return;
     }
@@ -761,9 +791,9 @@ static void MINIPANEL_HandleMouseHover(int32_t nLayout) {
     int nMouseX = ::D2Client::UI::Layout::UiMouseX();
     int nMouseY = ::D2Client::UI::Layout::UiMouseY();
     int nOffsetX = 0;
-    int nButtonCount = 8;
+    int nButtonCount = 9;
     if (gbMiniPanelSinglePlayer) {
-      nButtonCount = 7;
+      nButtonCount = 8;
     }
     if (!nLayout) {
       return;
@@ -775,7 +805,7 @@ static void MINIPANEL_HandleMouseHover(int32_t nLayout) {
     }
 
     int nCenterX = ui::ScreenSizeX / 2 + nOffsetX;
-    if (!(nMouseX > nCenterX - 0x54 && nMouseX < nCenterX + 0x59 && nMouseY > Inv::ScreenSizeY - 0x45 && nMouseY < Inv::ScreenSizeY - 0x2f)) {
+    if (!(nMouseX > nCenterX - 0x54 && nMouseX < nCenterX + 0x6e && nMouseY > Inv::ScreenSizeY - 0x45 && nMouseY < Inv::ScreenSizeY - 0x2f)) {
       return;
     }
 
@@ -812,6 +842,7 @@ void __stdcall DRAW_UI_MiniPanel() {
       }
 
       D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nButtonX - 2, Inv::ScreenSizeY - 0x2f, -1, DRAW_SOLID, nullptr);
+      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nButtonX - 2 + 0x15, Inv::ScreenSizeY - 0x2f, -1, DRAW_SOLID, nullptr);
       MINIPANEL_CalculateButtonPositions(3);
       MINIPANEL_DrawAllButtons(1);
       MINIPANEL_HandleMouseHover(3);
@@ -826,6 +857,7 @@ void __stdcall DRAW_UI_MiniPanel() {
       }
 
       D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nButtonX - 3, Inv::ScreenSizeY - 0x2f, -1, DRAW_SOLID, nullptr);
+      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, nButtonX - 3 + 0x15, Inv::ScreenSizeY - 0x2f, -1, DRAW_SOLID, nullptr);
       MINIPANEL_CalculateButtonPositions(2);
       MINIPANEL_DrawAllButtons(1);
       MINIPANEL_HandleMouseHover(2);
@@ -834,6 +866,7 @@ void __stdcall DRAW_UI_MiniPanel() {
       memset(&sGfxData, 0, sizeof(sGfxData));
       sGfxData.pDC6 = gpMiniPanelBackgroundDC6;
       D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, ui::ScreenSizeX / 2 - 0xcd, Inv::ScreenSizeY - 0x2f, -1, DRAW_SOLID, nullptr);
+      D2gfx::D2GFX::D2GFX_DrawImage(&sGfxData, ui::ScreenSizeX / 2 - 0xcd + 0x15, Inv::ScreenSizeY - 0x2f, -1, DRAW_SOLID, nullptr);
       MINIPANEL_CalculateButtonPositions(1);
       MINIPANEL_DrawAllButtons(1);
       MINIPANEL_HandleMouseHover(1);

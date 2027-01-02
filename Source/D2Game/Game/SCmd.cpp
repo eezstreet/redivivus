@@ -1694,6 +1694,19 @@ void __fastcall NET_D2GS_SERVER_Send_0x2D_QuestSync(D2ClientStrc * pClient, cons
     }
 }
 
+// Redivivus: tells the client the experience of one of its learned book skills (opcode 0x2E: u16 skill, i32 experience).
+void __fastcall NET_D2GS_SERVER_Send_0x2E_SkillXp(D2ClientStrc * pClient, int32_t nSkillId, int32_t nExperience) {
+    uint8_t aPacket[7];
+    if (!pClient) {
+      return;
+    }
+
+    aPacket[0] = 0x2e;
+    *(uint16_t*)&aPacket[1] = (uint16_t)nSkillId;
+    *(int32_t*)&aPacket[3] = nExperience;
+    SCMD_QueuePacketForClient(pClient, aPacket, 7);
+}
+
 // 1.14d mac: 001b36a7
 void __fastcall NET_D2GS_SERVER_Send_0x2A_NpcTransaction(D2ClientStrc * pClient, uint8_t nPacketid, uint8_t nResult, int32_t nGold, int32_t nUnitGUID, uint8_t nTradeType) {
     D2GSPacketSrv0x2A sPacket;

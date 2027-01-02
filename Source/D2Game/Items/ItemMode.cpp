@@ -94,6 +94,7 @@
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Skills/Items.h"
 #include "Source/D2Game/Skills/SkillAss.h"
+#include "Source/D2Game/Skills/SkillBook.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/sunitproxy.h"
 #include "Source/D2Lang/D2Lang.h"
@@ -1967,6 +1968,20 @@ BOOL __fastcall SpecialItemsBonuses(::SGAMEDATA * pGame, D2UnitStrc * pUnit, DWO
 
     if (PLAYER::PlayerTrade::IsInteractingWithPlayer(pGame, pUnit, 1)) {
       return 0;
+    }
+
+    // Redivivus: an item with a pSpell of D2_ITEMSPELL_LEARNSKILL teaches the skill in its pSpellSkill and is used up
+    {
+      D2ItemsTxt* pTeachTxt = D2Common::DATATBLS::ItemTbls::TXT_Items_GetLine(pItem->nClassId);
+      if (pTeachTxt && pTeachTxt->dwPSpell == D2_ITEMSPELL_LEARNSKILL && pTeachTxt->nSpellSkill >= 0) {
+        *bResult = 1;
+        if (!SKILLS::SkillBook::LearnFromBook(pGame, pUnit, pTeachTxt->nSpellSkill)) {
+          return 0;
+        }
+
+        ITEMMODE_ConsumeItem(pGame, pUnit, pItem);
+        return 1;
+      }
     }
 
     if (SKILLS::SkillItem::SKILLITEM_DispatchItemSpell(pGame, pUnit, pItem, pItem, nX, nY)) {

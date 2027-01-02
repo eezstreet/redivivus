@@ -13,6 +13,7 @@
 #include "Source/D2Common/DataTbls/DataTbls.inline.h"
 #include "Source/D2Headers/d2_pool.h"
 #include "Source/D2Common/Vendor/Vendors.h"
+#include "Source/D2Common/Skills/SkillExperience.h"
 
 #ifndef D2_REALLOC_POOL_AT
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
@@ -2343,6 +2344,7 @@ void __stdcall MONSTERTBLS_UnloadMonsterTxts() {
 
     DataTbls::UnloadBin(sgtDataTable.pTxtNpc);
     D2Common::Vendors::TXT_FreeTxt_Vendors();
+    D2Common::SkillExperience::TXT_FreeTxt_SkillExperience();
     MONSTERTBLS_FreeHirelingTxt();
     MONSTERTBLS_FreeMonPresetTxt();
     if (sgtDataTable.pTxtSuperUniquesLink) {
@@ -2482,6 +2484,7 @@ void __fastcall TXT_AllocMonsterTables(D2PoolManagerStrc * pMemory) {
     TXT_AllocTxt_monpreset(pMemory);
     TXT_AllocTxt_hireling(pMemory);
     D2Common::Vendors::TXT_AllocTxt_vendors(pMemory);
+    D2Common::SkillExperience::TXT_AllocTxt_skillexperience(pMemory);
     TXT_AllocTxt_npc(pMemory);
     TXT_AllocTxt_MonEquip(pMemory);
 }

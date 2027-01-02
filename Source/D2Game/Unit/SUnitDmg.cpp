@@ -32,6 +32,7 @@
 #include "Source/D2Game/Ai/AiGeneral.h"
 #include "Source/D2Game/Seed.inline.h"
 #include "Source/D2Headers/d2_pool.h"
+#include "Source/D2Game/Skills/SkillBook.h"
 
 using ::D2Common::Units::GetTypeInline;
 
@@ -1429,6 +1430,9 @@ void __fastcall DAMAGE_ApplyDamageToUnit(::SGAMEDATA * pGame, D2UnitStrc * pUnit
         return;
       }
     }
+
+    // Redivivus: a skill use that waits for a hit on a fitting enemy (Skills.txt xprange) is paid here
+    SKILLS::SkillBook::OnEnemyHit(pGame, pUnit, pVictim);
 
     eD2UnitType eAttackerType;
     if (!pUnit) {

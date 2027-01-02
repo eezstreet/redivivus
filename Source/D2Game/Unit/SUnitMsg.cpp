@@ -1,3 +1,4 @@
+#include "Source/D2Common/Skills/Core/SkillXpCore.h"
 #include "Source/D2Game/Unit/SUnitMsg.h"
 #include "Source/D2Client/D2BattleNetEventCallbackTable.h"
 #include "Source/D2Client/D2ClientStrc.h"
@@ -229,7 +230,7 @@ void __fastcall PLAYERSTATS_LevelUp(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
       const int nStamina = D2Common::Stats::StatsEx::STATLIST_GetMaxStaminaFromUnit(pUnit);
       D2Common::Stats::StatsEx::STATLIST_SetUnitStat(pUnit, eD2UnitStat::UNITSTAT_stamina, nStamina, 0);
       D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_statpts, pCharStats->StatPerLevel * nGained, 0);
-      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, nGained, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, SkillXp_GetPointsForLevels(nPreviousLevel, nLevel, pCharStats->SkillPointsPerLevel, pCharStats->LevelsPerSkillPoint, pCharStats->SkillPointsOffset), 0);
       sunitproxy::SUNITPROXY_RefreshGambleForAllNpcs(pGame, pUnit, nLevel);
       SUnit::SetupUpdateEvent_AttachEventSound(pUnit, UNITEVENTCALLBACK_AITHINK, pUnit);
       PLAYER_BroadcastPartyInfo(pGame, pUnit);
@@ -391,7 +392,7 @@ void __fastcall PLAYER_CheatSetLevel(::SGAMEDATA * pGame, D2UnitStrc * pUnit, in
       D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxmana, pCharStats->ManaPerLevel * nDelta * 0x40, 0);
       D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_maxstamina, pCharStats->StaminaPerLevel * nDelta * 0x40, 0);
       D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_statpts, pCharStats->StatPerLevel * nDelta, 0);
-      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, nDelta, 0);
+      D2Common::Stats::StatsEx::STATLIST_AddUnitStat(pUnit, eD2UnitStat::UNITSTAT_newskills, SkillXp_GetPointsForLevels(nLevel - nDelta, nLevel, pCharStats->SkillPointsPerLevel, pCharStats->LevelsPerSkillPoint, pCharStats->SkillPointsOffset), 0);
     }
 
     if ((int)D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_hitpoints, 0) > 0) {

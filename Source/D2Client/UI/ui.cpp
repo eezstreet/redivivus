@@ -239,6 +239,7 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Lang/Unicode/UNISYS.inline.h"
 #include "Source/D2Launch/Src/MainMenus.h"
+#include "Source/D2Client/UI/SkillBookUi.h"
 
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -5595,7 +5596,7 @@ DWORD __fastcall SetUIFlag(eD2UIvars eUI, eD2UIvarsSetType neD2UIvarsSetType, DW
       case eD2UIvars::UI_INVENTORY:
         Inv::INV_ResetHoverAndContextState();
       case eD2UIvars::UI_SKILLTREE:
-        if (Draw::GFX_bShowUIFlag.CharStat || Draw::GFX_bShowUIFlag.WaypointMenu || Draw::GFX_bShowUIFlag.Quest || Draw::GFX_bShowUIFlag.PartyPane || Draw::GFX_bShowUIFlag.MercMenu || Draw::GFX_bShowUIFlag.UnusedScroll || Draw::GFX_bShowUIFlag.PartyMenu) {
+        if (Draw::GFX_bShowUIFlag.CharStat || Draw::GFX_bShowUIFlag.WaypointMenu || Draw::GFX_bShowUIFlag.Quest || Draw::GFX_bShowUIFlag.PartyPane || Draw::GFX_bShowUIFlag.MercMenu || Draw::GFX_bShowUIFlag.UnusedScroll || Draw::GFX_bShowUIFlag.PartyMenu || SkillBookUi::IsOpen()) {
           if (!iVar1) {
             Path::TypeOfUiOverlayOverWorld(2);
             break;
@@ -5635,6 +5636,10 @@ DWORD __fastcall SetUIFlag(eD2UIvars eUI, eD2UIvarsSetType neD2UIvarsSetType, DW
       case eD2UIvars::UI_MERCINV:
 
       case eD2UIvars::UI_RECIPESCROLL:
+        if (iVar1 && SkillBookUi::IsOpen()) {
+          // the skill book gives its place to this panel; the world is already to the side
+          SkillBookUi::Close(0);
+        }
         if (!Draw::GFX_bShowUIFlag.Inventory && !Draw::GFX_bShowUIFlag.Skill) {
           if (iVar1) {
             Path::TypeOfUiOverlayOverWorld(2);
@@ -5725,6 +5730,7 @@ BOOL __fastcall UI_CloseActivePanels(int32_t bForceAutomap, int32_t bAdjustMouse
     uint32_t eOverlayMode;
     BOOL bClosedAny;
     bClosedAny = 0;
+    SkillBookUi::Close(1);
     eD2UIvars eUI;
     eUI = eD2UIvars::UI_GAME;
     do {

@@ -111,7 +111,7 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
     //@file armor = shareditems, armor, weapons, misc
     //@file misc = shareditems, misc, weapons, armor
     // (the three files are compiled with the one table below: the columns they share are in the schema of shareditems)
-    D2BinFieldInputStrc items[109] = {
+    D2BinFieldInputStrc items[110] = {
       {"code", eD2BinFieldInputType::FIELDTYPE_CODE4, 0, 0x80, &MonsterTbls::sgtDataTable.sTxtItemsLink},
       {"namestr", eD2BinFieldInputType::FIELDTYPE_KEY_WORD, 0, 0xf4, (void*)DataTbls::DATATBLS_LookupStringId},
       {"version", eD2BinFieldInputType::FIELDTYPE_SHORT, 0, 0xf6, 0},
@@ -220,6 +220,7 @@ void __fastcall TXT_AllocTxt_items(D2PoolManagerStrc * pMemory) {
       {"NightmareUpgrade", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x19c, 0},
       {"HellUpgrade", eD2BinFieldInputType::FIELDTYPE_RAW4, 0, 0x1a0, 0},
       {"Nameable", eD2BinFieldInputType::FIELDTYPE_CHAR, 0, 0x145, 0},
+      {"pSpellSkill", eD2BinFieldInputType::FIELDTYPE_NAME_SHORT, 0, 0x146, &MonsterTbls::sgtDataTable.pTxtSkillsLink}, //@ The skill that the pSpell of the item uses. With a pSpell of 31 the item is a skill book: using it teaches this skill to a character that can learn it and meets its requirements, and the item is used up. Blank = none.
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     MonsterTbls::sgtDataTable.sTxtItemsLink = Fog::Src::Excel::STRUCT_CreateTxtLinkStrc(".\\DATATBLS\\ItemTbls.cpp", 0x188);

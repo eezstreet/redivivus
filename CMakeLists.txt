@@ -117,6 +117,7 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/tests/")
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/D2GL3/Core/tests/")
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/D2Common/Quests/Core/tests/")
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/D2Common/Skills/Core/tests/")
     # The settings-file handler for the Win32Posix builds; this build has d2_settings_path_win32.cpp.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Config/d2_settings_path_posix[.]cpp$")
     # The process entry of the Win32Posix builds; this build has Platform/Win32.
@@ -445,6 +446,18 @@ target_compile_features(quest_core_test PRIVATE cxx_std_17)
 target_include_directories(quest_core_test PRIVATE "${D2_ROOT}")
 if(NOT MSVC)
     target_link_options(quest_core_test PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+
+# The skill experience rules (Source/D2Common/Skills/Core) on their own: no game, no libraries.
+# `cmake --build . --target skill_xp_core_test`, then run it; exit status 0 means every check passed.
+add_executable(skill_xp_core_test EXCLUDE_FROM_ALL
+    "${D2_ROOT}/Source/D2Common/Skills/Core/tests/skill_xp_core_test.cpp"
+    "${D2_ROOT}/Source/D2Common/Skills/Core/SkillXpCore.cpp")
+target_compile_features(skill_xp_core_test PRIVATE cxx_std_17)
+target_include_directories(skill_xp_core_test PRIVATE "${D2_ROOT}")
+target_compile_definitions(skill_xp_core_test PRIVATE D2_TEST_ROOT="${D2_ROOT}")
+if(NOT MSVC)
+    target_link_options(skill_xp_core_test PRIVATE -static -static-libgcc -static-libstdc++)
 endif()
 
 # Data tools (tools/d2data): read the MPQ archives, the loose data/ folder and the C++ sources and

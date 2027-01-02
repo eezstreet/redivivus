@@ -58,7 +58,7 @@ int NET_D2GS_CLIENT_INCOMING_SIZE[181] = {
     0x0,
     0x8,
     -0x1,
-    0x0,
+    0x7, // Redivivus 0x2E: skill experience (u16 skill, i32 experience)
     0x0,
     0x0,
     0x0,

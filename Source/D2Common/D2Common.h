@@ -1780,6 +1780,9 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2ItemStatCostTxt {
 #endif // D2_DEFINED_D2ItemStatCostTxt
 #ifndef D2_DEFINED_D2ItemsTxt
 #define D2_DEFINED_D2ItemsTxt
+// The pSpell of an item that teaches the skill in its pSpellSkill column (a skill book). Not in the table of item spells: the server reads it first.
+#define D2_ITEMSPELL_LEARNSKILL 31
+
 struct D2ItemsTxt {
     /* 0x000 */ char szFlippyFile[32];
     /* 0x020 */ char szInvFile[32];
@@ -1883,7 +1886,8 @@ struct D2ItemsTxt {
     /* 0x143 */ uint8_t bCompactSave;
     /* 0x144 */ char bSkipName;
     /* 0x145 */ bool bNameable;
-    /* 0x146 */ uint8_t pad0x146[0x55]; // the old vendor columns of items.txt (Min, Max, MagicMin, MagicMax, MagicLvl for each of 17 vendors) lived here; the stock of a vendor is in Vendors.txt now
+    /* 0x146 */ short nSpellSkill; // pSpellSkill column: the skill pSpell uses, for a pSpell of D2_ITEMSPELL_LEARNSKILL the skill the item teaches, -1 = none. Takes two bytes of the old vendor columns
+    /* 0x148 */ uint8_t pad0x148[0x53]; // the old vendor columns of items.txt (Min, Max, MagicMin, MagicMax, MagicLvl for each of 17 vendors) lived here; the stock of a vendor is in Vendors.txt now
     /* 0x19B */ char pad0x19B;
     /* 0x19C */ int dwNightmareUpgrade;
     /* 0x1A0 */ int dwHellUpgrade;
@@ -7541,6 +7545,9 @@ struct D2SkillStrc {
     /* 0x34 */ int nOwnerGUID; // Owner item GUID (-1 for innate skills)
     /* 0x38 */ int nCharges; // Remaining charges (item skills)
     /* 0x3C */ int bItemSkill; // 1 if granted by item, 0 if innate
+    /* 0x40 */ int nExperience; // Redivivus: experience of a learned book skill (see SkillExperience.txt); 0 for perks and item skills
+    /* 0x44 */ int nXpPendingFrame; // game frame of the last use that still waits for a hit on a fitting enemy (xprange), 0 = none
+    /* 0x48 */ int nLastXpFrame; // game frame this skill last gained experience, the 5 latest are safe from the drain
 };
 #endif // D2_DEFINED_D2SkillStrc
 #ifndef D2_DEFINED_D2SkillsTxt
@@ -7749,6 +7756,22 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2SkillsTxt {
     /* 0x232 */ short aibonus;
     /* 0x234 */ int costmult;
     /* 0x238 */ int costadd;
+    /* 0x23C */ char nKind; // kind column: 0 = perk (skill tree, vanilla behaviour), 1 = book skill (learned from a book, levels with use)
+    /* 0x23D */ char nLearnLevel[7]; // learnlvl <class> columns: levels granted by the first book, 0 = class cannot learn it
+    /* 0x244 */ int nXpPerCast; // xppercast column: skill xp gained per use
+    /* 0x248 */ int nXpPerSecond; // xppersecond column: skill xp gained per second an aura/buff is active (server accumulates game frames, 25 per second)
+    /* 0x24C */ int nXpPerBook; // xpbook column: skill xp gained by every book after the first
+    /* 0x250 */ int nXpCurve; // xpcurve column: column of SkillExperience.txt (0 Fast, 1 Normal, 2 Slow, 3 Epic)
+    /* 0x254 */ int nXpDrain; // xpdrain column: percent of the xp this skill gains that is taken from the other learned skills (never below their current level)
+    /* 0x258 */ char nReqLevelStep; // reqlevelstep column: character levels added to reqlevel per skill level/rank, 0 = vanilla (1)
+    /* 0x259 */ char nReqSkillLevel[3]; // reqskilllvl1-3 columns: minimum level/rank of reqskill1-3, 0 = 1. Gates the tree and reading the book
+    /* 0x25C */ char nHardPtFunc[3]; // hardptfunc1-3 columns: eD2SkillPointFunc run when a point is placed; function N uses parameter slot N
+    /* 0x25F */ char nRespecFunc[3]; // respecfunc1-3 columns: eD2SkillPointFunc run when points are refunded; function N uses parameter slot N
+    /* 0x262 */ char nXpRange; // xprange column: enemies this many levels from the player count for xp, 0 = any level
+    /* 0x263 */ char nXpMode; // xpmode column (see SkillBook.h): when the skill earns xppercast
+    /* 0x264 */ uint8_t field_0x264[4];
+    /* 0x268 */ char nReqSkillClass[3]; // reqskillclass1-3 columns: class reqskill1-3 applies to, -1 = every class
+    /* 0x26B */ uint8_t field_0x26b;
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2SkillsTxt
 #ifndef D2_DEFINED_D2SoundsTxtSmall

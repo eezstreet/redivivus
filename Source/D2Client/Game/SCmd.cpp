@@ -477,8 +477,8 @@ static D2NET_CLIENT_D2GS_ServerToClient NET_D2GS_CLIENT_INCOMING[175] = {
         /* .fpIncomingHandlerUnit = */ nullptr
     },
     {
-        /* .fpIncomingHandler = */ &D2Client::GAME::SCmd::SCMD_Rcv_IgnoreShared,
-        /* .nExpectedSize = */ 0x0,
+        /* .fpIncomingHandler = */ (D2NET_CLIENT_D2GStoCLT)&D2Client::GAME::SCmd::NET_D2GS_CLIENT_Incoming0x2E_SkillXp,
+        /* .nExpectedSize = */ 0x7,
         /* .fpIncomingHandlerUnit = */ nullptr
     },
     {
@@ -2684,6 +2684,19 @@ void __fastcall NET_D2GS_CLIENT_Incoming0x5C(D2GSPacketSrv0x5C * pBytes) {
 // Redivivus: the registry quest log (see Source/D2Common/Quests/Core/QuestWire.h).
 void __fastcall NET_D2GS_CLIENT_Incoming0x2D_QuestSync(char * pBytes) {
     UI::QuestView::QUESTVIEW_Receive((const uint8_t*)pBytes, (int32_t)*(uint16_t*)(pBytes + 1));
+}
+
+// Redivivus: the experience of a learned book skill of the local player.
+void __fastcall NET_D2GS_CLIENT_Incoming0x2E_SkillXp(char * pBytes) {
+    D2UnitStrc* pUnit = UNIT::Player::GetPlayerUnit_UI();
+    if (!pUnit) {
+      return;
+    }
+
+    D2SkillStrc* pSkill = D2Common::Skills::GetSkillByIdAndOwner(pUnit, (eD2Skills)*(uint16_t*)(pBytes + 1), -1);
+    if (pSkill) {
+      pSkill->nExperience = *(int32_t*)(pBytes + 3);
+    }
 }
 
 // 1.14d mac: 00078bf5

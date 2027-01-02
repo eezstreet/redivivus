@@ -174,6 +174,8 @@ void __stdcall SKILL_SetFlags(struct D2SkillStrc * pSkill, int32_t nFlags);
 int32_t __stdcall SKILL_GetFlags(struct D2SkillStrc * pSkill);
 // Returns 1 if pUnit meets all prerequisites to skill-point-invest in eSkill, 0 otherwise. Checks: skill index in range and txt entry valid; unit level >= required level; up to three prerequisite skills (reqskill[0..2]) each owned and at level >= 1. Used by the skill tree UI/server to gate skill point allocation.
 BOOL __stdcall SkillCalculateIfWeCanSkillThisSkill(struct D2UnitStrc * pUnit, eD2Skills eSkill);
+// Redivivus: the skill prerequisites (reqskill1-3 at reqskilllvl1-3, per reqskillclass) of eSkill are met. Used by the tree and by skill books.
+BOOL __stdcall SKILLS_MeetsSkillPrereqs(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 uint32_t __stdcall SKILLS_CheckRequiredAttributes(struct D2UnitStrc * pUnit, eD2Skills eSkill);
 uint32_t __stdcall SKILLS_CalcToHit(struct D2UnitStrc * pUnit, eD2Skills eSkill, int32_t nSkillLevel);
 int32_t __stdcall SKILLS_GetTotalSkillLevel(struct D2UnitStrc * pUnit, eD2Skills eSkill);

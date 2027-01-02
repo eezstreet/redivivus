@@ -95,6 +95,7 @@
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Skills/Items.h"
 #include "Source/D2Game/Skills/SkillAss.h"
+#include "Source/D2Game/Skills/SkillBook.h"
 #include "Source/D2Game/Unit/SUnitDmg.h"
 #include "Source/D2Game/Unit/sunitproxy.h"
 #include "Source/D2Lang/D2Lang.h"
@@ -1389,6 +1390,7 @@ void __fastcall PLRMODES_PeriodicStatRegen(::SGAMEDATA * pGame, D2UnitStrc * pUn
     }
 
     D2Game::PLAYER::Player::PLAYER_ApplyCheats(pUnit); // Redivivus: /stamina and /speed
+    D2Game::SKILLS::SkillBook::OnPlayerFrame(pGame, pUnit); // Redivivus: the xp of auras and buffs
     bIsDead = PLRMODES_RegenHp(pUnit);
     if (!bIsDead) {
       return;

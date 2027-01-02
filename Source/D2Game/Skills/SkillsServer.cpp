@@ -152,6 +152,7 @@
 #include "Source/D2Game/Skills/SkillsServer.data.h"
 #include "Source/Fog/Src/Safesock.h"
 #include "Source/D2Headers/d2_pool.h"
+#include "Source/D2Game/Skills/SkillBook.h"
 
 static_assert(sizeof(void*) != 4 || sizeof(D2DamageStrc) == 0x70, "D2DamageStrc is copied as 0x70 bytes");
 
@@ -3029,7 +3030,7 @@ void __fastcall DefaultExpireFunction(D2UnitStrc * pUnit, eD2States eState, D2St
 
 // Server-side: applies a state/aura (e.g. a curse or buff) with an optional frame-based expiry onto pStateExArg->pTarget. Validates the state id and (for monster targets) that the monster is non-NPC and attackable. For curse states, reduces duration by the target's curse_resistance and aborts if resistance>=99 or the target has STATE_attract immunity. If an identical existing state (same state/skill/level) is present it just refreshes the timeout; a stronger existing level blocks the new one, a weaker one is removed. Allocates a fresh D2StatListExStrc, sets state/skill/level/stat, attaches it to the unit, schedules an expiry event (timer id 0xc), sets aura/expire flags, and installs the expire callback (DefaultExpireFunction if none given). Returns the resulting stat list, or NULL on rejection.
 // 1.14d mac: 002696b5
-D2StatListExStrc * __fastcall SetStateWithExpiryTime(D2StateExArgStrc * pStateExArg) {
+static D2StatListExStrc * SetStateWithExpiryTimeImpl(D2StateExArgStrc * pStateExArg) {
     D2MonStats2Txt* pMonStats2Txt;
     int nClassId;
     int32_t nCurseResistVal;
@@ -3174,6 +3175,16 @@ D2StatListExStrc * __fastcall SetStateWithExpiryTime(D2StateExArgStrc * pStateEx
 
     D2Common::Stats::StatsEx::STATLIST_SetExpireFunction(pNewStatList, pStateExArg->pFunction);
     return pNewStatList;
+}
+
+// Redivivus: a state put on an enemy by a skill of a player (a curse, Inner Sight, a debuff) is an effect of that skill, for its xp.
+D2StatListExStrc * __fastcall SetStateWithExpiryTime(D2StateExArgStrc * pStateExArg) {
+    D2StatListExStrc* pStatList = SetStateWithExpiryTimeImpl(pStateExArg);
+    if (pStatList && pStateExArg->pUnit && pStateExArg->pTarget && pStateExArg->pUnit != pStateExArg->pTarget && pStateExArg->pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
+      SkillBook::NoteEffect(UNIT::SUnit::GetGamePointer(pStateExArg->pUnit), pStateExArg->pUnit, pStateExArg->eSkill, pStateExArg->pTarget);
+    }
+
+    return pStatList;
 }
 
 // Register params: pUnitStrc (ECX): D2UnitStrc *, pAttacker (EDX): D2UnitStrc *
@@ -3723,6 +3734,13 @@ BOOL __fastcall SKILLS_SrvStartSkill(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD
       GAME::Event::EVENT_RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_PERIODICSKILLS, 0);
     }
 
+    if (bHasLOS && pUnit->eUnitType == eD2UnitType::UNIT_PLAYER) {
+      D2SkillStrc* pUsedSkill = D2Common::Units::GetCurrentSkill(pUnit);
+      if (pUsedSkill && D2Common::Skills::GetSkillId(pUsedSkill, ".\\SKILLS\\Skills.cpp", 0xb00) == eSkill) {
+        SkillBook::OnSkillUsed(pGame, pUnit, pUsedSkill);
+      }
+    }
+
     return bHasLOS;
 }
 
@@ -4021,11 +4039,17 @@ static void __stdcall SKILLS_InitAuraSkill(::SGAMEDATA * pGame, eD2Skills eSkill
 // 1.14d mac: 0026c5e9
 BOOL __fastcall SKILL_AllocSkillPoint(D2UnitStrc * pUnit, eD2Skills eSkill) {
     D2SkillsTxt* pSkillsTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nTxtSkillsCount ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
-    if (!pSkillsTxt) {
+    if (!pSkillsTxt || pSkillsTxt->nKind == 1 || !D2Common::Skills::SkillCalculateIfWeCanSkillThisSkill(pUnit, eSkill)) {
+      // a book skill is not learned with points; the level and prerequisites of a perk are checked here too, not only by the client
       return 0;
     }
 
     int nSkillCost = 1;
+    int nOldPerkLevel = 0;
+    if (D2SkillStrc* pOldSkill = D2Common::Skills::GetSkillByIdAndOwner(pUnit, eSkill, -1)) {
+      nOldPerkLevel = pOldSkill->nLevel;
+    }
+
     if (pSkillsTxt->skpoints != -1) {
       int nCurLevel = 0;
       D2SkillStrc* pCurSkill = D2Common::Skills::GetSkillByIdAndOwner(pUnit, eSkill, -1);
@@ -4058,6 +4082,7 @@ BOOL __fastcall SKILL_AllocSkillPoint(D2UnitStrc * pUnit, eD2Skills eSkill) {
     }
 
     D2Common::Skills::SKILLS_UpdatePassiveSkillStats(pUnit, eSkill);
+    SkillBook::RunPointFuncs(UNIT::SUnit::GetGamePointer(pUnit), pUnit, eSkill, 0, nOldPerkLevel, nNewLevel);
     return 1;
 }
 
@@ -4157,9 +4182,13 @@ void __fastcall ClearSkills(::SGAMEDATA * pGame, D2UnitStrc * pUnit) {
     for (int nSkillIndex = 0; nSkillIndex < nTotalClassSkills; ++nSkillIndex) {
       eD2Skills eSkill = D2Common::Skills::SKILLS_GetClassSkillByIndex(nClassId, nSkillIndex);
       pSkill = D2Common::Skills::GetSkillByIdAndOwner(pUnit, eSkill, -1);
+      if (pSkill && pSkill->pRecord && pSkill->pRecord->nKind == 1) {
+        continue; // a respec gives perk points back, learned book skills stay
+      }
       if (pSkill) {
         nSkillLevel = D2Common::Skills::GetSkillLevel(pUnit, pSkill, 0);
         nRefundedPoints += nSkillLevel;
+        SkillBook::RunPointFuncs(pGame, pUnit, eSkill, 1, pSkill->nLevel, 0);
         SkillsServer::SetSkill(pUnit, eSkill, 0, 1);
         GAME::SCmd::NET_D2GS_SERVER_Send_0x21_SETSKILLLEVEL(UNIT::SUnit::SUNIT_GetClient(pUnit, ".\\SKILLS\\Skills.cpp", 0x10a1), pUnit, eSkill, 0, 1);
       }

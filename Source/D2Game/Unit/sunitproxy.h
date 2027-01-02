@@ -81,7 +81,7 @@ struct D2NpcTradeItemStrc {
     /* 0x08 */ uint8_t nMagicLvl;
     /* 0x09 */ uint8_t nQuality; // 0 = rolled by the store, else the quality every item of the row has (Vendors.txt: a quality token, a unique or a set item)
     /* 0x0A */ uint16_t nUniqueId; // one-based row of UniqueItems.txt or SetItems.txt of a fixed item, else 0
-    /* 0x0C */ const char * szQuest; // key of the quest the player has to have finished (points into Vendors.txt), or null
+    /* 0x0C */ const struct D2QuestGateStrc * pQuestGate; // the quest gate of the slot (points into Vendors.txt), or null
 };
 
 #endif // D2_DEFINED_D2NpcTradeItemStrc

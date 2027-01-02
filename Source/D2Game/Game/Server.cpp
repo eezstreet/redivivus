@@ -1,3 +1,4 @@
+#include "Source/D2Game/Quests/Engine/QuestHost.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Client/D2BattleNetEventCallbackTable.h"
 #include "Source/D2Client/D2ClientStrc.h"
@@ -2371,6 +2372,7 @@ int __stdcall QSERVER_InitializeServerState() {
     Clients::QServerClearAll();
     D2Net::Game::Server::NET_SetQServerCallbackFunction((void*)QSERVER_ClientDisconnectCallback);
     UNIT::sunitproxy::SUNITPROXY_InitAllNpcItemTables();
+    D2Game::Quests::Host::QUESTHOST_ValidateTxtGates();
     return 1;
 }
 

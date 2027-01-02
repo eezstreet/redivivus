@@ -51,23 +51,15 @@ static void QUESTS_FreeRespec() {
     QUESTDEF_Register(&q);
 }
 
-// Sisters' Burial Grounds: Kashya asks for Blood Raven, who waits in the Burial Grounds. The text ids are the vanilla log's
-// (gaQuestDescData_SistersBurialGrounds).
+// Sisters' Burial Grounds: Kashya asks for Blood Raven, who waits in the Burial Grounds. A Sordid Introduction starts it when the player
+// speaks to Kashya (QUESTACT_StartQuest), so there is no offer of its own. The text ids are the vanilla log's (gaQuestDescData_SistersBurialGrounds).
+// Claiming the reward starts the Watchtower quest.
 static void QUESTS_SistersBurialGrounds() {
     D2QuestBuilderStrc q;
     QUESTDEF_Begin(&q, "a1.sisters_burial_grounds", 0, "3715");
     QUESTDEF_Credit(&q, QCREDIT_PARTY);
     QUESTDEF_Legacy(&q, 2);  // QUEST_SistersBurialGrounds
-    QUESTDEF_Require(&q, QUESTREQ_QuestFinished, 0, "a1.sordid_introduction");
-    QUESTDEF_State(&q, "start");
-    QUESTDEF_Say(&q, NPC_KASHYA, 0x51, QDLG_SAY);
-    QUESTDEF_Icon(&q, NPC_KASHYA);
-    QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_KASHYA, GOSSIP_ACCEPT_BLOOD_RAVEN);
-    QUESTDEF_To(&q, "hunting");
-    QUESTDEF_On(&q, QEVENT_ENTER_LEVEL, LVL_BURIAL_GROUNDS, D2QUEST_ANY);
-    QUESTDEF_To(&q, "slaying");
-    QUESTDEF_On(&q, QEVENT_KILL, MON_BLOODRAVEN, D2QUEST_ANY);
-    QUESTDEF_To(&q, "report");
+    QUESTDEF_State(&q, "start");  // not started: the introduction starts it
     QUESTDEF_State(&q, "hunting");
     QUESTDEF_Say(&q, NPC_KASHYA, 0x52, QDLG_OPTION);
     QUESTDEF_Objective(&q, "enter", "3741", QEVENT_ENTER_LEVEL, LVL_BURIAL_GROUNDS, 1);
@@ -86,6 +78,7 @@ static void QUESTS_SistersBurialGrounds() {
     QUESTDEF_Status(&q, "3743", "3743");
     QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_KASHYA, GOSSIP_CLAIM_BLOOD_RAVEN);
     QUESTDEF_Do(&q, QUESTACT_Reward, NPC_KASHYA, "1");  // QREWARD_HIRE_MERC: Kashya's rogue
+    QUESTDEF_Do(&q, QUESTACT_StartQuest, 0, "a1.watchtower");
     QUESTDEF_To(&q, "done");
     QUESTDEF_State(&q, "done");
     QUESTDEF_Say(&q, NPC_KASHYA, 0x5c, QDLG_OPTION);
@@ -339,12 +332,14 @@ static void QUESTS_SordidIntroduction() {
     QUESTDEF_Say(&q, NPC_AKARA, STR_SORDID_SAY_AKARA, QDLG_SAY);
     QUESTDEF_Icon(&q, NPC_AKARA);
     QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_AKARA, D2QUEST_ANY);
+    QUESTDEF_Do(&q, QUESTACT_StartQuest, 0, "a1.taking_inventory");  // Akara's job for the player
     QUESTDEF_To(&q, "kashya");
     QUESTDEF_State(&q, "kashya");
     QUESTDEF_Status(&q, STR_SORDID_KASHYA, STR_SORDID_KASHYA);
     QUESTDEF_Say(&q, NPC_KASHYA, STR_SORDID_SAY_KASHYA, QDLG_SAY);
     QUESTDEF_Icon(&q, NPC_KASHYA);
     QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_KASHYA, D2QUEST_ANY);
+    QUESTDEF_Do(&q, QUESTACT_StartQuest, 0, "a1.sisters_burial_grounds");  // Kashya's job for the player
     QUESTDEF_To(&q, "charsi");
     QUESTDEF_State(&q, "charsi");
     QUESTDEF_Status(&q, STR_SORDID_CHARSI, STR_SORDID_CHARSI);
@@ -353,6 +348,63 @@ static void QUESTS_SordidIntroduction() {
     QUESTDEF_On(&q, QEVENT_NPC_TALK, NPC_CHARSI, D2QUEST_ANY);
     QUESTDEF_Do(&q, QUESTACT_Reward, 0, "5");  // QREWARD_CLASS_CRAFTED
     QUESTDEF_To(&q, "done");
+    QUESTDEF_State(&q, "done");
+    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
+    QUESTDEF_Register(&q);
+}
+
+// Taking Inventory: Akara wants quills from the Quill Rats. A Sordid Introduction starts it when the player speaks to Akara. The reward is
+// stock in Akara's shop: the slots of Vendors.txt whose Quest column is this quest.
+#define STR_INVENTORY_TITLE "30124"
+#define STR_INVENTORY_STATUS "30125"
+#define STR_INVENTORY_SAY_AKARA 30126
+#define QUILLS_WANTED "10"
+static void QUESTS_TakingInventory() {
+    D2QuestBuilderStrc q;
+    QUESTDEF_Begin(&q, "a1.taking_inventory", 0, STR_INVENTORY_TITLE);
+    QUESTDEF_Credit(&q, QCREDIT_PERSONAL);
+    QUESTDEF_State(&q, "start");  // not started: the introduction starts it
+    QUESTDEF_State(&q, "collecting");
+    QUESTDEF_Status(&q, STR_INVENTORY_STATUS, STR_INVENTORY_STATUS);
+    QUESTDEF_Say(&q, NPC_AKARA, STR_INVENTORY_SAY_AKARA, QDLG_OPTION);
+    QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_AKARA, STR_INVENTORY_SAY_AKARA);
+    QUESTDEF_If(&q, QUESTREQ_HasItems, ITEMCODE_QUILL, QUILLS_WANTED);
+    QUESTDEF_Do(&q, QUESTACT_TakeItems, ITEMCODE_QUILL, QUILLS_WANTED);
+    QUESTDEF_To(&q, "done");
+    QUESTDEF_State(&q, "done");
+    QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
+    QUESTDEF_Register(&q);
+}
+
+// Watchtower: Kashya gives the player a message for the lookout of the Watchtower, and the player takes it there. Claiming the reward of
+// Sisters' Burial Grounds starts it. A player who drops the message gets another from Kashya.
+#define STR_WATCHTOWER_TITLE "30127"
+#define STR_WATCHTOWER_DELIVER "30128"
+#define STR_WATCHTOWER_SAY_LOOKOUT 30129
+#define STR_WATCHTOWER_LOST "30130"
+#define STR_WATCHTOWER_SAY_KASHYA 30131
+static void QUESTS_Watchtower() {
+    D2QuestBuilderStrc q;
+    QUESTDEF_Begin(&q, "a1.watchtower", 0, STR_WATCHTOWER_TITLE);
+    QUESTDEF_Credit(&q, QCREDIT_PERSONAL);
+    QUESTDEF_State(&q, "start");  // not started: the Burial Grounds quest starts it
+    QUESTDEF_State(&q, "deliver");
+    QUESTDEF_OnEnter(&q, QUESTACT_GiveItem, ITEMCODE_ROGUE_MISSIVE, "");
+    QUESTDEF_Status(&q, STR_WATCHTOWER_DELIVER, STR_WATCHTOWER_DELIVER);
+    QUESTDEF_Say(&q, NPC_WATCHTOWER_LOOKOUT, STR_WATCHTOWER_SAY_LOOKOUT, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_WATCHTOWER_LOOKOUT);
+    QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_WATCHTOWER_LOOKOUT, STR_WATCHTOWER_SAY_LOOKOUT);
+    QUESTDEF_If(&q, QUESTREQ_HasItem, ITEMCODE_ROGUE_MISSIVE, "");
+    QUESTDEF_Do(&q, QUESTACT_RemoveItem, ITEMCODE_ROGUE_MISSIVE, "");
+    QUESTDEF_To(&q, "done");
+    QUESTDEF_On(&q, QEVENT_ITEM_DROP, ITEMCODE_ROGUE_MISSIVE, D2QUEST_ANY);
+    QUESTDEF_To(&q, "lost");
+    QUESTDEF_State(&q, "lost");
+    QUESTDEF_Status(&q, STR_WATCHTOWER_LOST, STR_WATCHTOWER_LOST);
+    QUESTDEF_Say(&q, NPC_KASHYA, STR_WATCHTOWER_SAY_KASHYA, QDLG_SAY);
+    QUESTDEF_Icon(&q, NPC_KASHYA);
+    QUESTDEF_On(&q, QEVENT_GOSSIP, NPC_KASHYA, STR_WATCHTOWER_SAY_KASHYA);
+    QUESTDEF_To(&q, "deliver");
     QUESTDEF_State(&q, "done");
     QUESTDEF_Finished(&q, QOUTCOME_SUCCESS);
     QUESTDEF_Register(&q);
@@ -368,6 +420,8 @@ void QUESTDEFS_RegisterAct1() {
     QUESTS_FreeRespec();
     QUESTS_WhatRemains();
     QUESTS_SordidIntroduction();
+    QUESTS_TakingInventory();
+    QUESTS_Watchtower();
 }
 
 void QUESTDEFS_RegisterAll() {

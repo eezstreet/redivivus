@@ -27,8 +27,8 @@ enum eD2QuestEvent {
     QEVENT_NONE = 0,
     QEVENT_KILL,          // nA = monster class, nB = super-unique id or -1
     QEVENT_ENTER_LEVEL,   // nA = level id, nB = previous level id
-    QEVENT_ITEM_PICKUP,   // nA = item class
-    QEVENT_ITEM_DROP,     // nA = item class
+    QEVENT_ITEM_PICKUP,   // nA = item code (four characters packed into an int)
+    QEVENT_ITEM_DROP,     // nA = item code
     QEVENT_NPC_TALK,      // nA = npc class
     QEVENT_GOSSIP,        // nA = npc class, nB = gossip id
     QEVENT_OBJECT_USE,    // nA = object class
@@ -100,6 +100,17 @@ struct D2QuestRecordStrc {
     uint32_t dwFinished;
     int32_t aCounters[D2QUEST_MAX_OBJECTIVES];
     uint8_t aUnknown[D2QUEST_UNKNOWN_BYTES];
+};
+
+// A quest gate of a txt file (Npc.txt, Vendors.txt), resolved when the table is loaded: the quest and what the player has to have done.
+// dwQuestId 0 = no gate, always open. QGATE_INVALID is a gate that did not read; the startup check reports it.
+#define QGATE_FINISHED 0
+#define QGATE_STARTED 1
+#define QGATE_ACTIVE 2
+#define QGATE_INVALID 3
+struct D2QuestGateStrc {
+    uint32_t dwQuestId;
+    int32_t nMode;
 };
 
 struct D2QuestRecordLogStrc {

@@ -11,6 +11,7 @@
 #include <cstddef>
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Fog/Fog.h"
+#include "Source/D2Common/Quests/Core/QuestTypes.h"
 
 // Forward declarations
 struct ChatIgnoreList;
@@ -6923,7 +6924,7 @@ struct D2NpcTxt {
     /* 0x68 */ int bPersonalize;
     /* 0x6C */ int bRespec;
     /* 0x70 */ int nTravelLevel; // eD2LevelId the travel option takes the player to, 0 = no travel option
-    /* 0x74 */ char szHireQuest[0x40]; // quest gates: see QUESTBITS_GateOpen
+    /* 0x74 */ char szHireQuest[0x40]; // quest gates: see QUESTBITS_ParseGate
     /* 0xB4 */ char szIdentifyQuest[0x40];
     /* 0xF4 */ char szImbueQuest[0x40];
     /* 0x134 */ char szSocketQuest[0x40];
@@ -6931,7 +6932,15 @@ struct D2NpcTxt {
     /* 0x1B4 */ char szRespecQuest[0x40];
     /* 0x1F4 */ char szTravelQuest[0x40];
     /* 0x234 */ char szTravelText[0x40]; // key of redivivus.tbl
+    /* 0x274 */ struct D2QuestGateStrc aGates[7]; // the gates above, read when the table loads (D2NPC_GATE_*)
 };
+#define D2NPC_GATE_HIRE 0
+#define D2NPC_GATE_IDENTIFY 1
+#define D2NPC_GATE_IMBUE 2
+#define D2NPC_GATE_SOCKET 3
+#define D2NPC_GATE_PERSONALIZE 4
+#define D2NPC_GATE_RESPEC 5
+#define D2NPC_GATE_TRAVEL 6
 #endif // D2_DEFINED_D2NpcTxt
 #ifndef D2_DEFINED_D2ObjModeTxt
 #define D2_DEFINED_D2ObjModeTxt
@@ -8294,7 +8303,8 @@ struct D2VendorSlotTxt {
     /* 0x48 */ int32_t nMagicMin; // magic items rolled between nMagicMin and nMagicMax
     /* 0x4C */ int32_t nMagicMax;
     /* 0x50 */ int32_t nMagicLvl; // the magic items appear from this store level on
-    /* 0x54 */ char szQuest[0x40]; // quest key (QuestDefs); the slot is sold only after the player finished it. Empty = always
+    /* 0x54 */ char szQuest[0x40]; // quest gate (see QUESTBITS_ParseGate); the slot is sold only while it is open. Empty = always
+    /* 0x94 */ struct D2QuestGateStrc sGate; // szQuest, read when the table loads
 };
 // One row of Vendors.txt.
 struct D2VendorsTxt {

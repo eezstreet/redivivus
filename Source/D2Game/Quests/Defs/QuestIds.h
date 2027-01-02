@@ -1,6 +1,6 @@
 #pragma once
 // Ids the quest definitions refer to. They are the values of the game's own enums (D2Headers/d2_enums.h: eD2MonsterClassId,
-// eD2LevelId, eD2SuperUniqueId) and rows of weapons.txt + armor.txt + misc.txt for items, written out as numbers so the
+// eD2LevelId, eD2SuperUniqueId) and item codes, written out as numbers so the
 // definitions have no dependency on the game's headers.
 
 // Town people (monster classes)
@@ -38,6 +38,7 @@
 #define NPC_MALAH 513
 #define NPC_QUALKEHK 515
 #define NPC_CAIN6 520
+#define NPC_WATCHTOWER_LOOKOUT 608 // Lookout of the Watchtower (MonStats.txt watchnpc)
 
 // Bosses (monster classes)
 #define MON_ANDARIEL 156
@@ -69,6 +70,9 @@
 #define OBJ_CORPSE_COUNT 7
 #define OBJ_CORPSE_CLASSES { 573, 574, 575, 576, 577, 578, 579 }
 
-// Items (index in weapons.txt + armor.txt + misc.txt)
-#define ITEM_HORADRIC_MALUS 89
-#define ITEM_SCROLL_OF_INIFUSS 524
+// Items as four character codes packed the way the game packs them: the pickup and drop events carry the code of the item
+#define ITEM_HORADRIC_MALUS 0x206d6468     // "hdm "
+#define ITEM_SCROLL_OF_INIFUSS 0x20736b62  // "bks "
+
+#define ITEMCODE_QUILL 0x206c6c71          // "qll "
+#define ITEMCODE_ROGUE_MISSIVE 0x20317172  // "rq1 "

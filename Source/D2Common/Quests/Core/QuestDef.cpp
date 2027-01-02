@@ -1,4 +1,5 @@
 #include "Source/D2Common/Quests/Core/QuestDef.h"
+#include "Source/D2Common/Quests/Core/QuestEngine.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -273,6 +274,45 @@ const D2QuestStateStrc* QUESTDEF_FindState(const D2QuestDefStrc* pDef, uint32_t 
     return 0;
 }
 
+// A quest key a state names (a StartQuest or FailQuest action, a QuestFinished, QuestSucceeded or QuestActive predicate) has to be a quest.
+static int32_t CheckKey(char* szOut, int32_t nSize, int32_t* pnLen, const D2QuestDefStrc* pDef, const char* szState, const char* szKey) {
+    if (szKey && QUESTDEF_FindByKey(szKey)) {
+        return 0;
+    }
+    *pnLen += snprintf(szOut + *pnLen, nSize > *pnLen ? nSize - *pnLen : 0, "%s: '%s' names the quest '%s', which does not exist\n", pDef->szKey, szState, szKey ? szKey : "(none)");
+    return 1;
+}
+
+static int32_t CheckActionKeys(char* szOut, int32_t nSize, int32_t* pnLen, const D2QuestDefStrc* pDef, const char* szState, const D2QuestActionStrc* aActions, int32_t nNum) {
+    int32_t nProblems = 0;
+    for (int32_t i = 0; i < nNum; i++) {
+        if (aActions[i].fpFunc == D2Common::QuestEngine::QUESTACT_StartQuest || aActions[i].fpFunc == D2Common::QuestEngine::QUESTACT_FailQuest) {
+            nProblems += CheckKey(szOut, nSize, pnLen, pDef, szState, aActions[i].szArg);
+        }
+    }
+    return nProblems;
+}
+
+static int32_t CheckPredKey(char* szOut, int32_t nSize, int32_t* pnLen, const D2QuestDefStrc* pDef, const char* szState, const D2QuestPredStrc* pPred) {
+    if (pPred->fpFunc == D2Common::QuestEngine::QUESTREQ_QuestFinished || pPred->fpFunc == D2Common::QuestEngine::QUESTREQ_QuestSucceeded || pPred->fpFunc == D2Common::QuestEngine::QUESTREQ_QuestActive) {
+        return CheckKey(szOut, nSize, pnLen, pDef, szState, pPred->szArg);
+    }
+    return 0;
+}
+
+int32_t QUESTDEF_NpcHasDialog(int32_t nNpc) {
+    for (int32_t q = 0; q < gnNumQuestDefs; q++) {
+        for (int32_t s = 0; s < gaQuestDefs[q].nNumStates; s++) {
+            for (int32_t l = 0; l < gaQuestDefs[q].aStates[s].nNumDialog; l++) {
+                if (gaQuestDefs[q].aStates[s].aDialog[l].nNpc == nNpc) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 int32_t QUESTDEF_Validate(char* szOut, int32_t nSize) {
     int32_t nProblems = 0;
     int32_t nLen = 0;
@@ -281,8 +321,17 @@ int32_t QUESTDEF_Validate(char* szOut, int32_t nSize) {
     }
     for (int32_t q = 0; q < gnNumQuestDefs; q++) {
         const D2QuestDefStrc* pDef = &gaQuestDefs[q];
+        for (int32_t i = 0; i < pDef->nNumRequirements; i++) {
+            nProblems += CheckPredKey(szOut, nSize, &nLen, pDef, "requirements", &pDef->aRequirements[i]);
+        }
         for (int32_t i = 0; i < pDef->nNumStates; i++) {
             const D2QuestStateStrc* pState = &pDef->aStates[i];
+            nProblems += CheckActionKeys(szOut, nSize, &nLen, pDef, pState->szKey, pState->aOnEnter, pState->nNumOnEnter);
+            nProblems += CheckActionKeys(szOut, nSize, &nLen, pDef, pState->szKey, pState->aDoneActions, pState->nNumDoneActions);
+            for (int32_t j = 0; j < pState->nNumTransitions; j++) {
+                nProblems += CheckActionKeys(szOut, nSize, &nLen, pDef, pState->szKey, pState->aTransitions[j].aActions, pState->aTransitions[j].nNumActions);
+                nProblems += CheckPredKey(szOut, nSize, &nLen, pDef, pState->szKey, &pState->aTransitions[j].sGuard);
+            }
             for (int32_t j = 0; j < i; j++) {
                 if (pDef->aStates[j].dwId == pState->dwId) {
                     nProblems++;

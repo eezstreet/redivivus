@@ -734,7 +734,7 @@ static void SUNITPROXY_ExpandVendorSlot(const D2VendorSlotTxt * pSlot, D2NpcTrad
         pRow->dwItemCode = pItem->dwCode;
         pRow->nQuality = sInput.nQuality;
         pRow->nUniqueId = bFixedItem ? sInput.nUniqueItemId : 0;
-        pRow->szQuest = pSlot->szQuest[0] ? pSlot->szQuest : nullptr;
+        pRow->pQuestGate = pSlot->szQuest[0] ? &pSlot->sGate : nullptr;
         if (bFixedItem) {
           pRow->nMin = pSlot->nMin ? pRow->nMin : 1;
           pRow->nMax = pSlot->nMax ? pRow->nMax : 1;

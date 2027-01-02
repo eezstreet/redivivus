@@ -1,4 +1,5 @@
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Common/Quests/Core/QuestBits.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
@@ -1550,6 +1551,25 @@ void __fastcall TXT_AllocTxt_npc(D2PoolManagerStrc * pMemory) {
       {"end", eD2BinFieldInputType::FIELDTYPE_END, 0, 0, 0}
     };
     sgtDataTable.pTxtNpc = (D2NpcTxt*)DataTbls::CompileTxt(pMemory, "npc", aNpcFieldDefs, &sgtDataTable.nTxtNpcSize, sizeof(D2NpcTxt));
+    // The quest gates are read once, here. A gate that does not read, or names no quest, is reported at startup (Vendors::ValidateQuestGates).
+    for (int nRow = 0; nRow < sgtDataTable.nTxtNpcSize; nRow++) {
+      D2NpcTxt* pNpcRow = &sgtDataTable.pTxtNpc[nRow];
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szHireQuest, &pNpcRow->aGates[D2NPC_GATE_HIRE]);
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szIdentifyQuest, &pNpcRow->aGates[D2NPC_GATE_IDENTIFY]);
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szImbueQuest, &pNpcRow->aGates[D2NPC_GATE_IMBUE]);
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szSocketQuest, &pNpcRow->aGates[D2NPC_GATE_SOCKET]);
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szPersonalizeQuest, &pNpcRow->aGates[D2NPC_GATE_PERSONALIZE]);
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szRespecQuest, &pNpcRow->aGates[D2NPC_GATE_RESPEC]);
+      D2Common::QuestBits::QUESTBITS_ParseGate(pNpcRow->szTravelQuest, &pNpcRow->aGates[D2NPC_GATE_TRAVEL]);
+    }
+}
+
+int32_t __stdcall TXT_npc_GetCount() {
+    return sgtDataTable.nTxtNpcSize;
+}
+
+D2NpcTxt * __stdcall TXT_npc_GetRow(int32_t nRow) {
+    return nRow >= 0 && nRow < sgtDataTable.nTxtNpcSize ? &sgtDataTable.pTxtNpc[nRow] : nullptr;
 }
 
 // 1.14d mac: 00149afd

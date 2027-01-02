@@ -16,10 +16,15 @@ void QUESTBITS_OnLoad(D2QuestRecordLogStrc* pLog);
 
 int32_t QUESTBITS_Get(const D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, int32_t nBit);
 
-// Whether a quest gate written in a txt file is open for the player whose log this is. An empty gate is always open.
-// "key" is open once the quest is finished, "key:started" once it was started (it may be finished), "key:active" while it
-// goes on. A key no quest has is never open.
-int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const char* szGate);
+// Reads a quest gate written in a txt file. An empty gate is always open. "key" is open once the quest is finished,
+// "key:started" once it was started (it may be finished), "key:active" while it goes on. The key is not looked up here
+// (the registry may not be filled when a table loads): QUESTBITS_GateIsValid does that. A gate that does not read
+// becomes QGATE_INVALID, which is never open.
+void QUESTBITS_ParseGate(const char* szGate, D2QuestGateStrc* pGate);
+// Whether the gate is open for the player whose log this is.
+int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const D2QuestGateStrc* pGate);
+// Whether the gate read and names a quest of the registry. Writes what is wrong to szWhy (if given).
+int32_t QUESTBITS_GateIsValid(const D2QuestGateStrc* pGate, const char* szGate, char* szWhy, int32_t nWhySize);
 // Both return 0 when the log has no room for the record or no registry quest stands in for nVanillaQuest.
 int32_t QUESTBITS_Set(D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, int32_t nBit);
 int32_t QUESTBITS_Unset(D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, int32_t nBit);

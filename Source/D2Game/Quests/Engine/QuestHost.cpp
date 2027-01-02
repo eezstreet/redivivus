@@ -12,6 +12,9 @@
 #include "Source/D2Game/D2Game.globals.h"
 #include "Source/D2Common/Quests/Core/QuestEngine.h"
 #include "Source/D2Game/Quests/Defs/QuestDefs.h"
+#include "Source/D2Common/Vendor/Vendors.h"
+#include "Source/D2Common/Items/Items.h"
+#include "Source/Fog/Src/ErrorManager.h"
 #include "Source/D2Common/Quests/Core/QuestBits.h"
 #include "Source/D2Common/Quests/Core/QuestStore.h"
 #include "Source/D2Common/Quests/Core/QuestWire.h"
@@ -400,11 +403,11 @@ void QUESTHOST_OnEnterLevel(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, int32_t nOl
 }
 
 void QUESTHOST_OnItemPickup(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pItem) {
-    Dispatch(pGame, pPlayer, QEVENT_ITEM_PICKUP, (int32_t)pItem->nClassId, 0);
+    Dispatch(pGame, pPlayer, QEVENT_ITEM_PICKUP, (int32_t)D2Common::ITEMS::Items::ITEM_GetItemsTxt_szCode(pItem), 0);
 }
 
 void QUESTHOST_OnItemDrop(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pItem) {
-    Dispatch(pGame, pPlayer, QEVENT_ITEM_DROP, (int32_t)pItem->nClassId, 0);
+    Dispatch(pGame, pPlayer, QEVENT_ITEM_DROP, (int32_t)D2Common::ITEMS::Items::ITEM_GetItemsTxt_szCode(pItem), 0);
 }
 
 void QUESTHOST_OnNpcTalk(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, D2UnitStrc* pNpc) {
@@ -468,6 +471,30 @@ void QUESTHOST_OnJoin(::SGAMEDATA* pGame, D2UnitStrc* pPlayer) {
     }
     SendFullSync(pGame, pPlayer);
     Dispatch(pGame, pPlayer, QEVENT_JOIN, 0, 0);
+}
+
+// Whether the quest gate of an Npc.txt column is open for the player (see D2Common::QuestBits::QUESTBITS_GateOpen).
+int32_t QUESTHOST_GateOpen(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const D2QuestGateStrc* pGate) {
+    if (!pGate->dwQuestId && pGate->nMode != QGATE_INVALID) {
+        return 1;
+    }
+    D2QuestStoreStrc* pStore = pPlayer ? HostStore(pGame, pPlayer->nUnitGUID) : nullptr;
+    return pStore && D2Common::QuestBits::QUESTBITS_GateOpen(&pStore->aLogs[pGame->nDifficulty], pGate);
+}
+
+void QUESTHOST_ValidateTxtGates() {
+    // The definitions are in this executable but a game registers them when it starts: fill the registry for the check.
+    if (!D2Common::QuestDef::QUESTDEF_GetCount()) {
+        D2Game::Quests::Defs::QUESTDEFS_RegisterAll();
+    }
+    static char szProblems[4096];
+    // The quest definitions first (states, targets, the quests they name), then the gates of the txt files.
+    int32_t nProblems = D2Common::QuestDef::QUESTDEF_Validate(szProblems, sizeof(szProblems));
+    const int32_t nLen = (int32_t)strlen(szProblems);
+    nProblems += D2Common::Vendors::ValidateQuestGates(szProblems + nLen, (int32_t)sizeof(szProblems) - nLen);
+    if (nProblems) {
+        Fog::Src::ErrorManager::FOG_ErrorHandler(eFOG_ErrorType::ERROR_Halt, (char*)".\\Quests\\Engine\\QuestHost.cpp", __LINE__, (char*)"%d problem(s) in the quest data:\n%s", nProblems, szProblems);
+    }
 }
 
 int32_t QUESTHOST_HasBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState) {

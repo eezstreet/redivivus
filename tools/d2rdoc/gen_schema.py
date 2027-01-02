@@ -15,7 +15,7 @@ their type, size and link. What the tables do not say is written next to them as
   //@bits SpawnFlags | The bits of SpawnFlags.
   //@bit Spawn the minions around the leader
 
-A row comment is: //@ <description> [| internal (not a column of the file: left out) ] [| like file.column (the description of another column)] [| ref file.field] [| enum Name] [| bits Name] [| bool] [| int] [| string].
+A row comment is: //@ <description> [| internal (not a column of the file: left out) ] [| like file.column (the description of another column)] [| ref file.field] [| enum Name] [| bits Name] [| bool] [| int] [| string] [| repeat N] (the column is the first of N numbered columns: Name1 also stands for Name2 to NameN, as altNames).
 The //@file, //@enum and //@bits lines may be anywhere in the sources. The base of the schema is the 1.13 schema of
 vector-lsp (--base): its descriptions are kept for the columns that exist in both, columns that only the code has are
 added, files that only the code has are created.
@@ -31,7 +31,7 @@ TYPE_MAP = {
     'BOOL': 'bool', 'LINKER_BIT': 'parse', 'LINKER_UNK': 'parse', 'LINKER_INT': 'parse',
 }
 ROW_RE = re.compile(r'\{\s*"([^"]*)"\s*,\s*(?:eD2BinFieldInputType::)?FIELDTYPE_(\w+)\s*,\s*([^,]+),\s*([^,]+),\s*([^}]*)\}\s*,?[ \t]*(//@ ?(.*))?')
-TABLE_RE = re.compile(r'D2BinFieldInputStrc\s+(\w+)\s*\[\s*\w*\s*\]\s*=\s*\{(.*?)\n\s*\};', re.S)
+TABLE_RE = re.compile(r'D2BinFieldInputStrc\s+(\w+)\s*\[[^\]\n]*\]\s*=\s*\{(.*?)\n\s*\};', re.S)
 
 
 def read(path):
@@ -225,6 +225,13 @@ def main():
                 notes.append('new column: %s.%s' % (fkey, c['name']))
                 if not (mk and (mk['desc'] or mk.get('like'))):
                     problems.append('%s.%s: no //@ description (column is not in the base schema)' % (fkey, c['name']))
+            if mk and isinstance(mk.get('repeat'), str) and mk['repeat'].isdigit():
+                base = re.sub(r'1$', '', c['name'])
+                for k in range(2, int(mk['repeat']) + 1):
+                    alt = '%s%d' % (base, k)
+                    if alt.lower() not in index:
+                        f.setdefault('altNames', []).append(alt)
+                        index[alt.lower()] = f
             if mk:
                 if mk['desc']:
                     f['description'] = mk['desc']

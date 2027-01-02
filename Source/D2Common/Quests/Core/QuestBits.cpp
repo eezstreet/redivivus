@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <string.h>
 #include "Source/D2Common/Quests/Core/QuestBits.h"
 #include "Source/D2Common/Quests/Core/QuestDef.h"
 #include "Source/D2Common/Quests/Core/QuestStore.h"
@@ -49,9 +51,11 @@ int32_t QUESTBITS_Get(const D2QuestRecordLogStrc* pLog, int32_t nVanillaQuest, i
     return ((dwMask | dwOwn) >> nBit) & 1;
 }
 
-int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const char* szGate) {
+void QUESTBITS_ParseGate(const char* szGate, D2QuestGateStrc* pGate) {
+    pGate->dwQuestId = 0;
+    pGate->nMode = QGATE_FINISHED;
     if (!szGate || !*szGate) {
-        return 1;
+        return;
     }
     char szKey[64];
     int32_t nLen = 0;
@@ -60,8 +64,35 @@ int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const char* szGate)
         nLen++;
     }
     szKey[nLen] = '\0';
-    const char* szMode = szGate[nLen] == ':' ? szGate + nLen + 1 : "";
-    const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindByKey(szKey);
+    if (nLen == 0) {
+        pGate->nMode = QGATE_INVALID;
+        return;
+    }
+    if (szGate[nLen] == ':') {
+        const char* szMode = szGate + nLen + 1;
+        if (strcmp(szMode, "started") == 0) {
+            pGate->nMode = QGATE_STARTED;
+        } else if (strcmp(szMode, "active") == 0) {
+            pGate->nMode = QGATE_ACTIVE;
+        } else {
+            pGate->nMode = QGATE_INVALID;
+            return;
+        }
+    } else if (szGate[nLen]) {
+        pGate->nMode = QGATE_INVALID;  // longer than a key can be
+        return;
+    }
+    pGate->dwQuestId = D2Common::QuestDef::Hash(szKey);
+}
+
+int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const D2QuestGateStrc* pGate) {
+    if (pGate->nMode == QGATE_INVALID) {
+        return 0;
+    }
+    if (!pGate->dwQuestId) {
+        return 1;
+    }
+    const D2QuestDefStrc* pDef = D2Common::QuestDef::QUESTDEF_FindById(pGate->dwQuestId);
     if (!pDef) {
         return 0;
     }
@@ -73,13 +104,29 @@ int32_t QUESTBITS_GateOpen(const D2QuestRecordLogStrc* pLog, const char* szGate)
     if (!pState) {
         return 0;
     }
-    if (szMode[0] == 's') {
+    if (pGate->nMode == QGATE_STARTED) {
         return 1;
     }
-    if (szMode[0] == 'a') {
+    if (pGate->nMode == QGATE_ACTIVE) {
         return pState->bFinished ? 0 : 1;
     }
     return pState->bFinished ? 1 : 0;
+}
+
+int32_t QUESTBITS_GateIsValid(const D2QuestGateStrc* pGate, const char* szGate, char* szWhy, int32_t nWhySize) {
+    if (pGate->nMode == QGATE_INVALID) {
+        if (szWhy && nWhySize > 0) {
+            snprintf(szWhy, nWhySize, "\"%s\" is not a quest key, optionally followed by :started or :active", szGate);
+        }
+        return 0;
+    }
+    if (pGate->dwQuestId && !D2Common::QuestDef::QUESTDEF_FindById(pGate->dwQuestId)) {
+        if (szWhy && nWhySize > 0) {
+            snprintf(szWhy, nWhySize, "no quest has the key \"%s\"", szGate);
+        }
+        return 0;
+    }
+    return 1;
 }
 
 void QUESTBITS_OnLoad(D2QuestRecordLogStrc* pLog) {

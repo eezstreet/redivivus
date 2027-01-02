@@ -2,6 +2,7 @@
 #include "Source/D2Client/UI/UiLayout.h"
 #include "Source/D2Client/UI/npcmenu.h"
 #include "Source/D2Common/Quests/Core/QuestBits.h"
+#include "Source/D2Common/Quests/Core/QuestDef.h"
 #include "Source/D2Client/UI/QuestView.h"
 #include "Source/D2Client/ClientModeInGame.h"
 #include "Source/D2Client/Core/Archive.h"
@@ -4665,7 +4666,9 @@ static void NPCMENU_ApplyNpcServices(D2UnitStrc * pUnit) {
     int nKeep = 0;
     const int nOptions = pRow->nOptionsCount - 1;
     for (int i = 0; i < nOptions && i < 7; i++) {
-      if (!NPCMENU_IsServiceCallback(pRow->nOptionCallback[i])) {
+      // The vendor rows are shared by every NPC without a row of their own: the Talk a quest gave the last one is not this one's.
+      const BOOL bSharedTalk = pRow->nNpcId == -1 && pRow->nOptionCallback[i] == NPCMENU_TalkOptionCallback;
+      if (!bSharedTalk && !NPCMENU_IsServiceCallback(pRow->nOptionCallback[i])) {
         pRow->nOptionStringId[nKeep] = pRow->nOptionStringId[i];
         pRow->nOptionCallback[nKeep] = pRow->nOptionCallback[i];
         nKeep++;
@@ -4676,6 +4679,17 @@ static void NPCMENU_ApplyNpcServices(D2UnitStrc * pUnit) {
       pRow->nOptionCallback[i] = nullptr;
     }
     pRow->nOptionsCount = nKeep + 1;
+
+    // An NPC of a shared vendor row that a quest has something for to say gets a Talk option, first in the menu.
+    if (pRow->nNpcId == -1 && D2Common::QuestDef::QUESTDEF_NpcHasDialog(pUnit->nClassId) && nKeep < 7) {
+      for (int i = nKeep; i > 0; i--) {
+        pRow->nOptionStringId[i] = pRow->nOptionStringId[i - 1];
+        pRow->nOptionCallback[i] = pRow->nOptionCallback[i - 1];
+      }
+      pRow->nOptionStringId[0] = 0xd35;
+      pRow->nOptionCallback[0] = NPCMENU_TalkOptionCallback;
+      pRow->nOptionsCount = nKeep + 2;
+    }
 
     const D2NpcTxt* pNpcTxt = NPCMENU_GetNpcTxt(pUnit->nClassId);
     if (!pNpcTxt) {
@@ -4689,26 +4703,26 @@ static void NPCMENU_ApplyNpcServices(D2UnitStrc * pUnit) {
     }
     if (pNpcTxt->bHire) {
       const int nPlayerLevel = D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(UNIT::Player::GetPlayerUnit_UI(), eD2UnitStat::UNITSTAT_level, 0);
-      if (D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szHireQuest) || (pNpcTxt->nHireMinLevel > 0 && nPlayerLevel >= pNpcTxt->nHireMinLevel)) {
+      if (D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_HIRE]) || (pNpcTxt->nHireMinLevel > 0 && nPlayerLevel >= pNpcTxt->nHireMinLevel)) {
         NPCMENU_AddServiceOption(pRow, 0xd45, NPCMENU_BuildMercHireMenu);
       }
     }
-    if (pNpcTxt->bIdentify && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szIdentifyQuest)) {
+    if (pNpcTxt->bIdentify && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_IDENTIFY])) {
       NPCMENU_AddServiceOption(pRow, 0xfb4, NPCMENU_CainIdentifyOptionCallback);
     }
-    if (pNpcTxt->bImbue && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szImbueQuest)) {
+    if (pNpcTxt->bImbue && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_IMBUE])) {
       NPCMENU_AddServiceOption(pRow, 0xfb1, NPCMENU_ItemServiceOptionCallback);
     }
-    if (pNpcTxt->bSocket && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szSocketQuest)) {
+    if (pNpcTxt->bSocket && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_SOCKET])) {
       NPCMENU_AddServiceOption(pRow, 0x58dc, NPCMENU_ItemServiceOptionCallback);
     }
-    if (pNpcTxt->bPersonalize && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szPersonalizeQuest)) {
+    if (pNpcTxt->bPersonalize && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_PERSONALIZE])) {
       NPCMENU_AddServiceOption(pRow, 0x58dd, NPCMENU_ItemServiceOptionCallback);
     }
-    if (pNpcTxt->bRespec && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szRespecQuest)) {
+    if (pNpcTxt->bRespec && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_RESPEC])) {
       NPCMENU_AddServiceOption(pRow, 0x2ba0, NPCMENU_AkaraRespecOptionCallback);
     }
-    if (pNpcTxt->nTravelLevel > 0 && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, pNpcTxt->szTravelQuest)) {
+    if (pNpcTxt->nTravelLevel > 0 && D2Common::QuestBits::QUESTBITS_GateOpen(pLog, &pNpcTxt->aGates[D2NPC_GATE_TRAVEL])) {
       NPCMENU_AddServiceOption(pRow, NPCMENU_StringIdFromKey(pNpcTxt->szTravelText, 0xd36), NPCMENU_TravelOptionCallback);
     }
 }

@@ -13,14 +13,14 @@ asheara	512	1024	128	17	1024	922	1024									15000	30000	35000	Asheara	1		1
 jamella	512	1024	128	41	1024	922	1024									20000	30000	35000	Jamella																	
 halbu	512	1024	128	41	1024	922	1024									20000	30000	35000	Halbu																	
 malah	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Malah																	
-drehya	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Drehya							1							a5.betrayal_of_harrogath			
-larzuk	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Larzuk						1							a5.siege_on_harrogath				
+drehya	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Drehya							0										
+larzuk	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Larzuk						0											
 nihlathak	512	2048	128	41	1024	922	1024	35	1024	512	1024					25000	30000	35000	Nihlathak																	
 watchnpc	512	1088	128	4	1024	922	1024									5000	30000	35000	Lookout																	
 kashya																				1	8	1							a1.sisters_burial_grounds							
 greiz																				1		1														
-qual-kehk																				1		1							a5.rescue_on_mount_arreat							
-tyrael2																						1						109							a4.terrors_end	Travel_To_Harrogath
+qual-kehk																				0		1														
+tyrael2																						1						0								Travel_To_Harrogath
 cain2																							1													
 cain3																							1													
 cain4																							1													
@@ -28,5 +28,5 @@ cain5																							1
 cain6																							1													
 warriv1																												40							a1.sisters_to_the_slaughter	WarrivMenu1b
 warriv2																												1								WarrivMenu1c
-meshif1																												75							a2.the_seven_tombs	MeshifMenuEast
+meshif1																												0								MeshifMenuEast
 meshif2																												40								MeshifMenuWest

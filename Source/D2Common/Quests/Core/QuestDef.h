@@ -89,4 +89,7 @@ const D2QuestStateStrc* QUESTDEF_FindState(const D2QuestDefStrc* pDef, uint32_t 
 // returns how many.
 int32_t QUESTDEF_Validate(char* szOut, int32_t nSize);
 
+// Whether any state of any quest has a line for the NPC class to say (a QUESTDEF_Say): such an NPC has something to talk about.
+int32_t QUESTDEF_NpcHasDialog(int32_t nNpc);
+
 }  // namespace D2Common::QuestDef

@@ -445,8 +445,56 @@ int main() {
         CHECK(QUESTDEF_FindByKey("a1.warriv_intro") && QUESTDEF_FindByKey("a1.sisters_burial_grounds"));
         CHECK(QUESTDEF_FindByKey("a1.search_for_cain") && QUESTDEF_FindByKey("a1.tools_of_the_trade") && QUESTDEF_FindByKey("a1.forgotten_tower"));
         CHECK(QUESTDEF_FindByKey("a1.sisters_to_the_slaughter"));
-        CHECK(QUESTDEF_GetCount() == 9);
+        CHECK(QUESTDEF_FindByKey("a1.taking_inventory") && QUESTDEF_FindByKey("a1.watchtower"));
+        CHECK(QUESTDEF_GetCount() == 11);
+        // Quest gates of the txt files are read once and checked against the registry.
+        {
+            D2QuestGateStrc sGate;
+            char szWhy[160];
+            D2Common::QuestBits::QUESTBITS_ParseGate("", &sGate);
+            CHECK(sGate.dwQuestId == 0 && D2Common::QuestBits::QUESTBITS_GateIsValid(&sGate, "", szWhy, sizeof(szWhy)));
+            D2Common::QuestBits::QUESTBITS_ParseGate("a1.search_for_cain:active", &sGate);
+            CHECK(sGate.nMode == QGATE_ACTIVE && D2Common::QuestBits::QUESTBITS_GateIsValid(&sGate, "a1.search_for_cain:active", szWhy, sizeof(szWhy)));
+            D2Common::QuestBits::QUESTBITS_ParseGate("a1.search_for_cain", &sGate);
+            CHECK(sGate.nMode == QGATE_FINISHED && sGate.dwQuestId == QUESTDEF_FindByKey("a1.search_for_cain")->dwId);
+            D2Common::QuestBits::QUESTBITS_ParseGate("a1.search_for_cain:finishd", &sGate);
+            CHECK(sGate.nMode == QGATE_INVALID && !D2Common::QuestBits::QUESTBITS_GateIsValid(&sGate, "a1.search_for_cain:finishd", szWhy, sizeof(szWhy)));
+            D2Common::QuestBits::QUESTBITS_ParseGate("a1.no_such_quest", &sGate);
+            CHECK(!D2Common::QuestBits::QUESTBITS_GateIsValid(&sGate, "a1.no_such_quest", szWhy, sizeof(szWhy)));
+            D2QuestRecordLogStrc sEmptyLog;
+            sEmptyLog.nNumRecords = 0;
+            CHECK(!D2Common::QuestBits::QUESTBITS_GateOpen(&sEmptyLog, &sGate));  // an unknown quest is never open
+        }
         CHECK(QUESTDEF_FindByKey("a1.what_remains"));
+
+        // The introduction sends the player to Akara and Kashya, who each give a job of their own; the Burial Grounds quest, once
+        // claimed, starts the Watchtower and gives its message; a lost message comes back from Kashya.
+        {
+            ResetWorld();
+            const D2QuestDefStrc* pBurial = Def("a1.sisters_burial_grounds");
+            const D2QuestDefStrc* pInventory = Def("a1.taking_inventory");
+            const D2QuestDefStrc* pTower = Def("a1.watchtower");
+            Send(0, QEVENT_ENTER_LEVEL, 17, 3);
+            Send(0, QEVENT_KILL, 267, -1);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pBurial) == QSTATUS_NOT_STARTED);  // nobody has sent the player yet
+            Send(0, QEVENT_CUSTOM, QCUSTOM_WARRIV_GREETED, 0);
+            Send(0, QEVENT_NPC_TALK, NPC_GHEED, 0);
+            Send(0, QEVENT_NPC_TALK, NPC_AKARA, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pInventory) == QSTATUS_ACTIVE);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pBurial) == QSTATUS_NOT_STARTED);
+            Send(0, QEVENT_NPC_TALK, NPC_KASHYA, 0);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pBurial) == QSTATUS_ACTIVE);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pTower) == QSTATUS_NOT_STARTED);
+            Send(0, QEVENT_ENTER_LEVEL, 17, 3);
+            Send(0, QEVENT_KILL, 267, -1);
+            Send(0, QEVENT_GOSSIP, NPC_KASHYA, 0x5c);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pBurial) == QSTATUS_FINISHED);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pTower) == QSTATUS_ACTIVE && gnItems[0] == 1);  // the missive
+            Send(0, QEVENT_ITEM_DROP, 0x20317172, 0);  // the player drops it
+            Send(0, QEVENT_GOSSIP, NPC_KASHYA, 30131);
+            CHECK(QUESTENGINE_GetStatus(&gHost, 0, pTower) == QSTATUS_ACTIVE && gnItems[0] == 2);  // and gets another
+            ResetWorld();
+        }
 
         // What Remains: Warriv's greeting starts it; a corpse only counts for the player of the class it belongs to.
         {

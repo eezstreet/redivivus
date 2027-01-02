@@ -461,11 +461,24 @@ void __fastcall SUNITNPC_RemoveStoreItem(D2UnitStrc * pNpc, D2UnitStrc * pItem, 
 }
 
 // Server-side handler that sends the mercenary-for-hire list to a client when they interact with an NPC hireling vendor (Kashya, Greiz, Farah, Meshif). Validates the NPC class ID, initialises the NPC inventory on first interaction, then iterates the available hire slots and sends a 0x4E packet for each available (unsold, unstocked) mercenary entry. Calls ERROR_Halt on bad NPC or name-range data.
+// Whether the player may hire from the NPC: its row of Npc.txt has Hire set and either its HireQuest gate is open or the player has reached
+// HireMinLevel. The client's menu applies the same rule to show the option; the server applies it to the hire list and to the hire itself.
+static bool SUNITNPC_CanHire(::SGAMEDATA * pGame, D2UnitStrc * pPlayer, int32_t nNpcClassId) {
+    const D2NpcTxt* pNpcTxt = D2Common::Vendors::GetNpcLine(nNpcClassId);
+    if (!pNpcTxt || !pNpcTxt->bHire || !pPlayer) {
+      return false;
+    }
+    if (Quests::Host::QUESTHOST_GateOpen(pGame, pPlayer, &pNpcTxt->aGates[D2NPC_GATE_HIRE])) {
+      return true;
+    }
+    return pNpcTxt->nHireMinLevel > 0 && D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pPlayer, eD2UnitStat::UNITSTAT_level, 0) >= pNpcTxt->nHireMinLevel;
+}
+
 void __fastcall SendMercForHireList(::SGAMEDATA * pGame, D2ClientStrc * pClient, D2UnitStrc * pNpcUnit, BOOL bFirstInteraction) {
     if (!pNpcUnit) {
       return;
     }
-    if (pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitKashya && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitGreiz && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitQualkehk && pNpcUnit->nClassId.eMonsterClass != eD2MonsterClassId::MonsterUnitAsheara) {
+    if (!SUNITNPC_CanHire(pGame, GAME::Clients::CLIENTS_GetControlUnit(pClient, 0), pNpcUnit->nClassId)) {
       return;
     }
 
@@ -573,12 +586,9 @@ void __fastcall SUNITNPC_FillNpcStore(::SGAMEDATA * pGame, D2UnitStrc * pPlayer,
     for (nTradeIdx = 0; nTradeIdx < pGameNpc->sTrade.nTradeList1; ++nTradeIdx) {
       int nItemClassId;
       const D2NpcTradeItemStrc* pTradeRow = &pGameNpc->sTrade.pTradeList1[nTradeIdx];
-      if (pTradeRow->szQuest && *pTradeRow->szQuest) {
-        // A slot of Vendors.txt with a quest is sold only to a player who finished it.
-        uint32_t dwQuestState = 0;
-        if (D2Game::Quests::Host::QUESTHOST_GetState(pGame, pPlayer, pTradeRow->szQuest, &dwQuestState) != QSTATUS_FINISHED) {
-          continue;
-        }
+      // A slot of Vendors.txt with a quest gate is sold only while the gate is open for the player.
+      if (pTradeRow->pQuestGate && !D2Game::Quests::Host::QUESTHOST_GateOpen(pGame, pPlayer, pTradeRow->pQuestGate)) {
+        continue;
       }
 
       D2ItemsTxt* pItemsTxt = D2Common::DATATBLS::ItemTbls::ConvertItemCodeToClassIdAndGetItemsTxtLine(pTradeState->pTradeList1[nTradeIdx].dwItemCode, &nItemClassId);
@@ -883,13 +893,9 @@ void __fastcall ResetNpcHireListIfEmpty(::SGAMEDATA * pGame, int32_t nNpcClassId
 void __fastcall NPC_ProcessMercHire(::SGAMEDATA * pGame, D2UnitStrc * pUnit, D2UnitStrc * pNPC, uint16_t nMarcNameId) {
     const int32_t nPlayerLevel = SUNITNPC_GetActCappedLevel(pGame, pNPC, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_level, 0));
     D2Common::Units::GetPlayerData(pUnit);
-    if (pNPC) {
-      if (pNPC->nClassId.eMonsterClass == eD2MonsterClassId::MonsterUnitKashya && nPlayerLevel < 8) {
-        if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_SistersBurialGrounds, eD2QuestState::QUESTSTATE_Completed)) {
-          GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x65f), 0x2a, 0xb, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 0);
-          return;
-        }
-      }
+    if (pNPC && !SUNITNPC_CanHire(pGame, pUnit, pNPC->nClassId)) {
+      GAME::SCmd::NET_D2GS_SERVER_Send_0x2A_NpcTransaction(SUnit::SUNIT_GetClient(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x65f), 0x2a, 0xb, D2Common::Stats::StatsEx::STATSEX_GetCurrentStat(pUnit, eD2UnitStat::UNITSTAT_gold, 0), -1, 0);
+      return;
     }
 
     int32_t nNpcDataIdx;
@@ -1736,7 +1742,8 @@ void __fastcall SUNITNPC_ProcessNpcAction(::SGAMEDATA * pGame, D2UnitStrc * pUni
           pTradeState->bStoreFilled = 1;
         }
         if (!pTradeState->bHirelingsInitialized) {
-          if (nNpcClassId == eD2MonsterClassId::MonsterUnitKashya || nNpcClassId == eD2MonsterClassId::MonsterUnitQualkehk || nNpcClassId == eD2MonsterClassId::MonsterUnitGreiz || nNpcClassId == eD2MonsterClassId::MonsterUnitAsheara) {
+          const D2NpcTxt* pHireNpcTxt = D2Common::Vendors::GetNpcLine(nNpcClassId);
+          if (pHireNpcTxt && pHireNpcTxt->bHire) {
             SUNITNPC_InitNpcInventory(pGame, nNpcClassId, pNpcData);
           }
 
@@ -2399,28 +2406,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
         SUNITNPC_HandleTradeAction(pGame, pUnit, pNpc, (D2ClientStrc*)(intptr_t)bSingleInteract, 0);
         return 0;
       }
-
-      switch ((uint32_t)pNpc->nClassId) {
-        case 0x93:
-        case 0x94:
-        case 0x9a:
-        case 0xb1:
-        case 0xb2:
-        case 0xc7:
-        case 0xca:
-        case 0xfc:
-        case 0xfd:
-        case 0xfe:
-        case 0xff:
-        case 0x101:
-        case 0x195:
-        case 0x1ff:
-        case 0x200:
-        case 0x201:
-          D2Game::Monster::MonsterAI::NpcState_MoveState1To2(pNpc, pUnit);
-          SUNITNPC_HandleTradeAction(pGame, pUnit, pNpc, (D2ClientStrc*)(intptr_t)bSingleInteract, 0);
-          break;
-      }
       return 0;
     }
 
@@ -2429,18 +2414,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
         D2Game::Monster::MonsterAI::NpcState_MoveState1To2(pNpc, pUnit);
         SUNITNPC_HandleTradeAction(pGame, pUnit, pNpc, (D2ClientStrc*)(intptr_t)bSingleInteract, 1);
         return 0;
-      }
-
-      switch ((uint32_t)pNpc->nClassId) {
-        case 0x93:
-        case 0xc7:
-        case 0xfe:
-        case 0x195:
-        case 0x200:
-        case 0x202:
-          D2Game::Monster::MonsterAI::NpcState_MoveState1To2(pNpc, pUnit);
-          SUNITNPC_HandleTradeAction(pGame, pUnit, pNpc, (D2ClientStrc*)(intptr_t)bSingleInteract, 1);
-          break;
       }
       return 0;
     }
@@ -2451,7 +2424,25 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
     }
 
     int nWaypointId;
-    if (nNpcClassId == 0x9a) {
+    const D2NpcTxt* pNpcTxt = D2Common::Vendors::GetNpcLine(nNpcClassId);
+    if (pNpcTxt && pNpcTxt->nTravelLevel > 0 && (int32_t)nGuid == pNpcTxt->nTravelLevel) {
+      /* Travel: takes the player to the level of the Travel columns of Npc.txt */
+      if (!Quests::Host::QUESTHOST_GateOpen(pGame, pUnit, &pNpcTxt->aGates[D2NPC_GATE_TRAVEL])) {
+        return 0;
+      }
+
+      const eD2LevelId eTravelLevel = static_cast<eD2LevelId>(pNpcTxt->nTravelLevel);
+      D2RoomStrc* pCurrentRoom = D2Common::Units::UNITS_GetRoom(pUnit);
+      const eAct eCurrentAct = D2Common::Drlg::GetActNoFromLevelNumber(D2Common::DUNGEON::Dungeon::DRLGROOM_GetLevelIdFromRoom(pCurrentRoom));
+      const int32_t nMasks = D2Common::Drlg::GetActNoFromLevelNumber(eTravelLevel) < eCurrentAct ? 5 : 0;
+      PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eTravelLevel, nMasks);
+      if (D2Common::Waypoints::FindWaypointIdByLevelId(eTravelLevel, (int16_t*)&nWaypointId)) {
+        D2Common::Waypoints::EnableWaypoint(PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pGame, pUnit), nWaypointId);
+      }
+      return 0;
+    }
+
+    if (pNpcTxt && pNpcTxt->bImbue) {
       /* Charsi imbues an item */
       D2GSPacketSrv0x58 sPacket;
       sPacket.nPacketId = 0x58;
@@ -2535,7 +2526,7 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
       ITEMS::ItemMode::SERVER_DropItemFromPlayer(pGame, pUnit, nGuid);
       return 0;
-    } else if (nNpcClassId == 0x94) {
+    } else if (pNpcTxt && pNpcTxt->bRespec) {
       /* Akara resets skills and stats */
       if (pGame->nDifficulty == 2
           && Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_DenOfEvil, eD2QuestState::QUESTSTATE_Completed) == 1
@@ -2551,7 +2542,7 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
         Quests::Host::QUESTHOST_FinishRespec(pGame, pUnit);
       }
       return 0;
-    } else if (nNpcClassId == 0x1ff) {
+    } else if (pNpcTxt && pNpcTxt->bSocket) {
       /* Larzuk sockets an item */
       D2GSPacketSrv0x58 sPacket;
       sPacket.nPacketId = 0x58;
@@ -2635,7 +2626,7 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
       ITEMS::ItemMode::SERVER_DropItemFromPlayer(pGame, pUnit, nGuid);
       return 0;
-    } else if (nNpcClassId == 0x200) {
+    } else if (pNpcTxt && pNpcTxt->bPersonalize) {
       /* Anya personalizes an item */
       D2GSPacketSrv0x58 sPacket;
       sPacket.nPacketId = 0x58;
@@ -2697,21 +2688,6 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, D2UnitStrc * pUnit, eD2QuestState pQ
       sPacket.nUIType = 7;
       GAME::SCmd::NET_D2GS_SERVER_Send_0x58_ITEMACCEPT(pClient, &sPacket);
       ITEMS::ItemMode::SERVER_DropItemFromPlayer(pGame, pUnit, nGuid);
-      return 0;
-    } else if (nNpcClassId == 0x9b) {
-      /* Warriv, act 1 to act 2 */
-      if (!Quests::QUESTS::QUEST_HasState(pGame, pUnit, eD2Quests::QUEST_SistersToTheSlaughter, eD2QuestState::QUESTSTATE_Completed)) {
-        return 0;
-      }
-
-      PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_LutGholein, 0);
-      if (D2Common::Waypoints::FindWaypointIdByLevelId(eD2LevelId::LEVEL_LutGholein, (int16_t*)&nWaypointId)) {
-        D2Common::Waypoints::EnableWaypoint(PLAYER::PlayerMsg::GetWaypointsForCurrentDifficulty(pGame, pUnit), nWaypointId);
-      }
-      return 0;
-    } else if (nNpcClassId == 0xaf) {
-      /* Warriv, act 2 back to act 1 */
-      PLAYER::PlayerMsg::LoadAreaOrSpawnPortal(pGame, pUnit, eD2LevelId::LEVEL_RogueEncampment, 5);
       return 0;
     }
 

@@ -39,6 +39,10 @@ int32_t QUESTHOST_CanStart(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const char* 
 // The vanilla quest bits of a registry quest (see D2Common::QuestBits): what the quest's state declares plus what the
 // code set itself. Setting or clearing one sends the player's client the quest record again.
 int32_t QUESTHOST_HasBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState);
+// Whether the quest gate of an Npc.txt column is open for the player.
+int32_t QUESTHOST_GateOpen(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, const D2QuestGateStrc* pGate);
+// Startup check of the quest gates of Npc.txt and Vendors.txt: a gate that does not read or names no quest stops the game with the list of them.
+void QUESTHOST_ValidateTxtGates();
 void QUESTHOST_GrantRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit);
 void QUESTHOST_FinishRespec(::SGAMEDATA* pGame, D2UnitStrc* pUnit);
 void QUESTHOST_SetBit(::SGAMEDATA* pGame, D2UnitStrc* pPlayer, eD2Quests eQuest, eD2QuestState eState);
